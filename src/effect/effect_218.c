@@ -3,6 +3,23 @@
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/libcd.h"
 #include "battle/bc_object10.h"
+#include "psxsdk/inline_c.h"
+
+s32 func_801953CC(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
+
+s32 func_80194EE4(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
+
+s32 func_801949CC(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
+
+s32 func_80194590(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
+
+s32 func_80194024(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
+
+s32 func_80193B70(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
+
+s32 func_801936BC(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
+
+s32 func_801932BC(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
 
 extern func_800BB368_out *D_801A64A8;
 
@@ -246,7 +263,57 @@ INCLUDE_ASM("asm/ovl/effect_218/nonmatchings/effect_218", func_80194EE4);
 
 INCLUDE_ASM("asm/ovl/effect_218/nonmatchings/effect_218", func_801953CC);
 
-INCLUDE_ASM("asm/ovl/effect_218/nonmatchings/effect_218", func_8019599C);
+s32 func_8019599C(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
+    if (!(arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK2000)) {
+        arg0->unk04 = arg0->dispatch + 2;
+    }
+    arg0->unk20 = (s32 *)((u8 *)arg0->dispatch + *arg0->dispatch);
+    if (!(arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK1000)) {
+        arg0->unk18 = 0;
+    }
+    gte_ldfcb(arg0->unk08.bytes.bgR, arg0->unk08.bytes.bgG, arg0->unk08.bytes.bgB);
+    if (*arg0->unk20 != 0) {
+        arg3 = func_801932BC(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_801936BC(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_80193B70(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_80194024(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_80194590(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_801949CC(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_80194EE4(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_801953CC(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    return arg3;
+}
 
 static void func_80195BE0(s32 (*arg0)(D_801A7688_Node *)) {
     D_801A7688_Node *task;

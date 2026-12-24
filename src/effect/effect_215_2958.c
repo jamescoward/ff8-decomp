@@ -5,6 +5,17 @@
 #include "common.h"
 #include "effect/lib/func_801A0370.h"
 
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ s16 unk4;
+} func_801A544C_vec;
+
+typedef struct {
+    /** 0x0 */ func_801A544C_vec unk0;
+    /** 0x6 */ func_801A544C_vec unk6;
+} func_801A544C_arg0;
+
 #define FUNC_801A38D4_END (-1)
 
 typedef struct {
@@ -158,7 +169,22 @@ INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A4FE8);
 
 INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A51D0);
 
-INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A544C);
+void func_801A544C(func_801A544C_arg0 *arg0, func_801A544C_arg0 *arg1, s32 arg2) {
+    gte_lddp(0x1000 - arg2);
+    gte_ldsv(&arg0->unk0);
+    gte_gpf1();
+    gte_lddp(arg2);
+    gte_ldsv(&arg1->unk0);
+    gte_gpl1();
+    gte_stsv(&D_800E3D78);
+    gte_lddp(0x1000 - arg2);
+    gte_ldsv(&arg0->unk6);
+    gte_gpf1();
+    gte_lddp(arg2);
+    gte_ldsv(&arg1->unk6);
+    gte_gpl1();
+    gte_stsv(&D_800E3D70);
+}
 
 INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A5544);
 

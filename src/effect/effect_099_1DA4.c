@@ -9,6 +9,63 @@
 #include "effect/effect_099_1DA4.h"
 #include "effect/lib/common.h"
 #include "character.h"
+#include "effect/lib/tint.h"
+
+#define FUNC_80192608_XY(x, y) ((x) | ((y) << 16))
+
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 rgb;
+    /** 0x08 */ u32 xy0;
+    /** 0x0C */ u32 xy1;
+    /** 0x10 */ u32 xy2;
+    /** 0x14 */ u32 xy3;
+} func_80192608_prim;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 flags;
+    /** 0x28 */ u8 pad28[0x30 - 0x28];
+    /** 0x30 */ union {
+        EffectTintStep step;
+        u32 word;
+    } unk30;
+    /** 0x34 */ EffectTintStep *unk34;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+} func_80192608_arg0;
+
+#define FUNC_80192280_XY(x, y) ((x) | ((y) << 16))
+
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 rgb;
+    /** 0x08 */ u32 xy0;
+    /** 0x0C */ u32 xy1;
+    /** 0x10 */ u32 xy2;
+    /** 0x14 */ u32 xy3;
+} func_80192280_prim;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 flags;
+    /** 0x28 */ u8 pad28[0x30 - 0x28];
+    /** 0x30 */ union {
+        EffectTintStep step;
+        u32 word;
+    } unk30;
+    /** 0x34 */ EffectTintStep *unk34;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+} func_80192280_arg0;
+
+void func_8019293C(EffectEntity *entity);
+
+static void func_8019291C(EffectEntity *entity);
+
+void func_801928C4(EffectEntity *entity);
 
 void func_8019253C(EffectEntity *entity);
 
@@ -22,7 +79,7 @@ void func_80192134(EffectEntity *entity);
 
 void func_80192100(EffectEntity *entity);
 
-s32 func_80192608(s32 arg0);
+void func_80192608(EffectEntity *entity);
 
 void func_80191DA4(SVECTOR *arg0) {
     SVECTOR unused;
@@ -147,7 +204,73 @@ void func_80192238(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_1DA4", func_80192280);
+void func_80192280(EffectEntity *entity) {
+    func_80192280_arg0 *script = (func_80192280_arg0 *)entity;
+    EffectTintStep *steps = script->unk34;
+    EffectTintStep step = steps[script->unk3A];
+    s32 draw = 1;
+
+    if (step.op == 0xFF) {
+        script->flags |= EFFECT_FLAG_STOP;
+        draw = 0;
+    } else if (step.op == 0xFE) {
+        if (script->unk24 >= step.b && D_801CDBC8 == 0) {
+            script->unk3A++;
+            script->unk30.step = steps[script->unk3A];
+        }
+    } else {
+        script->unk30.step = steps[script->unk3A];
+        if (D_801CDBC8 == 0) {
+            script->unk3A++;
+        }
+    }
+    if (draw == 1) {
+        u32 *ot = &D_800FA5E8->frontOT[2];
+        func_80192280_prim *quad = g_effectPrimCursor;
+        DR_MODE *mode;
+
+        quad->rgb = script->unk30.word;
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad->xy0 = FUNC_80192280_XY(0, 0);
+        quad->xy1 = FUNC_80192280_XY(160, 0);
+        quad->xy2 = FUNC_80192280_XY(0, 120);
+        quad->xy3 = FUNC_80192280_XY(160, 120);
+        AddPrim(ot, quad);
+        quad++;
+        quad->rgb = script->unk30.word;
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad->xy0 = FUNC_80192280_XY(160, 0);
+        quad->xy1 = FUNC_80192280_XY(320, 0);
+        quad->xy2 = FUNC_80192280_XY(160, 120);
+        quad->xy3 = FUNC_80192280_XY(320, 120);
+        AddPrim(ot, quad);
+        quad++;
+        quad->rgb = script->unk30.word;
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad->xy0 = FUNC_80192280_XY(0, 120);
+        quad->xy1 = FUNC_80192280_XY(160, 120);
+        quad->xy2 = FUNC_80192280_XY(0, 240);
+        quad->xy3 = FUNC_80192280_XY(160, 240);
+        AddPrim(ot, quad);
+        quad++;
+        quad->rgb = script->unk30.word;
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad->xy0 = FUNC_80192280_XY(160, 120);
+        quad->xy1 = FUNC_80192280_XY(320, 120);
+        quad->xy2 = FUNC_80192280_XY(160, 240);
+        quad->xy3 = FUNC_80192280_XY(320, 240);
+        AddPrim(ot, quad);
+        quad++;
+        mode = (DR_MODE *)quad;
+        SetDrawMode(mode, 0, 0, GetTPage(0, 1, 640, 0), NULL);
+        AddPrim(ot, mode);
+        g_effectPrimCursor = (mode + 1);
+    }
+}
 
 void func_8019253C(EffectEntity *entity) {
 }
@@ -170,18 +293,107 @@ s32 func_80192544(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_1DA4", func_80192608);
+void func_80192608(EffectEntity *entity) {
+    func_80192608_arg0 *script = (func_80192608_arg0 *)entity;
+    EffectTintStep *steps = script->unk34;
+    EffectTintStep step = steps[script->unk3A];
+    s32 draw = 1;
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_1DA4", func_801928C4);
+    if (step.op == 0xFF) {
+        script->flags |= EFFECT_FLAG_STOP;
+        draw = 0;
+    } else if (step.op == 0xFE) {
+        if (script->unk24 >= step.b && D_801CDBC8 == 0) {
+            script->unk3A++;
+            script->unk30.step = steps[script->unk3A];
+        }
+    } else {
+        script->unk30.step = steps[script->unk3A];
+        if (D_801CDBC8 == 0) {
+            script->unk3A++;
+        }
+    }
+    if (draw == 1) {
+        u32 *ot = &D_800FA5E8->frontOT[2];
+        func_80192608_prim *quad = g_effectPrimCursor;
+        DR_MODE *mode;
 
-static void func_8019291C(s32 arg0) {
-    func_80192608(arg0);
+        quad->rgb = script->unk30.word;
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad->xy0 = FUNC_80192608_XY(0, 0);
+        quad->xy1 = FUNC_80192608_XY(160, 0);
+        quad->xy2 = FUNC_80192608_XY(0, 120);
+        quad->xy3 = FUNC_80192608_XY(160, 120);
+        AddPrim(ot, quad);
+        quad++;
+        quad->rgb = script->unk30.word;
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad->xy0 = FUNC_80192608_XY(160, 0);
+        quad->xy1 = FUNC_80192608_XY(320, 0);
+        quad->xy2 = FUNC_80192608_XY(160, 120);
+        quad->xy3 = FUNC_80192608_XY(320, 120);
+        AddPrim(ot, quad);
+        quad++;
+        quad->rgb = script->unk30.word;
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad->xy0 = FUNC_80192608_XY(0, 120);
+        quad->xy1 = FUNC_80192608_XY(160, 120);
+        quad->xy2 = FUNC_80192608_XY(0, 240);
+        quad->xy3 = FUNC_80192608_XY(160, 240);
+        AddPrim(ot, quad);
+        quad++;
+        quad->rgb = script->unk30.word;
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad->xy0 = FUNC_80192608_XY(160, 120);
+        quad->xy1 = FUNC_80192608_XY(320, 120);
+        quad->xy2 = FUNC_80192608_XY(160, 240);
+        quad->xy3 = FUNC_80192608_XY(320, 240);
+        AddPrim(ot, quad);
+        quad++;
+        mode = (DR_MODE *)quad;
+        SetDrawMode(mode, 0, 0, GetTPage(0, 1, 640, 0), NULL);
+        AddPrim(ot, mode);
+        g_effectPrimCursor = (mode + 1);
+    }
 }
 
-void func_8019293C(void) {
+void func_801928C4(EffectEntity *entity) {
+    entity->unk038.vx--;
+    if (entity->unk038.vx <= 0) {
+        entity->unk038.vx = 0;
+        func_80192608(entity);
+        entity->pc++;
+    }
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_1DA4", func_80192944);
+static void func_8019291C(EffectEntity *entity) {
+    func_80192608(entity);
+}
+
+void func_8019293C(EffectEntity *entity) {
+}
+
+s32 func_80192944(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801928C4, func_8019291C, func_8019293C };
+
+    handlers[entity->pc](entity);
+    if (D_801CDBC8 == 0) {
+        entity->unk038.vz++;
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_1DA4", func_80192A08);
 

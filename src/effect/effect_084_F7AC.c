@@ -9,6 +9,7 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_084_D6C8.h"
+#include "effect/lib/common.h"
 
 void func_801B1C50(SVECTOR *arg0);
 
@@ -130,7 +131,30 @@ static s32 func_801AFF7C(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B001C);
+static void func_801B001C(SVECTOR *arg0) {
+    MATRIX unused;
+    DVECTOR sxy;
+    u32 *ot = D_800FA5E8->ot;
+    LINE_F2 *line;
+
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_ldv0(arg0);
+    gte_rtps();
+    gte_stsxy(&sxy);
+    line = g_effectPrimCursor;
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, sxy.vx - 8, sxy.vy - 8, sxy.vx + 8, sxy.vy + 8);
+    AddPrim(ot, line);
+    line++;
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, sxy.vx + 8, sxy.vy - 8, sxy.vx - 8, sxy.vy + 8);
+    AddPrim(ot, line);
+    line++;
+    g_effectPrimCursor = line;
+}
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B01AC);
 
@@ -225,7 +249,30 @@ INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B1B18);
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B1BF8);
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B1C50);
+void func_801B1C50(SVECTOR *arg0) {
+    MATRIX unused;
+    DVECTOR sxy;
+    u32 *ot = D_800FA5E8->ot;
+    LINE_F2 *line;
+
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_ldv0(arg0);
+    gte_rtps();
+    gte_stsxy(&sxy);
+    line = g_effectPrimCursor;
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, sxy.vx - 8, sxy.vy - 8, sxy.vx + 8, sxy.vy + 8);
+    AddPrim(ot, line);
+    line++;
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, sxy.vx + 8, sxy.vy - 8, sxy.vx - 8, sxy.vy + 8);
+    AddPrim(ot, line);
+    line++;
+    g_effectPrimCursor = line;
+}
 
 static void func_801B1DE0(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
     SVECTOR pos;
@@ -394,7 +441,12 @@ INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B4508);
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B4650);
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B46A4);
+void func_801B46A4(EffectEntity *entity) {
+    if (D_801B4E68->unk48 == 1) {
+        func_800BFE1C(&entity->animSet->anims[entity->unk02A].parts[entity->unk02B]);
+        entity->pc++;
+    }
+}
 
 void func_801B4724(EffectEntity *entity) {
     if (entity->wait == 0 || D_801B4E68->unk4C == 1) {

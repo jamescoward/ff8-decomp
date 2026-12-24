@@ -48,7 +48,18 @@ INCLUDE_ASM("asm/ovl/effect_069/nonmatchings/effect_069_3A4C", func_801A5E2C);
 
 INCLUDE_ASM("asm/ovl/effect_069/nonmatchings/effect_069_3A4C", func_801A5EC0);
 
-INCLUDE_ASM("asm/ovl/effect_069/nonmatchings/effect_069_3A4C", func_801A5F54);
+POLY_F4 *func_801A5F54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
+    arg4->x1 = arg4->x3 = 320;
+    arg4->y2 = arg4->y3 = 216;
+    setPolyF4(arg4);
+    setSemiTrans(arg4, 1);
+    arg4->y0 = arg4->y1 = arg4->x2 = arg4->x0 = 0;
+    arg4->r0 = arg0 * arg3 >> 12;
+    arg4->g0 = arg1 * arg3 >> 12;
+    arg4->b0 = arg2 * arg3 >> 12;
+    addPrim(&D_800FA5E8->frontOT[3], arg4);
+    return arg4 + 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_069/nonmatchings/effect_069_3A4C", func_801A6010);
 

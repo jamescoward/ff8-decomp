@@ -7,6 +7,7 @@
 #include "effect.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_009.h"
+#include "effect/lib/step.h"
 
 static s32 func_801A9C88(EffectEntity *entity);
 
@@ -177,7 +178,12 @@ static s32 func_801A81EC(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_789C", func_801A828C);
 
-INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_789C", func_801A82F4);
+static void func_801A82F4(EffectEntity *entity) {
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+}
 
 void func_801A833C(void) {
 }
@@ -262,7 +268,12 @@ INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_789C", func_801A9A40);
 
 INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_789C", func_801A9B44);
 
-INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_789C", func_801A9B98);
+void func_801A9B98(EffectEntity *entity) {
+    if (D_801AA238->unk48 == 1) {
+        func_800BFE1C(&entity->animSet->anims[entity->unk02A].parts[entity->unk02B]);
+        entity->pc++;
+    }
+}
 
 void func_801A9C18(EffectEntity *entity) {
     if (entity->wait == 0 || D_801AA238->unk4C == 1) {

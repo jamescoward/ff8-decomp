@@ -49,13 +49,41 @@ INCLUDE_ASM("asm/ovl/effect_131/nonmatchings/effect_131_0F9C", func_801A1BF0);
 
 INCLUDE_ASM("asm/ovl/effect_131/nonmatchings/effect_131_0F9C", func_801A1E38);
 
-INCLUDE_ASM("asm/ovl/effect_131/nonmatchings/effect_131_0F9C", func_801A1F1C);
+POLY_F4 *func_801A1F1C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
+    arg4->x1 = arg4->x3 = 320;
+    arg4->y2 = arg4->y3 = 216;
+    setPolyF4(arg4);
+    setSemiTrans(arg4, 1);
+    arg4->y0 = arg4->y1 = arg4->x2 = arg4->x0 = 0;
+    arg4->r0 = arg0 * arg3 >> 12;
+    arg4->g0 = arg1 * arg3 >> 12;
+    arg4->b0 = arg2 * arg3 >> 12;
+    addPrim(&D_800FA5E8->frontOT[3], arg4);
+    return arg4 + 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_131/nonmatchings/effect_131_0F9C", func_801A1FD8);
 
 INCLUDE_ASM("asm/ovl/effect_131/nonmatchings/effect_131_0F9C", func_801A208C);
 
-INCLUDE_ASM("asm/ovl/effect_131/nonmatchings/effect_131_0F9C", func_801A2608);
+void func_801A2608(s16 arg0, s16 arg1, MATRIX *arg2) {
+    s32 *words = (s32 *)arg2;
+    s32 i;
+    s32 sine;
+    s32 cosine;
+
+    // The match needs the count to go down.
+    for (i = 5; i != 0; i--) {
+        *words++ = 0;
+    }
+    sine = rsin(arg0);
+    cosine = rcos(arg0);
+    arg2->m[2][0] = sine;
+    arg2->m[0][0] = cosine;
+    arg2->m[1][1] = arg1;
+    arg2->m[0][2] = -sine;
+    arg2->m[2][2] = cosine;
+}
 
 INCLUDE_ASM("asm/ovl/effect_131/nonmatchings/effect_131_0F9C", func_801A268C);
 

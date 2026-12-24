@@ -7,6 +7,8 @@
 #include "psxsdk/inline_c.h"
 #include "psxsdk/libc.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object12.h"
+#include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object16.h"
 #include "effect/gte_func_801A459C.h"
@@ -25,6 +27,8 @@
 #define FUNC_80196ED4_UNK14_7FFF 0x7FFF
 
 #define FUNC_80198C34_UNK20_COUNT 16
+
+#define D_801B2E98_COUNT 11
 
 #define D_801B3670_SIZE 128
 
@@ -268,11 +272,39 @@ typedef struct {
     /** 0x10 */ s32 unk10;
 } func_8019AFE0_arg0; /* 0x14 */
 
+typedef struct {
+    /** 0x0000 */ EffectPoseModel unk0;
+    /** 0x0008 */ u8 pad8[0x2764 - 0x8];
+    /** 0x2764 */ s32 unk2764[303];
+} D_8019F4E8_Struct;
+
+extern EffectPoseModel D_8019B3CC;
+
 extern SVECTOR D_8019B3D4[];
+
+extern EffectPoseModel D_8019BE7C;
+
+extern EffectPoseModel D_8019E1F8;
+
+extern D_8019F4E8_Struct D_8019F4E8;
+
+extern EffectPoseModel D_801A38C8;
+
+extern u8 D_801A7B44[];
+
+extern EffectPoseModel D_801ABDC8;
 
 extern s32 D_801AF01C[];
 
 extern BattleSpriteAnim D_801B0B64;
+
+extern u8 D_801B0C54[];
+
+extern u8 D_801B0DEC[];
+
+extern u8 D_801B10BC[];
+
+extern u8 D_801B126C[];
 
 extern u8 D_801B1490[];
 
@@ -296,11 +328,28 @@ extern func_8019AFE0_arg0 D_801B17E8;
 
 extern void *D_801B17FC;
 extern s32 D_801B1800;
+extern s32 D_801B1804;
 extern s32 D_801B1808;
 extern MATRIX D_801B180C;
 extern s32 D_801B182C;
 extern s32 D_801B1830;
+extern u32 D_801B1834;
+extern u32 D_801B1838;
+extern u32 D_801B183C;
+extern u32 D_801B1840;
 extern u8 D_801B1844;
+
+extern func_80198C34_Unk14 D_801B1848[];
+
+extern func_80198C34_Unk18 D_801B1898[];
+
+extern func_80198C34_Unk14 D_801B2858[];
+
+extern func_80198C34_Unk18 D_801B2880[];
+
+extern s16 D_801B2E98[D_801B2E98_COUNT];
+
+extern s16 D_801B2EB0[];
 
 extern MATRIX D_801B3650;
 
@@ -2265,7 +2314,626 @@ static void func_80199278(EffectMesh *arg0, func_80198C34_Unk14 *arg1, func_8019
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80199390);
+s32 func_80199390(func_80199390_arg0 *arg0) {
+    func_801933A8_arg2 mtxReq;
+    func_8019389C_arg2 vecReq;
+    func_80194F7C_arg0 *task;
+    s32 fade;
+    s32 weight;
+    s32 slide;
+    s32 step;
+    s32 drift;
+    s16 offset;
+    s16 depth;
+    s32 frame;
+    s32 i;
+    s32 j;
+    u32 time;
+
+    if (arg0->unkC >= 352) {
+        fade = (355 - arg0->unkC) * 600;
+        if (D_801B1830 < fade) {
+            D_801B1830 = fade;
+        }
+    } else if (D_801B1830 < 2400) {
+        D_801B1830 = 2400;
+    }
+    time = arg0->unkC - 86;
+    if (time < 171) {
+        RECT rect;
+        CVECTOR color;
+
+        if (time == 0) {
+            func_800C5490();
+            effectMatrixSetRotY(0, &arg0->unk28.mtx);
+            arg0->unk28.pos.vy = arg0->unk28.mtx.t[1] = 0;
+            arg0->unk28.pos.vx = arg0->unk28.mtx.t[0] = 0;
+            arg0->unk28.pos.vz = arg0->unk28.mtx.t[2] = D_801B1808;
+            arg0->unk28.unkC = arg0->unk28.unk10 = arg0->unk28.facing = 0;
+            // unk3169C is a load buffer, here it holds a file that starts with a func_80194884_arg2
+            func_80194884(&arg0->unk28, &arg0->unkC4, (func_80194884_arg2 *)D_801B3648->unk3169C);
+            func_80194900(&arg0->unk28, 0);
+            arg0->unk14 = 0;
+        } else if (time == 32) {
+            func_80194900(&arg0->unk28, 1);
+        } else if (time == 152) {
+            func_80194900(&arg0->unk28, 2);
+        }
+        if (time < 50) {
+            step = time * -3500;
+            slide = step / 50;
+        } else {
+            slide = -4096;
+        }
+        rect.x = 448;
+        rect.y = 384;
+        rect.w = rect.h = 128;
+        color.r = color.g = color.b = 128;
+        color.cd = 0;
+        if (D_8019B3C8 == 0) {
+            func_80194930(&arg0->unk28);
+        }
+        func_80196744(&arg0->unk28, slide, &rect, getClut(320, 253), arg0->unk14 >> 6, arg0->unk14 >> 5, &color);
+        if (D_8019B3C8 == 0) {
+            arg0->unk14 += time;
+        }
+    }
+    time = arg0->unkC - 257;
+    if (time < 20) {
+        if (D_8019B3C8 == 0) {
+            SVECTOR pos;
+            MATRIX mtx;
+
+            weight = (time << 12) / 40;
+            pos.vx = D_800E3D70.vx;
+            pos.vy = D_800E3D70.vy;
+            pos.vz = D_800E3D70.vz - D_801B1800;
+            effectMatrixSetRotY(rsin(weight) >> 7, &mtx);
+            ApplyMatrixSV(&mtx, &pos, &D_800E3D70);
+            D_800E3D70.vz += D_801B1800;
+            D_800F02A0 += 8;
+            func_80194930(&arg0->unk28);
+        }
+        // unk8D0 is a shared buffer, it is filled with other records here than in the requests below
+        D_800FA5F0 = func_80194990(&arg0->unk28, (func_800BB368_out *)D_801B3648->unk8D0, D_800FA5F0, D_800FA4FC);
+    }
+    time = arg0->unkC - 1;
+    if (time < 76) {
+        if (time == 0) {
+            func_80193E08(&D_8019B3CC, arg0->unkD4, 2004);
+            func_80194D74(0);
+        }
+        vecReq.unk8 = 0;
+        vecReq.unkC = 0;
+        vecReq.unk10 = (SVECTOR *)D_801B3648->unk8D0;
+        vecReq.unk0.vx = vecReq.unk0.vz = 0;
+        vecReq.unk0.vy = -5000;
+        func_80194264(arg0->unkD4, func_8019389C, (EffectDrawRequest *)&vecReq);
+    }
+    time = arg0->unkC - 77;
+    if (time < 24) {
+        if (time == 0) {
+            func_80193E08(&D_801ABDC8, arg0->unkD4, sizeof(arg0->unkD4));
+            func_80194D74(1);
+        }
+        mtxReq.unk20 = 0;
+        mtxReq.unk24 = 0;
+        mtxReq.unk28 = (SVECTOR *)D_801B3648->unk8D0;
+        mtxReq.unk0.t[0] = 500;
+        mtxReq.unk0.t[1] = 0;
+        mtxReq.unk0.t[2] = D_801B1808;
+        effectMatrixSetRotY(-0x800, &mtxReq.unk0);
+        CompMatrix(&D_800F02C8, &mtxReq.unk0, &mtxReq.unk0);
+        func_80194264(arg0->unkD4, func_801933A8, (EffectDrawRequest *)&mtxReq);
+    }
+    frame = arg0->unkC;
+    time = frame - 86;
+    if (time < 76) {
+        if (time == 0) {
+            for (i = 0; i < D_801B3648_UNK3C25C_COUNT; i++) {
+                D_801B3648->unk3C25C[i] = rsin(i * 2048 / (D_801B3648_UNK3C25C_COUNT - 1));
+            }
+            func_800B2A00(&D_801B17B8, D_801B3648->unk3BA5C, sizeof(func_80198C34_arg0), 16);
+            func_800B2A00(&D_801B17A8, D_801B3648->unk3C27C, sizeof(func_801977B4_arg0), 32);
+            func_800B2A00(&D_801B1798, D_801B3648->unk3F200, sizeof(func_80196ED4_arg0), 128);
+            func_8019727C();
+            func_801969AC();
+            arg0->unk18 = D_800E3D78;
+            arg0->unk20 = D_800E3D70;
+        } else if (D_8019B3C8 == 0) {
+            MATRIX mtx;
+            SVECTOR pos;
+            SVECTOR from;
+            SVECTOR to;
+
+            weight = (time << 12) / 76;
+            arg0->unk18.vy -= 17;
+            arg0->unk20.vy -= 5;
+            arg0->unk20.vz -= D_801B1808;
+            effectMatrixSetRotY(rsin(weight >> 1) / 90, &mtx);
+            ApplyMatrixSV(&mtx, &arg0->unk20, &arg0->unk20);
+            arg0->unk20.vz += D_801B1808;
+            if (time == 31) {
+                D_800E3D78.vx = -5127;
+                D_800E3D78.vy = -1606;
+                D_800E3D78.vz = D_801B1808 + 1542;
+                D_800E3D70.vx = 1531;
+                D_800E3D70.vy = -2459;
+                D_800E3D70.vz = D_801B1808 - 518;
+            } else if (frame >= 118 && frame < 127) {
+                pos.vx = D_800E3D70.vx;
+                pos.vy = D_800E3D70.vy;
+                pos.vz = D_800E3D70.vz - D_801B1808;
+                effectMatrixSetRotY(0x40, &mtx);
+                ApplyMatrixSV(&mtx, &pos, &D_800E3D70);
+                D_800E3D70.vz += D_801B1808;
+                pos.vx = D_800E3D78.vx;
+                pos.vy = D_800E3D78.vy;
+                pos.vz = D_800E3D78.vz - D_801B1808;
+                ApplyMatrixSV(&mtx, &pos, &D_800E3D78);
+                D_800E3D78.vz += D_801B1808;
+            } else if (weight < 0x800) {
+                D_800E3D78 = arg0->unk18;
+                D_800E3D70 = arg0->unk20;
+            } else {
+                weight = (weight - 0x800) * 2;
+                from.vx = -663;
+                from.vy = -2748;
+                from.vz = D_801B1808 + 1783;
+                to.vx = 1351;
+                to.vy = -1548;
+                to.vz = D_801B1808 - 2580;
+                LoadAverageShort12(&arg0->unk18, &from, ONE - weight, weight, &D_800E3D78);
+                LoadAverageShort12(&arg0->unk20, &to, ONE - weight, weight, &D_800E3D70);
+            }
+            func_80199278(arg0->unk28.unk060.mesh, &D_801B1848[time % 10], D_801B1898, 12, 7, 256);
+            if (time < 15 && !(time & 1)) {
+                SVECTOR dir;
+
+                from.vx = arg0->unk28.pos.vx + (func_80197788() & 0x3FF) - 512;
+                from.vy = 0;
+                from.vz = arg0->unk28.pos.vz + (func_80197788() & 0x3FF) - 512;
+                to.vx = (func_80197788() & 0x7FF) - 1024;
+                to.vy = -(func_80197788() & 0x3FF) - 2048;
+                to.vz = from.vz + (func_80197788() & 0x7FF) - 1024;
+                dir.vx = (func_80197788() & 0x7F) - 64;
+                dir.vy = -(func_80197788() & 0x3F) - 64;
+                dir.vz = (func_80197788() & 0x7F) - 64;
+                func_80197FD0(&dir, &from, &to, NULL, 0, 0, 256, 250, 0, 3);
+            }
+        }
+    }
+    time = arg0->unkC - 101;
+    if (time < 64) {
+        if (time == 0) {
+            func_80193E08(&D_8019B3CC, arg0->unkD4, 344);
+        }
+        vecReq.unk8 = 0;
+        vecReq.unkC = 0;
+        vecReq.unk10 = (SVECTOR *)D_801B3648->unk8D0;
+        vecReq.unk0.vx = vecReq.unk0.vy = 0;
+        vecReq.unk0.vz = D_801B1808;
+        func_80194264(arg0->unkD4, func_8019389C, (EffectDrawRequest *)&vecReq);
+    }
+    time = arg0->unkC - 157;
+    if (time < 20 && !(time & 1) && D_8019B3C8 == 0) {
+        SVECTOR pos;
+        SVECTOR target;
+        SVECTOR dir;
+
+        // the match needs the unsigned shift that the sizeof count gives
+        func_80194B64(&arg0->unk28, 0, D_801B2E98[func_80197788() * (sizeof(D_801B2E98) / sizeof(D_801B2E98[0])) >> 15], &pos);
+        target.vx = pos.vx + (func_80197788() & 0x7FF) - 1024;
+        target.vy = pos.vy - (func_80197788() & 0x3FF) - 1024;
+        target.vz = pos.vz + (func_80197788() & 0x7FF) - 1024;
+        dir.vx = (func_80197788() & 0x7F) - 64;
+        dir.vy = -(func_80197788() & 0x3F) - 64;
+        dir.vz = (func_80197788() & 0x7F) - 64;
+        func_80197FD0(&dir, &pos, &target, NULL, 0, 0, 256, 250, 0, 3);
+    }
+    time = arg0->unkC - 207;
+    if (time < 20) {
+        if (time == 0) {
+            D_800E3D70.vx = 677;
+            D_800E3D70.vy = -3571;
+            D_800E3D70.vz = D_801B1808 - 200;
+        }
+        func_80194B64(&D_801B3648->unk0.unk28, 0, 50, &D_800E3D78);
+        if (D_8019B3C8 == 0) {
+            func_80199278(arg0->unk28.unk060.mesh, &D_801B2858[time % 5], D_801B2880, 12, 7, 256);
+        }
+    }
+    time = arg0->unkC - 212;
+    if (time < 15) {
+        if (time == 0) {
+            func_80193E08(&D_801A38C8, arg0->unkD4, 416);
+        }
+        mtxReq.unk20 = 0;
+        mtxReq.unk24 = 0;
+        mtxReq.unk28 = (SVECTOR *)D_801B3648->unk8D0;
+        mtxReq.unk0.t[0] = D_800E3D78.vx;
+        mtxReq.unk0.t[1] = D_800E3D78.vy;
+        mtxReq.unk0.t[2] = D_800E3D78.vz;
+        func_80194D10(-0x80, -arg0->unk28.facing, &mtxReq.unk0);
+        CompMatrix(&D_800F02C8, &mtxReq.unk0, &mtxReq.unk0);
+        func_80194264(arg0->unkD4, func_801933A8, (EffectDrawRequest *)&mtxReq);
+    }
+    time = arg0->unkC - 227;
+    if (time < 20) {
+        SVECTOR pos;
+
+        if (time == 0) {
+            func_80193E08(&D_801ABDC8, arg0->unkD4, 472);
+        }
+        mtxReq.unk20 = 0;
+        mtxReq.unk24 = 0;
+        mtxReq.unk28 = (SVECTOR *)D_801B3648->unk8D0;
+        func_80194B64(&arg0->unk28, 0, 50, &pos);
+        mtxReq.unk0.t[0] = pos.vx;
+        mtxReq.unk0.t[1] = pos.vy;
+        mtxReq.unk0.t[2] = pos.vz;
+        func_80194D10(-0x80, -arg0->unk28.facing, &mtxReq.unk0);
+        CompMatrix(&D_800F02C8, &mtxReq.unk0, &mtxReq.unk0);
+        func_80194264(arg0->unkD4, func_801933A8, (EffectDrawRequest *)&mtxReq);
+    }
+    time = arg0->unkC - 237;
+    if (time < 20) {
+        if (time >= 10) {
+            if (time == 10) {
+                if (func_801902A4() != 0) {
+                    return 0;
+                }
+                func_80193E08(&D_8019E1F8, arg0->unkD4, 296);
+            }
+            mtxReq.unk20 = 0;
+            mtxReq.unk24 = 0;
+            mtxReq.unk28 = (SVECTOR *)D_801B3648->unk8D0;
+            mtxReq.unk0.m[0][0] = mtxReq.unk0.m[1][1] = mtxReq.unk0.m[2][2] = ONE;
+            mtxReq.unk0.m[0][1] = mtxReq.unk0.m[0][2] = mtxReq.unk0.m[1][0] = mtxReq.unk0.m[1][2] = mtxReq.unk0.m[2][0] = mtxReq.unk0.m[2][1] = 0;
+            mtxReq.unk0.t[0] = 0;
+            mtxReq.unk0.t[1] = 2000;
+            mtxReq.unk0.t[2] = 4000;
+            func_80194264(arg0->unkD4, func_801933A8, (EffectDrawRequest *)&mtxReq);
+        }
+    }
+    time = arg0->unkC - 257;
+    if (time < 46) {
+        if (time == 0) {
+            func_800C5490();
+        }
+        if (D_8019B3C8 == 0) {
+            // the match needs the loop to count down, with i-- before the calls
+            i = 4;
+            do {
+                i--;
+                func_80197248(D_801B2EB0, func_80197788() * D_801B2EB0[0] >> 15);
+            } while (i != 0);
+        }
+        if (time == 0) {
+            func_80193E08(&D_8019BE7C, arg0->unkD4, 180);
+        }
+        vecReq.unk8 = -0x80;
+        vecReq.unkC = 1;
+        vecReq.unkE = time;
+        vecReq.unk10 = (SVECTOR *)D_801B3648->unk8D0;
+        vecReq.unk0.vx = 0;
+        vecReq.unk0.vy = D_801B1804;
+        vecReq.unk0.vz = D_801B1800;
+        func_80194264(arg0->unkD4, func_8019389C, (EffectDrawRequest *)&vecReq);
+        if (time >= 20) {
+            if (time == 20) {
+                func_80193E08(&D_8019F4E8.unk0, D_8019F4E8.unk2764, sizeof(D_8019F4E8.unk2764));
+            }
+            if (D_8019B3C8 == 0) {
+                if (time >= 38) {
+                    D_800E3D70.vy += 384;
+                    D_800E3D78.vy += 384;
+                } else {
+                    D_800E3D70.vy -= 64;
+                    D_800E3D78.vy -= 64;
+                }
+            }
+            vecReq.unk8 = 0;
+            vecReq.unkC = 0;
+            // mtxReq.unk28 is never used here, but the match needs the store
+            vecReq.unk10 = mtxReq.unk28 = (SVECTOR *)D_801B3648->unk8D0;
+            vecReq.unk0.vx = 0;
+            vecReq.unk0.vy = D_801B1804 - 3000;
+            vecReq.unk0.vz = D_801B1800;
+            func_80194264(D_8019F4E8.unk2764, func_8019389C, (EffectDrawRequest *)&vecReq);
+        }
+    }
+    time = arg0->unkC - 303;
+    if (time < 16) {
+        if (time == 0) {
+            func_80193E08(&D_801ABDC8, arg0->unkD4, 292);
+            func_800B2A00(&D_801B1778, D_801A7B44, sizeof(func_80194F7C_arg0), 32);
+        }
+        for (j = 2; j != 0; j--) { // the match needs the count to go down
+            task = func_800B2A84(&D_801B1778, func_80194F7C);
+            if (task != NULL) {
+                task->unkC = 0;
+                task->unk10.vx = (func_800CEC38() & 0xFFF) - 2048;
+                offset = func_800CEC38() & 0xFFF;
+                task->unk10.vy = 0;
+                // the match needs depth, adding the difference directly gives other code
+                depth = D_801B1800 - 2048;
+                offset += depth;
+                task->unk10.vz = offset;
+                task->unk18.vx = (func_800CEC38() & 0x3F) - 32;
+                task->unk18.vz = (func_800CEC38() & 0x3F) - 32;
+                task->unk18.vy = -(func_800CEC38() & 0x7F) - 128;
+                task->unk20.vx = func_800CEC38();
+                task->unk20.vy = func_800CEC38();
+                task->unk20.vz = func_800CEC38();
+                task->unk28 = func_800CEC38();
+                task->unk29 = func_800CEC38();
+                task->unk2A = func_800CEC38();
+            }
+        }
+        vecReq.unk8 = -0x100;
+        vecReq.unkC = 0;
+        vecReq.unk10 = (SVECTOR *)D_801B3648->unk8D0;
+        vecReq.unk0.vx = vecReq.unk0.vy = 0;
+        vecReq.unk0.vz = D_801B1800;
+        mtxReq.unk28 = (SVECTOR *)D_801B3648->unk8D0; // never used, but the match needs the store
+        func_80194264(arg0->unkD4, func_8019389C, (EffectDrawRequest *)&vecReq);
+    }
+    time = arg0->unkC - 319;
+    if (time < 36) {
+        if (time == 0) {
+            func_80193E08((EffectPoseModel *)D_801B3648->unk28E9C, arg0->unkD4, 852);
+        }
+        vecReq.unk8 = -0x400;
+        vecReq.unkC = 0;
+        vecReq.unk10 = (SVECTOR *)D_801B3648->unk8D0;
+        vecReq.unk0.vx = vecReq.unk0.vy = 0;
+        vecReq.unk0.vz = D_801B1800;
+        mtxReq.unk28 = (SVECTOR *)D_801B3648->unk8D0; // never used, but the match needs the store
+        func_80194264(arg0->unkD4, func_8019389C, (EffectDrawRequest *)&vecReq);
+        if (D_8019B3C8 == 0) {
+            drift = 128 - time * 128 / 36;
+            D_800E3D70.vx += drift;
+            D_800E3D70.vy -= drift;
+            D_800E3D70.vz -= drift;
+        }
+    }
+    if (arg0->unkC == 73) {
+        func_80194DB8(&D_801B1834);
+    } else if (arg0->unkC == 78) {
+        func_80194E4C(&D_801B1838);
+    } else if (arg0->unkC == 79) {
+        func_80194DB8(&D_801B1834);
+    } else if (arg0->unkC == 80) {
+        func_80194DB8(&D_801B1838);
+    } else if (arg0->unkC == 81) {
+        func_80194DB8(&D_801B183C);
+    } else if (arg0->unkC == 227) {
+        func_80194DB8(&D_801B1838);
+    } else if (arg0->unkC == 228) {
+        func_80194DB8(&D_801B183C);
+    } else if (arg0->unkC == 229) {
+        func_80194DB8(&D_801B1840);
+    } else if (arg0->unkC == 248) {
+        func_80194DB8(&D_801B1834);
+    } else if (arg0->unkC == 250) {
+        func_80194DB8(&D_801B1834);
+    } else if (arg0->unkC == 253) {
+        func_80194DB8(&D_801B1834);
+    } else if (arg0->unkC == 257) {
+        func_80194DB8(&D_801B1838);
+    } else if (arg0->unkC == 258) {
+        func_80194DB8(&D_801B1834);
+    } else if (arg0->unkC == 259) {
+        func_80194DB8(&D_801B1838);
+    } else if (arg0->unkC == 315) {
+        func_80194DB8(&D_801B183C);
+    } else if (arg0->unkC == 316) {
+        func_80194DB8(&D_801B1838);
+    } else if (arg0->unkC == 317) {
+        func_80194DB8(&D_801B1834);
+    } else if (arg0->unkC == 318) {
+        func_80194DB8(&D_801B1838);
+    } else if (arg0->unkC == 319) {
+        func_80194DB8(&D_801B183C);
+    }
+    switch (arg0->unkC) {
+        case 0:
+            if (func_801902A4() != 0) {
+                return 0;
+            }
+            func_801901C0(505, D_801B3648->unk28E9C, 1);
+            func_801901C0(506, D_801B3648->unk28E9C, 1);
+            func_801901C0(507, D_801B3648->unk28E9C, 2);
+            break;
+        case 30:
+            if (func_801902A4() != 0) {
+                return 0;
+            }
+            func_801901C0(508, D_801B3648->unk28E9C, 2);
+            func_801901C0(509, D_801B3648->unk28E9C, 1);
+            func_801901C0(510, D_801B3648->unk28E9C, 3);
+            break;
+        case 60:
+            if (func_801902A4() != 0) {
+                return 0;
+            }
+            func_801901C0(511, D_801B3648->unk28E9C, 1);
+            func_801901C0(512, D_801B3648->unk3169C, 5);
+            break;
+        case 76:
+            if (func_801902A4() != 0) {
+                return 0;
+            }
+            func_801901C0(513, (u8 *)&D_8019B3CC, 5);
+            break;
+        case 85:
+            if (func_801902A4() != 0) {
+                return 0;
+            }
+            func_801901C0(514, D_801B3648->unk28E9C, 0);
+            func_801901C0(515, (u8 *)&D_801A38C8, 5);
+            break;
+        case 161:
+            if (func_801902A4() != 0) {
+                return 0;
+            }
+            func_801901C0(516, D_801B3648->unk28E9C, 0);
+            func_801901C0(517, (u8 *)&D_801ABDC8, 5);
+            func_801901C0(518, D_801B3648->unk28E9C, 1);
+            func_801901C0(519, D_801B3648->unk28E9C, 1);
+            func_801901C0(520, D_801B3648->unk28E9C, 3);
+            break;
+        case 211:
+            if (func_801902A4() != 0) {
+                return 0;
+            }
+            func_801901C0(521, (u8 *)&D_8019B3CC, 5);
+            func_801901C0(522, D_801B3648->unk28E9C, 1);
+            break;
+        case 256:
+            if (func_801902A4() != 0) {
+                return 0;
+            }
+            func_801901C0(523, D_801B3648->unk28E9C, 1);
+            func_801901C0(524, D_801B3648->unk28E9C, 3);
+            break;
+        case 276:
+            if (func_801902A4() != 0) {
+                return 0;
+            }
+            D_801B1788.unk0 = D_801B1788.unk4 = NULL;
+            D_801B3648->unk28E50 = 0;
+            func_801901C0(525, (u8 *)&D_801ABDC8, 5);
+            func_801901C0(526, D_801B3648->unk28E9C, 2);
+            break;
+        case 302:
+            if (func_801902A4() != 0) {
+                return 0;
+            }
+            D_801B17B8.unk0 = D_801B17B8.unk4 = NULL;
+            D_801B17A8.unk0 = D_801B17A8.unk4 = NULL;
+            D_801B1798.unk0 = D_801B1798.unk4 = NULL;
+            func_801901C0(527, D_801B3648->unk28E9C, 16);
+            break;
+        case 318:
+            if (func_801902A4() != 0) {
+                return 0;
+            }
+            break;
+    }
+    func_801901F8();
+    if (arg0->unkC == 351) {
+        stopVibration(arg0->unk10);
+    }
+    time = arg0->unkC - 232;
+    if (time < 35) {
+        SVECTOR pos;
+        SVECTOR target;
+        SVECTOR dir;
+
+        if (time == 0) {
+            func_800B2A00(&D_801B1788, D_801A7B44, sizeof(func_80195104_arg0), 64);
+        }
+        func_80194B64(&arg0->unk28, 0, 50, &pos);
+        target.vx = (func_80197788() & 0x7FF) - 1023;
+        target.vy = 0;
+        target.vz = D_801B1800 + (func_80197788() & 0x3FF) - 512;
+        dir.vx = (func_80197788() & 0xFF) - 128;
+        dir.vy = -(func_80197788() & 0x7F) - 64;
+        dir.vz = -(func_80197788() & 0x3F) - 64;
+        func_80197FD0(&dir, &pos, &target, NULL, 0, 0, 256, 250, 1, 2);
+    }
+    if (arg0->unkC == 0) {
+        func_801904B0();
+        func_800C4764(D_801B0C54, 1, 128);
+        D_800F02A0 = 0;
+        D_800FA500 = 288;
+        D_800E3D78.vx = 0;
+        D_800E3D78.vy = -5150;
+        D_800E3D78.vz = -723;
+        D_800E3D70.vx = 0;
+        D_800E3D70.vy = -3827;
+        D_800E3D70.vz = -1983;
+    } else if (arg0->unkC == 65) {
+        func_800C4764(D_801B0DEC, 1, 128);
+    } else if (arg0->unkC == 69) {
+        func_8019054C();
+        func_800C4A00(128, 1, 127);
+    } else if (arg0->unkC == 76) {
+        D_800E3D78.vx = 0;
+        D_800E3D78.vy = -652;
+        D_800E3D78.vz = D_801B1808;
+        D_800E3D70.vx = -1809;
+        D_800E3D70.vy = -356;
+        D_800E3D70.vz = D_801B1808 + 2276;
+    } else if (arg0->unkC == 126) {
+        func_801904B0();
+    } else if (arg0->unkC == 209) {
+        func_800C4764(D_801B10BC, 1, 128);
+    } else if (arg0->unkC == 212) {
+        func_8019054C();
+    } else if (arg0->unkC == 246) {
+        D_800E3D78.vx = -1134;
+        D_800E3D78.vy = -711;
+        D_800E3D78.vz = D_801B1800 - 264;
+        D_800E3D70.vx = 4313;
+        D_800E3D70.vy = -885;
+        D_800E3D70.vz = D_801B1800 + 3236;
+    } else if (arg0->unkC == 226) {
+        D_800E3D78.vx = -83;
+        D_800E3D78.vy = -1604;
+        D_800E3D78.vz = D_801B1808 - 2098;
+        D_800E3D70.vx = 2857;
+        D_800E3D70.vy = -553;
+        D_800E3D70.vz = D_801B1808 + 2568;
+        func_800C4A00(128, 1, 127);
+    } else if (arg0->unkC == 256) {
+        D_800E3D78.vx = 0;
+        D_800E3D78.vy = 0;
+        D_800E3D78.vz = D_801B1800;
+        D_800E3D70.vx = -4000;
+        D_800E3D70.vy = -4000;
+        D_800E3D70.vz = D_801B1800 + 4000;
+    } else if (arg0->unkC == 276) {
+        D_801B1804 = -4096;
+        D_800F02A0 = D_800F02B8;
+        D_800E3D78.vx = -17;
+        D_800E3D78.vy = -5387;
+        D_800E3D78.vz = D_801B1800 + 304;
+        D_800E3D70.vx = -430;
+        D_800E3D70.vy = -4188;
+        D_800E3D70.vz = D_801B1800 + 1176;
+    } else if (arg0->unkC == 277) {
+        func_800C4764(D_801B126C, 1, 128);
+    } else if (arg0->unkC == 302) {
+        D_801B1804 = 0;
+        D_800E3D78.vx = 0;
+        D_800E3D78.vy = -1291;
+        D_800E3D78.vz = D_801B1808 - 2362;
+        D_800E3D70.vx = 0;
+        D_800E3D70.vy = -2378;
+        D_800E3D70.vz = D_801B1808 + 3555;
+    } else if (arg0->unkC == 318) {
+        D_800E3D78.vx = 0;
+        D_800E3D78.vy = 0;
+        D_800E3D78.vz = D_801B1800;
+        D_800E3D70.vx = 4096;
+        D_800E3D70.vy = -4096;
+        D_800E3D70.vz = D_801B1800 - 4096;
+        func_800C4A00(128, 1, 127);
+    }
+    if (arg0->unkC == 345) {
+        func_800C00D8(D_801B1770->anims->parts, D_801B1770->anims->unk010);
+    }
+    if (arg0->unkC >= 355) {
+        func_800B2FF8(D_801B3648->unk2E50[0], &D_801B1844);
+        func_80194D74(1);
+        return 2;
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 s32 func_8019AFE0(func_8019AFE0_arg0 *arg0) {
     func_80199390_arg0 *task;

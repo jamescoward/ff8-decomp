@@ -8,6 +8,10 @@
 #include "battle/bc_object1.h"
 #include "effect/lib/fill.h"
 #include "psxsdk/inline_c.h"
+#include "battle/bc_object13.h"
+#include "battle/bc_object11.h"
+
+extern s32 D_801AFFA0[];
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -73,7 +77,22 @@ void func_801A3B08(D_801AFF9C_Struct *arg0) {
     D_801AFF9C->unk2 = 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_285/nonmatchings/effect_285_3B08", func_801A3B40);
+void func_801A3B40(s32 arg0) {
+    D_801AFF9C_Entry *entry = &D_801AFF9C->unk8[D_801AFF9C->unk4];
+
+    if (entry->unk0 < 3) {
+        func_800BB084(entry->unk4);
+        D_801AFF9C->unk1 = entry->unk0;
+    } else if (entry->unk0 < 5) {
+        D_801AFF9C->unk2 = 0;
+        func_800C49A8(entry->unk4, &D_801AFF9C->unk2);
+        D_801AFF9C->unk1 = entry->unk0 - 3;
+    } else {
+        D_801AFF9C->unk1 = 0;
+    }
+    D_801AFF9C->unk4++;
+    D_801AFF9C->unk0 = 0;
+}
 
 void func_801A3C10(s16 arg0, u8 *arg1, s16 arg2) {
     D_801AFF9C_Struct *queue = D_801AFF9C;
@@ -151,11 +170,28 @@ void func_801A3EA4(SVECTOR *arg0, SVECTOR *arg1) {
 
 INCLUDE_ASM("asm/ovl/effect_285/nonmatchings/effect_285_3B08", func_801A3F78);
 
-INCLUDE_ASM("asm/ovl/effect_285/nonmatchings/effect_285_3B08", func_801A40C8);
+void func_801A40C8(void) {
+    s32 i;
+
+    for (i = 0; i < 7; i++) {
+        D_801AFFA0[i] = D_800EF2D0[i].flags;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_285/nonmatchings/effect_285_3B08", func_801A4100);
 
-INCLUDE_ASM("asm/ovl/effect_285/nonmatchings/effect_285_3B08", func_801A41A8);
+POLY_F4 *func_801A41A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
+    arg4->x1 = arg4->x3 = 320;
+    arg4->y2 = arg4->y3 = 216;
+    setPolyF4(arg4);
+    setSemiTrans(arg4, 1);
+    arg4->y0 = arg4->y1 = arg4->x2 = arg4->x0 = 0;
+    arg4->r0 = arg0 * arg3 >> 12;
+    arg4->g0 = arg1 * arg3 >> 12;
+    arg4->b0 = arg2 * arg3 >> 12;
+    addPrim(&D_800FA5E8->frontOT[3], arg4);
+    return arg4 + 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_285/nonmatchings/effect_285_3B08", func_801A4264);
 

@@ -7,15 +7,3 @@
 INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_50D8", func_801A50D8);
 
 INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_50D8", func_801A51EC);
-
-INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_50D8", func_801A5348);
-
-INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_50D8", func_801A59AC);
-
-INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_50D8", func_801A5C14);
-
-INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_50D8", func_801A5E60);
-
-INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_50D8", func_801A60B8);
-
-INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_50D8", func_801A6340);

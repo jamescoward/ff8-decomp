@@ -6,6 +6,22 @@
 #include "effect.h"
 #include "battle/bc_object14.h"
 
+extern s32 D_801DD608;
+
+extern func_800B2A84_List D_801DD5F4;
+
+extern func_800B2A84_List D_801DC7D4;
+
+extern u8 *D_801DD604;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} D_801DC7D4_Node;
+
+static s32 func_801A4540(D_801DC7D4_Node *arg0);
+
 INCLUDE_ASM("asm/ovl/effect_149/nonmatchings/effect_149", func_801A0000);
 
 INCLUDE_ASM("asm/ovl/effect_149/nonmatchings/effect_149", func_801A0130);
@@ -76,6 +92,25 @@ static void func_801A3BE0(SubEntry *arg0, s32 arg1, SVECTOR *arg2) {
 
 INCLUDE_ASM("asm/ovl/effect_149/nonmatchings/effect_149", func_801A3D74);
 
-INCLUDE_ASM("asm/ovl/effect_149/nonmatchings/effect_149", func_801A4540);
+static s32 func_801A4540(D_801DC7D4_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801DD604, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
-INCLUDE_ASM("asm/ovl/effect_149/nonmatchings/effect_149", func_801A4598);
+static s32 func_801A4598(D_801DC7D4_Node *arg0) {
+    D_801DC7D4_Node *task;
+    s32 count;
+
+    D_801DD608 = (s32)((arg0->unkC & 1) ? D_801DD604 + 0xC000 : D_801DD604);
+    count = func_800B2B68(&D_801DD5F4);
+    if (count == 0) {
+        task = func_800B2A84(&D_801DC7D4, func_801A4540);
+        task->unkC = 0;
+        task->unkE = 0;
+    }
+    arg0->unkC++;
+    return (count == 0) * 2;
+}

@@ -1,7 +1,10 @@
 #ifndef EFFECT_PARAMS_H
 #define EFFECT_PARAMS_H
 
+#include "effect/effect_074_BA54.h"
+
 #define EFFECT_EMITTER_COUNT 0x13
 #define EFFECT_PARTICLE_COUNT 0x3B
+#define EFFECT_STRANDS_STATE D_801AFED4
 
 #endif /* EFFECT_PARAMS_H */

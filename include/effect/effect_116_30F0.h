@@ -41,9 +41,12 @@ typedef struct {
     /** 0x00C */ s16 unkC;
     /** 0x00E */ u8 padE[0x10 - 0xE];
     /** 0x010 */ s32 unk10;
-    /** 0x014 */ u8 pad14[0x28 - 0x14];
+    /** 0x014 */ s32 unk14;
+    /** 0x018 */ SVECTOR unk18;
+    /** 0x020 */ SVECTOR unk20;
     /** 0x028 */ BattleEffectSlot unk28;
-    /** 0x0C4 */ u8 padC4[0x8D0 - 0xC4];
+    /** 0x0C4 */ EffectMesh unkC4;
+    /** 0x0D4 */ s32 unkD4[511];
 } func_80199390_arg0; /* 0x8D0 */
 
 typedef struct {
@@ -52,15 +55,17 @@ typedef struct {
     /** 0x02E50 */ u8 unk2E50[2][D_801B3648_UNK2E50_SIZE];
     /** 0x28E50 */ s32 unk28E50;
     /** 0x28E54 */ D_801B364C_Struct unk28E54;
-    /** 0x28E9C */ u8 pad28E9C[0x2C6A4 - 0x28E9C];
-    /** 0x2C6A4 */ u8 unk2C6A4[0x8220];
+    /** 0x28E9C */ u8 unk28E9C[0x2C6A4 - 0x28E9C];
+    /** 0x2C6A4 */ u8 unk2C6A4[0x3169C - 0x2C6A4];
+    /** 0x3169C */ u8 unk3169C[0x348C4 - 0x3169C];
     /** 0x348C4 */ u8 unk348C4[0x4220];
-    /** 0x38AE4 */ u8 unk38AE4[0x3778];
+    /** 0x38AE4 */ u8 unk38AE4[0x3BA5C - 0x38AE4];
+    /** 0x3BA5C */ u8 unk3BA5C[0x3C25C - 0x3BA5C];
     /** 0x3C25C */ s16 unk3C25C[D_801B3648_UNK3C25C_COUNT];
-    /** 0x3C27C */ u8 pad3C27C[0x3C9FC - 0x3C27C];
+    /** 0x3C27C */ u8 unk3C27C[0x3C9FC - 0x3C27C];
     /** 0x3C9FC */ D_801B3648_Unk3C9FC unk3C9FC[D_801B3648_UNK3C9FC_COUNT];
     /** 0x3F1FC */ D_801B3648_Unk3C9FC *unk3F1FC;
-    /** 0x3F200 */ u8 pad3F200[0x1000];
+    /** 0x3F200 */ u8 unk3F200[0x1000];
     /** 0x40200 */ D_801B3648_Entry unk40200[D_801B3648_UNK40200_COUNT];
     /** 0x43A00 */ D_801B3648_Entry *unk43A00;
 } D_801B3648_Struct;

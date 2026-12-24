@@ -226,7 +226,12 @@ static s32 func_801B0B18(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_091/nonmatchings/effect_091_F4B4", func_801B0BC0);
+void func_801B0BC0(EffectEntity *entity) {
+    entity->unk04C = &D_801B25BC;
+    entity->unk056 = -0x40;
+    entity->unk052 = 7;
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_091/nonmatchings/effect_091_F4B4", func_801B0BEC);
 
@@ -350,7 +355,12 @@ INCLUDE_ASM("asm/ovl/effect_091/nonmatchings/effect_091_F4B4", func_801B1BDC);
 
 INCLUDE_ASM("asm/ovl/effect_091/nonmatchings/effect_091_F4B4", func_801B1CB0);
 
-INCLUDE_ASM("asm/ovl/effect_091/nonmatchings/effect_091_F4B4", func_801B1D04);
+void func_801B1D04(EffectEntity *entity) {
+    if (D_801B2454->unk48 == 1) {
+        func_800BFE1C(&entity->animSet->anims[entity->unk02A].parts[entity->unk02B]);
+        entity->pc++;
+    }
+}
 
 void func_801B1D84(EffectEntity *entity) {
     if (entity->wait == 0 || D_801B2454->unk4C == 1) {

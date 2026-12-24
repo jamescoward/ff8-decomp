@@ -4,6 +4,15 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "battle/bc_object9.h"
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} D_801D6CE0_Node;
+
+extern u8 *D_801D8930;
 
 typedef struct {
     /** 0x00 */ struct EffectAttachment unk00;
@@ -88,6 +97,12 @@ INCLUDE_ASM("asm/ovl/effect_192/nonmatchings/effect_192", func_801A27B0);
 
 INCLUDE_ASM("asm/ovl/effect_192/nonmatchings/effect_192", func_801A2894);
 
-INCLUDE_ASM("asm/ovl/effect_192/nonmatchings/effect_192", func_801A2AAC);
+static s32 func_801A2AAC(D_801D6CE0_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801D8930, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_192/nonmatchings/effect_192", func_801A2B04);

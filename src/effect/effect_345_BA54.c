@@ -43,9 +43,3 @@ void func_801ABA54(void) {
     g_effectDrawList->trail[5].vy = slot->unk03C << 16;
     g_effectDrawList->trail[5].vz = g_effectDrawList->trail[1].vz;
 }
-
-INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_BA54", func_801ABC6C);
-
-INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_BA54", func_801ABD78);
-
-INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_BA54", func_801ABE90);

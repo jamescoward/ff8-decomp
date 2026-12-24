@@ -6,6 +6,31 @@
 #include "effect/effect_287_3C54.h"
 #include "psxsdk/inline_c.h"
 
+extern func_800B2A84_List D_801B1794;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ u8 unkC;
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ SVECTOR *unk18;
+    /** 0x1C */ EffectMesh *unk1C;
+    /** 0x20 */ DVECTOR unk20[8];
+} func_801A492C_arg0;
+
+s32 func_801A492C(func_801A492C_arg0 *arg0);
+
+extern u8 D_801B1930[][128];
+
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ DVECTOR unk8;
+    /** 0x0C */ u8 padC[0x2];
+    /** 0x0E */ s16 unkE;
+} func_801A4100_arg0;
+
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ BattleSpriteAnim *unkC;
@@ -64,7 +89,75 @@ INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A3F50);
 
 INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A406C);
 
-INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A4100);
+void func_801A4100(func_801A4100_arg0 *arg0, func_801A4100_arg0 *arg1, DVECTOR *arg2, DVECTOR *arg3) {
+    s32 dx;
+    s32 dy;
+    s32 absY;
+    s32 absX;
+    s32 stepX;
+    s32 stepY;
+    s32 length;
+    s32 push;
+
+    if (arg0->unk0.vz < 0) {
+        return;
+    }
+    if (arg1 != NULL) {
+        if (arg1->unk0.vz < 0) {
+            return;
+        }
+        dy = arg1->unk0.vx - arg0->unk0.vx;
+        absY = dy < 0 ? -dy : dy;
+        if (absY >= 128) {
+            absY = 127;
+        }
+        dx = arg0->unk0.vy - arg1->unk0.vy;
+        absX = dx < 0 ? -dx : dx;
+        if (absX >= 128) {
+            absX = 127;
+        }
+        length = D_801B1930[absX][absY];
+        if (arg2 != NULL) {
+            if (length == 0) {
+                dx = arg3->vx = arg2->vx;
+                dy = arg3->vy = arg2->vy;
+            } else {
+                stepX = (dx << 12) / length;
+                stepY = (dy << 12) / length;
+                dx = stepX + arg2->vx;
+                dy = stepY + arg2->vy;
+                arg3->vx = stepX;
+                arg3->vy = stepY;
+                if (dx == 0 && dy == 0) {
+                    dx = stepX * 2;
+                    dy = stepY * 2;
+                }
+                length = (dx * dx + dy * dy) >> 13;
+                length = 0x4000 - length;
+                dx = (dx * length) >> 13;
+                dy = (dy * length) >> 13;
+            }
+        } else {
+            if (length == 0) {
+                arg0->unk0.vz = -1;
+                return;
+            }
+            dx = (dx << 12) / length;
+            dy = (dy << 12) / length;
+            arg3->vx = dx;
+            arg3->vy = dy;
+        }
+        push = 0x2080 / (arg0->unk0.vz + 0x400);
+        dx = (dx * push) >> 12;
+        dy = (dy * push) >> 12;
+    } else {
+        dx = dy = 0;
+    }
+    arg0->unk8.vx = arg0->unk0.vx + dx;
+    arg0->unk0.vx -= dx;
+    arg0->unk8.vy = arg0->unk0.vy + dy;
+    arg0->unk0.vy -= dy;
+}
 
 INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A4310);
 
@@ -78,7 +171,27 @@ static s32 func_801A4900(void) {
 
 INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A492C);
 
-INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A4FC0);
+s32 func_801A4FC0(EffectMesh *arg0, SVECTOR *arg1, SVECTOR *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    func_801A492C_arg0 *task;
+    DVECTOR *point;
+    s32 i;
+
+    task = func_800B2A84(&D_801B1794, func_801A492C);
+    if (task != NULL) {
+        task->unkC = 0;
+        task->unkE = arg4;
+        task->unkF = arg5;
+        task->unkD = arg3;
+        task->unk10 = *arg2;
+        task->unk18 = arg1;
+        task->unk1C = arg0;
+        for (point = task->unk20, i = 0; i < 8; i++, point++) {
+            point->vx = 0x80;
+            point->vy = 0;
+        }
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A5094);
 

@@ -1,0 +1,72 @@
+{
+ "asm/ovl/effect_144/nonmatchings/effect_144/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The overlay's entry point: it stores the animation set it is given, the first byte of that set's first part and its battle slot in globals, then sets up two task lists, one with a single 0x10-byte node running func_801A1F80 and one with room for 150 0x24-byte nodes, the first running func_801A1698. If the set's loaded flag is clear, it passes the overlay's two data blocks to func_800C3BE0 and func_800BB084, and it returns the first list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_144/nonmatchings/effect_144/func_801A0A90": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets up a 0xD0-byte work record from two data blocks (unk0 and unk4): it stores pointers to the data 8 bytes into the first block and 8 bytes past the offset each block starts with, fills in two rectangles that func_801A012C turns into texture window settings, and reduces unkCC modulo 128. It then passes the record, ordering table, depth shift and primitive buffer position to func_801A012C and returns the new buffer position, which its only caller, func_801A1410, stores in D_801CE000."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_144/nonmatchings/effect_144/func_801A0EDC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It takes a work struct whose first field points at a block of words, stores the address 8 bytes into that block at offset 0x1C, and stores the address 8 bytes past the byte offset held in the block's first word at offset 0x20. It then calls func_801A0B40 with the struct and the first of those addresses; its only caller, func_801A1698, runs it when its own counter at 0xC is 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_144/nonmatchings/effect_144/func_801A0F20": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A per-frame task that func_801A1698 starts when its own counter reaches 37. It draws the primitive data at D_801CBC3C at the node's position, with an X/Z scale that grows by a step that shrinks by an eighth each frame, and Y scale fixed at ONE. From frame 8 it sets a zero background colour and a depth value that rises each frame. It returns 2 once its counter passes 13 and 0 before that. While either of two battle state bits is set it still draws, but does not advance and returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_144/nonmatchings/effect_144/func_801A10C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It passes the node's vector at 0x10 and values derived from the field at 0x20 to func_800C96E4, then fills in a temporary sprite primitive with the animation D_801CB2D8 and the node's counter as its frame, and adds it to the ordering table. Unless one of two battle state bits is set, it then adds the values at 0x18 and 0x1C to the vector's x and z, reduces each of those values by a sixteenth, increments the counter and returns 2 once the counter is above 15, otherwise 0. Its address is taken in func_801A1698."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_144/nonmatchings/effect_144/func_801A11D0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A per-node callback that func_801A1698 passes to func_800B2A84 for the list D_801CDFEC. Each call sets up the transform from the node's position and scale and draws the sprite animation D_801CB2D8 at the frame held in the node's counter. Unless bit 0x1 or 0x200 of D_800EEC5C is set, it then adds the node's speed to its Y position, grows that speed by 1/64 and advances the counter. It returns 2 once the counter passes 15, and 0 otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_144/nonmatchings/effect_144/func_801A12BC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-node callback for the D_801CDFEC list, referenced by func_801A1698. It counts unkE down to zero and returns 0 while waiting, then on each call draws the sprite animation D_801CB1E4 at the node's position (unk10), with the frame capped at 4 and the colour darkening by 32 per step once unkC passes 4. unkC advances and the wait counts down only while battle state bits 0x001 and 0x200 are both clear, and it returns 2 once unkC goes above 7, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ }
+}

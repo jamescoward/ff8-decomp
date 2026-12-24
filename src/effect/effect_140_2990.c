@@ -13,6 +13,27 @@
 #include "battle/bc_object16.h"
 
 typedef struct {
+    /** 0x00 */ s32 *unk0;
+    /** 0x04 */ CVECTOR unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ u8 padC[0x2];
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ RECT unk10;
+    /** 0x18 */ RECT unk18;
+    /** 0x20 */ s32 *unk20;
+    /** 0x24 */ s32 *unk24;
+    /** 0x28 */ u8 pad28[0x8];
+    /** 0x30 */ s32 unk30;
+    /** 0x34 */ s32 unk34;
+    /** 0x38 */ SVECTOR unk38;
+    /** 0x40 */ SVECTOR unk40;
+    /** 0x48 */ SVECTOR unk48;
+    /** 0x50 */ SVECTOR unk50;
+} func_80195830_arg0;
+
+void *func_801953D4(func_80195830_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+
+typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
     /** 0x08 */ s32 unk8;
@@ -706,7 +727,13 @@ INCLUDE_ASM("asm/ovl/effect_140/nonmatchings/effect_140_2990", func_80195064);
 
 INCLUDE_ASM("asm/ovl/effect_140/nonmatchings/effect_140_2990", func_801953D4);
 
-INCLUDE_ASM("asm/ovl/effect_140/nonmatchings/effect_140_2990", func_80195830);
+void *func_80195830(func_80195830_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    s32 *file = arg0->unk0;
+
+    file = (s32 *)((u8 *)file + file[0]);
+    arg0->unk24 = file + 7;
+    return func_801953D4(arg0, arg1, arg2, arg3);
+}
 
 INCLUDE_ASM("asm/ovl/effect_140/nonmatchings/effect_140_2990", func_80195868);
 

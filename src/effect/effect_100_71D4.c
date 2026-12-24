@@ -3,5 +3,45 @@
  * @brief ChocoBocle
  */
 #include "common.h"
+#include "effect.h"
+#include "effect/lib/emit.h"
+#include "effect/lib/common.h"
+#include "effect/effect_100_71D4.h"
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_71D4", effectBuildMeshPacket);
+void effectBuildMeshPacket(EffectParticle *particle, EffectPoseStep *step) {
+    EffectPrimBuild *prim;
+
+    g_effectStackTop -= sizeof(EffectPrimBuild);
+    prim = (EffectPrimBuild *)g_effectStackTop;
+    prim->stream = particle->stream;
+    prim->flags = 0;
+    if (step->unk03A == 0) {
+        prim->flags = EFFECT_EMIT_TWO_SIDED | EFFECT_EMIT_G_TWO_SIDED;
+    }
+    if (particle->unk1CE != 0) {
+        prim->color = particle->color;
+        prim->flags |= EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
+        prim->depth = particle->unk1CE;
+    }
+    if (particle->copies == 1) {
+        u32 *ot;
+
+        gte_SetRotMatrix(&particle->mtx);
+        gte_SetTransMatrix(&particle->mtx);
+        ot = D_800FA5E8->ot;
+
+        g_effectPrimCursor = effectEmitStream(prim, ot, 2, g_effectPrimCursor);
+    } else {
+        s32 i;
+
+        for (i = 0; i < particle->copies; i++) {
+            particle->mtx.t[0] = particle->offsets[i].vx;
+            particle->mtx.t[1] = particle->offsets[i].vy;
+            particle->mtx.t[2] = particle->offsets[i].vz;
+            gte_SetRotMatrix(&particle->mtx);
+            gte_SetTransMatrix(&particle->mtx);
+            g_effectPrimCursor = effectEmitStream(prim, D_800FA5E8->ot, 2, g_effectPrimCursor);
+        }
+    }
+    g_effectStackTop += sizeof(EffectPrimBuild);
+}

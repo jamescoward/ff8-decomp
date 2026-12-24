@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_017/nonmatchings/effect_017_024C/func_801A0350": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A per-part callback that func_801A111C passes to effectPoseWalk. It returns early when the part's scale is zero, or when its depth is at least 4096 and its colour is zero. Otherwise it picks or interpolates the part's vertex frame, builds its matrix from the pose, the request's position and D_800F02C8, and passes a BattleEffectPrim packet to func_800CBC68, which advances D_801C5088."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_017/nonmatchings/effect_017_1038/func_801A1038": {
   "attempts": 1,
   "best_diff": 0,
@@ -18,6 +28,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_017/nonmatchings/effect_017_1038/func_801A111C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "This is the per-frame step of the task that func_801A15D4 starts for this effect, driven by the counter at 0xC. It calls func_800C4864 on the battle slot in D_801C5068 at counts 20 and 40, blends the slot's colour at 0x2C from two colours up to count 32, and adds 64 to the slot's Y position each frame below count 85. In that same period it spawns func_801A1038 sprite tasks at random around the position returned by func_800B3960, and from count 80 to 99 it also spawns a ring of them around the slot. At count 85 it calls func_800C2AB0 with 4 on each of the first three battle slots that has flag 0x2 set and the low two bits of unk8 clear. From count 50 it draws the posed model at the slot's position through func_801A0350. It stops the vibration at count 118 and returns 2 once the counter reaches 122, and 0 before that."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  },
  "asm/ovl/effect_017/nonmatchings/effect_017_1038/func_801A15D4": {
   "attempts": 1,

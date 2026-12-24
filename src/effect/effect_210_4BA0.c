@@ -11,6 +11,29 @@
 #include "effect/lib/pose.h"
 #include "battle/bc_object16.h"
 #include "effect/lib/rot.h"
+#include "battle/bc_object13.h"
+#include "battle/bc_object11.h"
+
+typedef struct {
+    /** 0x00 */ s32 *unk0;
+    /** 0x04 */ CVECTOR unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ u8 padC[0x2];
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ RECT unk10;
+    /** 0x18 */ RECT unk18;
+    /** 0x20 */ s32 *unk20;
+    /** 0x24 */ s32 *unk24;
+    /** 0x28 */ u8 pad28[0x8];
+    /** 0x30 */ s32 unk30;
+    /** 0x34 */ s32 unk34;
+    /** 0x38 */ SVECTOR unk38;
+    /** 0x40 */ SVECTOR unk40;
+    /** 0x48 */ SVECTOR unk48;
+    /** 0x50 */ SVECTOR unk50;
+} func_801A6A20_arg0;
+
+void *func_801A62D4(func_801A6A20_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -525,7 +548,22 @@ void func_801A5D58(D_801BD0F4_Struct *arg0) {
     D_801A8EE4 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A5D98);
+void func_801A5D98(s32 arg0) {
+    D_801BD0F4_Entry *entry = &D_801BD0F4->unk8[D_801BD0F4->unk4];
+
+    if (entry->unk0 < 3) {
+        func_800BB084(entry->unk4);
+        D_801BD0F4->unk1 = entry->unk0;
+    } else if (entry->unk0 < 5) {
+        D_801BD0F4->unk2 = 0;
+        func_800C49A8(entry->unk4, &D_801BD0F4->unk2);
+        D_801BD0F4->unk1 = entry->unk0 - 3;
+    } else {
+        D_801BD0F4->unk1 = 0;
+    }
+    D_801BD0F4->unk4++;
+    D_801BD0F4->unk0 = 0;
+}
 
 void func_801A5E68(s16 arg0, u8 *arg1, s16 arg2) {
     D_801BD0F4_Struct *queue = D_801BD0F4;
@@ -631,7 +669,13 @@ INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A62A4);
 
 INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A62D4);
 
-INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A6A20);
+void *func_801A6A20(func_801A6A20_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    s32 *file = arg0->unk0;
+
+    file = (s32 *)((u8 *)file + file[0]);
+    arg0->unk24 = file + 7;
+    return func_801A62D4(arg0, arg1, arg2, arg3);
+}
 
 INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A6A58);
 
@@ -649,7 +693,18 @@ INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A7798);
 
 INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A790C);
 
-INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A79D4);
+POLY_F4 *func_801A79D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
+    arg4->x1 = arg4->x3 = 320;
+    arg4->y2 = arg4->y3 = 216;
+    setPolyF4(arg4);
+    setSemiTrans(arg4, 1);
+    arg4->y0 = arg4->y1 = arg4->x2 = arg4->x0 = 0;
+    arg4->r0 = arg0 * arg3 >> 12;
+    arg4->g0 = arg1 * arg3 >> 12;
+    arg4->b0 = arg2 * arg3 >> 12;
+    addPrim(&D_800FA5E8->frontOT[3], arg4);
+    return arg4 + 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A7A90);
 

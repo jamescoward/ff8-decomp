@@ -1,8 +1,11 @@
 #ifndef EFFECT_PARAMS_H
 #define EFFECT_PARAMS_H
 
+#include "effect/effect_084_D6C8.h"
+
 #define EFFECT_EMITTER_COUNT 0x3
 #define EFFECT_PARTICLE_COUNT 0x27
 #define EFFECT_ROT_Y_NEGATED 1
+#define EFFECT_STRANDS_STATE D_801B4E68
 
 #endif /* EFFECT_PARAMS_H */

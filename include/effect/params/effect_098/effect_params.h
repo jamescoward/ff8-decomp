@@ -1,9 +1,12 @@
 #ifndef EFFECT_PARAMS_H
 #define EFFECT_PARAMS_H
 
+#include "effect/effect_098_9784.h"
+
 #define EFFECT_EMITTER_COUNT 0x27
 #define EFFECT_PARTICLE_COUNT 0x63
 #define EFFECT_ROT_Y_NEGATED 1
 #define EFFECT_QUAD_D_801D8F20 1
+#define EFFECT_STRANDS_STATE D_801A0A44
 
 #endif /* EFFECT_PARAMS_H */

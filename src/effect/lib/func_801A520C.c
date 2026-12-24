@@ -1,6 +1,7 @@
 #include "common.h"
 #include "battle.h"
 #include "effect.h"
+#include "effect_params.h"
 #include "psxsdk/libgpu.h"
 #include "psxsdk/inline_c.h"
 #include "effect/lib/common.h"
@@ -260,7 +261,11 @@ void func_801A5AD8(EffectEntity *entity) {
     work->unk0.unk0.frame = entity->unk050;
     work->unk0.unk0.flags = 0;
     work->unk0.unkB4 = entity->unk056;
+#if EFFECT_SPRITE_D_800FA5F0
+    D_800FA5F0 = (s32)func_801A5870(&work->unk0, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+#else
     g_effectPrimCursor = func_801A5870(&work->unk0, D_800FA5E8->ot, 2, g_effectPrimCursor);
+#endif
     func_800B36B8(sizeof(func_801A5AD8_scratch));
 }
 
@@ -289,7 +294,11 @@ void func_801A5D24(EffectEntity *entity) {
     work->unk0.unk0.frame = entity->unk050;
     work->unk0.unk0.flags = 0;
     work->unk0.unkB4 = entity->unk056;
+#if EFFECT_SPRITE_D_800FA5F0
+    D_800FA5F0 = (s32)func_801A5870(&work->unk0, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+#else
     g_effectPrimCursor = func_801A5870(&work->unk0, D_800FA5E8->ot, 2, g_effectPrimCursor);
+#endif
     func_800B36B8(sizeof(func_801A5AD8_scratch));
 }
 
@@ -335,7 +344,11 @@ void func_801A5F7C(EffectEntity *entity, s16 arg1) {
     draw->unk0.unk0.frame = entity->unk050;
     draw->unk0.unk0.flags = 0;
     draw->unk0.unkB4 = entity->unk056;
+#if EFFECT_SPRITE_D_800FA5F0
+    D_800FA5F0 = (s32)func_801A5870(&draw->unk0, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+#else
     g_effectPrimCursor = func_801A5870(&draw->unk0, D_800FA5E8->ot, 2, g_effectPrimCursor);
+#endif
     func_800B36B8(sizeof(func_801A6204_scratch));
     work = NULL;
 }
@@ -367,7 +380,11 @@ void func_801A6204(EffectEntity *entity, s16 arg1) {
     draw->unk0.unk0.frame = entity->unk050;
     draw->unk0.unk0.flags = 0;
     draw->unk0.unkB4 = entity->unk056;
+#if EFFECT_SPRITE_D_800FA5F0
+    D_800FA5F0 = (s32)func_801A5870(&draw->unk0, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+#else
     g_effectPrimCursor = func_801A5870(&draw->unk0, D_800FA5E8->ot, 2, g_effectPrimCursor);
+#endif
     func_800B36B8(sizeof(func_801A6204_scratch));
     work = NULL;
 }

@@ -8,11 +8,32 @@
 #include "effect.h"
 #include "effect/effect_106_152C.h"
 
+extern BattleSpritePrim *D_801D3638;
+
+extern BattleSpriteAnim D_801AA444;
+
+s32 func_801A1FC4(void);
+
+extern DVECTOR D_801AD544[];
+
 extern s32 D_801D3634;
 
 INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A152C);
 
-INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A15C8);
+void func_801A15C8(s16 arg0, MATRIX *arg1, s16 arg2) {
+    s32 sine = rsin(arg0) * arg2 >> 12;
+    s32 cosine = rcos(arg0) * arg2 >> 12;
+
+    arg1->m[0][0] = cosine;
+    arg1->m[0][1] = 0;
+    arg1->m[0][2] = sine;
+    arg1->m[1][0] = 0;
+    arg1->m[1][1] = arg2;
+    arg1->m[1][2] = 0;
+    arg1->m[2][0] = -sine;
+    arg1->m[2][1] = 0;
+    arg1->m[2][2] = cosine;
+}
 
 static void func_801A1668(s16 arg0, MATRIX *arg1) {
     s16 sin;
@@ -31,13 +52,36 @@ static void func_801A1668(s16 arg0, MATRIX *arg1) {
     arg1->m[2][2] = cos;
 }
 
-INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A16DC);
+static void func_801A16DC(s16 arg0, MATRIX *arg1) {
+    s16 sin;
+    s16 cos;
+
+    sin = rsin(arg0);
+    cos = rcos(arg0);
+    arg1->m[0][0] = cos;
+    arg1->m[0][1] = -sin;
+    arg1->m[0][2] = 0;
+    arg1->m[1][0] = sin;
+    arg1->m[1][1] = cos;
+    arg1->m[1][2] = 0;
+    arg1->m[2][0] = 0;
+    arg1->m[2][1] = 0;
+    arg1->m[2][2] = ONE;
+}
 
 INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A1750);
 
 INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A1908);
 
-INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A1D14);
+void func_801A1D14(SVECTOR *arg0, SVECTOR *arg1, s32 arg2) {
+    DVECTOR *turn = &D_801AD544[arg2 & 0xFFF];
+    s32 cosine = turn->vy;
+    s32 sine = -turn->vx;
+
+    arg1->vx = (arg0->vx * cosine - arg0->vy * sine) >> 12;
+    arg1->vy = (arg0->vx * sine + arg0->vy * cosine) >> 12;
+    arg1->vz = arg0->vz;
+}
 
 INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A1D94);
 
@@ -51,7 +95,23 @@ INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A1DCC);
 
 INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A1FC4);
 
-INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A2074);
+s32 func_801A2074(void) {
+    BattleSpritePrim *work;
+    s32 count;
+
+    work = func_800B3698(sizeof(BattleSpritePrim));
+    work->anim = &D_801AA444;
+    work->mtx.m[0][1] = work->mtx.m[0][2] = work->mtx.m[1][0] = work->mtx.m[1][2] = work->mtx.m[2][0] = work->mtx.m[2][1] = 0;
+    work->corners[0].vz = work->corners[1].vz = work->corners[2].vz = work->corners[3].vz = 0;
+    D_801D3638 = work;
+    work->clutRow[0] = D_801AA444.clutRow[0];
+    work->clutRow[1] = D_801AA444.clutRow[1];
+    work->clutRow[2] = D_801AA444.clutRow[2];
+    work->clutRow[3] = D_801AA444.clutRow[3];
+    count = func_801A1FC4();
+    func_800B36B8(sizeof(BattleSpritePrim));
+    return count;
+}
 
 INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A2114);
 

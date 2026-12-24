@@ -8,6 +8,12 @@
 #include "psxsdk/inline_c.h"
 
 typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ SVECTOR unk8[1];
+} func_801A2898_arg0;
+
+typedef struct {
     /** 0x0000 */ u8 unk0[64][0x20];
     /** 0x0800 */ u8 unk800[0x4E8];
     /** 0x0CE8 */ u8 unkCE8[0x1A2C - 0xCE8];
@@ -65,15 +71,66 @@ void func_801A2018(SVECTOR *arg0, SVECTOR *arg1) {
     gte_stsv(arg1);
 }
 
-INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A210C);
+POLY_F4 *func_801A210C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
+    arg4->x1 = arg4->x3 = 320;
+    arg4->y2 = arg4->y3 = 216;
+    setPolyF4(arg4);
+    setSemiTrans(arg4, 1);
+    arg4->y0 = arg4->y1 = arg4->x2 = arg4->x0 = 0;
+    arg4->r0 = arg0 * arg3 >> 12;
+    arg4->g0 = arg1 * arg3 >> 12;
+    arg4->b0 = arg2 * arg3 >> 12;
+    addPrim(&D_800FA5E8->frontOT[3], arg4);
+    return arg4 + 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A21C8);
 
 INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A227C);
 
-INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A2814);
+void func_801A2814(s16 arg0, s16 arg1, MATRIX *arg2) {
+    s32 *words = (s32 *)arg2;
+    s32 i;
+    s32 sine;
+    s32 cosine;
 
-INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A2898);
+    // The match needs the count to go down.
+    for (i = 5; i != 0; i--) {
+        *words++ = 0;
+    }
+    sine = rsin(arg0);
+    cosine = rcos(arg0);
+    arg2->m[2][0] = sine;
+    arg2->m[0][0] = cosine;
+    arg2->m[1][1] = arg1;
+    arg2->m[0][2] = -sine;
+    arg2->m[2][2] = cosine;
+}
+
+void func_801A2898(func_801A2898_arg0 *arg0) {
+    SVECTOR *v = &arg0->unk8[2];
+    s32 max = v->vz;
+    s32 min = max;
+    s32 i = arg0->unk4 - 1;
+
+    do {
+        if (v->vz < min) {
+            min = v->vz;
+        } else if (v->vz > max) {
+            max = v->vz;
+        }
+        i--;
+        v++;
+    } while (i != 0);
+    max -= min;
+    i = arg0->unk4;
+    v = arg0->unk8;
+    do {
+        v->pad = (v->vz << 12) / max;
+        i--;
+        v++;
+    } while (i != 0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A2918);
 

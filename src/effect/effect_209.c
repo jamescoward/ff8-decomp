@@ -5,6 +5,16 @@
 #include "common.h"
 #include "battle/bc_object11.h"
 #include "psxsdk/libcd.h"
+#include "effect.h"
+#include "battle/bc_object9.h"
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} D_801AD90C_Node;
+
+extern u8 *D_801AE73C;
 
 INCLUDE_ASM("asm/ovl/effect_209/nonmatchings/effect_209", func_801A0000);
 
@@ -95,6 +105,12 @@ INCLUDE_ASM("asm/ovl/effect_209/nonmatchings/effect_209", func_801A692C);
 
 INCLUDE_ASM("asm/ovl/effect_209/nonmatchings/effect_209", func_801A709C);
 
-INCLUDE_ASM("asm/ovl/effect_209/nonmatchings/effect_209", func_801A78F8);
+static s32 func_801A78F8(D_801AD90C_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801AE73C, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_209/nonmatchings/effect_209", func_801A7950);

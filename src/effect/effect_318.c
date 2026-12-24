@@ -4,24 +4,10 @@
 #include "effect/effect_318_32F4.h"
 #include "effect/effect_318.h"
 #include "battle/bc_object1.h"
+#include "battle/bc_object13.h"
+#include "battle/bc_object11.h"
 
 void func_801A0058(s32 arg0);
-
-typedef struct {
-    /** 0x00 */ s16 unk0;
-    /** 0x02 */ s16 unk2;
-    /** 0x04 */ u8 *unk4;
-} D_801AB9B0_Entry;
-
-typedef struct {
-    /** 0x00 */ u8 unk0;
-    /** 0x01 */ u8 unk1;
-    /** 0x02 */ u8 unk2;
-    /** 0x03 */ u8 unk3;
-    /** 0x04 */ u8 unk4;
-    /** 0x05 */ u8 pad5[3];
-    /** 0x08 */ D_801AB9B0_Entry unk8[0];
-} D_801AB9B0_Struct;
 
 extern D_801AB9B0_Struct *D_801AB9B0;
 
@@ -29,9 +15,30 @@ static func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     return func_801A48BC(arg0);
 }
 
-INCLUDE_ASM("asm/ovl/effect_318/nonmatchings/effect_318", func_801A0020);
+void func_801A0020(D_801AB9B0_Struct *arg0) {
+    D_801AB9B0 = arg0;
+    arg0->unk0 = 0;
+    D_801AB9B0->unk1 = 0;
+    D_801AB9B0->unk3 = D_801AB9B0->unk4 = 0;
+    D_801AB9B0->unk2 = 1;
+}
 
-INCLUDE_ASM("asm/ovl/effect_318/nonmatchings/effect_318", func_801A0058);
+void func_801A0058(s32 arg0) {
+    D_801AB9B0_Entry *entry = &D_801AB9B0->unk8[D_801AB9B0->unk4];
+
+    if (entry->unk0 < 3) {
+        func_800BB084(entry->unk4);
+        D_801AB9B0->unk1 = entry->unk0;
+    } else if (entry->unk0 < 5) {
+        D_801AB9B0->unk2 = 0;
+        func_800C49A8(entry->unk4, &D_801AB9B0->unk2);
+        D_801AB9B0->unk1 = entry->unk0 - 3;
+    } else {
+        D_801AB9B0->unk1 = 0;
+    }
+    D_801AB9B0->unk4++;
+    D_801AB9B0->unk0 = 0;
+}
 
 void func_801A0128(s16 arg0, u8 *arg1, s16 arg2) {
     D_801AB9B0_Struct *queue = D_801AB9B0;

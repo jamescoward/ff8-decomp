@@ -11,6 +11,19 @@
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
 #include "battle/bc_object16.h"
+#include "battle/bc_object13.h"
+#include "battle/bc_object11.h"
+
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ s16 unk4;
+} func_80197DFC_vec;
+
+typedef struct {
+    /** 0x0 */ func_80197DFC_vec unk0;
+    /** 0x6 */ func_80197DFC_vec unk6;
+} func_80197DFC_arg0;
 
 #define FUNC_80198F94_GTE_FLAGS 0x60000
 
@@ -555,7 +568,22 @@ void func_80196844(D_801A3E38_Struct *arg0) {
     D_8019DF38 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_80196884);
+void func_80196884(s32 arg0) {
+    D_801A3E38_Entry *entry = &D_801A3E38->unk8[D_801A3E38->unk4];
+
+    if (entry->unk0 < 3) {
+        func_800BB084(entry->unk4);
+        D_801A3E38->unk1 = entry->unk0;
+    } else if (entry->unk0 < 5) {
+        D_801A3E38->unk2 = 0;
+        func_800C49A8(entry->unk4, &D_801A3E38->unk2);
+        D_801A3E38->unk1 = entry->unk0 - 3;
+    } else {
+        D_801A3E38->unk1 = 0;
+    }
+    D_801A3E38->unk4++;
+    D_801A3E38->unk0 = 0;
+}
 
 void func_80196954(s16 arg0, u8 *arg1, s16 arg2) {
     D_801A3E38_Struct *queue = D_801A3E38;
@@ -691,7 +719,22 @@ INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_80197B60);
 
 INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_80197D30);
 
-INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_80197DFC);
+void func_80197DFC(func_80197DFC_arg0 *arg0, func_80197DFC_arg0 *arg1, s32 arg2) {
+    gte_lddp(0x1000 - arg2);
+    gte_ldsv(&arg0->unk0);
+    gte_gpf1();
+    gte_lddp(arg2);
+    gte_ldsv(&arg1->unk0);
+    gte_gpl1();
+    gte_stsv(&D_800E3D78);
+    gte_lddp(0x1000 - arg2);
+    gte_ldsv(&arg0->unk6);
+    gte_gpf1();
+    gte_lddp(arg2);
+    gte_ldsv(&arg1->unk6);
+    gte_gpl1();
+    gte_stsv(&D_800E3D70);
+}
 
 INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_80197EF4);
 
@@ -860,7 +903,18 @@ INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_8019ACBC);
 
 INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_8019AD3C);
 
-INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_8019AF60);
+POLY_F4 *func_8019AF60(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
+    arg4->x1 = arg4->x3 = 320;
+    arg4->y2 = arg4->y3 = 216;
+    setPolyF4(arg4);
+    setSemiTrans(arg4, 1);
+    arg4->y0 = arg4->y1 = arg4->x2 = arg4->x0 = 0;
+    arg4->r0 = arg0 * arg3 >> 12;
+    arg4->g0 = arg1 * arg3 >> 12;
+    arg4->b0 = arg2 * arg3 >> 12;
+    addPrim(&D_800FA5E8->frontOT[3], arg4);
+    return arg4 + 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_8019B01C);
 

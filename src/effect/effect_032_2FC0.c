@@ -9,6 +9,8 @@
 #include "effect/lib/sprite.h"
 #include "effect/lib/tint.h"
 
+static s32 func_801A35B8(EffectEntity *entity);
+
 static s32 func_801A36D4(EffectEntity *entity);
 
 static s32 func_801A38A8(EffectEntity *entity);
@@ -241,7 +243,12 @@ static void func_801A39CC(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A39E0);
+static void func_801A39E0(EffectEntity *entity) {
+    if (entity->wait == 0) {
+        effectSpawnTask(&D_801D24E0, func_801A35B8, 0x40, entity);
+        entity->pc++;
+    }
+}
 
 static void func_801A3A3C(EffectEntity *entity) {
     entity->unk063 = 1;

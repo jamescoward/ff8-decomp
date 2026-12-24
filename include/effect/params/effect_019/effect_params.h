@@ -1,8 +1,11 @@
 #ifndef EFFECT_PARAMS_H
 #define EFFECT_PARAMS_H
 
+#include "effect/effect_019_C118.h"
+
 #define EFFECT_EMITTER_COUNT 0x9
 #define EFFECT_PARTICLE_COUNT 0x45
 #define EFFECT_QUAD_D_801D8F20 1
+#define EFFECT_STRANDS_STATE D_801AF23C
 
 #endif /* EFFECT_PARAMS_H */

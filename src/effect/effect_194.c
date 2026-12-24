@@ -4,9 +4,18 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "battle/bc_object9.h"
 #include "battle/bc_object14.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/inline_c.h"
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} D_801E57A8_Node;
+
+extern u8 *D_801E73F8;
 
 typedef struct {
     /** 0x00 */ s32 *unk0;
@@ -784,6 +793,12 @@ INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A50AC);
 
 INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A5190);
 
-INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A53B0);
+static s32 func_801A53B0(D_801E57A8_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801E73F8, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A5408);

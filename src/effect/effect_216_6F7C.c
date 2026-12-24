@@ -7,6 +7,20 @@
 #include "effect/effect_216_6F7C.h"
 #include "battle/bc_object1.h"
 #include "effect/lib/rot.h"
+#include "psxsdk/inline_c.h"
+#include "battle/bc_object13.h"
+#include "battle/bc_object11.h"
+
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ s16 unk4;
+} func_801A8364_vec;
+
+typedef struct {
+    /** 0x0 */ func_801A8364_vec unk0;
+    /** 0x6 */ func_801A8364_vec unk6;
+} func_801A8364_arg0;
 
 void func_801A6FB4(s32 arg0);
 
@@ -38,7 +52,22 @@ void func_801A6F7C(D_801C3C48_Struct *arg0) {
     D_801C3C48->unk2 = 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A6FB4);
+void func_801A6FB4(s32 arg0) {
+    D_801C3C48_Entry *entry = &D_801C3C48->unk8[D_801C3C48->unk4];
+
+    if (entry->unk0 < 3) {
+        func_800BB084(entry->unk4);
+        D_801C3C48->unk1 = entry->unk0;
+    } else if (entry->unk0 < 5) {
+        D_801C3C48->unk2 = 0;
+        func_800C49A8(entry->unk4, &D_801C3C48->unk2);
+        D_801C3C48->unk1 = entry->unk0 - 3;
+    } else {
+        D_801C3C48->unk1 = 0;
+    }
+    D_801C3C48->unk4++;
+    D_801C3C48->unk0 = 0;
+}
 
 void func_801A7084(s16 arg0, u8 *arg1, s16 arg2) {
     D_801C3C48_Struct *queue = D_801C3C48;
@@ -107,7 +136,18 @@ INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A7338);
 
 INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A7424);
 
-INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A7628);
+POLY_F4 *func_801A7628(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
+    arg4->x1 = arg4->x3 = 320;
+    arg4->y2 = arg4->y3 = 216;
+    setPolyF4(arg4);
+    setSemiTrans(arg4, 1);
+    arg4->y0 = arg4->y1 = arg4->x2 = arg4->x0 = 0;
+    arg4->r0 = arg0 * arg3 >> 12;
+    arg4->g0 = arg1 * arg3 >> 12;
+    arg4->b0 = arg2 * arg3 >> 12;
+    addPrim(&D_800FA5E8->frontOT[3], arg4);
+    return arg4 + 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A76E4);
 
@@ -155,7 +195,22 @@ INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A8194);
 
 INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A8240);
 
-INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A8364);
+void func_801A8364(func_801A8364_arg0 *arg0, func_801A8364_arg0 *arg1, s32 arg2) {
+    gte_lddp(0x1000 - arg2);
+    gte_ldsv(&arg0->unk0);
+    gte_gpf1();
+    gte_lddp(arg2);
+    gte_ldsv(&arg1->unk0);
+    gte_gpl1();
+    gte_stsv(&D_800E3D78);
+    gte_lddp(0x1000 - arg2);
+    gte_ldsv(&arg0->unk6);
+    gte_gpf1();
+    gte_lddp(arg2);
+    gte_ldsv(&arg1->unk6);
+    gte_gpl1();
+    gte_stsv(&D_800E3D70);
+}
 
 INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A845C);
 

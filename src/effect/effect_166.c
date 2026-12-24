@@ -7,6 +7,22 @@
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/inline_c.h"
 
+extern s32 D_801D27E4;
+
+extern func_800B2A84_List D_801D27D0;
+
+extern func_800B2A84_List D_801D19B0;
+
+extern u8 *D_801D27E0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} D_801D19B0_Node;
+
+static s32 func_801AA1AC(D_801D19B0_Node *arg0);
+
 typedef struct {
     /** 0x00 */ s32 *unk0;
     /** 0x04 */ s32 *unk4;
@@ -752,6 +768,25 @@ INCLUDE_ASM("asm/ovl/effect_166/nonmatchings/effect_166", func_801A9234);
 
 INCLUDE_ASM("asm/ovl/effect_166/nonmatchings/effect_166", func_801A96FC);
 
-INCLUDE_ASM("asm/ovl/effect_166/nonmatchings/effect_166", func_801AA1AC);
+static s32 func_801AA1AC(D_801D19B0_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801D27E0, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
-INCLUDE_ASM("asm/ovl/effect_166/nonmatchings/effect_166", func_801AA204);
+static s32 func_801AA204(D_801D19B0_Node *arg0) {
+    D_801D19B0_Node *task;
+    s32 count;
+
+    D_801D27E4 = (s32)((arg0->unkC & 1) ? D_801D27E0 + 0xC000 : D_801D27E0);
+    count = func_800B2B68(&D_801D27D0);
+    if (count == 0) {
+        task = func_800B2A84(&D_801D19B0, func_801AA1AC);
+        task->unkC = 0;
+        task->unkE = 0;
+    }
+    arg0->unkC++;
+    return (count == 0) * 2;
+}

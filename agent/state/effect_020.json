@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_020/nonmatchings/effect_020/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The overlay's first function. It clears D_801D0300 and D_801D0304, sets up the task list D_801D06A0 and spawns a func_801A6B90 task in it, then fills that task's fields from the animation set passed in. If bit 0x1 of the set's flags is clear, it passes D_801A71A8 to func_800C3BE0 and D_801A725C to func_800BB084. It then points the four buffer pointers that func_801A6B90 switches between at D_801A725C and at offsets 0xA000 (used twice) and 0x14000 from it, sets up four more task lists, and returns &D_801D06A0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_020/nonmatchings/effect_020_2830/func_801A2B3C": {
   "attempts": 1,
   "best_diff": 0,
@@ -9,6 +19,16 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_020/nonmatchings/effect_020_2830/func_801A2F14": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It passes its entity argument straight to func_801A2C00 and does nothing else. It is the second of the three handlers that func_801A2F3C picks from by the entity's pc field, so it calls func_801A2C00 on every update while pc is 1, after func_801A2EBC has counted unk038.vx down to zero and advanced pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_020/nonmatchings/effect_020_2830/func_801A2F3C": {
   "attempts": 1,
   "best_diff": 0,
@@ -18,5 +38,164 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A5704": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Unless flag 0x4 is set in the entity's flags, it builds a matrix from the entity's rotation (0x44), position (0x1C) and scale (0x30), composes it with D_800F02C8 and loads it into the GTE. It then fills a 0x68-byte work record from the entity's data pointer (0x4C), colour (0x40) and two halfwords (0x50, 0x52), and passes it to func_801A4EC0, which returns the new g_effectPrimCursor. Its only caller, func_801A5B98, calls it twice per update, once for each of the two positions stored at 0x54."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A5AD4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "First of the three handlers that func_801A5B98 picks from by the entity's step counter at 0x29. It stores a pointer to the data at D_801A7148, sets the three scale values at 0x30 to 0x300, sets the Z rotation at 0x48 to a random value from 0 to 0xFFF, and advances the step counter; func_801A5704 later reads those fields to draw the entity."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A5B2C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Second entry of the three-handler table D_801A6DB8 that func_801A5B98 loads, after func_801A5AD4, which sets the entity up. Each call adds 0x20 to the s16 at 0x48; once the s16 at 0x24 is at least 8, it also lowers the value at 0x38 by 0xC0 and copies it to 0x30 and 0x34, and when that value reaches zero or below it is set to 0x10, EFFECT_FLAG_STOP is set and pc advances."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A5B98": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame update of the task that func_801A5D50 spawns. It runs the handler for the task's current step, then for each of two vector pairs adds 0x100 to the second vector's Y, reduces that vector by an eighth and adds a sixteenth of it to the first vector. It then calls func_801A5704 to draw the model once at each of the two resulting positions, advances the frame counter, and returns 2 after releasing its wait once the stop flag is set and its wait count is zero, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A5D50": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Spawns arg1 tasks that run func_801A5B98 from the pool D_801D5650, with the given entity as owner. For each task it fills two entries, copying the entity's position into the vector array at 0x54 and putting random values in the array at 0x74 (x and z from -0x2000 to 0x1FFF, y from -0x10FF to -0x100), which func_801A5B98 damps and adds to the positions each time it runs. Its only caller, func_801A5EBC, calls it with a count of 1 when the entity's counter at 0x24 is 0 and again when it is 1."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A5E40": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "First of the three handlers in the table D_801A6DC4, which func_801A5EBC copies and calls by the entity's pc. It points the entity's unk04C at D_801A6F9C, sets unk056 to -0x200 and unk052 to 15, and advances pc to the next handler."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A5E6C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Steps the entity's counter through effectStepCounter and, when that returns nonzero, sets the entity's stop and done flags and advances its handler index. It is the second entry of the three-entry handler table D_801A6DC4 that func_801A5EBC calls through."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A5EBC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Runs one frame of an effect entity. It calls one of three handlers (func_801A5E40, func_801A5E6C, func_801A5EB4) picked by the entity's pc, calls func_801A5D50 with a count of 1 while unk024 is 0 or 1 (which spawns one task running func_801A5B98), then calls func_801A5AD8 and adds one to unk024. When the stop flag is set and the wait count is zero it calls effectReleaseWait and returns 2; otherwise it returns 0. func_801A5F88 passes its address to effectSpawnTask, four times whenever unk024 reaches the next value in the table D_801D02EC."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A5F88": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "When the entity's frame counter (0x24) equals the entry of the s16 table D_801D02EC selected by the counter at 0x72, it advances that counter and spawns four func_801A5EBC tasks. Each task starts at the entity's position plus a random one of the 12 offsets in D_801D028C and a random -128 to 127 on each axis, and every second task has its x position negated. func_801A66D0 calls it once per update."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A6130": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function draws the battle slot numbered in entity->unk02C with only mesh part bit 0x2 enabled, and restores the slot's part mask afterwards. It builds a matrix from the entity's three angles (0x68, 0x6A, 0x6C) and position (0x58 to 0x5C), applies it to joint 1 of the slot's skeleton around a point 4416 units away in Y, composes that with the slot matrix and D_800F02C8, and passes the mesh to func_800BB1B4. Three handlers in the same file (func_801A6498, func_801A6558 and func_801A6600) call it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A6498": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "First handler in func_801A66D0's table. It starts a vibration from the data at D_801D5680 and keeps the returned id at 0x74, copies the position of the battle slot indexed by the entity's byte at 0x2C into the entity and lowers vy by 4416. It then clears bit 0x2 of that slot's 0x7C word, calls func_801A6130 on the entity and advances pc by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A6558": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Second of the four handlers that func_801A66D0 picks from by the entity's step counter. Once the entity's frame counter reaches 34, it spawns a func_801A2B3C task that plays the colour steps at D_801D027C, sets the vector at 0x60 to (288, -320, 32) and the counter at 0x70 to 24, calls func_800C2AB0 on battle slot 6 with 12, and advances the step. It calls func_801A6130 on the entity every frame, whether or not the step advances. The next handler, func_801A6600, adds the vector at 0x60 to the one at 0x58 and counts 0x70 down."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A6600": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Third entry in func_801A66D0's handler table, run each frame after func_801A6558 has set the vector at 0x60 and the counter at 0x70. It changes the two 12-bit values at 0x68 and 0x6C (which func_801A6130 passes to the X and Z matrix rotations) by -64 and +48, adds 40 to the Y part of the vector at 0x60, adds that vector to the one at 0x58, and counts 0x70 down. When the counter reaches zero it calls func_800AB11C(6), stops the vibration whose id is at 0x74, sets the stop flag and moves on to the next handler; it calls func_801A6130 every frame either way."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A66D0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame function of a task that func_801A6784 spawns. It calls one of four handlers chosen by the entity's pc byte, then calls func_801A5F88 and adds one to the counter at 0x24. Once the stop flag is set and the wait byte is 0, it calls effectReleaseWait and returns 2; otherwise it returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A699C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "While the entity's wait count at 0x28 is not zero it does nothing. Once the count is zero it spawns a task from the pool D_801D05A0 that runs func_801A5918 (which raises the level of the four battle tints step by step up to 0x400), with this entity as the owner, and advances the entity's pc by one. Its address sits in the handler table in this file's rodata, directly after func_801A6988."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A6B90": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Runs one frame of the overlay's top-level effect entity, which func_801A0000 references. It copies the matrix D_800F02C8 to the scratchpad and points D_801D0308 and D_801D030C at the copy, picks one of two sets of buffer pointers by the low bit of a frame counter, and calls the handler for the entity's current step. It then runs four task lists and adds up their func_800B2B68 return values in unk05E, and returns 2 once the stop flag is set and the wait count is zero, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

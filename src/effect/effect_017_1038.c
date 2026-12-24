@@ -7,11 +7,14 @@
 #include "effect.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object12b.h"
 #include "battle/bc_object13.h"
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
+#include "effect/effect_017_024C.h"
 #include "effect/effect_017_1038.h"
 #include "peripherals/vibration.h"
+#include "psxsdk/libc.h"
 
 typedef struct {
     /** 0x00 */ u8 pad0[0xC];
@@ -47,24 +50,27 @@ typedef struct {
 extern BattleSpriteAnim D_801A188C;
 extern EffectPoseModel D_801A19EC;
 extern u8 D_801A324C[];
+extern u8 D_801A34E0[];
+extern u8 D_801A35B8[];
 extern u8 D_801A36E8[];
 extern func_800B2A84_List D_801A37F8;
 extern func_800B2A84_List D_801A3808;
 extern func_800B2A84_List D_801A3818;
 extern u8 D_801A3828[];
+extern CVECTOR D_801C5048;
+extern u32 D_801C504C[6];
 extern EffectAnimSet *D_801C5064;
 extern BattleEffectSlot *D_801C5068;
 extern func_801A15D4_arg0 D_801C5074[1];
-extern void *D_801C5088;
 extern D_801C508C_data *D_801C508C;
 
-s32 func_801A1038(func_801A1038_arg0 *arg0);
+static s32 func_801A1038(func_801A1038_arg0 *arg0);
 
-s32 func_801A111C(func_801A111C_arg0 *arg0);
+static s32 func_801A111C(func_801A111C_arg0 *arg0);
 
 static s32 func_801A15D4(func_801A15D4_arg0 *arg0);
 
-s32 func_801A1038(func_801A1038_arg0 *arg0) {
+static s32 func_801A1038(func_801A1038_arg0 *arg0) {
     void **head;
     BattleSpritePrim *prim;
 
@@ -83,7 +89,105 @@ s32 func_801A1038(func_801A1038_arg0 *arg0) {
     return arg0->unkC > 12 ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_017/nonmatchings/effect_017_1038", func_801A111C);
+static s32 func_801A111C(func_801A111C_arg0 *arg0) {
+    SVECTOR pos;
+    func_801A0350_arg2 req;
+    func_801A1038_arg0 *task;
+    u32 time;
+    s32 angle;
+    s32 step;
+    s32 count;
+    s32 speed;
+
+    if (arg0->unkC == 20 || arg0->unkC == 40) {
+        func_800C4864(D_801C5068, 0, 0, 128);
+    }
+    time = arg0->unkC;
+    if (time < 85) {
+        if (time <= 32) {
+            LoadAverageCol(&D_800E3E80.r, &D_801C5048.r, time * ONE >> 5, ONE - (time * ONE >> 5), &D_801C5068->unk02C.cv.r);
+        }
+        D_801C5068->pos.vy += 64;
+    }
+    time = arg0->unkC - 80;
+    if (time < 20) {
+        count = (rsin(time * ONE / 40) >> 9) + 4;
+        angle = rand();
+        step = ONE / count;
+        // both loops over count only match when they count down
+        do {
+            task = func_800B2A84(&D_801A37F8, func_801A1038);
+            if (task != NULL) {
+                effectFillWords((s32 *)&task->unkC, 0, 5);
+                task->unk10.vx = task->unk18.vx = rcos(angle) >> 2;
+                task->unk10.vz = task->unk18.vz = rsin(angle) >> 2;
+                task->unk10.vx += D_801C5068->pos.vx;
+                task->unk10.vz += D_801C5068->pos.vz;
+                task->unk10.vy = D_801C5068->unk024;
+                speed = rand() & 0xFFF;
+                speed = speed - (speed >> 2) + 0x400;
+                task->unk18.vx = (task->unk18.vx * speed) >> 14;
+                task->unk18.vz = (task->unk18.vz * speed) >> 14;
+                task->unk10.pad = (rand() & 0xFFF) + 0x800;
+            }
+            count--;
+            angle += step;
+        } while (count != 0);
+    }
+    time = arg0->unkC;
+    if (time < 85) {
+        time %= 25;
+        count = 2;
+        func_800B3960(D_801C5068, 29, 0x400, &pos);
+        if (time == 0) {
+            func_800C4784(D_801A34E0, 0, &pos);
+        }
+        do {
+            if (time < (rand() * 20) >> 15) {
+                task = func_800B2A84(&D_801A37F8, func_801A1038);
+                if (task != NULL) {
+                    effectFillWords((s32 *)&task->unkC, 0, 5);
+                    task->unk10 = pos;
+                    task->unk10.pad = (rand() & 0x3FF) + 0x800;
+                    task->unk18.vx = (rand() & 0x3F) - 32;
+                    task->unk18.vy = (rand() & 0x3F) - 32;
+                    task->unk18.vz = (rand() & 0x3F) - 32;
+                }
+            }
+            count--;
+        } while (count != 0);
+    }
+    if (arg0->unkC == 85) {
+        if ((D_800EF2D0[0].flags & BATTLE_SLOT_FLAG_UNK02) && !(D_800EF2D0[0].unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK01 | BATTLE_SLOT_UNK8_FLAG_UNK02))) {
+            func_800C2AB0(&D_800EF2D0[0], 4);
+        }
+        if ((D_800EF2D0[1].flags & BATTLE_SLOT_FLAG_UNK02) && !(D_800EF2D0[1].unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK01 | BATTLE_SLOT_UNK8_FLAG_UNK02))) {
+            func_800C2AB0(&D_800EF2D0[1], 4);
+        }
+        if ((D_800EF2D0[2].flags & BATTLE_SLOT_FLAG_UNK02) && !(D_800EF2D0[2].unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK01 | BATTLE_SLOT_UNK8_FLAG_UNK02))) {
+            func_800C2AB0(&D_800EF2D0[2], 4);
+        }
+    }
+    if (arg0->unkC >= 50) {
+        if (arg0->unkC == 80) {
+            func_800C4784(D_801A35B8, 0, &D_801C5068->pos);
+        }
+        req.unk0.vx = D_801C5068->pos.vx;
+        req.unk0.vz = D_801C5068->pos.vz;
+        req.unk0.vy = D_801C5068->unk024;
+        req.unk8 = D_801C504C;
+        req.unkC = (SVECTOR *)D_801C508C->unk1B9C[0];
+        effectPoseWalk(arg0->unk14, func_801A0350, (EffectDrawRequest *)&req);
+    }
+    if (arg0->unkC == 118) {
+        stopVibration(arg0->unk10);
+    }
+    if (arg0->unkC >= 122) {
+        return 2;
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 static s32 func_801A15D4(func_801A15D4_arg0 *arg0) {
     func_801A111C_arg0 *task;

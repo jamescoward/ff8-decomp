@@ -7,7 +7,14 @@
 #include "effect/lib/spawn.h"
 #include "effect/effect_084_B25C.h"
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_B25C", func_801AB25C);
+void func_801AB25C(EffectEmitter *emitter) {
+    emitter->life--;
+    if (emitter->life <= 0) {
+        effectListRemove((EffectParticle *)emitter);
+        emitter->inUse = 0;
+        g_effectDrawList->count--;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_B25C", func_801AB2C4);
 

@@ -4,9 +4,18 @@
  */
 #include "common.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object13.h"
+#include "battle/bc_object16.h"
+#include "effect/effect_144.h"
 #include "effect/lib/emit_mode.h"
 
-extern s32 D_801CE000;
+extern void *D_801CE000;
+
+extern BattleSpriteAnim D_801CB1E4;
+
+extern BattleSpriteAnim D_801CB2D8;
+
+extern s32 D_801CBC3C[];
 
 extern u8 *D_801CDFFC;
 
@@ -24,32 +33,247 @@ typedef struct {
     /** 0x20 */ s16 unk20;
 } D_801CDFEC_Node;
 
-INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A0000);
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+} D_801CCABC_Node;
+
+#define D_801CCAAC_COUNT 1
+#define D_801CCACC_COUNT 150
+
+extern EffectAnimSet *D_801CCA9C;
+
+extern s32 D_801CCAA0;
+
+extern s32 D_801CCAA4;
+
+extern D_801CCABC_Node D_801CCAAC[];
+
+extern func_800B2A84_List D_801CCABC;
+
+extern D_801CDFEC_Node D_801CCACC[];
+
+extern u8 D_801A1FEC[];
+
+extern u8 D_801A29C4[];
+
+typedef struct {
+    /** 0x00 */ s32 *unk0;
+    /** 0x04 */ s32 *unk4;
+    /** 0x08 */ u8 pad8[0x1C - 0x8];
+    /** 0x1C */ s32 *unk1C;
+    /** 0x20 */ s32 *unk20;
+    /** 0x24 */ s32 *unk24;
+    /** 0x28 */ u8 pad28[0xA8 - 0x28];
+    /** 0xA8 */ RECT unkA8;
+    /** 0xB0 */ RECT unkB0;
+    /** 0xB8 */ u8 padB8[0xCC - 0xB8];
+    /** 0xCC */ s32 unkCC;
+} func_801A0EDC_arg0;
+
+static u8 *func_801A0A90(func_801A0EDC_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3);
+
+static void func_801A0EDC(func_801A0EDC_arg0 *arg0);
+
+static s32 func_801A0F20(D_801CDFEC_Node *arg0);
+
+static s32 func_801A10C4(D_801CDFEC_Node *arg0);
+
+static s32 func_801A11D0(D_801CDFEC_Node *arg0);
+
+static s32 func_801A12BC(D_801CDFEC_Node *arg0);
+
+static s32 func_801A1F80(D_801CCABC_Node *arg0);
+
+u8 *func_801A012C(func_801A0EDC_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3);
+
+void func_801A0B40(func_801A0EDC_arg0 *arg0, s32 *arg1);
+
+s32 func_801A1698(D_801CDFEC_Node *arg0);
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    D_801CCABC_Node *root;
+    D_801CDFEC_Node *task;
+
+    D_801CDFFC = D_801A29C4;
+    D_801CCA9C = arg0;
+    D_801CCAA0 = arg0->anims->parts->half[0].unk0;
+    D_801CCAA4 = arg0->slot;
+    func_800B2A00(&D_801CCABC, D_801CCAAC, sizeof(D_801CCAAC[0]), D_801CCAAC_COUNT);
+    root = func_800B2A84(&D_801CCABC, func_801A1F80);
+    root->unkC = 0;
+    func_800B2A00(&D_801CDFEC, D_801CCACC, sizeof(D_801CCACC[0]), D_801CCACC_COUNT);
+    task = func_800B2A84(&D_801CDFEC, func_801A1698);
+    task->unkC = 0;
+    task->unkE = 0;
+    task->unk20 = D_801CCA9C->anims->parts->half[0].unk0;
+    if (!(D_801CCA9C->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
+        func_800C3BE0(D_801A1FEC);
+        func_800BB084(D_801A29C4);
+    }
+    return &D_801CCABC;
+}
 
 INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A012C);
 
-INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A0A90);
+static u8 *func_801A0A90(func_801A0EDC_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3) {
+    s32 *first;
+    s32 *second;
+    s32 *cursor;
+
+    // advancing a copy of the pointer, instead of first + 2, is needed for the match
+    cursor = arg0->unk0;
+    first = cursor;
+    cursor += 2;
+    arg0->unk1C = cursor;
+    arg0->unk20 = (s32 *)((u8 *)first + first[0]); // first[0] is an offset in bytes
+    second = arg0->unk4;
+    arg0->unk24 = (s32 *)((u8 *)second + second[0]); // second[0] is an offset in bytes
+    arg0->unkA8.x = arg0->unkA8.y = 0;
+    arg0->unkA8.w = arg0->unkA8.h = 0;
+    arg0->unkB0.x = 0;
+    arg0->unkB0.y = 128;
+    arg0->unkB0.w = 128;
+    arg0->unkB0.h = 128;
+    arg0->unkCC %= 128;
+    arg0->unk20 += 2;
+    arg0->unk24 += 2;
+    return func_801A012C(arg0, arg1, arg2, arg3);
+}
 
 INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A0B40);
 
-INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A0EDC);
+static void func_801A0EDC(func_801A0EDC_arg0 *arg0) {
+    s32 *data;
+    s32 *cursor;
 
-INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A0F20);
+    // advancing a copy of the pointer, instead of data + 2, is needed for the match
+    cursor = arg0->unk0;
+    data = cursor;
+    cursor += 2;
+    arg0->unk1C = cursor;
+    arg0->unk20 = (s32 *)((u8 *)data + data[0]) + 2; // data[0] is an offset in bytes
+    func_801A0B40(arg0, arg0->unk1C);
+}
 
-INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A10C4);
+static s32 func_801A0F20(D_801CDFEC_Node *arg0) {
+    SVECTOR angle;
+    MATRIX mtx;
+    VECTOR scale;
+    BattleEffectPrim *prim;
 
-INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A11D0);
+    angle.vz = angle.vy = angle.vx = 0;
+    RotMatrix(&angle, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vz = arg0->unk1C;
+    scale.vy = ONE;
+    ScaleMatrix(&mtx, &scale);
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_801CBC3C;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02;
+    if (arg0->unkC >= 8) {
+        prim->unk08.bytes.bgR = prim->unk08.bytes.bgG = prim->unk08.bytes.bgB = 0;
+        prim->depth = (arg0->unkC - 8) * (ONE / 6);
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+    // func_800CBC68 takes and returns the primitive pointer as an s32.
+    D_801CE000 = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801CE000);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk1C += arg0->unk1E;
+    arg0->unk1E -= arg0->unk1E >> 3;
+    arg0->unkC++;
+    return (arg0->unkC > 13) * 2;
+}
 
-INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A12BC);
+static s32 func_801A10C4(D_801CDFEC_Node *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
+
+    func_800C96E4(&arg0->unk10, arg0->unk20, -(arg0->unk20 >> 3));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    head = &D_801CE000; // going through a pointer is needed for the match
+    prim->anim = &D_801CB2D8;
+    prim->frame = arg0->unkC;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk10.vx += arg0->unk18;
+    arg0->unk10.vz += arg0->unk1C;
+    arg0->unk18 -= arg0->unk18 >> 4;
+    arg0->unk1C -= arg0->unk1C >> 4;
+    arg0->unkC++;
+    return (arg0->unkC > 15) * 2;
+}
+
+static s32 func_801A11D0(D_801CDFEC_Node *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
+
+    func_800C96E4(&arg0->unk10, arg0->unk1C, -(arg0->unk1C >> 3));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    head = &D_801CE000; // going through a pointer is needed for the match
+    prim->anim = &D_801CB2D8;
+    prim->frame = arg0->unkC;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk10.vy += arg0->unk10.pad;
+    arg0->unk10.pad += arg0->unk10.pad >> 6;
+    arg0->unkC++;
+    return (arg0->unkC > 15) * 2;
+}
+
+static s32 func_801A12BC(D_801CDFEC_Node *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
+
+    if (arg0->unkE > 0) {
+        if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+            arg0->unkE--;
+        }
+        return 0;
+    }
+    func_800C96E4(&arg0->unk10, arg0->unk1C, -(arg0->unk1C >> 5));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = &D_801CB1E4;
+    prim->frame = (arg0->unkC > 4) ? 4 : arg0->unkC;
+    prim->flags = BATTLE_SPRITE_FLAG_UV_INSET;
+    if (arg0->unkC > 3) {
+        prim->colour.r = prim->colour.g = prim->colour.b = 128 - (arg0->unkC - 4) * 32;
+        prim->flags |= BATTLE_SPRITE_FLAG_COLOUR;
+    }
+    head = &D_801CE000; // going through a pointer is needed for the match
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unkC++;
+        return (arg0->unkC > 7) * 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A1410);
 
 INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A1698);
 
-static s32 func_801A1F80(D_801CDFEC_Node *arg0) {
+static s32 func_801A1F80(D_801CCABC_Node *arg0) {
     s32 done;
 
-    D_801CE000 = (s32)((arg0->unkC & 1) ? D_801CDFFC + 0xC000 : D_801CDFFC);
+    D_801CE000 = (arg0->unkC & 1) ? D_801CDFFC + 0xC000 : D_801CDFFC;
     done = (func_800B2B68(&D_801CDFEC) == 0) * 2;
     arg0->unkC++;
     return done;

@@ -3,9 +3,19 @@
  * @brief Ice Breath
  */
 #include "common.h"
+#include "battle.h"
+#include "battle/bc_object9.h"
 #include "effect/lib/func_801A0370.h"
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} D_801E819C_Node;
+
+extern u8 *D_801E8FCC;
 
 #define FUNC_801A0968_END (-1)
 
@@ -170,6 +180,12 @@ INCLUDE_ASM("asm/ovl/effect_173/nonmatchings/effect_173_0330", func_801A34D0);
 
 INCLUDE_ASM("asm/ovl/effect_173/nonmatchings/effect_173_0330", func_801A3790);
 
-INCLUDE_ASM("asm/ovl/effect_173/nonmatchings/effect_173_0330", func_801A3D48);
+static s32 func_801A3D48(D_801E819C_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801E8FCC, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_173/nonmatchings/effect_173_0330", func_801A3DA0);
