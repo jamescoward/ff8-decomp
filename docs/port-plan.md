@@ -488,7 +488,9 @@ the ones the story needs in the summary.
    and 14 to 27 of a battle's 67 (six encounters, four fights among them, with magic and summons called). In
    25 of these scenes, two frames each, at most 0.6% of the pixels are more than one colour step from the
    software renderer's. A readback, which stops the CPU and the GPU for each other on a console and costs
-   next to nothing in Azahar, happens in none of them. When reading Azahar's times, know that a call that
+   next to nothing in Azahar, happened in none of them but the battles' openings, where nobody had looked: each picture
+   there blends with the last in ten strips, and each strip was read back, some 160 in one opening. The renderer copies
+   the picture on the GPU now. When reading Azahar's times, know that a call that
    flushes the CPU's cache costs 35 µs there whatever its size (measured with 1 KB to 128 KB), which makes
    loading and fades look slower than they need be.
    The console's own numbers are in item 4: it keeps the full rate in everything tried. What is left from them:
@@ -499,9 +501,16 @@ the ones the story needs in the summary.
    to VSync there.
    Seventeen rooms of the other discs were timed too, those with the most models and the largest backgrounds
    among them. They take 4 to 18 ms, with one exception: room 976 on disc 4 takes 34 ms, 21 pictures a second. Its models draw each
-   face twice, opaque and then as a glow on top, which makes some 530 draw calls. The renderer can't reorder
-   those, since faces next to each other overlap. It would have to draw both kinds with the same GPU state.
-   Holding back the second pass of textures that need two doesn't help there (tried).
+   face twice, opaque and then as a glow on top, which makes some 530 draw calls. The renderer now keeps a batch open for
+   each of the two kinds and puts faces together that share no pixel. The monsters that appear when a battle starts are
+   drawn the same way: 270 draw calls where there were 2100, and 32 ms a picture where it was 59. Time room 976 again
+   when disc 4 is at hand: this was made with disc 1 only.
+   Battle effects: the 189 that had C on 24 December, whole or in part, were timed in Azahar in one battle, each until its
+   end or its first function with no C. No picture takes more than 63 ms of its 67, and all but eleven effects stay under
+   50. Only 146 reads back, seven times in one picture. Not timed: 76, which needs its own stage, 101, 301, and those that
+   load at `0x80190000` (6, 116, 140, 201 to 206, 291 and 325, Guardian Forces among them). To do it again, make
+   `port_effect_load`'s place in the battle load the effect you want in a scratch build, and time each picture until the
+   next effect loads.
 3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
 
    So far: done. All 163 stages are split and have C.
