@@ -13,6 +13,7 @@
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
 #include "effect/lib/rot.h"
+#include "effect/lib/func_801A0020.h"
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_116.h"
 #include "effect/effect_116_30F0.h"
@@ -26,6 +27,23 @@
 #define FUNC_80198C34_UNK20_COUNT 16
 
 #define D_801B3670_SIZE 128
+
+// func_801933A8 reads its request as this record instead of an EffectDrawRequest: it
+// starts with a matrix where that one has two pointers. The pose walk only passes it on.
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ s32 unk20;
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ s16 unk26;
+    /** 0x28 */ SVECTOR *unk28;
+} func_801933A8_arg2; /* 0x2C */
+
+// The offsets in unk8 are in bytes, measured from the start of the struct.
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8[0];
+} func_801933A8_model;
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -231,6 +249,8 @@ extern u8 D_801B3670[D_801B3670_SIZE][D_801B3670_SIZE];
 
 extern D_801B3648_Struct D_801B87F4;
 
+static void func_801933A8(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2);
+
 static void func_80193E08(EffectPoseModel *arg0, s32 *arg1, s32 arg2);
 
 static void func_80193F88(s32 arg0, func_80193F88_arg1 *arg1, s16 *arg2);
@@ -355,7 +375,137 @@ void func_801932A4(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTO
     func_801A0370_1(anim, frameA, frameB, t, out);
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801933A8);
+static void func_801933A8(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
+    func_801933A8_arg2 *req = (func_801933A8_arg2 *)arg2;
+    EffectPrimBuild *prim;
+    func_80190FC0_arg0 *texPrim;
+    func_801933A8_model *model;
+    EffectVertexAnim *anim;
+    SVECTOR *verts;
+    MATRIX m;
+    SVECTOR pos;
+    VECTOR scale;
+    MATRIX scaleMtx;
+
+    // The first two scale halves and the four colour bytes are read a word at a time.
+    if ((*(s32 *)arg1->scale | arg1->scale[2]) == 0) {
+        return;
+    }
+    if (arg1->depth >= ONE && *(u32 *)&arg1->colour == 0) {
+        return;
+    }
+    prim = func_800B3698(sizeof(EffectPrimBuild));
+    // EffectPartFn passes the pose state as an s32 array, and its first word holds the model's address.
+    model = (func_801933A8_model *)arg0[0];
+    anim = (EffectVertexAnim *)((u8 *)model + model->unk8[arg1->mesh]);
+    prim->stream = (s32 *)anim;
+    if (arg1->frameA == arg1->frameB) {
+        if (arg1->frameB == 0) {
+            verts = anim->frames;
+        } else {
+            verts = &anim->frames[arg1->frameB * anim->count];
+        }
+        prim->verts = (u32 *)verts;
+    } else if (arg1->weight == 0) {
+        if (arg1->frameA == 0) {
+            verts = anim->frames;
+        } else {
+            verts = &anim->frames[arg1->frameA * anim->count];
+        }
+        prim->verts = (u32 *)verts;
+    } else if (arg1->weight == ONE) {
+        if (arg1->frameB == 0) {
+            verts = anim->frames;
+        } else {
+            verts = &anim->frames[arg1->frameB * anim->count];
+        }
+        prim->verts = (u32 *)verts;
+    } else {
+        func_801932A4((EffectVertexAnim *)prim->stream, arg1->frameA, arg1->frameB, arg1->weight, req->unk28);
+        prim->verts = (u32 *)req->unk28;
+    }
+    if (arg1->unk004 & EFFECT_PART_POSE_UNK004_FLAG_40000) {
+        func_80193214((SVECTOR *)arg1->rot, &m);
+    } else {
+        effectMatrixSetRotZXY((SVECTOR *)arg1->rot, &m);
+    }
+    pos.vx = arg1->pos[0];
+    pos.vy = arg1->pos[1];
+    pos.vz = arg1->pos[2];
+    if (arg1->unk004 & EFFECT_PART_POSE_UNK004_FLAG_1000) {
+        gte_SetRotMatrix(&D_801B3650);
+        gte_ldv0(&pos);
+        gte_mvmva(1, 0, 0, 3, 0);
+        gte_stlvnl(&scale);
+        m.t[0] = scale.vx;
+        m.t[1] = scale.vy;
+        m.t[2] = scale.vz;
+        if (!(arg1->unk004 & EFFECT_PART_POSE_UNK004_FLAG_8000)) {
+            MulMatrix2(&D_801B3650, &m);
+        }
+    } else if (arg1->unk004 & EFFECT_PART_POSE_UNK004_FLAG_200) {
+        m.t[0] = pos.vx;
+        m.t[1] = pos.vy;
+        m.t[2] = pos.vz;
+    } else {
+        // These change nothing, but the original stores the three values a second time here.
+        pos.vx = pos.vx;
+        pos.vy = pos.vy;
+        pos.vz = pos.vz;
+        gte_SetRotMatrix(&req->unk0);
+        gte_ldv0(&pos);
+        gte_mvmva(1, 0, 0, 3, 0);
+        gte_stlvnl(m.t);
+        if (!(arg1->unk004 & EFFECT_PART_POSE_UNK004_FLAG_8000)) {
+            MulMatrix2(&req->unk0, &m);
+        }
+    }
+    m.t[0] += req->unk0.t[0];
+    m.t[1] += req->unk0.t[1];
+    m.t[2] += req->unk0.t[2];
+    if (*(s32 *)arg1->scale != ((ONE << 16) | ONE) || arg1->scale[2] != ONE) {
+        if (arg1->unk004 & EFFECT_PART_POSE_UNK004_FLAG_100) {
+            scaleMtx.m[0][0] = arg1->scale[0];
+            scaleMtx.m[1][1] = arg1->scale[1];
+            scaleMtx.m[2][2] = arg1->scale[2];
+            scaleMtx.m[1][2] = 0;
+            scaleMtx.m[0][2] = 0;
+            scaleMtx.m[2][1] = 0;
+            scaleMtx.m[0][1] = 0;
+            scaleMtx.m[2][0] = 0;
+            scaleMtx.m[1][0] = 0;
+            MulMatrix(&m, &scaleMtx);
+        } else {
+            scale.vx = arg1->scale[0];
+            scale.vy = arg1->scale[1];
+            scale.vz = arg1->scale[2];
+            ScaleMatrix(&m, &scale);
+        }
+    }
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+    prim->flags = EFFECT_EMIT_VERTS_SET | EFFECT_EMIT_TWO_SIDED | EFFECT_EMIT_G_TWO_SIDED;
+    prim->depth = arg1->depth;
+    if (prim->depth != 0) {
+        prim->flags |= EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
+        *(u32 *)&prim->color = *(u32 *)&arg1->colour;
+    }
+    if (req->unk24 != 0 && arg1->mesh == 0) {
+        D_801B180C = m;
+        texPrim = (func_80190FC0_arg0 *)prim; // func_80190FC0 reads the same memory with its own layout
+        texPrim->unk14.x = texPrim->unk14.y = 0;
+        texPrim->unk14.w = texPrim->unk14.h = 256;
+        texPrim->unk1C.x = texPrim->unk1C.y = 128;
+        texPrim->unk1C.w = 256;
+        texPrim->unk1C.h = 128;
+        texPrim->unk12 = (req->unk26 << 4) & 0x7F;
+        D_801B17FC = func_80190FC0(texPrim, D_800FA5E8->ot, 2, D_801B17FC);
+    } else {
+        prim->unk018 = req->unk20;
+        D_801B17FC = func_801A1C88(prim, D_800FA5E8->ot, 2, D_801B17FC);
+    }
+    func_800B36B8(sizeof(EffectPrimBuild));
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_8019389C);
 
