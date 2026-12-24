@@ -28,6 +28,11 @@
 
 s32 func_801A42C4(EffectMesh *arg0);
 
+typedef union {
+    s32 word;
+    s16 *ptr;
+} func_801A66F8_group;
+
 typedef struct {
     /** 0x00 */ u8 pad0[0x12];
     /** 0x12 */ u16 unk12[3];
@@ -84,6 +89,10 @@ typedef struct {
 #define FUNC_801A3540_COUNT 6
 #define FUNC_801A4C04_MASK_FFF 0xFFF
 #define FUNC_801A50D4_COUNT 0xFFF
+#define FUNC_801A66F8_CODE_E1000000 0xE1000000
+#define FUNC_801A66F8_FLAG_8 0x8
+#define FUNC_801A66F8_FLAG_2000000 0x2000000
+#define FUNC_801A66F8_MASK_2FFFFFF 0x2FFFFFF
 #define FUNC_801A7470_SIZE 20
 #define FUNC_801A8768_COUNT 4
 #define FUNC_801A882C_COUNT 4
@@ -2983,7 +2992,106 @@ void func_801A66E8(void) {
 void func_801A66F0(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801A66F8(void) {
+    D_801D7480_Struct *entry;
+    s32 *file;
+    s16 *args;
+    func_801A66F8_group group;
+    s16 *next;
+    MATRIX *matrix;
+    SVECTOR *source;
+    SVECTOR *point;
+    VECTOR *moved;
+    s32 value;
+    s32 count;
+
+    if (D_801D7480->unkB8[1].word == 0) {
+        args = D_801D7480->unkB8[0].ptr;
+        file = func_801A16FC(args[1]);
+        D_801D7480->unkD8 = file;
+        D_801D7480->unkB8[1].word = args[0];
+    }
+    D_801D7464->unk90.pointers.unk4 = D_801D7480->unkB8[0].ptr;
+    D_801D7464->unk60 = D_801D746C->unk7C;
+    D_801D7464->unk50 = D_801D7480->unk8C.pad | FUNC_801A66F8_CODE_E1000000;
+    D_801D7464->unk54 = D_801D7480->unk94.pad;
+    value = D_801D7480->unkCC & FUNC_801A66F8_MASK_2FFFFFF;
+    D_801D7464->unk84 = value;
+    D_801D7464->unk8C = value & FUNC_801A66F8_FLAG_2000000;
+    D_801D7464->unk5C = (s32)D_801D7468->unk4C;
+    D_801D7464->unk90.words.unk0 = (s32 *)(s32)D_801D7480->unkDE;
+    D_801D7464->unk90.words.unk8 = (u16)D_801D7480->unk9E;
+    file = D_801D7480->unkD8;
+    D_801D7464->unk68 = file;
+    D_801D7464->unk6C = (s32)GET_OFFSET(s16, file, file[2]);
+    D_801D7464->unk74 = GET_OFFSET(s16, file, file[5]);
+    D_801D7464->unk7C = D_801D746C->unk74.word;
+    D_801D7464->unk80 = (VECTOR *)((SVECTOR *)D_801D7464->unk7C + file[6]);
+    args = D_801D7464->unk90.pointers.unk4;
+    D_801D7464->unk78 = args[0];
+    entry = func_801A11DC(args[3]);
+    func_80026CF0();
+    matrix = func_801A1440(&entry->unk8C, D_801D7464->unk78 >> 8);
+    D_801D7464->unkF0.fields.unk4 = D_801D7480->unk8C.vx << 4;
+    D_801D7464->unkF0.fields.unk8 = D_801D7480->unk8C.vy << 4;
+    D_801D7464->unkF0.fields.unkC.word = D_801D7480->unk8C.vz << 4;
+    ScaleMatrix(matrix, (VECTOR *)&D_801D7464->unkF0.fields.unk4);
+    SetRotMatrix(matrix);
+    gte_ldtr((s32)entry->unk94.vx, (s32)entry->unk94.vy, (s32)entry->unk94.vz);
+    gte_ldv0(&D_801D7480->unk94);
+    gte_rt();
+    gte_mvlvtr();
+    source = (SVECTOR *)D_801D7464->unk74;
+    moved = D_801D7464->unk80;
+    for (count = file[6]; count > 0; count--) {
+        RotTrans(source, moved, &D_801D7464->unkF0.fields.unkC.word);
+        source++;
+        moved++;
+    }
+    group.word = D_801D7464->unk90.pointers.unk4[2];
+    moved = D_801D7464->unk80;
+    point = (SVECTOR *)D_801D7464->unk7C;
+    if (D_801D7464->unk78 & FUNC_801A66F8_FLAG_8) {
+        for (count = file[6]; count > 0; count--) {
+            point->vx = moved->vx;
+            point->vz = moved->vz;
+            value = (s16)moved->vy;
+            if (value > group.word) {
+                value = group.word;
+            }
+            point->vy = value;
+            point++;
+            moved++;
+        }
+    }
+    SetRotMatrix(&D_801D7610[0].mtx);
+    SetTransMatrix(&D_801D7610[0].mtx);
+    point = (SVECTOR *)D_801D7464->unk7C;
+    for (count = file[6]; count > 0; count--) {
+        value = RotTransPers(point, (s32 *)&point->vx, &D_801D7464->unkF0.fields.unkC.word, &D_801D7464->unkF0.fields.unkC.word);
+        *(s32 *)&point->vz = value;
+        point++;
+    }
+next_group:
+    group.word = D_801D7464->unk6C;
+    value = group.ptr[1];
+    if (value != -1) {
+        D_801D7464->unk70 = value;
+        next = group.ptr + 2;
+        D_801D7464->unk6C = (s32)next;
+        value = group.ptr[0];
+        group.word = D_801B05FC[value];
+        D_801D7464->unk58 = group.word * D_801D7464->unk70 + (s32)next;
+        D_801B050C[value]();
+        D_801D7464->unk6C = D_801D7464->unk58;
+        goto next_group;
+    }
+    D_801D746C->unk7C = D_801D7464->unk60;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_240/nonmatchings/effect_240", func_801A66F8);
+#endif
 
 void func_801A6AEC(void) {
 }
