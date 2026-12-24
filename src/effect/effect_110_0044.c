@@ -39,9 +39,15 @@ typedef struct {
 } func_801A1334_arg0;
 
 typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ SVECTOR unk10;
+} func_801A0BCC_arg1;
+
+typedef struct {
     /** 0x00 */ u8 pad0[0x20];
-    /** 0x20 */ u32 unk20;
-    /** 0x24 */ u8 pad24[0x38 - 0x24];
+    /** 0x20 */ func_801A0BCC_arg1 unk20;
 } func_801A0EDC_scratch;
 
 typedef struct {
@@ -108,6 +114,8 @@ static void func_801A00B8(s16 arg0, MATRIX *arg1);
 void *func_801A012C(func_801A0B44_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 void *func_801A0604(func_801A0B44_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 static void *func_801A0B44(func_801A0B44_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+s32 func_801A0BCC(EffectMesh *arg0, func_801A0BCC_arg1 *arg1);
+static void func_801A0D44(BattleEffectSlot *arg0, s32 arg1, SVECTOR *arg2);
 static s32 func_801A0E44(EffectMesh *arg0, u32 *arg1);
 static s32 func_801A0EDC(BattleEffectSlot *arg0);
 static s32 func_801A1418(func_801A1334_arg0 *arg0);
@@ -168,7 +176,31 @@ static void *func_801A0B44(func_801A0B44_arg0 *arg0, u32 *arg1, s32 arg2, void *
 
 INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A0BCC);
 
-INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A0D44);
+static void func_801A0D44(BattleEffectSlot *arg0, s32 arg1, SVECTOR *arg2) {
+    func_801A0EDC_scratch *scratch;
+    struct EffectAttachment *attachment;
+    struct EffectAttachment *model;
+    s32 found;
+
+    scratch = func_800B3698(sizeof(func_801A0EDC_scratch));
+    model = &arg0->unk060;
+    scratch->unk20.unk4 = arg1;
+    scratch->unk20.unk0 = arg0->unk07C;
+    func_800BD1B4(model, &arg0->mtx);
+    found = func_801A0BCC(model->mesh, &scratch->unk20);
+    func_800BC420(model);
+    if (found == 0) {
+        attachment = arg0->unk078;
+        if (attachment != NULL) {
+            scratch->unk20.unk0 = 0xFFFFFFFF;
+            func_800BD1B4(attachment, &arg0->mtx);
+            func_801A0BCC(attachment->mesh, &scratch->unk20);
+            func_800BC420(attachment);
+        }
+    }
+    *arg2 = scratch->unk20.unk8;
+    func_800B36B8(sizeof(func_801A0EDC_scratch));
+}
 
 static s32 func_801A0E44(EffectMesh *arg0, u32 *arg1) {
     s32 total = 0;
@@ -203,12 +235,12 @@ static s32 func_801A0EDC(BattleEffectSlot *arg0) {
     s32 count;
 
     scratch = func_800B3698(sizeof(func_801A0EDC_scratch));
-    scratch->unk20 = arg0->unk07C;
-    count = func_801A0E44(arg0->unk060.mesh, &scratch->unk20);
+    scratch->unk20.unk0 = arg0->unk07C;
+    count = func_801A0E44(arg0->unk060.mesh, &scratch->unk20.unk0);
     attachment = arg0->unk078;
     if (attachment != NULL) {
-        scratch->unk20 = 0xFFFFFFFF;
-        count += func_801A0E44(attachment->mesh, &scratch->unk20);
+        scratch->unk20.unk0 = 0xFFFFFFFF;
+        count += func_801A0E44(attachment->mesh, &scratch->unk20.unk0);
     }
     func_800B36B8(sizeof(func_801A0EDC_scratch));
     return count;
