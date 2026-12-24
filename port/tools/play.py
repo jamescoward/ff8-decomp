@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Play the game on the host program from a route: a list of things to do, each a line.
 
-    play.py --disc DISC [--out DIR] [--card DIR] [--real-time] [--program FILE] [--psxrel FILE] ROUTE...
+    play.py --disc DISC [--out DIR] [--card DIR] [--states FILE] [--real-time] [--program FILE] [--psxrel FILE] ROUTE...
     play.py --disc DISC [--out DIR] [--card DIR] --azahar ROUTE...
+    play.py --disc DISC.cue [--out DIR] [--card DIR] [--states FILE] --emulator ROUTE...
 
 A route that is "-" is read from standard input, and goes on after a line that fails. Movies and loading take
 a few vblanks more or less in each run, so buttons at fixed vblanks soon miss. A route says what to do instead,
@@ -34,6 +35,7 @@ The lines:
                         way
     drive X Y [N]       the same in a car
     roam N              on the world map, walk about for up to N vblanks, until a battle starts
+    wander N SEED       play at random for N vblanks: walk about, talk, open the menu, challenge to cards, fight
     fight N [BUTTON]    in a battle, tap Cross up to N times, until it is over and its result screens too. With a
                         button, tap that before every third Cross: "down" picks a character's second command
     flee N [BUTTON]     the same, but escape whenever the battle allows it
@@ -53,21 +55,30 @@ The program's log goes to DIR/log, and its memory cards are DIR/bu00 and DIR/bu1
 into the first card before the start. Everything in --out comes from the game: keep it in build/. The game runs
 as fast as it can without --real-time. --azahar plays the 3DS program instead, in the emulator
 (port/tools/azahar.py): there everything is in DIR/user, and DIR/game.log is the program's log at the end.
+--emulator plays the PS1 game itself, in PCSX-Redux (bash tools/emu/setup.sh), to see whether the port does the
+same. Its memory card is DIR/card.mcd, with --card's saves on it, and its saves are in DIR/bu00 at the end.
+--states FILE writes down g_gameState after each line, for play_compare.py.
 Exits with 1 when a line fails or the program stops.
 """
 import argparse
+import functools
 import heapq
 import math
+import operator
 import os
+import random
 import re
+import select
 import shutil
 import signal
 import socket
 import struct
 import subprocess
 import sys
+import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+EMULATOR = os.path.join(ROOT, "emu", "squashfs-root", "usr", "bin", "pcsx-redux")
 BUTTONS = {"l2": 0x1, "r2": 0x2, "l1": 0x4, "r1": 0x8, "triangle": 0x10, "circle": 0x20, "cross": 0x40,
            "square": 0x80, "select": 0x100, "start": 0x800, "up": 0x1000, "right": 0x2000, "down": 0x4000,
            "left": 0x8000, "none": 0}
@@ -83,6 +94,7 @@ CONTEXT_PARTY = CONTEXT_PLAYER = 0x12
 CONTEXT_CONTROL_OFF = 0x15  # unk015. userControlOff can stay set when the player is free again
 TITLE_FIELD = 75  # the intro and Game Over
 PARTY, PARTY_LOCK, BATTLE_PARTY = 0xAF4, 0xD22, 0xD38  # in g_gameState (include/gamestate.h)
+GAME_STATE_SIZE = 0x13A0  # of g_gameState
 ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
 CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
 POTION, PHOENIX_DOWN, G_RETURNER = 1, 7, 39
@@ -123,6 +135,49 @@ def holds(triangle, x, y):
     return min(sides) >= 0 or max(sides) <= 0
 
 
+def ps1_card(folder):
+    """A PS1 memory card's 128 KiB, with the saves of a folder, each a file with its name on the card."""
+    def frame(data):
+        data = data.ljust(127, b"\0")
+        return data + bytes([functools.reduce(operator.xor, data)])
+
+    header, directory, blocks = frame(b"MC"), [], []
+    for name in sorted(os.listdir(folder)) if folder else []:
+        with open(os.path.join(folder, name), "rb") as f:
+            data = f.read()
+        count = (len(data) + 0x1FFF) // 0x2000
+        for i in range(count):
+            here = len(blocks)
+            directory.append(frame(struct.pack("<IIH", 0x51 if i == 0 else 0x53 if i == count - 1 else 0x52,
+                                               count * 0x2000 if i == 0 else 0, here + 1 if i < count - 1 else 0xFFFF)
+                                   + (name.encode() if i == 0 else b"")))
+            blocks.append(data[i * 0x2000:(i + 1) * 0x2000].ljust(0x2000, b"\0"))
+    if len(blocks) > 15:
+        sys.exit("%s has more saves than fit on a card" % folder)
+    directory += [frame(struct.pack("<IIH", 0xA0, 0, 0xFFFF))] * (15 - len(blocks))
+    unused = frame(struct.pack("<IIH", 0xFFFFFFFF, 0, 0xFFFF))  # no sector of the card is broken
+    first = header + b"".join(directory) + unused * 20 + bytes(128 * 27) + header
+    return (first + b"".join(blocks)).ljust(0x20000, b"\0")
+
+
+def saves_on(card):
+    """The files of a PS1 memory card's 128 KiB: names and contents."""
+    for i in range(1, 16):
+        frame = card[i * 128:(i + 1) * 128]
+        data = b""
+        used, _, following = struct.unpack_from("<IIH", frame)
+        if used != 0x51:
+            continue
+        block = i
+        while True:
+            data += card[block * 0x2000:(block + 1) * 0x2000]
+            if following == 0xFFFF:
+                break
+            block = following + 1
+            following = struct.unpack_from("<H", card, block * 128 + 8)[0]
+        yield frame[10:30].split(b"\0")[0].decode(), data
+
+
 class Game:
     def __init__(self, args):
         self.at = symbols()
@@ -131,12 +186,18 @@ class Game:
         self.battles = "none"
         self.flee = False
         self.turn = {}  # for the field, the angle between the pad's directions and the field's axes
+        self.ps1 = args.emulator
         os.makedirs(self.out, exist_ok=True)
         if args.azahar:
             self.start_azahar(args)
+        elif args.emulator:
+            self.start_emulator(args)
         else:
             self.start_host(args)
         self.answer()
+        if args.emulator:
+            self.run(1200)  # the console's start takes that much longer than the port's
+        self.states = open(args.states, "w") if args.states else None
 
     def start_host(self, args):
         for card in ("bu00", "bu10"):
@@ -185,6 +246,50 @@ class Game:
         link.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         self.orders, self.answers = link.makefile("wb"), link.makefile("rb")
 
+    def start_emulator(self, args):
+        """The PS1 game answers the same orders, through play_emu.lua."""
+        orders, answers = (os.path.join(self.out, name) for name in ("orders", "answers"))
+        for pipe in (orders, answers):
+            if os.path.lexists(pipe):
+                os.remove(pipe)
+            os.mkfifo(pipe)
+        card = os.path.join(self.out, "card.mcd")
+        with open(card, "wb") as f:
+            f.write(ps1_card(args.card))
+        with open(os.path.join(self.out, "log"), "w") as log:
+            self.program = subprocess.Popen(
+                [EMULATOR, "-no-ui", "-safe", "-testmode", "-noupdate", "-softgpu", "-memcard1=" + card, "-iso",
+                 os.path.abspath(args.disc), "-run", "-dofile", os.path.join(ROOT, "port", "tools", "play_emu.lua")],
+                cwd=self.out, stdout=log, stderr=subprocess.STDOUT,
+                env=dict(os.environ, PLAY_ORDERS=orders, PLAY_ANSWERS=answers))
+        # An end of a pipe that is opened normally would wait for good for an emulator that didn't start.
+        answers = os.open(answers, os.O_RDONLY | os.O_NONBLOCK)
+        while True:
+            try:
+                orders = os.open(orders, os.O_WRONLY | os.O_NONBLOCK)
+                break
+            except OSError:
+                if self.program.poll() is not None:
+                    sys.exit("the emulator didn't start: see %s/log" % self.out)
+                time.sleep(0.1)
+        select.select([answers], [], [])
+        for pipe in (orders, answers):
+            os.set_blocking(pipe, True)
+        self.orders, self.answers = os.fdopen(orders, "wb"), os.fdopen(answers, "rb")
+
+        def end():
+            self.program.kill()
+            self.program.wait()
+            saves = os.path.join(self.out, "bu00")
+            shutil.rmtree(saves, ignore_errors=True)
+            os.makedirs(saves)
+            with open(card, "rb") as f:
+                for name, data in saves_on(f.read()):
+                    with open(os.path.join(saves, name), "wb") as g:
+                        g.write(data)
+
+        self.end = end
+
     def answer(self):
         try:
             line = self.answers.readline().decode()
@@ -202,6 +307,9 @@ class Game:
             raise Stop("the program stopped at about vblank %d: see %s/log" % (self.vblank, self.out))
 
     def run(self, vblanks):
+        """The port stops once for each picture of a field or the world map, which is two of the PS1's vblanks."""
+        if self.ps1 and self.mode() in (MODES["field"], MODES["world"]):
+            vblanks *= 2
         self.order("run %d" % vblanks)
         self.vblank = int(self.answer().split()[1])
 
@@ -218,10 +326,19 @@ class Game:
 
     def frame(self, name):
         self.order("frame")
-        width, height = map(int, self.answer().split()[1:])
-        pixels = self.answers.read(width * height * 3)
+        width, height, size = map(int, (self.answer().split()[1:] + ["3"])[:3])
+        pixels = self.answers.read(width * height * size)
+        if size == 2:
+            colours = struct.unpack("<%dH" % (width * height), pixels)
+            pixels = bytes((c >> shift & 31) << 3 for c in colours for shift in (0, 5, 10))
         with open(os.path.join(self.out, name + ".ppm"), "wb") as f:
             f.write(b"P6\n%d %d\n255\n" % (width, height) + pixels)
+
+    def write_state(self, place, line):
+        if self.states:
+            state = self.value("g_gameState", "%ds" % GAME_STATE_SIZE).hex()
+            self.states.write("\t".join([place, line, str(self.mode()), str(self.field()), state]) + "\n")
+            self.states.flush()
 
     def field(self):
         return self.value("g_curFieldId", "H")
@@ -593,13 +710,14 @@ class Game:
         raise Stop("still at %d %d" % self.world_place())
 
     def await_(self, what, now, want, vblanks):
-        for _ in range(0, vblanks, 4):
+        for _ in range(0, vblanks * (4 if self.ps1 else 1), 4):  # its movies and loading take their real time
             if now() == want:
                 break
             self.run(4)
         else:
             raise Stop("%s is %d, not %d" % (what, now(), want))
-        self.hold(0, 1 if what != "field" else 30 if self.flee else 100)  # the field's data comes after its number
+        loading = 150 if self.ps1 else 30 if self.flee else 100
+        self.hold(0, loading if what == "field" else 1)  # the field's data comes after its number
 
 
 def tap(game, held, times, until=lambda: False):
@@ -609,6 +727,30 @@ def tap(game, held, times, until=lambda: False):
         if until():
             return True
     return until()
+
+
+def wander(game, vblanks, seed):
+    pick, end = random.Random(seed), game.vblank + vblanks
+    ways = [buttons(name) for name, _ in WAYS]
+    presses = ["cross"] * 12 + ["down", "up", "left", "right"] * 2 + ["triangle"] * 3 + ["square", "circle"]
+    while game.vblank < end:
+        what = pick.random()
+        try:
+            if game.mode() == MODES["field"] and what < 0.3 and game.loaded():
+                exits, others = [line for _, line in game.exits()], game.others()
+                lines = [game.line(i) for i in range(game.value("g_fieldLineCount", "B"))]
+                if what < 0.15 and others:
+                    game.walk(*pick.choice(others))
+                    tap(game, BUTTONS[pick.choice(["cross", "square"])], 1)
+                elif exits + lines:
+                    game.over(pick.choice(exits + lines))
+            elif game.mode() in (MODES["field"], MODES["world"]) and what < 0.6:
+                game.hold(pick.choice(ways), pick.randrange(10, 120))
+            else:
+                tap(game, buttons(pick.choice(presses)), pick.randrange(1, 5))
+        except Stop:
+            if game.program.poll() is not None:
+                raise  # otherwise a scene holds the player
 
 
 def fight(game, times, other="none", flee=False):
@@ -749,6 +891,8 @@ def do(game, line):
         else:
             raise Stop("no battle in %d vblanks" % n[0])
         game.hold(0, 1)
+    elif name == "wander":
+        wander(game, *n)
     elif name == "fight":
         fight(game, n[0], *words[1:])
     elif name == "flee":
@@ -804,6 +948,7 @@ def play(game, route, lines):
                 saved, tries = number, 5
             else:
                 do(game, line)
+                game.write_state("%s:%d" % (os.path.basename(route), number), line)
         except Stop as e:
             print("play: %s:%d: %s: %s" % (route, number, line, e), flush=True)
             if isinstance(e, Lost) and tries:
@@ -822,8 +967,10 @@ def main():
     ap.add_argument("--disc", required=True)
     ap.add_argument("--out", default="build/port/play")
     ap.add_argument("--card")
+    ap.add_argument("--states")
     ap.add_argument("--real-time", action="store_true")
     ap.add_argument("--azahar", action="store_true")
+    ap.add_argument("--emulator", action="store_true")
     ap.add_argument("--program", default="build/port/host/ff8")
     ap.add_argument("--psxrel", default="build/port/psxrel.bin")
     ap.add_argument("route", nargs="+")
