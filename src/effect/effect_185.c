@@ -79,6 +79,8 @@ extern SVECTOR D_8019E214[];
 
 extern BattleSpriteAnim D_8019DB00;
 
+extern BattleSpriteAnim D_8019DD20;
+
 extern s32 D_8019EDEC[];
 
 extern s32 D_801A2A1C[];
@@ -106,7 +108,7 @@ typedef struct {
     /** 0x04 */ s16 unk4;
     /** 0x06 */ s16 unk6;
     /** 0x08 */ SVECTOR unk8;
-    /** 0x10 */ u8 pad10[0x12 - 0x10];
+    /** 0x10 */ s16 unk10;
     /** 0x12 */ s16 unk12;
     /** 0x14 */ s16 unk14;
     /** 0x16 */ s16 unk16;
@@ -115,6 +117,7 @@ typedef struct {
 #define D_801AFD24_UNK0_FLAG_1 0x1
 #define D_801AFD24_UNK0_FLAG_2 0x2
 #define D_801AFD24_UNK0_FLAG_4 0x4
+#define D_801AFD24_UNK0_FLAG_200 0x200
 
 #define D_801AFD24_COUNT 150
 
@@ -445,6 +448,7 @@ static void func_80198698(void);
 static s32 func_80198714(D_801B0E14_Node *arg0);
 static s32 func_80198A28(D_801B0E14_Node *arg0);
 static s32 func_80198BE4(D_801B0E14_Node *arg0);
+static s32 func_80199184(D_801B0E14_Node *arg0);
 static s32 func_801995FC(D_801B0E14_Node *arg0);
 static void func_80199824(void);
 static s32 func_80199A34(D_801B0E14_Node *arg0);
@@ -1986,7 +1990,75 @@ static s32 func_80198BE4(D_801B0E14_Node *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80198D08);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80199184);
+static s32 func_80199184(D_801B0E14_Node *arg0) {
+    BattleSpritePrim *prim;
+    s32 active;
+    s32 angle;
+    s32 length; // used for both the position and the speed, which the match needs
+    s32 i;
+    s32 j;
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    active = 0;
+    prim->anim = &D_8019DD20;
+    prim->flags = BATTLE_SPRITE_FLAG_UV_INSET;
+    for (i = 0; i < D_801AFD24_COUNT; i++) {
+        if (D_801AFD24[i].unk0 & D_801AFD24_UNK0_FLAG_200) {
+            prim->frame = D_801AFD24[i].unk4;
+            func_800C96E4(&D_801AFD24[i].unk8, D_801AFD24[i].unk6, -(D_801AFD24[i].unk6 >> 4));
+            D_800FA5F0 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801AFD24[i].unk4++;
+                if ((s16)prim->nextOffset < 0) {
+                    D_801AFD24[i].unk0 = 0;
+                } else {
+                    D_801AFD24[i].unk6 += D_801AFD24[i].unk6 >> 6;
+                    D_801AFD24[i].unk8.vx += D_801AFD24[i].unk10;
+                    D_801AFD24[i].unk8.vz += D_801AFD24[i].unk14;
+                    D_801AFD24[i].unk10 -= D_801AFD24[i].unk10 >> 3;
+                    D_801AFD24[i].unk14 -= D_801AFD24[i].unk14 >> 3;
+                    active++;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC >= 0 && arg0->unkC < 31) {
+        for (i = 0; i < 6; i++) {
+            for (j = 0; j < D_801AFD24_COUNT; j++) {
+                if (D_801AFD24[j].unk0 == 0) {
+                    break;
+                }
+            }
+            if (j >= D_801AFD24_COUNT) {
+                break;
+            }
+            D_801AFD24[j].unk0 = D_801AFD24_UNK0_FLAG_200;
+            D_801AFD24[j].unk4 = 0;
+            D_801AFD24[j].unk6 = rand() % 1152 + 896;
+            angle = rand() % 4096;
+            length = rand() % 450 + 400;
+            D_801AFD24[j].unk8.vx = length * rcos(angle) >> 12;
+            D_801AFD24[j].unk8.vy = -(rand() % 200);
+            D_801AFD24[j].unk8.vz = length * rsin(angle) >> 12;
+            ApplyMatrixSV(&D_801B0E34, &D_801AFD24[j].unk8, &D_801AFD24[j].unk8);
+            D_801AFD24[j].unk8.vx += D_801B0E34.t[0];
+            D_801AFD24[j].unk8.vy += D_801B0E34.t[1];
+            D_801AFD24[j].unk8.vz += D_801B0E34.t[2];
+            length = rand() % 70 + 30;
+            D_801AFD24[j].unk10 = length * rcos(angle) >> 12;
+            D_801AFD24[j].unk14 = length * rsin(angle) >> 12;
+        }
+    }
+    arg0->unkC++;
+    if (arg0->unkC < 4 || active != 0) {
+        return 0;
+    }
+    return 2;
+}
 
 static s32 func_801995FC(D_801B0E14_Node *arg0) {
     SVECTOR rot;
