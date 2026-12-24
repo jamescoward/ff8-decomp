@@ -58,18 +58,45 @@ extern u8 D_801A1FEC[];
 extern u8 D_801A29C4[];
 
 typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ SVECTOR unk18;
+} D_801CE00C_Entry;
+
+#define D_801CE00C_COUNT 80
+
+extern s32 D_801CB484[];
+
+extern s32 D_801CC174[];
+
+extern D_801CE00C_Entry D_801CE00C[][D_801CE00C_COUNT];
+
+typedef struct {
     /** 0x00 */ s32 *unk0;
     /** 0x04 */ s32 *unk4;
-    /** 0x08 */ u8 pad8[0x1C - 0x8];
+    /** 0x08 */ CVECTOR unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ u8 pad14[0x18 - 0x14];
+    /** 0x18 */ s32 unk18;
     /** 0x1C */ s32 *unk1C;
     /** 0x20 */ s32 *unk20;
     /** 0x24 */ s32 *unk24;
-    /** 0x28 */ u8 pad28[0xA8 - 0x28];
+    /** 0x28 */ D_801CE00C_Entry *unk28;
+    /** 0x2C */ u8 pad2C[0x68 - 0x2C];
+    /** 0x68 */ MATRIX unk68;
+    /** 0x88 */ u8 pad88[0xA8 - 0x88];
     /** 0xA8 */ RECT unkA8;
     /** 0xB0 */ RECT unkB0;
     /** 0xB8 */ u8 padB8[0xCC - 0xB8];
     /** 0xCC */ s32 unkCC;
 } func_801A0EDC_arg0;
+
+#define FUNC_801A0EDC_ARG0_UNK18_FLAG_1 0x1
+#define FUNC_801A0EDC_ARG0_UNK18_FLAG_2 0x2
+#define FUNC_801A0EDC_ARG0_UNK18_FLAG_40 0x40
+#define FUNC_801A0EDC_ARG0_UNK18_FLAG_80 0x80
 
 static u8 *func_801A0A90(func_801A0EDC_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 
@@ -82,6 +109,8 @@ static s32 func_801A10C4(D_801CDFEC_Node *arg0);
 static s32 func_801A11D0(D_801CDFEC_Node *arg0);
 
 static s32 func_801A12BC(D_801CDFEC_Node *arg0);
+
+static s32 func_801A1410(D_801CDFEC_Node *arg0);
 
 static s32 func_801A1F80(D_801CCABC_Node *arg0);
 
@@ -266,7 +295,55 @@ static s32 func_801A12BC(D_801CDFEC_Node *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A1410);
+static s32 func_801A1410(D_801CDFEC_Node *arg0) {
+    SVECTOR angle;
+    MATRIX mtx;
+    VECTOR scale;
+    func_801A0EDC_arg0 *work;
+
+    angle.vx = 0;
+    angle.vy = arg0->unk18;
+    angle.vz = 0;
+    RotMatrix(&angle, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vy = scale.vz = arg0->unk1C;
+    ScaleMatrix(&mtx, &scale);
+    work = func_800B3698(sizeof(func_801A0EDC_arg0));
+    work->unk0 = D_801CB484;
+    work->unk4 = D_801CC174;
+    work->unk10 = arg0->unkC;
+    work->unk18 = 0;
+    work->unk28 = D_801CE00C[arg0->unkE];
+    CompMatrix(&D_800F02C8, &mtx, &work->unk68);
+    work->unkCC = arg0->unkC * 8;
+    if (arg0->unkC >= 40) {
+        work->unk8.r = work->unk8.g = work->unk8.b = 0;
+        work->unkC = (arg0->unkC - 40) * (ONE / 8);
+        work->unk18 |= FUNC_801A0EDC_ARG0_UNK18_FLAG_1 | FUNC_801A0EDC_ARG0_UNK18_FLAG_2 |
+                       FUNC_801A0EDC_ARG0_UNK18_FLAG_40 | FUNC_801A0EDC_ARG0_UNK18_FLAG_80;
+    }
+    D_801CE000 = func_801A0A90(work, D_800FA5E8->ot, 2, D_801CE000);
+    func_800B36B8(sizeof(func_801A0EDC_arg0));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC < 28) {
+        arg0->unk18 += arg0->unk1A;
+        arg0->unk1A -= arg0->unk1A / 10;
+    } else if (arg0->unkC >= 28 && arg0->unkC < 33) {
+        arg0->unk10.vy -= arg0->unk20;
+        arg0->unk20 -= arg0->unk20 / 10;
+    } else if (arg0->unkC >= 35 && arg0->unkC < 37) {
+        arg0->unk10.vy -= arg0->unk10.pad;
+    }
+    if (arg0->unkC == 37) {
+        D_800F02C0.unk2 += 32;
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 47) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A1698);
 
