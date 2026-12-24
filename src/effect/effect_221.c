@@ -8,6 +8,7 @@
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
 #include "psxsdk/inline_c.h"
+#include "set_prim_len.h"
 #include "battle.h"
 #include "battle/bc_object1.h"
 #include "battle/bc_object9.h"
@@ -2493,14 +2494,14 @@ void func_801A3CC8(void) {
 void func_801A3CD0(void) {
 }
 
-#ifdef NON_MATCHING
 static void func_801A3CD8(D_801C5FC0_Struct_UnkBC_Struct *arg0, s16 *arg1, s32 arg2) {
-    func_800BB1B4_arg1 *mesh = &arg0->unk40.arg;
-    func_800BB368_out *vertices = mesh->unk04;
-    s32 *colors = (s32 *)(D_801C5FAC->unk74.ptr + arg1[arg2 + 8] * sizeof(s16));
-    func_801A3CD8_triangle *triangle = (func_801A3CD8_triangle *)mesh->unk00;
+    s32 count;
+    u8 *colours;
+    func_800BB1B4_arg1 *mesh;
     func_801A3CD8_quad *quad;
-    POLY_GT3 *poly3 = (POLY_GT3 *)D_801C5FAC->unk7C;
+    func_800BB368_out *vertices;
+    func_801A3CD8_triangle *triangle;
+    POLY_GT3 *poly3;
     POLY_GT4 *poly4;
     s32 index0;
     s32 index1;
@@ -2509,77 +2510,100 @@ static void func_801A3CD8(D_801C5FC0_Struct_UnkBC_Struct *arg0, s16 *arg1, s32 a
     s32 xy0;
     s32 xy1;
     s32 xy2;
-    s32 xy3;
-    s32 depth;
-    s32 count = mesh->unk08;
-    s32 i;
+    s32 depth; // also holds the fourth vertex's position, which the match needs
+    u8 *depths;
 
-    for (i = 0; i < count; i++) {
-        index0 = triangle->unk0[0] & FUNC_801A3CD8_MASK_FFF;
-        index1 = triangle->unk0[1] & FUNC_801A3CD8_MASK_FFF;
-        index2 = triangle->unk0[2] & FUNC_801A3CD8_MASK_FFF;
-        xy0 = vertices[index0].unk0;
-        xy1 = vertices[index1].unk0;
-        xy2 = vertices[index2].unk0;
+    index0 = arg1[arg2 + 8];
+    mesh = &arg0->unk40.arg;
+    triangle = (func_801A3CD8_triangle *)mesh->unk00;
+    count = mesh->unk08;
+    vertices = mesh->unk04;
+    poly3 = (POLY_GT3 *)D_801C5FAC->unk7C;
+    colours = D_801C5FAC->unk74.ptr + index0 * sizeof(s16);
+    // The match needs both loops to count down.
+    for (; count > 0; count--) {
+        // The indices are turned into byte offsets into the vertices, and later into the colours.
+        index0 = (triangle->unk0[0] & FUNC_801A3CD8_MASK_FFF) * sizeof(*vertices);
+        index1 = (triangle->unk0[1] & FUNC_801A3CD8_MASK_FFF) * sizeof(*vertices);
+        index2 = (triangle->unk0[2] & FUNC_801A3CD8_MASK_FFF) * sizeof(*vertices);
+        xy0 = *(s32 *)((u8 *)vertices + index0);
+        xy1 = *(s32 *)((u8 *)vertices + index1);
+        xy2 = *(s32 *)((u8 *)vertices + index2);
         if (NormalClip(xy0, xy1, xy2) >= 0) {
             *(s32 *)&poly3->x0 = xy0;
             *(s32 *)&poly3->x1 = xy1;
             *(s32 *)&poly3->x2 = xy2;
-            depth = (u16)vertices[index0].unk4 + (u16)vertices[index1].unk4 + (u16)vertices[index2].unk4;
-            *(s32 *)&poly3->r0 = colors[index0];
-            *(s32 *)&poly3->r1 = colors[index1];
-            *(s32 *)&poly3->r2 = colors[index2];
-            setPolyGT3(poly3);
+            depths = (u8 *)&vertices->unk4;
+            depth = *(u16 *)(depths + index0);
+            depth += *(u16 *)(depths + index1);
+            depth += *(u16 *)(depths + index2);
+            index0 = index0 / (s32)sizeof(*vertices) * sizeof(s32);
+            index1 = index1 / (s32)sizeof(*vertices) * sizeof(s32);
+            index2 = index2 / (s32)sizeof(*vertices) * sizeof(s32);
+            *(s32 *)&poly3->r0 = *(s32 *)(colours + index0);
+            *(s32 *)&poly3->r1 = *(s32 *)(colours + index1);
+            *(s32 *)&poly3->r2 = *(s32 *)(colours + index2);
+            setcode(poly3, 0x34);
+            setPrimLen(poly3, 9);
             poly3->tpage = triangle->unkE;
             poly3->clut = triangle->unkA;
             *(u16 *)&poly3->u0 = triangle->unk8;
             *(u16 *)&poly3->u1 = triangle->unkC;
             *(u16 *)&poly3->u2 = triangle->unk6;
-            AddPrim(&D_801C5FA8->unk4C[depth / 3 >> 4], poly3);
+            depth /= 3;
+            depth = (depth >> 4) * sizeof(u32);
+            AddPrim(GET_OFFSET(u32, D_801C5FA8->unk4C, depth), poly3);
             poly3++;
         }
         triangle++;
     }
     count = mesh->unk0A;
-    quad = (func_801A3CD8_quad *)triangle;
     poly4 = (POLY_GT4 *)poly3;
-    for (i = 0; i < count; i++) {
-        index0 = quad->unk0[0] & FUNC_801A3CD8_MASK_FFF;
-        index1 = quad->unk0[1] & FUNC_801A3CD8_MASK_FFF;
-        index2 = quad->unk0[2] & FUNC_801A3CD8_MASK_FFF;
-        index3 = quad->unk0[3] & FUNC_801A3CD8_MASK_FFF;
-        xy0 = vertices[index0].unk0;
-        xy1 = vertices[index1].unk0;
-        xy2 = vertices[index2].unk0;
-        xy3 = vertices[index3].unk0;
+    quad = (func_801A3CD8_quad *)triangle;
+    for (; count > 0; count--) {
+        index0 = (quad->unk0[0] & FUNC_801A3CD8_MASK_FFF) * sizeof(*vertices);
+        index1 = (quad->unk0[1] & FUNC_801A3CD8_MASK_FFF) * sizeof(*vertices);
+        index2 = (quad->unk0[2] & FUNC_801A3CD8_MASK_FFF) * sizeof(*vertices);
+        index3 = (quad->unk0[3] & FUNC_801A3CD8_MASK_FFF) * sizeof(*vertices);
+        xy0 = *(s32 *)((u8 *)vertices + index0);
+        xy1 = *(s32 *)((u8 *)vertices + index1);
+        xy2 = *(s32 *)((u8 *)vertices + index2);
+        depth = *(s32 *)((u8 *)vertices + index3);
         if (NormalClip(xy0, xy1, xy2) >= 0) {
             *(s32 *)&poly4->x0 = xy0;
             *(s32 *)&poly4->x1 = xy1;
             *(s32 *)&poly4->x2 = xy2;
-            *(s32 *)&poly4->x3 = xy3;
-            depth = (u16)vertices[index0].unk4 + (u16)vertices[index1].unk4 + (u16)vertices[index2].unk4 +
-                    (u16)vertices[index3].unk4;
-            *(s32 *)&poly4->r0 = colors[index0];
-            *(s32 *)&poly4->r1 = colors[index1];
-            *(s32 *)&poly4->r2 = colors[index2];
-            *(s32 *)&poly4->r3 = colors[index3];
-            setPolyGT4(poly4);
+            *(s32 *)&poly4->x3 = depth;
+            depths = (u8 *)&vertices->unk4;
+            depth = *(u16 *)(depths + index0);
+            depth += *(u16 *)(depths + index1);
+            depth += *(u16 *)(depths + index2);
+            depth += *(u16 *)(depths + index3);
+            index0 = index0 / (s32)sizeof(*vertices) * sizeof(s32);
+            index1 = index1 / (s32)sizeof(*vertices) * sizeof(s32);
+            index2 = index2 / (s32)sizeof(*vertices) * sizeof(s32);
+            index3 = index3 / (s32)sizeof(*vertices) * sizeof(s32);
+            *(s32 *)&poly4->r0 = *(s32 *)(colours + index0);
+            *(s32 *)&poly4->r1 = *(s32 *)(colours + index1);
+            *(s32 *)&poly4->r2 = *(s32 *)(colours + index2);
+            *(s32 *)&poly4->r3 = *(s32 *)(colours + index3);
+            setcode(poly4, 0x3C);
+            setPrimLen(poly4, 12);
             poly4->tpage = quad->unkE;
             poly4->clut = quad->unkA;
             *(u16 *)&poly4->u0 = quad->unk8;
             *(u16 *)&poly4->u1 = quad->unkC;
             *(u16 *)&poly4->u2 = quad->unk10;
             *(u16 *)&poly4->u3 = quad->unk12;
-            AddPrim(&D_801C5FA8->unk4C[depth / 4 >> 4], poly4);
+            depth /= 4;
+            depth = (depth >> 4) * sizeof(u32);
+            AddPrim(GET_OFFSET(u32, D_801C5FA8->unk4C, depth), poly4);
             poly4++;
         }
         quad++;
     }
     D_801C5FAC->unk7C = (s32)poly4;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_221/nonmatchings/effect_221", func_801A3CD8);
-#endif
 
 void func_801A4178(void) {
 }
@@ -2805,16 +2829,16 @@ void func_801A4388(void) {
 INCLUDE_ASM("asm/ovl/effect_221/nonmatchings/effect_221", func_801A4388);
 #endif
 
-#ifdef NON_MATCHING
 func_801A48B0_triangle *func_801A48B0(func_801A48B0_arg0 *arg0, func_800BB368_out *arg1, s32 *arg2) {
     func_801A48B0_data data;
-    func_801A48B0_triangle *triangle;
     s32 count;
+    func_801A48B0_triangle *triangle;
     POLY_GT3 *poly;
     s32 xy0;
     s32 xy1;
     s32 xy2;
     s32 value;
+    u8 *colours;
     u8 *depths;
     u32 *ot;
 
@@ -2822,6 +2846,7 @@ func_801A48B0_triangle *func_801A48B0(func_801A48B0_arg0 *arg0, func_800BB368_ou
     triangle = data.list->unk4;
     count = data.list->unk2;
     data.vertices = arg1;
+    colours = (u8 *)arg2;
     poly = (POLY_GT3 *)D_801C5FAC->unk7C;
     D_801C5FA4->unkF0.fields.unk0.word =
         D_801C5FC0->unk8C.pad & (D_801C5FC0_STRUCT_UNK92_FLAG_20 | D_801C5FC0_STRUCT_UNK92_FLAG_40);
@@ -2842,19 +2867,19 @@ func_801A48B0_triangle *func_801A48B0(func_801A48B0_arg0 *arg0, func_800BB368_ou
         value = triangle->unk16;
         xy2 = *(s32 *)&data.bytes[value];
         if (NormalClip(xy0, xy1, xy2) > 0) {
-            setlen(poly, 9);
+            setPrimLen(poly, 9);
             poly->tpage = triangle->unk1A | D_801C5FA4->unkF0.fields.unk0.word;
             poly->clut = triangle->unk18;
             *(s32 *)&poly->x0 = xy0;
             *(s32 *)&poly->x1 = xy1;
             *(s32 *)&poly->x2 = xy2;
             value = triangle->unk12 >> 1;
-            *(s32 *)&poly->r0 = func_801A2040(*(s32 *)((u8 *)arg2 + value), triangle->unk0) |
+            *(s32 *)&poly->r0 = func_801A2040(*(s32 *)(colours + value), triangle->unk0) |
                                 D_801C5FA4->unkF0.fields.unk4;
             value = triangle->unk14 >> 1;
-            *(s32 *)&poly->r1 = func_801A2040(*(s32 *)((u8 *)arg2 + value), triangle->unk4);
+            *(s32 *)&poly->r1 = func_801A2040(*(s32 *)(colours + value), triangle->unk4);
             value = triangle->unk16 >> 1;
-            *(s32 *)&poly->r2 = func_801A2040(*(s32 *)((u8 *)arg2 + value), triangle->unk8);
+            *(s32 *)&poly->r2 = func_801A2040(*(s32 *)(colours + value), triangle->unk8);
             *(u16 *)&poly->u0 = triangle->unkC;
             *(u16 *)&poly->u1 = triangle->unkE;
             *(u16 *)&poly->u2 = triangle->unk10;
@@ -2877,11 +2902,7 @@ func_801A48B0_triangle *func_801A48B0(func_801A48B0_arg0 *arg0, func_800BB368_ou
     D_801C5FAC->unk7C = (s32)poly;
     return triangle;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_221/nonmatchings/effect_221", func_801A48B0);
-#endif
 
-#ifdef NON_MATCHING
 func_801A4B70_quad *func_801A4B70(func_801A4B70_arg0 *arg0, func_800BB368_out *arg1, u8 *arg2) {
     func_801A4B70_data data;
     s32 count;
@@ -2920,7 +2941,7 @@ func_801A4B70_quad *func_801A4B70(func_801A4B70_arg0 *arg0, func_800BB368_out *a
         value = quad->unk1C;
         xy2 = *(s32 *)&data.bytes[value];
         if (NormalClip(xy0, xy1, xy2) > 0) {
-            setlen(poly, 12);
+            setPrimLen(poly, 12);
             poly->tpage = quad->unk22 | D_801C5FA4->unkF0.fields.unk0.word;
             poly->clut = quad->unk20;
             *(s32 *)&poly->x0 = xy0;
@@ -2960,15 +2981,12 @@ func_801A4B70_quad *func_801A4B70(func_801A4B70_arg0 *arg0, func_800BB368_out *a
     D_801C5FAC->unk7C = (s32)poly;
     return quad;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_221/nonmatchings/effect_221", func_801A4B70);
-#endif
 
-#ifdef NON_MATCHING
 func_801A4E94_triangle *func_801A4E94(func_801A4E94_arg0 *arg0, func_800BB368_out *arg1, s32 *arg2) {
     func_801A4E94_data data;
-    func_801A4E94_triangle *triangle;
+    u8 *colours;
     s32 count;
+    func_801A4E94_triangle *triangle;
     POLY_GT3 *poly;
     s32 xy0;
     s32 xy1;
@@ -2981,6 +2999,7 @@ func_801A4E94_triangle *func_801A4E94(func_801A4E94_arg0 *arg0, func_800BB368_ou
     triangle = data.list->unk4;
     count = data.list->unk2;
     data.vertices = arg1;
+    colours = (u8 *)arg2;
     poly = (POLY_GT3 *)D_801C5FAC->unk7C;
     D_801C5FA4->unkF0.fields.unk0.word =
         D_801C5FC0->unk8C.pad & (D_801C5FC0_STRUCT_UNK92_FLAG_20 | D_801C5FC0_STRUCT_UNK92_FLAG_40);
@@ -3001,20 +3020,20 @@ func_801A4E94_triangle *func_801A4E94(func_801A4E94_arg0 *arg0, func_800BB368_ou
         value = triangle->unkE;
         xy2 = *(s32 *)&data.bytes[value];
         if (NormalClip(xy0, xy1, xy2) > 0) {
-            setlen(poly, 9);
+            setPrimLen(poly, 9);
             poly->tpage = triangle->unk12 | D_801C5FA4->unkF0.fields.unk0.word;
             poly->clut = triangle->unk10;
             *(s32 *)&poly->x0 = xy0;
             *(s32 *)&poly->x1 = xy1;
             *(s32 *)&poly->x2 = xy2;
             value = triangle->unkA >> 1;
-            value = *(s32 *)((u8 *)arg2 + value);
+            value = *(s32 *)(colours + value);
             *(s32 *)&poly->r0 = value | D_801C5FA4->unkF0.fields.unk4;
             value = triangle->unkC >> 1;
-            value = *(s32 *)((u8 *)arg2 + value);
+            value = *(s32 *)(colours + value);
             *(s32 *)&poly->r1 = value;
             value = triangle->unkE >> 1;
-            value = *(s32 *)((u8 *)arg2 + value);
+            value = *(s32 *)(colours + value);
             *(s32 *)&poly->r2 = value;
             *(u16 *)&poly->u0 = triangle->unk4;
             *(u16 *)&poly->u1 = triangle->unk6;
@@ -3038,11 +3057,7 @@ func_801A4E94_triangle *func_801A4E94(func_801A4E94_arg0 *arg0, func_800BB368_ou
     D_801C5FAC->unk7C = (s32)poly;
     return triangle;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_221/nonmatchings/effect_221", func_801A4E94);
-#endif
 
-#ifdef NON_MATCHING
 func_801A5130_quad *func_801A5130(func_801A5130_arg0 *arg0, func_800BB368_out *arg1, u8 *arg2) {
     func_801A5130_data data;
     s32 count;
@@ -3081,7 +3096,7 @@ func_801A5130_quad *func_801A5130(func_801A5130_arg0 *arg0, func_800BB368_out *a
         value = quad->unk10;
         xy2 = *(s32 *)&data.bytes[value];
         if ((D_801C5FC0->unkDE & FUNC_801A5130_FLAG_10) || NormalClip(xy0, xy1, xy2) > 0) {
-            setlen(poly, 12);
+            setPrimLen(poly, 12);
             poly->tpage = quad->unk16 | D_801C5FA4->unkF0.fields.unk0.word;
             poly->clut = quad->unk14;
             *(s32 *)&poly->x0 = xy0;
@@ -3124,9 +3139,6 @@ func_801A5130_quad *func_801A5130(func_801A5130_arg0 *arg0, func_800BB368_out *a
     D_801C5FAC->unk7C = (s32)poly;
     return quad;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_221/nonmatchings/effect_221", func_801A5130);
-#endif
 
 void func_801A5438(void) {
 }
