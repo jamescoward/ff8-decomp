@@ -49,11 +49,25 @@ s32 func_801A283C(EffectEntity *entity);
 
 s32 func_801A29FC(EffectEntity *entity);
 
+void func_801A1A68(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
+
+void func_801A1BDC(s16 arg0, s16 arg1);
+
 INCLUDE_ASM("asm/ovl/effect_062/nonmatchings/effect_062_18EC", func_801A18EC);
 
 INCLUDE_ASM("asm/ovl/effect_062/nonmatchings/effect_062_18EC", func_801A1A68);
 
-INCLUDE_ASM("asm/ovl/effect_062/nonmatchings/effect_062_18EC", func_801A1BDC);
+void func_801A1BDC(s16 arg0, s16 arg1) {
+    BattleEffectSlot *slot = D_800EF2D0;
+    s32 i;
+
+    for (i = 0; i < D_800EF2D0_COUNT; i++, slot++) {
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            slot->flags |= BATTLE_SLOT_FLAG_UNK800;
+            func_801A1A68(slot, arg0, arg1);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_062/nonmatchings/effect_062_18EC", func_801A1C60);
 
