@@ -13,6 +13,9 @@
 #include "effect/effect_227_20E0.h"
 #include "effect.h"
 #include "effect/lib/fill.h"
+#include "effect/lib/emit.h"
+#include "effect/lib/func_801A0020.h"
+#include "effect/lib/rot.h"
 #include "peripherals/vibration.h"
 #include "effect/effect_227_3080.h"
 
@@ -46,7 +49,12 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
-    /** 0x0C */ u8 padC[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ u8 pad16[0x2];
 } D_801A9478_Struct_Unk0;
 
 typedef struct {
@@ -73,6 +81,7 @@ extern SVECTOR D_801A9464;
 
 extern func_801A3708_ret *D_801A9410;
 extern u8 D_801A46A0[];
+extern s32 D_801A4E98[];
 extern EffectAnimSet *D_801A941C;
 extern BattleEffectSlot *D_801A9420;
 extern func_800B2A84_List D_801A9444;
@@ -83,6 +92,7 @@ extern D_801A9478_Struct D_801A9478;
 void func_801A3808(SVECTOR *arg0, SVECTOR *arg1);
 s32 func_801A3BC4(func_801A3BC4_arg0 *arg0);
 s32 func_801A4120(func_801A4120_arg0 *arg0);
+s32 func_801A39C0(D_801A9478_Struct_Unk0 *arg0);
 
 void func_801A3080(void) {
     func_801A3708_ret *entry;
@@ -304,7 +314,53 @@ void func_801A38FC(SVECTOR *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_227/nonmatchings/effect_227_3080", func_801A39C0);
+s32 func_801A39C0(D_801A9478_Struct_Unk0 *arg0) {
+    SVECTOR unused; // the original stack frame has room for it
+    MATRIX scale;
+    MATRIX m;
+    MATRIX rot;
+    EffectPrimBuild *prim = func_800B3698(sizeof(EffectPrimBuild));
+    s16 width;
+    s32 time;
+
+    time = arg0->unkC << 8;
+    m.t[0] = D_801A9464.vx;
+    m.t[1] = D_801A9464.vy - 200;
+    m.t[2] = D_801A9464.vz;
+    prim->flags = EFFECT_EMIT_SEMITRANS | EFFECT_EMIT_G_SEMITRANS | EFFECT_EMIT_TWO_SIDED | EFFECT_EMIT_G_TWO_SIDED | EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
+    *(u32 *)&prim->color = 0;
+    if (arg0->unkC > 10) {
+        prim->depth = ((arg0->unkC - 10) << 12) / 6;
+    } else if (arg0->unkC < 3) {
+        prim->depth = 0xC00 - (arg0->unkC << 10);
+    } else {
+        prim->depth = 0;
+    }
+    time = rsin(time >> 2);
+    width = time + ONE;
+    scale.m[0][0] = width + (width >> 1);
+    scale.m[1][1] = time * 2;
+    scale.m[2][2] = ONE;
+    scale.m[0][1] = scale.m[0][2] = scale.m[1][0] = scale.m[1][2] = scale.m[2][0] = scale.m[2][1] = 0;
+    effectMatrixSetRotY(arg0->unk10, &rot);
+    MulMatrix(&rot, &scale);
+    effectMatrixSetRotZ(arg0->unkE, &m);
+    MulMatrix2(&rot, &m);
+    CompMatrix(&D_800F02C8, &m, &m);
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+    prim->stream = D_801A4E98;
+    prim->unk018 = -0x80;
+    D_801A9414 = func_801A1C88(prim, D_800FA5E8->ot, 2, D_801A9414);
+    func_800B36B8(sizeof(EffectPrimBuild));
+    if (arg0->unkC >= 16) {
+        return 2;
+    }
+        arg0->unk10 += arg0->unk12;
+        arg0->unkE += arg0->unk14;
+        arg0->unkC++;
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_227/nonmatchings/effect_227_3080", func_801A3BC4);
 
