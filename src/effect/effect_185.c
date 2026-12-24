@@ -123,6 +123,7 @@ static s32 func_80193C74(s16 **arg0);
 static void func_80194CD0(s16 *arg0, MATRIX *arg1, BattleEffectSlot *arg2);
 static POLY_FT4 *func_8019514C(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 static void func_80195694(func_80196BB4_arg0 *arg0);
+static POLY_FT4 *func_80196868(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80196BB4(func_80196BB4_arg0 *arg0);
 static POLY_FT3 *func_801972CC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_801975BC(func_80196BB4_arg0 *arg0);
@@ -140,6 +141,8 @@ s32 func_80193DF0(func_80193DF0_arg0 *arg0);
 POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 void func_801951CC(func_80196BB4_arg0 *arg0, s32 *arg1);
 void func_80195424(func_80196BB4_arg0 *arg0, s32 *arg1);
+POLY_FT3 *func_80195C20(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+POLY_FT4 *func_80196234(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 void func_80196928(func_80196BB4_arg0 *arg0, s32 *arg1);
 POLY_FT3 *func_80196BF8(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 void func_80197354(func_80196BB4_arg0 *arg0, s32 *arg1);
@@ -345,7 +348,26 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80195C20);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196234);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196868);
+static POLY_FT4 *func_80196868(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    s32 *data;
+    s32 *cursor;
+    POLY_FT4 *ft4;
+
+    // advancing a copy of the pointer, instead of data + 2, is needed for the match
+    cursor = arg0->unk0;
+    data = cursor;
+    cursor += 2;
+    arg0->unk4 = cursor;
+    arg0->unk2C = (s32 *)((u8 *)data + data[0]); // data[0] is an offset in bytes
+    gte_SetFarColor(arg0->unk8, arg0->unk9, arg0->unkA);
+    arg0->unk2C += 2;
+    // The POLY_FT4s go into the same buffer, right behind the POLY_FT3s.
+    ft4 = (POLY_FT4 *)func_80195C20(arg0, arg1, arg2, arg3);
+    arg0->unk2C += 3;
+    ft4 = func_80196234(arg0, arg1, arg2, ft4);
+    arg0->unk24 = (POLY_FT4 *)arg3 != ft4;
+    return ft4;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196928);
 
