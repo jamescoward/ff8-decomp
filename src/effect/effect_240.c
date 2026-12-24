@@ -26,7 +26,31 @@
 
 #define FUNC_801A438C_MASK_FFF 0xFFF
 
+void NormalColorCol(SVECTOR *v0, CVECTOR *v1, CVECTOR *v2); // psxsdk/libgte.h has no prototype for it
 s32 func_801A42C4(EffectMesh *arg0);
+
+// func_801A6E70 keeps vectors in a row from 0xA0, where D_801D7464_Struct has unkA0, unkC0 and unkD0. unkC0 is a
+// matrix and three vectors in turn.
+typedef struct {
+    /** 0x00 */ u8 pad0[0xA0];
+    /** 0xA0 */ SVECTOR unkA0;
+    /** 0xA8 */ SVECTOR unkA8;
+    /** 0xB0 */ SVECTOR unkB0;
+    /** 0xB8 */ SVECTOR unkB8;
+    /** 0xC0 */ union {
+        MATRIX mtx;
+        SVECTOR sv[4];
+    } unkC0;
+    /** 0xE0 */ SVECTOR unkE0;
+} func_801A6E70_view;
+
+typedef struct {
+    /** 0x00 */ CVECTOR unk0[3];
+    /** 0x0C */ u16 unkC[3];
+    /** 0x12 */ u16 unk12[3];
+    /** 0x18 */ u16 unk18;
+    /** 0x1A */ u8 pad1A[0x2];
+} func_801A6E70_triangle;
 
 typedef union {
     s32 word;
@@ -93,6 +117,8 @@ typedef struct {
 #define FUNC_801A66F8_FLAG_8 0x8
 #define FUNC_801A66F8_FLAG_2000000 0x2000000
 #define FUNC_801A66F8_MASK_2FFFFFF 0x2FFFFFF
+#define FUNC_801A6E70_CODE_34 0x34
+#define FUNC_801A6E70_FLAG_2 0x2
 #define FUNC_801A7470_SIZE 20
 #define FUNC_801A8768_COUNT 4
 #define FUNC_801A882C_COUNT 4
@@ -3193,7 +3219,88 @@ void func_801A6B24(void) {
 INCLUDE_ASM("asm/ovl/effect_240/nonmatchings/effect_240", func_801A6B24);
 #endif
 
+#ifdef NON_MATCHING
+void func_801A6E70(void) {
+    func_801A6E70_view *view;
+    func_801A6E70_triangle *triangle;
+    SVECTOR *entry = (SVECTOR *)D_801D7464->unkD0.words[2];
+    POLY_GT3 *poly = (POLY_GT3 *)D_801D7464->unk60;
+    s16 *group = (s16 *)D_801D7464->unkD0.words[0];
+    SVECTOR *vertices = (SVECTOR *)D_801D7464->unkD0.words[1];
+    SVECTOR *point0;
+    SVECTOR *point1;
+    SVECTOR *point2;
+    s32 code;
+    s32 scale;
+    s32 depth;
+    s32 count;
+
+    code = (((CVECTOR *)&D_801D7480->unkCC)->cd & FUNC_801A6E70_FLAG_2) | FUNC_801A6E70_CODE_34;
+    triangle = (func_801A6E70_triangle *)(group + 2);
+    for (count = group[1]; count > 0; count--) {
+        SetRotMatrix((MATRIX *)D_801D7464->unk20.words.unk18);
+        SetTransMatrix((MATRIX *)D_801D7464->unk20.words.unk18);
+        view = (func_801A6E70_view *)D_801D7464;
+        // The second vector of each entry holds the angles.
+        scale = D_801D7464->unk5C;
+        view->unkB0.vx = entry[1].vx * scale;
+        view->unkB0.vy = entry[1].vy * scale;
+        view->unkB0.vz = entry[1].vz * scale;
+        point0 = GET_OFFSET(SVECTOR, D_801D7464->unk7C, triangle->unk12[0]);
+        point1 = GET_OFFSET(SVECTOR, D_801D7464->unk7C, triangle->unk12[1]);
+        point2 = GET_OFFSET(SVECTOR, D_801D7464->unk7C, triangle->unk12[2]);
+        view->unkA8.vx = (point0->vx + point1->vx + point2->vx) / 3;
+        view->unkA8.vy = (point0->vy + point1->vy + point2->vy) / 3;
+        view->unkA8.vz = (point0->vz + point1->vz + point2->vz) / 3;
+        view->unkB8.vx = view->unkA0.vx + view->unkA8.vx * D_801D7464->unk58 / 256;
+        view->unkB8.vy = view->unkA0.vy + view->unkA8.vy * D_801D7464->unk58 / 256;
+        view->unkB8.vz = view->unkA0.vz + view->unkA8.vz * D_801D7464->unk58 / 256;
+        gte_ldv0(&view->unkB8);
+        gte_rt();
+        gte_mvlvtr();
+        RotMatrix(&view->unkB0, &view->unkC0.mtx);
+        MulMatrix(&((func_801A6E70_view *)D_801D7464)->unkC0.mtx, (MATRIX *)D_801D7464->unk20.words.unk18);
+        SetRotMatrix(&((func_801A6E70_view *)D_801D7464)->unkC0.mtx);
+        setlen(poly, 9);
+        poly->tpage = D_801D7464->unk50;
+        poly->clut = triangle->unk18 + D_801D7464->unk54;
+        NormalColorCol(&((func_801A6E70_view *)D_801D7464)->unkE0, &triangle->unk0[0], (CVECTOR *)&poly->r0);
+        NormalColorCol(&((func_801A6E70_view *)D_801D7464)->unkE0, &triangle->unk0[1], (CVECTOR *)&poly->r1);
+        NormalColorCol(&((func_801A6E70_view *)D_801D7464)->unkE0, &triangle->unk0[2], (CVECTOR *)&poly->r2);
+        poly->code = code;
+        *(u16 *)&poly->u0 = triangle->unkC[0];
+        *(u16 *)&poly->u1 = triangle->unkC[1];
+        *(u16 *)&poly->u2 = triangle->unkC[2];
+        view = (func_801A6E70_view *)D_801D7464;
+        point0 = GET_OFFSET(SVECTOR, vertices, triangle->unk12[0]);
+        view->unkC0.sv[0].vx = point0->vx - view->unkA8.vx;
+        view->unkC0.sv[0].vy = point0->vy - view->unkA8.vy;
+        view->unkC0.sv[0].vz = point0->vz - view->unkA8.vz;
+        point0 = GET_OFFSET(SVECTOR, vertices, triangle->unk12[1]);
+        view->unkC0.sv[1].vx = point0->vx - view->unkA8.vx;
+        view->unkC0.sv[1].vy = point0->vy - view->unkA8.vy;
+        view->unkC0.sv[1].vz = point0->vz - view->unkA8.vz;
+        point0 = GET_OFFSET(SVECTOR, vertices, triangle->unk12[2]);
+        view->unkC0.sv[2].vx = point0->vx - view->unkA8.vx;
+        view->unkC0.sv[2].vy = point0->vy - view->unkA8.vy;
+        view->unkC0.sv[2].vz = point0->vz - view->unkA8.vz;
+        gte_ldv3c(&view->unkC0.sv[0]);
+        gte_rtpt();
+        gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
+        gte_avsz3();
+        gte_stotz(&depth);
+        AddPrim(&D_801D7468->unk4C[depth >> 2], poly);
+        poly++;
+        triangle++;
+        entry += 2;
+    }
+    D_801D7464->unk60 = (s32)poly;
+    D_801D7464->unkF0.fields.unk0.word = (s32)triangle;
+    D_801D7464->unkF0.fields.unk8 = (s32)entry;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_240/nonmatchings/effect_240", func_801A6E70);
+#endif
 
 void func_801A7324(void) {
     func_801A7324_out *out = (func_801A7324_out *)D_801D7464->unkF0.pointers.unk8;
