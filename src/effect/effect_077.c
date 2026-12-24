@@ -23,6 +23,18 @@
 #include "btl_transition.h"
 #include "peripherals/vibration.h"
 #include "battle/bc_object12b.h"
+#include "battle/bc_object14.h"
+
+#define FUNC_801A9598_MASK_3C0 0x3C0
+#define FUNC_801A9598_FLAG_100 0x100
+#define FUNC_801A9598_CODE_FT4 0x2E000000
+
+// func_801A9598 keeps a texture page and a colour word where D_801C7410_Struct has two pointers.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x80];
+    /** 0x80 */ s32 unk80;
+    /** 0x84 */ s32 unk84;
+} func_801A9598_scratch;
 
 typedef struct {
     /** 0x00 */ MATRIX unk0;
@@ -4046,7 +4058,61 @@ void func_801A93F4(void) {
 
 INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A93FC);
 
+#ifdef NON_MATCHING
+void func_801A9598(void) {
+    s32 i;
+    s32 j;
+    s32 *xy;
+    POLY_FT4 *poly;
+    s32 tpage;
+    DISPENV *disp;
+
+    disp = &D_800FA5C0[(D_800E3F78 + 1) & 1];
+    j = disp->disp.x;
+    i = disp->disp.y;
+    ((func_801A9598_scratch *)D_801C7410)->unk80 = ((j & FUNC_801A9598_MASK_3C0) >> 6) | ((i & FUNC_801A9598_FLAG_100) >> 4) | D_801C742C->unk8C.pad | FUNC_801A9598_FLAG_100;
+    ((func_801A9598_scratch *)D_801C7410)->unk84 = D_801C742C->unkCC | FUNC_801A9598_CODE_FT4;
+    func_801A2AA8();
+    xy = D_801C7418->unk74.wordPtr;
+    D_801C7410->unkC0.sv.vy = -112;
+    D_801C7410->unkC0.sv.vz = 0;
+    for (i = 0; i < 5; i++) {
+        D_801C7410->unkC0.sv.vx = -160;
+        for (j = 0; j < 6; j++) {
+            RotTransPers(&D_801C7410->unkC0.sv, xy, &D_801C7410->unkF0.vec.pad, &D_801C7410->unkF0.vec.pad);
+            xy++;
+            D_801C7410->unkC0.sv.vx += 64;
+        }
+        D_801C7410->unkC0.sv.vy += 56;
+    }
+    poly = (POLY_FT4 *)D_801C7418->unk7C;
+    xy = D_801C7418->unk74.wordPtr;
+    for (i = 0; i < 4; i++) {
+        tpage = ((func_801A9598_scratch *)D_801C7410)->unk80;
+        for (j = 0; j < 5; j++) {
+            setlen(poly, 9);
+            *(s32 *)&poly->r0 = ((func_801A9598_scratch *)D_801C7410)->unk84;
+            poly->tpage = tpage;
+            *(s32 *)&poly->x0 = xy[0];
+            *(s32 *)&poly->x1 = xy[1];
+            *(s32 *)&poly->x2 = xy[6];
+            *(s32 *)&poly->x3 = xy[7];
+            poly->u0 = poly->u2 = 0;
+            poly->u1 = poly->u3 = 64;
+            poly->v0 = poly->v1 = i * 56;
+            poly->v2 = poly->v3 = i * 56 + 56;
+            AddPrim(D_801C7414->unk4C, poly);
+            poly++;
+            xy++;
+            tpage++;
+        }
+        xy++;
+    }
+    D_801C7418->unk7C = (s32)poly;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A9598);
+#endif
 
 void func_801A9800(void) {
 }

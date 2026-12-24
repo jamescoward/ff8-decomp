@@ -628,6 +628,50 @@ typedef struct {
 #define D_801D81FC_COUNT 2
 #define D_801D82BC_COUNT 2
 #define D_801D83FC_COUNT 16
+#define D_801D752C_STRUCT_UNK92_FLAG_40 0x40
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+} func_801A4B20_triangle;
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ func_801A4B20_triangle unk4[0];
+} func_801A4B20_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 pad1[0x3];
+    /** 0x04 */ u8 unk4;
+    /** 0x05 */ u8 pad5[0x3];
+    /** 0x08 */ u8 unk8;
+    /** 0x09 */ u8 pad9[0x3];
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u16 unk16;
+    /** 0x18 */ u16 unk18;
+    /** 0x1A */ u16 unk1A;
+} func_801A453C_triangle;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ func_801A453C_triangle unk4[0];
+} func_801A453C_arg0;
+
 extern s32 D_801B0D5C[D_801B0D5C_COUNT];
 extern D_801B0D88_Struct D_801B0D88;
 extern u8 D_801B1138[D_801D752C_STRUCT_UNK50_COUNT];
@@ -683,5 +727,7 @@ extern D_801D6FAC_Struct D_801B0C9C;
 void func_801A10EC(s32 arg0);
 void func_801A1188(s32 arg0);
 void func_801A3410(void);
+func_801A4B20_triangle *func_801A4B20(func_801A4B20_arg0 *arg0, func_800BB368_out *arg1, s32 *arg2);
+func_801A453C_triangle *func_801A453C(func_801A453C_arg0 *arg0, func_800BB368_out *arg1, s32 *arg2);
 
 #endif
