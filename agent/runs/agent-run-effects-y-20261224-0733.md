@@ -71,3 +71,34 @@
 | 2026-12-24 | asm/ovl/effect_017/nonmatchings/effect_017_1038/func_801A111C | 9 effect | 0x4b8 | opus | 5 | no | 0 | matched | 0 | 0 | This is the per-frame step of the task that func_801A15D4 starts for this effect, driven by the counter at 0xC. It calls func_800C4864 on the battle slot in D_801C5068 at counts 20 and 40, blends the slot's colour at 0x2C from two colours up to count 32, and adds 64 to the slot's Y position each frame below count 85. In that same period it spawns func_801A1038 sprite tasks at random around the position returned by func_800B3960, and from count 80 to 99 it also spawns a ring of them around the slot. At count 85 it calls func_800C2AB0 with 4 on each of the first three battle slots that has flag 0x2 set and the low two bits of unk8 clear. From count 50 it draws the posed model at the slot's position through func_801A0350. It stops the vibration at count 118 and returns 2 once the counter reaches 122, and 0 before that. commit b8c0eaca. cost: pi $1.0793, review $0.1314 |
 | 2026-12-24 | asm/ovl/effect_011/nonmatchings/effect_011_0D38/func_801A0D38 | 9 effect | 0x254 | opus | 2 | no | 0 | matched | 0 | 0 | It is the callback func_801A2688 passes to effectPoseWalk, and it draws one posed part. It returns early if the part's scale is all zero, or if its depth is at least 0x1000 and its colour word is zero; otherwise it picks or interpolates the part's vertex frame, builds its matrix from rotation, position, parent matrix and scale, fills a BattleEffectPrim in scratch memory and submits it through func_800CBC68, storing the returned list head in D_801D2FCC. commit 1662e17b. cost: pi $0.9302, review $0.1054 |
 | 2026-12-24 | asm/ovl/effect_011/nonmatchings/effect_011_0D38/func_801A3510 | 9 effect | 0x428 | opus | 6 | no | 0 | matched | 0 | 0 | Task callback, started by func_801A3938, that each call switches D_801D2FCC between two 0x10000-byte buffers, runs the four task lists D_801A9F24, D_801A9F14, D_801A9F04 and D_801A9EF4, and advances a counter that stops at 10. When the counter is 1 it copies the 308 vectors at D_801A3A10 with each one's z, scaled by the z range, stored in its pad, sets up the four lists, and starts a func_801A2688 task holding pointers to the battle slots named by the animation's parts, sorted by descending x position; it returns 2 once the setup has been done and all four lists return 0, otherwise 0. commit 86a2ad0a. review: The new struct offsets add up, and the countdown loops and the unused local each have the comment the rules ask for. I found nothing that breaks the rules.. cost: pi $1.2813, review $0.1228 |
+
+## Run summary
+
+Effects lane, track y, started from 253dca2 at 07:33 UTC. This is the first of the run's pull requests. All workers were Opus, as
+asked. 69 functions tried and 69 matched: 18 in effect_020, 16 in effect_011, 13 in effect_315, 12 in effect_110, 7 in effect_144, 2 in
+effect_017 and func_80199390, the last function of effect_116. No NON_MATCHING blocks, nothing stuck or skipped, no hint rounds.
+
+By size: under 0x100, 32 matched of 32; 0x100 to 0x300, 31 of 31; larger, 6 of 6. No flash or Fable runs, so no fallbacks.
+
+Review refused the first version of 5 functions (func_80199390, func_801A0B44, func_801A6B90, func_801A1E24 and func_801A0350). A
+fixer applied the findings and review accepted all 5. The orchestrator read those diffs and the two that added a field to effect.h.
+
+Library: 117 functions in 32 overlays now come from src/effect/lib. The mesh drawers (func_801A29E8) are linked into effect_020, the
+sprite drawers (func_801A520C) into 009, 049, 055 and 072, and the strand functions into 28 overlays. Two library files got a setting in
+effect_params.h for overlays that keep the primitive cursor in D_800FA5F0 or read the strands' point from their state struct.
+
+Copies: 330 functions got the C of a function with the same code. propagate.py now copies a type named after a sibling function and drops
+the word casts when the target keeps its cursor in a pointer. Before some families would copy, the orchestrator added a field at 0x48 to
+the state struct in 35 headers, corrected one prototype and its caller in 11 overlays, and moved some argument types to their headers.
+propagate.py drops comments, so the ones that explain a cast or an odd construct were put back.
+
+Baselines: 24 lines, all false positives. 4 are the known func_800C7134 finding in copies for 160, 259, 332 and 333. 20 are for
+func_801A0020 in ten overlays: the checks take the library's static function of that name for the overlay's own one.
+
+A lead: effects 008, 009, 014, 045, 047, 074, 080, 090 and 345 hold the same nine mesh drawers (func_801A2A58 to func_801A5260 in
+effect_008). Four are the ones in lib/func_801A29E8.c, five make an extra call. C for those five would cover 81 functions.
+
+Cost: workers $48.51 and review $10.39, about $0.85 per worker match.
+
+Port: `pick.py stats` counts 0 functions on the port's path with no C in this lane, and none of these was on it. The host program wasn't
+built or traced, because port/psyz isn't checked out in this container. No earlier branch of this track had anything left to adopt.
