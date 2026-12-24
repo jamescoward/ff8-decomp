@@ -133,7 +133,9 @@ typedef struct {
 #define FUNC_80193BD0_ARG0_UNK24_FLAG_2000 0x2000
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x10];
+    /** 0x00 */ u8 pad0[0x4];
+    /** 0x04 */ SVECTOR *unk4;
+    /** 0x08 */ u8 pad8[0x10 - 0x8];
     /** 0x10 */ CVECTOR unk10;
     /** 0x14 */ u32 unk14;
     /** 0x18 */ s16 unk18;
@@ -155,8 +157,18 @@ typedef struct {
     /** 0x58 */ func_80193BD0_arg0_unk58 unk58[6];
     /** 0xB8 */ SVECTOR unkB8;
     /** 0xC0 */ u8 padC0[0xC8 - 0xC0];
-    /** 0xC8 */ func_80193BD0_arg0_unk58 *unkC8[D_801AFDA4_COUNT];
+    /** 0xC8 */ union {
+        func_80193BD0_arg0_unk58 *ptrs[D_801AFDA4_COUNT];
+        MATRIX mtx;
+    } unkC8;
 } func_80193BD0_arg0;
+
+// The attachment at a slot's unk078 has a matrix after it, which the shared struct ends before.
+typedef struct {
+    /** 0x00 */ struct EffectAttachment unk0;
+    /** 0x14 */ u8 pad14[0x24 - 0x14];
+    /** 0x24 */ MATRIX unk24;
+} func_80193A20_unk078;
 
 // The task func_80193DF0 runs keeps pointers where D_801B0E14_Node has a vector and halfwords.
 typedef struct {
@@ -182,6 +194,7 @@ static void func_801923D4(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2
 static void func_801924E8(func_80193BD0_arg0 *arg0);
 static void func_801925D8(func_80193BD0_arg0 *arg0);
 static POLY_FT3 *func_80192EAC(func_80193BD0_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+static void func_80193A20(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1);
 static void func_80193BD0(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2);
 static s32 func_80193C74(s16 **arg0);
 static void func_80194CD0(s16 *arg0, MATRIX *arg1, BattleEffectSlot *arg2);
@@ -463,19 +476,19 @@ static void func_801925D8(func_80193BD0_arg0 *arg0) {
     case 1:
     case 2:
     case 4:
-        if (arg0->unkC8[base + 3]->unkC > 0) {
-            func_801923D4(arg0, &arg0->unkC8[base]->unk0, &arg0->unkC8[base + 1]->unk0, &arg0->unkC8[base + 2]->unk0);
+        if (arg0->unkC8.ptrs[base + 3]->unkC > 0) {
+            func_801923D4(arg0, &arg0->unkC8.ptrs[base]->unk0, &arg0->unkC8.ptrs[base + 1]->unk0, &arg0->unkC8.ptrs[base + 2]->unk0);
         } else {
-            func_801923D4(arg0, &arg0->unkC8[base + 4]->unk0, &arg0->unkC8[base + 5]->unk0, &arg0->unkC8[base + 6]->unk0);
+            func_801923D4(arg0, &arg0->unkC8.ptrs[base + 4]->unk0, &arg0->unkC8.ptrs[base + 5]->unk0, &arg0->unkC8.ptrs[base + 6]->unk0);
         }
         break;
     case 3:
     case 5:
     case 6:
-        if (arg0->unkC8[base + 3]->unkC > 0) {
-            func_801923D4(arg0, &arg0->unkC8[base]->unk0, &arg0->unkC8[base + 1]->unk0, &arg0->unkC8[base + 2]->unk0);
+        if (arg0->unkC8.ptrs[base + 3]->unkC > 0) {
+            func_801923D4(arg0, &arg0->unkC8.ptrs[base]->unk0, &arg0->unkC8.ptrs[base + 1]->unk0, &arg0->unkC8.ptrs[base + 2]->unk0);
         } else {
-            func_80192294(arg0, &arg0->unkC8[base + 4]->unk0, &arg0->unkC8[base + 5]->unk0, &arg0->unkC8[base + 6]->unk0, &arg0->unkC8[base + 7]->unk0);
+            func_80192294(arg0, &arg0->unkC8.ptrs[base + 4]->unk0, &arg0->unkC8.ptrs[base + 5]->unk0, &arg0->unkC8.ptrs[base + 6]->unk0, &arg0->unkC8.ptrs[base + 7]->unk0);
         }
         break;
     }
@@ -496,7 +509,7 @@ static POLY_FT3 *func_80192EAC(func_80193BD0_arg0 *arg0, u32 *arg1, s32 arg2, PO
     gte_func_801A0774(&arg0->unkB8);
     base = arg0->unk58;
     for (i = 0; i < D_801AFDA4_COUNT; i++) {
-        arg0->unkC8[i] = &base[D_801AFDA4[i]];
+        arg0->unkC8.ptrs[i] = &base[D_801AFDA4[i]];
     }
     arg0->unk3C = arg1;
     arg0->unk40 = arg2;
@@ -519,7 +532,33 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80192FCC);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193764);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193A20);
+static void func_80193A20(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1) {
+    struct EffectAttachment *attach = &arg1->unk060;
+    MATRIX *mtx = &arg0->unkC8.mtx;
+
+    if (!(arg1->flags & BATTLE_SLOT_FLAG_UNK20)) {
+        D_800FA5F0 = func_800BC060(arg1, D_800FA5E8->unk4064, 16, D_800FA5F0);
+    }
+    *mtx = arg1->mtx;
+    D_801B0F7C = &D_800F02C8;
+    func_800BD1B4(attach, mtx);
+    // D_800F085C is a byte cursor reused here as this pointer type.
+    arg0->unk4 = (SVECTOR *)D_800F085C;
+    // Written as one word: the match needs the cast, or gcc loads D_800FA5F0 too early.
+    *(s32 *)&arg0->unk10 = arg1->unk028.word;
+    arg0->unk14 = arg1->unk07C;
+    D_800FA5F0 = func_80193764(attach->mesh, arg0, D_800FA5E8->ot, 2, D_800FA5F0);
+    func_800BC420(attach);
+    if (arg1->unk078 != NULL && !(arg1->flags & BATTLE_SLOT_FLAG_UNK200)) {
+        attach = arg1->unk078;
+        arg0->unk14 = -1;
+        // A bug in the original: func_80193764 has already overwritten this matrix with pointers.
+        CompMatrix(mtx, &((func_80193A20_unk078 *)arg1->unk078)->unk24, mtx);
+        func_800BD1B4(attach, mtx);
+        D_800FA5F0 = func_80193764(attach->mesh, arg0, D_800FA5E8->ot, 2, D_800FA5F0);
+        func_800BC420(attach);
+    }
+}
 
 static void func_80193BD0(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2) {
     struct EffectAttachment *attach = &arg1->unk060;
