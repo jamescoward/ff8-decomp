@@ -8,6 +8,8 @@
 #include "effect/lib/bankclear.h"
 #include "effect/lib/step.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/tables.h"
+#include "effect/effect_015_9458.h"
 #include "effect/effect_015_9778.h"
 
 void func_801AA5F4(EffectEntity *entity);
@@ -23,6 +25,8 @@ void func_801AA3AC(EffectEntity *entity);
 s32 func_801AA7E4(EffectEntity *entity);
 
 s32 func_801A9858(EffectEntity *entity);
+
+static void func_801AA6AC(EffectEntity *entity);
 
 static void func_801A9778(EffectEntity *entity) {
     entity->unk050++;
@@ -100,7 +104,11 @@ static s32 func_801AA5FC(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_015/nonmatchings/effect_015_9778", func_801AA6AC);
+static void func_801AA6AC(EffectEntity *entity) {
+    effectStartChildScript(entity, func_801A9504, &D_801D4EA8, 0, 15, 0);
+    effectSpawnTask(&D_801E2A5C, func_801AA5FC, 300, entity);
+    entity->pc++;
+}
 
 static void func_801AA720(EffectEntity *entity) {
     if (entity->unk024 == 15) {
