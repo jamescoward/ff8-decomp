@@ -11,7 +11,10 @@
 // EffectEntity has SVECTORs at 0x30 and 0x38 and a sprite animation at 0x4C, where this entity
 // keeps a VECTOR scale and model data.
 typedef struct {
-    /** 0x00 */ u8 pad0[0x29];
+    /** 0x00 */ u8 pad0[0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 flags;
+    /** 0x28 */ u8 pad28[0x29 - 0x28];
     /** 0x29 */ u8 pc;
     /** 0x2A */ u8 pad2A[0x30 - 0x2A];
     /** 0x30 */ VECTOR unk30;
@@ -28,6 +31,7 @@ void func_801A59D0(EffectEntity *entity);
 void func_801A5A2C(EffectEntity *entity);
 s32 func_801A5A34(EffectEntity *entity);
 static void func_801A5AD4(func_801A5AD4_arg0 *arg0);
+static void func_801A5B2C(func_801A5AD4_arg0 *arg0);
 static void func_801A5E40(EffectEntity *entity);
 static void func_801A5E6C(EffectEntity *entity);
 s32 func_801A66D0(EffectEntity *entity);
@@ -134,7 +138,18 @@ static void func_801A5AD4(func_801A5AD4_arg0 *arg0) {
     arg0->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A5B2C);
+static void func_801A5B2C(func_801A5AD4_arg0 *arg0) {
+    arg0->unk44.vz += 0x20;
+    if (arg0->unk24 >= 8) {
+        arg0->unk30.vz -= 0xC0;
+        if (arg0->unk30.vz <= 0) {
+            arg0->unk30.vz = 0x10;
+            arg0->flags |= EFFECT_FLAG_STOP;
+            arg0->pc++;
+        }
+        arg0->unk30.vx = arg0->unk30.vy = arg0->unk30.vz;
+    }
+}
 
 void func_801A5B90(void) {
 }
