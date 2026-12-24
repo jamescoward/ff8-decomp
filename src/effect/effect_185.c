@@ -406,6 +406,7 @@ static void func_8019A0C8(void);
 static s32 func_8019BE18(D_801B0E14_Node *arg0);
 static void func_8019C024(void);
 static void func_8019C6E0(void);
+static s32 func_8019C71C(D_801B0E14_Node *arg0);
 static void func_8019CA98(void);
 static s32 func_8019D000(D_801B0E14_Node *arg0);
 static s32 func_8019DA0C(D_801AFFF4_Node *arg0);
@@ -428,7 +429,6 @@ s32 func_8019B1AC(D_801B0E14_Node *arg0);
 s32 func_8019B42C(D_801B0E14_Node *arg0);
 s32 func_8019BAD0(D_801B0E14_Node *arg0);
 s32 func_8019C078(D_801B0E14_Node *arg0);
-s32 func_8019C71C(D_801B0E14_Node *arg0);
 s32 func_8019D4BC(D_801B0E14_Node *arg0);
 
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
@@ -2145,7 +2145,95 @@ static void func_8019C6E0(void) {
     task->unk10.vz = -2500;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019C71C);
+static s32 func_8019C71C(D_801B0E14_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    func_80196BB4_arg0 *work;
+    POLY_FT3 *next;
+
+    rot.vx = 0;
+    rot.vy = 2048;
+    rot.vz = 0;
+    RotMatrixYXZ(&rot, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    scale.vx = 5888;
+    scale.vy = 6144;
+    scale.vz = 6144;
+    ScaleMatrix(&mtx, &scale);
+    if (arg0->unkC < 16) {
+        work = func_800B3698(sizeof(func_80196BB4_arg0));
+        work->unk0 = D_801A2A1C;
+        *(s32 *)&work->unk8 = 0; // unk8 to unkA and the byte after them are cleared as one word
+        work->unk1C = 0;
+        work->unk20 = arg0->unkC;
+        // D_801B0E24 is a byte buffer that holds several kinds of data, so the records in it need a cast.
+        work->unk28 = (D_801AFD2C_Struct *)(D_801B0E24 + 0x20000);
+        CompMatrix(&D_801B0E54, &mtx, &work->unk7C);
+        D_801B0E28 = (u8 *)func_8019788C(work, D_800FA5E8->ot, 2, (POLY_FT3 *)D_801B0E28);
+        work->unk0 = D_801A50BC;
+        work->unk1C = EFFECT_EMIT_SEMITRANS | EFFECT_EMIT_G_SEMITRANS;
+        work->unk28 = (D_801AFD2C_Struct *)(D_801B0E24 + 0x24000);
+        D_801B0E28 = (u8 *)func_8019788C(work, D_800FA5E8->ot, 3, (POLY_FT3 *)D_801B0E28);
+        func_800B36B8(sizeof(func_80196BB4_arg0));
+    } else if (arg0->unkC < 32) {
+        BattleEffectPrim *prim;
+
+        CompMatrix(&D_801B0E54, &mtx, &mtx);
+        SetRotMatrix(&mtx);
+        SetTransMatrix(&mtx);
+        prim = func_800B3698(sizeof(BattleEffectPrim));
+        prim->dispatch = D_801A2A1C;
+        // Written through a cast: the match needs it, or gcc loads D_801B0E28 too early.
+        *(s32 *)&prim->unk08 = 0;
+        prim->flags = 0;
+        D_801B0E28 = (u8 *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801B0E28);
+        func_800B36B8(sizeof(BattleEffectPrim));
+        if (arg0->unkC < 27) {
+            func_80191940_arg0 *scroll = func_800B3698(sizeof(func_80191940_arg0));
+
+            scroll->unk0 = D_801A50BC;
+            *(s32 *)&scroll->unk8 = 0; // unk8 to unkA and the byte after them are cleared as one word
+            scroll->unk20 = EFFECT_EMIT_SEMITRANS | EFFECT_EMIT_G_SEMITRANS;
+            if (arg0->unkC >= 18) {
+                scroll->unkC = (arg0->unkC - 18) * 512;
+                scroll->unk20 |= EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
+            }
+            scroll->unk18.x = 64;
+            scroll->unk18.y = 0;
+            scroll->unk18.w = 64;
+            scroll->unk18.h = 128;
+            scroll->unk10 = 0;
+            scroll->unk14 = (arg0->unkC - 18) * 12;
+            D_801B0E28 = (u8 *)func_80191940(scroll, D_800FA5E8->ot, 3, (func_80191940_prim *)D_801B0E28);
+            func_800B36B8(sizeof(func_80191940_arg0));
+        }
+    } else {
+        D_801B0F5C |= D_801B0F5C_FLAG_2;
+        work = func_800B3698(sizeof(func_80196BB4_arg0));
+        work->unk0 = D_801A2A1C;
+        work->unk1C = EFFECT_EMIT_SEMITRANS | EFFECT_EMIT_G_SEMITRANS | EFFECT_EMIT_TWO_SIDED | EFFECT_EMIT_G_TWO_SIDED;
+        *(s32 *)&work->unk8 = 0; // unk8 to unkA and the byte after them are cleared as one word
+        work->unk10 = 5;
+        work->unk14 = 24;
+        work->unk18 = 8;
+        work->unk20 = arg0->unkC - 32;
+        work->unk28 = (D_801AFD2C_Struct *)(D_801B0E24 + 0x20000);
+        CompMatrix(&D_801B0E54, &mtx, &work->unk7C);
+        // storing the result through next, instead of directly in D_800FA5F0, is needed for the match
+        next = func_801972CC(work, D_800FA5E8->ot, 2, (POLY_FT3 *)D_800FA5F0);
+        D_800FA5F0 = (s32)next;
+        work->unk24 = 0;
+        func_800B36B8(sizeof(func_80196BB4_arg0));
+    }
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 63) * 2;
+}
 
 static void func_8019CA98(void) {
     D_801B0E14_Node *task;
