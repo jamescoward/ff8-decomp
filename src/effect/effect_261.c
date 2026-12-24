@@ -321,6 +321,7 @@ s32 func_801A16CC(s32 arg0);
 static s32 *func_801A16FC(s32 arg0);
 D_801F8944_Struct_UnkD0 *func_801A1768(s32 arg0);
 MATRIX *func_801A21F8(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX *arg3);
+void func_801AFA60(void);
 s32 func_801A247C(VECTOR *arg0, MATRIX *arg1);
 static s32 func_801A26E8(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2);
 static void func_801A299C(void);

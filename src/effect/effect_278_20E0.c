@@ -117,17 +117,14 @@ typedef struct {
     /** 0x5E */ s16 unk5E;
 } func_801A4CD8_arg0;
 
-#define FUNC_801A623C_ENTRY_FLAG_100 0x100
-
 // How func_801A623C sees an entry of D_800EF738 (BattleTint).
 typedef struct {
-    /** 0x00 */ union {
-        s32 word;
-        u16 halves[2];
-    } unk0;
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ int unk1_0 : 1; // int keeps the test the same as the original's, as in effect_146
+    /** 0x02 */ u8 pad2[0x2];
     /** 0x04 */ EffectMesh unk4;
     /** 0x14 */ struct EffectAttachment unk14;
-    /** 0x28 */ s32 unk28;
+    /** 0x28 */ u8 pad28[0x4];
 } func_801A623C_entry;
 
 typedef struct {
@@ -2089,13 +2086,14 @@ void func_801A623C(SVECTOR *arg0, func_801A6144_arg1 *arg1) {
     SetRotMatrix(&mtx);
     SetTransMatrix(&mtx);
     entry = (func_801A623C_entry *)D_800EF738;
-    if (entry[1].unk0.word & FUNC_801A623C_ENTRY_FLAG_100) {
+    if (entry[1].unk1_0) {
         work = func_800B3698(sizeof(func_800BB1B4_arg1));
         work->unk18 = 320;
         work->unk14 = 0;
         work->unk16 = 0;
         work->unk1A = 216;
         work->unk24 = D_800EF738[1].level;
+        // The colour is copied as one word; storing it through unk1C.word moves the instructions further from the original.
         *(s32 *)&work->unk1C = *(s32 *)&D_800EF738[1].r;
         work->unk20 = -1;
         work->unk04 = (func_800BB368_out *)D_800F085C;
