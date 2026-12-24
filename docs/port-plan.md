@@ -462,12 +462,13 @@ the ones the story needs in the summary.
    after two or three stopped ones the battle wrote over its own flags and stood still (309).
 
    **Before each console kit, run all 343 effects once.** An effect that gains C gets further before it stops, and
-   can then crash or leave something behind that it didn't before. In a scratch build, write the effect's number
-   over the effect of every attack and spell in the kernel's tables in `psx_ram` (`KERNEL` in
-   `tools/agent/effects_order.py` has the places), and play a battle where a monster soon uses one: 147 with
-   `--fight 60 --seed 2`. Look for crashes, and compare the battle's memory before the effect and after it stops:
-   the fighters, the scratchpad's pointer `D_800EEED8`, tints and flags. It takes about an hour. This misses
-   summons loaded at `0x80190000`, such as Ifrit (201): play those in battles, each twice in the same one.
+   can then crash or leave something behind that it didn't before:
+   `python3 port/tools/soak.py --disc DISC.cue --kind effect --fight 60 --seed 2 --frames 20000 1-343` plays a battle
+   for each, with the effect in place of every action's (`effect=` in a fixture). The effects of Guardian Forces that
+   load at `0x80190000`, such as Ifrit (201), take the place of a summon's only. "Ran 0 times" means that nothing in
+   that battle could show it: try another `--seed`. Look for crashes, and for a battle whose last effect loads long
+   before its end. For an effect that has just gained C, also compare the battle's memory before it and after it
+   stops: the fighters, the scratchpad's pointer `D_800EEED8`, tints and flags. It takes one to two hours.
    In a limit break it also ends the character's pose, which goes round until the effect takes over: the next
    action waited for it for good. Every kind of limit break now goes on, but for the pictures of its effect.
    A battle on every stage but one, 162 in all, has been won on the host with random buttons and weakened
