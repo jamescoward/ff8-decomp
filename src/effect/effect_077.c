@@ -13,6 +13,7 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
+#include "battle/bc_object14.h"
 #include "effect/effect_077.h"
 #include "cd.h"
 #include "snd_init.h"
@@ -86,6 +87,11 @@ typedef struct {
 #define FUNC_801A840C_CODE_FT3 0x26000000
 #define FUNC_801A840C_CODE_FT4 0x2E000000
 #define FUNC_801A5B30_COUNT 0xFFF
+#define FUNC_801A93FC_COUNT 2
+#define FUNC_801A93FC_HEIGHT 224
+#define FUNC_801A93FC_INDEX 4080
+#define FUNC_801A93FC_MASK_FFF 0xFFF
+#define FUNC_801A93FC_VALUE_101 0x101
 #define FUNC_801AB37C_SIZE 20
 #define FUNC_801AC674_COUNT 4
 #define FUNC_801AC738_COUNT 4
@@ -4056,7 +4062,44 @@ void func_801A93EC(void) {
 void func_801A93F4(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A93FC);
+void func_801A93FC(void) {
+    D_801C742C_Struct_UnkB8_Struct *args;
+    D_801C7418_Struct_Unk74_Env *env;
+    DRAWENV *source;
+    DR_ENV *prim;
+    s32 *dst;
+    s32 *src;
+
+    if (D_801C742C->unkB8[1].drEnvPtr == NULL) {
+        D_801C742C->unkB8[1].drEnvPtr = func_801A1664(FUNC_801A93FC_COUNT * sizeof(*D_801C742C->unkB8[1].drEnvPtr));
+    }
+    args = D_801C742C->unkB8[0].structPtr;
+    env = D_801C7418->unk74.envPtr;
+    source = &D_800FA508[(D_800E3F78 + 1) & 1];
+    // Only the first seven words of the DRAWENV are copied. Indexing them breaks the match.
+    dst = env->words;
+    src = (s32 *)source;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    // source still has this value, but the match needs it set again from src.
+    source = (DRAWENV *)(src - D_801C7418_STRUCT_UNK74_ENV_WORDS_COUNT);
+    prim = D_801C742C->unkB8[1].drEnvPtr[D_801C7414->unk40.bytes[1]];
+    env->env.clip.x = env->env.ofs[0] = args->unk2;
+    env->env.clip.y = env->env.ofs[1] = args->unk4;
+    env->env.clip.w = args->unk6;
+    env->env.clip.h = FUNC_801A93FC_HEIGHT;
+    env->halves[11] = FUNC_801A93FC_VALUE_101;
+    env->words[6] = 1;
+    SetDrawEnv(&prim[0], &env->env);
+    SetDrawEnv(&prim[1], source);
+    AddPrim(&D_801C7414->unk4C[(args->unk0 >> 2) & FUNC_801A93FC_MASK_FFF], &prim[1]);
+    AddPrim(&D_801C7414->unk4C[FUNC_801A93FC_INDEX], &prim[0]);
+}
 
 #ifdef NON_MATCHING
 void func_801A9598(void) {
