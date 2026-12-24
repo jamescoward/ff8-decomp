@@ -82,6 +82,8 @@ static void func_801A1000(s16 arg0, MATRIX *arg1);
 void *func_801A1074(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 void *func_801A154C(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 static void *func_801A1A8C(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+s32 func_801A1B14(EffectMesh *arg0, func_801A1B14_arg1 *arg1);
+static void func_801A1C8C(BattleEffectSlot *arg0, s32 arg1, SVECTOR *arg2);
 static s32 func_801A1D8C(EffectMesh *arg0, func_801A1B14_arg1 *arg1);
 static s32 func_801A1E24(BattleEffectSlot *arg0);
 s32 func_801A3510(func_801A3510_arg0 *arg0);
@@ -170,7 +172,31 @@ static void *func_801A1A8C(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *
 
 INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A1B14);
 
-INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A1C8C);
+static void func_801A1C8C(BattleEffectSlot *arg0, s32 arg1, SVECTOR *arg2) {
+    func_801A1E24_scratch *scratch;
+    struct EffectAttachment *attachment;
+    struct EffectAttachment *model;
+    s32 found;
+
+    scratch = func_800B3698(sizeof(func_801A1E24_scratch));
+    model = &arg0->unk060;
+    scratch->unk20.unk4 = arg1;
+    scratch->unk20.unk0 = arg0->unk07C;
+    func_800BD1B4(model, &arg0->mtx);
+    found = func_801A1B14(model->mesh, &scratch->unk20);
+    func_800BC420(model);
+    if (found == 0) {
+        attachment = arg0->unk078;
+        if (attachment != NULL) {
+            scratch->unk20.unk0 = 0xFFFFFFFF;
+            func_800BD1B4(attachment, &arg0->mtx);
+            func_801A1B14(attachment->mesh, &scratch->unk20);
+            func_800BC420(attachment);
+        }
+    }
+    *arg2 = scratch->unk20.unk8;
+    func_800B36B8(sizeof(func_801A1E24_scratch));
+}
 
 static s32 func_801A1D8C(EffectMesh *arg0, func_801A1B14_arg1 *arg1) {
     s32 total = 0;
