@@ -9,6 +9,46 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80190288": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks a counted list of textured triangle records, projects each with the GTE, and drops those that overflow, have zero area, face away without the two-sided flag, or have all three vertices past the screen limit on one axis. For the rest it adds the offsets at 0x6C and 0x70 to the U and V coordinates (wrapping by the width and height at 0x1C and 0x1E), optionally applies the depth cue, puts a texture window word before and after the triangle in the packet, links it into the ordering table, and returns the next free packet address. Its only caller is func_80191940."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80190790": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks a counted list of textured quad records, projects each with the GTE, and drops those that set GTE flag bit 17 or 18, have zero area, face away without the two-sided flag, or have all four corners past the screen limit on one axis. For the rest it adds the offsets at 0x6C and 0x70 to the U and V coordinates (wrapping by the width and height at 0x1C and 0x1E), applies the depth cue when its flag is set, puts a texture window word before and after the quad in the packet, links it into the ordering table, and returns the next free packet address. Its only caller found is func_80191940."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80190D90": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks a counted list of textured triangle records with one colour per corner, projects each with the GTE, and drops those that overflow, have zero area, face away without the two-sided flag, or have all three corners past the screen limit on one axis. For the rest it adds the offsets at 0x6C and 0x70 to the U and V coordinates (wrapping by the width and height at 0x1C and 0x1E), applies the depth cue to all three colours when its flag is set, puts a texture window word before and after the triangle in the packet, links it into the ordering table, and returns the next free packet address. Its only caller is func_80191940."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_801912D8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks the list of gouraud textured quad records at arg0->unk24, transforms each quad with the GTE and writes a POLY_GT4 packet with a texture window command before its first colour and another behind it. It adds the offsets in unk6C/unk70 to the texture coordinates with wrapping, skips quads that fail the GTE flag, facing or screen-bounds tests, optionally applies depth cueing to the colours, links each packet into the ordering table arg1, and returns the next free packet address. func_80191940 calls it as the last of four similar emitters."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_80191940": {
   "attempts": 1,
   "best_diff": 0,
@@ -148,6 +188,16 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_801929E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks the counted list of EffectEmitTexQuad records at arg0's unk28 and handles each quad as two triangles (corners 0, 1, 2, then 3, 1, 2), skipping the quad when GTE FLAG bit 17 or 18 is set for the first triangle. For each triangle it compares the signs of three values the GTE computes from the corners: if they differ along an edge it calls func_801925D8, which works out new points on those edges and draws the resulting pieces, and otherwise it draws the whole triangle with func_801923D4 when the values OR together to more than 0. It leaves unk28 pointing after the list and is called by func_80192EAC when the list's count is not 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_80192EAC": {
   "attempts": 1,
   "best_diff": 0,
@@ -283,6 +333,26 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80195C20": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks a counted list of textured triangle records alongside 0x20-byte per-triangle entries, skipping entries whose unkE is negative. When twice an entry's unk0.pad is below arg0's unk20, it makes the triangle's corners relative to the entry's unk0 position, and rotates, scales and offsets the triangle by the entry's values; while neither of the bits 0x201 in D_800EEC5C is set, it also advances those values, setting unkE to -1 once it reaches 48. Other triangles are drawn with the matrix at arg0's unk7C unchanged. Each triangle is projected with the GTE and dropped if FLAG bit 17 or 18 is set, it has zero area, or it faces away without flag 0x20 in unk1C. The rest are depth-cued using arg0's unkC and linked into the ordering table. It returns the next free packet address, and its only caller found is func_80196868."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80196234": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks a counted list of textured triangle records with one colour per corner, together with a parallel list of per-triangle entries, and skips entries whose counter at 0xE is negative. For entries whose doubled value at 0x6 is below the limit at 0x20, it moves, rotates and shrinks the triangle around the entry's stored point, sets the depth cue amount from the counter, and, unless D_800EEC5C has bit 0x1 or 0x200 set, advances the offsets, angles and counter, setting the counter to -1 when it reaches 48. The other triangles are drawn unmoved with no depth cue. Each triangle is projected with the GTE and dropped if it sets GTE flag bit 17 or 18, has zero area, or faces away without the two-sided flag. The rest are depth cued on all three colours and linked into the ordering table, and the next free packet address is returned. Its only caller is func_80196868."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_80196868": {
   "attempts": 1,
   "best_diff": 0,
@@ -382,6 +452,16 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80197D30": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A task callback, started four times by func_801983BC, that builds a matrix from the node's angle, position and scale, draws the D_8019E814 mesh through func_8019514C while the counter at 0xC is below 60, draws one D_8019DC44 sprite at D_801B0F6C while the counter is below 29, and draws and moves the D_801AFD24 records whose flags match the node's unkE. Unless battle state bit 0x1 or 0x200 is set (then it returns 0), it advances the angle and counters, adds up to three new records per call at random D_801AFD20 vertices with random directions while the counter is from 0 to 30, and returns 2 once the counter reaches 60 and nothing was drawn or still active in that call, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_801983BC": {
   "attempts": 1,
   "best_diff": 0,
@@ -442,6 +522,26 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80198D08": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Task step that draws and advances sprite records in D_801AFD28 (those with bit 0x100 set) using the sprite animation D_8019DD20, moving each along x and z by a speed that shrinks by a quarter each step and clearing it when its animation ends. While neither of the bits 0x201 in D_800EEC5C is set and the task's counter is 0 to 8, it also starts up to 12 new records per step at random offsets from the position in D_801B0E34, with random scale, direction and speed. It returns 2 once the counter is at least 4 and no records are still active, otherwise 0; func_8019D4BC passes its address to func_80197958 when that function's own counter is 19."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80199184": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-step function that func_8019D4BC refers to by address. It draws each of the 150 records of D_801AFD24 that has bit 0x200 set in unk0 as a sprite from the animation D_8019DD20, and while neither of the bits 0x201 in D_800EEC5C is set it advances the record's frame, grows its scale (unk6) by 1/64, moves it in x and z by unk10 and unk14, which shrink by 1/8 each step, and clears it when its animation ends. While arg0's unkC is 0 to 30 it also starts up to six new records per call at random points around the matrix D_801B0E34, moving outwards; it then advances unkC and returns 2 once unkC has reached 4 and no drawn record is still running, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_801995FC": {
   "attempts": 1,
   "best_diff": 0,
@@ -490,6 +590,34 @@
    "Adds a node to the D_801B0E14 list with func_80199E58 as its callback, then sets the node's starting values: unkC to 0, unk1C and unk1E to 35, and unk22 to 1228. The callback counts unkC up, passes unk1C to func_800C96E4 every time it runs, adds unk1E to unk1C while unkC is below 36, and adds a shrinking unk22 to it from 46 on. The only reference found in the overlay's asm is a call from func_8019D078."
   ],
   "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019A108": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-step function that func_8019D078 refers to by address. It moves the point D_801B0F54 through the matrix D_800F02C8 for the GTE translation, then goes through the 150 records of D_801AFD24: each one with bit 0x2 set in unk0 is drawn with func_800CBC68, rotated about z by unk14 and scaled by unk6 in x and 1280 in y, with a depth value that falls over its first 6 steps and rises over the next 6. While neither of the bits 0x201 in D_800EEC5C is set, it adds unk16 to each drawn record's unk14 and clears the record after 12 steps, starts one new record with random values per call while arg0's unkC is 0 to 23, and advances unkC; it returns 2 once unkC has reached 12 and no drawn record is still running, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019A54C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Task callback that draws and updates the records in D_801AFD24 that have bit 0x4 set: each is drawn with func_800CBC68 using a rotated and uniformly scaled matrix at the position in D_801B0F4C, then counted up and cleared after 10 frames. While its own counter is 0 to 16 it also starts one new record with random rotation and size every fourth frame, and it returns 2 once the counter has reached 10 and no record is still active. func_8019D078 passes its address to func_80197958."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019A970": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The owner has to decide whether to allow one more inline asm macro. It covers the four instructions at 0x8019AB44-0x8019AB50: andi $t4,$t0,0xFFFF / ctc2 $t4,$0 / ctc2 $t4,$2 / ctc2 $t4,$4. They set only the diagonal of the GTE rotation matrix from the low halfword of a register. gcc never emits ctc2, and no allowed macro gives this sequence: gte_func_801ABBD8_ldrot has two more instructions (ctc2 $0,$1 and ctc2 $0,$3), and gte_ldopv1 and gte_ldopv1SV load three values from memory. permuter/func_8019A970/base.c has the full C with a stand-in macro, PROBE_ldrotdiag, marked as scratch only. If the macro is allowed, put it in a header under include/effect/, use it in place of the probe, and move the function, D_801AFD24_UNK0_FLAG_8, the two externs and the work struct into src/effect/effect_185.c. The same four instructions, without the two extra ones, are also in func_8019B42C and func_8019C078 (effect_185), func_801A3A6C (effect_169), func_801A350C (effect_170), and func_801A28CC and func_801A2D10 (effect_148). If it isn't allowed, gte_func_801ABBD8_ldrot could stand in for a NON_MATCHING version: D_801AFCFC is all zero in the overlay file, so the two extra writes should store values that are already zero. I haven't built that version or run equiv.py on it."
+  ],
+  "status": "skipped",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_8019AFD4": {
@@ -542,6 +670,15 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019C078": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The owner has to decide whether to allow one more inline asm macro. It covers the four instructions at 0x8019C1EC-0x8019C1F8: andi $t4,$t0,0xFFFF / ctc2 $t4,$0 / ctc2 $t4,$2 / ctc2 $t4,$4. gcc never emits ctc2, and neither the SDK headers nor the allowed macros have this sequence: gte_func_801ABBD8_ldrot adds ctc2 $0,$1 and ctc2 $0,$3. func_8019A970 is already blocked on the same four instructions, and its note lists the other functions that have them, so one decision covers them all."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_8019C6E0": {
   "attempts": 1,
   "best_diff": 0,
@@ -572,12 +709,41 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019CB50": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task that draws the D_801AFD24 records whose flag 0x4 is set as animated sprites (D_8019DB00). It transforms each position by D_801B0E54 combined with a fixed offset (0, 700, -7000), moves it towards the view origin by an eighth of the record's unk6, which is also the sprite's scale, and advances its frame, freeing the record when the animation ends. While the task's unkC is 0 to 26 it also starts up to three new records per call at random positions and scales. It returns 2 once unkC has reached 4 and no records were still active in that call's draw loop, and otherwise 0. It returns 0 without advancing while either 0x201 bit of D_800EEC5C is set. The only reference found in this overlay is in func_8019D078, which passes its address to func_80197958 when its step value is 46."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_8019D000": {
   "attempts": 1,
   "best_diff": 0,
   "model": "opus",
   "notes": [
    "A task step on a D_801B0E14_Node, installed by func_8019D4BC. While the counter at 0xC is 1, it passes the buffer D_801B0E24 and the address of the node's field at 0xE to func_800B2FF8, which clears the low byte of that field and queues a task that later sets it to 0xFF. It advances the counter only while D_801B0F5C is exactly 3 (bits 1 and 2, which func_8019D078 and func_8019C71C set), and returns 2 once the field at 0xE is nonzero, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019D078": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "matches, but review needs a change outside its overlay: `config/symbols.effect_185.txt` (new file) needs `D_801AFD8C = 0x801AFD8C; // size:0x18`, and `config/ff8.yaml` needs, in effect_185, `[0x1FD8C, data, effect_185_1FD8C]` and `[0x1FDA4, bin, effect_185_1FDA4]` after `[0xDB00, bin, effect_185]`, probably with `section_order: [.text, .rodata, .data, .bss]` as effect_207 has, followed by `make split`. Review said: 1. `extern s32 D_801AFCCC[]; // indexed from 48` isn't a real array. The only elements read are 48 to 53, at `0x801AFD8C` to `0x801AFDA0`, so the table starts at `0x801AFD8C`. `D_801AFCCC` is just that address minus 48 * 4, which the compiler folded into the symbol. The C now reaches the table through an unrelated address before it, across other globals such as `D_801AFD20` and `D_801AFD28`. It would read the wrong memory as soon as a symbol moves or in a native build, which breaks the portability rule. - Declare the table at its real start, `extern s32 D_801AFD8C[];` (6 entries are used), and index it with `D_801AFD8C[frame - 48]`. gcc should fold the constant into the same address. - Drop the \"indexed from 48\" comment and the `D_801AFCCC` declaration. - If `D_801AFD8C` isn't a symbol yet, add it to `config/symbols.effect_185.txt` with its size and run `make split`. Then check that the function still matches. VERDICT: reject"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019D4BC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "This is the task func_80190000 starts in the D_801B0E14 list, and it runs the effect's timeline from the counter in unkC. On set frames it starts other tasks, starts and stops vibration, and calls the battle loading, sequence and fade-level functions; it does nothing on frames where the battle state flags or a pending func_800C5490 block it, holds the counter when func_800C5490 is negative on certain frames, and returns 2 once the counter reaches 276."
   ],
   "status": "matched",
   "updated": "2026-12-24"
