@@ -270,7 +270,7 @@ s32 func_80190C0C(func_800B2A84_Node *arg0);
 static void func_80190ED0(void);
 static void func_80190F9C(void);
 static void func_80191998(u16 *arg0, s32 arg1, s32 arg2);
-void func_80191818(s16 arg0);
+void func_80191818(s32 arg0);
 static void func_80191A24(u16 *arg0, s32 arg1);
 static void func_80191A44(s32 arg0);
 static void func_80191B08(s32 arg0);

@@ -259,7 +259,7 @@ s32 func_801A0BAC(func_800B2A84_Node *arg0);
 static void func_801A0E70(void);
 static void func_801A0F3C(void);
 static void func_801A1B8C(u16 *arg0, s32 arg1, s32 arg2);
-void func_801A1A0C(s16 arg0);
+void func_801A1A0C(s32 arg0);
 static void func_801A1C18(u16 *arg0, s32 arg1);
 static void func_801A1C38(s32 arg0);
 static void func_801A1CFC(s32 arg0);
