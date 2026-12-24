@@ -365,6 +365,7 @@ static void func_80196BB4(func_80196BB4_arg0 *arg0);
 static POLY_FT3 *func_801972CC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80197354(func_80196BB4_arg0 *arg0, s32 *arg1);
 static void func_801975BC(func_80196BB4_arg0 *arg0);
+static POLY_FT3 *func_80197600(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static POLY_FT3 *func_8019788C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80197984(MATRIX *arg0);
 static s32 func_801983BC(D_801B0E14_Node *arg0);
@@ -392,7 +393,6 @@ POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 
 POLY_FT3 *func_80195C20(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 POLY_GT3 *func_80196234(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_GT3 *arg3);
 POLY_FT3 *func_80196BF8(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
-POLY_FT3 *func_80197600(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 void func_801979A8(s32 arg0);
 s32 func_80197D30(D_801B0E14_Node *arg0);
 s32 func_80198714(D_801B0E14_Node *arg0);
@@ -1318,7 +1318,72 @@ static void func_801975BC(func_80196BB4_arg0 *arg0) {
     func_80197354(arg0, arg0->unk4);
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80197600);
+static POLY_FT3 *func_80197600(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    func_801956FC_packet *prim;
+    EffectEmitTexTri *rec;
+    D_801AFD2C_Struct *entry;
+    s32 i;
+    s32 *data;
+    s32 *verts;
+    s32 count;
+    s32 limit;
+    s32 idx0;
+    s32 idx1;
+    s32 idx2;
+
+    data = arg0->unk2C;
+    entry = arg0->unk28;
+    limit = arg0->unk20;
+    verts = arg0->unk4;
+    count = *data;
+    arg0->unk2C = data + 1;
+    // after the count, the list at unk2C holds EffectEmitTexTri records
+    rec = (EffectEmitTexTri *)(data + 1);
+    prim = (func_801956FC_packet *)arg3;
+    for (i = 0; i < count; i++, rec++, entry++) {
+        if (entry->unk0.pad < limit || limit >= 16) {
+            idx0 = rec->idx0;
+            idx1 = rec->idx1;
+            idx2 = (u16)rec->idx2uv2;
+            // The do/while (0) makes gcc count these uses of verts as one loop deeper, so
+            // verts gets the register it has in the original.
+            do {
+                gte_ldv3(&verts[idx0], &verts[idx1], &verts[idx2]);
+            } while (0);
+            gte_rtpt();
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                entry->unk8 += 48;
+            }
+            if (entry->unk8 <= 96) {
+                prim->unk4 = entry->unk8 | (entry->unk8 << 8) | (entry->unk8 << 16) | EFFECT_PRIM_CODE(0x26);
+            } else {
+                prim->unk4 = EFFECT_PRIM_CODE(0x24) | 0x808080;
+            }
+            setlen(prim, 7);
+            if (arg0->unk1C & EFFECT_EMIT_SEMITRANS) {
+                prim->unk4 |= EFFECT_PRIM_CODE(2);
+            }
+            prim->unkC = rec->uv0;
+            prim->unk14 = rec->uv1;
+            prim->unk1C = rec->idx2uv2 >> 16;
+            gte_stflg(&arg0->unk3C);
+            if (!(arg0->unk3C & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+                gte_nclip();
+                gte_stopz(&arg0->unk30);
+                if (arg0->unk30 != 0 && (arg0->unk30 >= 0 || (arg0->unk1C & EFFECT_EMIT_TWO_SIDED))) {
+                    gte_stsxy3(&prim->unk8, &prim->unk10, &prim->unk18);
+                    gte_avsz3();
+                    gte_stotz(&arg0->unk38);
+                    addPrim(&arg1[arg0->unk38 >> arg2], prim);
+                    prim++;
+                }
+            }
+        }
+    }
+    arg0->unk2C = (s32 *)rec;
+    arg0->unk28 = entry;
+    return (POLY_FT3 *)prim;
+}
 
 static POLY_FT3 *func_8019788C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
     s32 *data;
