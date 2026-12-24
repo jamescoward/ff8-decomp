@@ -1,6 +1,7 @@
 #include "common.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/func_801A520C.h"
 #include "effect/lib/step.h"
 #include "effect/effect_020_2830.h"
 #include "effect/effect_020_5704.h"
@@ -52,8 +53,11 @@ void func_801A5A2C(EffectEntity *entity);
 s32 func_801A5A34(EffectEntity *entity);
 static void func_801A5AD4(func_801A5AD4_arg0 *arg0);
 static void func_801A5B2C(func_801A5AD4_arg0 *arg0);
+void func_801A5D50(EffectEntity *entity, s16 arg1);
 static void func_801A5E40(EffectEntity *entity);
 static void func_801A5E6C(EffectEntity *entity);
+void func_801A5EB4(EffectEntity *entity);
+static s32 func_801A5EBC(EffectEntity *entity);
 void func_801A5F88(EffectEntity *entity);
 void func_801A6130(EffectEntity *entity);
 static void func_801A6498(EffectEntity *entity);
@@ -198,10 +202,33 @@ static void func_801A5E6C(EffectEntity *entity) {
     }
 }
 
-void func_801A5EB4(void) {
+void func_801A5EB4(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A5EBC);
+static s32 func_801A5EBC(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A5E40, func_801A5E6C, func_801A5EB4 };
+
+    handlers[entity->pc](entity);
+    // Both cases do the same, but sharing one body compiles to a range test and breaks the match.
+    switch (entity->unk024) {
+    case 0:
+        func_801A5D50(entity, 1);
+        break;
+    case 1:
+        func_801A5D50(entity, 1);
+        break;
+    }
+    func_801A5AD8(entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A5F88);
 
