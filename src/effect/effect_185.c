@@ -228,6 +228,27 @@ typedef struct {
     /** 0x1C */ u32 unk1C;
 } func_801956FC_packet;
 
+// The packet is a POLY_FT4, but its colour and code, and each pair of texture coordinates, are
+// written as one word, which the SDK's separate fields can't express.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ u16 unk18;
+    /** 0x1A */ u16 unk1A;
+    /** 0x1C */ u32 unk1C;
+    /** 0x20 */ u16 unk20;
+    /** 0x22 */ u16 unk22;
+    /** 0x24 */ u32 unk24;
+} func_80194D84_packet;
+
+#define FUNC_80194D84_COUNT 36
+
 // The packet is a POLY_GT3, but its colours and each pair of texture coordinates are written as one
 // word, which the SDK's separate fields can't express.
 typedef struct {
@@ -383,6 +404,7 @@ static void func_80193A20(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1);
 static void func_80193BD0(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2);
 static s32 func_80193C74(s16 **arg0);
 static void func_80194CD0(s16 *arg0, MATRIX *arg1, BattleEffectSlot *arg2);
+static POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 static POLY_FT4 *func_8019514C(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 static void func_801951CC(func_80196BB4_arg0 *arg0, s32 *arg1);
 static void func_80195424(func_80196BB4_arg0 *arg0, s32 *arg1);
@@ -425,7 +447,6 @@ func_80191940_prim *func_801912D8(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2,
 void func_801929E4(func_80193BD0_arg0 *arg0);
 s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 s32 func_80193DF0(func_80193DF0_arg0 *arg0);
-POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 POLY_FT3 *func_80195C20(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 POLY_GT3 *func_80196234(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_GT3 *arg3);
 POLY_FT3 *func_80196BF8(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
@@ -964,7 +985,94 @@ static void func_80194CD0(s16 *arg0, MATRIX *arg1, BattleEffectSlot *arg2) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80194D84);
+static POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3) {
+    func_80194D84_packet *prim;
+    EffectEmitTexQuad *uvRec;
+    EffectEmitTexQuad *rec;
+    u32 *verts;
+    u32 colour;
+    s32 count;
+    s32 step;
+    s32 clip;
+    s32 i;
+    u32 uv;
+
+    colour = EFFECT_PRIM_CODE(0x2E) | 0x909090;
+    count = arg0->unk60;
+    verts = arg0->unk0.verts;
+    arg0->unk0.cursor++;
+    uvRec = (EffectEmitTexQuad *)arg0->unk0.cursor;
+    rec = uvRec + (FUNC_80194D84_COUNT - arg0->unk5C);
+    step = 128 / (count == FUNC_80194D84_COUNT ? arg0->unk5C + 5 : count + 2);
+    step |= (step << 16) | (step << 8);
+    prim = (func_80194D84_packet *)arg3;
+    for (i = 0; i < count; i++, uvRec++, rec++) {
+        if (arg0->unk58 >= arg0->unk5C) {
+            break;
+        }
+        arg0->unk58++;
+        gte_ldv3(&verts[rec->idx0], &verts[rec->idx1], &verts[rec->idx2]);
+        gte_rtpt();
+        setlen(prim, 9);
+        prim->unk4 = colour;
+        colour -= step;
+        prim->unkC = uvRec->uv0;
+        prim->unk14 = uvRec->uv1;
+        uv = uvRec->uv23;
+        prim->unk1C = uv;
+        prim->unk24 = uv >> 16;
+        gte_stflg(&arg0->unk0.gteFlag);
+        if (!(arg0->unk0.gteFlag & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+            gte_nclip();
+            clip = 0;
+            gte_stopz(&arg0->unk0.nclip);
+            if (arg0->unk0.nclip != 0 && (arg0->unk0.nclip >= 0 || (arg0->unk0.flags & EFFECT_EMIT_TWO_SIDED))) {
+                gte_stsxy3(&prim->unk8, &prim->unk10, &prim->unk18);
+                gte_ldv0(&verts[rec->idx3]);
+                gte_rtps();
+                if (prim->unk8 >= EFFECT_EMIT_CLIP_X) {
+                    clip = EFFECT_CLIP_X0;
+                }
+                if (prim->unk10 >= EFFECT_EMIT_CLIP_X) {
+                    clip |= EFFECT_CLIP_X1;
+                }
+                if (prim->unk18 >= EFFECT_EMIT_CLIP_X) {
+                    clip |= EFFECT_CLIP_X2;
+                }
+                if (prim->unkA >= EFFECT_EMIT_CLIP_Y) {
+                    clip |= EFFECT_CLIP_Y0;
+                }
+                if (prim->unk12 >= EFFECT_EMIT_CLIP_Y) {
+                    clip |= EFFECT_CLIP_Y1;
+                }
+                if (prim->unk1A >= EFFECT_EMIT_CLIP_Y) {
+                    clip |= EFFECT_CLIP_Y2;
+                }
+                gte_stsxy(&prim->unk20);
+                gte_avsz4();
+                if (prim->unk20 >= EFFECT_EMIT_CLIP_X) {
+                    clip |= EFFECT_CLIP_X3;
+                }
+                if (prim->unk22 >= EFFECT_EMIT_CLIP_Y) {
+                    clip |= EFFECT_CLIP_Y3;
+                }
+                if ((clip & EFFECT_CLIP_QUAD_X) != EFFECT_CLIP_QUAD_X && (clip & EFFECT_CLIP_QUAD_Y) != EFFECT_CLIP_QUAD_Y) {
+                    gte_stotz(&arg0->unk0.otz);
+                    if (arg0->unk0.flags & EFFECT_EMIT_DEPTH_CUE) {
+                        gte_ldrgb(&prim->unk4);
+                        gte_lddp(arg0->unk0.depth);
+                        gte_dpcs();
+                        gte_strgb(&prim->unk4);
+                    }
+                    addPrim(&arg1[arg0->unk0.otz >> arg2], prim);
+                    prim++;
+                }
+            }
+        }
+    }
+    arg0->unk0.cursor = (s32 *)uvRec;
+    return (POLY_FT4 *)prim;
+}
 
 static POLY_FT4 *func_8019514C(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3) {
     if (!(arg0->unk0.flags & EFFECT_EMIT_UNK2000)) {
