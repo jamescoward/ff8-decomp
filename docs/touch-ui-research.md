@@ -285,4 +285,8 @@ Decided by the owner on 24 December 2026:
 5. **The room map shows exits**, with an option to hide them.
 6. **The log and statistics** go behind a button, and are still saved to the SD card.
 
+Step 1 of the suggested order is built (24 December 2026): see "The menu on the lower screen" in
+[port/README.md](../port/README.md). The field and the world map do fade out before `RunMenu`, so the picture for the upper
+screen is kept from where they decide to leave for the menu.
+
 Still open: **is the squeezed menu text good enough?** Only the prototype on the owner's console can answer this.

@@ -350,8 +350,8 @@ static void show_foot(double seconds) {
 void ctr_perf_start(void) {
     PrintConsole *log = consoleSelect(&foot);
     foot = *log;
-    consoleSetWindow(&foot, 0, 28, 40, 2);
-    consoleSetWindow(log, 0, 6, 40, 22); /* PSY-Z's statistics have the first six rows */
+    consoleSetWindow(&foot, 0, ctr_log_rows() - 2, 40, 2);
+    consoleSetWindow(log, 0, 6, 40, ctr_log_rows() - 8); /* PSY-Z's statistics have the first six rows */
     consoleSelect(log);
     log_memory("at the start");
     game = getThreadLocalStorage();

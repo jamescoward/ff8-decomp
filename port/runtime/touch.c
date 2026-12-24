@@ -1,0 +1,123 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ * The lower screen's touch (docs/touch-ui-research.md): what the stylus does with the port's own buttons at the
+ * foot of the screen, and with the game's picture above them, which the game asks for itself
+ * (port_touch_picture and port_touch_back, port_mem.h). The platform draws the screen (3ds/bottom.c).
+ *
+ * A tap counts when the stylus is lifted where it still is on the same thing.
+ */
+#include "runtime.h"
+
+/* A tap that the game hasn't asked for after so many vblanks is forgotten: the menu was busy, and may show something
+ * else by now. */
+#define STALE 10
+
+int port_touch_on = 1;
+PortBottom port_bottom;
+
+enum { NOTHING, PICTURE, BUTTONS }; /* then the button's number */
+
+/* The game's menu picture is 384 by 216, and the lower screen shows it 320 by 216. */
+#define PICTURE_W 384
+
+static int down, began, at_x, at_y;
+static int tapped, tap_age, back;
+
+int port_bottom_button_x(int button, int *width) {
+    static const short place[PORT_BUTTON_COUNT][2] = {{4, 96}, {220, 96}};
+    *width = place[button][1];
+    return place[button][0];
+}
+
+static int shown(int button) {
+    return button != PORT_BUTTON_BACK || (port_bottom.menu && !port_bottom.log);
+}
+
+static int find(int x, int y) {
+    int i;
+    if (y < PORT_BOTTOM_STRIP) {
+        return port_bottom.menu && !port_bottom.log ? PICTURE : NOTHING;
+    }
+    for (i = 0; i < PORT_BUTTON_COUNT; i++) {
+        int width, left = port_bottom_button_x(i, &width);
+        if (shown(i) && x >= left && x < left + width) {
+            return BUTTONS + i;
+        }
+    }
+    return NOTHING;
+}
+
+void port_touch_vsync(int held, int x, int y) {
+    int target;
+    if (!port_touch_on) {
+        return;
+    }
+    port_script_touch(&held, &x, &y);
+    if (tapped && ++tap_age > STALE) {
+        tapped = 0;
+    }
+    if (held) {
+        at_x = x;
+        at_y = y;
+        if (!down) {
+            began = find(x, y);
+        }
+    }
+    target = find(at_x, at_y);
+    if (down && !held && target == began) {
+        if (began == PICTURE) {
+            tapped = 1;
+            tap_age = 0;
+        } else if (began == BUTTONS + PORT_BUTTON_BACK) {
+            back = 1;
+        } else if (began == BUTTONS + PORT_BUTTON_LOG) {
+            port_bottom.log = !port_bottom.log;
+        }
+        if (began != NOTHING) {
+            port_log("touch: %s at %d,%d\n", began == PICTURE ? "the menu" : began == BUTTONS ? "Back" : "Log", at_x,
+                     at_y);
+        }
+    }
+    down = held;
+    port_bottom.pressed = held && began >= BUTTONS && target == began ? began - BUTTONS : -1;
+}
+
+int port_touch_picture(int *x, int *y) {
+    int touch = tapped ? PORT_TOUCH_TAP : down && began == PICTURE && find(at_x, at_y) == PICTURE ? PORT_TOUCH_HELD
+                                                                                                 : PORT_TOUCH_NONE;
+    tapped = 0;
+    *x = at_x * PICTURE_W / PORT_BOTTOM_W;
+    *y = at_y;
+    return touch;
+}
+
+int port_touch_back(void) {
+    int pressed = back ? 0x0010 : 0; /* Triangle, which goes back */
+    back = 0;
+    return pressed;
+}
+
+/* The main menu and the screens opened from it go to the lower screen; naming, shops, saving at a save point, the
+ * title and the lessons come with a menu number of their own and stay on the upper one. */
+void port_menu_coming(int menu) {
+    if (port_touch_on && menu == 0) {
+        port_bottom.still = 1;
+        plat_bottom_changed();
+    }
+}
+
+void port_menu_open(int menu) {
+    if (port_touch_on && menu == 0) {
+        port_bottom.still = port_bottom.menu = 1;
+        plat_bottom_changed();
+    }
+}
+
+void port_menu_close(void) {
+    if (port_bottom.menu) {
+        port_bottom.still = port_bottom.menu = 0;
+        tapped = back = 0;
+        began = NOTHING;
+        plat_bottom_changed();
+    }
+}

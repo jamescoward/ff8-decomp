@@ -227,6 +227,7 @@ static void __attribute__((noreturn)) on_exception(ERRF_ExceptionInfo *e, CpuReg
         LightLock_Unlock(&ring_lock);
     }
     crash_log("\nThe program crashed. The log is saved.\nSTART: end it (Luma3DS may show a screen of its own)\n");
+    ctr_bottom_log_only();
     while (1) {
         hidScanInput();
         if (hidKeysDown() & KEY_START) {
@@ -350,6 +351,7 @@ unsigned int ctr_circle_pad(void) {
 
 void ctr_wait_for_start(void) {
     fputs("\nstopped. START: exit\n", stderr);
+    ctr_bottom_log_only();
     while (aptMainLoop()) {
         hidScanInput();
         if (hidKeysDown() & KEY_START) {

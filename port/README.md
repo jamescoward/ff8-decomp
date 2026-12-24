@@ -303,6 +303,8 @@ clock, the pads, HOME and sleep, and the data folder before `main` runs:
   the sound buffers that came late; and the disc's reads. Free memory is logged at the start and
   every minute. A picture that took longer than the game gives it (34 ms in a field, 67 in a battle or a movie) gets
   a `long picture` line of its own, so that the log says in which room it was. The waits for `play.py` count nowhere.
+- `bottom.c` draws the lower screen while the game runs ("The menu on the lower screen", below). Without that, the
+  log and the statistics have the lower screen to themselves.
 - When a person plays, `main.c` raises the vblank's interrupt for the vblanks that pass while the game works
   too. PSY-Z raises it from `VSync` only, so a battle, which counts them, showed each picture for five vblanks
   and not the PS1's four. A scripted run goes without, to be the same each time.
@@ -352,6 +354,36 @@ sleep themselves have not been tried. What the program does for them has: a test
 clock and NDSP to pause, held the game's thread for 5 seconds and told them to go on, three times in
 the opening movie, and its sound went on each time where it had stopped.
 
+### The menu on the lower screen
+
+The main menu, and the screens opened from it, show on the lower screen as the game draws them: 384 pixels squeezed
+into 320, line for line. The upper screen keeps the room the menu was opened from, at half brightness. What the
+other menus show (naming, shops, a save point, the title, lessons) stays on the upper screen.
+
+- In the main menu the stylus moves the game's hand to a line, or to a member of the party where the game asks for one.
+  Lifted there, it confirms, as A does. The other screens have no touch of their own yet.
+- Back, at the foot of the screen, goes back in all of them, as B does. The buttons work as before.
+- Log, beside it, shows the log and the statistics, and hides them again. The log goes to the SD card all the time.
+- Y in the start menu, or `--one-screen` in `run.txt`, turns all of this off: the menu is then on the upper screen,
+  and the log on the lower one.
+
+`port/runtime/touch.c` follows the stylus, `port/include/port_touch_menu.h` moves the main menu's cursor, and
+`port/runtime/3ds/bottom.c` draws the buttons. PSY-Z puts the picture there (`Psyz_3dsSetLowerScreen` and
+`Psyz_3dsHoldUpperScreen`), and the patches at the end of `port/config/patches.txt` connect the game. `--touch
+VBLANK:X,Y` holds the stylus in a scripted run and `--touch VBLANK:off` lifts it, also on the host, whose menus answer
+the same.
+
+What each function of the game that this hooks into does, from its code, to be checked in the running game:
+
+| Function | What it does |
+|---|---|
+| `func_80099348` (field) | Runs the field, frame by frame, until something leaves it. It leaves for the main menu on Circle, or for the menu a script asks for |
+| `func_8009D3F4` (world map) | Leaves the world map for the main menu |
+| `RunMenu`, `0x8003646C` | Opens the menu with the number it is given, and returns once it is closed. 0 is the main menu |
+| `func_801F1584` (menumain) | Reads the pad once for each picture, for all the menu's screens, then updates those that are open |
+| `func_801F12FC` (menumain) | Plays a recorded lesson in the menu. Triangle ends it, and Cross turns its pages |
+| `func_801F2458` (menumain) | Updates the main menu: its state is at `0x10`, the line the hand is on at `0x40`, the member at `0x43`, and the two members that change places at `0x30` and `0x31` |
+
 ### Running it in the emulator
 
 `port/tools/azahar.py` (task D5) runs the 3DS program in Azahar on a machine with no display and
@@ -368,7 +400,7 @@ software drivers, devkitPro in `/opt/devkitpro` when it isn't there (out of the 
 image, without Docker, as devkitPro's own server isn't reachable from everywhere), and a pinned
 Azahar in `emu/azahar/`. The disc has to be extracted and split (`make setup`), for `psxrel.bin`.
 
-`--build` runs `make port-3ds` first. The harness makes `psxrel.bin` when the link changed, puts the
+`--build` runs `make port-3ds` first. `--touch` and `--one-screen` are as above. The harness makes `psxrel.bin` when the link changed, puts the
 program's data folder on an SD card of its own (the disc is a link, not a copy) and writes the
 options as `run.txt`. `--frame VBLANK[:NAME]`, `--pad`, `--frames`, `--wav` and `--continue-missing`
 mean the same as on the host, and vblanks count from the scenario's start. Everything lands in
@@ -447,8 +479,14 @@ seconds or more each:
 | 6 The ride over the sea | Only look, for the 10 seconds it lasts: does the boat go smoothly from start to end? | 30 |
 | The game | Let the logos and the staff credits play for a minute: do the fades look jerky? Then press A once for the title menu, then Up for NEW GAME and A, and play as far as it goes. | |
 
-The foot of the bottom screen has the pictures shown in the last second, and how long the console was busy for each.
-Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is
+The menu is the new part. Open it with X in tests 1 and 3 and in the game: it should come up on the bottom screen, with
+the room dimmed on the top one. Is its text sharp and large enough to read? Touch the lines and the party members with
+the stylus, hold it down and slide along the lines, and go back with Back and with B. Do the buttons still do all they
+did? In the screens behind the lines, only the buttons and Back work so far. Y in the start menu puts the menu back on
+the top screen.
+
+Touch Log to see the log, and Close to leave it. At its foot are the pictures shown in the last second, and how long the
+console was busy for each. Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is
 expected; press START and go on with the next test.
 Some spells, summons and limit breaks show no picture of their own yet. They still do their damage.
 

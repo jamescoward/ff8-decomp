@@ -234,6 +234,35 @@ void port_script_vsync(void);
 unsigned int port_script_vblank(void);
 /* Hold these buttons on pad 1, and nothing on pad 2, until the next vblank. */
 void port_script_hold(unsigned int pressed);
+/* The stylus as --touch has it, when the script has any. */
+void port_script_touch(int *held, int *x, int *y);
+
+/* --- the lower screen (touch.c) -------------------------------------------------------------------- */
+
+/* 0: the PS1's one picture, on the upper screen, and the log on the lower one. Set before the game starts. */
+extern int port_touch_on;
+
+#define PORT_BOTTOM_W 320
+#define PORT_BOTTOM_H 240
+/* The game's menu is above this line, and the port's buttons below it. */
+#define PORT_BOTTOM_STRIP 216
+enum { PORT_BUTTON_BACK, PORT_BUTTON_LOG, PORT_BUTTON_COUNT };
+
+/* What the platform shows there. */
+typedef struct {
+    int still;   /* the upper screen keeps the room the menu is opened from, dimmed */
+    int menu;    /* the game's menu, and Back */
+    int log;     /* the log and the statistics in place of all that, until Log is touched again */
+    int pressed; /* the button under the stylus, or -1 */
+} PortBottom;
+extern PortBottom port_bottom;
+
+/* Where a button is in the strip: its left edge and its width. */
+int port_bottom_button_x(int button, int *width);
+/* The platform tells of the stylus after each vblank. It then draws port_bottom. */
+void port_touch_vsync(int held, int x, int y);
+/* The menu opens or closes: the platform draws port_bottom before it shows another picture. */
+void plat_bottom_changed(void);
 
 /* --- another program playing (remote.c) ------------------------------------------------------------ */
 
