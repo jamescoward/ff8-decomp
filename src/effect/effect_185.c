@@ -33,6 +33,7 @@ typedef struct {
     /** 0x2C */ s32 *unk2C;
 } func_80196BB4_arg0;
 
+static void func_80191C90(BattleEffectSlot *arg0);
 static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
 static s32 func_80193C74(s16 **arg0);
 static void func_80195694(func_80196BB4_arg0 *arg0);
@@ -69,7 +70,11 @@ static void func_80191C60(BattleEffectSlot *arg0, s16 arg1) {
     func_800BCF6C(&arg0->unk060, &arg0->unk060.unk00C, arg1);
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191C90);
+static void func_80191C90(BattleEffectSlot *arg0) {
+    if (func_800BCA3C(&arg0->unk060, &arg0->unk060.unk00C) == 1 && !(arg0->flags & BATTLE_SLOT_FLAG_UNK01)) {
+        func_800BCF6C(&arg0->unk060, &arg0->unk060.unk00C, arg0->unk060.unk00C.unk0.b);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191D04);
 
