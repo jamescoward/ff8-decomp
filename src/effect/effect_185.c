@@ -64,9 +64,19 @@ typedef struct {
     /** 0x30 */ u8 pad30[0xBC - 0x30];
 } func_80196BB4_arg0;
 
+typedef struct {
+    /** 0x00 */ EffectPrimBuild unk0;
+    /** 0x34 */ u8 pad34[0x58 - 0x34];
+    /** 0x58 */ s32 unk58;
+    /** 0x5C */ s32 unk5C;
+    /** 0x60 */ s32 unk60;
+    /** 0x64 */ u8 pad64[0x68 - 0x64];
+} func_8019514C_arg0;
+
 static void func_80191C90(BattleEffectSlot *arg0);
 static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
 static s32 func_80193C74(s16 **arg0);
+static POLY_FT4 *func_8019514C(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 static void func_80195694(func_80196BB4_arg0 *arg0);
 static void func_80196BB4(func_80196BB4_arg0 *arg0);
 static void func_801975BC(func_80196BB4_arg0 *arg0);
@@ -77,6 +87,7 @@ static void func_8019C024(void);
 static void func_8019C6E0(void);
 static s32 func_8019D000(D_801B0E14_Node *arg0);
 
+POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 void func_801951CC(func_80196BB4_arg0 *arg0, s32 *arg1);
 void func_80195424(func_80196BB4_arg0 *arg0, s32 *arg1);
 void func_80196928(func_80196BB4_arg0 *arg0, s32 *arg1);
@@ -195,7 +206,16 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80194CD0);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80194D84);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019514C);
+static POLY_FT4 *func_8019514C(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3) {
+    if (!(arg0->unk0.flags & EFFECT_EMIT_UNK2000)) {
+        arg0->unk0.verts = (u32 *)(arg0->unk0.stream + 2);
+    }
+    arg0->unk0.cursor = (s32 *)((u8 *)arg0->unk0.stream + arg0->unk0.stream[0]); // stream[0] is an offset in bytes
+    gte_SetFarColor(arg0->unk0.r, arg0->unk0.g, arg0->unk0.b);
+    arg0->unk58 = 0;
+    arg0->unk0.cursor += 3;
+    return func_80194D84(arg0, arg1, arg2, arg3);
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801951CC);
 
