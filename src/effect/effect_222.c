@@ -212,6 +212,13 @@ typedef union {
     MATRIX *mtx;
 } func_801ADA80_parent;
 
+// The match needs one local for the linked slot, the loop counter, the slot array and the slot index; with separate
+// ones, the registers differ.
+typedef union {
+    BattleEffectSlot *ptr;
+    s32 word;
+} func_801ABA34_value;
+
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
 static void func_801A00F0(void);
@@ -4996,7 +5003,55 @@ void func_801AB9EC(void) {
     current->unk16 = previous->unk14;
 }
 
-INCLUDE_ASM("asm/ovl/effect_222/nonmatchings/effect_222", func_801ABA34);
+void func_801ABA34(void) {
+    BattleEffectSlot *slot;
+    func_801ABA34_value value;
+    s32 index;
+
+    switch (D_801C7AA0->unk4A >> 12) {
+    case 0:
+        index = D_801C7AB8->unk18.bytes[3];
+        slot = D_801C7AAC->unk60[index];
+        value.ptr = slot->unk08C;
+        if (value.ptr != NULL) {
+            D_801C7AAC->unk174[0] = index;
+            D_801C7AAC->unk17A = 1;
+            // The match needs the byte offset divided as unsigned in its own statement; subtracting the slot pointers
+            // divides as signed.
+            slot = func_800B36E8(slot);
+            value.ptr = D_800EF2D0;
+            value.word = (u8 *)slot - (u8 *)value.ptr;
+            value.word /= sizeof(BattleEffectSlot);
+            D_801C7AB8->unk18.bytes[3] = value.word;
+            D_801C7AAC->unk48[0] = value.word;
+            D_801C7AAC->unk40.parts.unk1 = 1;
+        } else {
+            D_801C7AAC->unk17A = 0;
+        }
+        D_801C7ABC++;
+        break;
+    case 1:
+        slot = D_801C7AAC->unk60[D_801C7AB8->unk18.bytes[3]];
+        value.ptr = slot->unk08C;
+        if (value.ptr != NULL) {
+            // The match needs the loop to count down.
+            for (value.word = D_801C7AAC->unk17A = D_801C7AAC->unk40.parts.unk1; value.word > 0; value.word--) {
+                D_801C7AAC->unk174[value.word - 1] = D_801C7AAC->unk48[value.word - 1];
+            }
+            slot = func_800B36E8(slot);
+            value.ptr = D_800EF2D0;
+            value.word = (u8 *)slot - (u8 *)value.ptr;
+            value.word /= sizeof(BattleEffectSlot);
+            D_801C7AB8->unk18.bytes[3] = value.word;
+            D_801C7AAC->unk48[0] = value.word;
+            D_801C7AAC->unk40.parts.unk1 = 1;
+        } else {
+            D_801C7AAC->unk17A = 0;
+        }
+        D_801C7ABC++;
+        break;
+    }
+}
 
 static void func_801ABBF8(void) {
     s32 index = D_801C7A9C->unkF0.fields.unk0.word;
