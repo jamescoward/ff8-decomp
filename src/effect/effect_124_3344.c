@@ -21,6 +21,7 @@
 #include "effect/lib/pose.h"
 #include "effect/effect_124_20E0.h"
 #include "effect/effect_124_3344.h"
+#include "effect/gte_func_801A459C.h"
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -250,11 +251,9 @@ void *func_801A3878(EffectMesh *arg0, func_801A3878_arg1 *arg1, u32 *arg2, s32 a
     return arg4;
 }
 
-#ifdef NON_MATCHING
 void func_801A3A7C(s16 **arg0, func_801A3A7C_vertex **arg1, func_801A3878_arg1 *arg2) {
     func_801A3A7C_vertex *out = *arg1;
     s16 *stream = *arg0;
-    SVECTOR pos;
     s32 count;
     s16 dx;
     s16 dy;
@@ -266,25 +265,22 @@ void func_801A3A7C(s16 **arg0, func_801A3A7C_vertex **arg1, func_801A3878_arg1 *
 
     count = *stream++;
     while (--count != -1) {
-        pos.vx = stream[0];
-        pos.vy = stream[1];
-        pos.vz = stream[2];
-        gte_ldv0(&pos);
+        gte_func_801A459C(stream);
         gte_rtps();
         stream += 3;
         gte_stsxy(&arg2->unk24[0].unk0);
         gte_stszotz(&arg2->unk24[0].unk4);
         if (arg2->unk24[0].unk4 == 0) {
-            out->unk6[0] = 0x10;
-            out->unk6[1] = 0;
+            // Both bytes of unk6 are stored as one halfword.
+            *(s16 *)out->unk6 = 0x10;
         } else {
+            dy = arg2->unk24[0].unk0.vy - arg2->unk5C;
             dx = arg2->unk24[0].unk0.vx - arg2->unk5A;
-            distX = dx < 0 ? -dx : dx;
+            distX = abs(dx);
             if (distX >= 128) {
                 distX = 128;
             }
-            dy = arg2->unk24[0].unk0.vy - arg2->unk5C;
-            distY = dy < 0 ? -dy : dy;
+            distY = abs(dy);
             if (distY >= 128) {
                 distY = 128;
             }
@@ -298,7 +294,7 @@ void func_801A3A7C(s16 **arg0, func_801A3A7C_vertex **arg1, func_801A3878_arg1 *
             if (range != 0 && range < arg2->unk58) {
                 scale = arg2->unk54[(range << 7) / arg2->unk58];
                 wave = (D_801B53AC[((dy << 6) + arg2->unk60) & 0xFFF] * arg2->unk62) >> 12;
-                arg2->unk24[0].unk0.vx = arg2->unk5A + ((dx * scale) >> 12) + ((arg2->unk58 * wave) >> 14);
+                arg2->unk24[0].unk0.vx = arg2->unk5A + (((dx * scale) >> 12) + ((arg2->unk58 * wave) >> 14));
                 arg2->unk24[0].unk0.vy = arg2->unk5C + ((dy * scale) >> 12);
             }
             if (arg2->unk24[0].unk0.vx < arg2->unk14) {
@@ -318,9 +314,6 @@ void func_801A3A7C(s16 **arg0, func_801A3A7C_vertex **arg1, func_801A3878_arg1 *
     *arg0 = stream;
     *arg1 = out;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_124/nonmatchings/effect_124_3344", func_801A3A7C);
-#endif
 
 s32 func_801A3D6C(BattleEffectSlot *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     struct EffectAttachment *attach;
