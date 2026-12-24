@@ -15,6 +15,8 @@
 #include <sys/iosupport.h>
 #include <unistd.h>
 
+#include <psyz/input.h>
+
 #include "../runtime.h"
 #include "ctr.h"
 
@@ -321,6 +323,22 @@ int ctr_is_new3ds(void) {
     bool n3ds = false;
     APT_CheckNew3DS(&n3ds);
     return n3ds;
+}
+
+/* The game confirms with Cross and goes back with Triangle, so A is Cross and B is Triangle, as in other 3DS
+ * games. The game's own settings screen changes them from here as it does on the PS1. */
+void ctr_set_buttons(void) {
+    static const Psyz3dsButton map[] = {
+        {KEY_A, 0x0040},     /* Cross: confirm, talk */
+        {KEY_B, 0x0010},     /* Triangle: go back */
+        {KEY_X, 0x0020},     /* Circle: the menu */
+        {KEY_Y, 0x0080},     /* Square: a game of cards */
+        {KEY_L, 0x0004},     {KEY_R, 0x0008},     /* L1, R1 */
+        {KEY_ZL, 0x0001},    {KEY_ZR, 0x0002},    /* L2, R2 */
+        {KEY_START, 0x0800}, {KEY_SELECT, 0x0100},
+        {KEY_DUP, 0x1000},   {KEY_DRIGHT, 0x2000}, {KEY_DDOWN, 0x4000}, {KEY_DLEFT, 0x8000},
+    };
+    Psyz_3dsSetButtons(map, sizeof map / sizeof map[0]);
 }
 
 unsigned int ctr_circle_pad(void) {

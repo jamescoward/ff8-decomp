@@ -323,8 +323,20 @@ With a `tests` folder of fixtures there, and none of the files below, a menu on 
 start, and each start's log goes to `logs/` instead. The Circle Pad counts as the d-pad.
 A fixture copied there as `scenario.txt` starts the program in it, as `--scenario` does on the host,
 and a `run.txt` with `--pad`, `--frame`, `--frames`, `--wav` and `--continue-missing`, one on each line,
-does what they do there (`port/runtime/script.c`). The buttons are the PS1 pad's by position
-(B Cross, A Circle, Y Square, X Triangle; ZL and ZR are L2 and R2).
+does what they do there (`port/runtime/script.c`).
+
+The buttons, from the table in `ctr_set_buttons` (`port/runtime/3ds/ctr.c`), which PSY-Z takes in place of its own:
+
+| 3DS | PS1 | In the game, with its standard controls |
+|---|---|---|
+| A | Cross | confirm, talk |
+| B | Triangle | go back; in a field, walk while it is held |
+| X | Circle | open the menu; in a battle, the next character |
+| Y | Square | challenge to cards |
+| L, R, ZL, ZR | L1, R1, L2, R2 | |
+
+START, SELECT and the d-pad are the same, and the Circle Pad counts as the d-pad. `--pad`, `run.txt`, fixtures and
+routes name the PS1's buttons and go round the table. The game still draws the PS1's symbols.
 
 In Azahar 2127.1 the program boots to the title menu as the host does (`field_init`, `intro`,
 then `menumain` and `menusav` once a button is pressed), on PSY-Z's citro3d renderer, and the
@@ -422,12 +434,12 @@ seconds or more each:
 
 | Start | What to do and look for | Pictures a second |
 |---|---|---|
-| 1 A field | Walk with the Circle Pad or the d-pad. B (the PS1's Cross) talks, A (Circle) opens the menu. Squall starts small, in the middle. Hold Up: the next rooms come up, the gate and then the ticket gates. Walk on into the Garden, and back through a room or two: does each room come up, and does he stay in it? Does he ever stop for a moment while you hold a direction? Is the picture whole, and the music clean? | 30 |
+| 1 A field | Walk with the Circle Pad or the d-pad. A talks and confirms, B goes back, X opens the menu and Y asks for a game of cards. Does going back feel right now? Squall starts small, in the middle. Hold Up: the next rooms come up, the gate and then the ticket gates. Walk on into the Garden, and back through a room or two: does each room come up, and does he stay in it? Does he ever stop for a moment while you hold a direction? Is the picture whole, and the music clean? | 30 |
 | 2 A busy field | Only look: many people at once. | 30 |
 | 3 The world map | Walk until a battle starts: the change to it is the hardest thing for the picture. | 30 |
-| 4 A battle | Attack with B until it is won. It then goes to the world map, out at sea, where nothing more happens. | 15 |
+| 4 A battle | Attack with A until it is won. It then goes to the world map, out at sea, where nothing more happens. | 15 |
 | 5 The opening movie | Does the sound stay with the picture, and does either stutter? | 15 |
-| The game | Let the logos and the staff credits play for a minute: do the fades look jerky? Then press B once for the title menu, then Up for NEW GAME and B, and play as far as it goes. | |
+| The game | Let the logos and the staff credits play for a minute: do the fades look jerky? Then press A once for the title menu, then Up for NEW GAME and A, and play as far as it goes. | |
 
 The foot of the bottom screen has the pictures shown in the last second, and how long the console was busy for each.
 Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is

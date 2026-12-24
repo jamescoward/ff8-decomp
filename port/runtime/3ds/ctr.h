@@ -49,6 +49,9 @@ int ctr_heap_reserved(uintptr_t base, size_t size);
 /* The New 3DS family: 804 MHz, the L2 cache and core 2. */
 int ctr_is_new3ds(void);
 
+/* Which button of the PS1 each of the 3DS's presses. */
+void ctr_set_buttons(void);
+
 /* The directions the Circle Pad points in, as libetc's PADL* bits. */
 unsigned int ctr_circle_pad(void);
 
