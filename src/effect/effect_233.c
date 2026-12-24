@@ -268,6 +268,7 @@ void func_801A1E18(s32 arg0);
 static void func_801A1EB8(s32 arg0, s32 arg1, s32 arg2);
 static void func_801A15C0(MATRIX *arg0, MATRIX *arg1);
 static void *func_801A1604(s32 arg0);
+void func_801A1750(func_801A1750_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2);
 static void func_801A1638(void);
 static void func_801A1D68(s32 arg0);
 static s32 func_801A1DE0(s32 arg0);
@@ -320,6 +321,7 @@ static void func_801AF5AC(void);
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
+void func_801AD018(void);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801B2FC4_Struct *data; // the match needs one local for both addresses
@@ -5739,7 +5741,27 @@ void func_801AD000(void) {
     D_801B3548 += 4;
 }
 
-INCLUDE_ASM("asm/ovl/effect_233/nonmatchings/effect_233", func_801AD018);
+void func_801AD018(void) {
+    func_801A1750_arg0 *work;
+    func_800BB368_out **vertices; // the match needs the store through a pointer
+
+    if (D_801B353C->unk30 == 0) {
+        ((SVECTOR *)&D_801B3528->unkD0)->vx = D_801B3548[1];
+        ((SVECTOR *)&D_801B3528->unkD0)->vy = D_801B3548[2];
+        work = D_801B3530->unk74.blockPtr;
+        work->unk0 = NULL;
+        work->unk4 = 0;
+        work->unk0 = D_801B3530->unk74.blockPtr->unkEC;
+        work->unk8 = D_801B3530->unk74.blockPtr->unk10EC;
+        work->unkC = sizeof(func_801A1750_arg0);
+        D_801B3544->unkB8[3].word = sizeof(func_801A1750_arg0);
+        func_801A1604(work->unkC);
+        vertices = &work->unk10.unk04;
+        *vertices = D_801B3530->unk74.structPtr;
+        func_801A1750(work, &D_801B3544->unk94, &D_801B3544->unk8C);
+    }
+    D_801B3548 += 3;
+}
 
 void func_801AD114(void) {
     D_801B3548 += 5;

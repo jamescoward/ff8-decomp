@@ -428,6 +428,7 @@ void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A00
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
 void func_801A5C4C(void);
+void func_80195718(void);
 
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
     D_801C55BC_Struct *data; // the match needs one local for both addresses
@@ -2678,7 +2679,35 @@ INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80195370);
 void func_80195710(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80195718);
+void func_80195718(void) {
+    D_801C5B3C_Struct *entry = D_801C5B3C;
+    BattleEffectSlot *slot;
+    SVECTOR *sv;
+    s32 value;
+
+    sv = (SVECTOR *)entry->unkB8[0].ptr; // the match needs sv to hold this pointer too
+    D_801C5B20->unkF0.vec.vx = sv->vx;
+    slot = D_801C5B30->unk60[entry->unk18.bytes[3]];
+    slot->flags |= BATTLE_SLOT_FLAG_UNK1000;
+    slot->pos.vx = entry->unk94.vx;
+    slot->pos.vy = entry->unk94.vy;
+    slot->pos.vz = entry->unk94.vz;
+    sv = (SVECTOR *)D_801C5B30->unk120;
+    sv += entry->unk18.bytes[3];
+    value = sv->vx * D_801C5B20->unkF0.vec.vx / 256;
+    slot->unk094 = value;
+    value = sv->vy * D_801C5B20->unkF0.vec.vx / 256;
+    slot->unk096 = value;
+    value = sv->vz * entry->unk8C.vx / 256;
+    slot->unk098 = value;
+    sv = (SVECTOR *)D_801C5B30->unkD8;
+    sv += entry->unk18.bytes[3];
+    slot->unkC = 0;
+    value = sv->vy;
+    slot->facing = value + (entry->unk8C.vy << 4);
+    value = sv->vz;
+    slot->unk10 = value + (entry->unk8C.vz << 4);
+}
 
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019584C);
 

@@ -363,6 +363,7 @@ void func_801B0F88(void);
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
+void func_801AFA60(void);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801F83C4_Struct *data; // the match needs one local for both addresses
@@ -6696,7 +6697,26 @@ void func_801AF92C(void) {
     D_801F8948 += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_261/nonmatchings/effect_261", func_801AFA60);
+void func_801AFA60(void) {
+    BattleEffectSlot *slot = D_801F8938->unk60[D_801F8944->unk18.bytes[3]];
+    struct EffectAttachment *attach = &slot->unk060;
+    s32 count;
+    s32 index;
+
+    func_800BC420(attach);
+    count = attach->mesh->skeleton->count;
+    index = func_801A16CC(count);
+    if (index >= count) {
+        index = count - 1;
+    }
+    func_801A21F8(attach, index, 0x1000, &slot->mtx);
+    D_801F8944->unk50[3].word = D_801F8928->unkF0.vec.vx << 16;
+    D_801F8944->unk50[4].word = D_801F8928->unkF0.vec.vy << 16;
+    D_801F8944->unk50[5].word = D_801F8928->unkF0.vec.vz << 16;
+    index = D_801F8944->unk18.bytes[0]; // the match needs the table index in a local
+    D_801B123C[index]();
+    D_801F8948++;
+}
 
 void func_801AFB74(void) {
     D_801F8944->unkB8[1].ptr = NULL;
