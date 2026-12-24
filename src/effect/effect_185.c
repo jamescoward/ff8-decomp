@@ -34,10 +34,34 @@ typedef struct {
 } D_801B0E14_Node;
 
 typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ u8 pad8[0xA - 0x8];
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ u8 padC[0xE - 0xC];
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ u8 pad10[0x12 - 0x10];
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ u8 pad14[0x18 - 0x14];
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+} D_801AFD2C_Struct;
+
+extern s32 D_801AC414[];
+
+extern D_801AFD2C_Struct *D_801AFD2C;
+
+typedef struct {
     /** 0x00 */ s32 *unk0;
     /** 0x04 */ s32 *unk4;
-    /** 0x08 */ u8 pad8[0x2C - 0x8];
+    /** 0x08 */ u8 pad8[0x28 - 0x8];
+    /** 0x28 */ D_801AFD2C_Struct *unk28;
     /** 0x2C */ s32 *unk2C;
+    /** 0x30 */ u8 pad30[0xBC - 0x30];
 } func_80196BB4_arg0;
 
 static void func_80191C90(BattleEffectSlot *arg0);
@@ -47,6 +71,7 @@ static void func_80195694(func_80196BB4_arg0 *arg0);
 static void func_80196BB4(func_80196BB4_arg0 *arg0);
 static void func_801975BC(func_80196BB4_arg0 *arg0);
 static void func_80197984(MATRIX *arg0);
+static void func_80198698(void);
 static void func_8019A0C8(void);
 static void func_8019C024(void);
 static void func_8019C6E0(void);
@@ -56,6 +81,7 @@ void func_801951CC(func_80196BB4_arg0 *arg0, s32 *arg1);
 void func_80195424(func_80196BB4_arg0 *arg0, s32 *arg1);
 void func_80196928(func_80196BB4_arg0 *arg0, s32 *arg1);
 void func_80197354(func_80196BB4_arg0 *arg0, s32 *arg1);
+s32 func_801984FC(D_801B0E14_Node *arg0);
 s32 func_80199E58(D_801B0E14_Node *arg0);
 s32 func_8019BE18(D_801B0E14_Node *arg0);
 s32 func_8019C078(D_801B0E14_Node *arg0);
@@ -262,7 +288,21 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801983BC);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801984FC);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80198698);
+static void func_80198698(void) {
+    D_801B0E14_Node *task;
+    func_80196BB4_arg0 *work;
+
+    task = func_800B2A84(&D_801B0E14, func_801984FC);
+    task->unkC = 0;
+    task->unk10.vx = task->unk10.vy = task->unk10.vz = 0;
+    task->unk1C = 5120;
+    task->unk20 = 8704;
+    work = func_800B3698(sizeof(func_80196BB4_arg0));
+    work->unk0 = D_801AC414;
+    work->unk28 = D_801AFD2C;
+    func_80195694(work);
+    func_800B36B8(sizeof(func_80196BB4_arg0));
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80198714);
 
