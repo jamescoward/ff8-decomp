@@ -2165,7 +2165,6 @@ void func_801A49C4(void) {
 void func_801A49CC(void) {
 }
 
-#ifdef NON_MATCHING
 void func_801A49D4(void) {
     s32 value; // The match needs one local for both the saved D_801B3544 and the second coordinate.
     D_801B3544_Struct *entry;
@@ -2175,9 +2174,8 @@ void func_801A49D4(void) {
     s16 *heights;
     s32 distance;
     s32 height;
-    u8 *bytes;
-    s32 z;
-    s32 i;
+    s32 z; // the match needs one local for the squared distance and the last limit
+    s32 i; // the match needs this reused for the first coordinate
 
     value = (s32)D_801B3544;
     entry = func_801A11DC(D_801B3548[1]);
@@ -2190,12 +2188,14 @@ void func_801A49D4(void) {
     distance = target->unk94.vx - i;
     distance *= distance;
     z = target->unk94.vz - value;
-    distance += z * z;
+    z *= z;
+    distance += z;
     distance = SquareRoot0(distance);
     heights = entry->unkB8[1].ptr;
     distances = heights + 48;
     heights += 16;
-    if (distance > distances[FUNC_801A49D4_COUNT - 1]) {
+    z = distances[FUNC_801A49D4_COUNT - 1];
+    if (distance > z) {
         height = 0;
     } else {
         // The match needs i to count bytes.
@@ -2207,13 +2207,9 @@ void func_801A49D4(void) {
         }
     }
     D_801B3544->unk50[4].word = (height + entry->unk94.vy + parent->unk94.vy) << 16;
-    bytes = D_801B3544->unk18.bytes;
-    D_801AF6F4[bytes[0]]();
+    D_801AF6F4[D_801B3544->unk18.bytes[0]]();
     D_801B3548 += 2;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_233/nonmatchings/effect_233", func_801A49D4);
-#endif
 
 void func_801A4B44(void) {
 }
