@@ -144,6 +144,7 @@ typedef union {
     /** 0x00 */ s32 words[2];
     /** 0x00 */ SVECTOR sv;
     /** 0x00 */ s8 bytes[sizeof(SVECTOR)];
+    /** 0x00 */ SVECTOR *svPtr;
 } D_801B551C_Struct_Unk84;
 
 #define D_801B551C_STRUCT_UNK168_COUNT 3
@@ -719,6 +720,7 @@ extern u8 D_801B63F5;
 extern u8 D_801B63F6;
 extern RECT D_801B63F8[D_801B63F8_COUNT];
 extern s32 D_801B6478[];
+extern s8 D_801B647C;
 
 extern D_801B4FA8_Struct D_801A1060;
 
