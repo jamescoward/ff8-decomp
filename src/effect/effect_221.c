@@ -24,8 +24,14 @@
 #include "peripherals/vibration.h"
 
 typedef struct {
-    /** 0x00 */ u16 unk0;
-    /** 0x02 */ s16 unk2;
+    /** 0x00 */ union {
+        s32 word;
+        s16 half;
+        struct {
+            /** 0x00 */ u16 unk0;
+            /** 0x02 */ s16 unk2;
+        } halves;
+    } unk0;
     /** 0x04 */ u8 pad4[0x6];
     /** 0x0A */ s16 unkA;
     /** 0x0C */ s16 unkC;
@@ -44,6 +50,15 @@ typedef struct {
     /** 0x20 */ s16 unk20;
     /** 0x22 */ s16 unk22;
 } func_801A9CF0_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xA];
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ u8 padC[0x8];
+    /** 0x14 */ func_801A9CF0_arg0 unk14[0];
+} func_801A9640_arg0;
+
+#define FUNC_801A9640_MASK_FFF 0xFFF
 
 #define FUNC_801A9CF0_ARG0_UNK0_FLAG_2 0x2
 
@@ -336,6 +351,7 @@ static D_801C6150_Struct *func_801A1324(void);
 static D_801C6150_Struct *func_801A13B4(s32 arg0);
 MATRIX *func_801A1440(SVECTOR *arg0, s32 arg1);
 s32 func_801A1674(s32 arg0);
+void func_801A9640(func_801A9640_arg0 *arg0, s32 arg1);
 s32 func_801A16CC(s32 arg0);
 static s32 *func_801A16FC(s32 arg0);
 D_801C5FC0_Struct_UnkD0 *func_801A1768(s32 arg0);
@@ -2383,7 +2399,51 @@ void func_801A4188(void) {
 void func_801A4190(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_221/nonmatchings/effect_221", func_801A4198);
+void func_801A4198(void) {
+    s32 index;
+    s32 count;
+    s32 bits;
+    s32 value; // The match needs one local for both the first value and the colour.
+    s32 *dst;
+    BattleEffectSlot *slot;
+
+    value = D_801C5FB4->unk48[0];
+    if (value < 3) {
+        index = 3;
+        count = 7;
+    } else {
+        index = 0;
+        count = 3;
+    }
+    bits = (s16)(D_801C5FC0->unk94.vx | D_801C5FC0->unk94.vy | D_801C5FC0->unk94.vz);
+    if (bits & 0x8000) {
+        for (; count > 0; count--) {
+            slot = D_801C5FB4->unk60[index];
+            slot->flags = D_801C5FB4->unk4E[index];
+            index++;
+        }
+    }
+    if (bits == 0) {
+        for (; count > 0; count--) {
+            D_801C5FB4->unk60[index]->flags |= BATTLE_SLOT_FLAG_UNK04 | BATTLE_SLOT_FLAG_UNK08;
+            index++;
+        }
+    }
+    if (bits > 0) {
+        value = (u8)D_801C5FC0->unk94.vx;
+        value |= (u8)D_801C5FC0->unk94.vy << 8;
+        value |= (u8)D_801C5FC0->unk94.vz << 16;
+        value |= 0x2000000;
+        for (; count > 0; count--) {
+            slot = D_801C5FB4->unk60[index];
+            slot->flags = D_801C5FB4->unk4E[index] | BATTLE_SLOT_FLAG_UNK800;
+            // The match needs this store made through a pointer.
+            dst = (s32 *)&slot->unk028.word;
+            *dst = value;
+            index++;
+        }
+    }
+}
 
 void func_801A42F4(void) {
 }
@@ -2999,7 +3059,56 @@ void func_801A9128(void) {
 
 INCLUDE_ASM("asm/ovl/effect_221/nonmatchings/effect_221", func_801A9130);
 
-INCLUDE_ASM("asm/ovl/effect_221/nonmatchings/effect_221", func_801A9640);
+void func_801A9640(func_801A9640_arg0 *arg0, s32 arg1) {
+    D_801C5FA4_Struct *work = D_801C5FA4;
+    D_801C5FC0_Struct *entry = (D_801C5FC0_Struct *)work->unk80.vz;
+    func_801A9CF0_arg0 *record = arg0->unk14;
+    s32 count;
+    s32 value;
+    s32 low;
+    s32 high;
+    s32 low2;
+    s32 high2;
+
+    for (count = arg0->unkA; count > 0; count--) {
+        if (record->unk0.half == 0 && record->unkC < arg1) {
+            record->unk0.word = 1;
+        }
+        record++;
+    }
+    if (D_801C5FC0->unk4A & D_801C5FC0_STRUCT_UNK4A_FLAG_2) {
+        record = arg0->unk14;
+        value = work->unk80.vx;
+        work->unkF0.fields.unk0.word = value * (value + 1) * 8;
+        value = entry->unk8C.vz;
+        low = 1024 - value;
+        high = value + 1024;
+        low2 = 3072 - value;
+        high2 = value + 3072;
+        for (count = arg0->unkA; count > 0; count--) {
+            if (!(record->unk0.halves.unk0 & FUNC_801A9CF0_ARG0_UNK0_FLAG_2)) {
+                value = record->unk12 & FUNC_801A9640_MASK_FFF;
+                // The match needs the flag set in each branch, and the goto.
+                if (value >= low && value <= high) {
+                    record->unk0.halves.unk0 |= FUNC_801A9CF0_ARG0_UNK0_FLAG_2;
+                } else if (value >= low2 && value <= high2) {
+                    record->unk0.halves.unk0 |= FUNC_801A9CF0_ARG0_UNK0_FLAG_2;
+                } else {
+                    goto next;
+                }
+                record->unkA = 0;
+                value = record->unkC;
+                // The original overwrites the first pair of limits here, so the next records are tested against these.
+                low = func_801A1674(entry->unk8C.vx) + entry->unk94.vx;
+                high = low - value;
+                record->unkE = high / work->unk80.vx;
+                record->unk10 = 0;
+            }
+        next:
+            record++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_221/nonmatchings/effect_221", func_801A9818);
 
@@ -3007,19 +3116,19 @@ void func_801A9CF0(func_801A9CF0_arg0 *arg0) {
     D_801C5FA4_Struct *work = D_801C5FA4;
 
     if (D_801C5FA8->unk45 == 0) {
-        arg0->unk2++;
-        if (arg0->unk0 & FUNC_801A9CF0_ARG0_UNK0_FLAG_2) {
+        arg0->unk0.halves.unk2++;
+        if (arg0->unk0.halves.unk0 & FUNC_801A9CF0_ARG0_UNK0_FLAG_2) {
             if (arg0->unkA < work->unk80.vx) {
                 arg0->unkE += arg0->unk10;
                 arg0->unkC += arg0->unkE;
                 arg0->unk14 += arg0->unk16;
                 arg0->unkA++;
             }
-        } else if (arg0->unk2 < work->unk7C) {
+        } else if (arg0->unk0.halves.unk2 < work->unk7C) {
             arg0->unkE += arg0->unk10;
             arg0->unkC += arg0->unkE;
             arg0->unk14 += arg0->unk16;
-            if (arg0->unk2 >= (s32)work->unk90.words.unk0) {
+            if (arg0->unk0.halves.unk2 >= (s32)work->unk90.words.unk0) {
                 arg0->unk20 += arg0->unk22;
             }
         }
