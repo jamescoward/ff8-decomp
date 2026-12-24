@@ -145,7 +145,7 @@ void *func_801A347C(func_801A3D4C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 void *func_801A38D4(func_801A3D4C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 void *func_801A3D4C(func_801A3D4C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 void func_801A3238(s32 *arg0, s32 arg1);
-func_801A3E40_arg0 *func_801A3DC8(s16 arg0, SVECTOR *arg1);
+func_801A3E40_arg0 *func_801A3DC8(s32 arg0, SVECTOR *arg1);
 void func_801A3E40(func_801A3E40_arg0 *arg0, func_801A3E40_arg0 *arg1, DVECTOR *arg2, DVECTOR *arg3);
 void func_801A4054(func_801A3E40_arg0 *arg0, s32 arg1);
 s32 func_801A4240(func_801A4240_arg0 *arg0);
@@ -565,7 +565,29 @@ void *func_801A3D4C(func_801A3D4C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     return func_801A38D4(arg0, arg1, arg2, arg3);
 }
 
-INCLUDE_ASM("asm/ovl/effect_138/nonmatchings/effect_138_2FF8", func_801A3DC8);
+func_801A3E40_arg0 *func_801A3DC8(s32 arg0, SVECTOR *arg1) {
+    func_801A3E40_arg0 *point = D_801D76F8->unk5B0;
+    func_801A3E40_arg0 *result;
+    s32 i = 96;
+
+    do {
+        i--;
+        if (point->unk0.pad == -1) {
+            goto found;
+        }
+        point++;
+    } while (i != 0);
+    return NULL;
+
+found:
+    point->unk0 = *arg1;
+    result = point;
+    result->unk0.pad = arg0;
+    result->unk18 = 0x80;
+    result->unk1A = 0;
+    result->unk1C = NULL;
+    return result;
+}
 
 void func_801A3E40(func_801A3E40_arg0 *arg0, func_801A3E40_arg0 *arg1, DVECTOR *arg2, DVECTOR *arg3) {
     s32 dx;

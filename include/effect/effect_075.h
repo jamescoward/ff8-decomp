@@ -539,7 +539,8 @@ typedef struct {
     } unk44;
     /** 0x48 */ s32 unk48;
     /** 0x4C */ s16 *unk4C;
-    /** 0x50 */ u8 pad50[0x14];
+    /** 0x50 */ u8 pad50[0x10];
+    /** 0x60 */ MATRIX *unk60;
     /** 0x64 */ union {
         s32 word;
         u16 *halfPtr;

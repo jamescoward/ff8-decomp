@@ -93,11 +93,18 @@ typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
     /** 0x08 */ s32 unk8;
-    /** 0x0C */ u8 padC[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ s16 unk16;
     /** 0x18 */ s16 unk18;
     /** 0x1A */ s16 unk1A;
     /** 0x1C */ s16 unk1C;
-    /** 0x1E */ u8 pad1E[0x6];
+    /** 0x1E */ s16 unk1E;
+    /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
     /** 0x24 */ s16 unk24;
     /** 0x26 */ s16 unk26;
     /** 0x28 */ s16 unk28;
@@ -2917,7 +2924,36 @@ INCLUDE_ASM("asm/ovl/effect_075/nonmatchings/effect_075", func_801A7384);
 
 INCLUDE_ASM("asm/ovl/effect_075/nonmatchings/effect_075", func_801A7720);
 
-INCLUDE_ASM("asm/ovl/effect_075/nonmatchings/effect_075", func_801A7B44);
+void func_801A7B44(func_801A7004_arg0 *arg0) {
+    s32 x;
+    s32 y;
+    s32 z;
+
+    SetRotMatrix(D_801D7510->unk60);
+    SetTransMatrix(D_801D7510->unk60);
+    x = arg0->unk0 += (arg0->unkC += arg0->unkE) << 4;
+    y = arg0->unk4 += (arg0->unk10 += arg0->unk12) << 4;
+    z = arg0->unk8 += (arg0->unk14 += arg0->unk16) << 4;
+    D_801D7510->unkC0.sv.vx = x >> 8;
+    D_801D7510->unkC0.sv.vy = y >> 8;
+    D_801D7510->unkC0.sv.vz = z >> 8;
+    gte_ldv0(&D_801D7510->unkC0.sv);
+    gte_rt();
+    gte_mvlvtr();
+    x = (arg0->unk18 += arg0->unk1E) << 4;
+    y = (arg0->unk1A += arg0->unk20) << 4;
+    z = (arg0->unk1C += arg0->unk22) << 4;
+    D_801D7510->unkC0.sv.vx = x;
+    D_801D7510->unkC0.sv.vy = y;
+    D_801D7510->unkC0.sv.vz = z;
+    RotMatrix(&D_801D7510->unkC0.sv, &D_801D7510->unkD0.mtx);
+    MulMatrix(&D_801D7510->unkD0.mtx, D_801D7510->unk60);
+    ((VECTOR *)&D_801D7510->unkC0)->vx = D_801D752C->unk8C.vx << 4;
+    ((VECTOR *)&D_801D7510->unkC0)->vy = D_801D752C->unk8C.vy << 4;
+    ((VECTOR *)&D_801D7510->unkC0)->vz = D_801D752C->unk8C.vz << 4;
+    ScaleMatrix(&D_801D7510->unkD0.mtx, (VECTOR *)&D_801D7510->unkC0);
+    SetRotMatrix(&D_801D7510->unkD0.mtx);
+}
 
 void func_801A7D0C(void) {
     D_801D807C_Struct *matrices = D_801D807C; // indexing the array directly swaps two registers and breaks the match
