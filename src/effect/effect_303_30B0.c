@@ -15,6 +15,7 @@
 #include "battle/bc_object16.h"
 #include "peripherals/vibration.h"
 #include "effect/effect_303_30B0.h"
+#include "effect/gte_func_801A459C.h"
 #include "psxsdk/libc.h"
 #include "psxsdk/inline_c.h"
 
@@ -218,7 +219,6 @@ extern D_801A92A8_Struct D_801A92A8;
 
 void func_801A3810(func_801A30DC_arg0 *arg0);
 void func_801A3AB8(func_801A5B68_arg0 *arg0);
-void func_801A3E90(func_801A5B68_arg0 *arg0);
 void func_801A4420(func_801A4FDC_arg1 *arg0, u32 *arg1, s32 arg2);
 void func_801A4FDC(EffectMesh *arg0, func_801A4FDC_arg1 *arg1, u32 *arg2, s32 arg3);
 void func_801A518C(func_801A4FDC_arg1 *arg0);
@@ -233,6 +233,7 @@ extern D_801A92A4_Struct *D_801A92A4;
 
 s32 func_801A30B0(void);
 void func_801A40BC(s32 arg0);
+static void func_801A3E90(func_801A5B68_arg0 *arg0);
 static void func_801A41C4(void);
 static s32 func_801A42F8(s32 arg0);
 
@@ -372,7 +373,47 @@ INCLUDE_ASM("asm/ovl/effect_303/nonmatchings/effect_303_30B0", func_801A3810);
 
 INCLUDE_ASM("asm/ovl/effect_303/nonmatchings/effect_303_30B0", func_801A3AB8);
 
-INCLUDE_ASM("asm/ovl/effect_303/nonmatchings/effect_303_30B0", func_801A3E90);
+// The match needs the goto here: the check for a collapsed shape jumps back to the part that frees the record.
+static void func_801A3E90(func_801A5B68_arg0 *arg0) {
+    func_801A30DC_ret *rec;
+    s32 i;
+
+    // The match needs the count to go down.
+    for (i = FUNC_801A30DC_COUNT, rec = arg0->unk20; i != 0; rec++, i--) {
+        if (rec->unk0.pad == 0) {
+            continue;
+        }
+        if (--rec->unk8.pad == 0) {
+        release:
+            rec->unk0.pad = 0;
+            arg0->unk1C = rec;
+            continue;
+        }
+        gte_SetRotMatrix(&rec->unk14);
+        gte_ldv0(rec->unk28[0]);
+        gte_mvmva(1, 0, 0, 3, 0);
+        gte_stsv(rec->unk28[0]);
+        gte_func_801A459C(rec->unk28[1]);
+        gte_mvmva(1, 0, 0, 3, 0);
+        if (rec->unk28[0][0] == 0 && rec->unk28[0][1] == 0 && rec->unk28[0][2] == 0) {
+            goto release;
+        }
+        gte_stsv(rec->unk28[1]);
+        gte_ldv0(rec->unk28[2]);
+        gte_mvmva(1, 0, 0, 3, 0);
+        gte_stsv(rec->unk28[2]);
+        gte_func_801A459C(rec->unk28[3]);
+        gte_mvmva(1, 0, 0, 3, 0);
+        gte_stsv(rec->unk28[3]);
+        rec->unk0.vx += rec->unk8.vx;
+        rec->unk0.vy += rec->unk8.vy;
+        rec->unk0.vz += rec->unk8.vz;
+        rec->unk8.vy += 30;
+        if (rec->unk0.vy >= 0) {
+            rec->unk8.vy = -rec->unk8.vy >> 1;
+        }
+    }
+}
 
 void func_801A4084(D_801A92A4_Struct *arg0) {
     D_801A92A4 = arg0;
