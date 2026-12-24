@@ -13,6 +13,8 @@
 #include "psxsdk/libcd.h"
 #include "battle/bc_object14.h"
 
+extern s16 D_801B6272[];
+
 extern SVECTOR D_801B45DC;
 
 typedef struct {
@@ -132,7 +134,15 @@ INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801A3A1C);
 
 INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801A402C);
 
-INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801A4270);
+static s32 func_801A4270(s16 **arg0) {
+    s32 value;
+
+    value = *(*arg0)++;
+    if (value < 0) {
+        value = D_801B6272[-value];
+    }
+    return value;
+}
 
 void func_801A42A4(s16 **arg0, SVECTOR *arg1) {
     arg1->vx = *(*arg0)++ * D_801B6378;
@@ -225,7 +235,11 @@ static void func_801A7370(s32 (*arg0)(D_801B45C4_Node *)) {
     task->unkE = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801A739C);
+static void func_801A739C(MATRIX *arg0) {
+    // The first eight elements are cleared as four packed words.
+    *(s32 *)&arg0->m[0][0] = *(s32 *)&arg0->m[0][2] = *(s32 *)&arg0->m[1][1] = *(s32 *)&arg0->m[2][0] = 0;
+    arg0->m[0][0] = arg0->m[1][1] = arg0->m[2][2] = ONE;
+}
 
 INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801A73C0);
 

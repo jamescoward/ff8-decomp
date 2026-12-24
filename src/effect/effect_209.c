@@ -65,7 +65,11 @@ INCLUDE_ASM("asm/ovl/effect_209/nonmatchings/effect_209", func_801A51CC);
 
 INCLUDE_ASM("asm/ovl/effect_209/nonmatchings/effect_209", func_801A53C4);
 
-INCLUDE_ASM("asm/ovl/effect_209/nonmatchings/effect_209", func_801A5658);
+static void func_801A5658(MATRIX *arg0) {
+    // The first eight elements are cleared as four packed words.
+    *(s32 *)&arg0->m[0][0] = *(s32 *)&arg0->m[0][2] = *(s32 *)&arg0->m[1][1] = *(s32 *)&arg0->m[2][0] = 0;
+    arg0->m[0][0] = arg0->m[1][1] = arg0->m[2][2] = ONE;
+}
 
 INCLUDE_ASM("asm/ovl/effect_209/nonmatchings/effect_209", func_801A567C);
 
