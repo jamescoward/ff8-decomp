@@ -33,15 +33,6 @@ typedef struct {
 } func_801A4260_arg0;
 
 typedef struct {
-    /** 0x00 */ s16 unk0;
-    /** 0x02 */ s16 unk2;
-    /** 0x04 */ DVECTOR unk4;
-    /** 0x08 */ s16 unk8;
-    /** 0x0A */ s16 unkA;
-    /** 0x0C */ DVECTOR unkC;
-} func_801A391C_arg0;
-
-typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
@@ -57,7 +48,11 @@ typedef struct {
 typedef struct func_801A38CC_ret {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ s16 unk2;
-    /** 0x04 */ u8 pad4[0x10];
+    /** 0x04 */ DVECTOR unk4;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ DVECTOR unkC;
+    /** 0x10 */ u8 pad10[0x4];
     /** 0x14 */ s16 unk14;
     /** 0x16 */ s16 unk16;
     /** 0x18 */ struct func_801A38CC_ret *unk18;
@@ -152,6 +147,8 @@ typedef struct {
     /** 0x30 */ SVECTOR *unk30;
 } func_801A5658_arg0;
 
+#define FUNC_801A3B30_GTE_FLAGS 0x60000
+
 extern BattleSpriteAnim D_801A6F78;
 extern u8 D_801AD7A8[][128];
 extern u8 D_801AC884[];
@@ -160,11 +157,14 @@ extern u8 D_801B5928[];
 extern EffectAnimSet *D_801DE54C;
 extern BattleEffectSlot *D_801DE550;
 extern func_801A6930_arg0 D_801DE558;
+extern MATRIX D_801DE578;
+extern MATRIX D_801DE598;
 extern D_801DE5B8_Struct *D_801DE5B8;
 extern func_800B2A84_List D_801ACB38;
 extern func_800B2A84_List D_801ACB48;
 extern func_800B2A84_List D_801ACB18;
 extern s16 D_801ACB78[][4];
+extern SVECTOR D_801AC5C4[];
 extern u16 D_801B1728[];
 extern DVECTOR D_801B1928[];
 
@@ -172,6 +172,7 @@ s32 func_801A6930(func_801A6930_arg0 *arg0);
 func_801A38CC_ret *func_801A38CC(s16 arg0, s32 arg1, s16 arg2, s32 arg3);
 void func_801A2FF8(func_801A3600_arg0 *arg0);
 void func_801A3600(func_801A3600_arg0 *arg0);
+void func_801A3B30(func_801A38CC_ret *arg0, s16 arg1, s32 arg2);
 s32 func_801A3EF0(func_801A3EF0_arg0 *arg0);
 void func_801A4140(s16 *arg0, s32 arg1);
 void func_801A422C(s16 *arg0, s32 arg1);
@@ -271,7 +272,7 @@ next:
     return ret;
 }
 
-void func_801A391C(func_801A391C_arg0 *arg0, func_801A391C_arg0 *arg1, DVECTOR *arg2, DVECTOR *arg3) {
+void func_801A391C(func_801A38CC_ret *arg0, func_801A38CC_ret *arg1, DVECTOR *arg2, DVECTOR *arg3) {
     s32 dx;
     s32 dy;
     s32 absY;
@@ -341,7 +342,84 @@ void func_801A391C(func_801A391C_arg0 *arg0, func_801A391C_arg0 *arg1, DVECTOR *
     arg0->unk4.vy -= dy;
 }
 
+#ifdef NON_MATCHING
+void func_801A3B30(func_801A38CC_ret *arg0, s16 arg1, s32 arg2) {
+    DVECTOR step;
+    SVECTOR pos;
+    s32 flags;
+    func_801A38CC_ret *entry = arg0;
+    func_801A38CC_ret *next;
+    SVECTOR *source;
+    DVECTOR *turn;
+    POLY_GT4 *poly;
+    u32 *ot;
+    s32 radius;
+    s32 shade;
+    s32 count;
+
+    do {
+        gte_SetRotMatrix(&D_801DE598);
+        gte_ldtr(0, 0, 0);
+        source = &D_801AC5C4[entry->unk0];
+        gte_ldv0(source);
+        gte_rt();
+        gte_stsv(&pos);
+        radius = D_801B1928[(source->pad & 0xFFE) >> 1].vx >> 4;
+        turn = &D_801B1928[(source->pad + arg1) & 0xFFF];
+        pos.vy -= (turn->vx * radius) >> 12;
+        pos.vx += (turn->vy * radius) >> 12;
+        gte_SetRotMatrix(&D_801DE578);
+        gte_SetTransMatrix(&D_801DE578);
+        gte_ldv0(&pos);
+        gte_rtps();
+        gte_stsxy(&entry->unk4);
+        gte_stszotz(&entry->unk8);
+        gte_stflg(&flags);
+        if (flags & FUNC_801A3B30_GTE_FLAGS) {
+            entry->unk8 = 0;
+        }
+        entry = entry->unk18;
+    } while (entry != NULL);
+    entry = arg0;
+    func_801A391C(entry, entry->unk18, NULL, &step);
+    // The match needs both loops to count down.
+    count = arg2 - 2;
+    entry = entry->unk18;
+    while (--count != -1) {
+        func_801A391C(entry, entry->unk18, &step, &step);
+        entry = entry->unk18;
+    }
+    func_801A391C(entry, NULL, &step, NULL);
+    count = arg2 - 1;
+    entry = arg0;
+    while (--count != -1) {
+        next = entry->unk18;
+        if (entry->unk8 > 0 && next->unk8 > 0) {
+            poly = D_801DE56C;
+            D_801DE56C = poly + 1;
+            *(s32 *)&poly->x0 = *(s32 *)&entry->unk4;
+            *(s32 *)&poly->x1 = *(s32 *)&entry->unkC;
+            *(s32 *)&poly->u0 = 0x3CD4E048;
+            *(s32 *)&poly->u1 = 0xB8E078;
+            *(s16 *)&poly->u2 = -0x1FB8;
+            *(s16 *)&poly->u3 = -0x1F88;
+            *(s32 *)&poly->x2 = *(s32 *)&next->unk4;
+            *(s32 *)&poly->x3 = *(s32 *)&next->unkC;
+            shade = entry->unk14 >> 4;
+            *(s32 *)&poly->r0 = *(s32 *)&poly->r1 = (shade << 16) | (shade << 8) | shade;
+            shade = next->unk14 >> 4;
+            setPolyGT4(poly);
+            setSemiTrans(poly, 1);
+            *(s32 *)&poly->r2 = *(s32 *)&poly->r3 = (shade << 16) | (shade << 8) | shade;
+            ot = &D_800FA5E8->ot[(entry->unk8 + next->unk8) >> 5];
+            addPrim(ot, poly);
+        }
+        entry = next;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A3B30);
+#endif
 
 s32 func_801A3EF0(func_801A3EF0_arg0 *arg0) {
     func_801A38CC_ret *entry;
@@ -517,7 +595,60 @@ void func_801A4260(func_801A4260_arg0 *arg0, func_801A4260_arg0 *arg1, DVECTOR *
     arg0->unk0.vy -= dy;
 }
 
+#ifdef NON_MATCHING
+void func_801A4474(func_801A4260_arg0 *arg0) {
+    DVECTOR step;
+    func_801A4260_arg0 *point = arg0;
+    func_801A4260_arg0 *next;
+    POLY_GT4 *poly;
+    u32 *ot;
+    s32 depth;
+    s32 shade;
+    s32 i;
+
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_SetTransMatrix(&D_800F02C8);
+    for (i = 0; i < 16; i++, point++) {
+        gte_ldv0(&point->unk0);
+        gte_rtps();
+        gte_stsxy(&point->unk0);
+        gte_stszotz(&depth);
+        point->unk0.vz = depth;
+    }
+    point = &arg0[1];
+    func_801A4260(arg0, point, NULL, &step);
+    for (i = 0; i < 14; i++, point++) {
+        func_801A4260(point, point + 1, &step, &step);
+    }
+    func_801A4260(point, NULL, &step, NULL);
+    point = arg0;
+    for (i = 0; i < 15; i++, point = next) {
+        next = point + 1;
+        if (point->unk0.vz > 0 && next->unk0.vz > 0) {
+            poly = D_801DE56C;
+            D_801DE56C = poly + 1;
+            *(s32 *)&poly->x0 = *(s32 *)&point->unk0;
+            *(s32 *)&poly->x1 = *(s32 *)&point->unk8;
+            *(s32 *)&poly->u0 = 0x3CD4E048;
+            *(s32 *)&poly->u1 = 0xB8E078;
+            *(s16 *)&poly->u2 = -0x1FB8;
+            *(s16 *)&poly->u3 = -0x1F88;
+            *(s32 *)&poly->x2 = *(s32 *)&next->unk0;
+            *(s32 *)&poly->x3 = *(s32 *)&next->unk8;
+            shade = point->unkE;
+            *(s32 *)&poly->r0 = *(s32 *)&poly->r1 = (shade << 16) | (shade << 8) | shade;
+            shade = next->unkE;
+            setPolyGT4(poly);
+            setSemiTrans(poly, 1);
+            *(s32 *)&poly->r2 = *(s32 *)&poly->r3 = (shade << 16) | (shade << 8) | shade;
+            ot = &D_800FA5E8->ot[(point->unk0.vz + next->unk0.vz) >> 4];
+            addPrim(ot, poly);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A4474);
+#endif
 
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A46BC);
 

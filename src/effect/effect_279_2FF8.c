@@ -580,7 +580,60 @@ void func_801A3EC4(func_801A3EC4_arg0 *arg0, func_801A3EC4_arg0 *arg1, DVECTOR *
     arg0->unk0.vy -= dy;
 }
 
+#ifdef NON_MATCHING
+void func_801A40D4(func_801A3EC4_arg0 *arg0) {
+    DVECTOR step;
+    func_801A3EC4_arg0 *point = arg0;
+    func_801A3EC4_arg0 *next;
+    POLY_GT4 *poly;
+    u32 *ot;
+    s32 depth;
+    s32 shade;
+    s32 i;
+
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_SetTransMatrix(&D_800F02C8);
+    for (i = 0; i < 8; i++, point++) {
+        gte_ldv0(&point->unk0);
+        gte_rtps();
+        gte_stsxy(&point->unk0);
+        gte_stszotz(&depth);
+        point->unk0.vz = depth;
+    }
+    point = &arg0[1];
+    func_801A3EC4(arg0, point, NULL, &step);
+    for (i = 0; i < 6; i++, point++) {
+        func_801A3EC4(point, point + 1, &step, &step);
+    }
+    func_801A3EC4(point, NULL, &step, NULL);
+    point = arg0;
+    for (i = 0; i < 7; i++, point = next) {
+        next = point + 1;
+        if (point->unk0.vz > 0 && next->unk0.vz > 0) {
+            poly = (POLY_GT4 *)D_800FA5F0;
+            D_800FA5F0 = (s32)(poly + 1);
+            *(s32 *)&poly->x0 = *(s32 *)&point->unk0;
+            *(s32 *)&poly->x1 = *(s32 *)&point->unk8;
+            *(s32 *)&poly->u0 = 0x3D948048;
+            *(s32 *)&poly->u1 = 0xB68078;
+            *(s16 *)&poly->u2 = -0x7FB8;
+            *(s16 *)&poly->u3 = -0x7F88;
+            *(s32 *)&poly->x2 = *(s32 *)&next->unk0;
+            *(s32 *)&poly->x3 = *(s32 *)&next->unk8;
+            shade = point->unkE;
+            *(s32 *)&poly->r0 = *(s32 *)&poly->r1 = (shade << 16) | (shade << 8) | shade;
+            shade = next->unkE;
+            setPolyGT4(poly);
+            setSemiTrans(poly, 1);
+            *(s32 *)&poly->r2 = *(s32 *)&poly->r3 = (shade << 16) | (shade << 8) | shade;
+            ot = &D_800FA5E8->ot[(point->unk0.vz + next->unk0.vz) >> 3];
+            addPrim(ot, poly);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A40D4);
+#endif
 
 INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A431C);
 
