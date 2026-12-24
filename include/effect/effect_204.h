@@ -527,6 +527,7 @@ typedef union {
         /** 0x08 */ s32 unk8;
         /** 0x0C */ s32 unkC;
     } words;
+    /** 0x00 */ s32 wordArray[4];
 } D_801B4960_Struct_Unk90;
 
 typedef union {
@@ -558,11 +559,13 @@ typedef struct {
     /** 0x68 */ s32 unk68;
     /** 0x6C */ s32 unk6C;
     /** 0x70 */ s32 unk70;
-    /** 0x74 */ u8 pad74[0x4];
+    /** 0x74 */ s32 unk74;
     /** 0x78 */ s32 unk78;
     /** 0x7C */ s32 unk7C;
     /** 0x80 */ s32 unk80;
-    /** 0x84 */ u8 pad84[0xC];
+    /** 0x84 */ s32 unk84;
+    /** 0x88 */ s32 unk88;
+    /** 0x8C */ s32 unk8C;
     /** 0x90 */ D_801B4960_Struct_Unk90 unk90;
     /** 0xA0 */ D_801B4960_Struct_UnkA0 unkA0;
     /** 0xC0 */ D_801B4970_Struct_Unk84 unkC0;

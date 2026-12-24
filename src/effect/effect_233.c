@@ -72,6 +72,38 @@
 #define FUNC_801AC040_VALUE_3 3
 #define FUNC_801ACDB8_COUNT 128
 
+typedef struct {
+    u32 tag;
+    s32 rgb0;
+    s32 xy0;
+    s16 uv0;
+    u16 clut;
+    s32 rgb1;
+    s32 xy1;
+    s16 uv1;
+    u16 tpage;
+    s32 rgb2;
+    s32 xy2;
+    s16 uv2;
+    u16 pad3;
+    s32 rgb3;
+    s32 xy3;
+    s16 uv3;
+    u16 pad5;
+} func_801A3C14_poly;
+
+typedef union {
+    D_801B3544_Struct_UnkB8_Struct *args;
+    D_801B3528_Struct_Unk80_Cell *cell;
+    s32 *word;
+    D_801B3528_Struct_Unk80 *block;
+} func_801A3C14_cur;
+
+typedef union {
+    s16 *half;
+    s32 *word;
+} func_801A3C14_row;
+
 // The mesh and the attachment of a D_800EF738 entry, which BattleTint has as bytes.
 typedef struct {
     /** 0x00 */ u8 pad0[0x4];
@@ -2154,7 +2186,326 @@ void func_801A3C04(void) {
 void func_801A3C0C(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801A3C14(void) {
+    D_801B3544_Struct *src;
+    func_801A3C14_cur cur;
+    func_801A3C14_row row;
+    s16 *otz;
+    func_801A3C14_poly *next;
+    D_801B3544_Struct_UnkB8_Unk1 *work;
+    func_801A3C14_poly *poly;
+    s32 i;
+    s32 x;
+    s32 z;
+    s32 sum;
+    s32 sum2;
+    s32 step;
+    s32 step2;
+    s32 depth;
+    s32 u;
+    s32 v;
+    s16 part;
+
+    if (D_801B3544->unkB8[1].unk1Ptr == NULL) {
+        work = func_801A1604(sizeof(D_801B3544_Struct_UnkB8_Unk1));
+        cur.args = D_801B3544->unkB8[0].structPtr;
+        D_801B3544->unkB8[1].unk1Ptr = work;
+        work->unk4 = cur.args->unk6;
+        work->unk6 = 32;
+        x = (cur.args->unk0 & 0xFC0) >> 6;
+        part = cur.args->unk2 & 0x100;
+        part >>= 4;
+        step = part;
+        step2 = cur.args->unk4;
+        D_801B3544->unk8C.pad = (D_801B3544->unk8C.pad & 0x60) | x | step | step2;
+    }
+    work = D_801B3544->unkB8[1].unk1Ptr;
+    src = func_801A11DC(work->unk4);
+    D_801B3528->unk80 = D_801B3530->unk74.unk80Ptr;
+    D_801B3528->unk60 = D_801B3544->unk8C.vz;
+    D_801B3528->unk64.word = src->unk94.vz;
+    D_801B3528->unk68 = D_801B3544->unk8C.vx << 8;
+    D_801B3528->unk6C = D_801B3544->unk8C.vy << 4;
+    D_801B3528->unk70 = src->unk8C.vx << 8;
+    D_801B3528->unk74 = src->unk8C.vy;
+    D_801B3528->unk78 = src->unk8C.vz;
+    D_801B3528->unk84 = D_801B3544->unk8C.pad;
+    D_801B3528->unk88 = D_801B3544->unk94.pad;
+    D_801B3528->unk8C = (D_801B3544->unkCC & 0x2FFFFFF) | 0x3C000000;
+    cur.cell = &D_801B3528->unk80->unk0[0][0][0];
+    sum = 0;
+    sum2 = 0;
+    step2 = D_801B3528->unk60 << 8;
+    step = D_801B3528->unk60 * D_801B3528->unk64.word;
+    row.half = work->unk60;
+    for (i = 0; i < 32; i++) {
+        x = sum2 / 32;
+        *row.half = x / 256;
+        cur.cell[0].word = x;
+        cur.cell[320].word = sum / 32;
+        cur.cell[32].word = 0;
+        cur.cell[352].word = 0;
+        cur.cell++;
+        row.half++;
+        sum += step2;
+        sum2 += step;
+    }
+    step = 0x100;
+    cur.cell = &D_801B3528->unk80->unk0[0][0][0];
+    for (i = 0; i < 32; i++) {
+        x = cur.cell[0].word;
+        cur.cell[64].word = x * (rcos(step) >> 4) >> 16;
+        cur.cell[96].word = x * (rsin(step) >> 4) >> 16;
+        x = cur.cell[320].word;
+        cur.cell[384].word = x * (rcos(step) >> 4) >> 16;
+        cur.cell[416].word = x * (rsin(step) >> 4) >> 16;
+        cur.cell++;
+    }
+    step = 0x200;
+    cur.cell = &D_801B3528->unk80->unk0[0][0][0];
+    for (i = 0; i < 32; i++) {
+        x = cur.cell[0].word;
+        cur.cell[128].word = x * (rcos(step) >> 4) >> 16;
+        cur.cell[160].word = x * (rsin(step) >> 4) >> 16;
+        x = cur.cell[320].word;
+        cur.cell[448].word = x * (rcos(step) >> 4) >> 16;
+        cur.cell[480].word = x * (rsin(step) >> 4) >> 16;
+        cur.cell++;
+    }
+    step = 0x300;
+    cur.cell = &D_801B3528->unk80->unk0[0][0][0];
+    for (i = 0; i < 32; i++) {
+        x = cur.cell[0].word;
+        cur.cell[192].word = x * (rcos(step) >> 4) >> 16;
+        cur.cell[224].word = x * (rsin(step) >> 4) >> 16;
+        x = cur.cell[320].word;
+        cur.cell[512].word = x * (rcos(step) >> 4) >> 16;
+        cur.cell[544].word = x * (rsin(step) >> 4) >> 16;
+        cur.cell++;
+    }
+    cur.cell = &D_801B3528->unk80->unk0[0][0][0];
+    for (i = 0; i < 32; i++) {
+        x = cur.cell[0].word / 256;
+        cur.cell[0].word = x;
+        cur.cell[288].word = x;
+        cur.cell[256].word = 0;
+        x = cur.cell[320].word / 256;
+        cur.cell[320].word = x;
+        cur.cell[608].word = x;
+        cur.cell[576].word = 0;
+        cur.cell++;
+    }
+    step = D_801B3528->unk68;
+    step2 = D_801B3528->unk6C;
+    u = D_801B3528->unk70;
+    v = D_801B3528->unk74;
+    i = D_801B3528->unk78;
+    row.half = work->unk20;
+    cur.word = D_801B3528->unk80->unkA00;
+    for (depth = 0; depth < 32; depth++) {
+        x = step >> 4;
+        x *= rsin(u >> 4);
+        *cur.word++ = *row.half++ = x >> 20;
+        step += step2;
+        v += i;
+        u += v;
+    }
+    func_801A2BF0();
+    u = src->unk94.vx;
+    v = src->unk94.vy;
+    next = (func_801A3C14_poly *)D_801B3530->unk7C;
+    cur.cell = &D_801B3528->unk80->unk0[0][0][0];
+    D_801B3528->unkD0.sv.vx = 0;
+    D_801B3528->unkD0.sv.vz = cur.cell[0].word;
+    D_801B3528->unkD0.sv.vy = cur.cell[640].word;
+    z = RotTransPers(&D_801B3528->unkD0.sv, &next->xy0, &D_801B3528->unkF0.vec.pad, &D_801B3528->unkF0.vec.pad);
+    otz = cur.block->unkB00;
+    ((POLY_GT4 *)next)->u0 = cur.cell[320].word + u;
+    ((POLY_GT4 *)next)->v0 = cur.cell[352].word + v;
+    *otz = z;
+    next++;
+    cur.cell++;
+    otz++;
+    for (i = 1; i < 32; i++) {
+        D_801B3528->unkD0.sv.vz = cur.cell[0].word;
+        D_801B3528->unkD0.sv.vy = cur.cell[640].word;
+        z = RotTransPers(&D_801B3528->unkD0.sv, &next->xy0, &D_801B3528->unkF0.vec.pad, &D_801B3528->unkF0.vec.pad);
+        next[-1].xy1 = next->xy0;
+        ((POLY_GT4 *)next)[-1].u1 = ((POLY_GT4 *)next)->u0 = cur.cell[320].word + u;
+        ((POLY_GT4 *)next)[-1].v1 = ((POLY_GT4 *)next)->v0 = cur.cell[352].word + v;
+        *otz = z;
+        next++;
+        cur.cell++;
+        otz++;
+    }
+    poly = &next[-33];
+    for (D_801B3528->unk7C = 1; D_801B3528->unk7C < 17; D_801B3528->unk7C++) {
+        next++;
+        x = D_801AF728[D_801B3528->unk7C];
+        x = (x & 7) << 8;
+        cur.cell = (D_801B3528_Struct_Unk80_Cell *)((u8 *)D_801B3528->unk80 + x);
+        cur.cell++;
+        row.word = &D_801B3528->unk80->unkA00[1];
+        x = poly[1].xy0;
+        poly[33].xy0 = x;
+        poly[1].xy2 = x;
+        x = poly[1].uv0;
+        poly[33].uv0 = x;
+        poly[1].uv2 = x;
+        *otz = otz[-16];
+        poly++;
+        otz++;
+        x = (u8)D_801AF728[D_801B3528->unk7C] >> 6;
+        switch (x) {
+        case 0:
+            i = 1;
+            do {
+                func_801A3C14_poly *prim;
+
+                D_801B3528->unkD0.sv.vz = cur.cell[0].word;
+                D_801B3528->unkD0.sv.vy = row.word[0];
+                D_801B3528->unkD0.sv.vx = cur.cell[32].word;
+                depth = RotTransPers(&D_801B3528->unkD0.sv, &D_801B3528->unkF0.fields.unk0.word, &D_801B3528->unkF0.vec.pad, &D_801B3528->unkF0.vec.pad);
+                next[0].xy0 = next[-1].xy1 = next[-32].xy2 = next[-33].xy3 = D_801B3528->unkF0.fields.unk0.word;
+                x = cur.cell[320].half[0] + u;
+                step = (cur.cell[352].half[0] + v) << 8;
+                x |= step;
+                next[0].uv0 = next[-1].uv1 = next[-32].uv2 = next[-33].uv3 = x;
+                otz[0] = depth;
+                setlen(poly, 12);
+                next[-33].tpage = D_801B3528->unk84;
+                next[-33].clut = D_801B3528->unk88;
+                next[-33].rgb0 = next[-33].rgb1 = next[-33].rgb2 = next[-33].rgb3 = D_801B3528->unk8C;
+                depth += otz[-1] + otz[-16] + otz[-17];
+                depth = (depth / 4 >> 2) * 4;
+                prim = poly;
+                poly++;
+                next++;
+                cur.cell++;
+                row.word++;
+                otz++;
+                i++;
+                depth += (intrptr_t)D_801B352C->unk4C;
+                AddPrim((u32 *)depth, prim);
+            } while (i < 32);
+            break;
+        case 1:
+            i = 1;
+            do {
+                func_801A3C14_poly *prim;
+
+                x = cur.cell[0].half[0];
+                D_801B3528->unkD0.sv.vz = ~x + 1;
+                D_801B3528->unkD0.sv.vy = row.word[0];
+                D_801B3528->unkD0.sv.vx = cur.cell[32].word;
+                depth = RotTransPers(&D_801B3528->unkD0.sv, &D_801B3528->unkF0.fields.unk0.word, &D_801B3528->unkF0.vec.pad, &D_801B3528->unkF0.vec.pad);
+                next[0].xy0 = next[-1].xy1 = next[-32].xy2 = next[-33].xy3 = D_801B3528->unkF0.fields.unk0.word;
+                x = cur.cell[320].half[0];
+                x = u - x;
+                step = (cur.cell[352].half[0] + v) << 8;
+                x |= step;
+                next[0].uv0 = next[-1].uv1 = next[-32].uv2 = next[-33].uv3 = x;
+                otz[0] = depth;
+                setlen(poly, 12);
+                next[-33].tpage = D_801B3528->unk84;
+                next[-33].clut = D_801B3528->unk88;
+                next[-33].rgb0 = next[-33].rgb1 = next[-33].rgb2 = next[-33].rgb3 = D_801B3528->unk8C;
+                depth += otz[-1] + otz[-16] + otz[-17];
+                depth = (depth / 4 >> 2) * 4;
+                prim = poly;
+                poly++;
+                next++;
+                cur.cell++;
+                row.word++;
+                otz++;
+                i++;
+                depth += (intrptr_t)D_801B352C->unk4C;
+                AddPrim((u32 *)depth, prim);
+            } while (i < 32);
+            break;
+        case 2:
+            i = 1;
+            do {
+                func_801A3C14_poly *prim;
+
+                D_801B3528->unkD0.sv.vz = cur.cell[0].word;
+                D_801B3528->unkD0.sv.vy = row.word[0];
+                x = cur.cell[32].half[0];
+                D_801B3528->unkD0.sv.vx = ~x + 1;
+                depth = RotTransPers(&D_801B3528->unkD0.sv, &D_801B3528->unkF0.fields.unk0.word, &D_801B3528->unkF0.vec.pad, &D_801B3528->unkF0.vec.pad);
+                next[0].xy0 = next[-1].xy1 = next[-32].xy2 = next[-33].xy3 = D_801B3528->unkF0.fields.unk0.word;
+                x = cur.cell[320].half[0] + u;
+                step = cur.cell[352].half[0];
+                step = (v - step) << 8;
+                x |= step;
+                next[0].uv0 = next[-1].uv1 = next[-32].uv2 = next[-33].uv3 = x;
+                otz[0] = depth;
+                setlen(poly, 12);
+                next[-33].tpage = D_801B3528->unk84;
+                next[-33].clut = D_801B3528->unk88;
+                next[-33].rgb0 = next[-33].rgb1 = next[-33].rgb2 = next[-33].rgb3 = D_801B3528->unk8C;
+                depth += otz[-1] + otz[-16] + otz[-17];
+                depth = (depth / 4 >> 2) * 4;
+                prim = poly;
+                poly++;
+                next++;
+                cur.cell++;
+                row.word++;
+                otz++;
+                i++;
+                depth += (intrptr_t)D_801B352C->unk4C;
+                AddPrim((u32 *)depth, prim);
+            } while (i < 32);
+            break;
+        default:
+            i = 1;
+            do {
+                func_801A3C14_poly *prim;
+
+                x = cur.cell[0].half[0];
+                D_801B3528->unkD0.sv.vz = ~x + 1;
+                D_801B3528->unkD0.sv.vy = row.word[0];
+                x = cur.cell[32].half[0];
+                D_801B3528->unkD0.sv.vx = ~x + 1;
+                depth = RotTransPers(&D_801B3528->unkD0.sv, &D_801B3528->unkF0.fields.unk0.word, &D_801B3528->unkF0.vec.pad, &D_801B3528->unkF0.vec.pad);
+                next[0].xy0 = next[-1].xy1 = next[-32].xy2 = next[-33].xy3 = D_801B3528->unkF0.fields.unk0.word;
+                x = cur.cell[320].half[0];
+                x = u - x;
+                step = cur.cell[352].half[0];
+                step = (v - step) << 8;
+                x |= step;
+                next[0].uv0 = next[-1].uv1 = next[-32].uv2 = next[-33].uv3 = x;
+                otz[0] = depth;
+                setlen(poly, 12);
+                next[-33].tpage = D_801B3528->unk84;
+                next[-33].clut = D_801B3528->unk88;
+                next[-33].rgb0 = next[-33].rgb1 = next[-33].rgb2 = next[-33].rgb3 = D_801B3528->unk8C;
+                depth += otz[-1] + otz[-16] + otz[-17];
+                depth = (depth / 4 >> 2) * 4;
+                prim = poly;
+                poly++;
+                next++;
+                cur.cell++;
+                row.word++;
+                otz++;
+                i++;
+                depth += (intrptr_t)D_801B352C->unk4C;
+                AddPrim((u32 *)depth, prim);
+            } while (i < 32);
+            break;
+        }
+        D_801B3528->unk20.wordArray[0] = 0;
+        D_801B3528->unk20.wordArray[4] = 0;
+        D_801B3528->unk40 = 0;
+        D_801B3528->unk50 = 0;
+    }
+    next -= 32;
+    D_801B3530->unk7C = (s32)next;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_233/nonmatchings/effect_233", func_801A3C14);
+#endif
 
 void func_801A49BC(void) {
 }

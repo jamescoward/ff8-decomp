@@ -23,6 +23,7 @@
 #include "btl_transition.h"
 #include "peripherals/vibration.h"
 #include "battle/bc_object14.h"
+#include "effect/gte_func_801A2144.h"
 
 #define FUNC_801A58F0_VALUE_38000000 0x38000000
 
@@ -32,6 +33,69 @@
 #define FUNC_801A7A9C_CODE_GT4 0x3C000000
 #define FUNC_801A7A9C_COLOR 0x3C808080
 #define D_801C9CB8_STRUCT_UNKDE_FLAG_20 0x20
+#define FUNC_801A8190_MASK_FFF 0xFFF
+#define FUNC_801A8190_ARG0_UNK0_FLAG_100 0x100
+
+// func_801A8190 reads an EffectMesh and an EffectAttachment where BattleTint has a byte array and a pointer.
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ EffectMesh unk4;
+    /** 0x14 */ struct EffectAttachment unk14;
+} func_801A8190_arg0;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ union {
+        s16 half;
+        s8 bytes[2];
+    } unk6;
+} func_801A8190_vertex;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ u8 unk6;
+    /** 0x07 */ u8 unk7;
+    /** 0x08 */ union {
+        s32 word;
+        s8 bytes[4];
+    } unk8;
+    /** 0x0C */ func_801A8190_vertex unkC[4];
+} func_801A8190_arg1;
+
+typedef struct {
+    /** 0x00 */ u16 unk0[3];
+    /** 0x06 */ u8 pad6[0xE];
+} func_801A8190_triangle;
+
+typedef struct {
+    /** 0x00 */ u16 unk0[4];
+    /** 0x08 */ u8 pad8[0x10];
+} func_801A8190_quad;
+
+// func_801A8190 keeps numbers from 0x60 on, where D_801C9C9C_Struct has pointers.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x60];
+    /** 0x60 */ s32 unk60;
+    /** 0x64 */ s32 unk64;
+    /** 0x68 */ s32 unk68;
+    /** 0x6C */ s32 unk6C;
+    /** 0x70 */ s32 unk70;
+    /** 0x74 */ s32 unk74;
+    /** 0x78 */ u8 pad78[0x8];
+    /** 0x80 */ s32 unk80;
+    /** 0x84 */ u8 pad84[0x4];
+    /** 0x88 */ SVECTOR *unk88;
+    /** 0x8C */ u8 pad8C[0x4];
+    /** 0x90 */ s32 unk90;
+    /** 0x94 */ s32 unk94;
+    /** 0x98 */ u8 pad98[0x38];
+    /** 0xD0 */ s16 unkD0;
+    /** 0xD2 */ s16 unkD2;
+} func_801A8190_view;
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x60];
@@ -3301,7 +3365,172 @@ void func_801A7FB0(void) {
     func_801A88E0(tint, record);
 }
 
+#ifdef NON_MATCHING
+void func_801A8190(BattleTint *arg0, func_801A9088_arg0 *arg1) {
+    func_801A8190_arg0 *target = (func_801A8190_arg0 *)arg0;
+    func_801A8190_arg1 *record = (func_801A8190_arg1 *)arg1;
+    func_801A8190_view *work;
+    EffectMesh *mesh;
+    EffectJoint *joints;
+    s32 *parts;
+    s32 count;
+    s16 *stream;
+    s16 *src;
+    SVECTOR *vertices;
+    SVECTOR *dst;
+    MATRIX *mtx;
+    VECTOR moved;
+    func_801A8190_triangle *triangle;
+    func_801A8190_quad *quad;
+    SVECTOR *v0;
+    SVECTOR *v1;
+    SVECTOR *v2;
+    SVECTOR *v3;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 distance;
+    s32 i;
+    s32 j;
+
+    if (target->unk0 & FUNC_801A8190_ARG0_UNK0_FLAG_100) {
+        work = (func_801A8190_view *)D_801C9C9C;
+        mesh = &target->unk4;
+        func_800BC420(&target->unk14);
+        parts = (s32 *)mesh->parts;
+        count = *parts++;
+        joints = target->unk4.skeleton->joints;
+        for (; count > 0; count--) {
+            stream = (s16 *)((u8 *)mesh->parts + *parts++);
+            vertices = (SVECTOR *)D_801C9CA4->unk74.ptr;
+            work->unk88 = vertices;
+            for (i = *stream++; i > 0; i--) {
+                mtx = &joints[*stream++].mtx;
+                SetRotMatrix(mtx);
+                SetTransMatrix(mtx);
+                dst = vertices;
+                j = *stream++;
+                src = stream;
+                for (; j > 0; j--) {
+                    gte_func_801A2144_ld(src);
+                    gte_rt();
+                    gte_stlvnl(&moved);
+                    dst->vx = moved.vx;
+                    dst->vy = moved.vy;
+                    dst->vz = moved.vz;
+                    src += 3;
+                    dst++;
+                }
+                stream = src;
+                vertices = dst;
+            }
+            stream = (s16 *)(((intrptr_t)stream + 3) & ~3);
+            work->unkD0 = stream[2];
+            work->unkD2 = stream[3];
+            stream += 6;
+            triangle = (func_801A8190_triangle *)stream;
+            for (; work->unkD0 > 0; work->unkD0--) {
+                if (record->unk6 == 0) {
+                    v0 = GET_OFFSET(SVECTOR, work->unk88, (triangle->unk0[0] & FUNC_801A8190_MASK_FFF) * sizeof(SVECTOR));
+                    v1 = GET_OFFSET(SVECTOR, work->unk88, (triangle->unk0[1] & FUNC_801A8190_MASK_FFF) * sizeof(SVECTOR));
+                    v2 = GET_OFFSET(SVECTOR, work->unk88, (triangle->unk0[2] & FUNC_801A8190_MASK_FFF) * sizeof(SVECTOR));
+                    x = v0->vx + v1->vx + v2->vx;
+                    y = v0->vy + v1->vy + v2->vy;
+                    z = v0->vz + v1->vz + v2->vz;
+                    x /= 3;
+                    y /= 3;
+                    z /= 3;
+                    x -= work->unk60;
+                    y -= work->unk64;
+                    z -= work->unk68;
+                    distance = x * x + y * y + z * z;
+                    if (distance < ((func_801A8190_view *)D_801C9C9C)->unk80) {
+                        record->unk6 = 1;
+                        record->unk0 = x;
+                        record->unk2 = y;
+                        record->unk4 = z;
+                        v0 = GET_OFFSET(SVECTOR, work->unk88, (triangle->unk0[0] & FUNC_801A8190_MASK_FFF) * sizeof(SVECTOR));
+                        record->unkC[0].unk0 = v0->vx - x;
+                        record->unkC[0].unk2 = v0->vy - y;
+                        record->unkC[0].unk4 = v0->vz - z;
+                        v0 = GET_OFFSET(SVECTOR, work->unk88, (triangle->unk0[1] & FUNC_801A8190_MASK_FFF) * sizeof(SVECTOR));
+                        record->unkC[1].unk0 = v0->vx - x;
+                        record->unkC[1].unk2 = v0->vy - y;
+                        record->unkC[1].unk4 = v0->vz - z;
+                        v0 = GET_OFFSET(SVECTOR, work->unk88, (triangle->unk0[2] & FUNC_801A8190_MASK_FFF) * sizeof(SVECTOR));
+                        record->unkC[2].unk0 = v0->vx - x;
+                        record->unkC[2].unk2 = v0->vy - y;
+                        record->unkC[2].unk4 = v0->vz - z;
+                        record->unkC[0].unk6.half = record->unkC[1].unk6.half = record->unkC[2].unk6.half =
+                            record->unk8.word = 0;
+                        y = work->unk94;
+                        x = work->unk90;
+                        record->unkC[0].unk6.bytes[1] = x + func_801A1674(y);
+                        record->unkC[1].unk6.bytes[1] = x + func_801A1674(y);
+                        record->unkC[2].unk6.bytes[1] = x + func_801A1674(y);
+                        record->unk8.bytes[1] = (func_801A1674(work->unk74) + work->unk70) >> 4;
+                    }
+                }
+                record++;
+                triangle++;
+            }
+            quad = (func_801A8190_quad *)triangle;
+            for (; work->unkD2 > 0; work->unkD2--) {
+                if (record->unk6 == 0) {
+                    v0 = GET_OFFSET(SVECTOR, work->unk88, (quad->unk0[0] & FUNC_801A8190_MASK_FFF) * sizeof(SVECTOR));
+                    v1 = GET_OFFSET(SVECTOR, work->unk88, (quad->unk0[1] & FUNC_801A8190_MASK_FFF) * sizeof(SVECTOR));
+                    v2 = GET_OFFSET(SVECTOR, work->unk88, (quad->unk0[2] & FUNC_801A8190_MASK_FFF) * sizeof(SVECTOR));
+                    v3 = GET_OFFSET(SVECTOR, work->unk88, (quad->unk0[3] & FUNC_801A8190_MASK_FFF) * sizeof(SVECTOR));
+                    x = v0->vx + v1->vx + v2->vx + v3->vx;
+                    y = v0->vy + v1->vy + v2->vy + v3->vy;
+                    z = v0->vz + v1->vz + v2->vz + v3->vz;
+                    x /= 4;
+                    y /= 4;
+                    z /= 4;
+                    x -= work->unk60;
+                    y -= work->unk64;
+                    z -= work->unk68;
+                    distance = x * x + y * y + z * z;
+                    if (distance < ((func_801A8190_view *)D_801C9C9C)->unk80) {
+                        record->unk6 = 1;
+                        record->unk0 = x;
+                        record->unk2 = y;
+                        record->unk4 = z;
+                        v0 = GET_OFFSET(SVECTOR, work->unk88, (quad->unk0[0] & FUNC_801A8190_MASK_FFF) * sizeof(SVECTOR));
+                        record->unkC[0].unk0 = v0->vx - x;
+                        record->unkC[0].unk2 = v0->vy - y;
+                        record->unkC[0].unk4 = v0->vz - z;
+                        v0 = GET_OFFSET(SVECTOR, work->unk88, (quad->unk0[1] & FUNC_801A8190_MASK_FFF) * sizeof(SVECTOR));
+                        record->unkC[1].unk0 = v0->vx - x;
+                        record->unkC[1].unk2 = v0->vy - y;
+                        record->unkC[1].unk4 = v0->vz - z;
+                        v0 = GET_OFFSET(SVECTOR, work->unk88, (quad->unk0[2] & FUNC_801A8190_MASK_FFF) * sizeof(SVECTOR));
+                        record->unkC[2].unk0 = v0->vx - x;
+                        record->unkC[2].unk2 = v0->vy - y;
+                        record->unkC[2].unk4 = v0->vz - z;
+                        v0 = GET_OFFSET(SVECTOR, work->unk88, (quad->unk0[3] & FUNC_801A8190_MASK_FFF) * sizeof(SVECTOR));
+                        record->unkC[3].unk0 = v0->vx - x;
+                        record->unkC[3].unk2 = v0->vy - y;
+                        record->unkC[3].unk4 = v0->vz - z;
+                        record->unkC[0].unk6.half = record->unkC[1].unk6.half = record->unkC[2].unk6.half =
+                            record->unk8.word = 0;
+                        y = work->unk94;
+                        x = work->unk90;
+                        record->unkC[0].unk6.bytes[1] = x + func_801A1674(y);
+                        record->unkC[1].unk6.bytes[1] = x + func_801A1674(y);
+                        record->unkC[2].unk6.bytes[1] = x + func_801A1674(y);
+                        record->unk8.bytes[1] = (func_801A1674(work->unk74) + work->unk70) >> 4;
+                    }
+                }
+                record++;
+                quad++;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A8190);
+#endif
 
 INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A88E0);
 

@@ -32,6 +32,18 @@
 #define FUNC_801A7384_VALUE_24000000 0x24000000
 #define FUNC_801A7720_VALUE_2C000000 0x2C000000
 
+// The match needs one local for both the vertices read and the projected ones passed on.
+typedef union {
+    SVECTOR *vertex;
+    func_800BB368_out *out;
+} func_801A68BC_src;
+
+// The match needs one local for both the projected vertices written and the list read after them.
+typedef union {
+    func_800BB368_out *out;
+    s16 *list;
+} func_801A68BC_dst;
+
 typedef union {
     func_801A4B20_arg0 *list;
     func_800BB368_out *vertices;
@@ -157,27 +169,6 @@ typedef union {
     func_800BB368_out *vertices;
     u8 *bytes;
 } func_801A47FC_data;
-
-typedef struct {
-    /** 0x00 */ s32 unk0;
-    /** 0x04 */ s32 unk4;
-    /** 0x08 */ s32 unk8;
-    /** 0x0C */ s16 unkC;
-    /** 0x0E */ s16 unkE;
-    /** 0x10 */ s16 unk10;
-    /** 0x12 */ s16 unk12;
-    /** 0x14 */ s16 unk14;
-    /** 0x16 */ s16 unk16;
-    /** 0x18 */ s16 unk18;
-    /** 0x1A */ s16 unk1A;
-    /** 0x1C */ s16 unk1C;
-    /** 0x1E */ s16 unk1E;
-    /** 0x20 */ s16 unk20;
-    /** 0x22 */ s16 unk22;
-    /** 0x24 */ SVECTOR unk24;
-    /** 0x2C */ s8 unk2C;
-    /** 0x2D */ u8 pad2D[0x3];
-} func_801A7004_arg0;
 
 typedef struct {
     /** 0x00 */ u8 pad0[0xA];
@@ -393,6 +384,9 @@ func_801A47FC_quad *func_801A47FC(func_801A47FC_arg0 *arg0, func_800BB368_out *a
 func_801A4B20_triangle *func_801A4B20(func_801A4B20_arg0 *arg0, func_800BB368_out *arg1, s32 *arg2);
 func_801A4DBC_quad *func_801A4DBC(func_801A4DBC_arg0 *arg0, func_800BB368_out *arg1, u8 *arg2);
 static void func_801A1AA8(s32 arg0);
+s32 func_801A7004(func_801A7004_arg0 *arg0, s32 *arg1, s16 *arg2);
+func_801A7004_arg0 *func_801A7384(func_801A7004_arg0 *arg0, func_800BB368_out *arg1, D_801D6FAC_Struct *arg2);
+func_801A7004_arg0 *func_801A7720(func_801A7004_arg0 *arg0, func_800BB368_out *arg1, D_801D6FAC_Struct *arg2);
 void func_801A7B44(func_801A7004_arg0 *arg0);
 void func_801A1BC4(s32 arg0);
 static void func_801A1C64(s32 arg0, s32 arg1, s32 arg2);
@@ -3182,7 +3176,125 @@ void func_801A68AC(void) {
 void func_801A68B4(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801A68BC(void) {
+    func_801A7004_arg0 *record;
+    s32 count;
+    func_801A7004_arg2 *def;
+    func_801A68BC_block *block;
+    D_801D6FAC_Struct *file;
+    func_801A68BC_src src;
+    func_801A68BC_dst dst;
+    s32 vertexCount;
+    s32 depth;
+    s32 value; // the match needs one local for both unk2C and the first halfword of each list
+    s32 scale;
+
+    if (D_801D752C->unkB8[1].unkBCBlock == NULL) {
+        def = D_801D752C->unkB8[0].unkB8Def;
+        block = D_801D752C->unkB8[1].unkBCBlock = func_801A1604(sizeof(func_801A68BC_block));
+        file = (D_801D6FAC_Struct *)func_801A16FC(def->unk4);
+        block->unk8 = file;
+        block->unk0 = GET_OFFSET(s32, def, def->unk0);
+        D_801D7510->unkF0.vec.vx = def->unk8;
+        D_801D7510->unkF0.vec.vy = def->unkA;
+        D_801D7510->unkF0.vec.vz = def->unkC;
+        D_801D7510->unkF0.vec.pad = 0;
+        record = D_801D7518->unk74.recordPtr;
+        block->unk4 = record;
+        count = block->unkC = func_801A7004(record, (s32 *)file, (s16 *)def);
+        func_801A1604(count * sizeof(func_801A7004_arg0));
+        record = block->unk4;
+        for (; count > 0; count--) {
+            record->unk2C = -1;
+            record++;
+        }
+    }
+    def = D_801D752C->unkB8[0].unkB8Def;
+    block = D_801D752C->unkB8[1].unkBCBlock;
+    file = block->unk8;
+    D_801D7510->unk60.structPtr = func_801A13B4(D_801D752C->unk9C);
+    D_801D7510->unk64.wordPtr = block->unk0;
+    scale = D_801D752C->unk94.vy;
+    D_801D7510->unkA0.svs[0].vx = def->unkE * scale / 256;
+    D_801D7510->unkA0.svs[0].vy = def->unk16 * scale / 256;
+    D_801D7510->unkA0.svs[0].vz = def->unk1E * scale / 256;
+    D_801D7510->unkA0.svs[1].vx = def->unk10 * scale / 256;
+    D_801D7510->unkA0.svs[1].vy = def->unk18 * scale / 256;
+    D_801D7510->unkA0.svs[1].vz = def->unk20 * scale / 256;
+    D_801D7510->unkA0.svs[2].vx = def->unk12 * scale / 256;
+    D_801D7510->unkA0.svs[2].vy = def->unk1A * scale / 256;
+    D_801D7510->unkA0.svs[2].vz = def->unk22 * scale / 256;
+    D_801D7510->unkA0.svs[3].vx = def->unk14 * scale / 256;
+    D_801D7510->unkA0.svs[3].vy = def->unk1C * scale / 256;
+    D_801D7510->unkA0.svs[3].vz = def->unk24 * scale / 256;
+    D_801D7510->unkC0.sv.vx = def->unk26 * scale / 256;
+    D_801D7510->unkC0.sv.vy = def->unk2A * scale / 256;
+    D_801D7510->unkC0.sv.vz = def->unk2E * scale / 256;
+    D_801D7510->unkC8.vx = def->unk28 * scale / 256;
+    D_801D7510->unkC8.vy = def->unk2C * scale / 256;
+    D_801D7510->unkC8.vz = def->unk30 * scale / 256;
+    record = block->unk4;
+    D_801D7510->unkF0.vec.vx = D_801D752C->unk94.vx;
+    D_801D7510->unkF0.vec.vy = D_801D752C->unk8C.vx;
+    D_801D7510->unkF0.vec.vz = D_801D752C->unk8C.vy;
+    D_801D7510->unkF0.vec.pad = D_801D752C->unk8C.vz;
+    for (count = block->unkC; count > 0; count--) {
+        value = record->unk2C;
+        if (value < 0 && record->unk24.pad < D_801D7510->unkF0.vec.vx) {
+            record->unkC = D_801D7510->unkA0.svs[0].vx + func_801A1674(D_801D7510->unkA0.svs[1].vx);
+            record->unkE = D_801D7510->unkA0.svs[2].vx + func_801A1674(D_801D7510->unkA0.svs[3].vx);
+            record->unk10 = D_801D7510->unkA0.svs[0].vy + func_801A1674(D_801D7510->unkA0.svs[1].vy);
+            record->unk12 = D_801D7510->unkA0.svs[2].vy + func_801A1674(D_801D7510->unkA0.svs[3].vy);
+            record->unk14 = D_801D7510->unkA0.svs[0].vz + func_801A1674(D_801D7510->unkA0.svs[1].vz);
+            record->unk16 = D_801D7510->unkA0.svs[2].vz + func_801A1674(D_801D7510->unkA0.svs[3].vz);
+            record->unk1E = D_801D7510->unkC0.sv.vx + func_801A1674(D_801D7510->unkC8.vx);
+            record->unk20 = D_801D7510->unkC0.sv.vy + func_801A1674(D_801D7510->unkC8.vy);
+            record->unk22 = D_801D7510->unkC0.sv.vz + func_801A1674(D_801D7510->unkC8.vz);
+            record->unk0 = record->unk0 * D_801D7510->unkF0.vec.vy / 256;
+            record->unk4 = record->unk4 * D_801D7510->unkF0.vec.vz / 256;
+            record->unk8 = record->unk8 * D_801D7510->unkF0.vec.pad / 256;
+            record->unk2C = def->unk6;
+        }
+        record++;
+    }
+    func_801A2CE8();
+    vertexCount = file->unk18;
+    src.vertex = GET_OFFSET(SVECTOR, file, file->unk14);
+    dst.out = D_801D7518->unk74.structPtr;
+    for (; vertexCount > 0; vertexCount--) {
+        gte_func_801A459C(src.vertex);
+        gte_rtps();
+        gte_stsxy(&dst.out->unk0);
+        gte_stsz(&depth);
+        *(u16 *)&dst.out->unk4 = depth; // only the low half is written
+        src.vertex++;
+        dst.out++;
+    }
+    record = block->unk4;
+    dst.list = GET_OFFSET(s16, file, file->unk8);
+    src.out = D_801D7518->unk74.structPtr;
+next: // a while (1) loop moves an address load out of the loop and breaks the match
+    value = *dst.list;
+    if (value == 0xFFFF) {
+        return;
+    }
+    if (value == 8) {
+        D_801D7510->unkF0.fields.unk0.halfPtr = dst.list;
+        record = func_801A7384(record, src.out, file);
+        dst.list = D_801D7510->unkF0.fields.unk0.halfPtr;
+        goto next;
+    }
+    if (value == 0x12) {
+        D_801D7510->unkF0.fields.unk0.halfPtr = dst.list;
+        record = func_801A7720(record, src.out, file);
+        dst.list = D_801D7510->unkF0.fields.unk0.halfPtr;
+        goto next;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_075/nonmatchings/effect_075", func_801A68BC);
+#endif
 
 s32 func_801A7004(func_801A7004_arg0 *arg0, s32 *arg1, s16 *arg2) {
     s16 *stream = (s16 *)((u8 *)arg1 + arg1[2]);
@@ -3464,8 +3576,8 @@ void func_801A7B44(func_801A7004_arg0 *arg0) {
     s32 y;
     s32 z;
 
-    SetRotMatrix(D_801D7510->unk60);
-    SetTransMatrix(D_801D7510->unk60);
+    SetRotMatrix(D_801D7510->unk60.mtxPtr);
+    SetTransMatrix(D_801D7510->unk60.mtxPtr);
     x = arg0->unk0 += (arg0->unkC += arg0->unkE) << 4;
     y = arg0->unk4 += (arg0->unk10 += arg0->unk12) << 4;
     z = arg0->unk8 += (arg0->unk14 += arg0->unk16) << 4;
@@ -3482,7 +3594,7 @@ void func_801A7B44(func_801A7004_arg0 *arg0) {
     D_801D7510->unkC0.sv.vy = y;
     D_801D7510->unkC0.sv.vz = z;
     RotMatrix(&D_801D7510->unkC0.sv, &D_801D7510->unkD0.mtx);
-    MulMatrix(&D_801D7510->unkD0.mtx, D_801D7510->unk60);
+    MulMatrix(&D_801D7510->unkD0.mtx, D_801D7510->unk60.mtxPtr);
     ((VECTOR *)&D_801D7510->unkC0)->vx = D_801D752C->unk8C.vx << 4;
     ((VECTOR *)&D_801D7510->unkC0)->vy = D_801D752C->unk8C.vy << 4;
     ((VECTOR *)&D_801D7510->unkC0)->vz = D_801D752C->unk8C.vz << 4;
