@@ -10,6 +10,7 @@
 #include "battle/bc_object13.h"
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
+#include "effect/effect_017_024C.h"
 #include "effect/effect_017_1038.h"
 #include "peripherals/vibration.h"
 
@@ -55,7 +56,6 @@ extern u8 D_801A3828[];
 extern EffectAnimSet *D_801C5064;
 extern BattleEffectSlot *D_801C5068;
 extern func_801A15D4_arg0 D_801C5074[1];
-extern void *D_801C5088;
 extern D_801C508C_data *D_801C508C;
 
 s32 func_801A1038(func_801A1038_arg0 *arg0);
