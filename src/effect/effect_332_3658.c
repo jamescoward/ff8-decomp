@@ -66,6 +66,7 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
     /** 0x1E */ s16 unk1E;
     /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
 } func_801A2BB0_arg0;
 
 extern func_801A2BB0_arg0 D_801D36C8[D_801D36C8_COUNT];
@@ -152,6 +153,8 @@ extern VECTOR D_801D35F8;
 extern s32 D_801D1544[];
 
 extern s32 D_801D0B5C[];
+
+extern s32 D_801D17C4[];
 
 extern s32 D_801D246C[];
 
@@ -670,7 +673,53 @@ static s32 func_801A4BF0(func_801A4BF0_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_332/nonmatchings/effect_332_3658", func_801A4F74);
 
-INCLUDE_ASM("asm/ovl/effect_332/nonmatchings/effect_332_3658", func_801A565C);
+static s32 func_801A565C(func_801A2BB0_arg0 *arg0) {
+    SVECTOR vec;
+    MATRIX mtx;
+    MATRIX base;
+    VECTOR scale;
+    MATRIX unused; // never used, but the stack frame only matches the original with it
+    BattleEffectPrim *prim;
+    s32 head;
+
+    base = D_801D5858;
+    vec.vx = 0;
+    vec.vy = 0;
+    vec.vz = -600;
+    ApplyMatrixSV(&base, &vec, &vec);
+    vec.vx = 0;
+    vec.vy = arg0->unk18;
+    vec.vz = 0;
+    RotMatrixYXZ(&vec, &mtx);
+    MulMatrix2(&base, &mtx);
+    mtx.t[0] = D_801D5838.vx + vec.vx;
+    mtx.t[1] = 0;
+    mtx.t[2] = D_801D5838.vz + vec.vz;
+    scale.vx = scale.vz = arg0->unk1C;
+    scale.vy = arg0->unk20;
+    ScaleMatrix(&mtx, &scale);
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_801D17C4;
+    prim->unk08.word = 0;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+    if (arg0->unkC >= 4) {
+        prim->depth = (arg0->unkC - 4) * (ONE / 10);
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+    head = D_801D44EC;
+    D_801D44EC = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk20 += arg0->unk22;
+    arg0->unk22 -= arg0->unk22 / 4;
+    arg0->unkC++;
+    return (arg0->unkC >= 14) * 2;
+}
 
 static s32 func_801A5880(func_801A2BB0_arg0 *arg0) {
     SVECTOR vec;
