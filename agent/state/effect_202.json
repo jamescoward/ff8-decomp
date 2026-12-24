@@ -40,5 +40,25 @@
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_202/nonmatchings/effect_202/func_8019FFC4": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Script command that reserves a block at D_801BBE08->unk74 and starts func_80191758 on it with the record's position and size."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_202/nonmatchings/effect_202/func_801A2638": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets a halfword of the effect's shared state to a fixed resource number."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

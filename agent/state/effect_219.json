@@ -6,6 +6,16 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_219/nonmatchings/effect_219/func_801A299C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It works out the horizontal and vertical angles from arg0's position to arg1's, passes each to func_801A2B30 with the current angles arg5 and arg6 and the limit arg3, and stores the results in D_801C9C9C at 0xE0 and 0xE4. It then uses rsin/rcos scaled by arg2 to write an offset (at 0xF8) and arg0's position plus that offset (at 0xF0), and returns 1 when arg4 is at least the square root of a rough distance from the new position to arg1, otherwise 0. That distance squares only the z difference, adds the y and z differences unsquared, and leaves out x, exactly as the asm does. Its only caller is func_801AEDEC."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_219/nonmatchings/effect_219/func_801A6330": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
@@ -34,11 +44,31 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_219/nonmatchings/effect_219/func_801A9088": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Moves and turns one particle, then loads its matrix for drawing."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_219/nonmatchings/effect_219/func_801AC754": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_219/nonmatchings/effect_219/func_801B2428": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Same as func_801B4600 in effect_077, with another number."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

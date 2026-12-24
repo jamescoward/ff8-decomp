@@ -34,11 +34,31 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_018/nonmatchings/effect_018/func_801ABEC0": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks the order list in D_801DE4C4. For each entry it selects the record and its script, sets up the colour, light and back colour matrices when the record has a light, and calls the record's draw handler."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_018/nonmatchings/effect_018/func_801AD924": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_018/nonmatchings/effect_018/func_801B25E4": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Script command that fills one light set: up to three light directions and colours from other records, turned by the current record's angles, and the back colour."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

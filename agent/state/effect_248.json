@@ -13,6 +13,16 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_248/nonmatchings/effect_248/func_801A8578": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Script command that reads a count and that many bytes into the effect's order list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_248/nonmatchings/effect_248/func_801A85F8": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"

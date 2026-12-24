@@ -1,10 +1,43 @@
 {
- "asm/ovl/effect_206/nonmatchings/effect_206/func_801916D4": {
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_80190A6C": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
   "notes": [
-   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `addi`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+   "Copy of func_801A0A6C in effect_077."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_801916D4": {
+  "attempts": 0,
+  "model": "opus",
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `addi`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block",
+   "for a person: hand-written assembly: a trapping addi after nor, which the compiler never makes."
   ],
   "status": "skipped",
-  "updated": "2026-12-20"
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_80195718": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Places the current slot at the record's position and sets its scale and angles from the starting values and the record."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_8019C050": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Queues two draw environments: one that draws into an off-screen area, and one that restores the screen's."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  },
  "asm/ovl/effect_206/nonmatchings/effect_206/func_8019C9DC": {
   "notes": [
@@ -40,5 +73,25 @@
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_801A5C4C": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Script command that copies a rectangle in video memory to another place through func_800BB140."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_801A83A4": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Same as func_801B4600 in effect_077, with another number."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

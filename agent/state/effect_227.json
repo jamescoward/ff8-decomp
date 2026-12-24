@@ -7,5 +7,25 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_227/nonmatchings/effect_227_3080/func_801A39C0": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task that draws a ring that grows, spins and fades over 16 frames."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_227/nonmatchings/effect_227_3080/func_801A3BC4": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The effect's timeline: draws four models at different times, plays sounds and vibration, spawns particles and rings, and starts the four camera or hit steps."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

@@ -6,6 +6,16 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_234/nonmatchings/effect_234/func_801A4FB4": {
+  "attempts": 0,
+  "best_diff": 18,
+  "model": "opus",
+  "notes": [
+   "$s1 and $s2 trade places between the output pointer and the walked input."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_234/nonmatchings/effect_234/func_801A5C0C": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"

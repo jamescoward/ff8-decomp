@@ -7,5 +7,53 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_301/nonmatchings/effect_301_2E38/func_801A3258": {
+  "attempts": 0,
+  "model": "opus",
+  "notes": [
+   "for a person: it loads x and z of a vertex into V0 with y left at zero (lhu, lhu, mtc2, mtc2), and include/psxsdk/ has no macro for it."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_301/nonmatchings/effect_301_2E38/func_801A3CE0": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks the visible parts of a mesh, loads each bone's matrix, turns its vertices and draws the part."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_301/nonmatchings/effect_301_2E38/func_801A4188": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task of one piece of debris: draws it turned, moves it, and bounces it on the ground for 16 frames."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_301/nonmatchings/effect_301_2E38/func_801A4660": {
+  "attempts": 0,
+  "model": "opus",
+  "notes": [
+   "for a person: it loads three colour bytes into IR1 to IR3 and stores them back, and include/psxsdk/ has no macro for either."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_301/nonmatchings/effect_301_2E38/func_801A48B4": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The effect's main task: swaps the primitive buffers, sets up the lists on the first frame, runs them, and gives the slots their flags back at the end."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

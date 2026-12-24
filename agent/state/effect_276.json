@@ -8,11 +8,110 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_276/nonmatchings/effect_276_3320/func_801A3854": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks the visible parts of a mesh, turns the vertices of marked bones and draws each part."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_276/nonmatchings/effect_276_3320/func_801A3BC0": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws a slot's mesh with only the bones of a list marked."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_276/nonmatchings/effect_276_3320/func_801A48BC": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_276/nonmatchings/effect_276_3320/func_801A4C90": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task that draws a curved, tapering ribbon between two triangles of a mesh, with random sway."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_276/nonmatchings/effect_276_3320/func_801A5240": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Starts func_801A4C90 between two triangles unless they are too close together."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_276/nonmatchings/effect_276_3320/func_801A54F8": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Runs one step of the effect's script: ribbons while charging, sparks and rings at the hit, and pieces of the body that break off."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_276/nonmatchings/effect_276_3320/func_801A5A00": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Breaks a mesh into pieces: for random triangles and quads it takes a free piece and gives it a middle, corners, texture, spin and speed."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_276/nonmatchings/effect_276_3320/func_801A6384": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks the visible parts of a mesh, turns the vertices of marked bones and breaks each part into pieces."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_276/nonmatchings/effect_276_3320/func_801A6618": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Prepares random rotations and starts breaking off the bones a list names."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_276/nonmatchings/effect_276_3320/func_801A693C": {
+  "attempts": 0,
+  "model": "opus",
+  "notes": [
+   "for a person: it loads V1 and V2 of the GTE on their own, and include/psxsdk/ has no gte_ldv1 and gte_ldv2. They are Psy-Q macros, so a person can add them. The rest is understood and drafted: it draws 128 pieces, moves and turns them, and starts the next steps of the effect."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_276/nonmatchings/effect_276_3320/func_801A70CC": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The effect's main task: swaps the primitive buffers, sets up the lists on the first frame, runs them in order and ends when they are empty."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

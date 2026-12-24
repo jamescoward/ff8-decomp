@@ -8,11 +8,110 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_279/nonmatchings/effect_279_2FF8/func_801A313C": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Works out the two edge points of one trail point from its neighbours, with a width that shrinks with distance."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_279/nonmatchings/effect_279_2FF8/func_801A334C": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws a chain of trail points as a ribbon of textured, shaded quads."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_279/nonmatchings/effect_279_2FF8/func_801A3548": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes a free trail point from the pool and places it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_279/nonmatchings/effect_279_2FF8/func_801A3610": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task of a lightning trail: moves its head to a target in random steps, starts side branches and an impact model, fades the points and frees the last ones."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_279/nonmatchings/effect_279_2FF8/func_801A3D24": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Starts a lightning trail between two points."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_279/nonmatchings/effect_279_2FF8/func_801A3EC4": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Works out the two edge points of one ribbon point from its neighbours, with a width that shrinks with distance."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_279/nonmatchings/effect_279_2FF8/func_801A40D4": {
+  "attempts": 0,
+  "model": "opus",
+  "notes": [
+   "The original stores the depth as a halfword after a shift; the SDK macro stores a word."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_279/nonmatchings/effect_279_2FF8/func_801A431C": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_279/nonmatchings/effect_279_2FF8/func_801A46F0": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task that draws a curved, tapering ribbon between a mesh triangle and a target point, with random sway."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_279/nonmatchings/effect_279_2FF8/func_801A4EE8": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The effect's timeline: moves the attacker forward, draws three charging models, their ribbons and the main ball, then fires lightning at the targets."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_279/nonmatchings/effect_279_2FF8/func_801A54C0": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The effect's main task: swaps the primitive buffers, sets up the lists and targets on the first frame, runs the lists and ends when they are empty."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }
