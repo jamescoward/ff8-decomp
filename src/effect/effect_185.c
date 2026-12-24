@@ -39,11 +39,13 @@ static void func_80196BB4(func_80196BB4_arg0 *arg0);
 static void func_801975BC(func_80196BB4_arg0 *arg0);
 static void func_80197984(MATRIX *arg0);
 static void func_8019A0C8(void);
+static void func_8019C024(void);
 static void func_8019C6E0(void);
 
 void func_80196928(func_80196BB4_arg0 *arg0, s32 *arg1);
 void func_80197354(func_80196BB4_arg0 *arg0, s32 *arg1);
 s32 func_80199E58(D_801B0E14_Node *arg0);
+s32 func_8019BE18(D_801B0E14_Node *arg0);
 s32 func_8019C078(D_801B0E14_Node *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80190000);
@@ -276,7 +278,17 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019BAD0);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019BE18);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019C024);
+static void func_8019C024(void) {
+    D_801B0E14_Node *task;
+
+    task = func_800B2A84(&D_801B0E14, func_8019BE18);
+    task->unkC = 0;
+    task->unk10.vx = 0;
+    task->unk10.vy = 0;
+    task->unk10.vz = -2500;
+    task->unk1C = task->unk1E = 2730;
+    task->unk20 = task->unk22 = 1877;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019C078);
 
