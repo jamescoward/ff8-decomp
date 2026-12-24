@@ -463,7 +463,7 @@ the ones the story needs in the summary.
 
    **Before each console kit, run all 343 effects once.** An effect that gains C gets further before it stops, and
    can then crash or leave something behind that it didn't before:
-   `python3 port/tools/soak.py --disc DISC.cue --kind effect --fight 60 --seed 2 --frames 12000 1-343` plays a battle
+   `python3 port/tools/soak.py --disc DISC.cue --kind effect --fight 60 --seed 2 --frames 20000 1-343` plays a battle
    for each, with the effect in place of every action's (`effect=` in a fixture). The effects of Guardian Forces that
    load at `0x80190000`, such as Ifrit (201), take the place of a summon's only. "Ran 0 times" means that nothing in
    that battle could show it: try another `--seed`. Look for crashes, and for a battle whose last effect loads long
