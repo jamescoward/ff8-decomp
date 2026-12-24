@@ -60,7 +60,15 @@ void func_801A0160(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_308/nonmatchings/effect_308", func_801A020C);
+s32 func_801A020C(void) {
+    if (D_801AFE3C->unk3 != D_801AFE3C->unk4 || D_801AFE3C->unk0 != 0 || D_801AFE3C->unk2 == 0 || D_801AFE3C->unk1 != 0) {
+        func_801A0160();
+        return 1;
+    }
+    D_801AFE3C->unk3 = D_801AFE3C->unk4 = 0;
+    D_801AFE3C->unk2 = 1;
+    return 0;
+}
 
 s32 func_801A0294(s32 arg0) {
     s32 passed = 0;

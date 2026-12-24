@@ -43,7 +43,16 @@ INCLUDE_ASM("asm/ovl/effect_044/nonmatchings/effect_044_131C", func_801A1414);
 
 INCLUDE_ASM("asm/ovl/effect_044/nonmatchings/effect_044_131C", func_801A159C);
 
-INCLUDE_ASM("asm/ovl/effect_044/nonmatchings/effect_044_131C", func_801A171C);
+void func_801A171C(BattleEffectSlot *arg0) {
+    s32 slot = arg0 - D_800EF2D0;
+    s32 i;
+
+    for (i = 0; i < D_801B0590->anims->unk010; i++) {
+        if (D_801B0590->anims->parts[i].half[0].unk0 == slot) {
+            func_800BFE1C(&D_801B0590->anims->parts[i]);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_044/nonmatchings/effect_044_131C", func_801A17EC);
 

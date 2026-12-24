@@ -605,7 +605,17 @@ def bring_globals(body, names, src_path, dst_path, effect, declared, target_text
                 return "the type %s already exists in %s" % (new, effect)
             found = find_typedef(t, [(where, text)])
             path = dst_path if where.endswith(".c") else own_header(dst_path)
-            text_new = rename(found)
+            # The source's own types that its fields use come along, declared before it.
+            blocks, pending, seen = [found], [found], {t}
+            while pending:
+                for word in sorted(type_words(pending.pop()) - seen):
+                    seen.add(word)
+                    field = find_typedef(word, [(where, text)]) if rename(word) != word else None
+                    if field and not declared_in(rename(word), target_text) and rename(word) not in declared:
+                        blocks.insert(0, field)
+                        pending.append(field)
+                        out = [d for d in out if d["name"] != rename(word)]
+            text_new = rename("\n\n".join(blocks))
             includes, missing = decl_includes(text_new, declared if path.endswith(".c") else set(), [])
             if missing:
                 return "the type %s needs %s" % (new, ", ".join(sorted(missing)))
@@ -800,7 +810,8 @@ def plan_copy(src, dst, empty=False):
         return None, "symbols don't line up"
     dst_name = current_name(dst["binary"], int(dst["addr"], 16), dst["name"])
     names[src["name"]] = dst_name
-    body = strip_comments(body)
+    # A comment on a line of its own leaves an empty line behind.
+    body = re.sub(r"\n{3,}", "\n\n", strip_comments(body))
     # A constant named after a symbol that this function doesn't refer to itself.
     for base in sorted(set(re.findall(r"\b(D_[0-9A-F]{8})_\w+", body)) - set(names)):
         if base in overlay_names(src["binary"], dst["binary"]):

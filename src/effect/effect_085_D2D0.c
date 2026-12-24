@@ -11,6 +11,59 @@
 #include "effect/lib/entity.h"
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_085_C130.h"
+#include "effect/lib/fill.h"
+#include "effect/lib/pose.h"
+#include "battle/bc_object16.h"
+#include "battle/bc_object14.h"
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+} func_801ADD90_depth;
+
+typedef struct {
+    /** 0x00 */ u16 unk0[4];
+    /** 0x08 */ s16 unk8[4];
+    /** 0x10 */ s16 unk10[4];
+} func_801ADD90_colour;
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+} func_801ADD90_anim;
+
+typedef union {
+    s32 *word;
+    u16 *half;
+    s16 *shalf;
+    func_801ADD90_colour *colour;
+    func_801ADD90_depth *depth;
+    func_801ADD90_anim *anim;
+} func_801ADD90_slot;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4[3];
+} func_801ADD90_depthKey;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u16 unk4[2];
+    /** 0x08 */ s32 unk8[3];
+} func_801ADD90_animKey;
+
+typedef union {
+    s32 *word;
+    u16 *half;
+    func_801ADD90_depthKey *depth;
+    func_801ADD90_animKey *anim;
+} func_801ADD90_table;
+
+static s32 *func_801ADB84(s32 arg0, u8 *arg1, s32 **arg2, s32 *arg3, s32 arg4, s16 *arg5);
 
 #define FUNC_801ADB1C_END (-1)
 
@@ -19,12 +72,16 @@ typedef struct {
     /** 0x04 */ s32 unk4[3];
 } func_801ADB1C_arg1;
 
+static void func_801ADB1C(s32 arg0, func_801ADB1C_arg1 *arg1, s32 *arg2);
+
 #define FUNC_801ADAB4_END (-1)
 
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ SVECTOR unk4;
 } func_801ADAB4_arg1;
+
+static void func_801ADAB4(s32 arg0, func_801ADAB4_arg1 *arg1, s16 *arg2);
 
 s32 func_801AFC14(void);
 
@@ -140,7 +197,18 @@ void func_801AE758(EffectEntity *entity);
 
 void func_801AE6E8(EffectEntity *entity);
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801AD2D0);
+void func_801AD2D0(SVECTOR *arg0, MATRIX *arg1) {
+    MATRIX rz;
+    MATRIX ry;
+    MATRIX rx;
+    MATRIX zy;
+
+    effectMatrixSetRotZ(arg0->vz, &rz);
+    effectMatrixSetRotY(arg0->vy, &ry);
+    MulMatrix0(&rz, &ry, &zy);
+    effectMatrixSetRotX(arg0->vx, &rx);
+    MulMatrix0(&zy, &rx, arg1);
+}
 
 void func_801AD360(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX ry;
@@ -161,7 +229,66 @@ void func_801AD3F0(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTO
 
 INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801AD4F4);
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801AD934);
+static void func_801AD934(EffectPoseModel *arg0, s32 *arg1, s32 arg2) {
+    EffectPoseParts *parts;
+    EffectPosePart *part;
+    s32 *offset;
+    s32 *slot;
+    s32 count;
+    s32 flags;
+    s32 i;
+
+    effectFillWords(arg1, 0, arg2 >> 2);
+    arg1[0] = (s32)arg0;
+    slot = arg1 + 2;
+    parts = (EffectPoseParts *)((u8 *)arg0 + arg0->partsOffset);
+    count = parts->count;
+    offset = parts->offsets;
+    for (i = 0; i < count; i++) {
+        part = (EffectPosePart *)((u8 *)parts + *offset++);
+        flags = part->flags;
+        if (flags & EFFECT_POSE_ACC0) {
+            slot += 9;
+        } else if (flags & EFFECT_POSE_VEL0) {
+            slot += 6;
+        } else if (flags & EFFECT_POSE_KEY0) {
+            slot += 3;
+        }
+        if (flags & EFFECT_POSE_ACC1) {
+            slot += 9;
+        } else if (flags & EFFECT_POSE_VEL1) {
+            slot += 6;
+        } else if (flags & EFFECT_POSE_KEY1) {
+            slot += 3;
+        }
+        if (flags & (EFFECT_POSE_SCALE_KEY | EFFECT_POSE_SCALE_VEL |
+                     EFFECT_POSE_SCALE_ACC)) {
+            slot[2] = ONE << 16;
+            slot[1] = ONE << 16;
+            slot[0] = ONE << 16;
+        }
+        if (flags & EFFECT_POSE_SCALE_ACC) {
+            slot += 9;
+        } else if (flags & EFFECT_POSE_SCALE_VEL) {
+            slot += 6;
+        } else if (flags & EFFECT_POSE_SCALE_KEY) {
+            slot += 3;
+        }
+        if (flags & EFFECT_POSE_ACC3) {
+            slot += 6;
+        } else if (flags & EFFECT_POSE_VEL3) {
+            slot += 4;
+        } else if (flags & EFFECT_POSE_KEY3) {
+            slot += 2;
+        }
+        if (flags & EFFECT_POSE_DEPTH) {
+            slot += 3;
+        }
+        if (flags & EFFECT_POSE_ANIM) {
+            slot += 4;
+        }
+    }
+}
 
 static void func_801ADAB4(s32 arg0, func_801ADAB4_arg1 *arg1, s16 *arg2) {
     s32 recordId = arg1->unk0;
@@ -205,9 +332,270 @@ static void func_801ADB1C(s32 arg0, func_801ADB1C_arg1 *arg1, s32 *arg2) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801ADB84);
+static s32 *func_801ADB84(s32 arg0, u8 *arg1, s32 **arg2, s32 *arg3, s32 arg4, s16 *arg5) {
+    s32 *cursor = *arg2;
+    s32 *vel;
+    s32 *acc;
+    s32 *pos;
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801ADD90);
+    if (D_801E2B34 != 0) {
+        if (arg0 & (EFFECT_POSE_KEY0 | EFFECT_POSE_VEL0 | EFFECT_POSE_ACC0)) {
+            pos = arg3;
+            goto emit;
+        }
+    } else {
+        if (arg0 & EFFECT_POSE_ACC0) {
+            vel = arg3 + 3;
+            acc = arg3 + 6;
+            vel[0] += acc[0];
+            vel[1] += acc[1];
+            vel[2] += acc[2];
+            goto move;
+        }
+        if (arg0 & EFFECT_POSE_VEL0) {
+            vel = arg3 + 3;
+move:
+            arg3[0] += vel[0];
+            arg3[1] += vel[1];
+            arg3[2] += vel[2];
+            pos = arg3;
+            goto emit;
+        }
+        if (arg0 & EFFECT_POSE_KEY0) {
+            pos = arg3;
+emit:
+            arg5[0] = pos[0] >> 16;
+            arg5[1] = pos[1] >> 16;
+            arg5[2] = pos[2] >> 16;
+        }
+    }
+    if (arg0 & EFFECT_POSE_KEY0) {
+        func_801ADB1C(arg4, (func_801ADB1C_arg1 *)(arg1 + *cursor++), arg3);
+        arg5[0] = *arg3++ >> 16;
+        arg5[1] = *arg3++ >> 16;
+        arg5[2] = *arg3++ >> 16;
+    } else if (arg0 & (EFFECT_POSE_VEL0 | EFFECT_POSE_ACC0)) {
+        arg3 += 3;
+    }
+    if (arg0 & EFFECT_POSE_VEL0) {
+        func_801ADB1C(arg4, (func_801ADB1C_arg1 *)(arg1 + *cursor++), arg3);
+        arg3 += 3;
+    } else if (arg0 & EFFECT_POSE_ACC0) {
+        arg3 += 3;
+    }
+    if (arg0 & EFFECT_POSE_ACC0) {
+        func_801ADB1C(arg4, (func_801ADB1C_arg1 *)(arg1 + *cursor++), arg3);
+        arg3 += 3;
+    }
+    *arg2 = cursor;
+    return arg3;
+}
+
+static s32 func_801ADD90(s32 *arg0, EffectPartFn arg1, EffectDrawRequest *arg2) {
+    EffectPartPose part;
+    s32 *cursor;
+    EffectPoseParts *parts;
+    s32 *offset;
+    func_801ADD90_table depthTab;
+    func_801ADD90_table animTab;
+    u8 *entry;
+    func_801ADD90_slot slot;
+    s16 *vel;
+    s16 *acc;
+    u16 *rgb;
+    u16 frame;
+    s32 count;
+    s32 frames;
+    u32 flags;
+    s32 depthKey;
+    s32 animKey;
+    s32 level;
+    s32 value;
+    s32 limit;
+    s32 i;
+
+    parts = (EffectPoseParts *)((u8 *)arg0[0] + ((EffectPoseModel *)arg0[0])->partsOffset);
+    frames = parts->unk004;
+    if (arg0[1] >= frames) {
+        return 0;
+    }
+    offset = parts->offsets;
+    slot.word = arg0 + 2;
+    count = parts->count;
+    for (i = 0; i < count; i++) {
+        effectFillWords((s32 *)&part, 0, sizeof(part) / sizeof(s32));
+        entry = (u8 *)parts + *offset++;
+        part.index = i;
+        part.scale[2] = ONE;
+        part.scale[1] = ONE;
+        part.scale[0] = ONE;
+        cursor = (s32 *)entry;
+        part.unk004 = *cursor++;
+        part.mesh = (u8)part.unk004;
+        flags = *cursor++;
+        slot.word = func_801ADB84(flags, entry, &cursor, slot.word, arg0[1], part.pos);
+        slot.word = func_801ADB84(flags >> 3, entry, &cursor, slot.word, arg0[1], part.rot);
+        slot.word = func_801ADB84(flags >> 6, entry, &cursor, slot.word, arg0[1], part.scale);
+
+        if (D_801E2B34 != 0) {
+            if (flags & (EFFECT_POSE_KEY3 | EFFECT_POSE_VEL3 | EFFECT_POSE_ACC3)) {
+                rgb = slot.colour->unk0;
+                goto emit;
+            }
+        } else {
+            if (flags & EFFECT_POSE_ACC3) {
+                vel = slot.colour->unk8;
+                acc = slot.colour->unk10;
+                vel[0] += acc[0];
+                vel[1] += acc[1];
+                vel[2] += acc[2];
+                goto ramp;
+            }
+            if (flags & EFFECT_POSE_VEL3) {
+                vel = slot.colour->unk8;
+ramp:
+                rgb = slot.colour->unk0;
+                level = rgb[0] + vel[0];
+                if (level < 0) {
+                    level = 0;
+                } else if (level > 0xFFFF) {
+                    level = 0xFFFF;
+                }
+                rgb[0] = level;
+                level = rgb[1] + vel[1];
+                if (level < 0) {
+                    level = 0;
+                } else if (level > 0xFFFF) {
+                    level = 0xFFFF;
+                }
+                rgb[1] = level;
+                level = rgb[2] + vel[2];
+                if (level < 0) {
+                    level = 0;
+                } else if (level > 0xFFFF) {
+                    level = 0xFFFF;
+                }
+                rgb[2] = level;
+                goto emit;
+            }
+            if (flags & EFFECT_POSE_KEY3) {
+                rgb = slot.colour->unk0;
+emit:
+                part.colour.r = rgb[0] >> 8;
+                part.colour.g = rgb[1] >> 8;
+                part.colour.b = rgb[2] >> 8;
+                part.colour.cd = 0;
+            }
+        }
+        if (flags & EFFECT_POSE_KEY3) {
+            func_801ADAB4(arg0[1], (func_801ADAB4_arg1 *)(entry + *cursor++), slot.shalf);
+
+            part.colour.r = *slot.half++ >> 8;
+            part.colour.g = *slot.half++ >> 8;
+            part.colour.b = *slot.half >> 8;
+            part.colour.cd = 0;
+            slot.word++;
+        } else if (flags & (EFFECT_POSE_VEL3 | EFFECT_POSE_ACC3)) {
+            slot.word += 2;
+        }
+        if (flags & EFFECT_POSE_VEL3) {
+            func_801ADAB4(arg0[1], (func_801ADAB4_arg1 *)(entry + *cursor++), slot.shalf);
+            slot.word += 2;
+        } else if (flags & EFFECT_POSE_ACC3) {
+            slot.word += 2;
+        }
+        if (flags & EFFECT_POSE_ACC3) {
+            func_801ADAB4(arg0[1], (func_801ADAB4_arg1 *)(entry + *cursor++), slot.shalf);
+            slot.word += 2;
+        }
+        if (flags & EFFECT_POSE_DEPTH) {
+            if (D_801E2B34 == 0) {
+                slot.depth->unk4 += slot.depth->unk8;
+                slot.depth->unk0 += slot.depth->unk4;
+                if (slot.depth->unk0 < 0) {
+                    slot.depth->unk0 = 0;
+                } else {
+
+                    limit = ONE << 16;
+                    if (slot.depth->unk0 > limit) {
+                        slot.depth->unk0 = limit;
+                    }
+                }
+            }
+            depthTab.word = (s32 *)(entry + *cursor++);
+
+            depthKey = *depthTab.word;
+            while (depthKey < arg0[1]) {
+                if (depthKey == FUNC_801ADAB4_END) {
+
+                    goto noDepthKey;
+                }
+                depthTab.depth++;
+                depthKey = depthTab.depth->unk0;
+            }
+            if (depthKey == arg0[1]) {
+                depthTab.word = depthTab.depth->unk4;
+                value = *depthTab.word++;
+                *slot.word++ = value;
+                part.depth = value >> 16;
+                *slot.word++ = depthTab.word[0];
+                *slot.word++ = depthTab.word[1];
+            } else {
+noDepthKey:
+                part.depth = slot.depth->unk0 >> 16;
+                slot.depth++;
+            }
+        }
+        if (flags & EFFECT_POSE_ANIM) {
+            if (D_801E2B34 == 0) {
+                slot.anim->unk8 += slot.anim->unkC;
+                slot.anim->unk4 += slot.anim->unk8;
+                if (slot.anim->unk4 < 0) {
+                    slot.anim->unk4 = 0;
+                } else {
+                    limit = ONE << 16;
+                    if (slot.anim->unk4 > limit) {
+                        slot.anim->unk4 = limit;
+                    }
+                }
+            }
+            animTab.word = (s32 *)(entry + *cursor++);
+            animKey = *animTab.word;
+            while (animKey < arg0[1]) {
+                if (animKey == FUNC_801ADAB4_END) {
+                    goto noAnimKey;
+                }
+                animTab.anim++;
+                animKey = animTab.anim->unk0;
+            }
+            if (animKey == arg0[1]) {
+                animTab.half = animTab.anim->unk4;
+                frame = *animTab.half++;
+                *slot.half++ = frame;
+                part.frameA = frame;
+                frame = *animTab.half++;
+                *slot.half++ = frame;
+                part.frameB = frame;
+                value = *animTab.word++;
+                *slot.word++ = value;
+                part.weight = value >> 16;
+                *slot.word++ = animTab.word[0];
+                *slot.word++ = animTab.word[1];
+            } else {
+noAnimKey:
+                part.frameA = *slot.half++;
+                part.frameB = *slot.half++;
+                part.weight = *slot.word >> 16;
+                slot.word += 3;
+            }
+        }
+        arg1(arg0, &part, arg2);
+    }
+    if (D_801E2B34 == 0) {
+        arg0[1]++;
+    }
+    return frames - arg0[1];
+}
 
 INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801AE3B0);
 

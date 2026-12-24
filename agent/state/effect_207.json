@@ -332,10 +332,11 @@
   "best_diff": 3,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: Two problems. (1) For a person: the function uses the GTE leading-zero registers inline (mtc2 $a1,$30 / nop / nop / swc2 $31,0($sp)). As far as I remember these are Psy-Q's gte_ldlzc, gte_nop and gte_stlzc, but include/psxsdk/inline_c.h has none of them, I may not edit that directory, and the inline asm exceptions in AGENTS.md don't cover them. Someone has to check them against the real SDK and add them; I defined them only in the scratch base.c, from memory. (2) Even with those macros it does not match yet: 3 of 52 instructions differ, only in registers. The target puts the table index in $a2 (srav a2,a1,v0 / sllv a2,a1,a2 / sll v0,a2,1) and mine reuses $a1. Giving the index its own variable, reusing the lzc - 24 variable, ternaries and an inline helper all gave 10 or more differences. I stopped at 8 runs without improvement, so the macros alone will not finish it."
+   "for a person: blocked in round 1: Two problems. (1) For a person: the function uses the GTE leading-zero registers inline (mtc2 $a1,$30 / nop / nop / swc2 $31,0($sp)). As far as I remember these are Psy-Q's gte_ldlzc, gte_nop and gte_stlzc, but include/psxsdk/inline_c.h has none of them, I may not edit that directory, and the inline asm exceptions in AGENTS.md don't cover them. Someone has to check them against the real SDK and add them; I defined them only in the scratch base.c, from memory. (2) Even with those macros it does not match yet: 3 of 52 instructions differ, only in registers. The target puts the table index in $a2 (srav a2,a1,v0 / sllv a2,a1,a2 / sll v0,a2,1) and mine reuses $a1. Giving the index its own variable, reusing the lzc - 24 variable, ternaries and an inline helper all gave 10 or more differences. I stopped at 8 runs without improvement, so the macros alone will not finish it.",
+   "gte_ldlzc, gte_stlzc and gte_nop are in include/psxsdk/inline_c.h now. 3 of 52 instructions still differed with them, only in registers."
   ],
-  "status": "skipped",
-  "updated": "2026-12-23"
+  "status": "stuck",
+  "updated": "2026-12-24"
  },
  "asm/ovl/effect_207/nonmatchings/effect_207_6684/func_801A839C": {
   "attempts": 1,

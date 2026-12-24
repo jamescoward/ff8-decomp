@@ -6,6 +6,9 @@
 #include "effect/effect_212_48E4.h"
 #include "battle.h"
 #include "battle/bc_object1.h"
+#include "psxsdk/inline_c.h"
+
+extern BattleEffectSlot *D_801D36D4;
 
 void func_801A491C(s32 arg0);
 
@@ -29,7 +32,13 @@ extern D_801D376C_Struct *D_801D376C;
 
 void func_801A4A24(void);
 
-INCLUDE_ASM("asm/ovl/effect_212/nonmatchings/effect_212_48E4", func_801A48E4);
+void func_801A48E4(D_801D376C_Struct *arg0) {
+    D_801D376C = arg0;
+    arg0->unk0 = 0;
+    D_801D376C->unk1 = 0;
+    D_801D376C->unk3 = D_801D376C->unk4 = 0;
+    D_801D376C->unk2 = 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_212/nonmatchings/effect_212_48E4", func_801A491C);
 
@@ -60,7 +69,15 @@ void func_801A4A24(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_212/nonmatchings/effect_212_48E4", func_801A4AD0);
+s32 func_801A4AD0(void) {
+    if (D_801D376C->unk3 != D_801D376C->unk4 || D_801D376C->unk0 != 0 || D_801D376C->unk2 == 0 || D_801D376C->unk1 != 0) {
+        func_801A4A24();
+        return 1;
+    }
+    D_801D376C->unk3 = D_801D376C->unk4 = 0;
+    D_801D376C->unk2 = 1;
+    return 0;
+}
 
 s32 func_801A4B58(s32 arg0) {
     s32 passed = 0;
@@ -130,7 +147,18 @@ INCLUDE_ASM("asm/ovl/effect_212/nonmatchings/effect_212_48E4", func_801A62C4);
 
 INCLUDE_ASM("asm/ovl/effect_212/nonmatchings/effect_212_48E4", func_801A63BC);
 
-INCLUDE_ASM("asm/ovl/effect_212/nonmatchings/effect_212_48E4", func_801A65E0);
+void func_801A65E0(SVECTOR *arg0, SVECTOR *arg1) {
+    MATRIX m;
+    EffectJoint *joints = D_801D36D4->unk060.mesh->skeleton->joints;
+
+    func_800BC420(&D_801D36D4->unk060);
+    CompMatrix(&D_801D36D4->mtx, &joints[arg0->pad].mtx, &m);
+    gte_SetRotMatrix(&m);
+    gte_SetTransMatrix(&m);
+    gte_ldv0(arg0);
+    gte_rt();
+    gte_stsv(arg1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_212/nonmatchings/effect_212_48E4", func_801A66D4);
 

@@ -30,4 +30,6 @@ extern D_801C38B0_Struct *D_801C38B0;
 
 extern u8 D_801A9EE0[];
 
+extern s32 D_801C3724;
+
 #endif /* EFFECT_EFFECT_095_C708_H */

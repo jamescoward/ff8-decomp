@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_116/nonmatchings/effect_116/func_801900A0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "func_801901F8 passes it to func_8009B5C4 as the callback for a disc read, and it handles the D_801B364C entry at index unk4 according to that entry's unk0. Below 3 it passes the entry's buffer to func_800BB084 (which returns a Tim) and sets unk1 to unk0; for 3 and 4 it clears unk2, passes the buffer and unk2's address to func_800C49A8 (which uploads a sound sample bank) and sets unk1 to unk0 - 3; for 16 it passes three fixed places inside the D_801B3648 buffer to func_800BB084 and clears unk1; for anything else it only clears unk1. It always ends by incrementing unk4 and clearing unk0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_116/nonmatchings/effect_116/func_801901C0": {
   "attempts": 1,
   "best_diff": 0,
@@ -69,6 +79,26 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_116/nonmatchings/effect_116/func_801905E8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks the gouraud textured triangles at the stream cursor in arg0->unk24, projects each with the GTE, and skips those with a divide overflow or depth saturation flag, or with all three corners past the same screen limit. For the rest it blends the colours toward unk8 by unkC when unkC is nonzero, adds unk12 to each V coordinate (subtracting the low byte of unk1C.h from all three if any goes past 255), and links the triangle into the ordering table between two texture window primitives built from unk1C and unk14. It leaves the cursor after the last triangle and returns the advanced primitive pointer; its only caller is func_80190FC0 in the same file."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116/func_80190A80": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It walks the count-prefixed list of gouraud textured quads at arg0's unk24, projects each quad's four vertices with the GTE, and skips quads that overflow or have all four vertices off screen on the same axis. For the rest it writes the quad at arg3, with colours depth-cued when unkC is nonzero and unk12 added to the V coordinates (less unk1C's height if any sum passes 255), and links it into the ordering table between two texture window primitives built from unk14 and unk1C. It stores the advanced stream position back in unk24 and returns the next free primitive address; its only caller is func_80190FC0, which runs it right after the triangle version func_801905E8."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_116/nonmatchings/effect_116/func_80190FC0": {
   "attempts": 1,
   "best_diff": 0,
@@ -84,6 +114,36 @@
   "best_diff": 0,
   "notes": [
    "It matches through func_801A0370_1 in include/effect/lib/func_801A0370.h, which uses the macros gte_func_801A0370_ld and gte_func_801A0370_st. The blend is effectInterpolateFrames with a weighted difference added to the first frame."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_801933A8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws one posed part of a model. It returns early when the part's scale is zero, or when its depth is at least 4096 and its colour is zero; otherwise it picks or interpolates the part's vertex frame, builds its matrix from the part's rotation, position and scale and the request's matrix, and sends it to the ordering table through func_801A1C88. When the request's halfword at 0x24 is nonzero and the part's mesh is 0, it instead saves the matrix in D_801B180C and draws through func_80190FC0 with a 256 by 256 and a 256 by 128 rectangle. func_80199390 passes it to func_80194264 as the per-part callback."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_8019389C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws one posed part of a model: it picks or blends the part's vertex frame, builds its rotation, scale and translation matrix from the pose and the request's position, sets it on the GTE, and hands the mesh to one of two emitters (func_80190FC0 for mesh 0 when the request's halfword at 0xC is set, func_801A1C88 otherwise). func_80199390 takes its address in several places, and its signature is that of the per-part callback effectPoseWalk calls."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80193E08": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Clears arg2 bytes at arg1, stores the arg0 pointer in the first word, then goes through the list of parts that arg0 points to by byte offset. Each part's flags decide how far it moves through the words after the first two, and parts with any of the flags 0x40, 0x80 or 0x100 get three words set to 0x10000000. Only func_80199390 in the same file calls it."
   ],
   "status": "matched",
   "updated": "2026-12-23"
@@ -107,6 +167,25 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194058": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Steps one three-component channel of 16.16 fixed-point values by its velocity and acceleration, as the flag bits in arg0 say, writes the high halves to arg5, then overwrites the state from keyed tables where they have an entry for arg4. It advances the table cursor in arg2 and returns the state past the channel; when D_8019B3C8 is nonzero the stepping is skipped. func_80194264 calls it three times per part, with the flags shifted by 0, 3 and 6. It has nearly the same code as effectPoseStepChannel in src/effect/lib/pose.c, which lacks the D_8019B3C8 test."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194264": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks the pose script of the model in arg0[0] at frame arg0[1]. For each part it steps and looks up the position, rotation, scale, colour, depth and vertex-animation channels, then passes the resulting EffectPartPose to the callback arg1 along with arg2. When D_8019B3C8 is nonzero, neither the running values nor the frame counter advance. It returns the frames left, or 0 once the script has run out. func_80199390 calls it from ten places."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  },
  "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194884": {
   "attempts": 1,
@@ -138,12 +217,32 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194990": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Combines the matrix D_800F02C8 with the slot's own matrix, sets up the slot's attachment with the result, and calls func_800BB1B4 on the attachment's mesh with a 320 by 216 area, the slot's colour word and unk07C, and the ordering table in D_800FA5E8. It passes arg2 to that call and returns the call's result; its only caller, func_80199390, passes D_800FA5F0 as arg2 and stores the returned value back there."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194A88": {
   "attempts": 1,
   "best_diff": 0,
   "model": "opus",
   "notes": [
    "Takes a part index (unkC) and a vertex index (unkE) and walks that part's vertex groups in the attachment's mesh until it reaches the group holding that vertex. It leaves a pointer to the vertex's three s16 values in unk4 and a pointer to the group's joint matrix in unk8; its only caller, func_80194B64, then transforms the vertex by that matrix."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194B64": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes a BattleEffectSlot, two numbers and an output SVECTOR. It calls func_800BD1B4 with the slot's attachment and matrix, uses func_80194A88 to find a vertex (the first number picks an entry in the mesh's parts table, the second a vertex in it) and the matrix of the joint it belongs to, transforms the vertex by that matrix with the GTE, and writes x, y and z to the output. It then calls func_800BC420 on the attachment and gives back the 16 bytes of work memory it took. Only func_80199390 in the same file calls it, from four places."
   ],
   "status": "matched",
   "updated": "2026-12-23"
@@ -188,12 +287,70 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194E4C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Links three GPU primitives into D_800FA5E8->frontOT[3]: a draw-mode packet with semi-transparency rate 1, a semi-transparent flat quad covering 320x216 from the origin whose colour word is read through arg0, and a draw-mode packet with rate 2. The packets are taken from the buffer that D_801B17FC points to, which is moved past each one; the only caller found is func_80199390 in the same file, which passes &D_801B1838 when its halfword at 0xC is 0x4E."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194F7C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Task callback that draws one mesh (`D_801AF01C`) at the task's own position and rotation, through the battle camera matrix. While `D_8019B3C8` is 0 it also adds the per-frame rotation and velocity, adds 10 to the vertical velocity, sets y to 0 and reverses the vertical velocity when y goes above 0, and returns 2 once its frame counter reaches 30 (otherwise 0). `func_80199390` creates these tasks with random starting values."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80195104": {
   "attempts": 1,
   "best_diff": 0,
   "model": "opus",
   "notes": [
    "A callback that func_801977B4 passes to func_800B2A84. It draws one frame of the sprite animation D_801B0B64 at the position stored in its node, using the pad field of that position as the frame number. While D_8019B3C8 is 0 it advances the frame, and it returns 2 once the frame number is above 7, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_801951BC": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The function loads three bytes into IR1-IR3 (lbu $12-$14, mtc2 $9-$11) and stores them back"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80196344": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks the parts of the EffectMesh in arg0 and skips each part whose bit in arg1->unk18 is clear. For each remaining part it loads the matrix of every joint listed in the part's stream into the GTE and calls func_801964F4, then aligns the stream to 4 bytes, copies two halfwords into arg1->unk8 and unkA, points arg1->unk0 past the 12-byte header and calls func_801951BC with arg2 and arg3. Its only caller is func_80196744, which passes the slot's mesh, a scratch work area, D_800FA5E8->ot and 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_801964F4": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The owner has to decide whether to allow two more inline asm macros, since neither"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80196744": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws the mesh of a battle effect slot. It takes a 0xC0-byte work record from the func_800B3698 allocator, calls func_800BD1B4 with the slot's attachment and matrix, and fills the record with the slot's colour and part mask, 320 by 216 limits, two texture window primitives, a texture page built from the RECT argument, and the caller's other values. It then calls func_80196344 to draw into the ordering table, writes the two advanced primitive pointers back to D_800FA5F0 and D_801B17FC, and releases the record. Its only caller in the overlay is func_80199390."
   ],
   "status": "matched",
   "updated": "2026-12-23"
@@ -214,6 +371,36 @@
   "model": "opus",
   "notes": [
    "Gets an entry for the caller: it takes the one pointed to by unk43A00 and clears that pointer, or if it is NULL, searches the 512 entries of unk40200 for the first whose unk0 is -1. It stores the four arguments in the entry's unk0, unk2, unk14 and unk16, sets unk18 to NULL and returns the entry, or returns NULL if the search finds none."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80196A6C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes one point of a linked chain (screen position at 0x4, depth at 0x8) and the next point, and turns the single position into two, one on each side of the line, by adding and subtracting an offset perpendicular to the segment. The offset is blended with the previous segment's direction (arg2) when there is one, scaled by the point's unk2 and divided by its depth; the segment's own direction goes out through arg3. With no next point the offset is zero, and with no previous direction and a zero table value it sets unk8 to -1 and returns. The 128x128 byte table D_801B3670 is used as the segment's length, which I infer from the divisions; I haven't checked the table's contents. Its only caller, func_80196C80, runs it along the chain and then draws quads between the pairs."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80196C80": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks a linked list of D_801B3648_Entry records, projects each one's vertex from D_8019B3D4 to screen x/y and depth with the GTE, and calls func_80196A6C on each neighbouring pair, which sets two screen points per entry on either side of the projected one. It then links one semi-transparent textured gouraud quad (POLY_GT4) into the ordering table between each pair of neighbours whose depths are both positive, coloured from each entry's unk14. Its only caller, func_80196ED4, passes the list head and entry count when the count is at least 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80196ED4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-call update for the task that func_8019715C creates, which holds a linked list of D_801B3648_Entry records. While D_8019B3C8 is 0 it reads up to four values from the s16 stream at unk14: a negative value starts another task through func_8019715C and steps the stream back, and any other value appends a new entry to the list. It then adds each entry's unk16 to its unk14, stopping at 0, passes the list to func_80196C80 to be drawn when unkC is at least 2, and removes entries from the front while the first two both have unk14 of 32 or less. It returns 2 when an append fails, when the 0x7FFF value is reached with unkC below 4, or when unkC drops below 2, and 0 otherwise."
   ],
   "status": "matched",
   "updated": "2026-12-23"
@@ -248,6 +435,26 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_801972C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes one or two D_801B3648_Unk3C9FC entries and finds the direction at right angles to the line between their 2D points at 0x10, using D_801B3670 as a length table and blending in an incoming direction when one is given. It scales that by the second entry's value at 0x06 over the first entry's value at 0x14 plus 512, then writes the first entry's point moved by plus and minus that offset to 0x18 and 0x10; func_801974D8 calls it along a linked chain of entries and draws quads between the resulting point pairs."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_801974D8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks a linked list of D_801B3648_Unk3C9FC nodes, with arg1 as the node count, and calls func_801972C4 on each node with its successor (NULL for the last), carrying a 2D vector from one call to the next. It then draws one semi-transparent textured gouraud quad (POLY_GT4) between each pair of neighbouring nodes whose unk14 values are both positive. The corners come from unk10 and unk18, the grey level from unk20 >> 4, and the ordering table slot from the sum of the two unk14 values >> 3."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_801976D4": {
   "attempts": 1,
   "best_diff": 0,
@@ -268,6 +475,45 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_801977B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It is a task callback that func_80197FD0 passes to func_800B2A84, and it grows, moves and draws a linked chain of D_801B3648_Unk3C9FC records. While D_8019B3C8 is 0, it makes up to 8 steps per call: each moves the vector at 0x18 with random changes, blends it towards the vector at 0x20 by the pad field at 0x1E, adds a record there, and sometimes starts another chain through func_80197FD0. When the pad field reaches 0x1000, it may also start a func_80195104 task and, if the field at 0x3A is 1, three more chains. It then lowers the records' values at 0x20, projects every record with the GTE and draws the chain with func_801974D8. Finally, it moves the records by their own vectors and frees those at the front whose value at 0x20 is 0, provided the next record's is too; it returns 2 when fewer than two records are left, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80197FD0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It takes a free record from func_801976D4 (position arg1, value arg7), then takes a task from the pool D_801B17A8 that runs func_801977B4 each frame, and fills it with copies of the vectors arg1, arg2 and arg0 plus the numeric arguments. When arg3 is NULL, it clears the record's second vector and gives the task's last vector random components from -128 to 127; otherwise it copies arg3 there. It returns the record, or NULL when no record or task is free; if only the task is missing, it marks the record free again."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80198184": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes two consecutive 0x10-byte records of a projected point strip (screen x/y and depth) and gets the approximate length of the line between them from the 128x128 table D_801B3670. It uses that to offset the first point to both sides, perpendicular to the line, scaled by the second record's unk0.pad and divided by the first record's depth plus 1024. When arg2 is given, that direction is combined with the new one, and arg3 receives the new direction. func_80198398 calls it once for each of its 16 points, with a NULL arg1 for the last."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80198398": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The original stores the depth with `mfc2 $t4,$19; nop; sra $t4,$t4,2; sh $t4,0x4($s0)`."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_801985E0": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
@@ -281,5 +527,45 @@
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80198C34": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: For a person: the function uses the GTE leading-zero registers inline (mtc2 $a0,$30 / nop / nop / swc2 $31,0($v0)). From memory these are Psy-Q's gte_ldlzc, gte_nop and gte_stlzc, but include/psxsdk/ has none of them, I may not edit that directory, and the inline asm exceptions in AGENTS.md don't cover them. Someone has to check them against the real SDK and add them. effect_207's func_801A82CC is blocked on the same three, and func_80198988 and func_801985E0 in this file read the same D_801B75F0 table, with the same register sequence in func_80198988.",
+   "gte_ldlzc, gte_stlzc and gte_nop are in include/psxsdk/inline_c.h now. With the same macros defined locally, the worker's C matched all 401 instructions."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80199278": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes a task from the pool D_801B17B8 with func_80198C34 as its per-frame step and, if one was free, stores the six arguments in it and clears its counters at 0xC and 0xE. It then fills 16 six-byte records at 0x20: the first value follows half a sine wave (sine * 260 / 4096), the second is 128 and the third is 0. func_80199390 calls it from two places, passing a pointer it loads from its own task at 0x8C, entries from two data tables, and the constants 12, 7 and 256."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_8019AFE0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Runs once per frame as the effect's top-level task: it switches between two buffers for D_801B17FC, starts the func_80199390 task and a vibration once its counter reaches 2 and D_8019B3C8 is 0, then runs the effect's other task lists under two different matrices and passes D_801B1830 to func_800C6DB4. While D_8019B3C8 is nonzero it returns 0 without counting; once the func_80199390 task has ended it returns 2 if D_801B1844 is nonzero and 0 otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_8019B25C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Called by the overlay's entry function func_80190000. It stores a rand() value in D_801B182C, passes D_801B87F4 to func_800BB084 and points D_801B3648 at it, and stores the argument and the battle slot it names. It then sets up the one-entry task list D_801B17D8 with func_8019AFE0 as its task and clears that task's fields, stores the average pos.vz of the slots listed in the first animation's parts in D_801B1800 and that average plus 3690 in D_801B1808, and returns the list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }

@@ -4,6 +4,8 @@
  */
 #include "common.h"
 #include "effect/lib/func_801A0370.h"
+#include "effect/lib/fill.h"
+#include "effect/lib/pose.h"
 
 #define FUNC_801A0968_END (-1)
 
@@ -25,7 +27,66 @@ void func_801A0330(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTO
 
 INCLUDE_ASM("asm/ovl/effect_173/nonmatchings/effect_173_0330", func_801A0434);
 
-INCLUDE_ASM("asm/ovl/effect_173/nonmatchings/effect_173_0330", func_801A0780);
+static void func_801A0780(EffectPoseModel *arg0, s32 *arg1, s32 arg2) {
+    EffectPoseParts *parts;
+    EffectPosePart *part;
+    s32 *offset;
+    s32 *slot;
+    s32 count;
+    s32 flags;
+    s32 i;
+
+    effectFillWords(arg1, 0, arg2 >> 2);
+    arg1[0] = (s32)arg0;
+    slot = arg1 + 2;
+    parts = (EffectPoseParts *)((u8 *)arg0 + arg0->partsOffset);
+    count = parts->count;
+    offset = parts->offsets;
+    for (i = 0; i < count; i++) {
+        part = (EffectPosePart *)((u8 *)parts + *offset++);
+        flags = part->flags;
+        if (flags & EFFECT_POSE_ACC0) {
+            slot += 9;
+        } else if (flags & EFFECT_POSE_VEL0) {
+            slot += 6;
+        } else if (flags & EFFECT_POSE_KEY0) {
+            slot += 3;
+        }
+        if (flags & EFFECT_POSE_ACC1) {
+            slot += 9;
+        } else if (flags & EFFECT_POSE_VEL1) {
+            slot += 6;
+        } else if (flags & EFFECT_POSE_KEY1) {
+            slot += 3;
+        }
+        if (flags & (EFFECT_POSE_SCALE_KEY | EFFECT_POSE_SCALE_VEL |
+                     EFFECT_POSE_SCALE_ACC)) {
+            slot[2] = ONE << 16;
+            slot[1] = ONE << 16;
+            slot[0] = ONE << 16;
+        }
+        if (flags & EFFECT_POSE_SCALE_ACC) {
+            slot += 9;
+        } else if (flags & EFFECT_POSE_SCALE_VEL) {
+            slot += 6;
+        } else if (flags & EFFECT_POSE_SCALE_KEY) {
+            slot += 3;
+        }
+        if (flags & EFFECT_POSE_ACC3) {
+            slot += 6;
+        } else if (flags & EFFECT_POSE_VEL3) {
+            slot += 4;
+        } else if (flags & EFFECT_POSE_KEY3) {
+            slot += 2;
+        }
+        if (flags & EFFECT_POSE_DEPTH) {
+            slot += 3;
+        }
+        if (flags & EFFECT_POSE_ANIM) {
+            slot += 4;
+        }
+    }
+}
 
 static void func_801A0900(s32 arg0, func_801A0900_arg1 *arg1, s16 *arg2) {
     s32 recordId = arg1->unk0;

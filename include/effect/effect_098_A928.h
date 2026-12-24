@@ -27,4 +27,6 @@ extern D_801CA55C_Struct *D_801CA55C;
 
 extern u8 D_801A12B0[];
 
+extern s32 D_801CA3D0;
+
 #endif /* EFFECT_EFFECT_098_A928_H */
