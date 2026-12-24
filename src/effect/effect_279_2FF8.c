@@ -26,10 +26,10 @@ typedef struct {
 } func_801A3610_arg0;
 
 typedef struct {
-    /** 0x00 */ DVECTOR unk0;
-    /** 0x04 */ s16 unk4;
-    /** 0x06 */ u8 pad6[0x2];
+    /** 0x00 */ SVECTOR unk0;
     /** 0x08 */ DVECTOR unk8;
+    /** 0x0C */ u8 padC[0x2];
+    /** 0x0E */ s16 unkE;
 } func_801A3EC4_arg0;
 
 extern BattleSpriteAnim D_801A58F8;
@@ -68,10 +68,10 @@ typedef struct func_801A3108_entry {
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
-    /** 0x0C */ s8 unkC;
-    /** 0x0D */ s8 unkD;
-    /** 0x0E */ s8 unkE;
-    /** 0x0F */ s8 unkF;
+    /** 0x0C */ u8 unkC;
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
     /** 0x10 */ SVECTOR unk10;
     /** 0x18 */ SVECTOR *unk18;
     /** 0x1C */ EffectMesh *unk1C;
@@ -129,8 +129,11 @@ extern SVECTOR D_801B18C4[8][3];
 extern SVECTOR D_801B1984;
 extern EffectPoseModel D_801AA6A0;
 extern EffectPoseModel D_801AB3C8;
+extern u16 D_801B0528[];
 extern u16 D_801B0728[];
 
+void func_801A40D4(func_801A3EC4_arg0 *arg0);
+void func_801A431C(EffectJoint *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 s32 func_801A46F0(func_801A46F0_arg0 *arg0);
 s32 func_801A4EE8(func_801A4EE8_arg0 *arg0);
 s32 func_801A54C0(func_801A54C0_arg0 *arg0);
@@ -517,11 +520,11 @@ void func_801A3EC4(func_801A3EC4_arg0 *arg0, func_801A3EC4_arg0 *arg1, DVECTOR *
     s32 length;
     s32 push;
 
-    if (arg0->unk4 < 0) {
+    if (arg0->unk0.vz < 0) {
         return;
     }
     if (arg1 != NULL) {
-        if (arg1->unk4 < 0) {
+        if (arg1->unk0.vz < 0) {
             return;
         }
         dy = arg1->unk0.vx - arg0->unk0.vx;
@@ -557,7 +560,7 @@ void func_801A3EC4(func_801A3EC4_arg0 *arg0, func_801A3EC4_arg0 *arg1, DVECTOR *
             }
         } else {
             if (length == 0) {
-                arg0->unk4 = -1;
+                arg0->unk0.vz = -1;
                 return;
             }
             dx = (dx << 12) / length;
@@ -565,7 +568,7 @@ void func_801A3EC4(func_801A3EC4_arg0 *arg0, func_801A3EC4_arg0 *arg1, DVECTOR *
             arg3->vx = dx;
             arg3->vy = dy;
         }
-        push = 0x2080 / (arg0->unk4 + 0x400);
+        push = 0x2080 / (arg0->unk0.vz + 0x400);
         dx = (dx * push) >> 12;
         dy = (dy * push) >> 12;
     } else {
@@ -586,7 +589,132 @@ s32 func_801A46C4(void) {
     return D_801AC5A0 = (D_801AC5A0 * 128 - D_801AC5A0 - D_801AC5A0 - D_801AC5A0 + 14) & 0x7FFF;
 }
 
-INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A46F0);
+s32 func_801A46F0(func_801A46F0_arg0 *arg0) {
+    SVECTOR from;
+    SVECTOR mid;
+    SVECTOR to;
+    VECTOR diff;
+    s32 zeros;
+    EffectJoint *joints = arg0->unk1C->skeleton->joints;
+    func_801A3EC4_arg0 *points;
+    func_801A3EC4_arg0 *point;
+    MATRIX *mtx;
+    s32 length;
+    s32 dist;
+    s32 half;
+    s32 value;
+    DVECTOR *level;
+    s32 weight;
+    s32 bend;
+    s32 done;
+    s32 i;
+
+    if (arg0->unkD == 0) {
+        func_801A431C(joints, arg0->unk18, &from, &mid);
+        mtx = &joints[arg0->unk10.pad].mtx;
+        gte_SetRotMatrix(mtx);
+        gte_SetTransMatrix(mtx);
+        gte_ldv0(&arg0->unk10);
+        gte_rt();
+        gte_stsv(&to);
+        diff.vx = to.vx - from.vx;
+        diff.vy = to.vy - from.vy;
+        diff.vz = to.vz - from.vz;
+        gte_ldlvl(&diff);
+        gte_SQR(0);
+        gte_stlvnl(&diff);
+        dist = diff.vx + diff.vy + diff.vz;
+        gte_ldlzc(dist);
+        gte_nop();
+        gte_nop();
+        gte_stlzc(&zeros);
+        zeros &= ~1;
+        value = zeros - 24;
+        half = (31 - zeros) >> 1;
+        if (value <= 0) {
+            value = dist >> (24 - zeros);
+        } else {
+            value = dist << value;
+        }
+        dist = D_801B0528[value] << half;
+        length = dist >> 12;
+        dist >>= arg0->unkE;
+        gte_lddp(dist);
+        gte_ldsv(&mid);
+        gte_gpf1();
+        gte_stsv(&mid);
+        mid.vx += from.vx;
+        mid.vy += from.vy;
+        mid.vz += from.vz;
+    } else {
+        mtx = &joints[arg0->unk18->pad].mtx;
+        gte_SetRotMatrix(mtx);
+        gte_SetTransMatrix(mtx);
+        gte_ldv0(arg0->unk18);
+        gte_rt();
+        gte_stsv(&from);
+        mid = from;
+        mtx = &joints[arg0->unk10.pad].mtx;
+        gte_SetRotMatrix(mtx);
+        gte_SetTransMatrix(mtx);
+        gte_ldv0(&arg0->unk10);
+        gte_rt();
+        gte_stsv(&to);
+        length = 0x800;
+    }
+    points = func_800B3698(8 * sizeof(func_801A3EC4_arg0));
+    points[0].unk0 = from;
+    points[0].unkE = arg0->unk20[0].vx;
+    points[7].unk0 = to;
+    points[7].unkE = arg0->unk20[7].vx;
+    point = &points[1];
+    level = &arg0->unk20[1];
+    for (i = 1; i < 7; level++, i++, point++) {
+        SVECTOR blend;
+
+        weight = (i << 12) / 7;
+        gte_lddp(0x1000 - weight);
+        gte_ldsv(&from);
+        gte_gpf1();
+        gte_lddp(weight);
+        gte_ldsv(&mid);
+        gte_gpl1();
+        gte_stsv(&blend);
+        gte_lddp(0x1000 - weight);
+        gte_ldsv(&blend);
+        gte_gpf1();
+        gte_lddp(weight);
+        gte_ldsv(&to);
+        gte_gpl1();
+        gte_stsv(&point->unk0);
+        point->unkE = level->vx;
+    }
+    point = &points[1];
+    for (i = 1; i < 7; i++, point++) {
+        bend = (D_801AC5A4->unk7C6C[i] * length) >> 12;
+        point->unk0.vx += ((func_801A46C4() - 0x4000) * bend) >> 18;
+        point->unk0.vy += ((func_801A46C4() - 0x4000) * bend) >> 18;
+        point->unk0.vz += ((func_801A46C4() - 0x4000) * bend) >> 18;
+    }
+    func_801A40D4(points);
+    func_800B36B8(8 * sizeof(func_801A3EC4_arg0));
+    if (arg0->unkC >= 10) {
+        level = arg0->unk20;
+        for (i = 0, done = 0; i < 8; i++, level++) {
+            level->vx -= (0x1400 - D_801AC5A4->unk7C6C[i]) >> arg0->unkF;
+            if (level->vx < 0) {
+                level->vx = 0;
+            } else {
+                done++;
+            }
+        }
+        if (done < 2) {
+            return 2;
+        }
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 s32 func_801A4D84(EffectMesh *arg0, SVECTOR *arg1, SVECTOR *arg2, s32 arg3, s32 arg4, s32 arg5) {
     func_801A46F0_arg0 *task;
