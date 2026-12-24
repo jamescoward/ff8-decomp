@@ -6,6 +6,11 @@
 #include "effect/effect_160_251C.h"
 #include "effect/lib/emit_common.h"
 #include "psxsdk/inline_c.h"
+#include "battle/bc_object12b.h"
+
+#define D_801D0BE8_COUNT 12
+
+extern s32 D_801D0BE8[D_801D0BE8_COUNT];
 
 #define D_801D1B88_COUNT 32
 
@@ -164,6 +169,8 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
     /** 0x1E */ s16 unk1E;
 } func_801A3AB4_arg0;
+
+static s32 func_801A3AB4(func_801A3AB4_arg0 *arg0);
 
 #define FUNC_801A383C_COUNT 40
 
@@ -665,7 +672,80 @@ static s32 func_801A3AB4(func_801A3AB4_arg0 *arg0) {
     return (i >= 8) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_160/nonmatchings/effect_160_251C", func_801A3E38);
+static s32 func_801A3E38(func_801A4FE8_arg0 *arg0) {
+    func_801A3AB4_arg0 *task;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 time;
+    s32 size;
+    s32 speed;
+
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    time = 0;
+    for (i = 0; i < D_800E3F48[0]; i++) {
+        time += D_800E3F48[i + 1];
+        if (arg0->unkC == time - D_801D0BE8[i]) {
+            task = func_800B2A84(&D_801D1A58, func_801A3AB4);
+            task->unkC = 0;
+            task->unkE = i;
+            task->unk1C = task->unk1E = rand() % 640 + 1024;
+            D_801D2668[i].unk0 = D_801D2648;
+            D_801D2668[i].unk8 = D_801D2658;
+            D_801D2668[i].unk18 = D_801D2668_UNK1C_COUNT;
+            for (j = 0; j < D_801D2668[i].unk18; j++) {
+                D_801D2668[i].unk1C[j] = rand() % 4096;
+                size = rand();
+                size = size % 2048 + 2048;
+                D_801D2668[i].unk3C[j] = size;
+                D_801D2668[i].unk5C[j] = (size * 1000 - 300) >> 12;
+                D_801D2668[i].unk7C[j] = rand() % 200 + 120;
+            }
+            for (j = 0; j < 3; j++) {
+                for (k = 0; k < D_801D1D88_COUNT; k++) {
+                    if (D_801D1D88[k].unk0 < 0) {
+                        break;
+                    }
+                }
+                if (k >= D_801D1D88_COUNT) {
+                    break;
+                }
+                D_801D1D88[k].unk0 = 0;
+                D_801D1D88[k].unk2 = rand() % 1536 + 2560;
+                D_801D1D88[k].unk4 = D_801D2648;
+                D_801D1D88[k].unk4.vx += rand() % 350 - 175;
+                D_801D1D88[k].unk4.vy += rand() % 350 - 175;
+                D_801D1D88[k].unk4.vz += rand() % 350 - 175;
+            }
+            for (j = 0; j < 12; j++) {
+                for (k = 0; k < D_801D1F68_COUNT; k++) {
+                    if (D_801D1F68[k].unk0 < 0) {
+                        break;
+                    }
+                }
+                if (k >= D_801D1F68_COUNT) {
+                    break;
+                }
+                D_801D1F68[k].unk0 = 0;
+                D_801D1F68[k].unk2 = rand() % 2048 + 3072;
+                D_801D1F68[k].unk4 = D_801D2648;
+                speed = rand() % 200 + 140;
+                D_801D1F68[k].unkC.vx = (speed * D_801D2658.vx >> 12) + (rand() % 200 - 100);
+                D_801D1F68[k].unkC.vy = (speed * D_801D2658.vy >> 12) + (rand() % 200 - 100);
+                D_801D1F68[k].unkC.vz = (speed * D_801D2658.vz >> 12) + (rand() % 200 - 100);
+                if (i == 3) {
+                    D_801D1F68[k].unkC.vx = -D_801D1F68[k].unkC.vx;
+                    D_801D1F68[k].unkC.vy = -D_801D1F68[k].unkC.vy;
+                    D_801D1F68[k].unkC.vz = -D_801D1F68[k].unkC.vz;
+                }
+            }
+        }
+    }
+    arg0->unkC++;
+    return (arg0->unkC >= D_801D1A70 - 1) * 2;
+}
 
 static s32 func_801A44C0(func_801A2BB0_arg0 *arg0) {
     SVECTOR rot;

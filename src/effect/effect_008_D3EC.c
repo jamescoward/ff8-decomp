@@ -1134,7 +1134,18 @@ static void func_801B3144(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B3158);
+static void func_801B3158(EffectEntity *entity) {
+    if (entity->wait == 0) {
+
+        // both banks are carved out of the same byte arena
+        g_effectEmitterBank = (EffectEmitter *)D_801E270C;
+        D_801E270C += EFFECT_EMITTER_BANK_BYTES;
+        g_effectParticleBank = (EffectParticle *)D_801E270C;
+        D_801E270C += EFFECT_PARTICLE_BANK_BYTES;
+        effectBanksClear();
+        entity->pc++;
+    }
+}
 
 static void func_801B31C4(EffectEntity *entity) {
     entity->unk063 = 1;
