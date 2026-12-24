@@ -12,6 +12,7 @@
 #include "psxsdk/inline_c.h"
 #include "effect/gte_func_801A00DC.h"
 #include "effect/gte_func_801934CC.h"
+#include "effect/gte_func_8019A970.h"
 #include "effect/gte_func_801A0370.h"
 #include "effect/gte_func_801A0774.h"
 #include "effect/gte_func_801A187C.h"
@@ -240,6 +241,7 @@ void port_gte_func_801A2144_ld(u32);
 void port_gte_func_801A2144_st(u32);
 void port_gte_func_800C3674(u32);
 void port_gte_func_801934CC(void);
+void port_gte_func_8019A970(u32);
 void port_gte_func_801A459C(u32);
 void port_gte_func_801ABBD8_ldbk(u32);
 void port_gte_func_801ABBD8_ldrot(u32);
@@ -261,6 +263,8 @@ void port_gte_func_801ABBD8_ldrot(u32);
 #define gte_func_800C3674(r0) port_gte_func_800C3674((u32)(r0))
 #undef gte_func_801934CC
 #define gte_func_801934CC() port_gte_func_801934CC()
+#undef gte_func_8019A970
+#define gte_func_8019A970(r0) port_gte_func_8019A970((u32)(r0))
 #undef gte_func_801A459C
 #define gte_func_801A459C(r0) port_gte_func_801A459C((u32)(r0))
 #undef gte_func_801ABBD8_ldbk

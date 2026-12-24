@@ -64,7 +64,9 @@ matched ones if you plan to send work upstream.
   `gte_func_801ABBD8_ldbk` and `gte_func_801ABBD8_ldrot` in the `gte_func_*.h` headers of
   `include/effect/`, and `gte_func_800C3674` in `include/world/`. They aren't in the SDK, so they
   are most likely the game's own, and game functions use their instructions, which C can't
-  produce. The names are placeholders, and the port has its own versions in `port/`. No other inline asm is allowed by this.
+  produce. On 24 December 2026 the owner allowed a thirteenth for the same reason, `gte_func_8019A970`
+  in `include/effect/gte_func_8019A970.h`, which sets only the diagonal of the GTE rotation matrix.
+  The names are placeholders, and the port has its own versions in `port/`. No other inline asm is allowed by this.
 - No raw PSX addresses (`0x80XXXXXX`, `0x1F80XXXX`) in C, cast or not. Use a symbol. Where a
   symbol changes the output, write the main RAM address as `PSX_RAM(type, 0x80XXXXXX)`; reach
   the scratchpad through `getScratchAddr`.
