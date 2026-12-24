@@ -22,6 +22,7 @@
 #include "battle/bc_object2.h"
 #include "effect/gte_func_801934CC.h"
 #include "peripherals/vibration.h"
+#include "battle/bc_object12b.h"
 
 #define D_801F5784_VALUE_7654 0x7654
 #define D_801F5790_FLAG_80 0x80
@@ -2004,7 +2005,31 @@ void func_801A3688(void) {
 void func_801A3758(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_237/nonmatchings/effect_237", func_801A3760);
+void func_801A3760(void) {
+    s16 *args = D_801F5780->unkA0;
+    D_801F5780_Struct *from = func_801A11DC(args[0]);
+    D_801F5780_Struct *to = func_801A11DC(args[1]);
+    s32 angle = func_801A2194(from->unk94.vx, from->unk94.vz, to->unk94.vx, to->unk94.vz);
+    s32 radius;
+    s32 offset;
+    s32 x;
+    s32 z;
+
+    z = D_801F5780->unk50[5].half.unk2;
+    angle += D_801F5780->unk50[0].half.unk2;
+    radius = (to->unk94.vy - from->unk94.vy) * z / 256;
+    offset = D_801F5780->unk50[4].half.unk2;
+    D_801F5780->unk94.vy = from->unk94.vy + radius + offset;
+    radius = D_801F5764->unkF0.fields.unkC.word * z / 256;
+    z = radius * rcos(angle) >> 12;
+    x = radius * rsin(angle) >> 12;
+    angle += D_801F5780->unk50[1].half.unk2;
+    radius = D_801F5780->unk50[3].half.unk2;
+    z += radius * rcos(angle) >> 12;
+    x += radius * rsin(angle) >> 12;
+    D_801F5780->unk94.vx = from->unk94.vx + x;
+    D_801F5780->unk94.vz = from->unk94.vz + z;
+}
 
 void func_801A38EC(void) {
     s16 *args = D_801F5780->unkA0;
@@ -6307,7 +6332,28 @@ void func_801AE318(void) {
 void func_801AE33C(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801AE344(void) {
+    struct EffectAttachment_unk00C *state;
+
+    switch (D_801F5768->unk4A >> 9) {
+    case 0:
+        func_800C2AB0(D_801F5774->unk60[D_801F5780->unk18.bytes[3]], D_801F5784[1]);
+        D_801F5784 += 2;
+        break;
+    case 2:
+        state = &D_801F5774->unk60[D_801F5780->unk18.bytes[3]]->unk060.unk00C;
+        if (state->unk6 == state->unk7) {
+            D_801F5784 = GET_OFFSET(s16, D_801F5784, D_801F5784[1]);
+        } else {
+            D_801F5784 += 2;
+        }
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_237/nonmatchings/effect_237", func_801AE344);
+#endif
 
 void func_801AE434(void) {
 }

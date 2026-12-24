@@ -688,5 +688,6 @@ extern D_801D9470_Struct D_801AF040;
 void func_801A10EC(s32 arg0);
 void func_801A1188(s32 arg0);
 void func_801A3410(void);
+void func_801ADE08(void);
 
 #endif

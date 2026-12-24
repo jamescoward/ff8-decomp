@@ -22,6 +22,7 @@
 #include "battle/bc_object17.h"
 #include "battle/bc_object2.h"
 #include "effect/gte_func_801934CC.h"
+#include "battle/bc_object12b.h"
 
 #define D_801DA3B8_VALUE_7654 0x7654
 #define D_801DA3C4_FLAG_80 0x80
@@ -2157,7 +2158,13 @@ void func_801A3A50(void) {
 void func_801A3A58(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_229/nonmatchings/effect_229", func_801A3A60);
+void func_801A3A60(void) {
+    BattleEffectSlot *slot = D_801DA3A8->unk60[D_801DA3B4->unk18.bytes[3]];
+
+    func_800B3B54(slot, func_801A1604(32), &D_801B06DC);
+    func_800C2AB0(slot, D_801DA3B8[1]);
+    D_801DA3B8 += 2;
+}
 
 void func_801A3AEC(void) {
 }
@@ -6412,7 +6419,25 @@ skip:
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_229/nonmatchings/effect_229", func_801AE814);
+void func_801AE814(void) {
+    BattleEffectSlot *slot = D_801DA3A8->unk60[D_801DA3B4->unk18.bytes[3]];
+    struct EffectAttachment *attachment = &slot->unk060;
+    MATRIX *matrix;
+
+    if (D_801DA39C->unk4A & D_801DA39C_STRUCT_UNK4A_FLAG_8000) {
+        attachment = slot->unk078;
+    }
+    func_800BC420(attachment);
+    matrix = func_801A21F8(attachment, D_801DA3B8[1], 0x1000, &slot->mtx);
+    SetRotMatrix(matrix);
+    SetTransMatrix(matrix);
+    RotTrans(&D_801DA3B4->unk94, &D_801DA398->unkF0.vec, &D_801DA398->unkF0.vec.pad);
+    D_801DA3B4->unk50[3].word = D_801DA398->unkF0.vec.vx << 16;
+    D_801DA3B4->unk50[4].word = D_801DA398->unkF0.vec.vy << 16;
+    D_801DA3B4->unk50[5].word = D_801DA398->unkF0.vec.vz << 16;
+    D_801AFE2C[D_801DA3B4->unk18.bytes[0]]();
+    D_801DA3B8 += 2;
+}
 
 void func_801AE948(void) {
 }

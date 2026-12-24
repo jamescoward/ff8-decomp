@@ -2004,7 +2004,31 @@ void func_801A3688(void) {
 void func_801A3758(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_236/nonmatchings/effect_236", func_801A3760);
+void func_801A3760(void) {
+    s16 *args = D_801F4D48->unkA0;
+    D_801F4D48_Struct *from = func_801A11DC(args[0]);
+    D_801F4D48_Struct *to = func_801A11DC(args[1]);
+    s32 angle = func_801A2194(from->unk94.vx, from->unk94.vz, to->unk94.vx, to->unk94.vz);
+    s32 radius;
+    s32 offset;
+    s32 x;
+    s32 z;
+
+    z = D_801F4D48->unk50[5].half.unk2;
+    angle += D_801F4D48->unk50[0].half.unk2;
+    radius = (to->unk94.vy - from->unk94.vy) * z / 256;
+    offset = D_801F4D48->unk50[4].half.unk2;
+    D_801F4D48->unk94.vy = from->unk94.vy + radius + offset;
+    radius = D_801F4D2C->unkF0.fields.unkC.word * z / 256;
+    z = radius * rcos(angle) >> 12;
+    x = radius * rsin(angle) >> 12;
+    angle += D_801F4D48->unk50[1].half.unk2;
+    radius = D_801F4D48->unk50[3].half.unk2;
+    z += radius * rcos(angle) >> 12;
+    x += radius * rsin(angle) >> 12;
+    D_801F4D48->unk94.vx = from->unk94.vx + x;
+    D_801F4D48->unk94.vz = from->unk94.vz + z;
+}
 
 void func_801A38EC(void) {
     s16 *args = D_801F4D48->unkA0;

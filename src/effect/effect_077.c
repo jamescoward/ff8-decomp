@@ -22,6 +22,7 @@
 #include "effect/gte_func_801934CC.h"
 #include "btl_transition.h"
 #include "peripherals/vibration.h"
+#include "battle/bc_object12b.h"
 
 #define D_801C7430_VALUE_7654 0x7654
 #define D_801C743C_FLAG_80 0x80
@@ -7826,7 +7827,25 @@ skip:
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801B30B0);
+void func_801B30B0(void) {
+    BattleEffectSlot *slot = D_801C7420->unk60[D_801C742C->unk18.bytes[3]];
+    struct EffectAttachment *attachment = &slot->unk060;
+    MATRIX *matrix;
+
+    if (D_801C7414->unk4A & D_801C7414_STRUCT_UNK4A_FLAG_8000) {
+        attachment = slot->unk078;
+    }
+    func_800BC420(attachment);
+    matrix = func_801A2258(attachment, D_801C7430[1], 0x1000, &slot->mtx);
+    SetRotMatrix(matrix);
+    SetTransMatrix(matrix);
+    RotTrans(&D_801C742C->unk94, &D_801C7410->unkF0.vec, &D_801C7410->unkF0.vec.pad);
+    D_801C742C->unk50[3].word = D_801C7410->unkF0.vec.vx << 16;
+    D_801C742C->unk50[4].word = D_801C7410->unkF0.vec.vy << 16;
+    D_801C742C->unk50[5].word = D_801C7410->unkF0.vec.vz << 16;
+    D_801B487C[D_801C742C->unk18.bytes[0]]();
+    D_801C7430 += 2;
+}
 
 void func_801B31E4(void) {
 }
@@ -7879,7 +7898,28 @@ void func_801B33FC(void) {
 void func_801B3420(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801B3428(void) {
+    struct EffectAttachment_unk00C *state;
+
+    switch (D_801C7414->unk4A >> 9) {
+    case 0:
+        func_800C2AB0(D_801C7420->unk60[D_801C742C->unk18.bytes[3]], D_801C7430[1]);
+        D_801C7430 += 2;
+        break;
+    case 2:
+        state = &D_801C7420->unk60[D_801C742C->unk18.bytes[3]]->unk060.unk00C;
+        if (state->unk6 == state->unk7) {
+            D_801C7430 = GET_OFFSET(s16, D_801C7430, D_801C7430[1]);
+        } else {
+            D_801C7430 += 2;
+        }
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801B3428);
+#endif
 
 void func_801B3518(void) {
 }

@@ -466,6 +466,13 @@ typedef union {
         /** 0x08 */ u16 *unk8;
         /** 0x0C */ s32 unkC;
     } pointers;
+    struct {
+        /** 0x00 */ u8 pad0[0x8];
+        /** 0x08 */ union {
+            RECT rect;
+            s32 words[sizeof(RECT) / sizeof(s32)];
+        } unk8;
+    } rects;
     VECTOR vec;
     SVECTOR sv;
 } D_801C3BD4_Struct_UnkF0;
@@ -633,6 +640,18 @@ typedef struct {
 #define D_801C48C0_COUNT 2
 #define D_801C4980_COUNT 2
 #define D_801C4AC0_COUNT 16
+typedef struct {
+    /** 0x00 */ u8 pad0[0x60];
+    /** 0x60 */ s32 unk60;
+    /** 0x64 */ s32 unk64;
+    /** 0x68 */ u8 pad68[0x18];
+    /** 0x80 */ s32 unk80;
+    /** 0x84 */ s32 unk84;
+    /** 0x88 */ u8 pad88[0x8];
+    /** 0x90 */ s32 unk90;
+    /** 0x94 */ s32 unk94;
+} func_80195BF4_scratch;
+
 extern u8 D_801A0000[];
 extern s32 D_801A177C[D_801A177C_COUNT];
 extern D_801A17A8_Struct D_801A17A8;
@@ -690,5 +709,8 @@ void func_80191188(s32 arg0);
 void func_80193410(void);
 
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0);
+void func_80195A8C(void);
+void func_80195BF4(void);
+void func_8019F0C8(void);
 
 #endif

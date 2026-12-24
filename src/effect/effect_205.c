@@ -22,6 +22,7 @@
 #include "effect/gte_func_801934CC.h"
 #include "btl_transition.h"
 #include "peripherals/vibration.h"
+#include "battle/bc_object12b.h"
 
 #define D_801B552C_VALUE_7654 0x7654
 #define D_801B5538_FLAG_80 0x80
@@ -6486,7 +6487,28 @@ void func_8019F834(void) {
 
 INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_8019F858);
 
+#ifdef NON_MATCHING
+void func_8019FBE4(void) {
+    struct EffectAttachment_unk00C *state;
+
+    switch (D_801B5510->unk4A >> 9) {
+    case 0:
+        func_800C2AB0(D_801B551C->unk60[D_801B5528->unk18.bytes[3]], D_801B552C[1]);
+        D_801B552C += 2;
+        break;
+    case 2:
+        state = &D_801B551C->unk60[D_801B5528->unk18.bytes[3]]->unk060.unk00C;
+        if (state->unk6 == state->unk7) {
+            D_801B552C = GET_OFFSET(s16, D_801B552C, D_801B552C[1]);
+        } else {
+            D_801B552C += 2;
+        }
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_8019FBE4);
+#endif
 
 INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_8019FCD4);
 

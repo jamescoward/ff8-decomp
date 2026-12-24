@@ -22,6 +22,7 @@
 #include "battle/bc_object17.h"
 #include "battle/bc_object2.h"
 #include "effect/gte_func_801934CC.h"
+#include "battle/bc_object12b.h"
 
 #define D_801EAAAC_VALUE_7654 0x7654
 #define D_801EAAB8_FLAG_80 0x80
@@ -2182,7 +2183,13 @@ void func_801A3BA8(void) {
 void func_801A3BB0(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_263/nonmatchings/effect_263", func_801A3BB8);
+void func_801A3BB8(void) {
+    BattleEffectSlot *slot = D_801EAA9C->unk60[D_801EAAA8->unk18.bytes[3]];
+
+    func_800B3B54(slot, func_801A1604(32), &D_801AF7A8);
+    func_800C2AB0(slot, D_801EAAAC[1]);
+    D_801EAAAC += 2;
+}
 
 void func_801A3C44(void) {
 }

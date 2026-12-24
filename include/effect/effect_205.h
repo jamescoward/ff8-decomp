@@ -690,6 +690,7 @@ extern D_801B4FA8_Struct D_801A1060;
 void func_801910EC(s32 arg0);
 void func_80191188(s32 arg0);
 void func_80193D84(void);
+void func_8019FBE4(void);
 
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0);
 

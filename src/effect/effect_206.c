@@ -23,6 +23,7 @@
 #include "battle/bc_object2.h"
 #include "effect/gte_func_801934CC.h"
 #include "btl_transition.h"
+#include "battle/bc_object14.h"
 
 #define D_801C5B40_VALUE_7654 0x7654
 #define D_801C5B4C_FLAG_80 0x80
@@ -2746,9 +2747,77 @@ void func_8019B884(s32 arg0, s32 arg1, SVECTOR *arg2, s32 arg3) {
 
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019BA40);
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019BCE8);
+void func_8019BCE8(void) {
+    DR_STP *stp = (DR_STP *)D_801C5B28->unk7C;
+    DR_MOVE *move;
+    DRAWENV *env = &D_800FA508[D_800E3F78];
+    s32 x;
+    s32 y;
+    s32 i;
 
+    SetDrawStp(stp, 0);
+    AddPrim(&D_801C5B24->unk4C[1], stp);
+    move = (DR_MOVE *)(stp + 1);
+    x = D_801C5B20->unkF0.fields.unk0.word;
+    y = D_801C5B20->unkF0.fields.unk4;
+    D_801C5B20->unkF0.rects.unk8.rect.x = env->clip.x;
+    D_801C5B20->unkF0.rects.unk8.rect.y = env->clip.y;
+    D_801C5B20->unkF0.rects.unk8.words[1] = (224 << 16) | 64;
+    for (i = 0; i < 5; i++) {
+        SetDrawMove(move, &D_801C5B20->unkF0.rects.unk8.rect, x, y);
+        x += 64;
+        AddPrim(&D_801C5B24->unk4C[1], move);
+        move++;
+        D_801C5B20->unkF0.rects.unk8.words[0] += 64;
+    }
+    stp = (DR_STP *)move;
+    SetDrawStp(stp, 1);
+    AddPrim(&D_801C5B24->unk4C[1], stp);
+    stp++;
+    D_801C5B28->unk7C = (s32)stp;
+}
+
+#ifdef NON_MATCHING
+void func_8019BE50(void) {
+    func_8019BE50_scratch *scratch = (func_8019BE50_scratch *)D_801C5B20;
+    s16 *position = D_801C5B3C->unkB8[0].ptr;
+    POLY_FT4 *poly;
+    s32 y;
+    s32 i;
+
+    scratch->unk90 = position[0];
+    scratch->unk94 = position[1];
+    if (D_801C5B3C->unkB8[3].word == 0) {
+        D_801C5B3C->unkB8[3].word = -1;
+    } else {
+        poly = (POLY_FT4 *)D_801C5B28->unk7C;
+        scratch->unk80 = ((scratch->unk90 & 0x3C0) >> 6) | ((position[1] & 0x100) >> 4) | D_801C5B3C->unk8C.pad | 0x100;
+        scratch->unk84 = D_801C5B3C->unkCC | 0x2E000000;
+        scratch->unk60 = D_801C5B3C->unk94.vx;
+        scratch->unk64 = D_801C5B3C->unk94.vy;
+        for (i = 0; i < 5; i++) {
+            setlen(poly, 9);
+            *(s32 *)&poly->r0 = scratch->unk84;
+            poly->tpage = scratch->unk80;
+            poly->x0 = poly->x2 = scratch->unk60 + i * 64;
+            poly->x1 = poly->x3 = scratch->unk60 + 64 + i * 64;
+            poly->y0 = poly->y1 = scratch->unk64;
+            y = scratch->unk64 + 224;
+            setUV4(poly, 0, 0, 64, 0, 0, 224, 64, 224);
+            poly->y2 = poly->y3 = y;
+            AddPrim(&D_801C5B24->unk4C[2], poly);
+            scratch->unk80++;
+            poly++;
+        }
+        D_801C5B28->unk7C = (s32)poly;
+    }
+    D_801C5B20->unkF0.fields.unk0.word = scratch->unk90;
+    D_801C5B20->unkF0.fields.unk4 = scratch->unk94;
+    func_8019BCE8();
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019BE50);
+#endif
 
 void func_8019C040(void) {
 }
@@ -6239,7 +6308,12 @@ void func_801A5BB4(void) {
     D_801C5B40 += 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_801A5BE4);
+void func_801A5BE4(void) {
+    D_801C5B20->unkF0.fields.unk0.word = D_801C5B40[1];
+    D_801C5B20->unkF0.fields.unk4 = D_801C5B40[2];
+    func_8019BCE8();
+    D_801C5B40 += 3;
+}
 
 void func_801A5C3C(void) {
 }

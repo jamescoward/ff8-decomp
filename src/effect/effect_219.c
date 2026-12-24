@@ -6534,7 +6534,25 @@ skip:
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801B0FC0);
+void func_801B0FC0(void) {
+    BattleEffectSlot *slot = D_801C9CAC->unk60[D_801C9CB8->unk18.bytes[3]];
+    struct EffectAttachment *attachment = &slot->unk060;
+    MATRIX *matrix;
+
+    if (D_801C9CA0->unk4A & D_801C9CA0_STRUCT_UNK4A_FLAG_8000) {
+        attachment = slot->unk078;
+    }
+    func_800BC420(attachment);
+    matrix = func_801A21F8(attachment, D_801C9CBC[1], 0x1000, &slot->mtx);
+    SetRotMatrix(matrix);
+    SetTransMatrix(matrix);
+    RotTrans(&D_801C9CB8->unk94, &D_801C9C9C->unkF0.vec, &D_801C9C9C->unkF0.vec.pad);
+    D_801C9CB8->unk50[3].word = D_801C9C9C->unkF0.vec.vx << 16;
+    D_801C9CB8->unk50[4].word = D_801C9C9C->unkF0.vec.vy << 16;
+    D_801C9CB8->unk50[5].word = D_801C9C9C->unkF0.vec.vz << 16;
+    D_801B26C0[D_801C9CB8->unk18.bytes[0]]();
+    D_801C9CBC += 2;
+}
 
 void func_801B10F4(void) {
 }

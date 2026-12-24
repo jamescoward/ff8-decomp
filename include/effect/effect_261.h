@@ -684,9 +684,13 @@ extern RECT D_801F9814[D_801F9814_COUNT];
 extern s32 D_801F9894[];
 
 extern D_801F83C4_Struct D_801B0FE8;
+extern func_800B3B54_arg2 D_801B1AEC;
 
 void func_801A10EC(s32 arg0);
 void func_801A1188(s32 arg0);
 void func_801A3410(void);
+void func_801A4B2C(void);
+void func_801AF92C(void);
+void func_801AFDB0(void);
 
 #endif

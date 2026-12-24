@@ -22,6 +22,7 @@
 #include "effect/gte_func_801934CC.h"
 #include "btl_transition.h"
 #include "peripherals/vibration.h"
+#include "battle/bc_object12b.h"
 
 #define D_801F8948_VALUE_7654 0x7654
 #define D_801F8954_FLAG_80 0x80
@@ -2332,7 +2333,13 @@ void func_801A4AF0(void) {
     D_801F8948++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_261/nonmatchings/effect_261", func_801A4B2C);
+void func_801A4B2C(void) {
+    BattleEffectSlot *slot = D_801F8938->unk60[D_801F8944->unk18.bytes[3]];
+
+    func_800B3B54(slot, func_801A1604(32), &D_801B1AEC);
+    func_800C2AB0(slot, D_801F8948[1]);
+    D_801F8948 += 2;
+}
 
 void func_801A4BB8(void) {
     D_801F8944_Struct_UnkBC_Struct *entry;
@@ -6479,7 +6486,25 @@ skip:
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_261/nonmatchings/effect_261", func_801AF92C);
+void func_801AF92C(void) {
+    BattleEffectSlot *slot = D_801F8938->unk60[D_801F8944->unk18.bytes[3]];
+    struct EffectAttachment *attachment = &slot->unk060;
+    MATRIX *matrix;
+
+    if (D_801F892C->unk4A & D_801F892C_STRUCT_UNK4A_FLAG_8000) {
+        attachment = slot->unk078;
+    }
+    func_800BC420(attachment);
+    matrix = func_801A21F8(attachment, D_801F8948[1], 0x1000, &slot->mtx);
+    SetRotMatrix(matrix);
+    SetTransMatrix(matrix);
+    RotTrans(&D_801F8944->unk94, &D_801F8928->unkF0.vec, &D_801F8928->unkF0.vec.pad);
+    D_801F8944->unk50[3].word = D_801F8928->unkF0.vec.vx << 16;
+    D_801F8944->unk50[4].word = D_801F8928->unkF0.vec.vy << 16;
+    D_801F8944->unk50[5].word = D_801F8928->unkF0.vec.vz << 16;
+    D_801B123C[D_801F8944->unk18.bytes[0]]();
+    D_801F8948 += 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_261/nonmatchings/effect_261", func_801AFA60);
 
@@ -6531,7 +6556,28 @@ void func_801AFD84(void) {
 void func_801AFDA8(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801AFDB0(void) {
+    struct EffectAttachment_unk00C *state;
+
+    switch (D_801F892C->unk4A >> 9) {
+    case 0:
+        func_800C2AB0(D_801F8938->unk60[D_801F8944->unk18.bytes[3]], D_801F8948[1]);
+        D_801F8948 += 2;
+        break;
+    case 2:
+        state = &D_801F8938->unk60[D_801F8944->unk18.bytes[3]]->unk060.unk00C;
+        if (state->unk6 == state->unk7) {
+            D_801F8948 = GET_OFFSET(s16, D_801F8948, D_801F8948[1]);
+        } else {
+            D_801F8948 += 2;
+        }
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_261/nonmatchings/effect_261", func_801AFDB0);
+#endif
 
 void func_801AFEA0(void) {
 }

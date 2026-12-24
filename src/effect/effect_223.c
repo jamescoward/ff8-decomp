@@ -22,6 +22,7 @@
 #include "battle/bc_object2.h"
 #include "effect/gte_func_801934CC.h"
 #include "peripherals/vibration.h"
+#include "battle/bc_object14.h"
 
 #define D_801BFD98_VALUE_7654 0x7654
 #define D_801BFDA4_FLAG_80 0x80
@@ -2429,9 +2430,157 @@ void func_801A5410(void) {
 void func_801A5418(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_223/nonmatchings/effect_223", func_801A5420);
+void func_801A5420(void) {
+    DR_STP *stp = (DR_STP *)D_801BFD80->unk7C;
+    DR_MOVE *move;
+    DRAWENV *env = &D_800FA508[D_800E3F78];
+    s32 x;
+    s32 y;
+    s32 i;
 
+    SetDrawStp(stp, 0);
+    AddPrim(&D_801BFD7C->unk4C[1], stp);
+    move = (DR_MOVE *)(stp + 1);
+    x = D_801BFD78->unkF0.fields.unk0.word;
+    y = D_801BFD78->unkF0.fields.unk4;
+    D_801BFD78->unkF0.rects.unk8.rect.x = env->clip.x;
+    D_801BFD78->unkF0.rects.unk8.rect.y = env->clip.y;
+    D_801BFD78->unkF0.rects.unk8.words[1] = (224 << 16) | 64;
+    for (i = 0; i < 5; i++) {
+        SetDrawMove(move, &D_801BFD78->unkF0.rects.unk8.rect, x, y);
+        x += 64;
+        AddPrim(&D_801BFD7C->unk4C[1], move);
+        move++;
+        D_801BFD78->unkF0.rects.unk8.words[0] += 64;
+    }
+    stp = (DR_STP *)move;
+    SetDrawStp(stp, 1);
+    AddPrim(&D_801BFD7C->unk4C[1], stp);
+    stp++;
+    D_801BFD80->unk7C = (s32)stp;
+}
+
+#ifdef NON_MATCHING
+void func_801A5588(void) {
+    func_801A5588_scratch *scratch = (func_801A5588_scratch *)D_801BFD78;
+    s16 *position = D_801BFD94->unkB8[0].ptr;
+    POLY_FT4 *poly;
+    s32 y;
+    s32 i;
+
+    scratch->unk90 = position[0];
+    scratch->unk94 = position[1];
+    if (D_801BFD94->unkB8[3].word == 0) {
+        D_801BFD94->unkB8[3].word = -1;
+    } else {
+        poly = (POLY_FT4 *)D_801BFD80->unk7C;
+        scratch->unk80 = ((scratch->unk90 & 0x3C0) >> 6) | ((position[1] & 0x100) >> 4) | D_801BFD94->unk8C.pad | 0x100;
+        scratch->unk84 = D_801BFD94->unkCC | 0x2E000000;
+        scratch->unk60 = D_801BFD94->unk94.vx;
+        scratch->unk64 = D_801BFD94->unk94.vy;
+        for (i = 0; i < 5; i++) {
+            setlen(poly, 9);
+            *(s32 *)&poly->r0 = scratch->unk84;
+            poly->tpage = scratch->unk80;
+            poly->x0 = poly->x2 = scratch->unk60 + i * 64;
+            poly->x1 = poly->x3 = scratch->unk60 + 64 + i * 64;
+            poly->y0 = poly->y1 = scratch->unk64;
+            y = scratch->unk64 + 224;
+            setUV4(poly, 0, 0, 64, 0, 0, 224, 64, 224);
+            poly->y2 = poly->y3 = y;
+            AddPrim(&D_801BFD7C->unk4C[2], poly);
+            scratch->unk80++;
+            poly++;
+        }
+        D_801BFD80->unk7C = (s32)poly;
+    }
+    D_801BFD78->unkF0.fields.unk0.word = scratch->unk90;
+    D_801BFD78->unkF0.fields.unk4 = scratch->unk94;
+    func_801A5420();
+}
+#else
+#ifdef NON_MATCHING
+void func_801A5588(void) {
+    func_801A5588_scratch *scratch = (func_801A5588_scratch *)D_801BFD78;
+    s16 *position = D_801BFD94->unkB8[0].ptr;
+    POLY_FT4 *poly;
+    s32 y;
+    s32 i;
+
+    scratch->unk90 = position[0];
+    scratch->unk94 = position[1];
+    if (D_801BFD94->unkB8[3].word == 0) {
+        D_801BFD94->unkB8[3].word = -1;
+    } else {
+        poly = (POLY_FT4 *)D_801BFD80->unk7C;
+        scratch->unk80 = ((scratch->unk90 & 0x3C0) >> 6) | ((position[1] & 0x100) >> 4) | D_801BFD94->unk8C.pad | 0x100;
+        scratch->unk84 = D_801BFD94->unkCC | 0x2E000000;
+        scratch->unk60 = D_801BFD94->unk94.vx;
+        scratch->unk64 = D_801BFD94->unk94.vy;
+        for (i = 0; i < 5; i++) {
+            setlen(poly, 9);
+            *(s32 *)&poly->r0 = scratch->unk84;
+            poly->tpage = scratch->unk80;
+            poly->x0 = poly->x2 = scratch->unk60 + i * 64;
+            poly->x1 = poly->x3 = scratch->unk60 + 64 + i * 64;
+            poly->y0 = poly->y1 = scratch->unk64;
+            y = scratch->unk64 + 224;
+            setUV4(poly, 0, 0, 64, 0, 0, 224, 64, 224);
+            poly->y2 = poly->y3 = y;
+            AddPrim(&D_801BFD7C->unk4C[2], poly);
+            scratch->unk80++;
+            poly++;
+        }
+        D_801BFD80->unk7C = (s32)poly;
+    }
+    D_801BFD78->unkF0.fields.unk0.word = scratch->unk90;
+    D_801BFD78->unkF0.fields.unk4 = scratch->unk94;
+    func_801A5420();
+}
+#else
+#ifdef NON_MATCHING
+void func_801A5588(void) {
+    func_801A5588_scratch *scratch = (func_801A5588_scratch *)D_801BFD78;
+    s16 *position = D_801BFD94->unkB8[0].ptr;
+    POLY_FT4 *poly;
+    s32 y;
+    s32 i;
+
+    scratch->unk90 = position[0];
+    scratch->unk94 = position[1];
+    if (D_801BFD94->unkB8[3].word == 0) {
+        D_801BFD94->unkB8[3].word = -1;
+    } else {
+        poly = (POLY_FT4 *)D_801BFD80->unk7C;
+        scratch->unk80 = ((scratch->unk90 & 0x3C0) >> 6) | ((position[1] & 0x100) >> 4) | D_801BFD94->unk8C.pad | 0x100;
+        scratch->unk84 = D_801BFD94->unkCC | 0x2E000000;
+        scratch->unk60 = D_801BFD94->unk94.vx;
+        scratch->unk64 = D_801BFD94->unk94.vy;
+        for (i = 0; i < 5; i++) {
+            setlen(poly, 9);
+            *(s32 *)&poly->r0 = scratch->unk84;
+            poly->tpage = scratch->unk80;
+            poly->x0 = poly->x2 = scratch->unk60 + i * 64;
+            poly->x1 = poly->x3 = scratch->unk60 + 64 + i * 64;
+            poly->y0 = poly->y1 = scratch->unk64;
+            y = scratch->unk64 + 224;
+            setUV4(poly, 0, 0, 64, 0, 0, 224, 64, 224);
+            poly->y2 = poly->y3 = y;
+            AddPrim(&D_801BFD7C->unk4C[2], poly);
+            scratch->unk80++;
+            poly++;
+        }
+        D_801BFD80->unk7C = (s32)poly;
+    }
+    D_801BFD78->unkF0.fields.unk0.word = scratch->unk90;
+    D_801BFD78->unkF0.fields.unk4 = scratch->unk94;
+    func_801A5420();
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_223/nonmatchings/effect_223", func_801A5588);
+#endif
+#endif
+#endif
 
 void func_801A5778(void) {
 }
@@ -5856,7 +6005,12 @@ void func_801AE0D0(void) {
     D_801BFD98 += 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_223/nonmatchings/effect_223", func_801AE100);
+void func_801AE100(void) {
+    D_801BFD78->unkF0.fields.unk0.word = D_801BFD98[1];
+    D_801BFD78->unkF0.fields.unk4 = D_801BFD98[2];
+    func_801A5420();
+    D_801BFD98 += 3;
+}
 
 void func_801AE158(void) {
     RECT *rect;
