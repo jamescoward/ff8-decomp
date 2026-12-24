@@ -706,5 +706,6 @@ void func_801AE6B8(void);
 void func_801A4074(void);
 void func_801A41DC(void);
 void func_801AD604(void);
+s32 func_801A519C(s32 arg0, s32 arg1, s32 arg2);
 
 #endif

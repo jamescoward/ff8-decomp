@@ -2322,7 +2322,30 @@ void func_801A40A8(void) {
 void func_801A40B0(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_262/nonmatchings/effect_262", func_801A40B8);
+void func_801A40B8(void) {
+    s16 *source;
+    s16 *state;
+    BattleEffectSlot *slot;
+    s32 i;
+
+    if (D_801E13F4->unkB8[1].ptr == NULL) {
+        source = D_801E13F4->unkB8[0].ptr;
+        state = func_801A1604(16);
+        D_801E13F4->unkB8[1].ptr = state;
+        state[0] = 0;
+        for (i = 0; i < (u16)source[1]; i++) {
+            D_801E2354[i].unk0 = 0;
+        }
+    }
+    source = D_801E13F4->unkB8[0].ptr;
+    state = D_801E13F4->unkB8[1].ptr;
+    slot = D_801E13E8->unk60[D_801E13F4->unk18.bytes[3]];
+    if (D_801E13F4->unk94.vy == 0) {
+        func_800BD1B4(&slot->unk060, &slot->mtx);
+        func_801A430C(source, state);
+        func_800BC420(&slot->unk060);
+    }
+}
 
 static void func_801A41A0(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3) {
     EffectSkeleton *skeleton = arg0->mesh->skeleton;
@@ -2342,7 +2365,19 @@ static void func_801A41A0(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2,
     arg3->vz = joint->mtx.t[2];
 }
 
-INCLUDE_ASM("asm/ovl/effect_262/nonmatchings/effect_262", func_801A4258);
+void func_801A4258(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3) {
+    MATRIX matrix;
+
+    if (arg0->unk078 != NULL) {
+        CompMatrix(&arg0->mtx, &((func_801A4258_unk78 *)arg0->unk078)->unk24, &matrix);
+        ApplyMatrixLV(&matrix, arg2, arg2);
+        VectorNormal(arg2, arg2);
+        ApplyMatrixSV(&matrix, arg3, arg3);
+        arg3->vx += matrix.t[0];
+        arg3->vy += matrix.t[1];
+        arg3->vz += matrix.t[2];
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_262/nonmatchings/effect_262", func_801A430C);
 
@@ -3737,7 +3772,16 @@ end:
     D_801E13F8++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_262/nonmatchings/effect_262", func_801A87F8);
+void func_801A87F8(void) {
+    EffectAnim *anim = D_801E13E0->unkCC;
+    SubEntry *parts = anim->parts;
+
+    if (D_801E13E8->unk3A < (s8)anim->unk010) {
+        func_800BFE1C(&parts[D_801E13E8->unk3A]);
+        D_801E13E8->unk3A++;
+    }
+    D_801E13F8 += 1;
+}
 
 void func_801A8884(s32 arg0, s32 arg1) {
     BattleEffectSlot *slot = &D_800EF2D0[arg0];

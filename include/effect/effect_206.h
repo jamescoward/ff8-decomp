@@ -757,5 +757,7 @@ void func_8019BCE8(void);
 void func_8019BE50(void);
 void func_801A5BE4(void);
 void func_80193BA0(struct EffectAttachment *arg0);
+void func_8019C954(void);
+void func_80196308(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 #endif
