@@ -636,52 +636,6 @@ typedef struct {
 #define D_801F9614_COUNT 2
 #define D_801F96D4_COUNT 2
 #define D_801F9814_COUNT 16
-#define D_801AF708_COUNT 8
-#define D_801AF764_COUNT 12
-#define D_801AF8B0_COUNT 11
-#define D_801AF8DC_COUNT 5
-#define D_801AF8F0_COUNT 23
-#define D_801AF950_COUNT 73
-#define D_801AFAC4_COUNT 14
-#define D_801AFAD4_COUNT 4
-#define D_801AFAF4_COUNT 327
-#define D_801C6688_COUNT 128
-#define D_801C6708_COUNT 128
-#define D_801C6808_COUNT 64
-#define D_801C7008_COUNT 64
-#define D_801C71C8_COUNT 4
-#define D_801C7248_COUNT 4
-#define D_801C72C8_COUNT 16
-#define D_801C7348_COUNT 2
-#define D_801C7408_COUNT 2
-#define D_801C7548_COUNT 16
-typedef struct {
-    /** 0x00 */ MATRIX unk0;
-    /** 0x20 */ VECTOR unk20;
-} func_801A39E8_work;
-
-// EffectSkeleton's count is a byte, and func_801A39E8 also reads it with the byte after it as one halfword.
-typedef struct {
-    /** 0x00 */ union {
-        /** 0x00 */ u16 hw;
-        /** 0x00 */ u8 b;
-    } unk0;
-    /** 0x02 */ s16 unk2;
-    /** 0x04 */ u8 pad4[4];
-    /** 0x08 */ s16 unk8;
-    /** 0x0A */ s16 unkA;
-    /** 0x0C */ s16 unkC;
-    /** 0x0E */ u8 padE[2];
-    /** 0x10 */ EffectJoint entries[0];
-} func_801A39E8_skeleton;
-
-#define FUNC_801A39E8_UNK_100 0x100
-
-// What BattleEffectSlot's unk078 points at here: a matrix at 0x24.
-typedef struct {
-    /** 0x00 */ u8 pad0[0x24];
-    /** 0x24 */ MATRIX unk24;
-} func_801A5A24_unk78;
 
 typedef struct {
     /** 0x00 */ s32 unk0;

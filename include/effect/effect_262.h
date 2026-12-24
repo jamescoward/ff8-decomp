@@ -628,11 +628,6 @@ typedef struct {
 #define D_801E20C4_COUNT 2
 #define D_801E2184_COUNT 2
 #define D_801E22C4_COUNT 16
-// What BattleEffectSlot's unk078 points at here: a matrix at 0x24.
-typedef struct {
-    /** 0x00 */ u8 pad0[0x24];
-    /** 0x24 */ MATRIX unk24;
-} func_801A4258_unk78;
 
 typedef struct {
     /** 0x00 */ s32 unk0;

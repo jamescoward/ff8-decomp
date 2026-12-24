@@ -19,6 +19,28 @@
 #include "effect/gte_func_801934CC.h"
 #include "peripherals/vibration.h"
 
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ VECTOR unk20;
+} func_801A3D34_work;
+
+#define FUNC_801A3D34_UNK_100 0x100
+
+// EffectSkeleton's count is a byte, and func_801A3D34 also reads it with the byte after it as one halfword.
+typedef struct {
+    /** 0x00 */ union {
+        /** 0x00 */ u16 hw;
+        /** 0x00 */ u8 b;
+    } unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 pad4[4];
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ EffectJoint entries[0];
+} func_801A3D34_skeleton;
+
 #define D_801DBD3C_VALUE_7654 0x7654
 #define D_801DBD48_FLAG_80 0x80
 #define D_801DBD48_VALUE_FF 0xFF
@@ -43,6 +65,7 @@
 #define FUNC_801A74B4_CODE 0x6A000000
 #define FUNC_801A79D4_CODE_FT3 0x24000000
 #define FUNC_801A79D4_CODE_FT4 0x2C000000
+#define FUNC_801A7CFC_TPAGE_FLAG_20 0x20
 #define FUNC_801A7CFC_CODE_FT3 0x26000000
 #define FUNC_801A7CFC_CODE_FT4 0x2E000000
 #define FUNC_801A5420_COUNT 0xFFF
@@ -2760,14 +2783,15 @@ void func_801A5484(void) {
         pool->unk0 = 0;
         pool->unk2 = size - 1;
         pool->unk6 = 0;
-        pool->unk8 = GET_OFFSET(s16, entry, entry->unk0);
-        pool->unkC = GET_OFFSET(s16, entry, entry->unk2);
+        pool->unk8 = GET_OFFSET(s32, entry, entry->unk0);
+        pool->unkC = GET_OFFSET(s32, entry, entry->unk2);
         pool->unk10 = GET_OFFSET(s16, entry, entry->unk4);
         if (entry->unk2E != 0) {
             pool->unk1C = 0;
             i = entry->unk2E;
             record = func_801A1604(i * sizeof(D_801DBD1C_Struct_Unk8C));
             D_801DBD38->unkA0 = (s16 *)record;
+            // The match needs the loops below to count down.
             for (; i > 0; i--) {
                 record->unk18 = 0;
                 record++;
@@ -2808,8 +2832,8 @@ void func_801A5484(void) {
     D_801DBD1C->unk88 = (s8 *)D_801DBD38->unkB8[3].ptr;
     D_801DBD1C->unk8C = (D_801DBD1C_Struct_Unk8C *)D_801DBD38->unkA0;
     pool = current;
-    D_801DBD1C->unk48 = (s32)pool->unk8;
-    D_801DBD1C->unk4C = pool->unkC;
+    D_801DBD1C->unk48.wordPtr = pool->unk8;
+    D_801DBD1C->unk4C.wordPtr = pool->unkC;
     func_801A4CEC(D_801DBD38->unkB8[1].unkBCPtr);
     block = D_801DBD1C->unk80.structPtr;
     attach = (struct EffectAttachment *)&block->unk10;
@@ -2905,6 +2929,7 @@ void func_801A591C(void) {
             SetRotMatrix(matrix);
             SetTransMatrix(matrix);
             total = *stream++;
+            // The match needs the loops below to count down.
             for (source2 = stream; total > 0; total--) {
                 coord = source2[0];
                 source->vx = coord;
@@ -3228,6 +3253,7 @@ void func_801A6368(D_801DBD38_Struct_UnkC0_Struct_Unk20 *arg0, u16 *arg1, s8 *ar
     arg0->unk32 = func_801A2194(0, 0, arg0->unk4 >> 8, arg0->unkC >> 8);
     arg0->unk36 = D_801DBD1C->unkF0.fields.unkC.word;
     arg0->unk34 = entry->unk2A + func_801A1674(entry->unk2C);
+    // The match needs the loop to count down.
     for (count = entry->unk30; count > 0; count--) {
         func_801A6AD8(arg0);
     }
@@ -3304,6 +3330,7 @@ void func_801A661C(D_801DBD38_Struct_UnkC0_Struct_Unk20 *arg0, u16 *arg1, s8 *ar
     arg0->unk32 = func_801A2194(0, 0, arg0->unk4 >> 8, arg0->unkC >> 8);
     arg0->unk36 = D_801DBD1C->unkF0.fields.unkC.word;
     arg0->unk34 = entry->unk2A + func_801A1674(entry->unk2C);
+    // The match needs the loop to count down.
     for (count = entry->unk30; count > 0; count--) {
         func_801A6AD8(arg0);
     }
@@ -3346,9 +3373,10 @@ void func_801A6AD8(D_801DBD38_Struct_UnkC0_Struct_Unk20 *arg0) {
     s32 index;
     s32 angle;
     s32 distance;
+
     index = D_801DBD1C->unk84.structPtr->unk1C++;
-    angle = index % entry->unk2E;
-    record = GET_OFFSET(D_801DBD1C_Struct_Unk8C, D_801DBD1C->unk8C, angle * sizeof(D_801DBD1C_Struct_Unk8C));
+    index %= entry->unk2E;
+    record = &D_801DBD1C->unk8C[index];
     record->unk18 = 1;
     record->unk19 = entry->unk32;
     record->unk0 = arg0->unk4;
@@ -3446,6 +3474,7 @@ void func_801A6DF0(struct EffectAttachment *arg0, D_801DBD38_Struct_UnkC0_Struct
             SetRotMatrix(matrix);
             SetTransMatrix(matrix);
             total = *stream++;
+            // The match needs the loops below to count down.
             for (value.stream = stream; total > 0; total--) {
                 coord = value.stream[0];
                 source->vx = coord;
@@ -3517,6 +3546,7 @@ void func_801A71C8(void) {
     case 5:
     case 6:
     case 7:
+        // The match needs the loops below to count down.
         for (; count > 0; particle++, count--) {
             value.record = particle->unk0;
             if (value.record != NULL) {
@@ -3642,7 +3672,7 @@ void func_801A74B4(void) {
             break;
         }
         setlen(tile, 2);
-        *(s32 *)&tile->r0 = ((s32 *)D_801DBD1C->unk4C)[record->unk19] | FUNC_801A74B4_CODE;
+        *(s32 *)&tile->r0 = D_801DBD1C->unk4C.wordPtr[record->unk19] | FUNC_801A74B4_CODE;
         if (entry->unk8 == 6) {
             angle = record->unk8 >> 4;
             radius = record->unk0 >> 8;
@@ -3836,11 +3866,11 @@ void func_801A7CFC(void) {
                 depth += RotTransPers(&D_801DBD1C->unkF0.sv, (s32 *)&poly3->x2, &D_801DBD1C->unkF0.vec.pad,
                                       &D_801DBD1C->unkF0.vec.pad);
                 setlen(poly3, 7);
-                *(s32 *)&poly3->r0 = ((s32 *)D_801DBD1C->unk48)[particle->unk2E] | FUNC_801A7CFC_CODE_FT3;
+                *(s32 *)&poly3->r0 = D_801DBD1C->unk48.wordPtr[particle->unk2E] | FUNC_801A7CFC_CODE_FT3;
                 *(u16 *)&poly3->u0 = triangle->unk8;
                 *(u16 *)&poly3->u1 = triangle->unkC;
                 *(u16 *)&poly3->u2 = triangle->unk6;
-                poly3->tpage = triangle->unkE | 0x20;
+                poly3->tpage = triangle->unkE | FUNC_801A7CFC_TPAGE_FLAG_20;
                 poly3->clut = triangle->unkA;
                 func_801A5420(depth / 3 >> 2, (u32 *)poly3);
                 prim = (u8 *)(poly3 + 1);
@@ -3868,12 +3898,12 @@ void func_801A7CFC(void) {
                 depth += RotTransPers(&D_801DBD1C->unkF0.sv, (s32 *)&poly4->x3, &D_801DBD1C->unkF0.vec.pad,
                                       &D_801DBD1C->unkF0.vec.pad);
                 setlen(poly4, 9);
-                *(s32 *)&poly4->r0 = ((s32 *)D_801DBD1C->unk48)[particle->unk2E] | FUNC_801A7CFC_CODE_FT4;
+                *(s32 *)&poly4->r0 = D_801DBD1C->unk48.wordPtr[particle->unk2E] | FUNC_801A7CFC_CODE_FT4;
                 *(u16 *)&poly4->u0 = quad->unk8;
                 *(u16 *)&poly4->u1 = quad->unkC;
                 *(u16 *)&poly4->u2 = quad->unk10;
                 *(u16 *)&poly4->u3 = quad->unk12;
-                poly4->tpage = quad->unkE | 0x20;
+                poly4->tpage = quad->unkE | FUNC_801A7CFC_TPAGE_FLAG_20;
                 poly4->clut = quad->unkA;
                 func_801A5420(depth / 4 >> 2, (u32 *)poly4);
                 prim = (u8 *)(poly4 + 1);
@@ -4066,17 +4096,17 @@ void func_801A87FC(void) {
 }
 
 void func_801A8804(void) {
-    D_801DBD1C->unk48 = 0;
+    D_801DBD1C->unk48.word = 0;
     D_801DBD1C->unk44.word = 0;
     D_801DBD1C->unk40 = 0;
-    D_801DBD1C->unk4C = D_801DBD38->unkB8[1].ptr;
+    D_801DBD1C->unk4C.ptr = D_801DBD38->unkB8[1].ptr;
     func_801A299C();
     func_801A8A90(NULL);
 }
 
 void func_801A884C(void) {
-    D_801DBD1C->unk4C = D_801DBD38->unkB8[1].ptr;
-    D_801DBD1C->unk48 = 0;
+    D_801DBD1C->unk4C.ptr = D_801DBD38->unkB8[1].ptr;
+    D_801DBD1C->unk48.word = 0;
     D_801DBD1C->unk44.word = 0;
     D_801DBD1C->unk40 = 0;
     func_801A2A48();
@@ -4086,8 +4116,8 @@ void func_801A884C(void) {
 void func_801A8894(void) {
     s16 *dest;
 
-    D_801DBD1C->unk4C = D_801DBD38->unkB8[1].ptr;
-    D_801DBD1C->unk48 = 0;
+    D_801DBD1C->unk4C.ptr = D_801DBD38->unkB8[1].ptr;
+    D_801DBD1C->unk48.word = 0;
     D_801DBD1C->unk44.word = 0;
     D_801DBD1C->unk40 = 0;
     func_801A2CE8();
@@ -4113,8 +4143,8 @@ void func_801A891C(void) {
     MulMatrix2(&D_801DBEC8[0].mtx, matrix);
     SetRotMatrix(matrix);
     unk5C = D_801DBD1C;
-    unk5C->unk40 = unk5C->unk44.word = unk5C->unk48 = D_801DBD38->unkB8[0].word;
-    unk5C->unk4C = D_801DBD38->unkB8[1].ptr;
+    unk5C->unk40 = unk5C->unk44.word = unk5C->unk48.word = D_801DBD38->unkB8[0].word;
+    unk5C->unk4C.ptr = D_801DBD38->unkB8[1].ptr;
     func_801A8A90(NULL);
 }
 
@@ -4126,10 +4156,10 @@ void func_801A8A00(void) {
     rotation->vy = src->unk8C.vy;
     rotation->vz = 0;
     func_801A2F20(&src->unk94, rotation, src->unk8C.vz * 16, 0);
-    D_801DBD1C->unk48 = 0;
+    D_801DBD1C->unk48.word = 0;
     D_801DBD1C->unk44.word = 0;
     D_801DBD1C->unk40 = 0;
-    D_801DBD1C->unk4C = D_801DBD38->unkB8[1].ptr;
+    D_801DBD1C->unk4C.ptr = D_801DBD38->unkB8[1].ptr;
     func_801A8A90(NULL);
 }
 

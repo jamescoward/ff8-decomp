@@ -3990,6 +3990,7 @@ void func_801AB8C8(void) {
     EffectAnim *anim = D_801C9CA4->unkCC;
     SubEntry *parts = anim->parts;
 
+    // The original reads this byte as signed, unlike the shared type.
     if (D_801C9CAC->unk3A < (s8)anim->unk010) {
         func_800BFE1C(&parts[D_801C9CAC->unk3A]);
         D_801C9CAC->unk3A++;

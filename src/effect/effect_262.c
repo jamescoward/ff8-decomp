@@ -24,6 +24,12 @@
 #include "peripherals/vibration.h"
 #include "battle/bc_object12b.h"
 
+// What BattleEffectSlot's unk078 points at here: a matrix at 0x24.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x24];
+    /** 0x24 */ MATRIX unk24;
+} func_801A4258_unk78;
+
 #define D_801E13F8_VALUE_7654 0x7654
 #define D_801E1404_FLAG_80 0x80
 #define D_801E1404_VALUE_FF 0xFF
@@ -3776,6 +3782,7 @@ void func_801A87F8(void) {
     EffectAnim *anim = D_801E13E0->unkCC;
     SubEntry *parts = anim->parts;
 
+    // The original reads this byte as signed, unlike the shared type.
     if (D_801E13E8->unk3A < (s8)anim->unk010) {
         func_800BFE1C(&parts[D_801E13E8->unk3A]);
         D_801E13E8->unk3A++;

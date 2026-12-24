@@ -23,11 +23,35 @@
 #include "battle/bc_object2.h"
 #include "effect/gte_func_801934CC.h"
 
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ VECTOR unk20;
+} func_801A4A30_work;
+
+#define FUNC_801A4A30_UNK_100 0x100
+
+// EffectSkeleton's count is a byte, and func_801A4A30 also reads it with the byte after it as one halfword.
+typedef struct {
+    /** 0x00 */ union {
+        /** 0x00 */ u16 hw;
+        /** 0x00 */ u8 b;
+    } unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 pad4[4];
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ EffectJoint entries[0];
+} func_801A4A30_skeleton;
+
 #define D_801E93F8_VALUE_7654 0x7654
 #define D_801E9404_FLAG_80 0x80
 #define D_801E9404_VALUE_FF 0xFF
 #define D_801E9484_VALUE_FF 0xFF
 #define D_801E9484_FLAG_80 0x80
+#define FUNC_801A3234_FLAG_8000 0x8000
+#define FUNC_801A2D74_FLAG_8000 0x8000
 #define FUNC_801A11DC_VALUE_FFF0 0xFFF0
 #define FUNC_801A11DC_FLAG_4000 0x4000
 #define FUNC_801A11DC_MASK_3FFF 0x3FFF
@@ -1737,12 +1761,13 @@ void func_801A2D74(s16 *arg0, func_801A3234_entry *arg1, s32 arg2) {
     s32 saturation;
     s32 hue;
 
+    // The match needs the loop to count down.
     for (; arg2 > 0; arg2--) {
         max = *arg0;
         red = max & 0x1F;
         green = (max & 0x3E0) >> 5;
         blue = (max & 0x7C00) >> 10;
-        entry->unk6 = max & 0x8000;
+        entry->unk6 = max & FUNC_801A2D74_FLAG_8000;
         max = green;
         if (red >= green) {
             max = red;
@@ -1799,12 +1824,13 @@ void func_801A3234(s16 *arg0, func_801A3234_entry *arg1, s32 arg2) {
     s32 saturation;
     s32 hue;
 
+    // The match needs the loop to count down.
     for (; arg2 > 0; arg2--) {
         max = *arg0;
         red = max & 0x1F;
         green = (max & 0x3E0) >> 5;
         blue = (max & 0x7C00) >> 10;
-        entry->unk6 = max & 0x8000;
+        entry->unk6 = max & FUNC_801A3234_FLAG_8000;
         max = green;
         if (red >= green) {
             max = red;
@@ -1871,6 +1897,7 @@ void func_801A33D4(func_801A3234_entry *arg0, s16 *arg1, s32 arg2) {
     } else if (ratio < 0) {
         ratio = 0;
     }
+    // The match needs the loop to count down.
     for (; arg2 > 0; arg2--) {
         hue = entry->unk0;
         if (hue < target) {
@@ -2976,11 +3003,11 @@ void func_801A6DA0(void) {
     func_801A3234_entry *entries;
     s32 count;
 
-    if (D_801E93F4->unkB8[1].word == 0) {
+    if (D_801E93F4->unkB8[1].entryPtr == NULL) {
         rect = D_801E93F4->unkB8[0].ptr;
         count = rect[2] * rect[3];
         entries = func_801A1604(count * sizeof(func_801A3234_entry));
-        D_801E93F4->unkB8[1].word = (s32)entries;
+        D_801E93F4->unkB8[1].entryPtr = entries;
         func_801A3234(D_801E93F4->unkB8[3].ptr, entries, count);
     }
     rect = D_801E93F4->unkB8[0].ptr;
@@ -2989,7 +3016,7 @@ void func_801A6DA0(void) {
     D_801E93D8->unkF0.fields.unk8 = D_801E93F4->unk94.vy;
     D_801E93D8->unkF0.fields.unkC.word = D_801E93F4->unk94.vz;
     D_801E93D8->unkF0.fields.unk4 = D_801E93F4->unk8C.vx;
-    func_801A33D4((func_801A3234_entry *)D_801E93F4->unkB8[1].word, D_801E93F4->unkB8[3].ptr, count);
+    func_801A33D4(D_801E93F4->unkB8[1].entryPtr, D_801E93F4->unkB8[3].ptr, count);
     func_801A2818((RECT *)rect, (u16 *)D_801E93F4->unkB8[3].ptr);
 }
 

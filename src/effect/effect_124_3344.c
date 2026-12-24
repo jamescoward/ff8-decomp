@@ -23,6 +23,12 @@
 #include "effect/effect_124_3344.h"
 #include "effect/gte_func_801A459C.h"
 
+#define FUNC_801A3A7C_FLAG_1 0x1
+#define FUNC_801A3A7C_FLAG_2 0x2
+#define FUNC_801A3A7C_FLAG_4 0x4
+#define FUNC_801A3A7C_FLAG_8 0x8
+#define FUNC_801A3A7C_FLAG_10 0x10
+
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
@@ -264,6 +270,7 @@ void func_801A3A7C(s16 **arg0, func_801A3A7C_vertex **arg1, func_801A3878_arg1 *
     s32 wave;
 
     count = *stream++;
+    // The match needs the loop to count down.
     while (--count != -1) {
         gte_func_801A459C(stream);
         gte_rtps();
@@ -272,7 +279,7 @@ void func_801A3A7C(s16 **arg0, func_801A3A7C_vertex **arg1, func_801A3878_arg1 *
         gte_stszotz(&arg2->unk24[0].unk4);
         if (arg2->unk24[0].unk4 == 0) {
             // Both bytes of unk6 are stored as one halfword.
-            *(s16 *)out->unk6 = 0x10;
+            *(s16 *)out->unk6 = FUNC_801A3A7C_FLAG_10;
         } else {
             dy = arg2->unk24[0].unk0.vy - arg2->unk5C;
             dx = arg2->unk24[0].unk0.vx - arg2->unk5A;
@@ -298,14 +305,14 @@ void func_801A3A7C(s16 **arg0, func_801A3A7C_vertex **arg1, func_801A3878_arg1 *
                 arg2->unk24[0].unk0.vy = arg2->unk5C + ((dy * scale) >> 12);
             }
             if (arg2->unk24[0].unk0.vx < arg2->unk14) {
-                *(u16 *)&arg2->unk24[0].unk6 |= 1;
+                *(u16 *)&arg2->unk24[0].unk6 |= FUNC_801A3A7C_FLAG_1;
             } else if (arg2->unk24[0].unk0.vx >= arg2->unk18) {
-                *(u16 *)&arg2->unk24[0].unk6 |= 2;
+                *(u16 *)&arg2->unk24[0].unk6 |= FUNC_801A3A7C_FLAG_2;
             }
             if (arg2->unk24[0].unk0.vy < arg2->unk16) {
-                *(u16 *)&arg2->unk24[0].unk6 |= 4;
+                *(u16 *)&arg2->unk24[0].unk6 |= FUNC_801A3A7C_FLAG_4;
             } else if (arg2->unk24[0].unk0.vy >= arg2->unk1A) {
-                *(u16 *)&arg2->unk24[0].unk6 |= 8;
+                *(u16 *)&arg2->unk24[0].unk6 |= FUNC_801A3A7C_FLAG_8;
             }
             *out = arg2->unk24[0];
         }

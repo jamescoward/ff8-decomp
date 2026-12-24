@@ -268,8 +268,8 @@ s32 func_801A3184(BattleEffectSlot *arg0, func_800BB368_out *arg1, u32 arg2, s32
     work->unk20.unk16 = 0;
     work->unk20.unk1A = 216;
 
-    *(s32 *)&work->unk20.unk1C.cv = arg0->unk028.word;
-    *(u32 *)&work->unk20.unk28 = 0;
+    work->unk20.unk1C.word = arg0->unk028.word;
+    *(u32 *)&work->unk20.unk28 = 0; // the original clears all four bytes at once // the original clears all four bytes at once
     work->unk20.unk24 = 0;
     work->unk20.unk20 = arg0->unk07C;
     work->unk20.unk10 = arg3;

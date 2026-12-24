@@ -213,7 +213,6 @@ typedef struct {
     /** 0x0C */ D_801BCC4C_Struct_UnkC unkC;
 } D_801BCC4C_Struct;
 
-#define D_801BCC4C_STRUCT_UNK8_FLAG_2000 0x2000
 #define D_801BCC4C_STRUCT_UNKA_FLAG_8000 0x8000
 
 typedef struct {

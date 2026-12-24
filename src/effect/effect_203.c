@@ -24,6 +24,22 @@
 #include "peripherals/vibration.h"
 #include "battle/bc_object14.h"
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x60];
+    /** 0x60 */ s32 unk60;
+    /** 0x64 */ s32 unk64;
+    /** 0x68 */ u8 pad68[0x18];
+    /** 0x80 */ s32 unk80;
+    /** 0x84 */ s32 unk84;
+    /** 0x88 */ u8 pad88[0x8];
+    /** 0x90 */ s32 unk90;
+    /** 0x94 */ s32 unk94;
+} func_80195BF4_scratch;
+
+#define FUNC_80195BF4_CODE_FT4 0x2E000000
+#define FUNC_80195BF4_MASK_3C0 0x3C0
+#define FUNC_80195BF4_FLAG_100 0x100
+#define FUNC_80195BF4_TPAGE_FLAG_100 0x100
 #define D_801C3BF4_VALUE_7654 0x7654
 #define D_801C3C00_FLAG_80 0x80
 #define D_801C3C00_VALUE_FF 0xFF
@@ -2655,8 +2671,8 @@ void func_80195BF4(void) {
         D_801C3BF0->unkB8[3].word = -1;
     } else {
         poly = (POLY_FT4 *)D_801C3BDC->unk7C;
-        scratch->unk80 = ((scratch->unk90 & 0x3C0) >> 6) | ((position[1] & 0x100) >> 4) | D_801C3BF0->unk8C.pad | 0x100;
-        scratch->unk84 = D_801C3BF0->unkCC | 0x2E000000;
+        scratch->unk80 = ((scratch->unk90 & FUNC_80195BF4_MASK_3C0) >> 6) | ((position[1] & FUNC_80195BF4_FLAG_100) >> 4) | D_801C3BF0->unk8C.pad | FUNC_80195BF4_TPAGE_FLAG_100;
+        scratch->unk84 = D_801C3BF0->unkCC | FUNC_80195BF4_CODE_FT4;
         scratch->unk60 = D_801C3BF0->unk94.vx;
         scratch->unk64 = D_801C3BF0->unk94.vy;
         for (i = 0; i < 5; i++) {
