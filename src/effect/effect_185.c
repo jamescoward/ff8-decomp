@@ -5,6 +5,7 @@
 #include "common.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object16.h"
 #include "effect/gte_func_801A0774.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/libc.h"
@@ -61,6 +62,8 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
     /** 0x1E */ s16 unk1E;
 } D_801AFD2C_Struct;
+
+extern s32 D_8019EDEC[];
 
 extern s32 D_801A2A1C[];
 
@@ -263,6 +266,7 @@ void func_801979A8(s32 arg0);
 s32 func_80197D30(D_801B0E14_Node *arg0);
 s32 func_80198714(D_801B0E14_Node *arg0);
 s32 func_80199E58(D_801B0E14_Node *arg0);
+s32 func_8019AFD4(D_801B0E14_Node *arg0);
 s32 func_8019BE18(D_801B0E14_Node *arg0);
 s32 func_8019C078(D_801B0E14_Node *arg0);
 s32 func_8019C71C(D_801B0E14_Node *arg0);
@@ -1029,7 +1033,50 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019A54C);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019A970);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019AFD4);
+s32 func_8019AFD4(D_801B0E14_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+
+    rot.vx = 0;
+    rot.vy = 0;
+    rot.vz = arg0->unk18;
+    RotMatrixYXZ(&rot, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vy = arg0->unk1C;
+    scale.vz = arg0->unk20;
+    ScaleMatrix(&mtx, &scale);
+    CompMatrix(&D_801B0E54, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_8019EDEC;
+    prim->unk08.word = 0;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+    if (arg0->unkC >= 22) {
+        prim->depth = (arg0->unkC - 22) * 409;
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+    D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk18 += arg0->unk1A;
+    arg0->unk1C += arg0->unk1E;
+    if (arg0->unk1C >= 28672) {
+        arg0->unk1C = 28672;
+    }
+    arg0->unk20 += arg0->unk22;
+    if (arg0->unk20 >= 28672) {
+        arg0->unk20 = 28672;
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 31) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019B1AC);
 
