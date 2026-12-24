@@ -109,6 +109,10 @@ PLACEHOLDER_NAME_RE = re.compile(r"(?:func|D|jtbl)_[0-9A-F]{8}$")
 SOURCES_TRIED = 200
 FAILED_BEFORE = "doesn't build or match as a copy (not tried again: the C hasn't changed)"
 
+# The two globals that hold the next free primitive: battle.bin's is a word, the effects' own a pointer.
+WORD_CURSOR = "D_800FA5F0"
+POINTER_CURSOR = "g_effectPrimCursor"
+
 ASM_ROOT = ROOT
 
 
@@ -350,8 +354,8 @@ def named_changes(src, dst):
 
 
 def overlay_names(src_binary, dst_binary, cache={}):
-    """What dst_binary calls the symbols of src_binary that any function with the same code in
-    both refers to, for those that all of them agree on."""
+    """What dst_binary calls the functions of src_binary that have the same code in both, and the
+    symbols those refer to, for those that all of them agree on."""
     if (src_binary, dst_binary) in cache:
         return cache[src_binary, dst_binary]
     out, clash = {}, set()
@@ -363,7 +367,8 @@ def overlay_names(src_binary, dst_binary, cache={}):
             b = [m for m in grp["members"] if m["binary"] == dst_binary]
             if len(a) != 1 or len(b) != 1:
                 continue
-            for old, new in (rename_map(a[0]["asm"], b[0]["asm"]) or {}).items():
+            pairs = [(a[0]["name"], b[0]["name"])] + list((rename_map(a[0]["asm"], b[0]["asm"]) or {}).items())
+            for old, new in pairs:
                 if out.setdefault(old, new) != new:
                     clash.add(old)
     cache[src_binary, dst_binary] = {old: new for old, new in out.items() if old not in clash}
@@ -559,6 +564,11 @@ def bring_globals(body, names, src_path, dst_path, effect, declared, target_text
             continue
         if home:
             out.append({"path": home[0], "name": new, "text": None, "includes": []})
+            continue
+        shared = [i for i in shared_headers() if re.search(
+            r"^extern\b[^;(]*\b%s\s*;" % re.escape(new), strip_comments(open(header_path(i), errors="replace").read()), re.M)]
+        if shared:
+            out.append({"path": header_path(shared[0]), "name": new, "text": None, "includes": []})
             continue
         old = old_of[new]
         for where, text in texts:
@@ -812,8 +822,8 @@ def plan_copy(src, dst, empty=False):
     names[src["name"]] = dst_name
     # A comment on a line of its own leaves an empty line behind.
     body = re.sub(r"\n{3,}", "\n\n", strip_comments(body))
-    # A constant named after a symbol that this function doesn't refer to itself.
-    for base in sorted(set(re.findall(r"\b(D_[0-9A-F]{8})_\w+", body)) - set(names)):
+    # A constant or type named after a symbol that this function doesn't refer to itself.
+    for base in sorted(set(re.findall(r"\b((?:D|func)_[0-9A-F]{8})_\w+", body)) - set(names)):
         if base in overlay_names(src["binary"], dst["binary"]):
             names[base] = overlay_names(src["binary"], dst["binary"])[base]
     values = immediates(src["asm"], dst["asm"])
@@ -824,6 +834,10 @@ def plan_copy(src, dst, empty=False):
         if body is None:
             return None, "the values that differ from the near copy aren't literals in its C"
     body = renamer(names)(body)
+    if names.get(WORD_CURSOR) == POINTER_CURSOR:
+        # The casts that a cursor kept as a word needs go when it is a pointer.
+        body = re.sub(r"\b%s = \(s32\)" % POINTER_CURSOR, POINTER_CURSOR + " = ", body)
+        body = re.sub(r"\((?:\w+ )+\*\)%s\b" % POINTER_CURSOR, POINTER_CURSOR, body)
     path = target_file(dst["binary"], dst_name)
     if path is None:
         return None, "no INCLUDE_ASM for %s" % dst_name
