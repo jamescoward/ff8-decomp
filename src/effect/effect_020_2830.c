@@ -11,7 +11,7 @@ void func_801A2C00(EffectEntity *entity);
 void func_801A2830(EffectEntity *entity);
 void func_801A2878(EffectEntity *entity);
 void func_801A2EBC(EffectEntity *entity);
-void func_801A2F14(EffectEntity *entity);
+static void func_801A2F14(EffectEntity *entity);
 
 void func_801A2830(EffectEntity *entity) {
     if (D_801D0300 == 0) {
@@ -57,7 +57,9 @@ void func_801A2EBC(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_2830", func_801A2F14);
+static void func_801A2F14(EffectEntity *entity) {
+    func_801A2C00(entity);
+}
 
 static void func_801A2F34(EffectEntity *entity) {
 }
