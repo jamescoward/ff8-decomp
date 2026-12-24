@@ -2524,11 +2524,12 @@ void func_80195360(struct EffectAttachment *arg0, MATRIX *arg1) {
 
 #ifdef NON_MATCHING
 void func_801953DC(s16 *arg0, func_800BB368_out *arg1) {
+    D_801A7584_Struct *scratch = D_801A7584;
     s32 count = (u16)*arg0++;
 
-    D_801A7584->unkF0.fields.unk0.word = count;
-    D_801A7584->unkF0.fields.unk4 = (s32)arg0;
-    D_801A7584->unkF0.fields.unk8 = (s32)arg1;
+    scratch->unkF0.fields.unk0.word = count;
+    scratch->unkF0.fields.unk4 = (s32)arg0;
+    scratch->unkF0.fields.unk8 = (s32)arg1;
     do {
         gte_func_801A459C(arg0);
         gte_rtps();
@@ -2538,8 +2539,8 @@ void func_801953DC(s16 *arg0, func_800BB368_out *arg1) {
         gte_stsz(&arg1->unk4);
         count--;
     } while (count > 0);
-    D_801A7584->unkF0.fields.unkC.word = (s32)arg1;
-    D_801A7584->unkF0.fields.unk8 = (s32)arg0;
+    scratch->unkF0.fields.unkC.word = (s32)arg1;
+    scratch->unkF0.fields.unk8 = (s32)arg0;
 }
 #else
 INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_801953DC);

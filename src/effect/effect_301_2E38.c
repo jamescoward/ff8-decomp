@@ -12,6 +12,8 @@
 #include "battle/bc_object11.h"
 #include "battle/bc_object14.h"
 #include "effect/effect_301_2E38.h"
+#include "effect/lib/emit_common.h"
+#include "psxsdk/inline_c.h"
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -128,7 +130,98 @@ s32 func_801A48B4(func_801A48B4_arg0 *arg0);
 void func_801A3E90(func_801A3CE0_arg1 *arg0);
 s32 func_801A34DC(func_801A3CE0_arg1 *arg0, s32 arg1);
 
-INCLUDE_ASM("asm/ovl/effect_301/nonmatchings/effect_301_2E38", func_801A2E38);
+void *func_801A2E38(BattleSpritePrim *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    BattleSprite *sprite = arg0->sprites;
+    s32 count = arg0->spriteCount;
+    POLY_FT4 *p = arg3;
+    s32 i;
+    s32 flags;
+    s32 w;
+    s32 h;
+    s32 uv;
+
+    for (i = 0; i < count; i++, sprite++) {
+        arg0->m.m[2][1] = 0;
+        arg0->m.m[2][0] = 0;
+        arg0->m.m[1][2] = 0;
+        arg0->m.m[1][0] = 0;
+        arg0->m.m[0][2] = 0;
+        arg0->m.m[0][1] = 0;
+        arg0->m.m[2][2] = ONE;
+        flags = sprite->flags;
+        arg0->m.m[0][0] = sprite->scaleX;
+        // The match needs these two cleared again.
+        arg0->m.m[1][0] = 0;
+        arg0->m.m[0][1] = 0;
+        arg0->m.m[1][1] = sprite->scaleY;
+        w = sprite->w;
+        h = sprite->h;
+        arg0->corners[2].vx = -(w << 3);
+        arg0->corners[0].vx = -(w << 3);
+        arg0->corners[3].vx = w << 3;
+        arg0->corners[1].vx = w << 3;
+        arg0->corners[1].vy = -(h << 3);
+        arg0->corners[0].vy = -(h << 3);
+        arg0->corners[3].vy = h << 3;
+        arg0->corners[2].vy = h << 3;
+        arg0->m.t[0] = (sprite->x << 4) + (w << 3);
+        arg0->m.t[1] = (sprite->y << 4) + (h << 3);
+        arg0->m.t[2] = 0;
+        gte_SetRotMatrix(&arg0->mtx);
+        gte_ldclmv(&arg0->m.m[0][0]);
+        gte_rtir();
+        setlen(p, 9);
+        // The sprite's first two words are laid out like the packet's colour and texture words.
+        *(u32 *)&p->r0 = *(u32 *)&sprite->w;
+        gte_stclmv(&arg0->m.m[0][0]);
+        gte_ldclmv(&arg0->m.m[0][1]);
+        gte_rtir();
+        *(u32 *)&p->u0 = *(u32 *)&sprite->u;
+        gte_stclmv(&arg0->m.m[0][1]);
+        gte_ldclmv(&arg0->m.m[0][2]);
+        gte_rtir();
+        p->u2 = sprite->u;
+        gte_stclmv(&arg0->m.m[0][2]);
+        gte_SetTransMatrix(&arg0->mtx);
+        gte_ldlv0(arg0->m.t);
+        gte_rt();
+        p->v1 = sprite->v;
+        gte_stlvnl(arg0->m.t);
+        gte_SetRotMatrix(&arg0->m);
+        gte_SetTransMatrix(&arg0->m);
+        gte_ldv3(&arg0->corners[0], &arg0->corners[1], &arg0->corners[2]);
+        gte_rtpt();
+        uv = sprite->u + w;
+        if (uv > 0xFF) {
+            uv = 0xFF;
+        }
+        p->u3 = uv;
+        p->u1 = uv;
+        gte_stflg(&arg0->gteFlag);
+        if (!(arg0->gteFlag & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+            p->tpage = flags & BATTLE_SPRITE_TPAGE_MASK;
+            gte_stsxy3(&p->x0, &p->x1, &p->x2);
+            gte_ldv0(&arg0->corners[3]);
+            gte_rtps();
+            uv = sprite->v + h;
+            if (uv > 0xFF) {
+                uv = 0xFF;
+            }
+            p->v3 = uv;
+            p->v2 = uv;
+            gte_stsxy(&p->x3);
+            gte_avsz4();
+            gte_stotz(&arg0->otz);
+            // The original overwrites the shift here, so the next sprite is shifted by this one's depth.
+            arg2 = (arg0->otz >> arg2) - 64;
+            if (arg2 > 0) {
+                addPrim(&arg1[arg2], p);
+                p++;
+            }
+        }
+    }
+    return p;
+}
 
 INCLUDE_ASM("asm/ovl/effect_301/nonmatchings/effect_301_2E38", func_801A3258);
 

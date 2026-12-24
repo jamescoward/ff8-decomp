@@ -12,6 +12,8 @@ typedef struct {
     /** 0x28 */ SVECTOR *unk28;
 } func_801A2398_arg2;
 
+extern MATRIX D_801AB204;
+
 void func_801A2398(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2);
 
 #endif
