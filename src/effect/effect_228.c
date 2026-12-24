@@ -22,6 +22,7 @@
 #include "battle/bc_object2.h"
 #include "effect/gte_func_801934CC.h"
 #include "battle/bc_object12b.h"
+#include "peripherals/vibration.h"
 
 #define D_801BCC54_VALUE_7654 0x7654
 #define D_801BCC60_FLAG_80 0x80
@@ -246,6 +247,21 @@ typedef union {
     MATRIX *mtx;
 } func_801AD66C_parent;
 
+// The match needs one local for the file, the counter, the matrix and the vectors written; separate ones change
+// the registers.
+typedef union {
+    D_801BC6D0_Struct *file;
+    s32 word;
+    MATRIX *matrix;
+    SVECTOR *vector;
+} func_801A86F0_value;
+
+// The match needs one local for both the entry and the script pointer.
+typedef union {
+    D_801BCC50_Struct *entry;
+    s16 *args;
+} func_801A86F0_source;
+
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
 static void func_801A00F0(void);
@@ -317,6 +333,7 @@ static void func_801AE360(void);
 static void func_801AEC54(void);
 static void func_801AEE44(void);
 
+void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 
@@ -3843,7 +3860,81 @@ void func_801A8534(void) {
 void func_801A86E8(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_228/nonmatchings/effect_228", func_801A86F0);
+void func_801A86F0(void) {
+    func_801A86F0_value value;
+    s32 xy;
+    u16 z;
+    s32 targetXy;
+    u16 targetZ;
+    s32 id;
+    func_801A86F0_source source;
+    D_801BCC50_Struct *target;
+
+    switch (D_801BCC38->unk4A >> 12) {
+    case 8:
+        func_800BD594();
+        break;
+    case 1:
+        value.file = D_801BC6D0[0];
+        func_800C3BE0((u8 *)value.file + value.file->unk20);
+        break;
+    case 2:
+        value.file = D_801BC6D0[0];
+        id = ((u8 *)D_801BCC54)[2];
+        D_801BCC44->unk168[id] =
+            startVibration((u8 *)value.file + value.file->unk24, ((u8 *)D_801BCC54)[3] + 1, 0x80);
+        break;
+    case 3:
+        for (value.word = 0; value.word < D_801BCC44_STRUCT_UNK168_COUNT; value.word++) {
+            id = D_801BCC44->unk168[value.word];
+            if (id != 0) {
+                stopVibration(id);
+            }
+        }
+        break;
+    case 4:
+        D_800E3D80 = D_800E3D70;
+        D_800E3D88 = D_800E3D78;
+        D_800F02EA = D_800FA500;
+        D_800F02B8 = D_800F02A0;
+        break;
+    case 5:
+        value.matrix = &D_800F1A30;
+        func_801A15C0(value.matrix, &D_801BD7A0[0].mtx);
+        value.matrix->t[0] = D_801BCC50->unk94.vx;
+        value.matrix->t[1] = D_801BCC50->unk94.vy;
+        value.matrix->t[2] = D_801BCC50->unk94.vz;
+        break;
+    case 6:
+        func_800B7D20(1);
+        break;
+    case 7:
+        func_800B7D20(0);
+        break;
+    default:
+        if (!(D_801BCC4C->unk8.half[0] & D_801BCC4C_STRUCT_UNK8_FLAG_2000)) {
+            source.entry = D_801BCC50;
+            value.vector = &D_800E3D70;
+            // The match needs vx and vy copied as one word, here and below.
+            xy = *(s32 *)&source.entry->unk94.vx;
+            z = source.entry->unk94.vz;
+            *(s32 *)&value.vector->vx = xy;
+            value.vector->vz = z;
+            D_800FA500 = source.entry->unk8C.vx;
+            D_800F02A0 = source.entry->unk8C.vy;
+            source.args = D_801BCC54 + 1;
+            // The match needs the address set before the call.
+            value.vector = &D_800E3D78;
+            target = func_801A11DC(*source.args);
+            targetXy = *(s32 *)&target->unk94.vx;
+            targetZ = target->unk94.vz;
+            *(s32 *)&value.vector->vx = targetXy;
+            value.vector->vz = targetZ;
+        }
+        break;
+    }
+    D_801BCC54 += 2;
+}
 
 void func_801A899C(void) {
     // The match needs a pointer to the field, stepped separately; indexing drops the D_801BCC54 reload.

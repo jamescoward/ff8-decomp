@@ -6,14 +6,34 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_234/nonmatchings/effect_234/func_801A4B74": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "On the first call creates a model from a file or as a copy of a battle model. On every call it places the model, fills a table of 256 sine and cosine shifts and draws the model, and any second attached model, with them."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_234/nonmatchings/effect_234/func_801A4DCC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws every visible part of a model: it loads the matrix of each joint, has that joint's vertices shifted and projected by another function, and then draws the part's faces."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_234/nonmatchings/effect_234/func_801A4FB4": {
-  "attempts": 0,
+  "attempts": 1,
   "best_diff": 18,
   "model": "opus",
   "notes": [
-   "$s1 and $s2 trade places between the output pointer and the walked input."
+   "$s1 and $s2 trade places between the output pointer and the walked input.",
+   "Moves a list of vertices into place, shifts each one sideways by a sine and cosine value chosen by its height, and then projects them to the screen. It stores where the input and output lists end."
   ],
-  "status": "stuck",
+  "status": "nonmatching",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_234/nonmatchings/effect_234/func_801A5C0C": {

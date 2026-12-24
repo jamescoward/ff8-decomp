@@ -6,6 +6,34 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_205/nonmatchings/effect_205/func_80191758": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Builds a view from the given position and angles and draws one battle model into a separate draw list, with the blue part of the background colour set to 8. It then adds that list to the main one and restores the normal drawing area."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_205/nonmatchings/effect_205/func_801919C4": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Builds a view from the given position and angles and draws one battle model into a separate draw list with its own drawing area. It also draws a small red rectangle in video memory whose brightness is 80 minus a stored value."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_205/nonmatchings/effect_205/func_80192F30": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Finds how far a model's joints reach on the ground and draws an eight sided shape of that size at a given height. It goes from a given grey in the middle to black at the edge and is drawn only when facing the viewer."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_205/nonmatchings/effect_205/func_801947C0": {
   "attempts": 1,
   "best_diff": 0,
@@ -24,6 +52,24 @@
    "For the battle slot picked by byte 0x1B of D_801B5528, it adds the angles at 0x8C to the slot's stored angles and writes the result to the slot. It measures how far that rotation moves a point on the slot's model skeleton, and sets the slot's position to its stored position plus the offset at 0x94, minus that movement, so the point stays in place. On its first run it also sets slot flag 0x1000 and rotates the slot's starting offset by the negated angles into the vector at 0xBC. It ends by calling func_80195108 with the slot, the matrix and the new position. No caller appears in the split asm."
   ],
   "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_205/nonmatchings/effect_205/func_80195108": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Finds how far a battle model's joints reach on the ground and draws an eight sided shaded shape of that size below it, moved by a given offset. It uses the model's own colour in the middle and fades to black at the edge."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_205/nonmatchings/effect_205/func_801954A8": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "On the first call sets a flag on a battle model, makes a copy of it and stores the position and angles of another entry. On every call it draws the copy moved and turned by the amount that entry has changed since then."
+  ],
+  "status": "nonmatching",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_205/nonmatchings/effect_205/func_80195D8C": {

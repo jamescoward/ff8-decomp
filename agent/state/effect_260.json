@@ -8,6 +8,15 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_260/nonmatchings/effect_260_53B8/func_801A64F4": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Projects all vertices in the visible parts of a battle model, with the model's height treated as zero, and writes the largest and the smallest vertical value it finds to the given pair of numbers."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_260/nonmatchings/effect_260_53B8/func_801A6988": {
   "attempts": 0,
   "best_diff": 0,

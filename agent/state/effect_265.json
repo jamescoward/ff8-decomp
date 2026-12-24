@@ -16,6 +16,16 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_265/nonmatchings/effect_265/func_801A5FE8": {
+  "attempts": 1,
+  "best_diff": 52,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: Both packet length stores are `ori $v0,$zero,7` (or 9) then `sb $v0,3($sN)`, the same form as the inline asm macro setPrimLen in src/btl_transition.c. The SDK setlen gives `addiu` here, stores through another register and changes the scheduling around it. A person must decide whether to allow that macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form. As a scratch test only, swapping in a macro of that form (permuter/func_801A5FE8/asmtest.c is an earlier draft of this test) brought the best C down to 15 differences with equal length (269 instructions). So the macro alone doesn't finish the match. In 14 of the 15, the vertex byte offset is in $v1 instead of $a1; the other is `addiu s1,a0,6` instead of `addiu s1,s8,6`. Sharing or splitting the locals and copying arg0 to a local first didn't fix them."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_265/nonmatchings/effect_265/func_801A6984": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"

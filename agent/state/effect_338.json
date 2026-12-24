@@ -7,5 +7,14 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_338/nonmatchings/effect_338_2FF8/func_801A45CC": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Runs a 76 frame sequence in which a drawn model moves along curves to a first position, on to a second one, and away again, while particles are created at fixed frames. It also fades an overall level in and out."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
  }
 }

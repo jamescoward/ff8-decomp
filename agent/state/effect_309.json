@@ -7,5 +7,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_309/nonmatchings/effect_309_3058/func_801A3058": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Runs a 40 frame sequence at one position: two posed models circle inwards during the first 18 frames while a third plays. From frame 16 to 35 it draws 16 rotating copies of a shape that fade in and out."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

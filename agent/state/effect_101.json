@@ -7,5 +7,14 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_101/nonmatchings/effect_101_3028/func_801A311C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Runs a 54 frame sequence: over the first 20 frames one battle model grows from nothing and brightens to its saved colour while a posed model plays. It then slides back to its saved position, and its position and colour are restored at the end."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
  }
 }

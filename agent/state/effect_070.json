@@ -8,6 +8,15 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_070/nonmatchings/effect_070_5440/func_801A65DC": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Projects all vertices in the visible parts of a battle model and writes the largest and the smallest vertical value it finds to the given pair of numbers."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_070/nonmatchings/effect_070_5440/func_801A6A68": {
   "attempts": 0,
   "best_diff": 0,
@@ -34,6 +43,16 @@
   "model": "opus",
   "notes": [
    "Blends two camera positions and two look-at points by a weight and writes them to D_800E3D78 and D_800E3D70."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_070/nonmatchings/effect_070_5440/func_801A705C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Runs a 262 frame sequence that plays posed models, creates tasks and particles for a list of targets, moves the targets and changes their flags. It also moves two stored positions between fixed points and fades an overall level in and out."
   ],
   "status": "matched",
   "updated": "2026-12-24"

@@ -171,7 +171,11 @@ typedef struct {
     /** 0x12 */ s16 unk12;
     /** 0x14 */ u32 unk14;
     /** 0x18 */ u32 unk18;
-    /** 0x1C */ u8 pad1C[0x5C - 0x1C];
+    /** 0x1C */ func_801A4FDC_Unk4 unk1C[4];
+    /** 0x4C */ s32 unk4C;
+    /** 0x50 */ u8 pad50[0x4];
+    /** 0x54 */ s32 unk54;
+    /** 0x58 */ u8 pad58[0x4];
     /** 0x5C */ CVECTOR unk5C;
     /** 0x60 */ u16 unk60;
     /** 0x62 */ u16 unk62;
@@ -224,7 +228,7 @@ extern D_801A92A8_Struct D_801A92A8;
 
 void func_801A3810(func_801A30DC_arg0 *arg0);
 void func_801A3AB8(func_801A5B68_arg0 *arg0);
-void func_801A4420(func_801A4FDC_arg1 *arg0, u32 *arg1, s32 arg2);
+static void func_801A4420(func_801A4FDC_arg1 *arg0, u32 *arg1, s32 arg2);
 void func_801A4FDC(EffectMesh *arg0, func_801A4FDC_arg1 *arg1, u32 *arg2, s32 arg3);
 void func_801A518C(func_801A4FDC_arg1 *arg0);
 static void func_801A530C(BattleEffectSlot *arg0, RECT *arg1, s16 arg2, s32 arg3, s32 arg4, CVECTOR *arg5);
@@ -374,7 +378,78 @@ void func_801A3484(func_801A30DC_arg0 *arg0) {
     arg0->unk10 = (s32 *)src;
 }
 
-INCLUDE_ASM("asm/ovl/effect_303/nonmatchings/effect_303_30B0", func_801A3810);
+void func_801A3810(func_801A30DC_arg0 *arg0) {
+    s16 minX;
+    s16 minY;
+    s16 minZ;
+    s16 maxX;
+    s16 maxY;
+    s16 maxZ;
+    SVECTOR *dst;
+    SVECTOR *src;
+    func_801A30DC_arg0_Unk3C *rots;
+    s32 *stream;
+    s32 i;
+
+    minX = minY = minZ = 0x7FFF;
+    maxX = maxY = maxZ = -0x7FFF;
+    dst = D_801A9260;
+    src = arg0->unk0->unk8;
+    arg0->unkC = (s32 *)dst;
+    stream = (s32 *)arg0->unk0; // the match needs the vertex count read through stream, not through unk0
+    i = stream[1];
+    // The match needs the count to go down.
+    do {
+        gte_ldv0(src);
+        gte_rt();
+        src++;
+        gte_stsv(&arg0->unk14[0]);
+        if (arg0->unk14[0].vx < minX) {
+            minX = arg0->unk14[0].vx;
+        }
+        if (arg0->unk14[0].vx > maxX) {
+            maxX = arg0->unk14[0].vx;
+        }
+        if (arg0->unk14[0].vy < minY) {
+            minY = arg0->unk14[0].vy;
+        }
+        if (arg0->unk14[0].vy > maxY) {
+            maxY = arg0->unk14[0].vy;
+        }
+        if (arg0->unk14[0].vz < minZ) {
+            minZ = arg0->unk14[0].vz;
+        }
+        if (arg0->unk14[0].vz > maxZ) {
+            maxZ = arg0->unk14[0].vz;
+        }
+        *dst++ = arg0->unk14[0];
+        i--;
+    } while (i != 0);
+    rots = (func_801A30DC_arg0_Unk3C *)dst;
+    arg0->unk34.vx = (minX + maxX) / 2;
+    arg0->unk34.vy = (minY + maxY) / 2;
+    arg0->unk34.vz = (minZ + maxZ) / 2;
+    arg0->unk3C = rots;
+    for (i = 64; i != 0; i--, rots++) { // the match needs the count to go down
+        arg0->unk40.vx = (rand() & 0x1FF) - 256;
+        arg0->unk40.vy = (rand() & 0x1FF) - 256;
+        arg0->unk40.vz = (rand() & 0x1FF) - 256;
+        RotMatrix(&arg0->unk40, &rots->mtx);
+        arg0->unk48.vx = arg0->unk48.vy = arg0->unk48.vz = 3969 - (rand() & 0xFF);
+        ScaleMatrix(&rots->mtx, &arg0->unk48);
+    }
+    stream = (s32 *)arg0->unk0;
+    stream = GET_OFFSET(s32, stream, *stream);
+    arg0->unk10 = &stream[2];
+    if (stream[2] != 0) {
+        func_801A3174(arg0);
+    } else {
+        arg0->unk10 = &stream[3];
+    }
+    if (*arg0->unk10 != 0) {
+        func_801A3484(arg0);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_303/nonmatchings/effect_303_30B0", func_801A3AB8);
 
@@ -507,7 +582,258 @@ static s32 func_801A438C(s32 arg0) {
     return ready;
 }
 
-INCLUDE_ASM("asm/ovl/effect_303/nonmatchings/effect_303_30B0", func_801A4420);
+static void func_801A4420(func_801A4FDC_arg1 *arg0, u32 *arg1, s32 arg2) {
+    EffectMeshTri *tri = (EffectMeshTri *)arg0->unk0;
+    EffectMeshQuad *quad;
+    POLY_FT3 *ft3 = arg0->unk94;
+    POLY_FT4 *ft4;
+    POLY_FT3 *base3;
+    POLY_FT4 *base4;
+    func_801A4FDC_Unk4 *verts = arg0->unk4;
+    DR_TWIN *twin;
+    u32 *ot;
+    s32 z0;
+    s32 z1;
+    s32 z2;
+    s32 z3;
+    s32 u0;
+    s32 u1;
+    s32 u2;
+    s32 u3;
+    s32 v0;
+    s32 v1;
+    s32 v2;
+    s32 v3;
+    s32 min;
+    s32 i;
+
+    for (i = 0; i < arg0->unk8; i++, tri++) {
+        arg0->unk1C[0] = verts[tri->idx0 & EFFECT_MESH_INDEX_MASK];
+        arg0->unk1C[1] = verts[tri->idx1 & EFFECT_MESH_INDEX_MASK];
+        arg0->unk1C[2] = verts[tri->idx2 & EFFECT_MESH_INDEX_MASK];
+        if ((arg0->unk1C[0].unk6 | arg0->unk1C[1].unk6 | arg0->unk1C[2].unk6) < 16 &&
+            (arg0->unk1C[0].unk6 & arg0->unk1C[1].unk6 & arg0->unk1C[2].unk6) == 0) {
+            gte_ldsxy3(*(s32 *)&arg0->unk1C[0].unk0, *(s32 *)&arg0->unk1C[1].unk0, *(s32 *)&arg0->unk1C[2].unk0);
+            gte_nclip();
+            gte_stopz(&arg0->unk4C);
+            if (arg0->unk4C >= 0) {
+                z0 = arg0->unk1C[0].unk4;
+                z1 = arg0->unk1C[1].unk4;
+                z2 = arg0->unk1C[2].unk4;
+                gte_ldsz3(z0, z1, z2);
+                gte_avsz3();
+                twin = arg0->unk98++;
+                *twin = arg0->unk74;
+                gte_stotz(&arg0->unk54);
+                ot = &arg1[arg0->unk54 >> arg2];
+                addPrim(ot, twin);
+                ft3->tag = EFFECT_PRIM_TAG(POLY_FT3);
+                *(u32 *)&ft3->r0 = *(u32 *)&arg0->unk5C | EFFECT_PRIM_CODE(0x26);
+                *(u32 *)&ft3->x0 = *(u32 *)&arg0->unk1C[0].unk0;
+                *(u32 *)&ft3->x1 = *(u32 *)&arg0->unk1C[1].unk0;
+                *(u32 *)&ft3->x2 = *(u32 *)&arg0->unk1C[2].unk0;
+                u0 = arg0->unk1C[0].unk7;
+                min = u0;
+                u1 = arg0->unk1C[1].unk7;
+                if (u1 < min) {
+                    min = u1;
+                }
+                u2 = arg0->unk1C[2].unk7;
+                if (u2 < min) {
+                    min = u2;
+                }
+                if (((u0 - min) | (u1 - min) | (u2 - min)) > 128) {
+                    u0 = (u0 - 128) & 0xFF;
+                    u1 = (u1 - 128) & 0xFF;
+                    u2 = (u2 - 128) & 0xFF;
+                }
+                u0 += arg0->unk68;
+                u1 += arg0->unk68;
+                u2 += arg0->unk68;
+                if ((u0 | u1 | u2) >= 256) {
+                    ft3->u0 = u0 - arg0->unk6C;
+                    ft3->u1 = u1 - arg0->unk6C;
+                    ft3->u2 = u2 - arg0->unk6C;
+                } else {
+                    ft3->u0 = u0;
+                    ft3->u1 = u1;
+                    ft3->u2 = u2;
+                }
+                v0 = arg0->unk1C[0].unk8;
+                min = v0;
+                v1 = arg0->unk1C[1].unk8;
+                if (v1 < min) {
+                    min = v1;
+                }
+                v2 = arg0->unk1C[2].unk8;
+                if (v2 < min) {
+                    min = v2;
+                }
+                if (((v0 - min) | (v1 - min) | (v2 - min)) > 128) {
+                    v0 = (v0 - 128) & 0xFF;
+                    v1 = (v1 - 128) & 0xFF;
+                    v2 = (v2 - 128) & 0xFF;
+                }
+                v0 += arg0->unk64;
+                v1 += arg0->unk64;
+                v2 += arg0->unk64;
+                if ((v0 | v1 | v2) >= 256) {
+                    ft3->v0 = v0 - arg0->unk70;
+                    ft3->v1 = v1 - arg0->unk70;
+                    ft3->v2 = v2 - arg0->unk70;
+                } else {
+                    ft3->v0 = v0;
+                    ft3->v1 = v1;
+                    ft3->v2 = v2;
+                }
+                ft3->clut = arg0->unk60;
+                ft3->tpage = arg0->unk62;
+                addPrim(ot, ft3);
+                twin = arg0->unk98++;
+                *twin = arg0->unk80;
+                addPrim(ot, twin);
+                base3 = (POLY_FT3 *)arg0->unk98;
+                arg0->unk98 = (DR_TWIN *)(base3 + 1);
+                base3->tag = EFFECT_PRIM_TAG(POLY_FT3);
+                *(u32 *)&base3->r0 = arg0->unk14 | EFFECT_PRIM_CODE(0x24);
+                *(u32 *)&base3->x0 = *(u32 *)&arg0->unk1C[0].unk0;
+                *(u32 *)&base3->x1 = *(u32 *)&arg0->unk1C[1].unk0;
+                *(u32 *)&base3->x2 = *(u32 *)&arg0->unk1C[2].unk0;
+                *(u32 *)&base3->u0 = tri->uv0;
+                *(u32 *)&base3->u1 = *(u32 *)&tri->uv1;
+                *(u16 *)&base3->u2 = tri->uv2;
+                addPrim(ot, base3);
+                ft3++;
+            }
+        }
+    }
+    quad = (EffectMeshQuad *)tri;
+    ft4 = (POLY_FT4 *)ft3;
+    for (i = 0; i < arg0->unkA; i++, quad++) {
+        arg0->unk1C[0] = verts[quad->idx0 & EFFECT_MESH_INDEX_MASK];
+        arg0->unk1C[1] = verts[quad->idx1 & EFFECT_MESH_INDEX_MASK];
+        arg0->unk1C[2] = verts[quad->idx2 & EFFECT_MESH_INDEX_MASK];
+        arg0->unk1C[3] = verts[quad->idx3 & EFFECT_MESH_INDEX_MASK];
+        if ((arg0->unk1C[0].unk6 | arg0->unk1C[1].unk6 | arg0->unk1C[2].unk6 | arg0->unk1C[3].unk6) < 16 &&
+            (arg0->unk1C[0].unk6 & arg0->unk1C[1].unk6 & arg0->unk1C[2].unk6 & arg0->unk1C[3].unk6) == 0) {
+            gte_ldsxy3(*(s32 *)&arg0->unk1C[0].unk0, *(s32 *)&arg0->unk1C[1].unk0, *(s32 *)&arg0->unk1C[2].unk0);
+            gte_nclip();
+            gte_stopz(&arg0->unk4C);
+            if (arg0->unk4C >= 0) {
+                z0 = arg0->unk1C[0].unk4;
+                z1 = arg0->unk1C[1].unk4;
+                z2 = arg0->unk1C[2].unk4;
+                z3 = arg0->unk1C[3].unk4;
+                gte_ldsz4(z0, z1, z2, z3);
+                gte_avsz4();
+                twin = arg0->unk98;
+                *twin = arg0->unk74;
+                gte_stotz(&arg0->unk54);
+                ot = &arg1[arg0->unk54 >> arg2];
+                addPrim(ot, twin);
+                arg0->unk98++;
+                ft4->tag = EFFECT_PRIM_TAG(POLY_FT4);
+                *(u32 *)&ft4->r0 = *(u32 *)&arg0->unk5C | EFFECT_PRIM_CODE(0x2E);
+                *(u32 *)&ft4->x0 = *(u32 *)&arg0->unk1C[0].unk0;
+                *(u32 *)&ft4->x1 = *(u32 *)&arg0->unk1C[1].unk0;
+                *(u32 *)&ft4->x2 = *(u32 *)&arg0->unk1C[2].unk0;
+                *(u32 *)&ft4->x3 = *(u32 *)&arg0->unk1C[3].unk0;
+                u0 = arg0->unk1C[0].unk7;
+                min = u0;
+                u1 = arg0->unk1C[1].unk7;
+                if (u1 < min) {
+                    min = u1;
+                }
+                u2 = arg0->unk1C[2].unk7;
+                if (u2 < min) {
+                    min = u2;
+                }
+                u3 = arg0->unk1C[3].unk7;
+                if (u3 < min) {
+                    min = u3;
+                }
+                if (((u0 - min) | (u1 - min) | (u2 - min) | (u3 - min)) > 128) {
+                    u0 = (u0 - 128) & 0xFF;
+                    u1 = (u1 - 128) & 0xFF;
+                    u2 = (u2 - 128) & 0xFF;
+                    u3 = (u3 - 128) & 0xFF;
+                }
+                u0 += arg0->unk68;
+                u1 += arg0->unk68;
+                u2 += arg0->unk68;
+                u3 += arg0->unk68;
+                if ((u0 | u1 | u2 | u3) >= 256) {
+                    ft4->u0 = u0 - arg0->unk6C;
+                    ft4->u1 = u1 - arg0->unk6C;
+                    ft4->u2 = u2 - arg0->unk6C;
+                    ft4->u3 = u3 - arg0->unk6C;
+                } else {
+                    ft4->u0 = u0;
+                    ft4->u1 = u1;
+                    ft4->u2 = u2;
+                    ft4->u3 = u3;
+                }
+                v0 = arg0->unk1C[0].unk8;
+                min = v0;
+                v1 = arg0->unk1C[1].unk8;
+                if (v1 < min) {
+                    min = v1;
+                }
+                v2 = arg0->unk1C[2].unk8;
+                if (v2 < min) {
+                    min = v2;
+                }
+                v3 = arg0->unk1C[3].unk8;
+                if (v3 < min) {
+                    min = v3;
+                }
+                if (((v0 - min) | (v1 - min) | (v2 - min) | (v3 - min)) > 128) {
+                    v0 = (v0 - 128) & 0xFF;
+                    v1 = (v1 - 128) & 0xFF;
+                    v2 = (v2 - 128) & 0xFF;
+                    v3 = (v3 - 128) & 0xFF;
+                }
+                v0 += arg0->unk64;
+                v1 += arg0->unk64;
+                v2 += arg0->unk64;
+                v3 += arg0->unk64;
+                if ((v0 | v1 | v2 | v3) >= 256) {
+                    ft4->v0 = v0 - arg0->unk70;
+                    ft4->v1 = v1 - arg0->unk70;
+                    ft4->v2 = v2 - arg0->unk70;
+                    ft4->v3 = v3 - arg0->unk70;
+                } else {
+                    ft4->v0 = v0;
+                    ft4->v1 = v1;
+                    ft4->v2 = v2;
+                    ft4->v3 = v3;
+                }
+                ft4->clut = arg0->unk60;
+                ft4->tpage = arg0->unk62;
+                addPrim(ot, ft4);
+                twin = arg0->unk98;
+                *twin = arg0->unk80;
+                addPrim(ot, twin);
+                arg0->unk98++;
+                base4 = (POLY_FT4 *)arg0->unk98;
+                arg0->unk98 = (DR_TWIN *)(base4 + 1);
+                base4->tag = EFFECT_PRIM_TAG(POLY_FT4);
+                *(u32 *)&base4->r0 = arg0->unk14 | EFFECT_PRIM_CODE(0x2C);
+                *(u32 *)&base4->x0 = *(u32 *)&arg0->unk1C[0].unk0;
+                *(u32 *)&base4->x1 = *(u32 *)&arg0->unk1C[1].unk0;
+                *(u32 *)&base4->x2 = *(u32 *)&arg0->unk1C[2].unk0;
+                *(u32 *)&base4->x3 = *(u32 *)&arg0->unk1C[3].unk0;
+                *(u32 *)&base4->u0 = quad->uv0;
+                *(u32 *)&base4->u1 = *(u32 *)&quad->uv1;
+                *(u16 *)&base4->u2 = quad->uv2;
+                *(u16 *)&base4->u3 = quad->uv3;
+                addPrim(ot, base4);
+                ft4++;
+            }
+        }
+    }
+    arg0->unk94 = (POLY_FT3 *)ft4;
+}
 
 void func_801A4FDC(EffectMesh *arg0, func_801A4FDC_arg1 *arg1, u32 *arg2, s32 arg3) {
     u32 *offsets;

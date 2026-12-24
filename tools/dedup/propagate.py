@@ -682,7 +682,7 @@ def named_fields(typedef):
 def field_places(fields):
     """The fields' offsets and names without their types, which the source may have corrected."""
     return {(re.match(r"(/\*\*.*?\*/)?", f).group(0),
-             re.search(r"(\w+)\s*(?:\[[^\]]*\]\s*)*;$", f).group(1) if f.endswith(";") else f)
+             re.search(r"(\w+)\)?\s*(?:\[[^\]]*\]\s*)*;$", f).group(1) if f.endswith(";") else f)
             for f in fields}
 
 

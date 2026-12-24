@@ -247,7 +247,7 @@ typedef union {
 typedef struct {
     /** 0x00 */ u16 unk0;
     /** 0x02 */ u16 unk2;
-    /** 0x04 */ u8 pad4[0x4];
+    /** 0x04 */ s32 unk4;
     /** 0x08 */ union {
         s16 half;
         u8 bytes[2];
@@ -272,6 +272,16 @@ typedef struct {
     /** 0x10 */ s16 *unk10;
 } D_801A75A0_Struct_UnkC0_Struct;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x4];
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ u8 pad8[0x18];
+#define D_801A75A0_STRUCT_UNKB8_UNK1_COUNT 32
+    /** 0x20 */ s16 unk20[D_801A75A0_STRUCT_UNKB8_UNK1_COUNT];
+    /** 0x60 */ s16 unk60[D_801A75A0_STRUCT_UNKB8_UNK1_COUNT];
+} D_801A75A0_Struct_UnkB8_Unk1;
+
 typedef union {
     s32 word;
     s16 half[2];
@@ -280,6 +290,7 @@ typedef union {
     D_801A75A0_Struct_UnkB8_Struct *structPtr;
     D_801A75A0_Struct_UnkBC_Struct *unkBCPtr;
     D_801A75A0_Struct_UnkC0_Struct *unkC0Ptr;
+    D_801A75A0_Struct_UnkB8_Unk1 *unk1Ptr;
 } D_801A75A0_Struct_UnkB8;
 
 typedef union {
@@ -387,10 +398,28 @@ typedef struct {
 #define D_801A76B0_COUNT 4
 #define D_801A76B0_WORDS_COUNT 8
 
+#define FUNC_801942AC_CELLS_COLUMNS 32
+#define FUNC_801942AC_CELLS_ROWS 5
+
+typedef union {
+    s32 word;
+    s16 half[2];
+} func_801942AC_cell;
+
+typedef struct {
+    /** 0x000 */ func_801942AC_cell unk0[FUNC_801942AC_CELLS_ROWS][2][FUNC_801942AC_CELLS_COLUMNS];
+    /** 0x500 */ func_801942AC_cell unk500[FUNC_801942AC_CELLS_ROWS][2][FUNC_801942AC_CELLS_COLUMNS];
+    /** 0xA00 */ s32 unkA00[FUNC_801942AC_CELLS_COLUMNS];
+    /** 0xA80 */ u8 padA80[0x80];
+    /** 0xB00 */ s16 unkB00[1];
+} func_801942AC_cells;
+
 typedef union {
     s32 word;
     u8 *ptr;
+    s16 *halfPtr;
     func_800BB368_out *structPtr;
+    func_801942AC_cells *cellsPtr;
 } D_801A758C_Struct_Unk74;
 
 typedef union {
@@ -459,6 +488,12 @@ typedef union {
     MATRIX *mtxPtr;
 } D_801A7584_Struct_UnkF0_UnkC;
 
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ u8 pad2[0x2];
+    /** 0x4 */ s32 unk4[0];
+} D_801A7584_Struct_UnkF0_File;
+
 typedef union {
     struct {
         /** 0x00 */ D_801A7584_Struct_UnkF0_Unk0 unk0;
@@ -472,6 +507,12 @@ typedef union {
         /** 0x08 */ u16 *unk8;
         /** 0x0C */ s32 unkC;
     } pointers;
+    struct {
+        /** 0x00 */ D_801A7584_Struct_UnkF0_File *unk0;
+        /** 0x04 */ D_801A7584_Struct_UnkF0_File *unk4;
+        /** 0x08 */ s16 *unk8;
+        /** 0x0C */ s16 *unkC;
+    } files;
     VECTOR vec;
     SVECTOR sv;
 } D_801A7584_Struct_UnkF0;
@@ -485,6 +526,8 @@ typedef union {
     MATRIX mtx;
     u8 bytes[sizeof(MATRIX)];
     s32 words[sizeof(MATRIX) / sizeof(s32)];
+    s16 halves[sizeof(MATRIX) / sizeof(s16)];
+    SVECTOR sv;
 } D_801A80F0_Struct;
 
 typedef union {
@@ -557,7 +600,20 @@ typedef union {
     struct {
         /** 0x00 */ u16 *unk0;
         /** 0x04 */ s32 unk4;
+        /** 0x08 */ s32 unk8;
+        /** 0x0C */ s32 unkC;
     } fields;
+    struct {
+        /** 0x00 */ s32 unk0;
+        /** 0x04 */ D_801A75A0_Struct_UnkBC_Struct *unk4;
+        /** 0x08 */ s32 unk8;
+    } parts;
+    struct {
+        /** 0x00 */ func_801942AC_cells *unk0;
+        /** 0x04 */ s32 unk4;
+        /** 0x08 */ s32 unk8;
+        /** 0x0C */ s32 unkC;
+    } cells;
     VECTOR vec;
 } D_801A7584_Struct_Unk80;
 
@@ -569,15 +625,25 @@ typedef struct {
     /** 0x14 */ u8 pad14[0xC];
     /** 0x20 */ D_801A7584_Struct_Unk20_Fields unk20;
     /** 0x58 */ u8 pad58[0x8];
-    /** 0x60 */ u16 *unk60;
+    /** 0x60 */ union {
+        s32 word;
+        u16 *halfPtr;
+    } unk60;
     /** 0x64 */ union {
         s32 word;
         u16 *halfPtr;
     } unk64;
-    /** 0x68 */ RECT *unk68;
-    /** 0x6C */ s32 unk6C;
+    /** 0x68 */ union {
+        s32 word;
+        RECT *rectPtr;
+        func_800BB368_out *structPtr;
+    } unk68;
+    /** 0x6C */ union {
+        s32 word;
+        func_800BB368_out *structPtr;
+    } unk6C;
     /** 0x70 */ s32 unk70;
-    /** 0x74 */ u8 pad74[0x4];
+    /** 0x74 */ s32 unk74;
     /** 0x78 */ s32 unk78;
     /** 0x7C */ s32 unk7C;
     /** 0x80 */ D_801A7584_Struct_Unk80 unk80;
@@ -722,5 +788,7 @@ void func_80193758(void);
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0);
 void func_80195074(struct EffectAttachment *arg0);
 void func_801A1828(void);
+
+extern s8 D_801A3264[];
 
 #endif

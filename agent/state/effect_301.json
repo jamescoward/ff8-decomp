@@ -8,6 +8,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_301/nonmatchings/effect_301_2E38/func_801A2E38": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws a list of textured rectangles: for each one it builds the scale and position, projects its four corners, and adds a textured quad to the draw list when the corners project correctly. It returns the next free place in the drawing memory."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_301/nonmatchings/effect_301_2E38/func_801A3258": {
   "attempts": 0,
   "model": "opus",
@@ -15,6 +25,16 @@
    "for a person: it loads x and z of a vertex into V0 with y left at zero (lhu, lhu, mtc2, mtc2), and include/psxsdk/ has no macro for it."
   ],
   "status": "skipped",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_301/nonmatchings/effect_301_2E38/func_801A34DC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws a model's triangles and quads that are on the screen and face the viewer, skipping those wholly on one side of a set height. For some of the faces that cross that height it also calls a function with the face's centre."
+  ],
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_301/nonmatchings/effect_301_2E38/func_801A3CE0": {
@@ -25,6 +45,15 @@
    "Walks the visible parts of a mesh, loads each bone's matrix, turns its vertices and draws the part."
   ],
   "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_301/nonmatchings/effect_301_2E38/func_801A3E90": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Transforms and projects a list of vertices. For each one it stores the screen position, depth, flags for the screen edges it lies beyond, and a value telling whether it is above or below a set height."
+  ],
+  "status": "nonmatching",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_301/nonmatchings/effect_301_2E38/func_801A4188": {

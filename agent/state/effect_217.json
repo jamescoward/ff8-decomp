@@ -7,5 +7,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_217/nonmatchings/effect_217_3028/func_801A31B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Runs an 86 frame sequence: a drawn model follows a point on another model, then makes three quick jumps, leaving copies at its last places. After that it creates bursts of particle tasks, and it fades an overall level in and out."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

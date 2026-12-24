@@ -6,6 +6,16 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_208/nonmatchings/effect_208/func_801A2F60": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "matches, but review needs a change outside its overlay: agent/state/effect_208.json, record the note above for `func_801A2F60` so a person can decide on an exception or a guarded `NON_MATCHING` form. Review said: The rest of the diff reads fine, but one problem blocks it: 1. `else if (hue < 0)` reads `hue` before anything has set it. This is undefined behaviour: in a native build, a valid `ratio` can be zeroed at random, or a negative one left unclamped. `clang -Wuninitialized` should also flag it in this newly written function, which mechanical check 7 doesn't allow, and the comment doesn't change that. - Check in the asm which register that branch tests and what last wrote it. If it holds a defined value (an argument, `start`, `target`, or a field just loaded), test that variable instead. - If the register really is never set on entry, no plain C match can avoid the undefined read. Leave the function as `INCLUDE_ASM` and record the finding in the `agent/state/` notes, so a person can decide whether to allow an exception or a guarded form that tests `ratio < 0`, as `func_801A33D4` does. VERDICT: reject"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_208/nonmatchings/effect_208/func_801A62C0": {
   "attempts": 1,
   "best_diff": 0,
@@ -14,6 +24,24 @@
    "On its first run for the current D_801E93F4 entry, it allocates three blocks (a copy of a battle slot's mesh data, a small record of counts and a data pointer, and a buffer filled with -1) and sets flag 0x4 on that battle slot. On every run it copies those pointers and the entry's values into D_801E93D8, fills a table with sine values scaled by a factor that changes at each step, then calls func_801A655C with the table and func_801A2994 with the copied mesh data and the slot's matrix."
   ],
   "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_208/nonmatchings/effect_208/func_801A655C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Moves a model's vertices into place and shifts those in a certain height range sideways, away from or towards the centre, by a wave table indexed by height. Vertices above zero are set to zero. It then projects them and has each part's faces drawn."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_208/nonmatchings/effect_208/func_801A690C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Draws the triangles and quads of a model that face the viewer and have a non zero counter. Faces without a marked vertex are drawn normally at first, the others see through with a colour from a table that their counter steps through."
+  ],
+  "status": "nonmatching",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_208/nonmatchings/effect_208/func_801A738C": {

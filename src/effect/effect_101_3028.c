@@ -14,6 +14,8 @@
 #include "effect/effect_101_3028.h"
 #include "psxsdk/inline_c.h"
 
+#define FUNC_801A311C_LENGTH 54
+
 typedef struct {
     /** 0x000 */ func_800B2A84_Node node;
     /** 0x00C */ s16 unkC;
@@ -67,7 +69,75 @@ void func_801A3028(SVECTOR *arg0, SVECTOR *arg1) {
     gte_stsv(arg1);
 }
 
+#ifdef NON_MATCHING
+s32 func_801A311C(func_801A311C_arg0 *arg0) {
+    func_801A2274_arg2 req;
+    SVECTOR color;
+    SVECTOR *pos;
+    s32 time;
+    s32 level;
+
+    D_801A66CC->unk030 = NULL;
+    time = arg0->unkC;
+    if (time < 12) {
+        level = time * 2200 / 12;
+    } else if (time >= 42) {
+        level = (FUNC_801A311C_LENGTH - time) * 2200 / 12;
+    } else {
+        level = 2200;
+    }
+    func_800C6DB4(level, 0);
+    time = arg0->unkC;
+    if (time >= 0 && time < 38) {
+        if (time <= 20) {
+            level = ONE - rsin((20 - time) * 1024 / 20);
+            color.vx = arg0->unk14.r;
+            color.vy = arg0->unk14.g;
+            color.vz = arg0->unk14.b;
+            gte_lddp(level);
+            gte_ldsv(&color);
+            gte_gpf1();
+            gte_stsv(&color);
+            D_801A66CC->unk02C.cv.r = color.vx;
+            D_801A66CC->unk02C.cv.g = color.vy;
+            D_801A66CC->unk02C.cv.b = color.vz;
+            D_801A66CC->unk02C.cv.cd = 50;
+            D_801A66CC->unk030 = &D_801C712C;
+            D_801C712C.vz = level;
+            D_801C712C.vy = level;
+            D_801C712C.vx = level;
+            D_801A66CC->pos.vy = 300 - (ONE - level) * 2700 / ONE;
+        }
+        if (time == 20) {
+            D_801A66CC->unk02C.cv = arg0->unk14;
+        }
+        req.unk0.vx = D_801A66C8->pos.vx;
+        req.unk0.vy = -2700;
+        req.unk0.vz = D_801A66C8->pos.vz + 1000;
+        req.unk8 = -128;
+        req.unkC = D_801A6708->unk2D0;
+        effectPoseWalk(arg0->unk20, func_801A2274, (EffectDrawRequest *)&req);
+    }
+    if (arg0->unkC == 0) {
+        func_800C4764(D_801A64EC, 0, 128);
+    }
+    time = arg0->unkC - 38;
+    if (time >= 0 && time < 16) {
+        pos = &D_801A66CC->pos;
+        LoadAverageShort12(pos, &arg0->unk18, ONE - time * 256, time * 256, pos);
+    }
+    arg0->unkC++;
+    if (arg0->unkC < FUNC_801A311C_LENGTH) {
+        return 0;
+    }
+    D_801A66CC->pos = arg0->unk18;
+    D_801A66CC->unk02C.cv = arg0->unk14;
+    func_800C6DB4(0, 0);
+    return 2;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_101/nonmatchings/effect_101_3028", func_801A311C);
+#endif
 
 s32 func_801A3434(func_801A3434_arg0 *arg0) {
     s32 unused[4]; // never used, but the stack frame only matches the original with it

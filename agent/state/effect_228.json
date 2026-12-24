@@ -35,13 +35,14 @@
   "updated": "2026-12-20"
  },
  "asm/ovl/effect_228/nonmatchings/effect_228/func_801A86F0": {
-  "attempts": 1,
-  "best_diff": 1,
+  "attempts": 2,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "One instruction too long in case 5, where the compiler's delay slot pass needs a lui before the copy of a call's result. All 57 copies of this command code in other overlays are NON_MATCHING too, so their C is the draft for a guarded block here. The run ended before its last try did."
+   "One instruction too long in case 5, where the compiler's delay slot pass needs a lui before the copy of a call's result. All 57 copies of this command code in other overlays are NON_MATCHING too, so their C is the draft for a guarded block here. The run ended before its last try did.",
+   "Reads one script command and, by its number, handles controller vibration, passes on a data block, saves the view values, sets a shared matrix from the entry's position or changes a setting. The default case copies two entries' positions into the view values."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_228/nonmatchings/effect_228/func_801A9300": {

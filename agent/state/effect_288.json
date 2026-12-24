@@ -7,5 +7,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_288/nonmatchings/effect_288_3024/func_801A3324": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Runs a 74 frame sequence around one battle model: it creates two kinds of particle tasks near it and plays two posed models on it. It also moves the battle model up and down along a curve and puts it back at the end."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

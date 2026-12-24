@@ -16,6 +16,7 @@
 #include "effect/effect_338_20E0.h"
 #include "psxsdk/libgte.h"
 #include "psxsdk/inline_c.h"
+#include "effect/gte_func_801A459C.h"
 #include "psxsdk/libgpu.h"
 #include "effect/lib/rot.h"
 #include "effect/lib/emit.h"
@@ -26,6 +27,17 @@
 #include "psxsdk/libc.h"
 #include "effect/effect_338_2FF8.h"
 #include "battle/bc_object1.h"
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[0x2];
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ u8 pad12[0x2];
+    /** 0x14 */ u32 unk14;
+} func_801A4D6C_work;
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -757,9 +769,242 @@ void func_801A4480(SVECTOR *arg0) {
     } while (i != 0);
 }
 
-INCLUDE_ASM("asm/ovl/effect_338/nonmatchings/effect_338_2FF8", func_801A45CC);
+#ifdef NON_MATCHING
+s32 func_801A45CC(func_801A45CC_arg0 *arg0) {
+    func_801A2274_arg2 unused; // the original reserves this stack space
+    SVECTOR pos;
+    u32 time;
+    s32 level;
+    s32 count;
 
+    if (arg0->unkC < 8) {
+        level = arg0->unkC << 8;
+    } else if (arg0->unkC >= 69) {
+        level = (76 - arg0->unkC) << 8;
+    } else {
+        level = 0x800;
+    }
+    func_800C6DB4(level, 0);
+    count = arg0->unkC;
+    if (count == 7) {
+        func_801A43D4(&D_801B021C, &D_801AC984, arg0->unk14[1]);
+        func_800C2AB0(D_801B0184, 4);
+    }
+    count = arg0->unkC;
+    time = count - 8;
+    if (time < 48) {
+        switch (count) {
+        case 15:
+            func_801A43D4(&D_801B022C, &D_801AC984, arg0->unk14[1]);
+            func_800C2AB0(D_801B0184, 4);
+            break;
+        case 12:
+            func_801A43D4(&D_801B0224, &D_801ADD30, arg0->unk14[1]);
+            func_800C2AB0(D_801B0184, 4);
+            break;
+        case 18:
+            func_801A43D4(&D_801B0234, &D_801ADD30, arg0->unk14[1]);
+            func_800C2AB0(D_801B0184, 4);
+            break;
+        case 23:
+        case 29:
+            func_801A3F30(&D_801B0214);
+            func_800C2AB0(D_801B0184, 4);
+            break;
+        case 26:
+        case 32:
+            func_801A3F30(&D_801B020C);
+            func_800C2AB0(D_801B0184, 4);
+            break;
+        case 39:
+            func_800C2AB0(D_801B0184, 4);
+        case 45:
+            func_801A4480(&D_801B0204);
+            break;
+        case 48:
+            func_800BFE1C(D_801B017C->anims->parts);
+        case 42:
+            func_801A4480(&D_801B01FC);
+            break;
+        }
+        if (time - 32 < 11) {
+            s32 i;
+
+            // The match needs the count to go down.
+            for (i = 2; i != 0; i--) {
+                D_801B0188_Struct *point = func_801A3E00();
+
+                if (point == NULL) {
+                    return 0;
+                }
+                point->unk4.pad = 12;
+                func_800B3960(D_801B0184, (rand() * D_801B0184->unk060.mesh->skeleton->count) >> 15, 0, &point->unk4);
+                *(s32 *)&point->unkC = 0;
+                point->unk10 = 0;
+                *(s32 *)&point->unk14 = 0;
+                point->unk12 = (rand() & 0xFFF) + 0x800;
+                point->unk0 = &D_801AAE30;
+            }
+        }
+        if (time - 24 < 5) {
+            s32 weight = rsin(0x400 - ((time - 24) << 8));
+
+            LoadAverageShort12(&D_801B01EC, &D_801B01F4, ONE - weight, weight, &pos);
+            arg0->unk24.mtx.t[1] = pos.vy;
+            arg0->unk24.mtx.t[2] = pos.vz;
+        }
+    }
+    time = arg0->unkC;
+    if (time < 8) {
+        s32 weight = (time << 10) / 7;
+        s32 angle = 0x400 - weight;
+
+        arg0->unk24.mtx.t[1] = D_801B01F4.vy + rsin(angle) * -2000 / ONE;
+        arg0->unk24.mtx.t[2] = D_801B01F4.vz + angle * 4000 / 1024;
+        weight = ONE - rcos(weight);
+        func_801A368C(arg0->unk24.mtx.t[0], arg0->unk24.mtx.t[1], arg0->unk24.mtx.t[2], time << 8,
+                      ONE - rcos(weight >> 2), D_801AB164);
+    }
+    time = arg0->unkC - 56;
+    if (time < 4) {
+        s32 weight = (time << 10) / 3;
+        s32 i = 9;
+
+        // The match needs the count to go down.
+        while (--i != -1) {
+            D_801B0188_Struct *point = func_801A3E00();
+            s32 angle;
+            s32 speed;
+
+            if (point == NULL) {
+                break;
+            }
+            angle = rand();
+            speed = (rand() & 0x3F) + 0x20;
+            point->unkC = rsin(angle) * speed / ONE;
+            point->unkE = 0;
+            point->unk10 = rcos(angle) * speed / ONE;
+            point->unk4.vx = D_801B01EC.vx + point->unkC;
+            point->unk4.vy = D_801B01EC.vy;
+            point->unk4.vz = D_801B01EC.vz + point->unk10;
+            point->unk14 = point->unk15 = point->unk16 = 0;
+            point->unk4.pad = 12;
+            point->unk12 = (rand() & 0xFFF) + 3000;
+            point->unk0 = &D_801AAE30;
+        }
+        arg0->unk24.mtx.t[1] = D_801B01EC.vy + rsin(weight) * -2000 / ONE;
+        arg0->unk24.mtx.t[2] = D_801B01EC.vz + weight * 1000 / 1024;
+    }
+    time = arg0->unkC - 60;
+    if (time < 8) {
+        s32 angle = (arg0->unkC - 59) << 7;
+
+        arg0->unk24.mtx.t[1] = D_801B01EC.vy + rsin(angle) * -4000 / ONE - 2000;
+        arg0->unk24.mtx.t[2] = D_801B01EC.vz + angle * 4000 / 1024 + 1000;
+    }
+    time = arg0->unkC - 56;
+    if (time < 12) {
+        s32 weight = rsin((time << 12) / 12 >> 2);
+
+        weight = ONE - rsin(weight >> 2);
+        func_801A368C(arg0->unk24.mtx.t[0], arg0->unk24.mtx.t[1], arg0->unk24.mtx.t[2], time << 8, weight, D_801AB164);
+    }
+    time = arg0->unkC;
+    if (time < 68) {
+        func_801A30A4(&arg0->unk24);
+        D_801B01E0 = func_801A3104(&arg0->unk24, (func_800BB368_out *)D_801B023C->unk1C90, D_801B01E0, D_801B01E4);
+    }
+    effectMatrixSetRotY(0, &D_800F1A30);
+    D_800F1A30.t[0] = arg0->unk24.mtx.t[0];
+    D_800F1A30.t[1] = arg0->unk24.mtx.t[1];
+    D_800F1A30.t[2] = arg0->unk24.mtx.t[2];
+    func_801A3C28();
+    func_801A3E80();
+    if (arg0->unkC == 0) {
+        func_800C4764(D_801AA9E0, 0, 128);
+    }
+    if (arg0->unkC == 8) {
+        func_801A3074(&arg0->unk24, 1);
+    } else if (arg0->unkC == 56) {
+        func_801A3074(&arg0->unk24, 2);
+    } else if (arg0->unkC == 60) {
+        func_801A3074(&arg0->unk24, 3);
+    }
+    if (arg0->unkC == 72) {
+        stopVibration(arg0->unk10);
+    }
+    arg0->unkC++;
+    if (arg0->unkC >= 76) {
+        D_801B01E8 = 0;
+        func_801A3304(362, D_801B023C->unk5CD8[0], 0);
+        return 2;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/ovl/effect_338/nonmatchings/effect_338_2FF8", func_801A45CC);
+#endif
+
+#ifdef NON_MATCHING
+void func_801A4D6C(BattleEffectSlot *arg0, s16 *arg1) {
+    func_801A4D6C_work *work;
+    EffectJoint *joints;
+    EffectMesh *mesh;
+    u32 *part;
+    s16 *stream;
+    SVECTOR out;
+    s32 parts;
+    s32 groups;
+    s32 count;
+    s32 i;
+    s32 j;
+
+    func_800BD1B4(&arg0->unk060, &arg0->mtx);
+    work = func_800B3698(sizeof(func_801A4D6C_work));
+    work->unk4 = -0x10000;
+    work->unk0 = 0x10000;
+    work->unk14 = arg0->unk07C;
+    joints = arg0->unk060.mesh->skeleton->joints;
+    work->unk8 = 0;
+    work->unkC = ONE;
+    mesh = arg0->unk060.mesh;
+    part = mesh->parts;
+    parts = *part++;
+    for (i = 0; i < parts; i++) {
+        stream = (s16 *)((u8 *)mesh->parts + *part++);
+        if (work->unk14 & (1 << i)) {
+            groups = *stream++;
+            for (j = 0; j < groups; j++) {
+                MATRIX *mtx = &joints[*stream++].mtx;
+
+                gte_SetRotMatrix(mtx);
+                gte_SetTransMatrix(mtx);
+                count = *stream++;
+                while (--count != -1) {
+                    gte_func_801A459C(stream);
+                    gte_rtps();
+                    stream += 3;
+                    // The original stores only the second half, for which the SDK has no macro.
+                    gte_stsv(&out);
+                    work->unk10 = out.vy;
+                    if (work->unk10 < work->unk0) {
+                        work->unk0 = work->unk10;
+                    }
+                    if (work->unk10 > work->unk4) {
+                        work->unk4 = work->unk10;
+                    }
+                }
+            }
+        }
+    }
+    arg1[0] = work->unk4;
+    arg1[1] = work->unk0;
+    func_800B36B8(sizeof(func_801A4D6C_work));
+    func_800BC420(&arg0->unk060);
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_338/nonmatchings/effect_338_2FF8", func_801A4D6C);
+#endif
 
 s32 func_801A4F90(func_801A4F90_arg0 *arg0) {
     func_801A45CC_arg0 *task;

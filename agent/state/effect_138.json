@@ -7,5 +7,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_138/nonmatchings/effect_138_2FF8/func_801A3DC8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Looks for the first unused record in a list of 96, fills it with the given position and value and some starting values, and returns it, or returns nothing when every record is in use."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

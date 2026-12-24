@@ -268,10 +268,24 @@ typedef struct {
     /** 0x10 */ s16 *unk10;
 } D_801B3544_Struct_UnkC0_Struct;
 
+#define FUNC_801A49D4_COUNT 32
+
+#define D_801B3544_STRUCT_UNKB8_UNK1_COUNT 32
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x4];
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ u8 pad8[0x18];
+    /** 0x20 */ s16 unk20[D_801B3544_STRUCT_UNKB8_UNK1_COUNT];
+    /** 0x60 */ s16 unk60[D_801B3544_STRUCT_UNKB8_UNK1_COUNT];
+} D_801B3544_Struct_UnkB8_Unk1;
+
 typedef union {
     s32 word;
     s16 half[2];
     s16 *ptr;
+    D_801B3544_Struct_UnkB8_Unk1 *unk1Ptr;
     D_801B3544_Struct_UnkB8_Struct *structPtr;
     D_801B3544_Struct_UnkBC_Struct *unkBCPtr;
     D_801B3544_Struct_UnkC0_Struct *unkC0Ptr;
@@ -378,7 +392,13 @@ typedef struct {
 #define D_801B3654_WORDS_COUNT 8
 
 #define FUNC_801A1750_ARG0_UNKEC_COUNT 1024
+#define FUNC_801A1750_ARG0_UNK50_WORDS_COUNT 7
 #define FUNC_801A1750_ARG0_UNK10EC_COUNT 19200
+
+typedef union {
+    DRAWENV env;
+    s32 words[FUNC_801A1750_ARG0_UNK50_WORDS_COUNT];
+} func_801A1750_arg0_Unk50;
 
 typedef struct {
     /** 0x0000 */ u32 *unk0;
@@ -387,15 +407,32 @@ typedef struct {
     /** 0x000C */ s32 unkC;
     /** 0x0010 */ func_800BB1B4_arg1 unk10;
     /** 0x003C */ u8 pad3C[0x14];
-    /** 0x0050 */ DRAWENV unk50;
+    /** 0x0050 */ func_801A1750_arg0_Unk50 unk50;
     /** 0x00AC */ DR_ENV unkAC;
     /** 0x00EC */ u32 unkEC[FUNC_801A1750_ARG0_UNKEC_COUNT];
     /** 0x10EC */ u8 unk10EC[FUNC_801A1750_ARG0_UNK10EC_COUNT];
 } func_801A1750_arg0;
 
+#define D_801B3528_STRUCT_UNK80_COLUMNS 32
+#define D_801B3528_STRUCT_UNK80_ROWS 5
+
+typedef union {
+    s32 word;
+    s16 half[2];
+} D_801B3528_Struct_Unk80_Cell;
+
+typedef struct {
+    /** 0x000 */ D_801B3528_Struct_Unk80_Cell unk0[D_801B3528_STRUCT_UNK80_ROWS][2][D_801B3528_STRUCT_UNK80_COLUMNS];
+    /** 0x500 */ D_801B3528_Struct_Unk80_Cell unk500[D_801B3528_STRUCT_UNK80_ROWS][2][D_801B3528_STRUCT_UNK80_COLUMNS];
+    /** 0xA00 */ s32 unkA00[D_801B3528_STRUCT_UNK80_COLUMNS];
+    /** 0xA80 */ u8 padA80[0x80];
+    /** 0xB00 */ s16 unkB00[1];
+} D_801B3528_Struct_Unk80;
+
 typedef union {
     s32 word;
     u8 *ptr;
+    D_801B3528_Struct_Unk80 *unk80Ptr;
     func_800BB368_out *structPtr;
     func_801A1750_arg0 *blockPtr;
 } D_801B3530_Struct_Unk74;
@@ -491,6 +528,7 @@ typedef union {
     MATRIX mtx;
     u8 bytes[sizeof(MATRIX)];
     s32 words[sizeof(MATRIX) / sizeof(s32)];
+    SVECTOR sv;
 } D_801B4094_Struct;
 
 typedef union {
@@ -555,18 +593,23 @@ typedef struct {
     } unk44;
     /** 0x48 */ s32 unk48;
     /** 0x4C */ s16 *unk4C;
-    /** 0x50 */ u8 pad50[0x14];
+    /** 0x50 */ s32 unk50;
+    /** 0x54 */ u8 pad54[0xC];
+    /** 0x60 */ s32 unk60;
     /** 0x64 */ union {
         s32 word;
         u16 *halfPtr;
     } unk64;
-    /** 0x68 */ u8 pad68[0x4];
+    /** 0x68 */ s32 unk68;
     /** 0x6C */ s32 unk6C;
     /** 0x70 */ s32 unk70;
-    /** 0x74 */ u8 pad74[0x4];
+    /** 0x74 */ s32 unk74;
     /** 0x78 */ s32 unk78;
     /** 0x7C */ s32 unk7C;
-    /** 0x80 */ u8 pad80[0x10];
+    /** 0x80 */ D_801B3528_Struct_Unk80 *unk80;
+    /** 0x84 */ s32 unk84;
+    /** 0x88 */ s32 unk88;
+    /** 0x8C */ s32 unk8C;
     /** 0x90 */ D_801B3528_Struct_Unk90 unk90;
     /** 0xA0 */ D_801B3528_Struct_UnkA0 unkA0;
     /** 0xC0 */ D_801B3538_Struct_Unk84 unkC0;
@@ -659,6 +702,7 @@ extern func_800B2A84_List D_801B2FB4;
 extern void (*D_801AF6F4[D_801AF6F4_COUNT])(void);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0);
+extern s8 D_801AF728[];
 extern void (*D_801AF840[D_801AF840_COUNT])(void);
 extern void (*D_801AF86C[D_801AF86C_COUNT])(void);
 extern void (*D_801AF880[D_801AF880_COUNT])(void);
