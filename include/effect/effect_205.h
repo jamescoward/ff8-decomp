@@ -6,6 +6,8 @@
 #include "psxsdk/libgpu.h"
 #include "effect.h"
 
+#define D_800FA5F0_FLAG_80000000 0x80000000
+
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ u16 unk4;
@@ -129,6 +131,8 @@ typedef struct {
     /** 0x14 */ s32 unk14;
     /** 0x18 */ s32 unk18;
     /** 0x1C */ s32 unk1C;
+    /** 0x20 */ s32 unk20;
+    /** 0x24 */ s32 unk24;
 } D_801B4FA8_Struct;
 
 typedef struct {
@@ -139,7 +143,10 @@ typedef struct {
 typedef union {
     /** 0x00 */ s32 words[2];
     /** 0x00 */ SVECTOR sv;
+    /** 0x00 */ s8 bytes[sizeof(SVECTOR)];
 } D_801B551C_Struct_Unk84;
+
+#define D_801B551C_STRUCT_UNK168_COUNT 3
 
 typedef struct {
     /** 0x00 */ s16 unk0;
@@ -176,11 +183,13 @@ typedef struct {
     /** 0xBC */ u8 padBC[0x10];
     /** 0xCC */ u8 unkCC[D_800EF2D0_COUNT];
     /** 0xD3 */ u8 padD3[0x5];
-    /** 0xD8 */ s32 unkD8[D_800EF2D0_COUNT][2];
+    /** 0xD8 */ D_801B551C_Struct_Unk84 unkD8[D_800EF2D0_COUNT];
     /** 0x110 */ u8 pad110[0x10];
     /** 0x120 */ s32 unk120[D_800EF2D0_COUNT][2];
     /** 0x158 */ u8 pad158[0x10];
-    /** 0x168 */ s32 unk168[3];
+    /** 0x168 */ s32 unk168[D_801B551C_STRUCT_UNK168_COUNT];
+    /** 0x174 */ u8 unk174[6];
+    /** 0x17A */ s8 unk17A;
 } D_801B551C_Struct;
 
 #define D_801B551C_STRUCT_UNK4E_FLAG_4 0x4
@@ -194,7 +203,7 @@ typedef struct {
 
 typedef union {
     s32 word;
-    s16 half[2];
+    u16 half[2];
 } D_801B5524_Struct_Unk8;
 
 typedef union {
@@ -210,6 +219,9 @@ typedef struct {
     /** 0x08 */ D_801B5524_Struct_Unk8 unk8;
     /** 0x0C */ D_801B5524_Struct_UnkC unkC;
 } D_801B5524_Struct;
+
+#define D_801B5524_STRUCT_UNK8_FLAG_2000 0x2000
+#define D_801B5524_STRUCT_UNKA_FLAG_8000 0x8000
 
 typedef struct {
     /** 0x00 */ u16 unk0;
@@ -401,7 +413,7 @@ typedef struct {
     /** 0x7C */ s32 unk7C;
     /** 0x80 */ s32 unk80;
     /** 0x84 */ u8 *unk84;
-    /** 0x88 */ u8 pad88[0x4];
+    /** 0x88 */ u8 *unk88;
     /** 0x8C */ s32 unk8C;
     /** 0x90 */ D_801B5528_Struct *unk90;
     /** 0x94 */ s16 *unk94;
@@ -462,10 +474,12 @@ typedef union {
 
 typedef union {
     SVECTOR sv[D_801B5638_COUNT];
+    MATRIX mtx;
     s32 words[D_801B5638_WORDS_COUNT];
 } D_801B5638_Struct;
 
 typedef union {
+    SVECTOR sv;
     MATRIX mtx;
     u8 bytes[sizeof(MATRIX)];
     s32 words[sizeof(MATRIX) / sizeof(s32)];
@@ -533,7 +547,9 @@ typedef struct {
     } unk44;
     /** 0x48 */ s32 unk48;
     /** 0x4C */ s16 *unk4C;
-    /** 0x50 */ u8 pad50[0x14];
+    /** 0x50 */ SVECTOR unk50;
+    /** 0x58 */ u8 pad58[0x8];
+    /** 0x60 */ D_801B5528_Struct *unk60;
     /** 0x64 */ union {
         s32 word;
         u16 *halfPtr;
@@ -544,7 +560,7 @@ typedef struct {
     /** 0x74 */ u8 pad74[0x4];
     /** 0x78 */ s32 unk78;
     /** 0x7C */ s32 unk7C;
-    /** 0x80 */ u8 pad80[0x10];
+    /** 0x80 */ VECTOR unk80;
     /** 0x90 */ D_801B550C_Struct_Unk90 unk90;
     /** 0xA0 */ D_801B550C_Struct_UnkA0 unkA0;
     /** 0xC0 */ D_801B551C_Struct_Unk84 unkC0;
@@ -563,6 +579,8 @@ typedef struct {
     /** 0x14 */ s32 unk14;
     /** 0x18 */ u8 pad18[0xC];
     /** 0x24 */ s16 unk24;
+    /** 0x26 */ u8 pad26[0x6];
+    /** 0x2C */ u32 *unk2C;
 } D_801B5520_Struct;
 
 typedef struct {
@@ -589,7 +607,8 @@ typedef struct D_801B5510_Struct {
     /** 0x43 */ u8 unk43;
     /** 0x44 */ u8 unk44;
     /** 0x45 */ s8 unk45;
-    /** 0x46 */ u8 pad46[0x4];
+    /** 0x46 */ s16 unk46;
+    /** 0x48 */ u8 pad48[0x2];
     /** 0x4A */ u16 unk4A;
     /** 0x4C */ u32 *unk4C;
 } D_801B5510_Struct;
@@ -656,6 +675,7 @@ extern u8 D_801B55B8[D_801B55B8_COUNT];
 extern D_801B5638_Struct D_801B5638;
 extern VECTOR D_801B5658;
 extern SVECTOR D_801B5668;
+extern D_801B56B8_Struct D_801B5678;
 extern D_801B56B8_Struct D_801B56B8[D_801B56B8_COUNT];
 extern s16 D_801B5EB8[D_801B5EB8_COUNT];
 extern D_801B6078_Struct D_801B6078[D_801B6078_COUNT];
@@ -674,6 +694,7 @@ extern D_801B4FA8_Struct D_801A1060;
 void func_801910EC(s32 arg0);
 void func_80191188(s32 arg0);
 void func_80193D84(void);
+void func_8019FBE4(void);
 
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0);
 

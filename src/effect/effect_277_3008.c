@@ -16,6 +16,7 @@
 #include "psxsdk/libgte.h"
 #include "psxsdk/inline_c.h"
 #include "effect.h"
+#include "effect/gte_func_801A459C.h"
 #include "effect/lib/fill.h"
 #include "effect/effect_277_3008.h"
 #include "effect/effect_277_20E0.h"
@@ -110,33 +111,48 @@ void func_801A3408(MATRIX *arg0, SVECTOR *arg1, SVECTOR *arg2, s32 *arg3);
 s32 func_801A3584(func_801A3584_arg0 *arg0);
 s32 func_801A3D00(func_801A3D00_arg0 *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_277/nonmatchings/effect_277_3008", func_801A3008);
+void func_801A3008(func_801A3008_arg0 *arg0, struct EffectAttachment *arg1) {
+    EffectMesh *mesh = arg1->mesh;
+    EffectJoint *joints = mesh->skeleton->joints;
+    u32 *offset = mesh->parts;
+    s32 groupCount;
+    s32 vertexCount;
 
-#ifdef NON_MATCHING
+    // the match needs offset moved in its own statement, indexing mesh->parts gives other loads
+    offset += arg0->unkC + 1;
+    arg0->unk4 = (s16 *)((u8 *)mesh->parts + *offset);
+    groupCount = *arg0->unk4++;
+    // the match needs the loop to count down and to end on -1
+    while (--groupCount != -1) {
+        arg0->unk8 = &joints[*arg0->unk4++].mtx;
+        vertexCount = *arg0->unk4++;
+        // a vertex is three s16
+        if (arg0->unkE < vertexCount) {
+            arg0->unk4 += arg0->unkE * 3;
+            return;
+        }
+        arg0->unkE -= vertexCount;
+        arg0->unk4 += vertexCount * 3;
+    }
+}
+
 void func_801A30E4(BattleEffectSlot *arg0, s16 arg1, s16 arg2, SVECTOR *arg3) {
-    struct EffectAttachment *attach = &arg0->unk060;
-    func_801A3008_arg0 *point;
-    SVECTOR pos;
+    struct EffectAttachment *attachment;
+    func_801A3008_arg0 *work = func_800B3698(sizeof(func_801A3008_arg0));
 
-    point = func_800B3698(sizeof(func_801A3008_arg0));
-    point->unkC = arg1;
-    point->unkE = arg2;
-    func_800BD1B4(attach, &arg0->mtx);
-    func_801A3008(point, attach);
-    SetRotMatrix(point->unk8);
-    SetTransMatrix(point->unk8);
-    pos.vx = point->unk4[0];
-    pos.vy = point->unk4[1];
-    pos.vz = point->unk4[2];
-    gte_ldv0(&pos);
+    attachment = &arg0->unk060;
+    work->unkC = arg1;
+    work->unkE = arg2;
+    func_800BD1B4(attachment, &arg0->mtx);
+    func_801A3008(work, attachment);
+    SetRotMatrix(work->unk8);
+    SetTransMatrix(work->unk8);
+    gte_func_801A459C(work->unk4);
     gte_rt();
     gte_stsv(arg3);
-    func_800BC420(attach);
+    func_800BC420(attachment);
     func_800B36B8(sizeof(func_801A3008_arg0));
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_277/nonmatchings/effect_277_3008", func_801A30E4);
-#endif
 
 s32 func_801A31D8(func_801A31D8_arg0 *arg0) {
     func_801A2274_arg2 req;

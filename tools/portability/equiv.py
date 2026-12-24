@@ -1536,6 +1536,9 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
             cpu.alias = alias
             cpu.acknowledged_args = original.acknowledge()
         else:
+            # Data near the end of RAM has addresses inside the stack's range. alias names it for
+            # the C, so it has to be named here too, or the two compare as different.
+            cpu.alias = {v: v for v in alias.values()}
             cpu.undefined_arg = opts.get("undefined-arg")
             cpu.inline = inline
             cpu.kept = kept

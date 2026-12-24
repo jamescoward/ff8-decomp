@@ -7,5 +7,52 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_303/nonmatchings/effect_303_30B0/func_801A3AB8": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: No instructions differ. The function loads GTE vertex registers V1 and V2 one at a"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_303/nonmatchings/effect_303_30B0/func_801A3E90": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Steps through the 128 records at offset 0x20 of its argument and skips those whose halfword at 0x06 is zero. For each other record it counts down the halfword at 0x0E, rotates the four short vectors at 0x28 by the record's matrix at 0x14, adds the vector at 0x08 to the one at 0x00 and adds 30 to the second component of the vector at 0x08; when the second component at 0x00 is then zero or more, the one at 0x08 is negated and halved. When the countdown reaches zero or the first rotated vector is all zero, it clears the halfword at 0x06 and stores the record's address at 0x1C of the argument, where func_801A30DC starts looking for a free record. Its only caller is func_801A5B68."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_303/nonmatchings/effect_303_30B0/func_801A4FDC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks the parts of a mesh and skips those whose bit is clear in the mask at offset 0x18 of its second argument. For each remaining part it loads each listed joint's matrix into the GTE and calls func_801A518C, which transforms that joint's vertices. It then reads two 16-bit values from the part's data and calls func_801A4420, which builds the drawing primitives. Its only caller is func_801A530C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_303/nonmatchings/effect_303_30B0/func_801A518C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The owner has to decide whether to allow one more inline asm macro. The instructions"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_303/nonmatchings/effect_303_30B0/func_801A530C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "It allocates a 0xBC-byte work area, passes the battle slot to func_800BC060, combines D_800F02C8 with the slot's matrix and hands the result to func_800BD1B4 for the slot's attachment. It then fills a record with a 320x216 extent, two texture windows (256x256 and 128x128), a texture page built from the RECT argument, a clut-like halfword, a colour and two offsets masked to 0-127, calls func_801A4FDC on the slot's mesh with it, and stores the advanced pointers back to D_800FA5F0 and D_801A9260. func_801A5B68 calls it on 16 consecutive frames (its counter from 24 to 39) with a colour taken from a sine."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

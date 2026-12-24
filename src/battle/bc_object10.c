@@ -169,7 +169,6 @@ extern u8 *D_800E3DA0;
 extern u8 D_800E3DA4;
 extern u8 D_800E3DA5;
 extern u8 D_800E3DA6;
-extern s16 D_800F02B8;
 extern u8 D_800F0578[];
 extern u8 *D_800F082C;
 extern func_800B2A84_List D_800F0830;
