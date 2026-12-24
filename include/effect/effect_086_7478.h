@@ -4,6 +4,7 @@
 #include "common.h"
 #include "effect.h"
 #include "battle/bc_object9.h"
+#include "battle/bc_object15.h"
 
 void func_801AD674(void);
 
@@ -28,5 +29,7 @@ extern D_801E2824_Struct *D_801E2824;
 extern u8 D_801B2938[];
 
 extern s32 D_801E2698;
+
+extern BattleSpriteAnim D_801AE204;
 
 #endif /* EFFECT_EFFECT_086_7478_H */

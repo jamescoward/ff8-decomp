@@ -13,6 +13,8 @@
 #include "psxsdk/libcd.h"
 #include "battle/bc_object14.h"
 
+extern u8 *D_801B45D4;
+
 extern s16 D_801B6272[];
 
 extern SVECTOR D_801B45DC;
@@ -459,7 +461,13 @@ INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801ABE0C);
 
 INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801ABE6C);
 
-INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801ABFF4);
+static s32 func_801ABFF4(D_801B45C4_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801B45D4, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801AC04C);
 

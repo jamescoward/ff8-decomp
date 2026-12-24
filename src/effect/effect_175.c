@@ -3,7 +3,17 @@
  * @brief Holy
  */
 #include "common.h"
+#include "battle.h"
+#include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} D_801D2B44_Node;
+
+extern u8 *D_801D3974;
 
 INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A0000);
 
@@ -71,6 +81,12 @@ INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A508C);
 
 INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A5218);
 
-INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A5BC8);
+static s32 func_801A5BC8(D_801D2B44_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801D3974, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A5C20);

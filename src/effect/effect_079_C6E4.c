@@ -15,6 +15,7 @@
 #include "effect/lib/pose.h"
 #include "battle/bc_object16.h"
 #include "battle/bc_object14.h"
+#include "effect/lib/step.h"
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -877,9 +878,19 @@ INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801AF8E4);
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801AF9F8);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801AFAF8);
+static void func_801AFAF8(EffectEntity *entity) {
+    entity->unk04C = &D_801B3BF0;
+    entity->unk056 = -0x80;
+    entity->unk052 = 15;
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801AFB24);
+static void func_801AFB24(EffectEntity *entity) {
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+}
 
 void func_801AFB6C(void) {
 }
@@ -910,9 +921,19 @@ static s32 func_801AFF14(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801AFFB4);
+static void func_801AFFB4(EffectEntity *entity) {
+    entity->unk04C = &D_801B38CC;
+    entity->unk056 = -0x40;
+    entity->unk052 = 21;
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801AFFE0);
+static void func_801AFFE0(EffectEntity *entity) {
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+}
 
 void func_801B0028(void) {
 }
@@ -946,9 +967,19 @@ static s32 func_801B0504(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B05B0);
+static void func_801B05B0(EffectEntity *entity) {
+    entity->unk04C = &D_801B3B14;
+    entity->unk056 = -0x80;
+    entity->unk052 = 7;
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B05DC);
+static void func_801B05DC(EffectEntity *entity) {
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+}
 
 void func_801B0624(void) {
 }

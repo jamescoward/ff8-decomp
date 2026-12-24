@@ -3,10 +3,14 @@
  * @brief Blasting Zone
  */
 #include "common.h"
+#include "battle.h"
+#include "battle/bc_object9.h"
 #include "battle/bc_object11.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/libcd.h"
 #include "psxsdk/inline_c.h"
+
+extern u8 *D_801EE670;
 
 typedef struct {
     /** 0x00 */ s32 *unk0;
@@ -929,7 +933,13 @@ INCLUDE_ASM("asm/ovl/effect_164/nonmatchings/effect_164", func_801BA01C);
 
 INCLUDE_ASM("asm/ovl/effect_164/nonmatchings/effect_164", func_801BA4B0);
 
-INCLUDE_ASM("asm/ovl/effect_164/nonmatchings/effect_164", func_801BA574);
+static s32 func_801BA574(D_801EE660_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801EE670, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_164/nonmatchings/effect_164", func_801BA5CC);
 

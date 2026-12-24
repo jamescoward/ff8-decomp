@@ -9,7 +9,22 @@ INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A0D38);
 
 INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A1130);
 
-INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A1238);
+static void func_801A1238(s16 arg0, MATRIX *arg1) {
+    s16 sin;
+    s16 cos;
+
+    sin = rsin(arg0);
+    cos = rcos(arg0);
+    arg1->m[0][0] = cos;
+    arg1->m[0][1] = 0;
+    arg1->m[0][2] = sin;
+    arg1->m[1][0] = 0;
+    arg1->m[1][1] = ONE;
+    arg1->m[1][2] = 0;
+    arg1->m[2][0] = -sin;
+    arg1->m[2][1] = 0;
+    arg1->m[2][2] = cos;
+}
 
 INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A12AC);
 

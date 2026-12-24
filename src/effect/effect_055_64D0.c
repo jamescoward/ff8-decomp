@@ -7,6 +7,7 @@
 #include "effect.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_055.h"
+#include "effect/lib/step.h"
 
 extern SVECTOR D_801D54E4;
 
@@ -230,7 +231,12 @@ INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_64D0", func_801A717C);
 
 INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_64D0", func_801A7278);
 
-INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_64D0", func_801A72D8);
+static void func_801A72D8(EffectEntity *entity) {
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+}
 
 void func_801A7320(void) {
 }
@@ -259,9 +265,19 @@ static s32 func_801A77B0(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_64D0", func_801A7850);
+static void func_801A7850(EffectEntity *entity) {
+    entity->unk04C = &D_801A9554;
+    entity->unk056 = -0x40;
+    entity->unk052 = 15;
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_64D0", func_801A787C);
+static void func_801A787C(EffectEntity *entity) {
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+}
 
 void func_801A78C4(void) {
 }
@@ -290,9 +306,19 @@ static s32 func_801A7D90(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_64D0", func_801A7E30);
+static void func_801A7E30(EffectEntity *entity) {
+    entity->unk04C = &D_801A9294;
+    entity->unk056 = -0x10;
+    entity->unk052 = 12;
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_64D0", func_801A7E5C);
+static void func_801A7E5C(EffectEntity *entity) {
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+}
 
 void func_801A7EA4(void) {
 }

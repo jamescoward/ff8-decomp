@@ -1424,7 +1424,12 @@ void func_801A1F3C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A1F44);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A2114);
+static void func_801A2114(EffectEntity *entity) {
+    entity->unk04C = &D_801A9B30;
+    entity->unk056 = -0x10;
+    entity->unk052 = 10;
+    entity->pc++;
+}
 
 static void func_801A2140(EffectEntity *entity) {
     if (effectStepCounter(entity) != 0) {

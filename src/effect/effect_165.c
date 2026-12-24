@@ -3,6 +3,8 @@
  * @brief Lion Heart
  */
 #include "common.h"
+#include "battle.h"
+#include "battle/bc_object9.h"
 #include "battle/bc_object11.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/libcd.h"
@@ -10,6 +12,8 @@
 #include "effect/gte_func_801A00DC.h"
 #include "effect/gte_func_801A0774.h"
 #include "psxsdk/inline_c.h"
+
+extern u8 *D_801F1780;
 
 static void func_801B1F08(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
 
@@ -864,7 +868,13 @@ INCLUDE_ASM("asm/ovl/effect_165/nonmatchings/effect_165", func_801BD258);
 
 INCLUDE_ASM("asm/ovl/effect_165/nonmatchings/effect_165", func_801BD688);
 
-INCLUDE_ASM("asm/ovl/effect_165/nonmatchings/effect_165", func_801BD7D8);
+static s32 func_801BD7D8(D_801F1770_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801F1780, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_165/nonmatchings/effect_165", func_801BD830);
 

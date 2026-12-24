@@ -8,6 +8,16 @@
 #include "psxsdk/libcd.h"
 #include "psxsdk/inline_c.h"
 
+extern s32 D_801B52B8;
+
+extern func_800B2A84_List D_801B3D74;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} D_801B3D74_Node;
+
 typedef struct {
     /** 0x00 */ s32 *unk0;
     /** 0x04 */ s32 *unk4;
@@ -91,6 +101,8 @@ typedef struct {
     /** 0x1E */ s16 unk1E;
     /** 0x20 */ s16 unk20;
 } D_801B52A4_Node;
+
+static s32 func_801AAE7C(D_801B52A4_Node *arg0);
 
 typedef struct {
     /** 0x00 */ u32 tag;
@@ -913,4 +925,17 @@ static s32 func_801AAE7C(D_801B52A4_Node *arg0) {
     return (arg0->unkE != 0) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801AAEE0);
+static s32 func_801AAEE0(D_801B3D74_Node *arg0) {
+    D_801B3D74_Node *task;
+    s32 count;
+
+    D_801B52B8 = (s32)((arg0->unkC & 1) ? D_801B52B4 + 0xE000 : D_801B52B4);
+    count = func_800B2B68(&D_801B52A4);
+    if (count == 0) {
+        task = func_800B2A84(&D_801B3D74, func_801AAE7C);
+        task->unkC = 0;
+        task->unkE = 0;
+    }
+    arg0->unkC++;
+    return (count == 0) * 2;
+}

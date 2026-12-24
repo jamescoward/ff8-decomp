@@ -5,6 +5,7 @@
 #include "psxsdk/libgte.h"
 #include "effect.h"
 #include "battle/bc_object9.h"
+#include "battle/bc_object15.h"
 
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
@@ -26,5 +27,9 @@ extern D_801AF23C_Struct *D_801AF23C;
 void func_801AEA28(void);
 
 extern func_800B2A84_List D_801D9180;
+
+extern BattleSpriteAnim D_801AF34C;
+
+extern BattleSpriteAnim D_801AF45C;
 
 #endif /* EFFECT_EFFECT_019_C118_H */

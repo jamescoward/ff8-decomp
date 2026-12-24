@@ -3,9 +3,13 @@
  * @brief Rough Divide
  */
 #include "common.h"
+#include "battle.h"
+#include "battle/bc_object9.h"
 #include "battle/bc_object11.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/inline_c.h"
+
+extern u8 *D_801EFA28;
 
 typedef struct {
     /** 0x00 */ s32 *unk0;
@@ -797,6 +801,12 @@ INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B69D8);
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B6F84);
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B74D8);
+static s32 func_801B74D8(D_801EFA18_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801EFA28, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B7530);
