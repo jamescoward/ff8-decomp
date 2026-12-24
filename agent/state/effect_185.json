@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80190000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Entry point of the effect 185 overlay, called from the battle binary (func_800BE104 and func_800BE89C in bc_object11). It points several globals at areas of one large buffer, stores its argument and two slot numbers read through it, creates two task pools with one starting task each (func_8019DA0C and func_8019D4BC), and clears the first word of 150 and 100 records. It then passes the start of the buffer to func_800BB084, builds the matrix D_801B0E34 from the facing of the slot numbered in D_801AFFC8, the midpoint func_800B37E0 computes for the slots in the argument's bit mask, and an offset of -4000 along z turned by that slot's matrix, clears D_801B0F5C, and returns the first pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_80191BD8": {
   "attempts": 1,
   "best_diff": 0,
@@ -19,12 +29,42 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80191D04": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Allocates a 0x4C-byte work record, composes the matrix passed in with the slot's own matrix, and passes the result to func_800BD1B4 with the attachment at slot offset 0x60. It then fills in a func_800BB1B4_arg1 (values 0, 0, 320 and 216, the slot's words at 0x28 and 0x7C, and the pointers in D_801AFD34 and D_800FA4FC), has func_800BB1B4 link the attachment's mesh into the effect ordering table, updates D_800FA5F0 with the returned list head, calls func_800BC420 on the attachment and frees the record. In this overlay only func_8019D078 calls it, from two places, both with D_801B0E74 and D_801B0E54."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80191DF4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Looks up a record through a byte offset table in the slot's entry (unk30, indexed by arg1) and does nothing if the table is NULL or the offset is 0. Otherwise it finds the record's n-th set bit among the low 12 bits of the entry's unk2, turns that bit number into a VRAM position (x = 832 - bit / 2 * 64, y = 256 or 384), and calls func_800BB140 with a source rectangle picked by arg2 and the record's own destination, which queues a type 3 entry holding that rectangle and destination. Its only caller is func_8019D078, which calls it four times."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_80191EFC": {
   "attempts": 1,
   "best_diff": 0,
   "model": "opus",
   "notes": [
    "Computes the cross product of the first two vectors (arg0 x arg1) and writes its three 16-bit components to the third, with no fixed-point shift, so each component keeps only its low 16 bits. Its only caller found, func_80191F90, passes two differences between points, then normalises the result with VectorNormalSS."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80191F90": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes three points, subtracts the first from the other two, and writes the normalised cross product of those two differences to the fourth argument, which is the unit normal of the plane through the points. It then stores the negated dot product of that normal and the first point, shifted right by 12, in the vector's pad field (the plane's distance term). No jal or .word reference to it was found in asm/, so it is static."
   ],
   "status": "matched",
   "updated": "2026-12-24"
@@ -39,12 +79,81 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_801920E8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Finds where the line from arg0 to arg1 crosses the plane given by arg2 (normal in vx/vy/vz, distance in pad) and writes the interpolated position to arg3. It also interpolates the two bytes packed in pad, the texture u and v, by the same fraction; func_801925D8 calls it for up to three edges of a triangle."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80192294": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Transforms four vectors with the GTE and builds a textured quad (POLY_FT4) from them at the packet pointer in arg0->unk44, taking the colour, CLUT and texture page words from arg0 and each corner's u and v from the pad of its vector. It links the quad into the ordering table at arg0->unk3C using the average depth and moves the packet pointer past it; its only caller found is func_801925D8, which calls func_801923D4 (the triangle version) on its other path."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_801923D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Transforms three vectors with the GTE, builds a textured triangle (POLY_FT3) from them at the packet pointer in arg0->unk44, and links it into the ordering table at arg0->unk3C using the average depth. The colour, CLUT and texture page words come from arg0, each corner's u and v come from the pad of its vector, and the packet pointer then moves past the new triangle."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_801924E8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Fills in one textured triangle (POLY_FT3) at the work struct's current packet pointer, using the colour, texture and CLUT words in the struct and the three screen positions already in the GTE. It then links the triangle into the ordering table at its average depth and moves the packet pointer past it. It does the same as func_801923D4 without that function's vertex loading and RTPT step. No direct call or pointer to it was found in the overlay's asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_801925D8": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "For each of three values (at 0x90, 0xA0 and 0xB0) that is non-zero, it calls func_801920E8 on a pair of the three vectors at 0x58, 0x68 and 0x78, with the vector at 0xB8, to fill the matching vector at 0x88, 0x98 or 0xA8. It then uses unk2C (1 to 6, which its caller func_80192724 builds by ORing those three values) to pick a row of eight pointers from unkC8, and the sign of unkC in the row's fourth entry decides whether it draws the first three vectors as a triangle through func_801923D4, or the last four as a triangle (1, 2, 4) or a quad through func_80192294 (3, 5, 6)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80192EAC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Prepares the work struct to draw from the data block at unk1C. It sets unk20 to 8 bytes into the block unless bit 0x2000 of unk24 is set, points unk28 at the offset stored in the block's first word, loads the vector at unkB8 into the GTE light matrix and back colour registers, and fills the 56 pointers at unkC8 with addresses of the six records at unk58, picked by the index table D_801AFDA4. It then stores the ordering table, depth shift and primitive pointer, calls func_80192724 and func_801929E4 for the two sections of the data (stepping over a section whose count is 0), and returns the new end of the primitive buffer. The only caller found in the overlay's asm is func_80198714, which stores the result in D_800FA5F0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_80193764": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `addi`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80193A20": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Unless bit 0x20 of the slot's flags is set, it first calls func_800BC060 on the slot. It then copies the slot's matrix into the work struct at 0xC8, passes it with the slot's attachment (unk060) to func_800BD1B4, points D_801B0F7C at D_800F02C8, fills in the work struct, passes the attachment's mesh and the ordering table to func_80193764, stores the result in D_800FA5F0 and calls func_800BC420. If the slot's unk078 attachment is set and flag 0x200 is clear, it repeats this for that attachment with all mask bits set, composing the matrix at 0xC8 with the one at offset 0x24 of that attachment. By then func_80193764 has overwritten 0xC8 with pointers, so that second composition reads those as a matrix. No caller or pointer to it was found in the effect_185 asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_80193BD0": {
   "attempts": 1,
@@ -85,12 +194,61 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_801951CC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For each textured-triangle record in the list at arg0's unk2C, it averages the triangle's three vertices (taken from arg1) and fills one 0x20-byte entry in the array at arg0's unk28. The entry gets the averaged position, that position's distance from the origin times 6 / 2000, a negative value built from a random number and that scaled distance, two more values from the same random number, and four zeroed halfwords. It then advances both pointers in arg0 past what it processed; its only caller in this overlay is func_80195694, which calls func_80195424 next on the same work record."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80195424": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Walks the list of gouraud textured triangle records at arg0->unk2C and fills one D_801AFD2C_Struct entry per triangle. Each entry gets the average of the three corner positions, a value scaled from that point's distance to the origin, and several values taken from rand(), with the lowest random bit choosing which of unk1A and unk1E is negated. It then stores the advanced record and entry pointers back in arg0. It does the same job as func_801951CC, which handles the EffectEmitTexTri records and has no sign choice."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_80195694": {
   "attempts": 1,
   "best_diff": 0,
   "model": "opus",
   "notes": [
    "Reads the data block that arg0's first field points to, stores a pointer to the block's contents 8 bytes in (unk4), and uses the block's first word as a byte offset to set a second pointer (unk2C). It then calls func_801951CC, moves unk2C on by 12 bytes and calls func_80195424; both callees read records at unk2C, average three sets of coordinates looked up through unk4 for each record, and write 0x20-byte entries at arg0's offset 0x28. Its only caller in the split asm is func_80198698."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_801956FC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks a counted list of textured triangle records and projects each one with the GTE. It drops triangles whose GTE flag has bit 17 or 18 set, that have zero area, or that face away unless unk1C has bit 0x10, then writes the rest as POLY_FT3 packets, links them into the ordering table at their average depth and returns the end of the packets. Each record has a matching 0x20-byte entry at unk28, and is skipped when that entry's unk6 is at least unk20 while unk20 is below 6; both list pointers are left after the last item."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80195900": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks a counted list of 0x1C-byte gouraud textured triangle records and projects each one with the GTE, dropping triangles whose GTE flag has bit 17 or 18 set, that have zero area, or that face away unless unk1C has bit 0x20. It writes the rest as POLY_GT3 packets, links them into the ordering table at their average depth and returns the end of the packets; a record is skipped when its 0x20-byte entry at unk28 has unk6 at least unk20 while unk20 is below 6, and both list pointers are left after the last item. The existing prototype said POLY_FT4, but the packets are POLY_GT3 (length 9, 0x28 bytes, three colours), and the asm of func_80196234 writes the same kind, so both prototypes, their callers func_80195B1C and func_80196868, and the local that takes the result in func_801984FC now use POLY_GT3. The recorded note for func_80195B1C in agent/state still says POLY_FT4."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80195B1C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets the data pointers in the work struct from the block at unk0, loads the GTE far colour from unk8 to unkA and the rotation and translation from the matrix at unk7C, then calls func_801956FC (which writes POLY_FT3-sized primitives) and func_80195900 (which writes POLY_FT4-sized ones right behind them). It returns the end of the primitive buffer and sets unk24 to whether anything was written; func_801984FC calls it while its counter unkC is below 18, and calls func_80196868 from then on."
   ],
   "status": "matched",
   "updated": "2026-12-24"
@@ -125,12 +283,31 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80197354": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For each textured triangle record in the list at arg0->unk2C, it averages the three vertices the record's indices pick out of arg1 and stores that centre in a 0x20-byte D_801AFD2C_Struct entry at arg0->unk28, along with a value taken from the centre's distance to a point at z = -5050 (divided by 675), several cleared fields and a few values derived from rand(). It then leaves both pointers just past the data it processed; its only caller in this overlay is func_801975BC."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_801975BC": {
   "attempts": 1,
   "best_diff": 0,
   "model": "opus",
   "notes": [
    "Takes the data block that arg0->unk0 points at, whose first word is a byte offset. It stores the address 8 bytes into the block in unk4, stores the address that many bytes further on in unk2C, then calls func_80197354 with arg0 and unk4. Its only caller, func_8019CA98, calls it twice, setting unk0 and the field at 0x28 before each call."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019788C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Sets arg0's unk4 and unk2C pointers from the data block at unk0, loads the GTE far colour from the bytes at 0x8 to 0xA and the GTE rotation and translation from the matrix at 0x7C, then calls func_80197600, which fills POLY_FT3 primitives into the buffer at arg3 and links them into the ordering table at arg1. It stores in unk24 whether any primitives were added and returns the new end of the buffer. func_8019C71C calls it twice."
   ],
   "status": "matched",
   "updated": "2026-12-24"
@@ -145,6 +322,26 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_801983BC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A task callback that passes its unkE counter, capped at 36, to func_801979A8 on every call. When unkC is 0 it also starts four func_80197D30 tasks whose unk18 values are 1024 apart from a random start, and sets D_801B0F6C.vy to -9999. Unless battle state bit 0x1 or 0x200 is set (then it returns 0), it adds 2 to unkE and 1 to unkC, and returns 2 once unkC reaches 60, otherwise 0. func_8019D4BC refers to it by address."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_801984FC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A task callback, queued by func_80198698, that builds a matrix from the node's position and scale, composes it with D_801B0E54, and draws the D_801AC414 data with the D_801AFD2C records, through func_80195B1C while the node's counter at 0xC is below 18 and through func_80196868 (with 18 subtracted from the counter value passed in) after that. Unless battle state bits 0x1 or 0x200 are set, it advances the counter, and it returns 2 once the counter has reached 18 and the draw call produced no primitives, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_80198698": {
   "attempts": 1,
   "best_diff": 0,
@@ -155,12 +352,92 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80198A28": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A task callback on the D_801B0E14 list, installed by func_80198BE4 when its counter is 14 or 31. Each call builds a matrix from a fixed Y rotation of 64 and the node's translation (0x10) and scale (0x1C, 0x20), composes it with D_801B0E54, and draws the mesh data at D_801AA850 through func_80191940 with a 64x128 rectangle and an offset of 8 times the counter. It sets the depth-cue flags with a weight that falls from 4096 while the counter is 0 to 3 and rises again from 8 on. Unless battle state bit 0x1 or 0x200 is set, it advances the counter, and it returns 2 once the counter passes 12, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80198BE4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A task callback that func_8019D4BC registers through func_80197958. It returns 0 without doing anything while bit 0x1 or 0x200 of D_800EEC5C is set. Otherwise it counts calls in unkC, adds a func_80198714 task to the D_801B0E14 list when the counter is 0 and a func_80198A28 task when it is 14 and 31 (setting the start values in each new node), and returns 2 once the counter passes 88, 0 before that."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_801995FC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Task callback that func_80199824 registers on the D_801B0E14 list, once per D_801AFD38 entry. It counts unkE down to zero first, then each call draws the D_801AE5DC primitive data with a Y rotation, translation and scale taken from the node. From unkC 8 on it also sets a rising depth value and two more primitive flags. Unless battle state bits 0x1 or 0x200 are set, it then advances the rotation and scale by steps that shrink each call, and it returns 2 once unkC passes 13, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80199824": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Adds four tasks running func_801995FC to the list D_801B0E14, each set up from one 0x10-byte entry of the table D_801AFD38. It zeroes the frame counter and the x and z position, and sets a start delay of twice the index plus a random 0 to 3. The negative y position, the angle, the angle step, the scale values and the scale step's starting value are randomised, mostly within base and range pairs from the table. Its only caller found in this overlay is func_8019D4BC, which calls it on one step of its sequence."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80199E58": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Task callback that func_8019A0C8 registers in the D_801B0E14 list. While the counter unkC is below 47 it reads points 26 and 32 of the slot D_801B0E74, stores their midpoint in D_801B0F4C, and transforms that by the matrix D_801B0E34 into D_801B0F54. Every call passes D_801B0F54 and unk1C to func_800C96E4 and draws the D_801AECC4 data through func_800CBC68, with a rising depth value and two more flags from count 50. Unless D_800EEC5C has bit 0x1 or 0x200 set (then it returns 0), it adds unk1E to unk1C below count 36, adds a shrinking unk22 to unk1C from count 46, advances the counter, and returns 2 once the counter passes 55, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_8019A0C8": {
   "attempts": 1,
   "best_diff": 0,
   "model": "opus",
   "notes": [
    "Adds a node to the D_801B0E14 list with func_80199E58 as its callback, then sets the node's starting values: unkC to 0, unk1C and unk1E to 35, and unk22 to 1228. The callback counts unkC up, passes unk1C to func_800C96E4 every time it runs, adds unk1E to unk1C while unkC is below 36, and adds a shrinking unk22 to it from 46 on. The only reference found in the overlay's asm is a call from func_8019D078."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019AFD4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A per-frame task callback, whose address is taken in func_8019BAD0. It builds a matrix from the node's Z rotation, position and scale, combines it with D_801B0E54, and draws the packet data at D_8019EDEC through func_800CBC68, with a depth value that rises from count 22 onwards. Unless one of two battle state bits is set, it then advances the rotation and scales (each scale capped at 28672) and the counter, and returns 2 once the counter passes 31, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019B1AC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A task callback that func_8019BAD0 starts four times. It counts down the delay in unkE, and on its first active frame sets unk1C and unk1E from the unk1C of the task D_801AFD88 points at plus a random amount, divided by 5. Each active frame it draws the model data D_801AE5DC with a rotation, position and scale taken from the task, sets a rising depth value with two extra flags from count 12, and advances the angle and scale by steps that shrink each frame. It returns 2 once the count passes 17, otherwise 0, and nothing advances while either tested bit of D_800EEC5C is set."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019BE18": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Task callback that func_8019C024 registers in the D_801B0E14 list. Each call builds a matrix from a fixed rotation and the task's position and scale, draws the D_801A775C data through func_80191940 with an offset that grows with the counter unkC, and turns on the depth-cue flags from count 22. Unless D_800EEC5C has bit 0x1 or 0x200 set, it then adds unk1E and unk22 to the scale values unk1C and unk20 and shrinks both steps by a third (first 6 counts only), advances the counter, and returns 2 once the counter passes 29, otherwise 0."
   ],
   "status": "matched",
   "updated": "2026-12-24"
