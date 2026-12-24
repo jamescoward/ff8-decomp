@@ -148,6 +148,44 @@ typedef struct {
     /** 0x10 */ s32 unk10;
 } func_801A5F90_arg0;
 
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ u8 unk6;
+    /** 0x07 */ u8 unk7;
+    /** 0x08 */ u8 unk8;
+    /** 0x09 */ u8 pad9;
+    /** 0x0A */ u16 unkA;
+} func_801A4FDC_Unk4;
+
+typedef struct {
+    /** 0x00 */ s16 *unk0;
+    /** 0x04 */ func_801A4FDC_Unk4 *unk4;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ u32 unk18;
+    /** 0x1C */ u8 pad1C[0x5C - 0x1C];
+    /** 0x5C */ CVECTOR unk5C;
+    /** 0x60 */ u16 unk60;
+    /** 0x62 */ u16 unk62;
+    /** 0x64 */ s32 unk64;
+    /** 0x68 */ s32 unk68;
+    /** 0x6C */ s32 unk6C;
+    /** 0x70 */ s32 unk70;
+    /** 0x74 */ DR_TWIN unk74;
+    /** 0x80 */ DR_TWIN unk80;
+    /** 0x8C */ s16 *unk8C;
+    /** 0x90 */ func_801A4FDC_Unk4 *unk90;
+    /** 0x94 */ POLY_FT3 *unk94;
+    /** 0x98 */ DR_TWIN *unk98;
+} func_801A4FDC_arg1;
+
 extern BattleSpriteAnim D_801A630C;
 extern BattleSpriteAnim D_801A641C;
 extern s32 D_801A6560[];
@@ -181,6 +219,9 @@ extern D_801A92A8_Struct D_801A92A8;
 void func_801A3810(func_801A30DC_arg0 *arg0);
 void func_801A3AB8(func_801A5B68_arg0 *arg0);
 void func_801A3E90(func_801A5B68_arg0 *arg0);
+void func_801A4420(func_801A4FDC_arg1 *arg0, u32 *arg1, s32 arg2);
+void func_801A4FDC(EffectMesh *arg0, func_801A4FDC_arg1 *arg1, u32 *arg2, s32 arg3);
+void func_801A518C(func_801A4FDC_arg1 *arg0);
 void func_801A530C(BattleEffectSlot *arg0, RECT *arg1, s16 arg2, s32 arg3, s32 arg4, CVECTOR *arg5);
 s32 func_801A5690(func_801A5690_arg0 *arg0);
 s32 func_801A5738(func_801A5738_arg0 *arg0);
@@ -422,7 +463,39 @@ static s32 func_801A438C(s32 arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_303/nonmatchings/effect_303_30B0", func_801A4420);
 
-INCLUDE_ASM("asm/ovl/effect_303/nonmatchings/effect_303_30B0", func_801A4FDC);
+void func_801A4FDC(EffectMesh *arg0, func_801A4FDC_arg1 *arg1, u32 *arg2, s32 arg3) {
+    u32 *offsets;
+    EffectJoint *joints;
+    MATRIX *mtx;
+    s32 count;
+    s32 n;
+    s32 i;
+    s32 j;
+
+    joints = arg0->skeleton->joints;
+    offsets = arg0->parts;
+    count = *offsets++;
+    for (i = 0; i < count; i++) {
+        arg1->unk8C = (s16 *)((u8 *)arg0->parts + *offsets++);
+        if (arg1->unk18 & (1 << i)) {
+            arg1->unk90 = arg1->unk4;
+            n = *arg1->unk8C++;
+            for (j = 0; j < n; j++) {
+                mtx = &joints[*arg1->unk8C++].mtx;
+                gte_SetRotMatrix(mtx);
+                gte_SetTransMatrix(mtx);
+                func_801A518C(arg1);
+            }
+            // The address is rounded up as an integer; pointers are 32 bits wide here.
+            arg1->unk8C = (s16 *)(((u32)arg1->unk8C + 3) & ~3);
+            arg1->unk8 = *arg1->unk8C++;
+            arg1->unkA = *arg1->unk8C;
+            arg1->unk8C += 5;
+            arg1->unk0 = arg1->unk8C;
+            func_801A4420(arg1, arg2, arg3);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_303/nonmatchings/effect_303_30B0", func_801A518C);
 
