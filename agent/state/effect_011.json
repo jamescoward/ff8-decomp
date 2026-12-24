@@ -149,6 +149,16 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_011/nonmatchings/effect_011_0D38/func_801A2688": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task of the Storm Breath effect, started by func_801A3510 and driven by a frame counter (unkC) until it passes 75. It moves a position between the target slots, draws a twisting textured mesh from its own position towards that point, runs two posed models, spawns sprite and debris tasks in set frame ranges, and returns 2 when finished."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_011/nonmatchings/effect_011_0D38/func_801A3510": {
   "attempts": 1,
   "best_diff": 0,

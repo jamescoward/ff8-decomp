@@ -1,0 +1,21 @@
+{
+ "asm/ovl/effect_160/nonmatchings/effect_160/func_801A0000": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The original is only `j func_801A2D44` / `nop`, with no stack frame. I compiled a plain tail call, with and without a return value, using both gcc 2.7.2 and gcc 2.8.0, and each gave a stack frame, `jal` and `jr ra`. The only matched C function in asm/ that has a `j func_` jumps to itself (tripletriad func_800A1BC4), so it doesn't help. A match seems to need inline asm, a handwritten .s, or a config/ change that stops treating the stub as C, and a person has to decide that. The same kind of jump stub starts 16 overlays, including effect_141, which is already recorded as blocked for the same reason, so one decision could cover them all. The existing NON_MATCHING C needs no change: it compiles and links with NON_MATCHING=1, the normal `make verify-effect_160` reports MATCH, and equiv.py agrees in 200/200 trials with 100% of the original's instructions run. Separately, permuter/ directories are named by function only, so the \"earlier attempt\" given for this function was another overlay's."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_160/nonmatchings/effect_160_251C/func_801A44C0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task callback that func_801A46D8 queues on the D_801D1A58 list. It builds a matrix from the task's Y rotation, position and Y scale, with X and Z scale fixed at 6144. It then shifts the matrix by a vector 850 units along negative Z, rotated by the matrix of slot D_801D0C20, and draws the D_801D02DC primitive list through func_800CBC68. From frame 6 on, it also sets a depth value that grows each frame. Unless one of the two battle state bits is set, it adds a step to the Y scale, shrinks that step by a quarter, advances the frame counter, and returns 2 once the counter reaches 12."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ }
+}

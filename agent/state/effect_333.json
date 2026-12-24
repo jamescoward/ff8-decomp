@@ -1,0 +1,31 @@
+{
+ "asm/ovl/effect_333/nonmatchings/effect_333/func_801A0000": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The original is only `j func_801A3BB4` / `nop`, with no stack frame. I compiled five small stand-ins straight through cc1 of both gcc 2.7.2 and gcc 2.8.0: returning the call's value, a void call, a call with its value dropped, a noreturn call and a computed goto. The calls all gave a stack frame and `jal`, and the computed goto gave `lui`/`addiu`/`j $2`, so I found no C that gives these bytes. A match seems to need inline asm, a handwritten .s or a config/ change that stops treating the stub as C, which a person has to decide. The same 8-byte stub starts 15 other overlays (effect_141, 159, 160, 161, 259, 332, 334-337, 339-343), so one decision could cover all 16. Separately, permuter/func_801A0000/ holds another overlay's function: its target.o is 0x20C bytes and its base.c includes the effect_020 headers. The driver seems to look up saved attempts by function name only, so that \"MATCH\" must not be credited to effect_333. I left the directory as it was."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_333/nonmatchings/effect_333_338C/func_801A5390": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Copies the matrix D_801D5640, moves it to D_801D5620 plus a rotated fixed offset (0, 400, -900), scales it uniformly by the task's unk1C, and draws the primitive list D_801D145C with it, with a depth value that rises from the fourth tick on. Unless battle state bits 0x001 or 0x200 are set, each tick adds unk1E to unk1C, reduces unk1E by a quarter and counts unkC up, returning 2 once unkC reaches 16 and 0 before that. func_801A5788 starts it as a task on the D_801D42C0 list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_333/nonmatchings/effect_333_338C/func_801A558C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws the model data at D_801D2994 once per call, placed at an offset of (0, 400, -900) rotated by the matrix D_801D5640 and added to the position D_801D5620, with a uniform scale taken from the task. From count 6 on it raises the primitive's depth value by ONE / 12 per step. Unless battle state bits 0x001 or 0x200 are set, it adds a per-step amount to the scale, reduces that amount by a quarter and advances the count, returning 2 once the count reaches 18 and 0 before that. func_801A5788 refers to it by address."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ }
+}
