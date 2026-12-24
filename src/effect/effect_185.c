@@ -6,6 +6,7 @@
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
 #include "effect/lib/emit_mode.h"
+#include "psxsdk/libc.h"
 #include "psxsdk/libcd.h"
 
 extern s32 D_801B1088;
@@ -98,12 +99,24 @@ typedef struct {
     /** 0x1A */ u8 pad1A[0x1A8 - 0x1A];
 } func_80193BD0_arg0;
 
+// The task func_80193DF0 runs keeps pointers where D_801B0E14_Node has a vector and halfwords.
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ u8 pad10[0x14 - 0x10];
+    /** 0x14 */ s16 *unk14;
+    /** 0x18 */ MATRIX *unk18;
+    /** 0x1C */ BattleEffectSlot *unk1C;
+} func_80193DF0_arg0;
+
 static void func_80191BD8(BattleEffectSlot *arg0, D_800F05F0_Entry *arg1, func_80191BD8_arg2 *arg2, u16 arg3);
 static void func_80191C90(BattleEffectSlot *arg0);
 static void func_80191EFC(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
 static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
 static void func_80193BD0(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2);
 static s32 func_80193C74(s16 **arg0);
+static void func_80194CD0(s16 *arg0, MATRIX *arg1, BattleEffectSlot *arg2);
 static POLY_FT4 *func_8019514C(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 static void func_80195694(func_80196BB4_arg0 *arg0);
 static void func_80196BB4(func_80196BB4_arg0 *arg0);
@@ -118,6 +131,7 @@ static s32 func_8019D000(D_801B0E14_Node *arg0);
 static s32 func_8019DA0C(D_801B0E14_Node *arg0);
 
 s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
+s32 func_80193DF0(func_80193DF0_arg0 *arg0);
 POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 void func_801951CC(func_80196BB4_arg0 *arg0, s32 *arg1);
 void func_80195424(func_80196BB4_arg0 *arg0, s32 *arg1);
@@ -267,7 +281,21 @@ s32 func_80193CF8(s32 arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193DF0);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80194CD0);
+static void func_80194CD0(s16 *arg0, MATRIX *arg1, BattleEffectSlot *arg2) {
+    func_80193DF0_arg0 *task;
+
+    task = func_800B2A84(&D_801B0E14, func_80193DF0);
+    task->unkC = 0;
+    task->unkE = 0;
+    task->unk14 = arg0;
+    task->unk18 = arg1;
+    task->unk1C = arg2;
+    if (rand() % 48 == 1) {
+        D_801B1088 = -1;
+    } else {
+        D_801B1088 = 1;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80194D84);
 
