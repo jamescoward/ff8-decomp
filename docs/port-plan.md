@@ -427,6 +427,17 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    this stretch with the PS1, and also plays it in ways the routes don't: other doors, optional talks and card games,
    losing, saving and loading. Track speed keeps every room, battle and load in it inside its frame time,
    and makes the console kits for it.
+
+   So far (track battles, 24 December): `play.py --emulator` plays the same routes on the PS1 game itself, and
+   `play_compare.py` compares what each would save after every line. From NEW GAME to the Garden after the exam
+   (`tower.route`), 900 lines, both get through. Up to the first random battle nothing differs. After that only
+   what fights change does (HP, experience, items, spells), and a number that a room in Balamb takes at random. The pictures
+   of the `frame` lines that were looked at show the same.
+   `wander N SEED` in a route plays at random. 35 runs of some 20 minutes on the port, from saves in the Garden's hall
+   (with and without a card deck), the dormitory, Balamb, the world map, the beach and the comm tower, went through 55
+   rooms, with fights and card games. None stopped or got stuck.
+   Running out of time in the Fire Cavern or at Dollet ends in Game Over, as on the PS1. A lost battle goes to the
+   title, and the save loads from there. A save made in the port loads on the PS1, and the other way round.
 3. **Only the effects this stretch shows:** the magic, items, Guardian Forces, limit breaks and monster attacks up to
    Dollet. Track battles lists the ones that still stop early in `docs/port-requests.md`, for the effects runs to do first.
 

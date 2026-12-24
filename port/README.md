@@ -149,6 +149,11 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   `--azahar` plays the 3DS program in the emulator instead (`port/tools/setup_3ds.sh` installs it), at about a
   third of the console's speed on four cores. The program connects to the tool because its data folder has a
   `remote.txt` with the tool's address. That would work on a console too, but nobody has tried it.
+  `--emulator` plays the PS1 game itself, in PCSX-Redux (`bash tools/emu/setup.sh`), faster than the port on the host.
+  The same routes work there, and a save goes from one to the other: `--card` takes the `bu00` of either. With
+  `--states FILE` the tool writes down what the game would save after each line, and
+  `python3 port/tools/play_compare.py PORT_FILE PS1_FILE` prints where the port and the PS1 went apart for good. The `frame`
+  lines give a picture of both at the same place.
 - `python3 port/tools/ram_compare.py --disc DISC.cue port/scenarios/field.txt` compares the
   program's `psx_ram` with a PS1's main RAM at the same frame of a fixture (task C8), which shows
   where the port behaves differently from the game. It needs the emulator (`bash
