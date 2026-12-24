@@ -70,7 +70,7 @@ MODES = {"field": 1, "world": 2, "battle": 3, "results": 5, "menu": 6, "script-m
 # include/field.h and include/field/field_data.h
 ACTOR_SIZE, ACTOR_POS, ACTOR_TRIANGLE = 0x264, 0x190, 0x1FA
 LINE_SIZE, LINE_POINTS = 0x1A0, 0x188
-CONTEXT_PLAYER = 0x12
+CONTEXT_PARTY = CONTEXT_PLAYER = 0x12
 TITLE_FIELD = 75  # the intro and Game Over
 BATTLE_PARTY = 0xD38  # in g_gameState (include/gamestate.h)
 ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
@@ -227,10 +227,11 @@ class Game:
         return x / 4096, y / 4096
 
     def others(self):
-        """Where the field's other actors stand."""
-        actors, player = self.value("g_fieldActors", "I"), self.player()
-        everyone = [actors + i * ACTOR_SIZE for i in range(self.value("g_fieldActorCount", "B"))]
-        return [self.place(a) for a in everyone if a != player]
+        """Where the field's actors stand who aren't in the party, whose members follow the player."""
+        party = self.read(self.at["g_fieldContext"] + CONTEXT_PARTY, "3B")
+        actors = self.value("g_fieldActors", "I")
+        others = [i for i in range(self.value("g_fieldActorCount", "B")) if i not in party]
+        return [self.place(actors + i * ACTOR_SIZE) for i in others]
 
     def exits(self):
         info, out = self.value("g_curFieldInfo", "I"), []
