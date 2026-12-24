@@ -3,6 +3,7 @@
 #include "psxsdk/libc.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
+#include "psxsdk/libgpu.h"
 #include "psxsdk/inline_c.h"
 #include "battle.h"
 #include "battle/bc_object1.h"
@@ -18,6 +19,21 @@
 #include "battle/bc_object2.h"
 #include "effect/gte_func_801934CC.h"
 #include "peripherals/vibration.h"
+
+#define FUNC_801A5FE8_FLAG_80 0x80
+#define FUNC_801A5FE8_TPAGE_FLAG_20 0x20
+#define FUNC_801A5FE8_CODE_FT3 0x26000000
+#define FUNC_801A5FE8_CODE_FT4 0x2E000000
+#define FUNC_801A5FE8_COLOR_FT3 0x24808080
+#define FUNC_801A5FE8_COLOR_FT4 0x2C808080
+
+// func_801A5FE8 reads the second word of a func_800BB368_out as a depth and a separate byte.
+typedef struct {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ u16 unk4;
+    /** 0x6 */ u8 unk6;
+    /** 0x7 */ u8 pad7[0x1];
+} func_801A5FE8_vertex;
 
 typedef struct {
     /** 0x00 */ MATRIX unk0;
@@ -2799,7 +2815,119 @@ void func_801A599C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_265/nonmatchings/effect_265", func_801A5C38);
 
+#ifdef NON_MATCHING
+void func_801A5FE8(func_801A5418_triangle *arg0, s32 arg1, s32 arg2) {
+    func_801A5418_quad *quad;
+    POLY_FT3 *poly3;
+    POLY_FT4 *poly4;
+    func_801A5FE8_vertex *vertices;
+    func_801A5FE8_vertex *vertex0;
+    func_801A5FE8_vertex *vertex1;
+    func_801A5FE8_vertex *vertex2;
+    func_801A5FE8_vertex *vertex3;
+    s8 *counter;
+    s32 value;
+    s32 next;
+    s32 depth;
+    s32 xy0;
+    s32 xy1;
+    s32 xy2;
+
+    counter = (s8 *)D_801E6800->unk8C;
+    D_801E6800->unkF0.fields.unk0.word = D_801E6800->unk80.ptr[2];
+    poly3 = (POLY_FT3 *)D_801E6808->unk7C;
+    vertices = (func_801A5FE8_vertex *)D_801E6800->unk64.structPtr;
+    for (; arg1 > 0; arg1--) {
+        value = *counter;
+        if (value != 0) {
+            vertex0 = &vertices[arg0->unk0[0] & FUNC_801A5418_MASK_FFF];
+            vertex1 = &vertices[arg0->unk0[1] & FUNC_801A5418_MASK_FFF];
+            vertex2 = &vertices[arg0->unk0[2] & FUNC_801A5418_MASK_FFF];
+            if ((value & FUNC_801A5FE8_FLAG_80) && !(vertex0->unk6 | vertex1->unk6 | vertex2->unk6)) {
+                poly3->tpage = arg0->unkE;
+                *(s32 *)&poly3->r0 = FUNC_801A5FE8_COLOR_FT3;
+            } else {
+                if (value & FUNC_801A5FE8_FLAG_80) {
+                    value = D_801E6800->unkF0.fields.unk0.word;
+                }
+                next = value - 1;
+                value = ((s32 *)D_801E6800->unk6C.ptr)[value];
+                *(s32 *)&poly3->r0 = value | FUNC_801A5FE8_CODE_FT3;
+                poly3->tpage = arg0->unkE | FUNC_801A5FE8_TPAGE_FLAG_20;
+                *counter = next;
+            }
+            xy0 = *(s32 *)&poly3->x0 = vertex0->unk0;
+            xy1 = *(s32 *)&poly3->x1 = vertex1->unk0;
+            xy2 = *(s32 *)&poly3->x2 = vertex2->unk0;
+            if (NormalClip(xy0, xy1, xy2) >= 0) {
+                depth = vertex0->unk4;
+                depth += vertex1->unk4;
+                depth += vertex2->unk4;
+                setlen(poly3, 7);
+                poly3->clut = arg0->unkA;
+                *(u16 *)&poly3->u0 = arg0->unk8;
+                *(u16 *)&poly3->u1 = arg0->unkC;
+                *(u16 *)&poly3->u2 = arg0->unk6;
+                depth /= 3;
+                depth = (depth >> 4) * sizeof(u32);
+                AddPrim(GET_OFFSET(u32, D_801E6804->unk4C, depth), poly3);
+                poly3++;
+            }
+        }
+        arg0++;
+        counter++;
+    }
+    quad = (func_801A5418_quad *)arg0;
+    poly4 = (POLY_FT4 *)poly3;
+    for (; arg2 > 0; arg2--) {
+        value = *counter;
+        if (value != 0) {
+            vertex0 = &vertices[quad->unk0[0] & FUNC_801A5418_MASK_FFF];
+            vertex1 = &vertices[quad->unk0[1] & FUNC_801A5418_MASK_FFF];
+            vertex2 = &vertices[quad->unk0[2] & FUNC_801A5418_MASK_FFF];
+            vertex3 = &vertices[quad->unk0[3] & FUNC_801A5418_MASK_FFF];
+            if ((value & FUNC_801A5FE8_FLAG_80) && !(vertex0->unk6 | vertex1->unk6 | vertex2->unk6 | vertex3->unk6)) {
+                poly4->tpage = quad->unkE;
+                *(s32 *)&poly4->r0 = FUNC_801A5FE8_COLOR_FT4;
+            } else {
+                if (value & FUNC_801A5FE8_FLAG_80) {
+                    value = D_801E6800->unkF0.fields.unk0.word;
+                }
+                next = value - 1;
+                value = ((s32 *)D_801E6800->unk6C.ptr)[value];
+                *(s32 *)&poly4->r0 = value | FUNC_801A5FE8_CODE_FT4;
+                poly4->tpage = quad->unkE | FUNC_801A5FE8_TPAGE_FLAG_20;
+                *counter = next;
+            }
+            xy0 = *(s32 *)&poly4->x0 = vertex0->unk0;
+            xy1 = *(s32 *)&poly4->x1 = vertex1->unk0;
+            xy2 = *(s32 *)&poly4->x2 = vertex2->unk0;
+            if (NormalClip(xy0, xy1, xy2) >= 0) {
+                *(s32 *)&poly4->x3 = vertex3->unk0;
+                depth = vertex0->unk4;
+                depth += vertex1->unk4;
+                depth += vertex2->unk4;
+                depth += vertex3->unk4;
+                setlen(poly4, 9);
+                poly4->clut = quad->unkA;
+                *(u16 *)&poly4->u0 = quad->unk8;
+                *(u16 *)&poly4->u1 = quad->unkC;
+                *(u16 *)&poly4->u2 = quad->unk10;
+                *(u16 *)&poly4->u3 = quad->unk12;
+                depth /= 4;
+                depth = (depth >> 4) * sizeof(u32);
+                AddPrim(GET_OFFSET(u32, D_801E6804->unk4C, depth), poly4);
+                poly4++;
+            }
+        }
+        quad++;
+        counter++;
+    }
+    D_801E6808->unk7C = (s32)poly4;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_265/nonmatchings/effect_265", func_801A5FE8);
+#endif
 
 void func_801A641C(void) {
 }

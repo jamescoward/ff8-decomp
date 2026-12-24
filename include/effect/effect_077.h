@@ -320,11 +320,33 @@ typedef struct {
     /** 0x20 */ D_801C742C_Struct_UnkC0_Struct_Unk20 unk20[0];
 } D_801C742C_Struct_UnkC0_Struct;
 
+// func_801A8BE8 reads unk8 as a signed value, where D_801C742C_Struct_UnkB8_Struct has an unsigned one.
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+} func_801A8BE8_unkB8;
+
+#define FUNC_801A8BE8_COUNT 216
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u8 pad6[0x2];
+    /** 0x08 */ s16 unk8[FUNC_801A8BE8_COUNT];
+} func_801A8BE8_unkBC;
+
 typedef union {
     s32 word;
     s16 half[2];
     s16 *ptr;
     D_801C742C_Struct_UnkB8_Struct *structPtr;
+    func_801A8BE8_unkB8 *unk6Ptr;
+    func_801A8BE8_unkBC *unk8Ptr;
     D_801C742C_Struct_UnkBC_Struct *unkBCPtr;
     D_801C742C_Struct_UnkC0_Struct *unkC0Ptr;
     DR_ENV (*drEnvPtr)[2];
@@ -413,6 +435,7 @@ typedef struct {
 #define D_801C742C_STRUCT_UNK48_MASK_FFF 0xFFF
 #define D_801C742C_STRUCT_UNK4C_FLAG_1 0x1
 #define D_801C742C_STRUCT_UNK92_FLAG_20 0x20
+#define D_801C742C_STRUCT_UNK92_FLAG_40 0x40
 #define D_801C742C_STRUCT_UNK92_MASK_19F 0x19F
 #define D_801C742C_STRUCT_UNK92_MASK_FF9F 0xFF9F
 #define D_801C742C_STRUCT_UNKA0_FLAG_400 0x400
@@ -431,8 +454,9 @@ typedef struct {
 #define D_801C753C_WORDS_COUNT 8
 
 typedef struct {
-    /** 0x000 */ u8 pad0[0x200];
-    /** 0x200 */ s8 unk200[1];
+    /** 0x000 */ s16 unk0[256];
+    /** 0x200 */ s8 unk200[256];
+    /** 0x300 */ u8 unk300[256];
 } func_801A9280_unk74;
 
 #define D_801C7418_STRUCT_UNK74_ENV_WORDS_COUNT 7
@@ -643,7 +667,7 @@ typedef struct {
     /** 0x68 */ u8 pad68[0x4];
     /** 0x6C */ s32 unk6C;
     /** 0x70 */ s32 unk70;
-    /** 0x74 */ u8 pad74[0x4];
+    /** 0x74 */ s32 unk74;
     /** 0x78 */ s32 unk78;
     /** 0x7C */ s32 unk7C;
     /** 0x80 */ D_801C742C_Struct_UnkBC_Struct *unk80;
