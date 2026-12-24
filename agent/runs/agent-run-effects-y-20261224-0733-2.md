@@ -59,7 +59,7 @@ pick.py still offered these five because their record didn't say they were done;
 Review refused the first version of 2 functions, func_801A5684 in effect_141 and func_801A6240 in effect_259. The fixer turned a cursor
 kept as a word into a pointer, which removed four casts in each file, and review accepted both.
 
-Copies: 32 functions in 21 overlays got the C of a function with the same code. Nine of them are the 16 Renzokuken effects' func_801A4F74.
+Copies: 32 functions in 22 overlays got the C of a function with the same code. Nine of them are the 16 Renzokuken effects' func_801A4F74.
 propagate.py now brings a type along when both overlays sit at the same addresses, which is how effect_213 got five functions of effect_011.
 
 Leads: func_801A6240 of effect_259 has eight more copies in 335 to 337 and 339 to 343, each of which needs its cursor and buffer globals
