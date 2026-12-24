@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_315/nonmatchings/effect_315/func_801A1DDC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets up the work struct from the offset list in its first field: unk04 points past the list's first two words, and unk20 points at the data the first word gives the offset of. It clears unk18 unless flag 0x1000 is set, and loads the three colour bytes at offset 8 into the GTE far colour registers. It then goes through eight record lists in turn, calling one function per list when its count is not zero and skipping the count word otherwise, passes the packet pointer through each call and returns the final one. Its only caller is func_801A62A0 in the same file."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_315/nonmatchings/effect_315/func_801A4570": {
   "attempts": 1,
   "best_diff": 0,
@@ -75,6 +85,26 @@
   "model": "opus",
   "notes": [
    "A callback that func_801A6A44 adds to the D_801DC058 list. It builds a matrix from the task's Y angle (0x18), position (0x10) and uniform scale (0x1C), composes it onto D_800F02C8, and passes the data at D_801D8798 to func_800CBC68, with a depth value that falls from 4096 to 2048 over the first 16 counts and rises again from count 72. Unless D_800EEC5C has bit 0x1 or 0x200 set, in which case it returns 0, it then adds the halfword at 0x1A to the angle, increments the counter at 0x0C, and returns 2 once the counter reaches 88, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_315/nonmatchings/effect_315/func_801A6614": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A per-frame node callback, referenced by func_801A6A44, that writes the colour word at 0x28 of the D_800EF2D0 entry indexed by the node's unkE. For the first 4 counts it blends from D_800E3D10 to the first colour of the 12-entry table D_801DB178, then it cycles through the table, and from count 105 it fades the last colour used to black. It sets flag 0x800 on the entry each call; the counter only advances when D_800EEC5C has neither 0x1 nor 0x200 set, and at 117 it clears the flag and returns 2, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_315/nonmatchings/effect_315/func_801A6830": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A per-frame task callback, started by func_801A6A44 when its counter unkC is 0x52, for the battle slot one after D_801DB210. It sets that slot's unk028 colour from the 24-entry table D_801DB1A8: for the first 8 frames it blends from black to the first entry, then it steps through the table, and from frame 110 it blends from the last entry used towards D_800E3D10. It sets slot flag 0x800 on every call; unless D_800EEC5C has bit 0x1 or 0x200 set, it advances its counter, and when that reaches 118 it clears the flag and returns 2, otherwise it returns 0."
   ],
   "status": "matched",
   "updated": "2026-12-24"

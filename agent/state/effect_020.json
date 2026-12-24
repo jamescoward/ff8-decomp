@@ -129,6 +129,16 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A6130": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function draws the battle slot numbered in entity->unk02C with only mesh part bit 0x2 enabled, and restores the slot's part mask afterwards. It builds a matrix from the entity's three angles (0x68, 0x6A, 0x6C) and position (0x58 to 0x5C), applies it to joint 1 of the slot's skeleton around a point 4416 units away in Y, composes that with the slot matrix and D_800F02C8, and passes the mesh to func_800BB1B4. Three handlers in the same file (func_801A6498, func_801A6558 and func_801A6600) call it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_020/nonmatchings/effect_020_5704/func_801A6498": {
   "attempts": 1,
   "best_diff": 0,
