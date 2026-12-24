@@ -335,8 +335,10 @@ s32 func_801A34DC(func_801A3CE0_arg1 *arg0, s32 arg1) {
             kind = arg0->unk1C[0].unk7 & arg0->unk1C[1].unk7 & arg0->unk1C[2].unk7;
             if (kind != 2) {
                 if (kind == 0 && ((arg0->unk70 + arg0->unk8) & 7) == 0 && arg0->unk74 < arg0->unk1C[0].unk8.vz) {
-                    func_801A343C((s16)((arg0->unk1C[0].unk8.vx + arg0->unk1C[1].unk8.vx + arg0->unk1C[2].unk8.vx) / 3),
-                                  (s16)((arg0->unk1C[0].unk8.vz + arg0->unk1C[1].unk8.vz + arg0->unk1C[2].unk8.vz) / 3), (s16)(arg0->unk8));
+                    func_801A343C(
+                        (s16)((arg0->unk1C[0].unk8.vx + arg0->unk1C[1].unk8.vx + arg0->unk1C[2].unk8.vx) / 3),
+                        (s16)((arg0->unk1C[0].unk8.vz + arg0->unk1C[1].unk8.vz + arg0->unk1C[2].unk8.vz) / 3),
+                        (s16)arg0->unk8);
                 }
                 gte_ldsxy3(*(s32 *)&arg0->unk1C[0].unk0, *(s32 *)&arg0->unk1C[1].unk0, *(s32 *)&arg0->unk1C[2].unk0);
                 gte_nclip();
@@ -354,7 +356,6 @@ s32 func_801A34DC(func_801A3CE0_arg1 *arg0, s32 arg1) {
                     *(s32 *)&poly3->u1 = *(s32 *)&triangle->unkC;
                     *(u16 *)&poly3->u2 = triangle->unk6;
                     poly3->tpage &= ~FUNC_801A34DC_FLAG_200;
-
                     gte_stotz(&arg0->unk64);
                     addPrim(&arg0->unk7C[arg0->unk64 >> arg0->unk80], poly3);
                     poly3++;
@@ -375,8 +376,12 @@ s32 func_801A34DC(func_801A3CE0_arg1 *arg0, s32 arg1) {
             kind = arg0->unk1C[0].unk7 & arg0->unk1C[1].unk7 & arg0->unk1C[2].unk7 & arg0->unk1C[3].unk7;
             if (kind != 2) {
                 if (kind == 0 && ((arg0->unk70 + arg0->unkA) & 7) == 0 && arg0->unk74 < arg0->unk1C[0].unk8.vz) {
-                    func_801A343C((s16)((arg0->unk1C[0].unk8.vx + arg0->unk1C[1].unk8.vx + arg0->unk1C[2].unk8.vx + arg0->unk1C[3].unk8.vx) / 4),
-                                  (s16)((arg0->unk1C[0].unk8.vz + arg0->unk1C[1].unk8.vz + arg0->unk1C[2].unk8.vz + arg0->unk1C[3].unk8.vz) / 4), (s16)(count + arg0->unkA));
+                    func_801A343C(
+                        (s16)((arg0->unk1C[0].unk8.vx + arg0->unk1C[1].unk8.vx + arg0->unk1C[2].unk8.vx +
+                               arg0->unk1C[3].unk8.vx) / 4),
+                        (s16)((arg0->unk1C[0].unk8.vz + arg0->unk1C[1].unk8.vz + arg0->unk1C[2].unk8.vz +
+                               arg0->unk1C[3].unk8.vz) / 4),
+                        (s16)(count + arg0->unkA));
                 }
                 gte_ldsxy3(*(s32 *)&arg0->unk1C[0].unk0, *(s32 *)&arg0->unk1C[1].unk0, *(s32 *)&arg0->unk1C[2].unk0);
                 gte_nclip();
@@ -396,7 +401,6 @@ s32 func_801A34DC(func_801A3CE0_arg1 *arg0, s32 arg1) {
                     *(u16 *)&poly4->u2 = quad->unk10;
                     *(u16 *)&poly4->u3 = quad->unk12;
                     poly4->tpage &= ~FUNC_801A34DC_FLAG_200;
-
                     gte_stotz(&arg0->unk64);
                     addPrim(&arg0->unk7C[arg0->unk64 >> arg0->unk80], poly4);
                     poly4++;
