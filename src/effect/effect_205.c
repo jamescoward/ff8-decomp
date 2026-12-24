@@ -70,6 +70,7 @@
 #define FUNC_8019CAB0_COUNT 4
 #define FUNC_8019D244_VALUE_3 3
 #define FUNC_8019DFBC_COUNT 128
+#define FUNC_8019E340_VALUE_808000 0x808000
 
 typedef struct {
     /** 0x000 */ D_801B550C_Struct unk0;
@@ -295,6 +296,7 @@ static void func_80192200(s32 arg0, s32 arg1, s32 arg2);
 static void func_801915C0(MATRIX *arg0, MATRIX *arg1);
 static void *func_80191604(s32 arg0);
 static void func_80191638(void);
+void func_801919C4(func_801919C4_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2);
 static void func_801920B0(s32 arg0);
 static s32 func_80192128(s32 arg0);
 static void func_80192660(void);
@@ -6076,7 +6078,45 @@ void func_8019E234(void) {
     D_801B552C += 5;
 }
 
-INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_8019E340);
+void func_8019E340(void) {
+    s32 value; // The match needs this reused for the color byte and the block size.
+    s32 temp; // The match needs one local for both the kept flag and the block size; separate ones swap registers.
+
+    if (D_801B5510->unk4A & D_801B5510_STRUCT_UNK4A_FLAG_1000) {
+        // The word holds a packed color and only its red byte is wanted, so it needs the cast.
+        value = ((CVECTOR *)&D_800EF7E8)->r;
+        value = (80 - value) * 2 / 3;
+        D_801B552C++;
+        value = 127 - value;
+        temp = D_801B5528->unkCC & D_801B5528_STRUCT_UNKCC_FLAG_2000000;
+        D_801B5528->unkCC = value | temp | FUNC_8019E340_VALUE_808000;
+        return;
+    }
+    if (D_801B5520->unk30 == 0) {
+        func_801919C4_arg0 *block;
+        func_800BB368_out **out;
+
+        D_801B550C->unkD0.sv.vx = D_801B552C[1];
+        D_801B550C->unkD0.sv.vy = D_801B552C[2];
+        D_801B550C->unkD0.sv.vz = D_801B552C[3];
+        D_801B550C->unkD0.sv.pad = D_801B552C[4];
+        block = D_801B5514->unk74.blockPtr;
+        block->unk0 = NULL;
+        block->unk4 = 0;
+        block->unk0 = D_801B5514->unk74.blockPtr->unkEC;
+        block->unk8 = D_801B5514->unk74.blockPtr->unk10EC;
+        value = block->unkC = sizeof(func_801919C4_arg0);
+        D_801B5528->unkB8[3].word = value;
+        temp = block->unkC;
+        func_80191604(temp);
+        // unk74 now points just past the block, at the memory for the transformed points.
+        // The match needs a pointer to the field; a direct store is moved past later loads.
+        out = &block->unk10.unk04;
+        *out = D_801B5514->unk74.structPtr;
+        func_801919C4(block, &D_801B5528->unk94, &D_801B5528->unk8C);
+    }
+    D_801B552C += 5;
+}
 
 void func_8019E4D8(void) {
     s32 value = D_801B552C[1];
