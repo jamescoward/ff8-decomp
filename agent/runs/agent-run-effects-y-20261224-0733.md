@@ -1,0 +1,5 @@
+# Agent run agent-run-effects-y-20261224-0733
+
+| date | key | tier | size | model(s) | diff runs | hint given | best diff | result | review rejections | lint errors | notes |
+|------|-----|------|------|----------|-----------|------------|-----------|--------|-------------------|-------------|-------|
+| 2026-12-24 | asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80199390 | 9 effect | 0x1c50 | opus | 0 | no | 0 | matched | 1 | 0 | This is the effect's main per-frame task: it compares its frame counter (unkC, 0 to 355) with fixed frame ranges to pose and draw models, start child tasks, set the two camera vectors D_800E3D70 and D_800E3D78, draw full-screen rectangles, start sound sequences and queue file loads. On certain frames it returns without advancing the counter until queued loads finish, and at the end it returns 2; func_8019AFE0 creates it. commit 1261d38f. Opus fixed review findings before review accepted it (permuter/_pi/func_80199390-round1-fix.log). cost: pi $4.3233, review $1.5969 |

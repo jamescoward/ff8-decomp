@@ -557,6 +557,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80199390": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "This is the effect's main per-frame task: it compares its frame counter (unkC, 0 to 355) with fixed frame ranges to pose and draw models, start child tasks, set the two camera vectors D_800E3D70 and D_800E3D78, draw full-screen rectangles, start sound sequences and queue file loads. On certain frames it returns without advancing the counter until queued loads finish, and at the end it returns 2; func_8019AFE0 creates it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_8019AFE0": {
   "attempts": 1,
   "best_diff": 0,
