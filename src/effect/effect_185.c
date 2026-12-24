@@ -138,7 +138,7 @@ typedef struct {
     /** 0x20 */ s32 *unk20;
     /** 0x24 */ s32 unk24;
     /** 0x28 */ s32 *unk28;
-    /** 0x2C */ u8 pad2C[0x30 - 0x2C];
+    /** 0x2C */ s32 unk2C;
     /** 0x30 */ u32 unk30;
     /** 0x34 */ u32 unk34;
     /** 0x38 */ u32 unk38;
@@ -175,6 +175,7 @@ static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
 static void func_80192294(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, SVECTOR *arg4);
 static void func_801923D4(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 static void func_801924E8(func_80193BD0_arg0 *arg0);
+static void func_801925D8(func_80193BD0_arg0 *arg0);
 static POLY_FT3 *func_80192EAC(func_80193BD0_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80193BD0(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2);
 static s32 func_80193C74(s16 **arg0);
@@ -198,6 +199,7 @@ static void func_8019CA98(void);
 static s32 func_8019D000(D_801B0E14_Node *arg0);
 static s32 func_8019DA0C(D_801B0E14_Node *arg0);
 
+void func_801920E8(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 void func_80192724(func_80193BD0_arg0 *arg0);
 void func_801929E4(func_80193BD0_arg0 *arg0);
 s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
@@ -415,7 +417,40 @@ static void func_801924E8(func_80193BD0_arg0 *arg0) {
     arg0->unk44 = prim + 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801925D8);
+static void func_801925D8(func_80193BD0_arg0 *arg0) {
+    s32 base;
+
+    if (arg0->unk58[3].unk8 != 0) {
+        func_801920E8(&arg0->unk58[0].unk0, &arg0->unk58[1].unk0, &arg0->unkB8, &arg0->unk58[3].unk0);
+    }
+    if (arg0->unk58[4].unk8 != 0) {
+        func_801920E8(&arg0->unk58[1].unk0, &arg0->unk58[2].unk0, &arg0->unkB8, &arg0->unk58[4].unk0);
+    }
+    if (arg0->unk58[5].unk8 != 0) {
+        func_801920E8(&arg0->unk58[2].unk0, &arg0->unk58[0].unk0, &arg0->unkB8, &arg0->unk58[5].unk0);
+    }
+    base = arg0->unk2C * 8;
+    switch (arg0->unk2C) {
+    case 1:
+    case 2:
+    case 4:
+        if (arg0->unkC8[base + 3]->unkC > 0) {
+            func_801923D4(arg0, &arg0->unkC8[base]->unk0, &arg0->unkC8[base + 1]->unk0, &arg0->unkC8[base + 2]->unk0);
+        } else {
+            func_801923D4(arg0, &arg0->unkC8[base + 4]->unk0, &arg0->unkC8[base + 5]->unk0, &arg0->unkC8[base + 6]->unk0);
+        }
+        break;
+    case 3:
+    case 5:
+    case 6:
+        if (arg0->unkC8[base + 3]->unkC > 0) {
+            func_801923D4(arg0, &arg0->unkC8[base]->unk0, &arg0->unkC8[base + 1]->unk0, &arg0->unkC8[base + 2]->unk0);
+        } else {
+            func_80192294(arg0, &arg0->unkC8[base + 4]->unk0, &arg0->unkC8[base + 5]->unk0, &arg0->unkC8[base + 6]->unk0, &arg0->unkC8[base + 7]->unk0);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80192724);
 
