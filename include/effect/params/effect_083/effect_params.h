@@ -1,8 +1,11 @@
 #ifndef EFFECT_PARAMS_H
 #define EFFECT_PARAMS_H
 
+#include "effect/effect_083_B25C.h"
+
 #define EFFECT_EMITTER_COUNT 0x27
 #define EFFECT_PARTICLE_COUNT 0x63
 #define EFFECT_TEXT_D_800FA5F0 1
+#define EFFECT_STRANDS_STATE D_801AF7C8
 
 #endif /* EFFECT_PARAMS_H */

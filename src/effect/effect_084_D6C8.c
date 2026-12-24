@@ -43,9 +43,3 @@ void effectTrailAim(void) {
     g_effectDrawList->trail[5].vy = slot->unk03C << 16;
     g_effectDrawList->trail[5].vz = g_effectDrawList->trail[1].vz;
 }
-
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_D6C8", effectStrandsSeed);
-
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_D6C8", effectStrandsPush);
-
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_D6C8", effectStrandsAim);

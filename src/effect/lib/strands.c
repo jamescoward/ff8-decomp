@@ -8,6 +8,7 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/particle.h"
 #include "effect/lib/strands.h"
+#include "effect_params.h"
 
 /** @brief Seed every point of all five strands from the list's seed point. */
 void effectStrandsSeed(void) {
@@ -57,9 +58,17 @@ void effectStrandsAim(EffectDrawScript *script) {
     for (i = 0; i < g_effectDrawList->strandLen; i++) {
         BattleEffectSlot *slot = &D_800EF2D0[g_effectDrawList->parts[i]];
 
+#ifdef EFFECT_STRANDS_STATE
+        if (g_effectDrawList->unk024 == 2) {
+            pt = EFFECT_STRANDS_STATE->unk8;
+        } else {
+            func_800B3960(slot, 0xF1, 0, &pt);
+        }
+#else
         if (g_effectDrawList->unk024 != 2) {
             func_800B3960(slot, 0xF1, 0, &pt);
         }
+#endif
         pt.vy = slot->unk024;
         g_effectDrawList->strands[0][i].vx = pt.vx << 16;
         g_effectDrawList->strands[0][i].vy = pt.vy << 16;
@@ -67,15 +76,31 @@ void effectStrandsAim(EffectDrawScript *script) {
         g_effectDrawList->strands[1][i].vx = g_effectDrawList->strands[0][i].vx;
         g_effectDrawList->strands[1][i].vy = 0;
         g_effectDrawList->strands[1][i].vz = g_effectDrawList->strands[0][i].vz;
+#ifdef EFFECT_STRANDS_STATE
+        if (g_effectDrawList->unk024 == 2) {
+            pt = EFFECT_STRANDS_STATE->unk8;
+        } else {
+            func_800B3960(slot, 0xF1, 0, &pt);
+        }
+#else
         if (g_effectDrawList->unk024 != 2) {
             func_800B3960(slot, 0xF1, 0, &pt);
         }
+#endif
         g_effectDrawList->strands[2][i].vx = pt.vx << 16;
         g_effectDrawList->strands[2][i].vy = pt.vy << 16;
         g_effectDrawList->strands[2][i].vz = pt.vz << 16;
+#ifdef EFFECT_STRANDS_STATE
+        if (g_effectDrawList->unk024 == 2) {
+            pt = EFFECT_STRANDS_STATE->unk8;
+        } else {
+            func_800B3960(slot, 0xF0, 0, &pt);
+        }
+#else
         if (g_effectDrawList->unk024 != 2) {
             func_800B3960(slot, 0xF0, 0, &pt);
         }
+#endif
         g_effectDrawList->strands[3][i].vx = pt.vx << 16;
         g_effectDrawList->strands[3][i].vy = pt.vy << 16;
         g_effectDrawList->strands[3][i].vz = pt.vz << 16;
