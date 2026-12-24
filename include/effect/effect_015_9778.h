@@ -3,7 +3,10 @@
 
 #include "common.h"
 #include "battle/bc_object9.h"
+#include "battle/bc_object15.h"
 
 extern func_800B2A84_List D_801DB51C;
+
+extern BattleSpriteAnim D_801D4D88;
 
 #endif /* EFFECT_EFFECT_015_9778_H */

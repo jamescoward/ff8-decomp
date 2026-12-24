@@ -3,6 +3,7 @@
  * @brief Draw
  */
 #include "common.h"
+#include "psxsdk/libc.h"
 #include "effect.h"
 #include "effect/lib/step.h"
 #include "effect/lib/entity.h"
@@ -27,7 +28,14 @@ static void func_801A9778(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_015/nonmatchings/effect_015_9778", func_801A97A8);
+static void func_801A97A8(EffectEntity *entity) {
+    entity->unk04C = &D_801D4D88;
+    entity->unk052 = 5;
+    entity->unk054 = 0;
+    entity->unk040.vy = rand() & 0xFFF;
+    entity->unk040.vz = rand() & 0xFFF;
+    entity->pc++;
+}
 
 static void func_801A9808(EffectEntity *entity) {
     if (effectStepCounter(entity) != 0) {
