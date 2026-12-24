@@ -82,7 +82,7 @@ static void func_801A1000(s16 arg0, MATRIX *arg1);
 void *func_801A1074(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 void *func_801A154C(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 static void *func_801A1A8C(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
-s32 func_801A1B14(EffectMesh *arg0, func_801A1B14_arg1 *arg1);
+static s32 func_801A1B14(EffectMesh *arg0, func_801A1B14_arg1 *arg1);
 static void func_801A1C8C(BattleEffectSlot *arg0, s32 arg1, SVECTOR *arg2);
 static s32 func_801A1D8C(EffectMesh *arg0, func_801A1B14_arg1 *arg1);
 static s32 func_801A1E24(BattleEffectSlot *arg0);
@@ -170,7 +170,49 @@ static void *func_801A1A8C(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *
     return func_801A154C(arg0, arg1, arg2, arg3);
 }
 
-INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A1B14);
+static s32 func_801A1B14(EffectMesh *arg0, func_801A1B14_arg1 *arg1) {
+    EffectJoint *joints;
+    MATRIX *mtx;
+    u32 *list;
+    s16 *data;
+    s32 count;
+    s32 groups;
+    s32 joint;
+    s32 size;
+    s32 i;
+    s32 j;
+
+    joints = arg0->skeleton->joints;
+    list = arg0->parts;
+    count = *list++;
+    for (i = 0; i < count; i++) {
+        data = (s16 *)((u8 *)arg0->parts + *list++);
+        if (arg1->unk0 & (1 << i)) {
+            groups = *data++;
+            for (j = 0; j < groups; j++) {
+                joint = *data++;
+                size = *data++;
+                mtx = &joints[joint].mtx;
+                arg1->unk4 -= size;
+                if (arg1->unk4 <= 0) {
+                    arg1->unk4 = -arg1->unk4;
+                    data += arg1->unk4 * 3;
+                    SetRotMatrix(mtx);
+                    SetTransMatrix(mtx);
+                    arg1->unk10.vx = *data++;
+                    arg1->unk10.vy = *data++;
+                    arg1->unk10.vz = *data++;
+                    gte_ldv0(&arg1->unk10);
+                    gte_rt();
+                    gte_stsv(&arg1->unk8);
+                    return 1;
+                }
+                data += size * 3;
+            }
+        }
+    }
+    return 0;
+}
 
 static void func_801A1C8C(BattleEffectSlot *arg0, s32 arg1, SVECTOR *arg2) {
     func_801A1E24_scratch *scratch;
