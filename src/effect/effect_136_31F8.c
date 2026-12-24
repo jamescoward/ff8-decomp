@@ -129,7 +129,6 @@ extern D_801AD228_Struct D_801AD228;
 extern EffectAnimSet *D_801E1394;
 extern BattleEffectSlot *D_801E1398;
 extern func_801A4F38_arg0 D_801E13A4;
-extern void *D_801E13B8;
 extern D_801AD228_Struct *D_801E13BC;
 
 void func_801A31F8(s16 arg0, s16 arg1, MATRIX *arg2);

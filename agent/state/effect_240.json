@@ -27,6 +27,33 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_240/nonmatchings/effect_240/func_801A66F8": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Places a model with the position, angles and scale of two entries, optionally stops its vertices at a set height, and projects them. It then goes through the groups of faces and calls the drawing function that a table gives for each face type."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_240/nonmatchings/effect_240/func_801A6B24": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "On the first call allocates a record for each face of a model, has them filled in and gives them random angles. On every call it scales the model's vertices and calls the function that a table gives for its face type."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_240/nonmatchings/effect_240/func_801A6E70": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Draws a group of textured triangles, each one moved outwards from the model's centre by a common factor and turned by its own stored angles times a common factor. The corner colours are calculated from light."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_240/nonmatchings/effect_240/func_801A7324": {
   "attempts": 0,
   "best_diff": 0,

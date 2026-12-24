@@ -22,6 +22,53 @@
 #include "battle/bc_object17.h"
 #include "battle/bc_object2.h"
 #include "effect/gte_func_801934CC.h"
+#include "effect/gte_func_801A459C.h"
+
+#define FUNC_801A438C_MASK_FFF 0xFFF
+
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
+typedef union {
+    D_801D6F00_Struct *file;
+    s32 word;
+    SVECTOR *vector;
+} func_801A9D84_value;
+
+// The match needs one local for both the entry and the script pointer.
+typedef union {
+    D_801D7480_Struct *entry;
+    s16 *args;
+} func_801A9D84_source;
+
+void NormalColorCol(SVECTOR *v0, CVECTOR *v1, CVECTOR *v2); // psxsdk/libgte.h has no prototype for it
+s32 func_801A42C4(EffectMesh *arg0);
+
+// func_801A6E70 keeps vectors in a row from 0xA0, where D_801D7464_Struct has unkA0, unkC0 and unkD0. unkC0 is a
+// matrix and three vectors in turn.
+typedef struct {
+    /** 0x00 */ u8 pad0[0xA0];
+    /** 0xA0 */ SVECTOR unkA0;
+    /** 0xA8 */ SVECTOR unkA8;
+    /** 0xB0 */ SVECTOR unkB0;
+    /** 0xB8 */ SVECTOR unkB8;
+    /** 0xC0 */ union {
+        MATRIX mtx;
+        SVECTOR sv[4];
+    } unkC0;
+    /** 0xE0 */ SVECTOR unkE0;
+} func_801A6E70_view;
+
+typedef struct {
+    /** 0x00 */ CVECTOR unk0[3];
+    /** 0x0C */ u16 unkC[3];
+    /** 0x12 */ u16 unk12[3];
+    /** 0x18 */ u16 unk18;
+    /** 0x1A */ u8 pad1A[0x2];
+} func_801A6E70_triangle;
+
+typedef union {
+    s32 word;
+    s16 *ptr;
+} func_801A66F8_group;
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x12];
@@ -79,6 +126,12 @@ typedef struct {
 #define FUNC_801A3540_COUNT 6
 #define FUNC_801A4C04_MASK_FFF 0xFFF
 #define FUNC_801A50D4_COUNT 0xFFF
+#define FUNC_801A66F8_CODE_E1000000 0xE1000000
+#define FUNC_801A66F8_FLAG_8 0x8
+#define FUNC_801A66F8_FLAG_2000000 0x2000000
+#define FUNC_801A66F8_MASK_2FFFFFF 0x2FFFFFF
+#define FUNC_801A6E70_CODE_34 0x34
+#define FUNC_801A6E70_FLAG_2 0x2
 #define FUNC_801A7470_SIZE 20
 #define FUNC_801A8768_COUNT 4
 #define FUNC_801A882C_COUNT 4
@@ -2226,7 +2279,29 @@ void func_801A3CD4(struct EffectAttachment *arg0, MATRIX *arg1) {
     }
 }
 
+#ifdef NON_MATCHING
+void func_801A3D50(s16 *arg0, func_800BB368_out *arg1) {
+    D_801D7464_Struct *scratch = D_801D7464;
+    s32 count = (u16)*arg0++;
+
+    scratch->unkF0.fields.unk0.word = count;
+    scratch->unkF0.fields.unk4 = (s32)arg0;
+    scratch->unkF0.fields.unk8 = (s32)arg1;
+    do {
+        gte_func_801A459C(arg0);
+        gte_rtps();
+        arg0 += 3;
+        gte_stsxy(&arg1->unk0);
+        arg1++;
+        gte_stsz(&arg1->unk4); // the original stores each depth one point further on than its position
+        count--;
+    } while (count > 0);
+    scratch->unkF0.fields.unkC.word = (s32)arg1;
+    scratch->unkF0.fields.unk8 = (s32)arg0;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_240/nonmatchings/effect_240", func_801A3D50);
+#endif
 
 INCLUDE_ASM("asm/ovl/effect_240/nonmatchings/effect_240", func_801A3DD8);
 
@@ -2306,7 +2381,96 @@ s32 func_801A42C4(EffectMesh *arg0) {
     return total;
 }
 
+#ifdef NON_MATCHING
+void func_801A438C(struct EffectAttachment *arg0, SVECTOR *arg1) {
+    EffectMesh *mesh;
+    EffectJoint *joints;
+    u32 *list;
+    s16 *data;
+    u16 *prim;
+    SVECTOR *points;
+    SVECTOR *point;
+    SVECTOR *vertex0;
+    SVECTOR *vertex1;
+    SVECTOR *vertex2;
+    VECTOR moved;
+    s32 count;
+    s32 parts;
+    s32 triangles;
+    s32 quads;
+    s32 size;
+    s32 i;
+    s32 j;
+
+    func_800BC420(arg0);
+    mesh = arg0->mesh;
+    size = func_801A42C4(mesh);
+    points = (SVECTOR *)D_801D746C->unk74.ptr + size;
+    list = mesh->parts;
+    count = *list++;
+    joints = mesh->skeleton->joints;
+    for (i = 0; i < count; i++) {
+        data = (s16 *)((u8 *)mesh->parts + *list++);
+        point = points;
+        parts = *data++;
+        for (j = 0; j < parts; j++) {
+            EffectJoint *joint = &joints[*data++];
+
+            SetRotMatrix(&joint->mtx);
+            SetTransMatrix(&joint->mtx);
+            for (size = *data++; size > 0; size--) {
+                gte_func_801A459C(data);
+                gte_rt();
+                data += 3;
+                // The original stores the three halves straight from the GTE, for which the SDK has no macro.
+                gte_stlvnl(&moved);
+                point->vx = moved.vx;
+                point->vy = moved.vy;
+                point->vz = moved.vz;
+                point++;
+            }
+        }
+        data = (s16 *)(((intrptr_t)data + 3) & ~3);
+        triangles = data[0];
+        quads = data[1];
+        prim = (u16 *)(data + 6);
+        for (; triangles > 0; triangles--) {
+            VECTOR *edge = (VECTOR *)&D_801D7464->unkD0.words[4];
+
+            vertex0 = &points[prim[0] & FUNC_801A438C_MASK_FFF];
+            vertex1 = &points[prim[1] & FUNC_801A438C_MASK_FFF];
+            vertex2 = &points[prim[2] & FUNC_801A438C_MASK_FFF];
+            edge->vx = vertex1->vx - vertex0->vx;
+            edge->vy = vertex1->vy - vertex0->vy;
+            edge->vz = vertex1->vz - vertex0->vz;
+            D_801D7464->unkF0.vec.vx = vertex2->vx - vertex0->vx;
+            D_801D7464->unkF0.vec.vy = vertex2->vy - vertex0->vy;
+            D_801D7464->unkF0.vec.vz = vertex2->vz - vertex0->vz;
+            OuterProduct12(edge, &D_801D7464->unkF0.vec, &D_801D7464->unkF0.vec);
+            VectorNormalS(&D_801D7464->unkF0.vec, arg1++);
+            prim += 8;
+        }
+        for (; quads > 0; quads--) {
+            VECTOR *edge = (VECTOR *)&D_801D7464->unkD0.words[4];
+
+            vertex0 = &points[prim[0] & FUNC_801A438C_MASK_FFF];
+            vertex1 = &points[prim[1] & FUNC_801A438C_MASK_FFF];
+            vertex2 = &points[prim[2] & FUNC_801A438C_MASK_FFF];
+            edge->vx = vertex1->vx - vertex0->vx;
+            edge->vy = vertex1->vy - vertex0->vy;
+            edge->vz = vertex1->vz - vertex0->vz;
+            D_801D7464->unkF0.vec.vx = vertex2->vx - vertex0->vx;
+            D_801D7464->unkF0.vec.vy = vertex2->vy - vertex0->vy;
+            D_801D7464->unkF0.vec.vz = vertex2->vz - vertex0->vz;
+            OuterProduct12(edge, &D_801D7464->unkF0.vec, &D_801D7464->unkF0.vec);
+            VectorNormalS(&D_801D7464->unkF0.vec, arg1++);
+            prim += 10;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_240/nonmatchings/effect_240", func_801A438C);
+#endif
 
 D_801D7480_Struct_UnkBC_Struct *func_801A4708(s32 arg0) {
     s32 *data = func_801A16FC(arg0 & 0xFF);
@@ -2868,7 +3032,107 @@ void func_801A66E8(void) {
 void func_801A66F0(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801A66F8(void) {
+    D_801D7480_Struct *entry;
+    s32 *file;
+    s16 *args;
+    func_801A66F8_group group;
+    s16 *next;
+    MATRIX *matrix;
+    SVECTOR *source;
+    SVECTOR *point;
+    VECTOR *moved;
+    s32 value;
+    s32 count;
+
+    if (D_801D7480->unkB8[1].word == 0) {
+        args = D_801D7480->unkB8[0].ptr;
+        file = func_801A16FC(args[1]);
+        D_801D7480->unkD8 = file;
+        D_801D7480->unkB8[1].word = args[0];
+    }
+    D_801D7464->unk90.pointers.unk4 = D_801D7480->unkB8[0].ptr;
+    D_801D7464->unk60 = D_801D746C->unk7C;
+    D_801D7464->unk50 = D_801D7480->unk8C.pad | FUNC_801A66F8_CODE_E1000000;
+    D_801D7464->unk54 = D_801D7480->unk94.pad;
+    value = D_801D7480->unkCC & FUNC_801A66F8_MASK_2FFFFFF;
+    D_801D7464->unk84 = value;
+    D_801D7464->unk8C = value & FUNC_801A66F8_FLAG_2000000;
+    D_801D7464->unk5C = (s32)D_801D7468->unk4C;
+    D_801D7464->unk90.words.unk0 = (s32 *)(s32)D_801D7480->unkDE;
+    D_801D7464->unk90.words.unk8 = (u16)D_801D7480->unk9E;
+    file = D_801D7480->unkD8;
+    D_801D7464->unk68 = file;
+    D_801D7464->unk6C = (s32)GET_OFFSET(s16, file, file[2]);
+    D_801D7464->unk74 = GET_OFFSET(s16, file, file[5]);
+    D_801D7464->unk7C = D_801D746C->unk74.word;
+    D_801D7464->unk80 = (VECTOR *)((SVECTOR *)D_801D7464->unk7C + file[6]);
+    args = D_801D7464->unk90.pointers.unk4;
+    D_801D7464->unk78 = args[0];
+    entry = func_801A11DC(args[3]);
+    func_80026CF0();
+    matrix = func_801A1440(&entry->unk8C, D_801D7464->unk78 >> 8);
+    D_801D7464->unkF0.fields.unk4 = D_801D7480->unk8C.vx << 4;
+    D_801D7464->unkF0.fields.unk8 = D_801D7480->unk8C.vy << 4;
+    D_801D7464->unkF0.fields.unkC.word = D_801D7480->unk8C.vz << 4;
+    ScaleMatrix(matrix, (VECTOR *)&D_801D7464->unkF0.fields.unk4);
+    SetRotMatrix(matrix);
+    gte_ldtr((s32)entry->unk94.vx, (s32)entry->unk94.vy, (s32)entry->unk94.vz);
+    gte_ldv0(&D_801D7480->unk94);
+    gte_rt();
+    gte_mvlvtr();
+    source = (SVECTOR *)D_801D7464->unk74;
+    moved = D_801D7464->unk80;
+    for (count = file[6]; count > 0; count--) {
+        RotTrans(source, moved, &D_801D7464->unkF0.fields.unkC.word);
+        source++;
+        moved++;
+    }
+    group.word = D_801D7464->unk90.pointers.unk4[2];
+    moved = D_801D7464->unk80;
+    point = (SVECTOR *)D_801D7464->unk7C;
+    if (D_801D7464->unk78 & FUNC_801A66F8_FLAG_8) {
+        for (count = file[6]; count > 0; count--) {
+            point->vx = moved->vx;
+            point->vz = moved->vz;
+            value = (s16)moved->vy;
+            if (value > group.word) {
+                value = group.word;
+            }
+            point->vy = value;
+            point++;
+            moved++;
+        }
+    }
+    SetRotMatrix(&D_801D7610[0].mtx);
+    SetTransMatrix(&D_801D7610[0].mtx);
+    point = (SVECTOR *)D_801D7464->unk7C;
+    for (count = file[6]; count > 0; count--) {
+        value = RotTransPers(point, (s32 *)&point->vx, &D_801D7464->unkF0.fields.unkC.word,
+                             &D_801D7464->unkF0.fields.unkC.word);
+        *(s32 *)&point->vz = value;
+        point++;
+    }
+next_group:
+    group.word = D_801D7464->unk6C;
+    value = group.ptr[1];
+    if (value != -1) {
+        D_801D7464->unk70 = value;
+        next = group.ptr + 2;
+        D_801D7464->unk6C = (s32)next;
+        value = group.ptr[0];
+        group.word = D_801B05FC[value];
+        D_801D7464->unk58 = group.word * D_801D7464->unk70 + (s32)next;
+        D_801B050C[value]();
+        D_801D7464->unk6C = D_801D7464->unk58;
+        goto next_group;
+    }
+    D_801D746C->unk7C = D_801D7464->unk60;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_240/nonmatchings/effect_240", func_801A66F8);
+#endif
 
 void func_801A6AEC(void) {
 }
@@ -2891,9 +3155,166 @@ void func_801A6B14(void) {
 void func_801A6B1C(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_240/nonmatchings/effect_240", func_801A6B24);
+#ifdef NON_MATCHING
+void func_801A6B24(void) {
+    s32 *file;
+    s16 *group;
+    s32 total;
+    s32 range;
+    s16 *start;
+    s16 *source;
+    s16 *block;
+    s16 *dst;
+    s16 *args;
+    s32 value;
+    s32 count;
 
+    if (D_801D7480->unkB8[1].word == 0) {
+        group = D_801D7480->unkB8[0].ptr;
+        file = func_801A16FC(group[0]);
+        D_801D7480->unkD8 = file;
+        value = (s32)GET_OFFSET(s16, file, file[2]);
+        D_801D7464->unk6C = value;
+        value = ((s16 *)value)[1] * 16;
+        block = func_801A1604(value + 16);
+        D_801D7480->unkB8[1].ptr = block;
+        D_801D7464->unk90.pointers.unk0 = block;
+        D_801D7464->unk90.pointers.unk4 = block + 8;
+        D_801D7464->unk74 = GET_OFFSET(s16, file, file[5]);
+        source = (s16 *)D_801D7464->unk6C;
+        D_801D7464->unkF0.fields.unk8 = (s32)D_801D7464->unk90.pointers.unk4;
+        group = source;
+        D_801D7464->unkF0.fields.unk0.word = (s32)group;
+        D_801D7464->unkF0.fields.unk4 = (s32)D_801D7464->unk74;
+        D_801B0638[group[0]]();
+        total = group[1];
+        range = D_801D7480->unkB8[0].ptr[2];
+        dst = D_801D7464->unk90.pointers.unk4;
+        for (; total > 0; total--) {
+            dst[4] = func_801A1674(range);
+            dst[5] = func_801A1674(range);
+            dst[6] = func_801A1674(range);
+            dst += 8;
+        }
+    }
+    D_801D7464->unk90.pointers.unk0 = D_801D7480->unkB8[1].ptr;
+    D_801D7464->unk90.pointers.unk4 = D_801D7464->unk90.pointers.unk0 + 8;
+    D_801D7464->unk50 = D_801D7480->unk8C.pad;
+    D_801D7464->unk54 = D_801D7480->unk94.pad;
+    D_801D7464->unk58 = D_801D7480->unk8C.vx;
+    D_801D7464->unk5C = D_801D7480->unk8C.vy;
+    D_801D7464->unk8C = D_801D7480->unk8C.vz;
+    D_801D7464->unkA0.words[0] = *(s32 *)&D_801D7480->unk94.vx;
+    D_801D7464->unkA0.sv.vz = D_801D7480->unk94.vz;
+    D_801D7464->unk20.words.unk18 = (s32)func_801A13B4(D_801D7480->unk9C);
+    file = D_801D7480->unkD8;
+    D_801D7464->unk6C = (s32)GET_OFFSET(s16, file, file[2]);
+    D_801D7464->unk74 = GET_OFFSET(s16, file, file[5]);
+    D_801D7464->unk7C = D_801D746C->unk74.word;
+    group = D_801D7464->unk74;
+    dst = (s16 *)D_801D7464->unk7C;
+    for (count = file[6]; count > 0; count--) {
+        dst[0] = group[0] * D_801D7464->unk8C / 256;
+        dst[1] = group[1] * D_801D7464->unk8C / 256;
+        dst[2] = group[2] * D_801D7464->unk8C / 256;
+        dst += 4;
+        group += 4;
+    }
+    func_801A6620(D_801D7480->unkCC);
+    D_801D7464->unk60 = D_801D746C->unk7C;
+    start = (s16 *)D_801D7464->unk6C;
+    D_801D7464->unkD0.words[0] = (s32)start;
+    D_801D7464->unkD0.words[1] = D_801D7464->unk7C;
+    D_801D7464->unkD0.words[2] = (s32)D_801D7464->unk90.pointers.unk4;
+    D_801B0610[start[0]]();
+    D_801D746C->unk7C = D_801D7464->unk60;
+}
+#else
+INCLUDE_ASM("asm/ovl/effect_240/nonmatchings/effect_240", func_801A6B24);
+#endif
+
+#ifdef NON_MATCHING
+void func_801A6E70(void) {
+    func_801A6E70_view *view;
+    func_801A6E70_triangle *triangle;
+    SVECTOR *entry = (SVECTOR *)D_801D7464->unkD0.words[2];
+    POLY_GT3 *poly = (POLY_GT3 *)D_801D7464->unk60;
+    s16 *group = (s16 *)D_801D7464->unkD0.words[0];
+    SVECTOR *vertices = (SVECTOR *)D_801D7464->unkD0.words[1];
+    SVECTOR *point0;
+    SVECTOR *point1;
+    SVECTOR *point2;
+    s32 code;
+    s32 scale;
+    s32 depth;
+    s32 count;
+
+    code = (((CVECTOR *)&D_801D7480->unkCC)->cd & FUNC_801A6E70_FLAG_2) | FUNC_801A6E70_CODE_34;
+    triangle = (func_801A6E70_triangle *)(group + 2);
+    for (count = group[1]; count > 0; count--) {
+        SetRotMatrix((MATRIX *)D_801D7464->unk20.words.unk18);
+        SetTransMatrix((MATRIX *)D_801D7464->unk20.words.unk18);
+        view = (func_801A6E70_view *)D_801D7464;
+        // The second vector of each entry holds the angles.
+        scale = D_801D7464->unk5C;
+        view->unkB0.vx = entry[1].vx * scale;
+        view->unkB0.vy = entry[1].vy * scale;
+        view->unkB0.vz = entry[1].vz * scale;
+        point0 = GET_OFFSET(SVECTOR, D_801D7464->unk7C, triangle->unk12[0]);
+        point1 = GET_OFFSET(SVECTOR, D_801D7464->unk7C, triangle->unk12[1]);
+        point2 = GET_OFFSET(SVECTOR, D_801D7464->unk7C, triangle->unk12[2]);
+        view->unkA8.vx = (point0->vx + point1->vx + point2->vx) / 3;
+        view->unkA8.vy = (point0->vy + point1->vy + point2->vy) / 3;
+        view->unkA8.vz = (point0->vz + point1->vz + point2->vz) / 3;
+        view->unkB8.vx = view->unkA0.vx + view->unkA8.vx * D_801D7464->unk58 / 256;
+        view->unkB8.vy = view->unkA0.vy + view->unkA8.vy * D_801D7464->unk58 / 256;
+        view->unkB8.vz = view->unkA0.vz + view->unkA8.vz * D_801D7464->unk58 / 256;
+        gte_ldv0(&view->unkB8);
+        gte_rt();
+        gte_mvlvtr();
+        RotMatrix(&view->unkB0, &view->unkC0.mtx);
+        MulMatrix(&((func_801A6E70_view *)D_801D7464)->unkC0.mtx, (MATRIX *)D_801D7464->unk20.words.unk18);
+        SetRotMatrix(&((func_801A6E70_view *)D_801D7464)->unkC0.mtx);
+        setlen(poly, 9);
+        poly->tpage = D_801D7464->unk50;
+        poly->clut = triangle->unk18 + D_801D7464->unk54;
+        NormalColorCol(&((func_801A6E70_view *)D_801D7464)->unkE0, &triangle->unk0[0], (CVECTOR *)&poly->r0);
+        NormalColorCol(&((func_801A6E70_view *)D_801D7464)->unkE0, &triangle->unk0[1], (CVECTOR *)&poly->r1);
+        NormalColorCol(&((func_801A6E70_view *)D_801D7464)->unkE0, &triangle->unk0[2], (CVECTOR *)&poly->r2);
+        poly->code = code;
+        *(u16 *)&poly->u0 = triangle->unkC[0];
+        *(u16 *)&poly->u1 = triangle->unkC[1];
+        *(u16 *)&poly->u2 = triangle->unkC[2];
+        view = (func_801A6E70_view *)D_801D7464;
+        point0 = GET_OFFSET(SVECTOR, vertices, triangle->unk12[0]);
+        view->unkC0.sv[0].vx = point0->vx - view->unkA8.vx;
+        view->unkC0.sv[0].vy = point0->vy - view->unkA8.vy;
+        view->unkC0.sv[0].vz = point0->vz - view->unkA8.vz;
+        point0 = GET_OFFSET(SVECTOR, vertices, triangle->unk12[1]);
+        view->unkC0.sv[1].vx = point0->vx - view->unkA8.vx;
+        view->unkC0.sv[1].vy = point0->vy - view->unkA8.vy;
+        view->unkC0.sv[1].vz = point0->vz - view->unkA8.vz;
+        point0 = GET_OFFSET(SVECTOR, vertices, triangle->unk12[2]);
+        view->unkC0.sv[2].vx = point0->vx - view->unkA8.vx;
+        view->unkC0.sv[2].vy = point0->vy - view->unkA8.vy;
+        view->unkC0.sv[2].vz = point0->vz - view->unkA8.vz;
+        gte_ldv3c(&view->unkC0.sv[0]);
+        gte_rtpt();
+        gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
+        gte_avsz3();
+        gte_stotz(&depth);
+        AddPrim(&D_801D7468->unk4C[depth >> 2], poly);
+        poly++;
+        triangle++;
+        entry += 2;
+    }
+    D_801D7464->unk60 = (s32)poly;
+    D_801D7464->unkF0.fields.unk0.word = (s32)triangle;
+    D_801D7464->unkF0.fields.unk8 = (s32)entry;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_240/nonmatchings/effect_240", func_801A6E70);
+#endif
 
 void func_801A7324(void) {
     func_801A7324_out *out = (func_801A7324_out *)D_801D7464->unkF0.pointers.unk8;
@@ -4133,12 +4554,14 @@ void func_801A9BC8(void) {
 void func_801A9D7C(void) {
 }
 
-#ifdef NON_MATCHING
 void func_801A9D84(void) {
-    D_801D6F00_Struct *file;
-    s32 i;
-    D_801D7480_Struct *entry;
+    func_801A9D84_value value;
+    s32 xy;
+    u16 z;
+    s32 targetXy;
+    u16 targetZ;
     s32 id;
+    func_801A9D84_source source;
     D_801D7480_Struct *target;
 
     switch (D_801D7468->unk4A >> 12) {
@@ -4146,18 +4569,18 @@ void func_801A9D84(void) {
         func_800BD594();
         break;
     case 1:
-        file = D_801D6F00[0];
-        func_800C3BE0((u8 *)file + file->unk20);
+        value.file = D_801D6F00[0];
+        func_800C3BE0((u8 *)value.file + value.file->unk20);
         break;
     case 2:
-        file = D_801D6F00[0];
+        value.file = D_801D6F00[0];
         id = ((u8 *)D_801D7484)[2];
         D_801D7474->unk168[id] =
-            startVibration((u8 *)file + file->unk24, ((u8 *)D_801D7484)[3] + 1, 0x80);
+            startVibration((u8 *)value.file + value.file->unk24, ((u8 *)D_801D7484)[3] + 1, 0x80);
         break;
     case 3:
-        for (i = 0; i < D_801D7474_STRUCT_UNK168_COUNT; i++) {
-            id = D_801D7474->unk168[i];
+        for (value.word = 0; value.word < D_801D7474_STRUCT_UNK168_COUNT; value.word++) {
+            id = D_801D7474->unk168[value.word];
             if (id != 0) {
                 stopVibration(id);
             }
@@ -4178,24 +4601,28 @@ void func_801A9D84(void) {
         break;
     default:
         if (!(D_801D747C->unk8.half[0] & D_801D747C_STRUCT_UNK8_FLAG_2000)) {
-            entry = D_801D7480;
-            D_800E3D70.vx = entry->unk94.vx;
-            D_800E3D70.vy = entry->unk94.vy;
-            D_800E3D70.vz = entry->unk94.vz;
-            D_800FA500 = entry->unk8C.vx;
-            D_800F02A0 = entry->unk8C.vy;
-            target = func_801A11DC(D_801D7484[1]);
-            D_800E3D78.vx = target->unk94.vx;
-            D_800E3D78.vy = target->unk94.vy;
-            D_800E3D78.vz = target->unk94.vz;
+            source.entry = D_801D7480;
+            value.vector = &D_800E3D70;
+            // The match needs vx and vy copied as one word, here and below.
+            xy = *(s32 *)&source.entry->unk94.vx;
+            z = source.entry->unk94.vz;
+            *(s32 *)&value.vector->vx = xy;
+            value.vector->vz = z;
+            D_800FA500 = source.entry->unk8C.vx;
+            D_800F02A0 = source.entry->unk8C.vy;
+            source.args = D_801D7484 + 1;
+            // The match needs the address set before the call.
+            value.vector = &D_800E3D78;
+            target = func_801A11DC(*source.args);
+            targetXy = *(s32 *)&target->unk94.vx;
+            targetZ = target->unk94.vz;
+            *(s32 *)&value.vector->vx = targetXy;
+            value.vector->vz = targetZ;
         }
         break;
     }
     D_801D7484 += 2;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_240/nonmatchings/effect_240", func_801A9D84);
-#endif
 
 void func_801A9FE8(void) {
     // The match needs a pointer to the field, stepped separately; indexing drops the D_801D7484 reload.

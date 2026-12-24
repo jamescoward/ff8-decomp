@@ -7,5 +7,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_136/nonmatchings/effect_136_20E0/func_801A2398": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws one part of an animated model: it picks or blends the vertex frames, builds the rotation, position and scale, and passes the part to a drawing function. It draws nothing when the scale is zero or the part has faded to black."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

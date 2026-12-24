@@ -6,6 +6,55 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_202/nonmatchings/effect_202/func_80191758": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Builds a view from the given position and angles and draws one battle model with it into a separate draw list that has its own drawing area. It then adds that list to the main one, followed by a return to the normal drawing area."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_202/nonmatchings/effect_202/func_80195D8C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Fills a table of colour pairs from two given colours in four stretches: rising from black to full strength, staying at full strength, falling back to black, and black for the rest."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_202/nonmatchings/effect_202/func_801962C0": {
+  "attempts": 2,
+  "best_diff": 24,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The original stores each primitive's length with `ori $v0,$zero,9; sb $v0,3($s4)` and again through `$s6`, the same form as the inline asm macro setPrimLen in src/btl_transition.c. The SDK setlen gives one `addiu` and stores through `$s0`, which also swaps `$s4`/`$s5` and moves two address loads, and all 24 differences come from that. As a scratch test only, permuter/func_801962C0/asmtest.c (made by asmtest.sh) swaps setlen for a macro of that form, and diff.sh reports MATCH for the whole function. I tried no other C forms for the length store. A person must decide whether to allow that macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form; the same question is already recorded for functions in effect_075, effect_077 and effect_243. base.c is the full function in plain C with setlen. It has not been run through equiv.py, and no build or verify was run, because src/ is unchanged. To put the function in src/, first apply permuter/func_801962C0/header_and_rename.patch: it adds a `wordPtr` member to D_801BBE1C_Struct_UnkB8, adds the flag D_801BBE1C_STRUCT_UNKDE_FLAG_20, and makes unk68 of D_801BBE00_Struct a union, which changes three uses in func_80193C04. Then add effect_202 to EFFECTS in the Makefile, where it isn't listed yet, and move the func_801962C0_depth union to the top of the .c file. The match needs that union: with a separate local for the ordering table pointer, 89 instructions differ.",
+   "Draws a long textured strip of 126 rows, each two quads wide, whose height follows a sine wave along its length. The second quad in every row shows the same texture mirrored."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_202/nonmatchings/effect_202/func_801966B0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "On the first call creates a row of points, each a blend between vertices of two models. On every call it projects the points, works out a width and a colour that fades at both ends, and has the visible stretch drawn as a strip."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_202/nonmatchings/effect_202/func_80196D4C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Turns a line of projected points into a textured ribbon: it works out the two edge positions of every point from the direction and width of the line, then draws one quad between each pair of points, shaded where their colours differ."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_202/nonmatchings/effect_202/func_8019751C": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
@@ -33,6 +82,34 @@
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_202/nonmatchings/effect_202/func_80198ADC": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "On the first call creates a set of single pixel dots with random positions and slightly random colours, some of them set to blink. On every call it projects the dots and draws those that are currently on."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_202/nonmatchings/effect_202/func_80198E78": {
+  "attempts": 2,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The original stores the POLY_GT4 length as `ori $v0,$zero,0xC; sb $v0,3($fp)`, the same form as the inline asm macro setPrimLen in src/btl_transition.c. The SDK setlen gives an `addiu`, so a person must decide whether to allow that macro in the effect overlays or use the guarded NON_MATCHING form. The same question is already recorded for func_801962C0 in this overlay and for functions in effect_075, 077, 204, 219, 243, 258 and 265. The macro alone does not finish this function: with it, as a scratch test only (permuter/func_80198E78/asmtest.c), 110 instructions still differ. What remains there:",
+   "Draws a flat grid of textured squares that scrolls with the entry's position. The colours of the grid points are blended towards another colour with distance."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_202/nonmatchings/effect_202/func_80199C20": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Draws one textured rectangle of a given size centred on the entry's projected position, using the entry's colour and texture settings."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
  },
  "asm/ovl/effect_202/nonmatchings/effect_202/func_8019CA44": {
   "notes": [

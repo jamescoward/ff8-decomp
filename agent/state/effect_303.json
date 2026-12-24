@@ -9,13 +9,14 @@
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_303/nonmatchings/effect_303_30B0/func_801A3810": {
-  "attempts": 0,
-  "best_diff": 11,
+  "attempts": 1,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "Everything matches but the prologue: the original copies arg0->unk0 to a second register before reading the vertex count through it."
+   "Everything matches but the prologue: the original copies arg0->unk0 to a second register before reading the vertex count through it.",
+   "Transforms a model's vertices, stores them, and finds the centre of the box around them. It then creates 64 small random rotations with slightly random scales and passes the model's triangles and quads on to be processed."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_303/nonmatchings/effect_303_30B0/func_801A3AB8": {
@@ -33,6 +34,17 @@
   "model": "opus",
   "notes": [
    "Steps through the 128 records at offset 0x20 of its argument and skips those whose halfword at 0x06 is zero. For each other record it counts down the halfword at 0x0E, rotates the four short vectors at 0x28 by the record's matrix at 0x14, adds the vector at 0x08 to the one at 0x00 and adds 30 to the second component of the vector at 0x08; when the second component at 0x00 is then zero or more, the one at 0x08 is negated and halved. When the countdown reaches zero or the first rotated vector is all zero, it clears the halfword at 0x06 and stores the record's address at 0x1C of the argument, where func_801A30DC starts looking for a free record. Its only caller is func_801A5B68."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_303/nonmatchings/effect_303_30B0/func_801A4420": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "matches, but review needs a change outside its overlay: src/effect/effect_202.c, src/effect/effect_219.c and src/effect/effect_221.c (remove the added `RotColorDpq` prototype), src/effect/effect_234.c (remove the added `RotTransSV` prototype), src/effect/effect_217_3028.c (remove the added `battle/bc_object16.h` and `psxsdk/libc.h` includes), or leave all five out of this change if they belong to another run. Review said: The five other effect files have to come out of this change. `func_801A4420` is in effect_303 and calls none of the functions they declare. 1. `src/effect/effect_202.c`, `effect_219.c` and `effect_221.c`: remove the added `RotColorDpq` prototypes. The function doesn't call `RotColorDpq`, and these files aren't part of effect_303. 2. `src/effect/effect_234.c`: remove the added `RotTransSV` prototype, for the same reason. 3. `src/effect/effect_217_3028.c`: remove the added `battle/bc_object16.h` and `psxsdk/libc.h` includes. Nothing in this function needs them. If those files have missing prototypes of their own, fix that in a separate change. I found nothing to fix in `effect_303_30B0.c`, so it can be resubmitted alone as it is. VERDICT: reject",
+   "Draws the triangles and quads of a model in two layers: the normal texture first, then a see through second texture whose position is calculated for each vertex and shifted by a moving offset, with the coordinates adjusted where they would wrap around."
   ],
   "status": "matched",
   "updated": "2026-12-24"

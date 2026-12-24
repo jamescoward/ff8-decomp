@@ -247,6 +247,19 @@ typedef union {
     MATRIX *mtx;
 } func_801AD84C_parent;
 
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
+typedef union {
+    D_801D9470_Struct *file;
+    s32 word;
+    SVECTOR *vector;
+} func_801A8918_value;
+
+// The match needs one local for both the entry and the script pointer.
+typedef union {
+    D_801D99F0_Struct *entry;
+    s16 *args;
+} func_801A8918_source;
+
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
 static void func_801A00F0(void);
@@ -2279,7 +2292,81 @@ void func_801A3FB0(void) {
 void func_801A3FB8(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801A3FC0(void) {
+    D_801D99F0_Struct_UnkBC_Struct *model;
+    EffectSkeleton *skeleton;
+    EffectSkeleton *copy;
+    struct EffectAttachment *attach;
+    struct EffectAttachment_unk00C *state;
+    EffectMesh *mesh;
+    func_800BB1B4_arg1 *arg;
+    s16 *args;
+    s32 size; // The match needs one local for the size, the joint and the colour.
+    s32 base;
+    s32 red;
+    s32 delta;
+    s32 value;
+    s32 i;
+
+    if (D_801D99F0->unkB8[1].word == 0) {
+        model = func_801A3C64(D_801D99E4->unk60[D_801D99F0->unk18.bytes[3]]);
+        D_801D99F0->unkB8[1].unkBCPtr = model;
+        skeleton = model->unk30.skeleton;
+        size = skeleton->count * sizeof(EffectJoint) + 16;
+        copy = func_801A1604(size);
+        model->unk30.skeleton = copy;
+        for (i = 0; i < size; i += sizeof(s32)) {
+            *(s32 *)((u8 *)copy + i) = *(s32 *)((u8 *)skeleton + i);
+        }
+        args = D_801D99F0->unkB8[0].ptr;
+        attach = (struct EffectAttachment *)&model->unk10;
+        state = &model->unk20;
+        attach->mesh = &model->unk30;
+        size = args[0];
+        model->unk8.bytes[1] = size;
+        func_800BCF6C(attach, state, size);
+    }
+    model = D_801D99F0->unkB8[1].unkBCPtr;
+    func_801A2A48();
+    func_801A3CF4(D_801D99F0->unkB8[1].unkBCPtr);
+    base = model->unk78;
+    size = D_801D99F0->unkCC;
+    red = base & 0xFF;
+    delta = (size & 0xFF) - 128;
+    red += delta;
+    if (red > 255) {
+        red = 255;
+    } else if (red < 0) {
+        red = 0;
+    }
+    delta = ((size & 0xFF00) >> 8) - 128;
+    value = ((base & 0xFF00) >> 8) + delta;
+    if (value > 255) {
+        value = 255;
+    } else if (value < 0) {
+        value = 0;
+    }
+    red |= value << 8;
+    delta = ((size & 0xFF0000) >> 16) - 128;
+    value = ((base & 0xFF0000) >> 16) + delta;
+    if (value > 255) {
+        value = 255;
+    } else if (value < 0) {
+        value = 0;
+    }
+    red |= value << 16;
+    red |= D_801D99F0->unkCC & D_801D99F0_STRUCT_UNKCC_FLAG_2000000;
+    model->unk40.arg.unk1C.word = red;
+    model = D_801D99F0->unkB8[1].unkBCPtr;
+    mesh = &model->unk30;
+    arg = &model->unk40.arg;
+    arg->unk04 = D_801D99DC->unk74.structPtr;
+    D_801D99DC->unk7C = func_800BB1B4(mesh, arg, D_801D99D8->unk4C, 4, D_801D99DC->unk7C);
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_232/nonmatchings/effect_232", func_801A3FC0);
+#endif
 
 void func_801A4204(void) {
     D_801D99F4 += 4;
@@ -2924,7 +3011,6 @@ void func_801A68E8(void) {
     block->unk2 = index + 1;
     index %= block->unk0;
     block->unk8 = source->unk18.bytes[0];
-    // The match needs the byte offset added first; indexing unk10 adds the header size to the index instead.
     record = GET_OFFSET(D_801D99F0_Struct_UnkB8_Struct, block, index * sizeof(D_801D99D4_Struct_Unk44))->unk10;
     record->unk0 = 1;
     record->unk2 = 0;
@@ -3931,12 +4017,14 @@ void func_801A875C(void) {
 void func_801A8910(void) {
 }
 
-#ifdef NON_MATCHING
 void func_801A8918(void) {
-    D_801D9470_Struct *file;
-    s32 i;
-    D_801D99F0_Struct *entry;
+    func_801A8918_value value;
+    s32 xy;
+    u16 z;
+    s32 targetXy;
+    u16 targetZ;
     s32 id;
+    func_801A8918_source source;
     D_801D99F0_Struct *target;
 
     switch (D_801D99D8->unk4A >> 12) {
@@ -3944,18 +4032,18 @@ void func_801A8918(void) {
         func_800BD594();
         break;
     case 1:
-        file = D_801D9470[0];
-        func_800C3BE0((u8 *)file + file->unk20);
+        value.file = D_801D9470[0];
+        func_800C3BE0((u8 *)value.file + value.file->unk20);
         break;
     case 2:
-        file = D_801D9470[0];
+        value.file = D_801D9470[0];
         id = ((u8 *)D_801D99F4)[2];
         D_801D99E4->unk168[id] =
-            startVibration((u8 *)file + file->unk24, ((u8 *)D_801D99F4)[3] + 1, 0x80);
+            startVibration((u8 *)value.file + value.file->unk24, ((u8 *)D_801D99F4)[3] + 1, 0x80);
         break;
     case 3:
-        for (i = 0; i < D_801D99E4_STRUCT_UNK168_COUNT; i++) {
-            id = D_801D99E4->unk168[i];
+        for (value.word = 0; value.word < D_801D99E4_STRUCT_UNK168_COUNT; value.word++) {
+            id = D_801D99E4->unk168[value.word];
             if (id != 0) {
                 stopVibration(id);
             }
@@ -3976,24 +4064,28 @@ void func_801A8918(void) {
         break;
     default:
         if (!(D_801D99EC->unk8.half[0] & D_801D99EC_STRUCT_UNK8_FLAG_2000)) {
-            entry = D_801D99F0;
-            D_800E3D70.vx = entry->unk94.vx;
-            D_800E3D70.vy = entry->unk94.vy;
-            D_800E3D70.vz = entry->unk94.vz;
-            D_800FA500 = entry->unk8C.vx;
-            D_800F02A0 = entry->unk8C.vy;
-            target = func_801A11DC(D_801D99F4[1]);
-            D_800E3D78.vx = target->unk94.vx;
-            D_800E3D78.vy = target->unk94.vy;
-            D_800E3D78.vz = target->unk94.vz;
+            source.entry = D_801D99F0;
+            value.vector = &D_800E3D70;
+            // The match needs vx and vy copied as one word, here and below.
+            xy = *(s32 *)&source.entry->unk94.vx;
+            z = source.entry->unk94.vz;
+            *(s32 *)&value.vector->vx = xy;
+            value.vector->vz = z;
+            D_800FA500 = source.entry->unk8C.vx;
+            D_800F02A0 = source.entry->unk8C.vy;
+            source.args = D_801D99F4 + 1;
+            // The match needs the address set before the call.
+            value.vector = &D_800E3D78;
+            target = func_801A11DC(*source.args);
+            targetXy = *(s32 *)&target->unk94.vx;
+            targetZ = target->unk94.vz;
+            *(s32 *)&value.vector->vx = targetXy;
+            value.vector->vz = targetZ;
         }
         break;
     }
     D_801D99F4 += 2;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_232/nonmatchings/effect_232", func_801A8918);
-#endif
 
 void func_801A8B7C(void) {
     // The match needs a pointer to the field, stepped separately; indexing drops the D_801D99F4 reload.

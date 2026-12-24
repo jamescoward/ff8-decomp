@@ -14,6 +14,7 @@
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
+#include "battle/bc_object14.h"
 #include "effect/effect_204.h"
 #include "cd.h"
 #include "snd_init.h"
@@ -22,6 +23,12 @@
 #include "effect/gte_func_801934CC.h"
 #include "btl_transition.h"
 #include "peripherals/vibration.h"
+
+#define FUNC_8019593C_VALUE_38000000 0x38000000
+
+#define FUNC_8019593C_MASK_2FFFFFF 0x2FFFFFF
+
+#define FUNC_8019593C_CODE_G4 0x3A
 
 #define D_801B4980_VALUE_7654 0x7654
 #define D_801B498C_FLAG_80 0x80
@@ -70,6 +77,28 @@
 #define FUNC_8019DEBC_COUNT 4
 #define FUNC_8019E494_VALUE_3 3
 #define FUNC_8019F20C_COUNT 128
+#define FUNC_80195BF4_COUNT 2
+#define FUNC_80195BF4_WORDS_COUNT 7
+#define FUNC_80195BF4_CLIP_SIZE ((224 << 16) | 320)
+#define FUNC_80195BF4_BACKGROUND 0x1000000
+#define FUNC_80195BF4_MASK_3C0 0x3C0
+#define FUNC_80195BF4_FLAG_100 0x100
+#define FUNC_80195BF4_CODE_FT4 0x2C000000
+#define FUNC_80195BF4_POLY_COUNT 5
+#define FUNC_80195F20_MASK_3C0 0x3C0
+#define FUNC_80195F20_MASK_FFC0 0xFFC0
+#define FUNC_80195F20_MASK_3F 0x3F
+#define FUNC_80195F20_FLAG_100 0x100
+#define FUNC_80195F20_CODE_GT3 0x34000000
+#define FUNC_80195F20_CODE_GT4 0x3C000000
+#define FUNC_80195F20_COUNT 16
+#define FUNC_80195F20_ROW 24
+
+// The match needs func_80195BF4 to read D_800E3F78 as a struct member; gcc moves a plain read above the store
+// before it.
+typedef struct {
+    /** 0x0 */ u8 unk0;
+} func_80195BF4_view;
 
 typedef struct {
     /** 0x000 */ D_801B4960_Struct unk0;
@@ -251,6 +280,19 @@ typedef union {
     func_801A0270_view_Unk60 *view;
     MATRIX *mtx;
 } func_801A0270_parent;
+
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
+typedef union {
+    D_801B43FC_Struct *file;
+    s32 word;
+    SVECTOR *vector;
+} func_8019B33C_value;
+
+// The match needs one local for both the entry and the script pointer.
+typedef union {
+    D_801B497C_Struct *entry;
+    s16 *args;
+} func_8019B33C_source;
 
 static void func_8019008C(EffectAnimSet *arg0);
 static void func_801900DC(void);
@@ -2645,7 +2687,101 @@ void func_80195780(s32 arg0, s32 arg1, SVECTOR *arg2, s32 arg3) {
     arg2[1].pad = pad1;
 }
 
+#ifdef NON_MATCHING
+void func_8019593C(u32 arg0, u32 arg1, CVECTOR *arg2) {
+    CVECTOR *from;
+    SVECTOR colour;
+    u32 code = FUNC_8019593C_CODE_G4 << 24;
+    s32 count;
+    s32 weight;
+    s32 step;
+    u32 inner;
+    u32 outer;
+
+    // The original loads the colour register straight from a register, for which the SDK has no macro.
+    gte_ldrgb(&code);
+    D_801B4960->unkD0.words[4] = (arg0 & FUNC_8019593C_MASK_2FFFFFF) | FUNC_8019593C_VALUE_38000000;
+    D_801B4960->unkD0.words[5] = (arg1 & FUNC_8019593C_MASK_2FFFFFF) | FUNC_8019593C_VALUE_38000000;
+    from = (CVECTOR *)&D_801B4960->unkD0.words[4];
+    count = D_801B4960->unkF0.vec.vx;
+    if (count != 0) {
+        step = ONE / count;
+        weight = 0;
+        for (; count > 0; count--) {
+            gte_lddp(weight);
+            colour.vx = from[0].r;
+            colour.vy = from[0].g;
+            colour.vz = from[0].b;
+            gte_ldsv(&colour);
+            gte_gpf1();
+            gte_stsv(&colour);
+            arg2[0].r = colour.vx;
+            arg2[0].g = colour.vy;
+            arg2[0].b = colour.vz;
+            arg2[0].cd = FUNC_8019593C_CODE_G4;
+            gte_lddp(weight);
+            colour.vx = from[1].r;
+            colour.vy = from[1].g;
+            colour.vz = from[1].b;
+            gte_ldsv(&colour);
+            gte_gpf1();
+            gte_stsv(&colour);
+            arg2[1].r = colour.vx;
+            arg2[1].g = colour.vy;
+            arg2[1].b = colour.vz;
+            arg2[1].cd = FUNC_8019593C_CODE_G4;
+            arg2 += 2;
+            weight += step;
+        }
+    }
+    count = D_801B4960->unkF0.vec.vy - D_801B4960->unkF0.vec.vx;
+    inner = D_801B4960->unkD0.words[4];
+    outer = D_801B4960->unkD0.words[5];
+    for (; count > 0; count--) {
+        *(u32 *)&arg2[0] = inner;
+        *(u32 *)&arg2[1] = outer;
+        arg2 += 2;
+    }
+    count = D_801B4960->unkF0.vec.vz - D_801B4960->unkF0.vec.vy;
+    if (count != 0) {
+        weight = ONE;
+        step = ONE / count;
+        for (; count > 0; count--) {
+            gte_lddp(weight);
+            colour.vx = from[0].r;
+            colour.vy = from[0].g;
+            colour.vz = from[0].b;
+            gte_ldsv(&colour);
+            gte_gpf1();
+            gte_stsv(&colour);
+            arg2[0].r = colour.vx;
+            arg2[0].g = colour.vy;
+            arg2[0].b = colour.vz;
+            arg2[0].cd = FUNC_8019593C_CODE_G4;
+            gte_lddp(weight);
+            colour.vx = from[1].r;
+            colour.vy = from[1].g;
+            colour.vz = from[1].b;
+            gte_ldsv(&colour);
+            gte_gpf1();
+            gte_stsv(&colour);
+            arg2[1].r = colour.vx;
+            arg2[1].g = colour.vy;
+            arg2[1].b = colour.vz;
+            arg2[1].cd = FUNC_8019593C_CODE_G4;
+            arg2 += 2;
+            weight -= step;
+        }
+    }
+    for (count = D_801B4960->unkF0.vec.vz; count > 0; count--) {
+        *(u32 *)&arg2[0] = FUNC_8019593C_CODE_G4 << 24;
+        *(u32 *)&arg2[1] = FUNC_8019593C_CODE_G4 << 24;
+        arg2 += 2;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019593C);
+#endif
 
 void func_80195BE4(void) {
 }
@@ -2653,9 +2789,558 @@ void func_80195BE4(void) {
 void func_80195BEC(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80195BF4);
+#ifdef NON_MATCHING
+void func_80195BF4(void) {
+    s16 *args;
+    s32 value;
+    DRAWENV *source;
+    DRAWENV *env;
+    DR_ENV *prim;
+    u32 *ot;
+    s32 *dst;
+    s32 *src;
+    POLY_FT4 *poly;
+    s32 x;
+    s32 y;
+    s32 i;
 
+    if (D_801B497C->unkB8[1].blockPtr == NULL) {
+        D_801B497C->unkB8[1].blockPtr = func_80191604(FUNC_80195BF4_COUNT * sizeof(func_80195BF4_block));
+    }
+    args = D_801B497C->unkB8[0].ptr;
+    D_801B4960->unk60 = args[0];
+    value = (((func_80195BF4_view *)&D_800E3F78)->unk0 + 1) & 1;
+    D_801B4960->unk64.word = args[1];
+    source = &D_800FA508[value];
+    dst = (s32 *)D_801B4968->unk74.halfPtr;
+    src = (s32 *)source;
+    // Only the first seven words of the DRAWENV are copied.
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    env = (DRAWENV *)(dst - FUNC_80195BF4_WORDS_COUNT);
+    source = (DRAWENV *)(src - FUNC_80195BF4_WORDS_COUNT);
+    prim = D_801B497C->unkB8[1].blockPtr[D_801B4964->unk40.bytes[1]].unk0;
+    env->clip.x = env->ofs[0] = D_801B4960->unk60;
+    env->clip.y = env->ofs[1] = D_801B4960->unk64.word;
+    *(s32 *)&env->clip.w = FUNC_80195BF4_CLIP_SIZE;
+    *(s32 *)&env->isbg = FUNC_80195BF4_BACKGROUND;
+    SetDrawEnv(&prim[0], env);
+    SetDrawEnv(&prim[1], source);
+    ot = D_801B4964->unk4C;
+    AddPrim(&ot[4], &prim[1]);
+    AddPrim(&ot[4368], &prim[0]);
+    value = ((D_801B4960->unk60 & FUNC_80195BF4_MASK_3C0) >> 6) |
+            ((D_801B4960->unk64.word & FUNC_80195BF4_FLAG_100) >> 4);
+    D_801B4960->unk80 = value | D_801B497C->unk8C.pad | FUNC_80195BF4_FLAG_100;
+    poly = (POLY_FT4 *)D_801B4968->unk7C;
+    x = D_801B497C->unk94.vx;
+    y = D_801B497C->unk94.vy;
+    D_801B4960->unk68 = D_801B497C->unk8C.vx;
+    D_801B4960->unk6C = D_801B497C->unk8C.vy;
+    if (D_801B4960->unk68 != D_801B4980_VALUE_7654) {
+        for (i = 0; i < FUNC_80195BF4_POLY_COUNT; i++) {
+            setlen(poly, 9);
+            *(s32 *)&poly->r0 = D_801B497C->unkCC | FUNC_80195BF4_CODE_FT4;
+            poly->tpage = D_801B4960->unk80;
+            poly->x0 = poly->x2 = (D_801B4960->unk68 * i * 64 >> 8) + x;
+            poly->x1 = poly->x3 = (D_801B4960->unk68 * (i + 1) * 64 >> 8) + x;
+            poly->y0 = poly->y1 = y;
+            poly->y2 = poly->y3 = (D_801B4960->unk6C * 224 >> 8) + y;
+            *(s16 *)&poly->u0 = 0;
+            *(s16 *)&poly->u1 = 64;
+            *(s16 *)&poly->u2 = 224 << 8;
+            *(s16 *)&poly->u3 = (224 << 8) | 64;
+            AddPrim(&D_801B4964->unk4C[2], poly);
+            poly++;
+            D_801B4960->unk80++;
+        }
+        D_801B4968->unk7C = (s32)poly;
+    }
+}
+#else
+INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80195BF4);
+#endif
+
+#ifdef NON_MATCHING
+void func_80195F20(void) {
+    s16 *points;
+    POLY_GT4 *prim;
+    POLY_GT3 *poly;
+    void *packet;
+    s32 i;
+    s32 value;
+    s32 low;
+    s32 high;
+    s32 ratio;
+    s32 product;
+    s32 x;
+    s32 y;
+    s32 scale;
+    s32 dividend;
+
+    points = D_801B497C->unkB8[0].ptr;
+    D_801B4960->unk60 = points[0];
+    D_801B4960->unk64.word = points[1];
+    D_801B4960->unk68 = D_801B497C->unk94.vx;
+    D_801B4960->unk6C = D_801B497C->unk94.vy;
+    x = D_801B497C->unk8C.vx;
+    D_801B4960->unk70 = x;
+    y = D_801B497C->unk8C.vy;
+    D_801B4960->unk74 = y;
+    x = (x * y) >> 8;
+    D_801B4960->unk78 = x;
+    y = D_801B4960->unk6C & 0xFF;
+    D_801B4960->unk90.wordArray[1] = y;
+    x = D_801B4960->unk68 & FUNC_80195F20_MASK_3F;
+    D_801B4960->unk90.wordArray[0] = x;
+    ratio = D_801B497C->unkCC & FUNC_801917B8_MASK_2FFFFFF;
+    D_801B4960->unk8C = ratio;
+    y = D_801B4960->unk60;
+    x = D_801B4960->unk68;
+    y = ((y + x) & FUNC_80195F20_MASK_3C0) >> 6;
+    x = (D_801B4960->unk64.word & FUNC_80195F20_FLAG_100) >> 4;
+    value = y | x;
+    ratio = D_801B497C->unk8C.pad;
+    ratio = value | ratio | FUNC_80195F20_FLAG_100;
+    D_801B4960->unk80 = ratio;
+    value = D_801B4960->unk60;
+    x = D_801B4960->unk68;
+    y = D_801B4960->unk78;
+    value += x;
+    high = value - y;
+    value &= FUNC_80195F20_MASK_FFC0;
+    low = high & FUNC_80195F20_MASK_FFC0;
+    if (value == low) {
+        high = ratio;
+    } else {
+        high = (value - low) >> 6;
+        high = ratio - high;
+    }
+    D_801B4960->unk84 = high;
+    func_80026CF0();
+    value = D_801B4960->unk68 - D_801B4960->unk78;
+    if (value >= 0) {
+        value &= FUNC_80195F20_MASK_FFC0;
+        low = ~value + 1;
+    } else {
+        if ((value & FUNC_80195F20_MASK_3F) == 0) {
+            value++;
+        }
+        value = ~value + 1;
+        low = (value & FUNC_80195F20_MASK_FFC0) + 64;
+    }
+    D_801B4960->unk88 = low;
+    i = D_801B4960->unk70;
+    scale = (D_801B4960->unk74 * i) >> 8;
+    points = D_801B4968->unk74.halfPtr;
+    for (low = 0; low <= ONE; low += 256) {
+        points[0] = (i * rcos(low)) >> 12;
+        points[FUNC_80195F20_ROW] = (i * rsin(low)) >> 12;
+        points[FUNC_80195F20_ROW * 2] = (scale * rcos(low)) >> 12;
+        points[FUNC_80195F20_ROW * 3] = (scale * rsin(low)) >> 12;
+        points++;
+    }
+    prim = (POLY_GT4 *)D_801B4968->unk7C;
+    points = D_801B4968->unk74.halfPtr;
+    D_801B4960->unkF0.fields.unk0.word = D_801B4960->unk8C;
+    for (i = 0; i < FUNC_80195F20_COUNT; i++) {
+        if (i < 4) {
+            poly = (POLY_GT3 *)prim;
+            setlen(poly, 9);
+            *(s32 *)&poly->r0 = D_801B4960->unk8C | FUNC_80195F20_CODE_GT3;
+            *(s32 *)&poly->r1 = *(s32 *)&poly->r2 = 0;
+            poly->tpage = D_801B4960->unk80;
+            value = D_801B4960->unk68 & FUNC_80195F20_MASK_3F;
+            poly->u0 = value;
+            poly->u1 = points[FUNC_80195F20_ROW * 2] + value;
+            poly->u2 = points[FUNC_80195F20_ROW * 2 + 1] + value;
+            value = D_801B4960->unk6C & 0xFF;
+            poly->v0 = value;
+            poly->v1 = points[FUNC_80195F20_ROW * 3] + value;
+            poly->v2 = points[FUNC_80195F20_ROW * 3 + 1] + value;
+            value = D_801B4960->unk68;
+            poly->x0 = value;
+            poly->x1 = points[0] + value;
+            poly->x2 = points[1] + value;
+            value = D_801B4960->unk6C;
+            poly->y0 = value;
+            poly->y1 = points[FUNC_80195F20_ROW] + value;
+            poly->y2 = points[FUNC_80195F20_ROW + 1] + value;
+            goto triangle_done;
+        } else if (i < 8) {
+            poly = (POLY_GT3 *)prim;
+            setlen(poly, 9);
+            *(s32 *)&poly->r0 = D_801B4960->unk8C | FUNC_80195F20_CODE_GT3;
+            *(s32 *)&poly->r1 = *(s32 *)&poly->r2 = 0;
+            poly->tpage = D_801B4960->unk84;
+            value = D_801B4960->unk68;
+            poly->u0 = D_801B4960->unk88 + value;
+            poly->u1 = D_801B4960->unk88 + (points[FUNC_80195F20_ROW * 2] + value);
+            poly->u2 = D_801B4960->unk88 + (points[FUNC_80195F20_ROW * 2 + 1] + value);
+            value = D_801B4960->unk6C & 0xFF;
+            poly->v0 = value;
+            poly->v1 = points[FUNC_80195F20_ROW * 3] + value;
+            poly->v2 = points[FUNC_80195F20_ROW * 3 + 1] + value;
+            value = D_801B4960->unk68;
+            poly->x0 = value;
+            poly->x1 = points[0] + value;
+            poly->x2 = points[1] + value;
+            value = D_801B4960->unk6C;
+            poly->y0 = value;
+            poly->y1 = points[FUNC_80195F20_ROW] + value;
+            poly->y2 = points[FUNC_80195F20_ROW + 1] + value;
+            goto triangle_done;
+        } else if (i < 12) {
+            poly = (POLY_GT3 *)prim;
+            poly->tpage = D_801B4960->unk84;
+            value = D_801B4960->unk90.wordArray[1];
+            low = value + points[FUNC_80195F20_ROW * 3 + 1];
+            if (low >= 0) {
+                setlen(poly, 9);
+                *(s32 *)&poly->r0 = D_801B4960->unk8C | FUNC_80195F20_CODE_GT3;
+                *(s32 *)&poly->r1 = *(s32 *)&poly->r2 = 0;
+                value = D_801B4960->unk68;
+                poly->x0 = value;
+                poly->x1 = points[0] + value;
+                poly->x2 = points[1] + value;
+                value = D_801B4960->unk6C;
+                poly->y0 = value;
+                poly->y1 = points[FUNC_80195F20_ROW] + value;
+                poly->y2 = points[FUNC_80195F20_ROW + 1] + value;
+                value = D_801B4960->unk68 + D_801B4960->unk88;
+                poly->u0 = value;
+                poly->u1 = points[FUNC_80195F20_ROW * 2] + value;
+                poly->u2 = points[FUNC_80195F20_ROW * 2 + 1] + value;
+                value = D_801B4960->unk90.wordArray[1];
+                poly->v0 = value;
+                poly->v1 = points[FUNC_80195F20_ROW * 3] + value;
+                poly->v2 = points[FUNC_80195F20_ROW * 3 + 1] + value;
+                goto triangle_done;
+            } else {
+                high = value + points[FUNC_80195F20_ROW * 3];
+                if (high >= 0) {
+                    // Stored before the division below, which traps when ratio is 0.
+                    do {
+                        setlen(prim, 12);
+                    } while (0);
+                    ratio = ~low + 1 + value;
+                    ratio = (value << 8) / ratio;
+                    *(s32 *)&prim->r0 = D_801B4960->unk8C | FUNC_80195F20_CODE_GT4;
+                    prim->v2 = 0;
+                    high = points[FUNC_80195F20_ROW * 2 + 1];
+                    high = high * ratio / 256;
+                    prim->u2 = D_801B4960->unk88 + (D_801B4960->unk68 + high);
+                    high = ~points[FUNC_80195F20_ROW + 1] + 1;
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    prim->y2 = D_801B4960->unk6C - high;
+                    high = points[1];
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    prim->x2 = D_801B4960->unk68 + high;
+                    D_801B4960->unkF0.fields.unk4 = 256 - ratio;
+                    func_80191DC4();
+                    *(s32 *)&prim->r2 = D_801B4960->unkF0.fields.unkC.word;
+                    product = points[FUNC_80195F20_ROW * 3];
+                    value = product + D_801B4960->unk90.wordArray[1];
+                    high = product - points[FUNC_80195F20_ROW * 3 + 1];
+                    ratio = (value << 8) / high;
+                    prim->v3 = 0;
+                    prim->v1 = value;
+                    value = points[FUNC_80195F20_ROW * 2 + 1];
+                    low = points[FUNC_80195F20_ROW * 2];
+                    high = value - low;
+                    high = high * ratio / 256;
+                    low = low + D_801B4960->unk68 + D_801B4960->unk88;
+                    prim->u3 = low + high;
+                    prim->u1 = low;
+                    value = points[FUNC_80195F20_ROW];
+                    high = value - points[FUNC_80195F20_ROW + 1];
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    low = value + D_801B4960->unk6C;
+                    prim->y3 = low - high;
+                    prim->y1 = low;
+                    value = points[1];
+                    low = points[0];
+                    high = value - low;
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    low = low + D_801B4960->unk68;
+                    prim->x3 = low + high;
+                    prim->x1 = low;
+                    *(s32 *)&prim->r1 = *(s32 *)&prim->r3 = 0;
+                    prim->v0 = D_801B4960->unk90.wordArray[1];
+                    prim->u0 = D_801B4960->unk68 + D_801B4960->unk88;
+                    prim->y0 = D_801B4960->unk6C;
+                    prim->x0 = D_801B4960->unk68;
+                    goto quad_done;
+                } else {
+                    // Stored before the division below, which traps when ratio is 0.
+                    do {
+                        setlen(poly, 9);
+                    } while (0);
+                    dividend = value << 8;
+                    ratio = ~low + 1 + value;
+                    ratio = dividend / ratio;
+                    *(s32 *)&poly->r0 = D_801B4960->unk8C | FUNC_80195F20_CODE_GT3;
+                    poly->v2 = 0;
+                    low = ~points[FUNC_80195F20_ROW * 2 + 1] + 1;
+                    low = low * ratio / 256;
+                    poly->u2 = D_801B4960->unk88 + (D_801B4960->unk68 - low);
+                    low = ~points[FUNC_80195F20_ROW + 1] + 1;
+                    product = low * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    low = product >> 8;
+                    poly->y2 = D_801B4960->unk6C - low;
+                    low = ~points[1] + 1;
+                    product = low * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    low = product >> 8;
+                    poly->x2 = D_801B4960->unk68 - low;
+                    D_801B4960->unkF0.fields.unk4 = 256 - ratio;
+                    func_80191DC4();
+                    ratio = ~high + 1 + value;
+                    ratio = dividend / ratio;
+                    *(s32 *)&poly->r2 = D_801B4960->unkF0.fields.unkC.word;
+                    poly->v1 = 0;
+                    high = ~points[FUNC_80195F20_ROW * 2] + 1;
+                    high = high * ratio / 256;
+                    poly->u1 = D_801B4960->unk88 + (D_801B4960->unk68 - high);
+                    high = ~points[FUNC_80195F20_ROW] + 1;
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    poly->y1 = D_801B4960->unk6C - high;
+                    high = ~points[0] + 1;
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    poly->x1 = D_801B4960->unk68 - high;
+                    D_801B4960->unkF0.fields.unk4 = 256 - ratio;
+                    func_80191DC4();
+                    *(s32 *)&poly->r1 = D_801B4960->unkF0.fields.unkC.word;
+                    poly->v0 = D_801B4960->unk90.wordArray[1];
+                    poly->u0 = D_801B4960->unk68 + D_801B4960->unk88;
+                    poly->y0 = D_801B4960->unk6C;
+                    poly->x0 = D_801B4960->unk68;
+                    goto triangle_done;
+                }
+            }
+        } else {
+            poly = (POLY_GT3 *)prim;
+            poly->tpage = D_801B4960->unk80;
+            value = D_801B4960->unk90.wordArray[1];
+            high = value + points[FUNC_80195F20_ROW * 3];
+            if (high >= 0) {
+                setlen(poly, 9);
+                *(s32 *)&poly->r0 = D_801B4960->unk8C | FUNC_80195F20_CODE_GT3;
+                *(s32 *)&poly->r1 = *(s32 *)&poly->r2 = 0;
+                value = D_801B4960->unk68;
+                poly->x0 = value;
+                poly->x1 = points[0] + value;
+                poly->x2 = points[1] + value;
+                value = D_801B4960->unk6C;
+                poly->y0 = value;
+                poly->y1 = points[FUNC_80195F20_ROW] + value;
+                poly->y2 = points[FUNC_80195F20_ROW + 1] + value;
+                value = D_801B4960->unk90.wordArray[0];
+                poly->u0 = value;
+                poly->u1 = points[FUNC_80195F20_ROW * 2] + value;
+                poly->u2 = points[FUNC_80195F20_ROW * 2 + 1] + value;
+                value = D_801B4960->unk90.wordArray[1];
+                poly->v0 = value;
+                poly->v1 = points[FUNC_80195F20_ROW * 3] + value;
+                poly->v2 = points[FUNC_80195F20_ROW * 3 + 1] + value;
+                goto triangle_done;
+            } else {
+                low = value + points[FUNC_80195F20_ROW * 3 + 1];
+                if (low >= 0) {
+                    // Stored before the division below, which traps when ratio is 0.
+                    do {
+                        setlen(prim, 12);
+                    } while (0);
+                    ratio = ~high + 1 + value;
+                    ratio = (value << 8) / ratio;
+                    *(s32 *)&prim->r0 = D_801B4960->unk8C | FUNC_80195F20_CODE_GT4;
+                    prim->v1 = 0;
+                    high = points[FUNC_80195F20_ROW * 2];
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    prim->u1 = D_801B4960->unk90.wordArray[0] + high;
+                    high = ~points[FUNC_80195F20_ROW] + 1;
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    prim->y1 = D_801B4960->unk6C - high;
+                    high = points[0];
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    prim->x1 = D_801B4960->unk68 + high;
+                    D_801B4960->unkF0.fields.unk4 = 256 - ratio;
+                    func_80191DC4();
+                    *(s32 *)&prim->r1 = D_801B4960->unkF0.fields.unkC.word;
+                    product = points[FUNC_80195F20_ROW * 3 + 1];
+                    value = product + D_801B4960->unk90.wordArray[1];
+                    high = product - points[FUNC_80195F20_ROW * 3];
+                    ratio = (value << 8) / high;
+                    prim->v3 = 0;
+                    prim->v2 = value;
+                    value = points[FUNC_80195F20_ROW * 2 + 1];
+                    high = value - points[FUNC_80195F20_ROW * 2];
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    low = value + D_801B4960->unk90.wordArray[0];
+                    prim->u3 = low - high;
+                    prim->u2 = low;
+                    value = points[FUNC_80195F20_ROW + 1];
+                    high = value - points[FUNC_80195F20_ROW];
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    low = value + D_801B4960->unk6C;
+                    prim->y3 = low - high;
+                    prim->y2 = low;
+                    value = points[1];
+                    high = value - points[0];
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    low = value + D_801B4960->unk68;
+                    prim->x3 = low - high;
+                    prim->x2 = low;
+                    *(s32 *)&prim->r2 = *(s32 *)&prim->r3 = 0;
+                    prim->v0 = D_801B4960->unk90.wordArray[1];
+                    prim->u0 = D_801B4960->unk90.wordArray[0];
+                    prim->y0 = D_801B4960->unk6C;
+                    prim->x0 = D_801B4960->unk68;
+                    goto quad_done;
+                } else {
+                    // Stored before the division below, which traps when ratio is 0.
+                    do {
+                        setlen(poly, 9);
+                    } while (0);
+                    dividend = value << 8;
+                    ratio = ~high + 1 + value;
+                    ratio = dividend / ratio;
+                    *(s32 *)&poly->r0 = D_801B4960->unk8C | FUNC_80195F20_CODE_GT3;
+                    poly->v1 = 0;
+                    high = points[FUNC_80195F20_ROW * 2];
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    poly->u1 = D_801B4960->unk90.wordArray[0] + high;
+                    high = ~points[FUNC_80195F20_ROW] + 1;
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    poly->y1 = D_801B4960->unk6C - high;
+                    high = points[0];
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    poly->x1 = D_801B4960->unk68 + high;
+                    D_801B4960->unkF0.fields.unk4 = 256 - ratio;
+                    func_80191DC4();
+                    ratio = ~low + 1 + value;
+                    ratio = dividend / ratio;
+                    *(s32 *)&poly->r1 = D_801B4960->unkF0.fields.unkC.word;
+                    poly->v2 = 0;
+                    high = points[FUNC_80195F20_ROW * 2 + 1];
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    poly->u2 = D_801B4960->unk90.wordArray[0] + high;
+                    high = ~points[FUNC_80195F20_ROW + 1] + 1;
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    poly->y2 = D_801B4960->unk6C - high;
+                    high = points[1];
+                    product = high * ratio;
+                    if (product < 0) {
+                        product += 255;
+                    }
+                    high = product >> 8;
+                    poly->x2 = D_801B4960->unk68 + high;
+                    D_801B4960->unkF0.fields.unk4 = 256 - ratio;
+                    func_80191DC4();
+                    *(s32 *)&poly->r2 = D_801B4960->unkF0.fields.unkC.word;
+                    poly->v0 = D_801B4960->unk90.wordArray[1];
+                    poly->u0 = D_801B4960->unk90.wordArray[0];
+                    poly->y0 = D_801B4960->unk6C;
+                    poly->x0 = D_801B4960->unk68;
+                    goto triangle_done;
+                }
+            }
+        }
+triangle_done:
+        packet = poly;
+        prim = (POLY_GT4 *)((POLY_GT3 *)packet + 1);
+        AddPrim(&D_801B4964->unk4C[2], packet);
+        goto next;
+quad_done:
+        packet = prim;
+        prim = (POLY_GT4 *)packet + 1;
+        AddPrim(&D_801B4964->unk4C[2], packet);
+next:
+        points++;
+    }
+    D_801B4968->unk7C = (s32)prim;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80195F20);
+#endif
 
 void func_80196F0C(void) {
 }
@@ -4107,12 +4792,14 @@ void func_8019B180(void) {
 void func_8019B334(void) {
 }
 
-#ifdef NON_MATCHING
 void func_8019B33C(void) {
-    D_801B43FC_Struct *file;
-    s32 i;
-    D_801B497C_Struct *entry;
+    func_8019B33C_value value;
+    s32 xy;
+    u16 z;
+    s32 targetXy;
+    u16 targetZ;
     s32 id;
+    func_8019B33C_source source;
     D_801B497C_Struct *target;
 
     switch (D_801B4964->unk4A >> 12) {
@@ -4120,18 +4807,18 @@ void func_8019B33C(void) {
         func_800BD594();
         break;
     case 1:
-        file = D_801B43FC[0];
-        func_800C3BE0((u8 *)file + file->unk20);
+        value.file = D_801B43FC[0];
+        func_800C3BE0((u8 *)value.file + value.file->unk20);
         break;
     case 2:
-        file = D_801B43FC[0];
+        value.file = D_801B43FC[0];
         id = ((u8 *)D_801B4980)[2];
         D_801B4970->unk168[id] =
-            startVibration((u8 *)file + file->unk24, ((u8 *)D_801B4980)[3] + 1, 0x80);
+            startVibration((u8 *)value.file + value.file->unk24, ((u8 *)D_801B4980)[3] + 1, 0x80);
         break;
     case 3:
-        for (i = 0; i < D_801B4970_STRUCT_UNK168_COUNT; i++) {
-            id = D_801B4970->unk168[i];
+        for (value.word = 0; value.word < D_801B4970_STRUCT_UNK168_COUNT; value.word++) {
+            id = D_801B4970->unk168[value.word];
             if (id != 0) {
                 stopVibration(id);
             }
@@ -4152,24 +4839,28 @@ void func_8019B33C(void) {
         break;
     default:
         if (!(D_801B4978->unk8.half[0] & D_801B4978_STRUCT_UNK8_FLAG_2000)) {
-            entry = D_801B497C;
-            D_800E3D70.vx = entry->unk94.vx;
-            D_800E3D70.vy = entry->unk94.vy;
-            D_800E3D70.vz = entry->unk94.vz;
-            D_800FA500 = entry->unk8C.vx;
-            D_800F02A0 = entry->unk8C.vy;
-            target = func_801911DC(D_801B4980[1]);
-            D_800E3D78.vx = target->unk94.vx;
-            D_800E3D78.vy = target->unk94.vy;
-            D_800E3D78.vz = target->unk94.vz;
+            source.entry = D_801B497C;
+            value.vector = &D_800E3D70;
+            // The match needs vx and vy copied as one word, here and below.
+            xy = *(s32 *)&source.entry->unk94.vx;
+            z = source.entry->unk94.vz;
+            *(s32 *)&value.vector->vx = xy;
+            value.vector->vz = z;
+            D_800FA500 = source.entry->unk8C.vx;
+            D_800F02A0 = source.entry->unk8C.vy;
+            source.args = D_801B4980 + 1;
+            // The match needs the address set before the call.
+            value.vector = &D_800E3D78;
+            target = func_801911DC(*source.args);
+            targetXy = *(s32 *)&target->unk94.vx;
+            targetZ = target->unk94.vz;
+            *(s32 *)&value.vector->vx = targetXy;
+            value.vector->vz = targetZ;
         }
         break;
     }
     D_801B4980 += 2;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019B33C);
-#endif
 
 void func_8019B5A0(void) {
     // The match needs a pointer to the field, stepped separately; indexing drops the D_801B4980 reload.

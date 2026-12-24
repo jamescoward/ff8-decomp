@@ -385,6 +385,7 @@ typedef struct {
 typedef union {
     s32 word;
     u8 *ptr;
+    s16 *halfPtr;
     func_800BB368_out *structPtr;
 } D_801D746C_Struct_Unk74;
 
@@ -479,6 +480,7 @@ typedef union {
     MATRIX mtx;
     u8 bytes[sizeof(MATRIX)];
     s32 words[sizeof(MATRIX) / sizeof(s32)];
+    SVECTOR sv;
 } D_801D7FD0_Struct;
 
 typedef union {
@@ -521,6 +523,10 @@ typedef union {
         /** 0x08 */ s32 unk8;
         /** 0x0C */ s32 unkC;
     } words;
+    struct {
+        /** 0x00 */ s16 *unk0;
+        /** 0x04 */ s16 *unk4;
+    } pointers;
 } D_801D7464_Struct_Unk90;
 
 typedef union {
@@ -543,18 +549,25 @@ typedef struct {
     } unk44;
     /** 0x48 */ s32 unk48;
     /** 0x4C */ s16 *unk4C;
-    /** 0x50 */ u8 pad50[0x14];
+    /** 0x50 */ s32 unk50;
+    /** 0x54 */ s32 unk54;
+    /** 0x58 */ s32 unk58;
+    /** 0x5C */ s32 unk5C;
+    /** 0x60 */ s32 unk60;
     /** 0x64 */ union {
         s32 word;
         u16 *halfPtr;
     } unk64;
-    /** 0x68 */ u8 pad68[0x4];
+    /** 0x68 */ s32 *unk68;
     /** 0x6C */ s32 unk6C;
     /** 0x70 */ s32 unk70;
-    /** 0x74 */ u8 pad74[0x4];
+    /** 0x74 */ s16 *unk74;
     /** 0x78 */ s32 unk78;
     /** 0x7C */ s32 unk7C;
-    /** 0x80 */ u8 pad80[0x10];
+    /** 0x80 */ VECTOR *unk80;
+    /** 0x84 */ s32 unk84;
+    /** 0x88 */ u8 pad88[0x4];
+    /** 0x8C */ s32 unk8C;
     /** 0x90 */ D_801D7464_Struct_Unk90 unk90;
     /** 0xA0 */ D_801D7464_Struct_UnkA0 unkA0;
     /** 0xC0 */ D_801D7474_Struct_Unk84 unkC0;
@@ -614,6 +627,10 @@ typedef struct {
     /** 0x03 */ u8 unk3;
 } D_801B0884_Struct;
 
+#define D_801B0610_COUNT 10
+#define D_801B050C_COUNT 60
+#define D_801B05FC_COUNT 20
+#define D_801B0638_COUNT 10
 #define D_801B0468_COUNT 8
 #define D_801B04C4_COUNT 12
 #define D_801B0660_COUNT 11
@@ -638,6 +655,10 @@ extern s32 D_801B0468[D_801B0468_COUNT];
 extern D_801B0494_Struct D_801B0494;
 extern u8 D_801B0894[D_801D7480_STRUCT_UNK50_COUNT];
 extern u8 D_801B089C[D_801D7480_STRUCT_UNK50_COUNT];
+extern void (*D_801B050C[D_801B050C_COUNT])(void);
+extern u8 D_801B05FC[D_801B05FC_COUNT];
+extern void (*D_801B0610[D_801B0610_COUNT])(void);
+extern void (*D_801B0638[D_801B0638_COUNT])(void);
 extern void (*D_801B08A4[D_801B08A4_COUNT])(void);
 extern D_801D6F00_Struct D_801B0DC4;
 extern D_801D6F00_Struct D_801B6098;

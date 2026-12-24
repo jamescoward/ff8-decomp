@@ -28,6 +28,15 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_276/nonmatchings/effect_276_3320/func_801A4674": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Projects eight points, has another function work out the edges of a line of changing width through them, and draws the line as up to seven textured, see through shaded quads with a brightness for each point."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_276/nonmatchings/effect_276_3320/func_801A48BC": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"

@@ -385,6 +385,7 @@ typedef struct {
 typedef union {
     s32 word;
     u8 *ptr;
+    s16 *halfPtr;
     func_800BB368_out *structPtr;
 } D_801F8930_Struct_Unk74;
 

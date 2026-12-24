@@ -714,7 +714,69 @@ void func_801A4460(func_801A4460_arg0 *arg0, func_801A4460_arg0 *arg1, DVECTOR *
     arg0->unk0.vy -= dy;
 }
 
+#ifdef NON_MATCHING
+void func_801A4674(func_801A4460_arg0 *arg0) {
+    DVECTOR step;
+    func_801A4460_arg0 *point;
+    func_801A4460_arg0 *next;
+    POLY_GT4 *poly;
+    u32 *ot;
+    s32 depth;
+    s32 color;
+    s32 value;
+    s32 i;
+
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_SetTransMatrix(&D_800F02C8);
+    point = arg0;
+    for (i = 0; i < 8; i++) {
+        gte_ldv0(&point->unk0);
+        gte_rtps();
+        gte_stsxy(&point->unk0.vx);
+        gte_stszotz(&depth);
+        point->unk0.vz = depth;
+        point++;
+    }
+    point = arg0 + 1;
+    func_801A4460(arg0, point, NULL, &step);
+    for (i = 0; i < 6; i++) {
+        func_801A4460(point, point + 1, &step, &step);
+        point++;
+    }
+    func_801A4460(point, NULL, &step, NULL);
+    point = arg0;
+    for (i = 0; i < 7; i++) {
+        next = point + 1;
+        if (point->unk0.vz > 0 && next->unk0.vz > 0) {
+            poly = (POLY_GT4 *)D_800FA5F0;
+            D_800FA5F0 = (s32)(poly + 1);
+            *(s32 *)&poly->x0 = *(s32 *)&point->unk0.vx;
+            value = *(s32 *)&point->unk8;
+            setUV4(poly, 8, 192, 56, 192, 8, 192, 56, 192);
+            poly->clut = getClut(320, 243);
+            poly->tpage = getTPage(1, 1, 640, 256);
+            *(s32 *)&poly->x1 = value;
+            *(s32 *)&poly->x2 = *(s32 *)&next->unk0.vx;
+            *(s32 *)&poly->x3 = *(s32 *)&next->unk8;
+            color = point->unkE;
+            color = (color << 16) | (color << 8) | color;
+            *(s32 *)&poly->r1 = color;
+            *(s32 *)&poly->r0 = color;
+            color = next->unkE;
+            setPolyGT4(poly);
+            setSemiTrans(poly, 1);
+            color = (color << 16) | (color << 8) | color;
+            *(s32 *)&poly->r3 = color;
+            *(s32 *)&poly->r2 = color;
+            ot = &D_800FA5E8->ot[(point->unk0.vz + next->unk0.vz) >> 3];
+            addPrim(ot, poly);
+        }
+        point = next;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A4674);
+#endif
 
 INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A48BC);
 

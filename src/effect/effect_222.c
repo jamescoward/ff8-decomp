@@ -23,6 +23,37 @@
 #include "effect/gte_func_801934CC.h"
 #include "peripherals/vibration.h"
 
+#define FUNC_801A4398_MODE 0xE1000040
+
+#define FUNC_801A4398_POINTS_COUNT 9
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xB0];
+    /** 0xB0 */ union {
+        SVECTOR points[FUNC_801A4398_POINTS_COUNT];
+        struct {
+            /** 0x00 */ u8 pad0[0x20];
+            /** 0x20 */ SVECTOR unk20;
+            /** 0x28 */ SVECTOR unk28;
+        } sv;
+    } unkB0;
+    /** 0xF8 */ u8 padF8[0x4];
+    /** 0xFC */ s32 unkFC;
+} func_801A4398_view;
+
+// A draw mode packet and a gouraud triangle in one.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ s32 unk14;
+    /** 0x18 */ s32 unk18;
+    /** 0x1C */ s32 unk1C;
+    /** 0x20 */ s32 unk20;
+} func_801A4398_prim;
+
 #define D_801C7ABC_VALUE_7654 0x7654
 #define D_801C7AC8_FLAG_80 0x80
 #define D_801C7AC8_VALUE_FF 0xFF
@@ -251,6 +282,19 @@ typedef union {
     BattleEffectSlot *ptr;
     s32 word;
 } func_801ABA34_value;
+
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
+typedef union {
+    D_801C7538_Struct *file;
+    s32 word;
+    SVECTOR *vector;
+} func_801A8990_value;
+
+// The match needs one local for both the entry and the script pointer.
+typedef union {
+    D_801C7AB8_Struct *entry;
+    s16 *args;
+} func_801A8990_source;
 
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
@@ -2367,7 +2411,125 @@ void func_801A40B0(void) {
     func_801A4398(slot, &((func_801ADA80_view *)D_801C7A9C)->unk60.unk0.mtx, sv, 4096);
 }
 
+#ifdef NON_MATCHING
+void func_801A4398(BattleEffectSlot *arg0, MATRIX *arg1, SVECTOR *arg2, s32 arg3) {
+    func_801A4398_view *work = (func_801A4398_view *)D_801C7A9C;
+    struct EffectAttachment *attach = &arg0->unk060;
+    EffectSkeleton *skeleton;
+    EffectJoint *joint;
+    SVECTOR *points;
+    func_801A4398_prim *prim;
+    u32 *ot;
+    s32 minX;
+    s32 maxX;
+    s32 minZ;
+    s32 maxZ;
+    s32 width;
+    s32 depth;
+    s32 width2;
+    s32 depth2;
+    s32 centre;
+    s32 cosine;
+    s32 colour;
+    s32 i;
+
+    arg0->flags |= BATTLE_SLOT_FLAG_UNK20;
+    func_800BC420(attach);
+    func_800BD1B4(attach, arg1);
+    skeleton = attach->mesh->skeleton;
+    minX = skeleton->joints[0].mtx.t[0] - 500;
+    maxX = skeleton->joints[0].mtx.t[0] + 500;
+    minZ = skeleton->joints[0].mtx.t[2] - 500;
+    maxZ = skeleton->joints[0].mtx.t[2] + 500;
+    work->unkB0.sv.unk20.vx = 0;
+    work->unkB0.sv.unk20.vy = 0;
+    for (i = 1; i < skeleton->count; i++) {
+        joint = &skeleton->joints[i];
+        SetRotMatrix(&joint->mtx);
+        SetTransMatrix(&joint->mtx);
+        work->unkB0.sv.unk20.vz = joint->unk002;
+        RotTransSV(&work->unkB0.sv.unk20, &work->unkB0.sv.unk28, &work->unkFC);
+        if (work->unkB0.sv.unk28.vx < minX) {
+            minX = work->unkB0.sv.unk28.vx;
+        } else if (work->unkB0.sv.unk28.vx > maxX) {
+            maxX = work->unkB0.sv.unk28.vx;
+        }
+        if (work->unkB0.sv.unk28.vz < minZ) {
+            minZ = work->unkB0.sv.unk28.vz;
+        } else if (work->unkB0.sv.unk28.vz > maxZ) {
+            maxZ = work->unkB0.sv.unk28.vz;
+        }
+    }
+    centre = (minX + maxX) / 2;
+    width = maxX - centre;
+    work->unkB0.sv.unk20.vx = arg2->vx + centre;
+    centre = (minZ + maxZ) / 2;
+    depth = maxZ - centre;
+    work->unkB0.sv.unk20.vy = 0;
+    work->unkB0.sv.unk20.vz = arg2->vz + centre;
+    SetRotMatrix(&D_801C7C48[0].mtx);
+    SetTransMatrix(&D_801C7C48[0].mtx);
+    RotTransSV(&work->unkB0.sv.unk20, &work->unkB0.sv.unk28, &work->unkFC);
+    // Without the casts gcc hands the macro the halves without their sign.
+    gte_ldtr((s32)work->unkB0.sv.unk28.vx, (s32)work->unkB0.sv.unk28.vy, (s32)work->unkB0.sv.unk28.vz);
+    cosine = rcos(0x200);
+    width2 = (width * cosine) >> 12;
+    depth2 = (depth * cosine) >> 12;
+    points = work->unkB0.points;
+    points[0].vx = 0;
+    points[0].vy = 0;
+    points[0].vz = depth;
+    points[1].vx = width2;
+    points[1].vy = 0;
+    points[1].vz = depth2;
+    points[2].vx = width;
+    points[2].vy = 0;
+    points[2].vz = 0;
+    points[3].vx = width2;
+    points[3].vy = 0;
+    points[3].vz = -depth2;
+    points[4].vx = 0;
+    points[4].vy = 0;
+    points[4].vz = -depth;
+    points[5].vx = -width2;
+    points[5].vy = 0;
+    points[5].vz = -depth2;
+    points[6].vx = -width;
+    points[6].vy = 0;
+    points[6].vz = 0;
+    points[7].vx = -width2;
+    points[7].vy = 0;
+    points[7].vz = depth2;
+    points[8].vx = 0;
+    points[8].vy = 0;
+    points[8].vz = 0;
+    for (i = 0; i < FUNC_801A4398_POINTS_COUNT; i++) {
+        RotTransPers(&points[i], (s32 *)&points[i], &work->unkFC, &work->unkFC);
+    }
+    if (NormalClip(*(s32 *)&points[0], *(s32 *)&points[2], *(s32 *)&points[4]) > 0) {
+        ot = D_800FA5E8->unk4064;
+        colour = arg0->unk02C.word;
+        prim = (func_801A4398_prim *)D_801C7AA4->unk7C;
+        for (i = 0; i < 8; i++) {
+            setlen(prim, 8);
+            prim->unk8 = 0;
+            prim->unk4 = FUNC_801A4398_MODE;
+            prim->unkC = colour;
+            prim->unk14 = 0;
+            prim->unk1C = 0;
+            prim->unk10 = *(s32 *)&points[8];
+            prim->unk18 = *(s32 *)&points[i];
+            prim->unk20 = *(s32 *)&points[(i + 1) & 7];
+            AddPrim(ot, prim);
+            prim++;
+        }
+        D_801C7AA4->unk7C = (s32)prim;
+    }
+    func_800BC420(attach);
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_222/nonmatchings/effect_222", func_801A4398);
+#endif
 
 void func_801A4738(void) {
 }
@@ -3933,12 +4095,14 @@ void func_801A87D4(void) {
 void func_801A8988(void) {
 }
 
-#ifdef NON_MATCHING
 void func_801A8990(void) {
-    D_801C7538_Struct *file;
-    s32 i;
-    D_801C7AB8_Struct *entry;
+    func_801A8990_value value;
+    s32 xy;
+    u16 z;
+    s32 targetXy;
+    u16 targetZ;
     s32 id;
+    func_801A8990_source source;
     D_801C7AB8_Struct *target;
 
     switch (D_801C7AA0->unk4A >> 12) {
@@ -3946,18 +4110,18 @@ void func_801A8990(void) {
         func_800BD594();
         break;
     case 1:
-        file = D_801C7538[0];
-        func_800C3BE0((u8 *)file + file->unk20);
+        value.file = D_801C7538[0];
+        func_800C3BE0((u8 *)value.file + value.file->unk20);
         break;
     case 2:
-        file = D_801C7538[0];
+        value.file = D_801C7538[0];
         id = ((u8 *)D_801C7ABC)[2];
         D_801C7AAC->unk168[id] =
-            startVibration((u8 *)file + file->unk24, ((u8 *)D_801C7ABC)[3] + 1, 0x80);
+            startVibration((u8 *)value.file + value.file->unk24, ((u8 *)D_801C7ABC)[3] + 1, 0x80);
         break;
     case 3:
-        for (i = 0; i < D_801C7AAC_STRUCT_UNK168_COUNT; i++) {
-            id = D_801C7AAC->unk168[i];
+        for (value.word = 0; value.word < D_801C7AAC_STRUCT_UNK168_COUNT; value.word++) {
+            id = D_801C7AAC->unk168[value.word];
             if (id != 0) {
                 stopVibration(id);
             }
@@ -3978,24 +4142,28 @@ void func_801A8990(void) {
         break;
     default:
         if (!(D_801C7AB4->unk8.half[0] & D_801C7AB4_STRUCT_UNK8_FLAG_2000)) {
-            entry = D_801C7AB8;
-            D_800E3D70.vx = entry->unk94.vx;
-            D_800E3D70.vy = entry->unk94.vy;
-            D_800E3D70.vz = entry->unk94.vz;
-            D_800FA500 = entry->unk8C.vx;
-            D_800F02A0 = entry->unk8C.vy;
-            target = func_801A11DC(D_801C7ABC[1]);
-            D_800E3D78.vx = target->unk94.vx;
-            D_800E3D78.vy = target->unk94.vy;
-            D_800E3D78.vz = target->unk94.vz;
+            source.entry = D_801C7AB8;
+            value.vector = &D_800E3D70;
+            // The match needs vx and vy copied as one word, here and below.
+            xy = *(s32 *)&source.entry->unk94.vx;
+            z = source.entry->unk94.vz;
+            *(s32 *)&value.vector->vx = xy;
+            value.vector->vz = z;
+            D_800FA500 = source.entry->unk8C.vx;
+            D_800F02A0 = source.entry->unk8C.vy;
+            source.args = D_801C7ABC + 1;
+            // The match needs the address set before the call.
+            value.vector = &D_800E3D78;
+            target = func_801A11DC(*source.args);
+            targetXy = *(s32 *)&target->unk94.vx;
+            targetZ = target->unk94.vz;
+            *(s32 *)&value.vector->vx = targetXy;
+            value.vector->vz = targetZ;
         }
         break;
     }
     D_801C7ABC += 2;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_222/nonmatchings/effect_222", func_801A8990);
-#endif
 
 void func_801A8BF4(void) {
     // The match needs a pointer to the field, stepped separately; indexing drops the D_801C7ABC reload.

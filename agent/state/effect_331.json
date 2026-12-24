@@ -20,6 +20,15 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_331/nonmatchings/effect_331/func_801A56FC": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: This is hand-written assembly, judged from reading the asm, so I wrote no C. It saves the caller's $s0 in D_801D828C + 0xF0 instead of on the stack and restores it from there, loads the constant 9 into $at, writes `bne $zero, $v0`, and keeps the mult result in HI across three GTE commands; splat also marks it \"Handwritten function\". A person needs to choose between a hasm subsegment in config/ff8.yaml and guarded NON_MATCHING C. The guarded form also needs (1) a gte_nccs macro (.word 0x4B08041B), which include/psxsdk/ doesn't have and workers may not add, and (2) a decision on the $s0 save, because C can't store the caller's $s0 at 0xF0 and equiv.py will probably report that store as a difference. A copy in effect_264 is already recorded as blocked for the same reasons (agent/state/effect_264.json). My comparison of the asm found 27 other functions of the same length that differ in at most 2 instruction words, so one decision covers all 28. pick.py offered this one because its handwritten() test only looks for a trapping add, addi or sub, and there are none here."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_331/nonmatchings/effect_331/func_801A7BB4": {
   "attempts": 1,
   "best_diff": 0,

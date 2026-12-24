@@ -386,7 +386,13 @@ typedef struct {
 #define D_801B5638_WORDS_COUNT 8
 
 #define FUNC_801919C4_ARG0_UNKEC_COUNT 1024
+#define FUNC_801919C4_ARG0_UNK50_WORDS_COUNT 7
 #define FUNC_801919C4_ARG0_UNK10EC_COUNT 19200
+
+typedef union {
+    DRAWENV env;
+    s32 words[FUNC_801919C4_ARG0_UNK50_WORDS_COUNT];
+} func_801919C4_arg0_Unk50;
 
 typedef struct {
     /** 0x0000 */ u32 *unk0;
@@ -395,7 +401,7 @@ typedef struct {
     /** 0x000C */ s32 unkC;
     /** 0x0010 */ func_800BB1B4_arg1 unk10;
     /** 0x003C */ u8 pad3C[0x14];
-    /** 0x0050 */ DRAWENV unk50;
+    /** 0x0050 */ func_801919C4_arg0_Unk50 unk50;
     /** 0x00AC */ DR_ENV unkAC;
     /** 0x00EC */ u32 unkEC[FUNC_801919C4_ARG0_UNKEC_COUNT];
     /** 0x10EC */ u8 unk10EC[FUNC_801919C4_ARG0_UNK10EC_COUNT];
