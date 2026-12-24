@@ -60,9 +60,21 @@ INCLUDE_ASM("asm/ovl/effect_174/nonmatchings/effect_174", func_801A2A6C);
 
 INCLUDE_ASM("asm/ovl/effect_174/nonmatchings/effect_174", func_801A2BE8);
 
-INCLUDE_ASM("asm/ovl/effect_174/nonmatchings/effect_174", func_801A2CFC);
+void func_801A2CFC(void) {
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_174/nonmatchings/effect_174", func_801A2D2C);
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].unk001_1 = 1;
+    }
+}
+
+void func_801A2D2C(void) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].unk001_1 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_174/nonmatchings/effect_174", func_801A2D60);
 

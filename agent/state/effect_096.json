@@ -7,5 +7,25 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019C0E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_8019BDB0 with the entity; when that returns zero, it sets the entity's stop flag and advances its script counter pc by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019EA2C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When func_8019D174 returns 1, this handler calls func_8019D6C0 with D_801D12E0 and the first SVECTOR of D_801A088C, then advances the effect script's pc byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

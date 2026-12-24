@@ -671,9 +671,21 @@ INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A42C0);
 
 INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A4390);
 
-INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A43F8);
+void func_801A43F8(void) {
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A442C);
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].unk001_1 = 0;
+    }
+}
+
+void func_801A442C(void) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].unk001_1 = 1;
+    }
+}
 
 void func_801A445C(void) {
     s32 i;

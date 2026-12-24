@@ -4,6 +4,7 @@
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
+#include "effect/effect_081.h"
 
 static void func_801AC4E8(SVECTOR *arg0);
 
@@ -163,7 +164,11 @@ static s32 func_801ACA28(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_C39C", func_801ACAD8);
+void func_801ACAD8(EffectEntity *entity) {
+    if (func_801A0228(1) != 0) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_C39C", func_801ACB1C);
 

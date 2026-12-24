@@ -1,0 +1,32 @@
+{
+ "asm/ovl/effect_062/nonmatchings/effect_062_18EC/func_801A1BDC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Loops over the seven BattleEffectSlot entries in D_800EF2D0; when an entry has flag 0x2 set, it adds flag 0x800 and calls func_801A1A68 with the entry and the two signed 16-bit arguments."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_062/nonmatchings/effect_062_18EC/func_801A1C60": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Loops over slots 3 through 6 of D_800EF2D0; for each slot whose flags have bit 0x2 set, it sets bit 0x800 in those flags and calls func_801A1A68 with the slot and the two s16 arguments."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_062/nonmatchings/effect_062_18EC/func_801A1CF8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Loops over the first 3 entries of D_800EF2D0; for each slot whose flags have bit 0x2 set, it sets bit 0x800 in flags and calls func_801A1A68 with the slot and the two 16-bit arguments."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ }
+}

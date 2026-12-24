@@ -17,6 +17,35 @@
 #include "battle/bc_object14.h"
 #include "effect/lib/tint.h"
 #include "effect/lib/common.h"
+#include "battle/bc_object10.h"
+#include "effect/effect_095.h"
+
+s32 func_8019D860(EffectEntity *entity);
+
+void func_801A1460(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x04];
+    /** 0x04 */ s32 unk04;
+    /** 0x08 */ s32 unk08;
+    /** 0x0C */ s32 unk0C;
+    /** 0x10 */ s32 unk10;
+} func_801A1788_arg1;
+
+// unk30 overlaps EffectEntity's fields from unk030 to unk0C4, which hold separate values in other scripts.
+typedef union {
+    EffectEntity entity;
+    struct {
+        /** 0x000 */ u8 pad0[0x30];
+        /** 0x030 */ BattleEffectSlot unk30;
+        /** 0x0CC */ EffectMesh unkCC;
+        /** 0x0DC */ D_800F05F0_Entry unkDC;
+        /** 0x110 */ u8 pad110[0x13E - 0x110];
+        /** 0x13E */ s16 unk13E;
+    } parts;
+} func_801A1788_arg0;
+
+static void func_801A1788(func_801A1788_arg0 *arg0, func_801A1788_arg1 *arg1, u16 arg2);
 
 #define FUNC_801A0C50_XY(x, y) ((x) | ((y) << 16))
 
@@ -760,7 +789,12 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019E178);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019E1A4);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019E200);
+void func_8019E200(EffectEntity *entity) {
+    if (func_8019D860(entity) == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_8019E248(EffectEntity *entity) {
 }
@@ -893,7 +927,12 @@ static s32 func_8019EAE8(EffectEntity *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EBA0);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EC3C);
+void func_8019EC3C(EffectEntity *entity) {
+    if (func_8019D860(entity) == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_8019EC84(EffectEntity *entity) {
 }
@@ -917,13 +956,23 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019ED2C);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019ED98);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EDE0);
+void func_8019EDE0(void) {
+    func_800BB084(D_801C38B0->unkC);
+    D_801C38AC->unk164 = 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EE14);
+void func_8019EE14(void) {
+    D_801C38AC->unk100 += D_801C38B0->unk8;
+    D_801C38AC->unk164 = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EE3C);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EE84);
+void func_8019EE84(void) {
+    D_801C38AC->unk100 += D_801C38B0->unk8;
+    D_801C38AC->unk16A = 1;
+    D_801C38AC->unk164 = 0;
+}
 
 void func_8019EEB8(void) {
     D_801C38AC->unk164 = 0;
@@ -1378,19 +1427,92 @@ static s32 func_801A13C0(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A1460);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A15D4);
+void func_801A15D4(s16 arg0, s16 arg1) {
+    BattleEffectSlot *slot = D_800EF2D0;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A1658);
+    for (i = 0; i < D_800EF2D0_COUNT; i++, slot++) {
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            slot->flags |= BATTLE_SLOT_FLAG_UNK800;
+            func_801A1460(slot, arg0, arg1);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A16F0);
+void func_801A1658(s16 arg0, s16 arg1) {
+    BattleEffectSlot *base;
+    BattleEffectSlot *slot;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A1788);
+    for (i = PARTY_SLOT_COUNT; i < D_800EF2D0_COUNT; i++) {
+        // Same as slot = &D_800EF2D0[i], but the match needs it split into these three steps.
+        base = D_800EF2D0;
+        slot = base;
+        slot += i;
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            slot->flags |= BATTLE_SLOT_FLAG_UNK800;
+            func_801A1460(slot, arg0, arg1);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A1848);
+void func_801A16F0(s16 arg0, s16 arg1) {
+    BattleEffectSlot *base;
+    BattleEffectSlot *slot;
+    s32 i;
+
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        // Same as slot = &D_800EF2D0[i], but the match needs it split into these three steps.
+        base = D_800EF2D0;
+        slot = base;
+        slot += i;
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            slot->flags |= BATTLE_SLOT_FLAG_UNK800;
+            func_801A1460(slot, arg0, arg1);
+        }
+    }
+}
+
+static void func_801A1788(func_801A1788_arg0 *arg0, func_801A1788_arg1 *arg1, u16 arg2) {
+    BattleEffectSlot *slot = &arg0->parts.unk30;
+    EffectMesh *mesh = &arg0->parts.unkCC;
+    D_800F05F0_Entry *entry = &arg0->parts.unkDC;
+
+    slot->unk07C = -1;
+    slot->unk078 = NULL;
+    slot->unk060.unk001 = 0;
+    slot->unk060.unk000 = 0;
+    slot->flags |= BATTLE_SLOT_FLAG_UNK02;
+    slot->unk060.mesh = slot->unk060.unk008 = mesh;
+    slot->unk028.word = 0x808080;
+    slot->unk02C.cv = D_800E3E80;
+    mesh->skeleton = (EffectSkeleton *)((u8 *)arg1 + arg1->unk04);
+    mesh->parts = (u32 *)((u8 *)arg1 + arg1->unk08);
+    mesh->unk008 = (u8 *)arg1 + arg1->unk0C;
+    mesh->unk00C.u = (u16 *)((u8 *)arg1 + arg1->unk10);
+    arg0->parts.unk13E = 0x1000;
+    slot->unk084 = (u8 *)entry; // unk084 is a byte pointer in the shared slot struct
+    entry->unk2 = arg2;
+    entry->unk30 = (u8 *)arg1 + arg1->unk10;
+}
+
+void func_801A1848(EffectEntity *entity, s16 arg1) {
+    entity->unk136 = 0;
+    func_800BCF6C(&entity->unk090, &entity->unk090.unk00C, arg1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A187C);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A1918);
+s32 func_801A1918(EffectEntity *entity) {
+    s32 result = 0;
+
+    entity->unk136++;
+    if (func_800BCA3C(&entity->unk090, &entity->unk090.unk00C) == 1) {
+        entity->unk138 = 0;
+        result = 1;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A1978);
 
@@ -1406,7 +1528,9 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A1C34);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A1D44);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A1E24);
+static void func_801A1E24(EffectEntity *arg0, void *arg1, func_801A1788_arg1 *arg2, u16 arg3) {
+    func_801A1788(effectSpawnTask(&D_801D0A00, arg1, sizeof(func_801A1788_arg0), arg0), arg2, arg3);
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A1E7C);
 
@@ -1825,7 +1949,11 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A6A28);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A6A78);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A6AD4);
+void func_801A6AD4(EffectEntity *entity) {
+    if (func_80190288(5) != 0) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A6B18);
 
@@ -1919,7 +2047,11 @@ static void func_801A7714(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7758);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A77D8);
+void func_801A77D8(EffectEntity *entity) {
+    if (func_80190288(1) != 0) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A781C);
 
@@ -1927,9 +2059,17 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7870);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A78EC);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7924);
+void func_801A7924(EffectEntity *entity) {
+    if (func_80190288(2) != 0) {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7968);
+void func_801A7968(EffectEntity *entity) {
+    if (func_80190350(2) != 0) {
+        entity->pc++;
+    }
+}
 
 static void func_801A79AC(EffectEntity *entity) {
     if (func_8019EF38() == 1) {
@@ -1947,7 +2087,11 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7B40);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7B8C);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7BC4);
+void func_801A7BC4(EffectEntity *entity) {
+    if (func_80190288(4) != 0) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7C08);
 
@@ -1963,9 +2107,17 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7CEC);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7D68);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7DA0);
+void func_801A7DA0(EffectEntity *entity) {
+    if (func_80190288(7) != 0) {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7DE4);
+void func_801A7DE4(EffectEntity *entity) {
+    if (func_80190350(7) != 0) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7E28);
 
@@ -1973,7 +2125,11 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7E68);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7E9C);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7EF4);
+void func_801A7EF4(EffectEntity *entity) {
+    if (func_80190350(8) != 0) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7F38);
 

@@ -721,9 +721,21 @@ static void func_801B4D4C(s32 (*arg0)(D_801F1770_Node *)) {
     task->unkE = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_165/nonmatchings/effect_165", func_801B4D78);
+void func_801B4D78(void) {
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_165/nonmatchings/effect_165", func_801B4DA8);
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].unk001_1 = 1;
+    }
+}
+
+void func_801B4DA8(void) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].unk001_1 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_165/nonmatchings/effect_165", func_801B4DDC);
 

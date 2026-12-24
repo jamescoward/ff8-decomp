@@ -6,6 +6,8 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/step.h"
 
+s32 func_801AD5C8(EffectEntity *entity);
+
 static void func_801AE1B4(SVECTOR *arg0);
 
 static s32 func_801AF0F0(EffectEntity *entity);
@@ -74,7 +76,12 @@ INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AD6F4);
 
 INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AD758);
 
-INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AD84C);
+void func_801AD84C(EffectEntity *entity) {
+    if (func_801AD5C8(entity) == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801AD894(EffectEntity *entity) {
 }

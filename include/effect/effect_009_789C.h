@@ -5,6 +5,7 @@
 #include "effect.h"
 #include "battle/bc_object9.h"
 
+void func_801A9828(EffectEntity *entity);
 void func_801A9954(void);
 void func_801A9A38(void);
 void func_801A9C80(EffectEntity *entity);
