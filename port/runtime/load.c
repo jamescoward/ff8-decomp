@@ -389,6 +389,10 @@ static const void *hits_done[MAX_HITS];
 static unsigned int nhits_done; /* since the action began */
 static uint64_t hits_ours;      /* a bit for each that port_effect_hits did */
 int port_effect_cut; /* the effect ended before its end */
+/* The effect in memory was cut. In Zell's Duel and Irvine's Shot the battle calls its first function again for each
+ * move or shot, which only gives the running effect more to do. After a cut nothing runs, and the battle would wait
+ * for the end of it for good. */
+static int effect_dead;
 static int doing_hits;
 
 /* The battle's seven fighters (BattleEffectSlot in include/battle.h), and how far the effect's own code has moved
@@ -446,6 +450,7 @@ static void cut_effect(void) {
         }
     }
     port_effect_cut = 1;
+    effect_dead = 1;
     *effect_over = 1;
 }
 
@@ -505,7 +510,7 @@ void *port_effect_start(void *(*entry)(void *), void *effect, unsigned char *ove
     enter_effect();
     if (psx_ovl_resident[o->slot] == 0) {
         port_log("effect: one the port doesn't have, left out\n");
-    } else if (__builtin_setjmp(effect_out) == 0) {
+    } else if (!effect_dead && __builtin_setjmp(effect_out) == 0) {
         tasks = entry(effect);
         leave_effect();
         return tasks;
@@ -538,6 +543,7 @@ int port_effect_load(int effect, int entity, int command, int ability) {
     enum { SUMMON = 0xFE };
     char name[16];
     const PsxOverlay *forced = NULL;
+    effect_dead = 0;
     if (port_scenario.effect != PORT_SCENARIO_UNSET) {
         snprintf(name, sizeof name, "mag%03d", port_scenario.effect);
         forced = psx_overlay_by_name(name);
