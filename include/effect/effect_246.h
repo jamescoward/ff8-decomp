@@ -132,6 +132,8 @@ typedef struct {
     /** 0x14 */ s32 unk14;
     /** 0x18 */ s32 unk18;
     /** 0x1C */ s32 unk1C;
+    /** 0x20 */ s32 unk20;
+    /** 0x24 */ s32 unk24;
 } D_801CC9F8_Struct;
 
 typedef struct {
@@ -144,6 +146,8 @@ typedef union {
     /** 0x00 */ SVECTOR sv;
     /** 0x00 */ s8 bytes[sizeof(SVECTOR)];
 } D_801CCF6C_Struct_Unk84;
+
+#define D_801CCF6C_STRUCT_UNK168_COUNT 3
 
 typedef struct {
     /** 0x00 */ s16 unk0;
@@ -184,7 +188,7 @@ typedef struct {
     /** 0x110 */ u8 pad110[0x10];
     /** 0x120 */ s32 unk120[D_800EF2D0_COUNT][2];
     /** 0x158 */ u8 pad158[0x10];
-    /** 0x168 */ s32 unk168[3];
+    /** 0x168 */ s32 unk168[D_801CCF6C_STRUCT_UNK168_COUNT];
 } D_801CCF6C_Struct;
 
 #define D_801CCF6C_STRUCT_UNK4E_FLAG_4 0x4
@@ -210,6 +214,7 @@ typedef struct {
     /** 0x0C */ D_801CCF74_Struct_UnkC unkC;
 } D_801CCF74_Struct;
 
+#define D_801CCF74_STRUCT_UNK8_FLAG_2000 0x2000
 #define D_801CCF74_STRUCT_UNKA_FLAG_8000 0x8000
 
 typedef struct {
