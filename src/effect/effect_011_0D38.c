@@ -115,6 +115,19 @@ typedef struct {
 
 extern s32 D_801A5F90[];
 
+extern s32 D_801A62F8[];
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ SVECTOR unk18;
+    /** 0x20 */ SVECTOR unk20;
+    /** 0x28 */ SVECTOR unk28;
+} func_801A1EB0_arg0;
+
+static s32 func_801A1EB0(func_801A1EB0_arg0 *arg0);
 static s32 func_801A25A4(func_801A227C_arg0 *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A0D38);
@@ -284,7 +297,43 @@ static s32 func_801A1E24(BattleEffectSlot *arg0) {
     return count;
 }
 
-INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A1EB0);
+static s32 func_801A1EB0(func_801A1EB0_arg0 *arg0) {
+    MATRIX mtx;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    RotMatrix(&arg0->unk20, &mtx);
+    if (arg0->unkC > 21) {
+        scale.vx = scale.vy = scale.vz = ONE - ((arg0->unkC - 22) << 12) / 12;
+        ScaleMatrix(&mtx, &scale);
+    }
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim->dispatch = D_801A62F8;
+    prim->flags = 0;
+    D_801D2FCC = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801D2FCC);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    arg0->unk18.vy += 20;
+    arg0->unk10.vx += arg0->unk18.vx;
+    arg0->unk10.vy += arg0->unk18.vy;
+    arg0->unk10.vz += arg0->unk18.vz;
+    if (arg0->unk10.vy >= 0 && arg0->unk18.vy > 0) {
+        arg0->unk18.vy = -arg0->unk18.vy - 20;
+        arg0->unk28.vx = -arg0->unk28.vx;
+        arg0->unk28.vy = -arg0->unk28.vy;
+        arg0->unk28.vz = -arg0->unk28.vz;
+    }
+    arg0->unk20.vx += arg0->unk28.vx;
+    arg0->unk20.vy += arg0->unk28.vy;
+    arg0->unk20.vz += arg0->unk28.vz;
+    arg0->unkC++;
+    return arg0->unkC > 29 ? 2 : 0;
+}
 
 s32 func_801A2090(func_801A2090_arg0 *arg0) {
     SVECTOR pos;
