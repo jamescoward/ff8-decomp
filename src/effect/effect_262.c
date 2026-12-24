@@ -32,7 +32,7 @@ typedef struct {
     /** 0x0C */ s32 unkC;
     /** 0x10 */ u32 unk10;
     /** 0x14 */ u32 unk14;
-    /** 0x18 */ u8 pad18[0x1C - 0x18];
+    /** 0x18 */ u8 pad18[0x4];
     /** 0x1C */ u32 unk1C;
     /** 0x20 */ SVECTOR unk20;
     /** 0x28 */ SVECTOR unk28;
@@ -354,7 +354,6 @@ static void func_801AF09C(void);
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
-void func_801A430C(s16 *arg0, s16 *arg1);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801E0E74_Struct *data; // the match needs one local for both addresses
@@ -2376,7 +2375,7 @@ void func_801A40B8(void) {
     slot = D_801E13E8->unk60[D_801E13F4->unk18.bytes[3]];
     if (D_801E13F4->unk94.vy == 0) {
         func_800BD1B4(&slot->unk060, &slot->mtx);
-        func_801A430C(source, state);
+        func_801A430C((u16 *)source, (u16 *)state);
         func_800BC420(&slot->unk060);
     }
 }
@@ -2413,7 +2412,7 @@ void func_801A4258(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3
     }
 }
 
-void func_801A430C(s16 *arg0, s16 *arg1) {
+void func_801A430C(u16 *arg0, u16 *arg1) {
     func_801A430C_work *work;
     func_800C71D8_arg1 *curve;
     POLY_G4 *front;
@@ -2424,19 +2423,19 @@ void func_801A430C(s16 *arg0, s16 *arg1) {
     s32 shift;
 
     work = func_800B3698(sizeof(func_801A430C_work));
-    func_801A41A0(&D_801E13E8->unk60[D_801E13F4->unk18.bytes[3]]->unk060, (u16)arg0[0], &work->unk30, &work->unk20);
+    func_801A41A0(&D_801E13E8->unk60[D_801E13F4->unk18.bytes[3]]->unk060, arg0[0], &work->unk30, &work->unk20);
     work->unk28.vx = work->unk20.vx + (work->unk30.vx * D_801E13F4->unk94.vx >> 12);
     work->unk28.vy = work->unk20.vy + (work->unk30.vy * D_801E13F4->unk94.vx >> 12);
     work->unk28.vz = work->unk20.vz + (work->unk30.vz * D_801E13F4->unk94.vx >> 12);
-    j = (u16)arg1[0] % (u16)arg0[1];
+    j = arg1[0] % arg0[1];
     D_801E2354[j].unk0 = 1;
     D_801E2354[j].unk4 = work->unk20;
     D_801E2354[j].unkC = work->unk28;
-    i = 100 - (u16)arg0[1];
-    if ((u16)arg1[0] < i) {
-        count = (u16)arg0[1];
+    i = 100 - arg0[1];
+    if (arg1[0] < i) {
+        count = arg0[1];
     } else {
-        count = (u16)arg0[1] - ((u16)arg1[0] - i);
+        count = arg0[1] - (arg1[0] - i);
     }
     for (i = 0; i < count; i++) {
         if (D_801E2354[j].unk0 == 0) {
@@ -2446,7 +2445,7 @@ void func_801A430C(s16 *arg0, s16 *arg1) {
         D_801E2424[i] = D_801E2354[j].unkC;
         j--;
         if (j < 0) {
-            j = (u16)arg0[1] - 1;
+            j = arg0[1] - 1;
         }
     }
     if (i >= 2) {

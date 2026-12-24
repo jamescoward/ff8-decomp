@@ -190,7 +190,7 @@ INCLUDE_ASM("asm/ovl/effect_301/nonmatchings/effect_301_2E38", func_801A343C);
 INCLUDE_ASM("asm/ovl/effect_301/nonmatchings/effect_301_2E38", func_801A34DC);
 
 s32 func_801A3CE0(EffectMesh *arg0, func_801A3CE0_arg1 *arg1, s32 arg2) {
-    s32 *part = (s32 *)arg0->parts;
+    u32 *part = arg0->parts;
     EffectJoint *joints = arg0->skeleton->joints;
     s32 parts = *part++;
     s32 i;
@@ -211,7 +211,7 @@ s32 func_801A3CE0(EffectMesh *arg0, func_801A3CE0_arg1 *arg1, s32 arg2) {
                 gte_SetTransMatrix(mtx);
                 func_801A3E90(arg1);
             }
-            arg1->unk78 = (s16 *)(((s32)arg1->unk78 + 3) & ~3); // round the address up to a word
+            arg1->unk78 = (s16 *)(((intrptr_t)arg1->unk78 + 3) & ~3); // round the address up to a word
             arg1->unk8 = *arg1->unk78++;
             arg1->unkA = *arg1->unk78;
             arg1->unk78 += 5;

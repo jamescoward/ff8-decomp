@@ -705,7 +705,7 @@ void func_801AF92C(void);
 void func_801AFDB0(void);
 void func_801A39E8(struct EffectAttachment *arg0);
 void func_801A5A24(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
-void func_801A5AD8(s16 *arg0, s16 *arg1);
+void func_801A5AD8(u16 *arg0, u16 *arg1);
 void func_801A5884(void);
 
 #endif

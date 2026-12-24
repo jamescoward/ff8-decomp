@@ -2960,7 +2960,7 @@ void func_801A9088(func_801A9088_arg0 *arg0) {
 
     if (D_801C9CA0->unk45 == 0) {
         arg0->unk7--;
-        arg0->unk2 += ((s8)arg0->unk9 << 4);
+        arg0->unk2 += (s8)arg0->unk9 << 4;
         arg0->unk12 += arg0->unk13;
         arg0->unk1A += arg0->unk1B;
         arg0->unk22 += arg0->unk23;
@@ -2968,7 +2968,7 @@ void func_801A9088(func_801A9088_arg0 *arg0) {
     work->unkC0.sv.vx = (s8)arg0->unk12 << 4;
     work->unkC0.sv.vy = (s8)arg0->unk1A << 4;
     work->unkC0.sv.vz = (s8)arg0->unk22 << 4;
-    mtx = (MATRIX *)&work->unkD0.words[4];
+    mtx = (MATRIX *)&work->unkD0.words[4]; // the matrix runs from here into unkF0
     RotMatrix(&work->unkC0.sv, mtx);
     mtx->t[0] = arg0->unk0;
     mtx->t[1] = arg0->unk2;

@@ -8193,8 +8193,9 @@ void func_801B25E4(void) {
     D_801DE434_Struct *entry;
     s32 *out; // the match needs the three stores through a pointer
 
+    // The match needs the byte offset; an index changes the registers.
     value *= sizeof(D_801DEE44_Struct);
-    light = (D_801DEE44_Struct *)((u8 *)light + value);
+    light = GET_OFFSET(D_801DEE44_Struct, light, value);
     work = (func_801B25E4_work *)&D_801DE418->unk20;
     value = D_801DE438[2];
     if (value != -1) {

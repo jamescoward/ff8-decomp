@@ -2907,6 +2907,7 @@ void func_801A7324(void) {
     first = D_801D7464->unkF0.pointers.unk0;
     count = first[1];
     face = (func_801A7324_face *)(first + 2);
+    // The match needs the count to go down.
     for (; count > 0; count--) {
         first = (s16 *)(face->unk12[0] + vertices);
         second = (SVECTOR *)(face->unk12[1] + vertices);

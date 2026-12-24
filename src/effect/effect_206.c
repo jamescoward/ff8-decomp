@@ -726,7 +726,7 @@ void func_80190A6C(void) {
         D_801C5B40 += 3;
         break;
     case 2:
-        value = D_801C5B40[1];
+        value = D_801C5B40[1]; // never used, but the compiled code only matches with it
         break;
     }
 }

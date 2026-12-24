@@ -245,14 +245,8 @@ extern func_800B2A84_List D_801A96DC;
 extern EffectPoseModel D_801A7954;
 extern func_800B2A84_List D_801A972C;
 extern func_800B2A84_List D_801A973C;
-extern func_801A5924_arg0 D_801A9EE4;
-extern func_801A5924_arg0 D_801A9F64;
-extern func_801A5924_arg0 D_801A9FE4;
-extern func_801A5924_arg0 D_801AA064;
-extern func_801A5924_arg0 D_801AA0E4;
 extern u8 D_801AA184[][128];
 extern u8 D_801A9068[];
-extern u8 D_801A9248[];
 extern u8 D_801A9598[];
 extern func_800B2A84_List D_801A974C;
 extern SVECTOR D_801A975C[7];
@@ -1067,6 +1061,7 @@ void func_801A5A00(func_801A5A00_arg0 *arg0) {
     s16 u;
     s16 v;
 
+    // Both counts are u16 fields that count down in place, so 0xFFFF is one below 0.
     for (; --arg0->unk8 != 0xFFFF; tri++) {
         if (func_801A59D4() <= arg0->unk14) {
             arg0->unk24[0] = verts[tri->idx0 & EFFECT_MESH_INDEX_MASK];

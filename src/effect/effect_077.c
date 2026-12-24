@@ -475,6 +475,8 @@ void RotTransSV(SVECTOR *v0, SVECTOR *v1, s32 *flag); // psxsdk/libgte.h has no 
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
+void func_800B56B8(struct BattleEffectSlot *a0); // bc_object10.h clashes here in the same way
+void func_800B5C10(struct BattleEffectSlot *a0, s32 a1); // bc_object10.h clashes here in the same way
 void func_801AED90(void);
 void func_801AEE10(void);
 
@@ -774,7 +776,7 @@ void func_801A0A6C(void) {
         D_801C7430 += 3;
         break;
     case 2:
-        value = D_801C7430[1];
+        value = D_801C7430[1]; // never used, but the compiled code only matches with it
         break;
     }
 }

@@ -696,6 +696,6 @@ void func_801A3A60(void);
 void func_801A87F8(void);
 void func_801A4258(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
 void func_801A40B8(void);
-void func_801A430C(s16 *arg0, s16 *arg1);
+void func_801A430C(u16 *arg0, u16 *arg1);
 
 #endif

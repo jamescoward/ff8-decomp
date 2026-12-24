@@ -86,6 +86,7 @@ s32 func_801A32F8(func_801A32F8_arg0 *arg0);
 s32 func_801A35B8(func_801A35B8_arg0 *arg0);
 s32 func_801A37F0(func_801A37F0_arg0 *arg0);
 
+#ifdef NON_MATCHING
 s32 func_801A32F8(func_801A32F8_arg0 *arg0) {
     MATRIX m;
     VECTOR scale;
@@ -141,8 +142,11 @@ s32 func_801A32F8(func_801A32F8_arg0 *arg0) {
     prim->flags = 0;
     D_801DC8B8 = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801DC8B8);
     func_800B36B8(sizeof(BattleEffectPrim));
-    // The original sets no return value here. The caller only tests bit 2, which is clear in what is left in the register.
+    return 0; // the original sets no return value here, and func_800B36B8 leaves one that means 0
 }
+#else
+INCLUDE_ASM("asm/ovl/effect_118/nonmatchings/effect_118_32F8", func_801A32F8);
+#endif
 
 s32 func_801A35B8(func_801A35B8_arg0 *arg0) {
     func_801A2308_arg2 req;

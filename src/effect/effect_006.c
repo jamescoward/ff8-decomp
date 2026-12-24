@@ -39,8 +39,6 @@ typedef struct {
 #define FUNC_801A0308_FLAG_1 0x1
 #define FUNC_801A0308_FLAG_2 0x2
 
-void func_80191748(void);
-
 typedef struct {
     /** 0x00 */ MATRIX unk0;
     /** 0x20 */ VECTOR unk20;
@@ -358,6 +356,7 @@ D_801A75A0_Struct_UnkD0 *func_80191AB0(s32 arg0);
 MATRIX *func_80192540(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX *arg3);
 s32 func_801927C4(VECTOR *arg0, MATRIX *arg1);
 static s32 func_80192A30(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2);
+void func_80191748(void);
 static void func_80192CE4(void);
 static void func_80192D90(void);
 static void func_80193030(void);
@@ -6200,7 +6199,7 @@ void func_801A0308(void) {
         *(s32 *)&sv->vx = *(s32 *)&D_801A75A0->unk94.vx;
         sv->vz = D_801A75A0->unk94.vz;
         RotTransPers(sv, (s32 *)&D_801A7584->unkD0, &D_801A7584->unkF0.fields.unkC.word, &D_801A7584->unkF0.fields.unkC.word);
-        D_801A7584->unkF0.fields.unk0.word = (s32)block;
+        D_801A7584->unkF0.fields.unk0.word = (s32)block; // the word holds the block's address
         func_80191748();
     }
     D_801A75A4 += 4;
