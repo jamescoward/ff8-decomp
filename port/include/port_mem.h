@@ -103,6 +103,19 @@ int port_effect_pose(void);
  * reach after different numbers of vblanks (docs/port-plan.md task C8). */
 void port_scenario_frame(void);
 
+/* The menu on the lower screen of the 3DS (port/runtime/touch.c). The field and the world map call the first with the
+ * number of the menu they are about to fade out for, RunMenu (0x8003646C) the second with the one it opens, and the
+ * third when it is closed again. */
+void port_menu_coming(int menu);
+void port_menu_open(int menu);
+void port_menu_close(void);
+/* The stylus on the game's menu, once for each picture: where it is, in the game's own pixels, and whether it is held
+ * there or was just lifted. */
+enum { PORT_TOUCH_NONE, PORT_TOUCH_HELD, PORT_TOUCH_TAP };
+int port_touch_picture(int *x, int *y);
+/* libetc's PADRup (Triangle) once after a tap on the Back button, else 0. */
+int port_touch_back(void);
+
 /* The field is about to show a picture of this room: the log gets each room the player comes to. */
 void port_field_room(int room);
 

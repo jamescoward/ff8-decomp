@@ -4,7 +4,7 @@
 (docs/port-plan.md task D5).
 
     azahar.py --disc DISC [--disc DISC]... [--build] [--scenario FIXTURE] [--frames N] [--frame VBLANK[:NAME]]...
-              [--pad VBLANK:BUTTONS]... [--continue-missing] [--seconds N] [--out DIR]
+              [--pad VBLANK:BUTTONS]... [--touch VBLANK:X,Y|off]... [--one-screen] [--continue-missing] [--seconds N] [--out DIR]
               [--wav FILE] [--disc-speed N] [--data FILE]... [--program build/port/3ds/ff8.3dsx] [--renderer vulkan] [--verbose]
 
 Needs the 3DS build's tools and the emulator: bash port/tools/setup_3ds.sh.
@@ -12,7 +12,7 @@ Needs the 3DS build's tools and the emulator: bash port/tools/setup_3ds.sh.
 --build runs make port-3ds first, and psxrel.bin is made again whenever the program's link
 changed (make extract and make split first). The program and its data folder go on an SD card
 under --out (default build/port/azahar): the disc as a link, psxrel.bin, the fixture, and a
-run.txt with --frames, --frame, --pad, --wav, --disc-speed and --continue-missing, which mean what they do for the
+run.txt with --frames, --frame, --pad, --touch, --one-screen, --wav, --disc-speed and --continue-missing, which mean what they do for the
 host program (port/runtime/script.c); --wav's file goes to FILE. --data puts another file in the data folder.
 
 For each --frame, --out gets NAME.ppm, the PS1 frame the program read back from the GPU (what the
@@ -106,7 +106,8 @@ def make_psxrel(program):
 def run_script(args, folder="", replay="frame.gpu"):
     """The run's options as the program reads them from run.txt, with its frames and sound written to
     folder, and --replay's frame read from replay."""
-    lines = ["--pad " + step for step in args.pad]
+    lines = ["--pad " + step for step in args.pad] + ["--touch " + step for step in args.touch]
+    lines += ["--one-screen"] * args.one_screen
     lines += ["--frame %d:%s%s.ppm" % (vblank, folder, name) for vblank, name in args.frame]
     lines += ["--frames %d" % args.frames] + ["--continue-missing"] * args.continue_missing
     if args.wav:
@@ -298,6 +299,8 @@ def add_run_options(ap):
     ap.add_argument("--frames", type=int, default=0)
     ap.add_argument("--frame", type=frame_arg, action="append", default=[])
     ap.add_argument("--pad", action="append", default=[])
+    ap.add_argument("--touch", action="append", default=[], help="VBLANK:X,Y or VBLANK:off, on the lower screen")
+    ap.add_argument("--one-screen", action="store_true", help="the menu on the upper screen, without touch")
     ap.add_argument("--wav", help="where to put the sound the program made")
     ap.add_argument("--continue-missing", action="store_true")
     ap.add_argument("--disc-speed", type=int, help="read in the background, at so many KB a second at most")

@@ -229,6 +229,20 @@ static void usage(void) {
     exit(2);
 }
 
+/* There is no lower screen: --touch reaches the menus all the same. */
+void plat_bottom_changed(void) {
+}
+
+static void on_script_vsync(void) {
+    port_script_vsync();
+    port_touch_vsync(0, 0, 0);
+}
+
+static void on_remote_vsync(void) {
+    port_remote_vsync();
+    port_touch_vsync(0, 0, 0);
+}
+
 int main(int argc, char **argv) {
     const char *discs[PORT_DISCS], *psxrel = "build/port/psxrel.bin", *ram_dump = NULL, *scenario = NULL;
     const char *overlays[16];
@@ -319,9 +333,9 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (port_remote_active()) {
-        Psyz_SetVSyncCb(port_remote_vsync);
+        Psyz_SetVSyncCb(on_remote_vsync);
     } else if (port_script_active()) {
-        Psyz_SetVSyncCb(port_script_vsync);
+        Psyz_SetVSyncCb(on_script_vsync);
     }
     port_spu_start();
     if (watch_kernel) {
