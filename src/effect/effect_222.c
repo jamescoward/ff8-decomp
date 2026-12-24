@@ -3476,7 +3476,55 @@ void func_801A8508(void) {
     D_801C7ABC += 4;
 }
 
-INCLUDE_ASM("asm/ovl/effect_222/nonmatchings/effect_222", func_801A8608);
+void func_801A8608(void) {
+    EffectAnim *anim = D_801C7AA4->unkCC;
+    SubEntry *part = anim->parts;
+    s32 count = (s8)anim->unk010; // The original reads this byte as signed, unlike the shared type.
+    s32 value;
+    s32 i;
+    s32 j;
+    u8 *list;
+
+    // The match needs the gotos: with the calls inside the loops, gcc orders the branches differently. It also needs
+    // the part loops to count down and step the pointer, as in the other effects' copies of this search.
+    switch (D_801C7AA0->unk4A >> 12) {
+    case 8:
+        func_800C00D8(part, count);
+        break;
+    case 1:
+        i = D_801C7AAC->unk17A;
+        if (i != 0) {
+            list = D_801C7AAC->unk174;
+            // The list is walked from its last entry to its first.
+            for (; i > 0; i--) {
+                value = *(list + i - 1); // the match needs this form; list[i - 1] swaps the operands of the addition
+                part = anim->parts;
+                for (j = count; j > 0; j--, part++) {
+                    if (value == part->half[0].unk0) {
+                        goto foundListed;
+                    }
+                }
+                continue;
+            foundListed:
+                func_800BFE1C(part);
+            }
+            break;
+        }
+        // An empty list is handled like the other values.
+    default:
+        value = D_801C7AB8->unk18.bytes[3];
+        for (; count > 0; count--, part++) {
+            if (value == part->half[0].unk0) {
+                goto found;
+            }
+        }
+        break;
+    found:
+        func_800BFE1C(part);
+        break;
+    }
+    D_801C7ABC++;
+}
 
 void func_801A8750(void) {
 }
