@@ -473,6 +473,12 @@ typedef union {
     s32 words[sizeof(MATRIX) / sizeof(s32)];
 } D_801B23C4_Struct;
 
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ MATRIX unk20;
+    /** 0x40 */ VECTOR unk40;
+} D_801B2284_Struct;
+
 typedef union {
     /** 0x00 */ MATRIX mtx;
     struct {
@@ -522,20 +528,31 @@ typedef union {
 } D_801B1858_Struct_UnkA0;
 
 typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ u8 pad20[0x10];
+    /** 0x30 */ SVECTOR unk30;
+} D_801B1858_Struct_Unk20_Parts;
+
+typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
     /** 0x08 */ u8 pad8[0x8];
     /** 0x10 */ s32 unk10;
     /** 0x14 */ u8 pad14[0xC];
-    /** 0x20 */ D_801B1858_Struct_Unk20 unk20;
-    /** 0x40 */ s32 unk40;
-    /** 0x44 */ union {
-        D_801B1858_Struct_Unk44 *ptr;
-        s32 word;
-    } unk44;
-    /** 0x48 */ s32 unk48;
-    /** 0x4C */ s16 *unk4C;
-    /** 0x50 */ u8 pad50[0x14];
+    /** 0x20 */ union {
+        struct {
+            /** 0x00 */ D_801B1858_Struct_Unk20 unk0;
+            /** 0x20 */ s32 unk20;
+            /** 0x24 */ union {
+                D_801B1858_Struct_Unk44 *ptr;
+                s32 word;
+            } unk24;
+            /** 0x28 */ s32 unk28;
+            /** 0x2C */ s16 *unk2C;
+        } fields;
+        D_801B1858_Struct_Unk20_Parts parts;
+    } unk20;
+    /** 0x58 */ u8 pad58[0xC];
     /** 0x64 */ union {
         s32 word;
         u16 *halfPtr;
@@ -618,6 +635,7 @@ typedef struct {
 #define D_801B1904_COUNT 128
 #define D_801B1A04_COUNT 64
 #define D_801B2204_COUNT 64
+#define D_801B2284_COUNT 4
 #define D_801B23C4_COUNT 4
 #define D_801B2444_COUNT 4
 #define D_801B24C4_COUNT 16
@@ -663,6 +681,7 @@ extern SVECTOR D_801B19B4;
 extern D_801B1A04_Struct D_801B19C4;
 extern D_801B1A04_Struct D_801B1A04[D_801B1A04_COUNT];
 extern s16 D_801B2204[D_801B2204_COUNT];
+extern D_801B2284_Struct D_801B2284[D_801B2284_COUNT];
 extern D_801B23C4_Struct D_801B23C4[D_801B23C4_COUNT];
 extern D_801B1A04_Struct D_801B2444[D_801B2444_COUNT];
 extern RECT D_801B24C4[D_801B24C4_COUNT];
