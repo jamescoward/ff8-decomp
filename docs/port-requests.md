@@ -147,13 +147,12 @@ calls to `func_8013E000` and `func_8013EE04` reach the loaded stage (R29).
 
 ## R8. Code the port patches
 
-`port/config/patches.txt` holds 21 text patches. All but two mark a spot that a clearer
+`port/config/patches.txt` holds 20 text patches. All but two mark a spot that a clearer
 source would make unnecessary (two of them are R12's); the other two are the port's own business: one gives
 `getScratchAddr` (`psxsdk/libetc.h`) the port's scratchpad, the other tells the runtime when
 the game's loader has finished a read (`cdread.c`). None of these needs to change the PS1 output:
 
-- **Asm macros defined inside a `.c` file** (`setPrimLen` and `setFadeQuadTail` in
-  `btl_transition.c`, `SCRATCH_STACK_ENTER`/`LEAVE` and `gte_nclip` in `fe_object1.c`,
+- **Asm macros defined inside a `.c` file** (`setFadeQuadTail` in `btl_transition.c`, `SCRATCH_STACK_ENTER`/`LEAVE` and `gte_nclip` in `fe_object1.c`,
   `SP_SAVE_SCRATCH`/`SP_RESTORE` in `we_object0.c`, `gte_ldfcdir_uniform` in `menumain2.c`,
   `gte_dpcs_get_rgb` in `menumain2b.c`). The port replaces macros from headers in its
   prelude, but one a `.c` file defines takes effect after the prelude. Moving each to a header
