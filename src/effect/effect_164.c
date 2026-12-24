@@ -804,9 +804,21 @@ static void func_801B5160(s32 (*arg0)(D_801EE660_Node *)) {
     task->unkE = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_164/nonmatchings/effect_164", func_801B518C);
+void func_801B518C(void) {
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_164/nonmatchings/effect_164", func_801B51BC);
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].unk001_1 = 1;
+    }
+}
+
+void func_801B51BC(void) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].unk001_1 = 0;
+    }
+}
 
 static void func_801B51F0(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3) {
     EffectSkeleton *skeleton = arg0->mesh->skeleton;

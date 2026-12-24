@@ -666,9 +666,21 @@ void func_801A584C(s16 arg0, s16 arg1, MATRIX *arg2) {
     arg2->m[2][2] = cosine;
 }
 
-INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A58F8);
+void func_801A58F8(void) {
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A592C);
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].unk001_1 = 0;
+    }
+}
+
+void func_801A592C(void) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].unk001_1 = 1;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A595C);
 
