@@ -160,6 +160,7 @@ typedef struct {
     /** 0x5C */ u32 unk5C;
 } func_801A1DDC_arg0;
 
+#define D_801DB178_COUNT 12
 #define D_801DB1A8_COUNT 24
 #define D_801DB218_COUNT 2
 #define D_801DB248_COUNT 100
@@ -171,6 +172,7 @@ extern s32 D_801D8798[];
 extern s32 D_801D9048[];
 extern s32 D_801D9508[];
 extern s32 D_801D9DB0[];
+extern u32 D_801DB178[D_801DB178_COUNT];
 extern u32 D_801DB1A8[D_801DB1A8_COUNT];
 extern EffectAnimSet *D_801DB208;
 extern s32 D_801DB20C;
@@ -197,6 +199,7 @@ static s32 func_801A5950(D_801DC058_Node *arg0);
 static s32 func_801A5B2C(D_801DC058_Node *arg0);
 static s32 func_801A62A0(D_801DC058_Node *arg0);
 static s32 func_801A6498(D_801DC058_Node *arg0);
+static s32 func_801A6614(D_801DC058_Node *arg0);
 static s32 func_801A6830(D_801DC058_Node *arg0);
 s32 func_801A6A44(D_801DC058_Node *arg0);
 static s32 func_801A73F4(D_801DB238_Node *arg0);
@@ -1102,7 +1105,41 @@ static s32 func_801A6498(D_801DC058_Node *arg0) {
     return (++arg0->unkC >= 88) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A6614);
+static s32 func_801A6614(D_801DC058_Node *arg0) {
+    s32 slot = arg0->unkE;
+    s32 value;
+    u32 *colour; // the compiled code only matches the original when the store goes through a pointer
+
+    if (arg0->unkC < 4) {
+        value = 4096 - arg0->unkC * 1024;
+        gte_SetFarColor(D_800E3D10.r, D_800E3D10.g, D_800E3D10.b);
+        gte_ldrgb(&D_801DB178[0]);
+        gte_lddp(value);
+        gte_dpcs();
+        gte_strgb(&D_800EF2D0[slot].unk028);
+    } else if (arg0->unkC >= 105) {
+        value = (arg0->unkC - 105) * (4096 / 12);
+        gte_SetFarColor(0, 0, 0);
+        gte_ldrgb(&D_801DB178[arg0->unk1C]);
+        gte_lddp(value);
+        gte_dpcs();
+        gte_strgb(&D_800EF2D0[slot].unk028);
+    } else {
+        value = (arg0->unkC - 4) % D_801DB178_COUNT;
+        colour = &D_800EF2D0[slot].unk028.word;
+        *colour = D_801DB178[value];
+        arg0->unk1C = value;
+    }
+    D_800EF2D0[slot].flags |= BATTLE_SLOT_FLAG_UNK800;
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unkC++;
+        if (arg0->unkC >= 117) {
+            D_800EF2D0[slot].flags &= ~BATTLE_SLOT_FLAG_UNK800;
+            return 2;
+        }
+    }
+    return 0;
+}
 
 static s32 func_801A6830(D_801DC058_Node *arg0) {
     s32 slot = arg0->unkE;
