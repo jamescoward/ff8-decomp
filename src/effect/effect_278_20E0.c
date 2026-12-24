@@ -1259,7 +1259,134 @@ void *func_801A388C(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     return p;
 }
 
+#ifdef NON_MATCHING
+void *func_801A3F6C(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    func_801A3F6C_rec *rec;
+    func_801A3F6C_packet *p;
+    func_801A3F6C_packet *poly;
+    DR_TWIN *window;
+    u32 *ot;
+    s32 count;
+    s32 i;
+    s32 clip;
+    s32 u0;
+    s32 u1;
+    s32 u2;
+    s32 v0;
+    s32 v1;
+    s32 v2;
+    s32 *verts;
+    s32 *data;
+
+    data = arg0->unk24;
+    count = *data;
+    verts = arg0->unk20;
+    arg0->unk24 = data + 1;
+    rec = (func_801A3F6C_rec *)(data + 1);
+    p = arg3;
+    for (i = 0; i < count; i++, rec++) {
+        arg0->unk38 = *(SVECTOR *)&verts[rec->unk4];
+        if (arg0->unk38.vz < arg0->unk5C || arg0->unk38.vz > arg0->unk5E) {
+            continue;
+        }
+        arg0->unk40 = *(SVECTOR *)&verts[rec->unk6];
+        if (arg0->unk40.vz < arg0->unk5C || arg0->unk40.vz > arg0->unk5E) {
+            continue;
+        }
+        arg0->unk48 = *(SVECTOR *)&verts[rec->unk8];
+        if (arg0->unk48.vz < arg0->unk5C || arg0->unk48.vz > arg0->unk5E) {
+            continue;
+        }
+        gte_ldv3(&arg0->unk38, &arg0->unk40, &arg0->unk48);
+        gte_rtpt();
+        setlen(p, 9);
+        p->unk4 = rec->unk0;
+        p->unkC = rec->unkC;
+        p->unk18 = rec->unk10;
+        p->unk24 = rec->unkA;
+        gte_stflg(&arg0->unk34);
+        if (arg0->unk34 & (FUNC_801A4CD8_GTE_FLAG_20000 | FUNC_801A4CD8_GTE_FLAG_40000)) {
+            continue;
+        }
+        clip = 0;
+        gte_stsxy3(&p->unk8, &p->unk14, &p->unk20);
+        gte_avsz3();
+        if (p->unk8 > FUNC_801A4CD8_SCREEN_WIDTH) {
+            clip = FUNC_801A4CD8_FLAG_1;
+        }
+        if (p->unk14 > FUNC_801A4CD8_SCREEN_WIDTH) {
+            clip |= FUNC_801A4CD8_FLAG_2;
+        }
+        if (p->unk20 > FUNC_801A4CD8_SCREEN_WIDTH) {
+            clip |= FUNC_801A4CD8_FLAG_4;
+        }
+        if (p->unkA > FUNC_801A4CD8_SCREEN_HEIGHT) {
+            clip |= FUNC_801A4CD8_FLAG_10;
+        }
+        if (p->unk16 > FUNC_801A4CD8_SCREEN_HEIGHT) {
+            clip |= FUNC_801A4CD8_FLAG_20;
+        }
+        if (p->unk22 > FUNC_801A4CD8_SCREEN_HEIGHT) {
+            clip |= FUNC_801A4CD8_FLAG_40;
+        }
+        if ((clip & (FUNC_801A4CD8_FLAG_1 | FUNC_801A4CD8_FLAG_2 | FUNC_801A4CD8_FLAG_4)) == (FUNC_801A4CD8_FLAG_1 | FUNC_801A4CD8_FLAG_2 | FUNC_801A4CD8_FLAG_4) ||
+            (clip & (FUNC_801A4CD8_FLAG_10 | FUNC_801A4CD8_FLAG_20 | FUNC_801A4CD8_FLAG_40)) == (FUNC_801A4CD8_FLAG_10 | FUNC_801A4CD8_FLAG_20 | FUNC_801A4CD8_FLAG_40)) {
+            continue;
+        }
+        gte_stotz(&arg0->unk30);
+        if (arg0->unk8 != 0) {
+            gte_ldfcb(arg0->unk4.r, arg0->unk4.g, arg0->unk4.b);
+            gte_ldrgb3(&rec->unk14, &rec->unk18, &p->unk4);
+            gte_lddp(arg0->unk8);
+            gte_dpct();
+            gte_strgb3(&p->unk10, &p->unk1C, &p->unk4);
+        } else {
+            p->unk10 = rec->unk14;
+            p->unk1C = rec->unk18;
+        }
+        u0 = *(u8 *)&p->unkC + arg0->unkC;
+        u1 = *(u8 *)&p->unk18 + arg0->unkC;
+        u2 = *(u8 *)&p->unk24 + arg0->unkC;
+        if ((u0 | u1 | u2) >= 256) {
+            *(u8 *)&p->unkC = u0 - arg0->unk18.w;
+            *(u8 *)&p->unk18 = u1 - arg0->unk18.w;
+            *(u8 *)&p->unk24 = u2 - arg0->unk18.w;
+        } else {
+            *(u8 *)&p->unkC = u0;
+            *(u8 *)&p->unk18 = u1;
+            *(u8 *)&p->unk24 = u2;
+        }
+        v0 = ((u8 *)&p->unkC)[1] + arg0->unkE;
+        v1 = ((u8 *)&p->unk18)[1] + arg0->unkE;
+        v2 = ((u8 *)&p->unk24)[1] + arg0->unkE;
+        if ((v0 | v1 | v2) >= 256) {
+            ((u8 *)&p->unkC)[1] = v0 - arg0->unk18.h;
+            ((u8 *)&p->unk18)[1] = v1 - arg0->unk18.h;
+            ((u8 *)&p->unk24)[1] = v2 - arg0->unk18.h;
+        } else {
+            ((u8 *)&p->unkC)[1] = v0;
+            ((u8 *)&p->unk18)[1] = v1;
+            ((u8 *)&p->unk24)[1] = v2;
+        }
+        poly = p;
+        p++;
+        window = (DR_TWIN *)p;
+        p = (func_801A3F6C_packet *)(window + 1);
+        ot = &arg1[arg0->unk30 >> arg2];
+        setTexWindow(window, &arg0->unk10);
+        addPrim(ot, window);
+        addPrim(ot, poly);
+        window = (DR_TWIN *)p;
+        p = (func_801A3F6C_packet *)(window + 1);
+        setTexWindow(window, &arg0->unk18);
+        addPrim(ot, window);
+    }
+    arg0->unk24 = (s32 *)rec;
+    return p;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A3F6C);
+#endif
 
 void *func_801A4590(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     func_801A4590_rec *rec;
