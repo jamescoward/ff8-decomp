@@ -83,20 +83,6 @@ typedef struct {
 
 static void func_8019CEEC(s32 arg0, func_8019CEEC_arg1 *arg1, s16 *arg2);
 
-#define FUNC_8019CF54_END (-1)
-
-typedef struct {
-    /** 0x00 */ s32 unk0;
-    /** 0x04 */ s32 unk4[3];
-} func_8019CF54_arg1;
-
-#define FUNC_8019CEEC_END (-1)
-
-typedef struct {
-    /** 0x00 */ s32 unk0;
-    /** 0x04 */ SVECTOR unk4;
-} func_8019CEEC_arg1;
-
 s32 func_8019FC2C(void);
 
 s32 func_8019EF38(void);

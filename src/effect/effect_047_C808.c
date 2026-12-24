@@ -82,20 +82,6 @@ typedef struct {
 
 static void func_801ACDC8(s32 arg0, func_801ACDC8_arg1 *arg1, s16 *arg2);
 
-#define FUNC_801ACE30_END (-1)
-
-typedef struct {
-    /** 0x00 */ s32 unk0;
-    /** 0x04 */ s32 unk4[3];
-} func_801ACE30_arg1;
-
-#define FUNC_801ACDC8_END (-1)
-
-typedef struct {
-    /** 0x00 */ s32 unk0;
-    /** 0x04 */ SVECTOR unk4;
-} func_801ACDC8_arg1;
-
 void func_801AEB44(SVECTOR *arg0);
 
 static s32 func_801AF738(EffectEntity *entity);
