@@ -17,7 +17,7 @@ void func_801AA5F4(EffectEntity *entity);
 
 void func_801AA524(EffectEntity *entity);
 
-void func_801AA4A8(EffectEntity *entity);
+static void func_801AA4A8(EffectEntity *entity);
 
 static void func_801AA42C(EffectEntity *entity);
 
@@ -93,7 +93,16 @@ static void func_801AA42C(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_015/nonmatchings/effect_015_9778", func_801AA4A8);
+static void func_801AA4A8(EffectEntity *entity) {
+    EffectEntity *child;
+
+    if (entity->unk024 == 4) {
+        child = effectSpawnTask(&D_801E2A5C, func_801AA24C, 300, entity);
+        func_801A0CB0(child, 128);
+        child->unk120 = 2;
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_015/nonmatchings/effect_015_9778", func_801AA524);
 
