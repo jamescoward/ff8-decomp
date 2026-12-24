@@ -12,10 +12,10 @@
 typedef struct {
     /** 0x00 */ s32 *unk0;
     /** 0x04 */ s32 *unk4;
-    /** 0x08 */ u8 unk8;
-    /** 0x09 */ u8 unk9;
-    /** 0x0A */ u8 unkA;
-    /** 0x0B */ u8 padB[0xC - 0xB];
+    /** 0x08 */ union {
+        /** 0x00 */ s32 word;
+        /** 0x00 */ CVECTOR cv;
+    } unk8;
     /** 0x0C */ s32 unkC;
     /** 0x10 */ s32 unk10;
     /** 0x14 */ s32 unk14;
@@ -162,6 +162,7 @@ extern u8 D_801A74E8[];
 extern u8 D_801A7624[];
 extern s32 D_801D8798[];
 extern s32 D_801D9508[];
+extern s32 D_801D9DB0[];
 extern EffectAnimSet *D_801DB208;
 extern s32 D_801DB20C;
 extern s32 D_801DB210;
@@ -177,11 +178,13 @@ static func_801A36C4_prim *func_801A200C(func_801A36C4_arg0 *arg0, u32 *arg1, s3
 static func_801A36C4_prim *func_801A2514(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static func_801A36C4_prim *func_801A2B14(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static func_801A36C4_prim *func_801A305C(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
+static func_801A36C4_prim *func_801A36C4(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 s32 func_801A41C0(EffectMesh *arg0, func_801A4570_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 static void func_801A4570(func_801A4570_arg0 *arg0, BattleEffectSlot *arg1);
 static s32 func_801A55E8(D_801DC058_Node *arg0);
 static s32 func_801A5784(D_801DC058_Node *arg0);
 static s32 func_801A5950(D_801DC058_Node *arg0);
+static s32 func_801A5B2C(D_801DC058_Node *arg0);
 static s32 func_801A6498(D_801DC058_Node *arg0);
 s32 func_801A6A44(D_801DC058_Node *arg0);
 static s32 func_801A73F4(D_801DB238_Node *arg0);
@@ -763,7 +766,7 @@ static func_801A36C4_prim *func_801A36C4(func_801A36C4_arg0 *arg0, u32 *arg1, s3
     arg0->unk78 = _get_tw(&rect);
     arg0->unk6C = arg0->unk10 % arg0->unk18.w;
     arg0->unk70 = arg0->unk14 % arg0->unk18.h;
-    gte_SetFarColor(arg0->unk8, arg0->unk9, arg0->unkA);
+    gte_SetFarColor(arg0->unk8.cv.r, arg0->unk8.cv.g, arg0->unk8.cv.b);
     arg0->unk24 += 2;
     if (*arg0->unk24 != 0) {
         arg3 = func_801A200C(arg0, arg1, arg2, arg3);
@@ -951,7 +954,51 @@ static s32 func_801A5950(D_801DC058_Node *arg0) {
     return (++arg0->unkC >= 16) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A5B2C);
+static s32 func_801A5B2C(D_801DC058_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    func_801A36C4_arg0 *work;
+
+    rot.vx = 0;
+    rot.vy = arg0->unk18;
+    rot.vz = 0;
+    RotMatrixYXZ(&rot, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vz = arg0->unk1C;
+    scale.vy = arg0->unk20;
+    ScaleMatrix(&mtx, &scale);
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    work = func_800B3698(sizeof(func_801A36C4_arg0));
+    work->unk0 = D_801D9DB0;
+    work->unk8.word = 0;
+    work->unk20 = EFFECT_EMIT_SEMITRANS | EFFECT_EMIT_G_SEMITRANS | EFFECT_EMIT_TWO_SIDED | EFFECT_EMIT_G_TWO_SIDED;
+    work->unk18.x = 0;
+    work->unk18.y = 192;
+    work->unk18.w = 128;
+    work->unk18.h = 64;
+    work->unk10 = arg0->unkC * 4;
+    work->unk14 = 0;
+    if (arg0->unkC < 16) {
+        work->unkC = 4096 - arg0->unkC * 256;
+        work->unk20 |= EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
+    } else if (arg0->unkC >= 68) {
+        work->unkC = (arg0->unkC - 68) * (4096 / 12);
+        work->unk20 |= EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
+    }
+    D_801DC06C = (s32)func_801A36C4(work, D_800FA5E8->ot, 3, (func_801A36C4_prim *)D_801DC06C);
+    func_800B36B8(sizeof(func_801A36C4_arg0));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk1C += arg0->unk1E;
+    arg0->unk20 -= arg0->unk22;
+    return (++arg0->unkC >= 80) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A5D14);
 
