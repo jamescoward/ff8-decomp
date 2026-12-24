@@ -16,6 +16,16 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_223/nonmatchings/effect_223/func_801A57A0": {
+  "attempts": 1,
+  "best_diff": 19,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: A person or the driver must first restore the eight root files listed above, because without the Makefile nothing can be built or verified. The match itself is not blocked by a rule: control flow, calls and stores line up, but the registers and load order around the D_801BFD80 and unkB8[1] loads differ. I tried sharing or splitting the locals and reordering statements. base.c holds a later variant with 27 differences; the 19 version used separate locals for the value read through unkB8[0].ptr and for the quotient, and computed the quotient in three statements. equiv.py was not run."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_223/nonmatchings/effect_223/func_801A5DCC": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
@@ -50,5 +60,35 @@
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_223/nonmatchings/effect_223/func_801AE158": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads a script command at D_801BFD98 and passes a rectangle and a pixel pointer to func_801A2894. When bit 0x8000 of D_801BFD7C->unk4A is set, the rectangle is found by a byte offset from the command and the pixels by an offset in 16-byte units from the start of the overlay; otherwise the rectangle is stored in the command itself, and func_801A1604 is called with width * height * 2 and the pointer it returns is used for the pixels and stored at offset 0xC4 of D_801BFD94. It then moves the script pointer past the command (3 halfwords in the first case, 5 in the second)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_223/nonmatchings/effect_223/func_801AE21C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The C matches (make verify-effect_223 reports MATCH!, rebuilt this round), but tools/portability/run.py --bin effect_223 fails on one new arg_check finding. A person needs to add the baseline line \"DECL effect func_801AE21C src/effect/effect_223.c\" to config/portability/arg_check.txt. The original passes $a3 on unset when the flag is clear, so matching C can't avoid the finding without made-up parameters; setting both locals to NULL breaks the match (5 instructions differ, 28 instead of 26). The 8 diff.sh runs are from the previous round; none were needed in this one."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_223/nonmatchings/effect_223/func_801AE28C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads a script command at D_801BFD98 and calls func_801A19E4 with its second halfword, which sets a rectangle and a data pointer in D_801BFD78. It then copies width * height * 2 bytes from that pointer to an address given by the third halfword, in 16-byte units from the start of the overlay, and moves the script pointer 3 halfwords on. The copy runs backwards when the source is below the destination, and in that case the first word is never copied."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }
