@@ -69,6 +69,24 @@
 #define FUNC_801A4240_POINTS_COUNT 9
 #define FUNC_801A4240_MODE 0xE1000040
 
+// func_801A8430 copies a vector's x and y as one word.
+typedef struct {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ s16 unk4;
+} func_801A8430_vector;
+
+// The match needs one local for the file, the counter and the vectors written; with separate ones, the registers differ.
+typedef union {
+    D_801D7D28_Struct *file;
+    s32 word;
+    func_801A8430_vector *vector;
+} func_801A8430_value;
+
+typedef union {
+    D_801D82A8_Struct *entry;
+    s16 *args;
+} func_801A8430_source;
+
 // func_801A4240 builds the nine points of its shape at 0xB0, over fields that D_801D828C_Struct has there.
 typedef struct {
     /** 0x00 */ u8 pad0[0xB0];
@@ -4022,12 +4040,14 @@ void func_801A8274(void) {
 void func_801A8428(void) {
 }
 
-#ifdef NON_MATCHING
 void func_801A8430(void) {
-    D_801D7D28_Struct *file;
-    s32 i;
-    D_801D82A8_Struct *entry;
+    func_801A8430_value value;
+    s32 xy;
+    u16 z;
+    s32 targetXy;
+    u16 targetZ;
     s32 id;
+    func_801A8430_source source;
     D_801D82A8_Struct *target;
 
     switch (D_801D8290->unk4A >> 12) {
@@ -4035,18 +4055,18 @@ void func_801A8430(void) {
         func_800BD594();
         break;
     case 1:
-        file = D_801D7D28[0];
-        func_800C3BE0((u8 *)file + file->unk20);
+        value.file = D_801D7D28[0];
+        func_800C3BE0((u8 *)value.file + value.file->unk20);
         break;
     case 2:
-        file = D_801D7D28[0];
+        value.file = D_801D7D28[0];
         id = ((u8 *)D_801D82AC)[2];
         D_801D829C->unk168[id] =
-            startVibration((u8 *)file + file->unk24, ((u8 *)D_801D82AC)[3] + 1, 0x80);
+            startVibration((u8 *)value.file + value.file->unk24, ((u8 *)D_801D82AC)[3] + 1, 0x80);
         break;
     case 3:
-        for (i = 0; i < D_801D829C_STRUCT_UNK168_COUNT; i++) {
-            id = D_801D829C->unk168[i];
+        for (value.word = 0; value.word < D_801D829C_STRUCT_UNK168_COUNT; value.word++) {
+            id = D_801D829C->unk168[value.word];
             if (id != 0) {
                 stopVibration(id);
             }
@@ -4067,24 +4087,28 @@ void func_801A8430(void) {
         break;
     default:
         if (!(D_801D82A4->unk8.half[0] & D_801D82A4_STRUCT_UNK8_FLAG_2000)) {
-            entry = D_801D82A8;
-            D_800E3D70.vx = entry->unk94.vx;
-            D_800E3D70.vy = entry->unk94.vy;
-            D_800E3D70.vz = entry->unk94.vz;
-            D_800FA500 = entry->unk8C.vx;
-            D_800F02A0 = entry->unk8C.vy;
-            target = func_801A11DC(D_801D82AC[1]);
-            D_800E3D78.vx = target->unk94.vx;
-            D_800E3D78.vy = target->unk94.vy;
-            D_800E3D78.vz = target->unk94.vz;
+            source.entry = D_801D82A8;
+            value.vector = (func_801A8430_vector *)&D_800E3D70;
+            xy = *(s32 *)&source.entry->unk94.vx;
+            z = source.entry->unk94.vz;
+            value.vector->unk0 = xy;
+            value.vector->unk4 = z;
+            D_800FA500 = source.entry->unk8C.vx;
+            D_800F02A0 = source.entry->unk8C.vy;
+            source.args = D_801D82AC;
+            source.args++;
+            // The match needs the address set before the call.
+            value.vector = (func_801A8430_vector *)&D_800E3D78;
+            target = func_801A11DC(*source.args);
+            targetXy = *(s32 *)&target->unk94.vx;
+            targetZ = target->unk94.vz;
+            value.vector->unk0 = targetXy;
+            value.vector->unk4 = targetZ;
         }
         break;
     }
     D_801D82AC += 2;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_331/nonmatchings/effect_331", func_801A8430);
-#endif
 
 void func_801A8694(void) {
     // The match needs a pointer to the field, stepped separately; indexing drops the D_801D82AC reload.
