@@ -262,7 +262,7 @@ typedef union {
 } func_80193CF0_ptr;
 
 static void func_8019008C(EffectAnimSet *arg0);
-void func_8019B3A0(void);
+static void func_8019B3A0(void);
 static void func_801900DC(void);
 static void func_801900F0(void);
 static void func_80190120(void);
@@ -2111,7 +2111,7 @@ void func_80193CF0(void) {
         count = src.entry->unk4;
         D_801A75A0->unkB8[1].halfPtr = func_80191604(count * src.entry->unk6 * sizeof(u16));
     }
-    D_801A7584->unk80 = D_801A7584->unk60 = D_801A75A0->unkB8[1].halfPtr;
+    D_801A7584->unk80.fields.unk0 = D_801A7584->unk60 = D_801A75A0->unkB8[1].halfPtr;
 
     D_801A7584->unk68 = func_80191C0C();
     rect = &D_801A7584->unk68->x;
@@ -2121,7 +2121,7 @@ void func_80193CF0(void) {
     D_801A7584->unk7C = *rect = src.entry->unk6;
     D_801A7584->unk6C = count - 1;
     D_801A7584->unk70 = D_801A75A0->unk94.vx & D_801A7584->unk6C;
-    D_801A7584->unk84 = count * sizeof(u16);
+    D_801A7584->unk80.fields.unk4 = count * sizeof(u16);
 
     while (D_801A7584->unk7C > 0) {
         dst.halfPtr = D_801A7584->unk60;
@@ -2137,12 +2137,12 @@ void func_80193CF0(void) {
         for (count = D_801A7584->unk70; count > 0; count--) {
             *dst.halfPtr++ = *src.halfPtr++;
         }
-        offset = D_801A7584->unk84;
+        offset = D_801A7584->unk80.fields.unk4;
         D_801A7584->unk60 = (u16 *)((u8 *)D_801A7584->unk60 + offset);
         D_801A7584->unk7C--;
         D_801A7584->unk64.halfPtr = (u16 *)((u8 *)D_801A7584->unk64.halfPtr + offset);
     }
-    func_800BB024(D_801A7584->unk68, D_801A7584->unk80);
+    func_800BB024(D_801A7584->unk68, D_801A7584->unk80.fields.unk0);
 }
 
 INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80193EEC);
@@ -3628,7 +3628,65 @@ void func_8019B304(void) {
 void func_8019B398(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_8019B3A0);
+static void func_8019B3A0(void) {
+    D_801A7FB0_Struct *light;
+    D_801A7584_Struct_Unk20 *matrix;
+    MATRIX *parent;
+    u8 *list;
+    s32 flags;
+
+    D_801A7584->unk0 = 0;
+    D_801A7584->unk4 = D_801A758C->unk7C;
+    list = D_801A7630; // the match needs the list in a local; indexing D_801A7630 reloads its address
+    while (list[D_801A7584->unk0] != D_801A7630_VALUE_FF) {
+        D_801A7588->unk42 = list[D_801A7584->unk0];
+        // The match needs the offsets added first; indexing the arrays swaps the operands.
+        D_801A75A0 = GET_OFFSET(D_801A75A0_Struct, D_801A758C->unk90,
+                                D_801A7588->unk42 * sizeof(D_801A75A0_Struct));
+        D_801A7588->unk4C = GET_OFFSET(u32, D_801A7588->unk38,
+                                       (D_801A75A0->unk48 & D_801A75A0_STRUCT_UNK48_MASK_FFF) * sizeof(u32));
+        flags = D_801A75A0->unkE1;
+        if (flags != 0) {
+            // The match needs the address in light first; indexing the array uses other registers.
+            light = D_801A7FB0;
+            light = GET_OFFSET(D_801A7FB0_Struct, light,
+                               (flags & D_801A75A0_STRUCT_UNKE1_MASK_F) * sizeof(D_801A7FB0_Struct));
+            SetColorMatrix(&light->unk20);
+            SetBackColor(light->unk40.vx, light->unk40.vy, light->unk40.vz);
+            D_801A7584->unk80.vec.vx = (D_801A75A0->unkCC & D_801A75A0_STRUCT_UNKCC_MASK_FF) << 5;
+            D_801A7584->unk80.vec.vy = (D_801A75A0->unkCC & D_801A75A0_STRUCT_UNKCC_MASK_FF00) >> 3;
+            D_801A7584->unk80.vec.vz = (D_801A75A0->unkCC & D_801A75A0_STRUCT_UNKCC_MASK_FF0000) >> 11;
+            matrix = &D_801A7584->unk20.unk0;
+            // The match needs the last two calls in both branches; after the if, two registers swap.
+            if (flags & D_801A75A0_STRUCT_UNKE1_FLAG_80) {
+                parent = &func_801913B4(D_801A75A0->unk9C)->mtx;
+                D_801A7584->unkF0.fields.unkC.mtxPtr = parent;
+                MulMatrix0(&light->unk0.mtx, parent, &matrix->mtx);
+                ScaleMatrix(&matrix->mtx, &D_801A7584->unk80.vec);
+                SetLightMatrix(&matrix->mtx);
+            } else {
+                matrix->wordArray[0] = light->unk0.words[0];
+                matrix->wordArray[1] = light->unk0.words[1];
+                matrix->wordArray[2] = light->unk0.words[2];
+                matrix->wordArray[3] = light->unk0.words[3];
+                matrix->wordArray[4] = light->unk0.words[4];
+                ScaleMatrix(&matrix->mtx, &D_801A7584->unk80.vec);
+                SetLightMatrix(&matrix->mtx);
+            }
+        }
+        if (D_801A75A0->unk4C & D_801A75A0_STRUCT_UNK4C_FLAG_1) {
+            D_801A7584->unk4 = D_801A758C->unk7C;
+            D_801A758C->unk7C = D_801A758C->unkD8.word | D_800FA5F0_FLAG_80000000;
+            D_801A341C[D_801A75A0->unk1C]();
+            D_801A758C->unkD8.word = D_801A758C->unk7C;
+            D_801A758C->unk7C = D_801A7584->unk4;
+        } else {
+            D_801A758C->unk7C |= D_800FA5F0_FLAG_80000000;
+            D_801A341C[D_801A75A0->unk1C]();
+        }
+        D_801A7584->unk0++;
+    }
+}
 
 void func_8019B698(void) {
     D_801A75A4++;
