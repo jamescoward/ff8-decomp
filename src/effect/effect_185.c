@@ -51,13 +51,14 @@ typedef struct {
     /** 0x02 */ s16 unk2;
     /** 0x04 */ s16 unk4;
     /** 0x06 */ s16 unk6;
-    /** 0x08 */ u8 pad8[0xA - 0x8];
+    /** 0x08 */ s16 unk8;
     /** 0x0A */ s16 unkA;
-    /** 0x0C */ u8 padC[0xE - 0xC];
+    /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
-    /** 0x10 */ u8 pad10[0x12 - 0x10];
+    /** 0x10 */ s16 unk10;
     /** 0x12 */ s16 unk12;
-    /** 0x14 */ u8 pad14[0x18 - 0x14];
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ u8 pad16[0x18 - 0x16];
     /** 0x18 */ s16 unk18;
     /** 0x1A */ s16 unk1A;
     /** 0x1C */ s16 unk1C;
@@ -292,6 +293,7 @@ static POLY_GT3 *func_80195B1C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, PO
 static POLY_GT3 *func_80196868(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80196BB4(func_80196BB4_arg0 *arg0);
 static POLY_FT3 *func_801972CC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+static void func_80197354(func_80196BB4_arg0 *arg0, s32 *arg1);
 static void func_801975BC(func_80196BB4_arg0 *arg0);
 static POLY_FT3 *func_8019788C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80197984(MATRIX *arg0);
@@ -321,7 +323,6 @@ POLY_FT3 *func_80195C20(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 
 POLY_GT3 *func_80196234(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_GT3 *arg3);
 void func_80196928(func_80196BB4_arg0 *arg0, s32 *arg1);
 POLY_FT3 *func_80196BF8(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
-void func_80197354(func_80196BB4_arg0 *arg0, s32 *arg1);
 POLY_FT3 *func_80197600(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 void func_801979A8(s32 arg0);
 s32 func_80197D30(D_801B0E14_Node *arg0);
@@ -1007,7 +1008,68 @@ static POLY_FT3 *func_801972CC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, PO
     return end;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80197354);
+static void func_80197354(func_80196BB4_arg0 *arg0, s32 *arg1) {
+    s32 count;
+    EffectEmitTexTri *rec;
+    s32 i;
+    D_801AFD2C_Struct *entry;
+    SVECTOR *vert;
+    s32 *data;
+    s32 random;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 scaled;
+    s32 value;
+
+    data = arg0->unk2C;
+    entry = arg0->unk28;
+    count = *data;
+    arg0->unk2C = data + 1;
+    // after the count, the list at unk2C holds EffectEmitTexTri records
+    rec = (EffectEmitTexTri *)(data + 1);
+    for (i = 0; i < count; i++, rec++, entry++) {
+        // the indices count words, but each one points at an SVECTOR
+        vert = (SVECTOR *)&arg1[rec->idx0];
+        x = vert->vx;
+        y = vert->vy;
+        z = vert->vz;
+        vert = (SVECTOR *)&arg1[rec->idx1];
+        x += vert->vx;
+        y += vert->vy;
+        z += vert->vz;
+        vert = (SVECTOR *)&arg1[(u16)rec->idx2uv2];
+        x += vert->vx;
+        y += vert->vy;
+        z += vert->vz;
+        random = rand();
+        x /= 3;
+        y /= 3;
+        z /= 3;
+        entry->unk0 = x;
+        entry->unk2 = y;
+        entry->unk4 = z;
+        z += 5050;
+        scaled = SquareRoot0(x * x + y * y + z * z) / 675;
+        entry->unk6 = scaled;
+        entry->unk8 = entry->unkA = entry->unkC = entry->unkE = 0;
+        entry->unk10 = 0;
+        entry->unk14 = 0;
+        entry->unk18 = 0;
+        value = (random & 7) * 24;
+        entry->unk1A = value;
+        // reusing x for this value is needed for the match
+        x = random % 190 + 10;
+        entry->unk12 = -x;
+        if (random & 1) {
+            entry->unk1A = -value;
+        }
+        entry->unk1C = 0;
+        entry->unk1E = (random * 2) & 0x70;
+    }
+    arg0->unk2C = (s32 *)rec;
+    arg0->unk28 = entry;
+}
 
 static void func_801975BC(func_80196BB4_arg0 *arg0) {
     s32 *data;
