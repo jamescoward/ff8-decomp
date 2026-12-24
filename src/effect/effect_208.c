@@ -6355,7 +6355,32 @@ void func_801AF694(void) {
 void func_801AF6C4(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_208/nonmatchings/effect_208", func_801AF6CC);
+void func_801AF6CC(void) {
+    RECT *rect;
+    u16 *pixels;
+    s32 value;
+
+    if (D_801E93DC->unk4A & D_801E93DC_STRUCT_UNK4A_FLAG_8000) {
+        // The match needs the script walked here; indexing it moves the second load down.
+        s16 *script = D_801E93F8 + 1;
+
+        value = *script++;
+        // The match needs the pointer added first; GET_OFFSET swaps the operands.
+        rect = (RECT *)((u8 *)D_801E93F8 + value);
+        value = *script << 4;
+        pixels = (u16 *)func_801A0000; // the start of this overlay, which the offset counts from
+        pixels = GET_OFFSET(u16, pixels, value);
+        D_801E93F8 += 3;
+    } else {
+        value = D_801E93F8[3]; // The match needs the width in the local used above.
+        // The rectangle is stored in the script itself.
+        rect = (RECT *)&D_801E93F8[1];
+        pixels = func_801A1604(value * D_801E93F8[4] * sizeof(u16));
+        D_801E93F4->unkB8[3].halfPtr = pixels;
+        D_801E93F8 += 5;
+    }
+    func_801A2894(rect, pixels);
+}
 
 void func_801AF790(void) {
 }
