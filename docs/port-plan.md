@@ -539,9 +539,14 @@ the ones the story needs in the summary.
    `firecavern.route` after it through the Fire Cavern: Ifrit is beaten and named, and the route ends with a save
    on the world map outside the cave (player at 29839 29350). `exam.route` goes on through the Garden, with a save in
    the dormitory, to the landing at Dollet, and `dollet.route` through the town and up the hill to the save point on
-   the ground floor of the comm tower (field 309). Next is the lift there (`cross 0`), Biggs and Wedge, Elvoret
-   (battle 29), and the way back to the beach. By hand, on the host, the lift, the scenes at the top and those
-   fights have been seen to work, up to a party that was too weak to win.
+   the ground floor of the comm tower (field 309). `tower.route` is the rest of the exam: the lift, Biggs, Wedge and
+   Elvoret, the 30 minutes back to the beach with the robot behind, and the Garden. `seed.route` has the results and
+   the ball, `training.route` the training centre with Granaldo, `timber.route` the train, and `dream.route` Laguna's
+   first dream and the way to the Forest Owls' base in Timber, with a save there (field 894). Each ends with a save.
+   Next is Rinoa's room (through field 895), and the plan to take the president's train.
+
+   The train to Timber crashed the port: sounds given by their address were never stopped, so the next room was
+   loaded over the train's.
 
    What the next route needs to know:
 
@@ -550,12 +555,18 @@ the ones the story needs in the summary.
    - A `-` as the last route reads lines by hand, and `where` and `frame` say where the game is. That is the
      quickest way to find the next steps.
    - Fights go differently in each run. With attacks alone the party lost to Ifrit once in three tries. With
-     a GF and the GF command for each of them (`fight 900 down`) it won each time so far.
+     a GF and the GF command for each of them (`fight 900 down`) it won each time so far. Elvoret and the robot can
+     still win. Put `saved` after a save, and the tool loads it after a lost battle and tries again.
+   - The robot can't be beaten. It breaks down for a while, and only then can the party escape: `flee`, or
+     `battles down flee` for the fights on the way. It catches a party that stands still.
    - `scene N` presses Cross until the player can move again. Use it rather than guess how long a scene is.
-   - `to ACTOR` and `walk` don't go round people. When someone stands in the way, walk to a place beside them first.
+   - `walk`, `exit` and `cross` go round people where the floor's triangles let them. Someone in a narrow place can
+     still stop them, and `to ACTOR` too: walk to a place beside them first.
    - Heal and save at each save point (a Tent, in the menu there). The party of the exam is weak: in one try it
      died on the hill without that.
    - Don't look for battles on the beach. The fish there hide in the sand, and those fights cost much HP.
+   - In a talk with a question, `scene` and `talk` always pick the first answer, and near a person or a draw point
+     their last press can start the talk again.
    - When Azahar and the host differ, suspect the port: the exits that threw the player back (#390) showed in
      Azahar only.
 
