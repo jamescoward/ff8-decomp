@@ -564,8 +564,8 @@ the ones the story needs in the summary.
    player walked, the field read the room behind it ahead, and the port stood still for 45 to 60 ms until it had it.
    The disc's worker reads now while the game goes on, as on the PS1, and a room's first picture takes 25 to 34 ms
    where it took 69 to 89. What still waits is what waits on the PS1, with the screen black.
-   **First job for track speed: the 3DS's buttons** (the owner, on 24 December 2026: going back "felt backwards").
-   The port maps them by position now. For the whole game, make them:
+   The 3DS's buttons are the owner's now (24 December 2026: going back "felt backwards" when they went by position).
+   The table is `ctr_set_buttons` in `port/runtime/3ds/ctr.c`, and scripts and routes go round it:
 
    | 3DS | PS1 | In FF8, with its standard controls |
    |---|---|---|
@@ -574,11 +574,18 @@ the ones the story needs in the summary.
    | X | Circle | open the menu |
    | Y | Square | challenge to cards |
 
-   Check the last column in the game first, and ask the owner if one is wrong. PSY-Z's `3ds_input.c` holds the
-   mapping: let the port hand it a table, since other programs use that library. Scripts and routes name PS1
-   buttons, so they must work as before. Look at Zell's Duel, Squall's trigger (R1) and the settings screen for
-   buttons, and at the pictures of PS1 buttons in the game's help and tutorials: report what no longer fits, and
-   don't change those yet. Update `port/README.md` and the kit's READ ME.
+   What no longer fits, since the game still draws the PS1's symbols (nothing of this is changed yet; the owner decides):
+
+   - A player has to know that the cross is A, the triangle B, the circle X and the square Y. All the texts and menus
+     take their symbols from the game's one table of icons (12 in a row from `ICON_BUTTON_L2`), so other pictures there
+     would mend every text at once.
+   - Up to Dollet these texts have one: "talk to them by pressing (square)" (rooms 137 and 174), "press (cross) to
+     select" (177), "(triangle) to Read On, (circle) to Quit" (235), and "(cross) to rest, (square) to change clothes"
+     (245). In 235 B reads on and X quits, which is the odd one. Later the buses in Deling City have "(triangle) to
+     get off".
+   - Zell's Duel shows its moves with the same symbols, and reads the four buttons and the d-pad. In the status menu and
+     the magazines it is the same. The settings screen's list of buttons still works, on the PS1's buttons.
+   - Squall's trigger is R1, so R, as before. Boosting a Guardian Force is Square, so Y.
 
 5. **The story, from NEW GAME on.** Play on from where the committed routes of `port/tools/play.py` end,
    through disc 1 in the order of the story, with nothing preset: on the host first, then the same route in
