@@ -60,9 +60,40 @@ typedef struct {
     /** 0x10 */ s32 unk10;
 } func_801A2128_arg0;
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ BattleEffectSlot *unk10[3];
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+    /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
+    /** 0x24 */ u8 pad24[0x64 - 0x24];
+} func_801A18CC_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ func_801A18CC_arg0 *unk10;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ s16 unk16;
+    /** 0x18 */ u8 pad18[0x1C - 0x18];
+    /** 0x1C */ BattleEffectSlot *unk1C;
+    /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ s16 unk26;
+    /** 0x28 */ s16 unk28;
+    /** 0x2A */ u8 pad2A[0x2C - 0x2A];
+} func_801A14FC_arg0;
+
 extern D_801A53D8_data D_801A53D8;
 
 extern D_801A53D8_data *D_801CE438;
+
+extern func_800B2A84_List D_801A5378;
 
 extern func_800B2A84_List D_801A53C8;
 
@@ -77,6 +108,8 @@ void *func_801A0604(func_801A0B44_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 static void *func_801A0B44(func_801A0B44_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 static s32 func_801A0E44(EffectMesh *arg0, u32 *arg1);
 static s32 func_801A0EDC(BattleEffectSlot *arg0);
+s32 func_801A14FC(func_801A14FC_arg0 *arg0);
+static void func_801A1818(func_801A18CC_arg0 *arg0, s32 arg1);
 s32 func_801A2128(func_801A2128_arg0 *arg0);
 
 static void func_801A0044(s16 arg0, MATRIX *arg1) {
@@ -205,7 +238,29 @@ INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A1418);
 
 INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A14FC);
 
-INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A1818);
+static void func_801A1818(func_801A18CC_arg0 *arg0, s32 arg1) {
+    func_801A14FC_arg0 *task;
+
+    task = func_800B2A84(&D_801A5378, func_801A14FC);
+    if (task != NULL) {
+        effectFillWords((s32 *)&task->unkC, 0, 8); // clears unkC to the end of the struct as words
+        task->unk10 = arg0;
+        task->unk1C = arg0->unk10[arg1];
+        task->unk16 = func_801A0EDC(task->unk1C);
+        task->unk28 = 8;
+        task->unk20 = arg1;
+        switch (arg1) {
+            case 0:
+                task->unk22 = 10;
+                task->unk14 = 15;
+                break;
+            case 1:
+                task->unk22 = 2;
+                task->unk14 = 15;
+                break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A18CC);
 
