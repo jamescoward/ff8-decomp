@@ -552,7 +552,8 @@ typedef struct {
     } unk44;
     /** 0x48 */ s32 unk48;
     /** 0x4C */ s16 *unk4C;
-    /** 0x50 */ u8 pad50[0x14];
+    /** 0x50 */ u8 pad50[0x10];
+    /** 0x60 */ D_801C5B3C_Struct *unk60;
     /** 0x64 */ union {
         s32 word;
         u16 *halfPtr;
@@ -563,7 +564,7 @@ typedef struct {
     /** 0x74 */ u8 pad74[0x4];
     /** 0x78 */ s32 unk78;
     /** 0x7C */ s32 unk7C;
-    /** 0x80 */ u8 pad80[0x10];
+    /** 0x80 */ VECTOR unk80;
     /** 0x90 */ D_801C5B20_Struct_Unk90 unk90;
     /** 0xA0 */ D_801C5B20_Struct_UnkA0 unkA0;
     /** 0xC0 */ D_801C5B30_Struct_Unk84 unkC0;

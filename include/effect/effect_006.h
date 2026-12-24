@@ -674,6 +674,20 @@ typedef struct {
 
 #define FUNC_80195074_UNK_100 0x100
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x60];
+    /** 0x60 */ D_801A75A0_Struct *unk60;
+    /** 0x64 */ u8 pad64[0x1C];
+    /** 0x80 */ VECTOR unk80;
+} func_801A1828_scratch;
+
+// The match needs one local for the file read, the vector found in it and the matrix built on the other path.
+typedef union {
+    s32 *words;
+    SVECTOR *sv;
+    MATRIX *mtx;
+} func_801A1828_from;
+
 extern u8 D_801A0000[];
 extern s32 D_801A31D4[D_801A31D4_COUNT];
 extern D_801A3200_Struct D_801A3200;
@@ -731,5 +745,6 @@ void func_80193758(void);
 
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0);
 void func_80195074(struct EffectAttachment *arg0);
+void func_801A1828(void);
 
 #endif

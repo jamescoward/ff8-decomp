@@ -265,6 +265,13 @@ typedef union {
     s32 word;
 } func_801A488C_value;
 
+// The match needs one local for the file read, the vector found in it and the matrix built on the other path.
+typedef union {
+    s32 *words;
+    SVECTOR *sv;
+    MATRIX *mtx;
+} func_801A6F28_from;
+
 static void func_8019008C(EffectAnimSet *arg0);
 static void func_801900DC(void);
 static void func_801900F0(void);
@@ -6915,7 +6922,82 @@ void func_801A6F04(void) {
     D_801C5B40 += 4;
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_801A6F28);
+void func_801A6F28(void) {
+    D_801C5B3C_Struct *entry;
+    D_801C5B3C_Struct *saved;
+    s16 *args;
+    s32 *file;
+    func_801A6F28_from from;
+    SVECTOR *to;
+    s32 x;
+    s32 y;
+    s32 z;
+
+    D_801C5B20->unk60 = D_801C5B3C;
+    D_801C5B3C = func_8019123C(D_801C5B40[1]);
+    if (!(D_801C5B24->unk4A & D_801C5B24_STRUCT_UNK4A_FLAG_8000)) {
+        args = D_801C5B3C->unkB8[1].ptr;
+        entry = func_8019123C(args[0]);
+        from.words = func_8019175C(args[1]);
+        file = func_8019175C(args[2]);
+        from.sv = GET_OFFSET(SVECTOR, from.words, from.words[5]);
+        to = GET_OFFSET(SVECTOR, file, file[5]);
+        // The match needs the index scaled to bytes in x and the pointer added first; indexing from or using
+        // GET_OFFSET changes the code.
+        x = D_801C5B40[2] * sizeof(SVECTOR);
+        from.sv = (SVECTOR *)((u8 *)from.sv + x);
+        to = (SVECTOR *)((u8 *)to + x);
+        x = to->vx - from.sv->vx;
+        D_801C5B20->unkD0.words[4] = x * entry->unk94.vx / 256 + from.sv->vx;
+        x = to->vy - from.sv->vy;
+        D_801C5B20->unkD0.words[5] = x * entry->unk94.vy / 256 + from.sv->vy;
+        x = to->vz - from.sv->vz;
+        D_801C5B20->unkD0.words[6] = x * entry->unk94.vz / 256 + from.sv->vz;
+        x = D_801C5B3C->unk8C.vx << 4;
+        D_801C5B20->unkD0.words[4] = D_801C5B20->unkD0.words[4] * x / 4096;
+        x = D_801C5B3C->unk8C.vy << 4;
+        D_801C5B20->unkD0.words[5] = D_801C5B20->unkD0.words[5] * x / 4096;
+        x = D_801C5B3C->unk8C.vz << 4;
+        D_801C5B20->unkD0.words[6] = D_801C5B20->unkD0.words[6] * x / 4096;
+        entry = func_8019123C(D_801C5B3C->unk9C);
+        x = (D_801C5B20->unkD0.words[4] + entry->unk94.vx) << 16;
+        // The match needs this update between the first two sums.
+        D_801C5B40 += 3;
+        y = (D_801C5B20->unkD0.words[5] + entry->unk94.vy) << 16;
+        z = (D_801C5B20->unkD0.words[6] + entry->unk94.vz) << 16;
+    } else {
+        entry = func_8019123C(D_801C5B3C->unk9C);
+        from.mtx = func_801914A0(&entry->unk8C, D_801C5B40[3]);
+        D_801C5B20->unk80.vx = D_801C5B3C->unk8C.vx << 4;
+        D_801C5B20->unk80.vy = D_801C5B3C->unk8C.vy << 4;
+        D_801C5B20->unk80.vz = D_801C5B3C->unk8C.vz << 4;
+        ScaleMatrix(from.mtx, &D_801C5B20->unk80);
+        from.mtx->t[0] = entry->unk94.vx;
+        from.mtx->t[1] = entry->unk94.vy;
+        from.mtx->t[2] = entry->unk94.vz;
+        SetRotMatrix(from.mtx);
+        SetTransMatrix(from.mtx);
+        RotTrans(&D_801C5B3C->unk94, (VECTOR *)from.mtx->t, &D_801C5B20->unk80.vx);
+        SetTransMatrix(from.mtx);
+        file = D_801C5B3C->unkD8;
+        from.sv = GET_OFFSET(SVECTOR, file, file[5]);
+        // The byte offset is needed here for the same reason as above.
+        x = D_801C5B40[2] * sizeof(SVECTOR);
+        RotTrans((SVECTOR *)((u8 *)from.sv + x), &D_801C5B20->unkF0.vec, &D_801C5B20->unkF0.vec.pad);
+        D_801C5B40 += 4;
+        x = D_801C5B20->unkF0.vec.vx << 16;
+        y = D_801C5B20->unkF0.vec.vy << 16;
+        z = D_801C5B20->unkF0.vec.vz << 16;
+    }
+    saved = D_801C5B20->unk60;
+    D_801C5B3C = saved;
+    saved->unk50[3].word = x;
+    saved->unk50[4].word = y;
+    saved->unk50[5].word = z;
+    // The match needs x reused for the table index.
+    x = saved->unk18.bytes[0];
+    D_801A8D5C[x]();
+}
 
 void func_801A72B4(void) {
 }
