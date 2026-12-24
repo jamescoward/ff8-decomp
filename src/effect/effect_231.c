@@ -23,6 +23,42 @@
 #include "effect/gte_func_801934CC.h"
 #include "peripherals/vibration.h"
 
+#define FUNC_801A4018_MASK_FF0000 0xFF0000
+
+#define FUNC_801A4018_MASK_FF00 0xFF00
+
+#define FUNC_801A4018_MASK_FF 0xFF
+
+#define FUNC_801A4018_MASK_7C00 0x7C00
+
+#define FUNC_801A4018_MASK_3E0 0x3E0
+
+#define FUNC_801A4018_MASK_1F 0x1F
+
+#define FUNC_801A4018_MAX 255
+
+#define FUNC_801A4018_SIZE 512
+
+typedef union {
+    s32 word;
+    BattleEffectSlot *slot;
+    BattleGfx *gfx;
+    u32 *ot;
+} func_801A4018_temp;
+
+typedef union {
+    struct EffectAttachment *attach;
+    s16 *ptr;
+} func_801A4018_src;
+
+typedef union {
+    s16 *halves;
+    s32 *words;
+    u8 *bytes;
+} func_801A4018_dst;
+
+void func_801A48C4(D_801D77F0_Struct_UnkBC_Struct *arg0, func_801A4018_view *arg1, s32 arg2);
+
 #define D_801D77F4_VALUE_7654 0x7654
 #define D_801D7800_FLAG_80 0x80
 #define D_801D7800_VALUE_FF 0xFF
@@ -2152,18 +2188,18 @@ void func_801A3B9C(void) {
 D_801D77F0_Struct_UnkBC_Struct *func_801A3BA4(s32 arg0) {
     s32 *data = func_801A16FC(arg0 & 0xFF);
     D_801D77F0_Struct_UnkBC_Struct *block = func_801A1604(sizeof(D_801D77F0_Struct_UnkBC_Struct));
-    D_801D77F0_Struct_UnkBC_Struct_Unk10 *attach = &block->unk10;
+    struct EffectAttachment *attach = &block->unk10.attach;
     EffectMesh *mesh = &block->unk30;
     struct EffectAttachment_unk00C *state;
     D_801D77F0_Struct_UnkBC_Struct_Unk40 *entry;
 
     block->unk8.half = arg0;
-    attach->unk4 = mesh;
+    attach->mesh = mesh;
     mesh->skeleton = (EffectSkeleton *)((u8 *)data + data[1]);
     mesh->parts = (u32 *)((u8 *)data + data[2]);
     mesh->unk008 = (u8 *)data + data[3];
     entry = &block->unk40;
-    state = &block->unk20;
+    state = &block->unk10.parts.unk10;
     block->unk40.words[6] = (208 << 16) | 320;
     block->unk40.words[5] = 0;
     entry->arg.unk1C.word = 0x808080;
@@ -2197,7 +2233,7 @@ D_801D77F0_Struct_UnkBC_Struct *func_801A3C7C(BattleEffectSlot *arg0) {
     entry->arg.unk10 = -1;
     block->unk0 = 0;
     block->unk2 = 0;
-    block->unk20.unk0.bytes[1] = 0;
+    block->unk10.parts.unk10.unk0.bytes[1] = 0;
     return block;
 }
 #else
@@ -2206,8 +2242,8 @@ INCLUDE_ASM("asm/ovl/effect_231/nonmatchings/effect_231", func_801A3C7C);
 
 // The match needs a return type here, but the original returns no value and no caller uses one.
 s32 func_801A3D0C(D_801D77F0_Struct_UnkBC_Struct *arg0) {
-    struct EffectAttachment *attach = (struct EffectAttachment *)&arg0->unk10;
-    struct EffectAttachment_unk00C *state = &arg0->unk20;
+    struct EffectAttachment *attach = &arg0->unk10.attach;
+    struct EffectAttachment_unk00C *state = &arg0->unk10.parts.unk10;
 
     if (D_801D77D8->unk45 == 0 && !(arg0->unk2 & D_801D77F0_STRUCT_UNKBC_UNK2_FLAG_1) &&
         (arg0->unk0 == 0 || !(arg0->unk2 & D_801D77F0_STRUCT_UNKBC_UNK2_FLAG_2))) {
@@ -2236,7 +2272,7 @@ void func_801A3DF0(D_801D77F0_Struct_UnkBC_Struct *arg0) {
 void func_801A3E3C(D_801D77F0_Struct_UnkBC_Struct *arg0) {
     BattleEffectSlot *slot = arg0->unkC;
 
-    memcpy(&arg0->unk10, &slot->unk060, sizeof(arg0->unk10));
+    memcpy(&arg0->unk10, &slot->unk060, sizeof(arg0->unk10.parts.unk0));
     arg0->unk30 = *slot->unk060.mesh;
 }
 
@@ -2299,13 +2335,223 @@ void func_801A4008(void) {
 void func_801A4010(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_231/nonmatchings/effect_231", func_801A4018);
+void func_801A4018(void) {
+    s16 *stream;
+    func_800BB368_out *out;
+    s32 value;
+    BattleEffectSlot *slot = D_801D77E4->unk60[D_801D77F0->unk18.bytes[3]];
+    EffectMesh *mesh = slot->unk060.mesh;
+    func_801A4018_view *view;
+    EffectJoint *joints;
+    s32 i;
+    s32 count;
+    D_801D77F0_Struct_UnkBC_Struct *block;
+    func_800BB1B4_arg1 *entry;
+    u32 *parts;
+    func_801A4018_dst dst;
+    func_801A4018_src src;
+    MATRIX *matrix;
+    D_801D77F0_Struct *target;
+    u8 *color;
+    func_801A4018_temp temp;
+    s32 other;
+    s32 red;
+    s32 green;
+    s32 range;
+    s32 scale;
+    EffectSkeleton *skeleton;
+    u8 *palette;
+    s32 channel;
+    s32 j;
+    s32 k;
+    s32 jointCount;
+
+    D_801D77D4->unk60 = D_801D77F0->unk94.vx;
+    D_801D77D4->unk64.word = D_801D77F0->unk94.vy;
+    D_801D77D4->unk68 = D_801D77F0->unk94.vz;
+    if (D_801D77F0->unkB8[1].unkBCPtr == NULL) {
+        temp.slot = slot;
+        temp.slot->flags |= BATTLE_SLOT_FLAG_UNK04;
+        D_801D77F0->unkB8[1].unkBCPtr = func_801A3C7C(temp.slot);
+        view = D_801D77DC->unk74.viewPtr;
+        D_801D77F0->unkB8[2].viewPtr = view;
+        view->unk4 = view->unk200;
+        value = 0;
+        block = D_801D77F0->unkB8[1].unkBCPtr;
+        src.attach = &block->unk10.attach;
+        func_800BC420(src.attach);
+        func_800BD1B4(src.attach, &temp.slot->mtx);
+        skeleton = mesh->skeleton;
+        parts = mesh->parts;
+        joints = skeleton->joints;
+        dst.halves = view->unk4;
+        count = *parts++;
+        for (i = 0; i < count; i++) {
+            stream = (s16 *)((u8 *)mesh->parts + *parts++);
+            jointCount = *stream++;
+            for (j = 0; j < jointCount; j++) {
+                matrix = &joints[*stream++].mtx;
+                SetRotMatrix(matrix);
+                SetTransMatrix(matrix);
+                view->unk10[value++] = dst.bytes - (u8 *)view->unk4;
+                k = *stream++;
+                src.ptr = stream;
+
+                for (; k > 0; k--) {
+                    D_801D77D4->unkD0.sv.vx = src.ptr[0];
+                    D_801D77D4->unkD0.sv.vy = src.ptr[1];
+                    D_801D77D4->unkD0.sv.vz = src.ptr[2];
+                    RotTrans(&D_801D77D4->unkD0.sv, &D_801D77D4->unkF0.vec, &D_801D77D4->unkF0.vec.pad);
+                    temp.word = D_801D77D4->unkF0.vec.vx - D_801D77D4->unk60;
+                    other = D_801D77D4->unkF0.vec.vy - D_801D77D4->unk64.word;
+                    temp.word = SquareRoot0(temp.word * temp.word + other * other);
+                    other = D_801D77D4->unkF0.vec.vz - D_801D77D4->unk68;
+                    *dst.halves = SquareRoot0(temp.word * temp.word + other * other);
+                    src.ptr += 3;
+                    dst.halves++;
+                }
+                stream = src.ptr;
+            }
+            stream = (s16 *)(((intrptr_t)stream + 3) & ~3);
+            temp.word = *stream++;
+            other = *stream;
+            temp.word *= sizeof(func_801A48C4_triangle);
+            other *= sizeof(func_801A48C4_quad);
+            stream += 5;
+            stream = GET_OFFSET(s16, stream, temp.word + other);
+        }
+        temp.word = dst.bytes - (u8 *)view->unk4;
+        dst.halves += 2;
+        dst.words = (s32 *)((intrptr_t)dst.words & ~3);
+        view->unk0 = temp.word / 2;
+        view->unkC = dst.bytes;
+        src.ptr = D_801D77F0->unkB8[0].ptr;
+        view->unk8 = src.ptr[1];
+        func_801A1AA8(src.ptr[0]);
+
+        src.ptr = (s16 *)D_801D77D4->unkF0.fields.unkC.halfPtr;
+
+        for (range = 0; range < FUNC_801A4018_SIZE; range += sizeof(s16)) {
+            temp.word = *(s16 *)((u8 *)src.ptr + range);
+            other = (temp.word & FUNC_801A4018_MASK_1F) << 3;
+            dst.bytes[0] = other;
+            other = (temp.word & FUNC_801A4018_MASK_3E0) >> 2;
+            dst.bytes[1] = other;
+            other = (temp.word & FUNC_801A4018_MASK_7C00) >> 7;
+            dst.bytes[2] = other;
+            dst.words++;
+        }
+        func_801A1604(dst.bytes - D_801D77F0->unkB8[2].bytePtr);
+    }
+    view = D_801D77F0->unkB8[2].viewPtr;
+    target = func_801A11DC(view->unk8);
+    temp.word = slot->unk028.word;
+    range = D_801D77F0->unk8C.vx;
+    scale = D_801D77F0->unk8C.vy;
+    value = D_801D77F0->unk8C.vz;
+    red = (temp.word & FUNC_801A4018_MASK_FF) + target->unk94.vx;
+    if (red > FUNC_801A4018_MAX) {
+        red = FUNC_801A4018_MAX;
+    } else if (red < 0) {
+        red = 0;
+    }
+    green = ((temp.word & FUNC_801A4018_MASK_FF00) >> 8) + target->unk94.vy;
+    if (green > FUNC_801A4018_MAX) {
+        green = FUNC_801A4018_MAX;
+    } else if (green < 0) {
+        green = 0;
+    }
+    other = ((temp.word & FUNC_801A4018_MASK_FF0000) >> 16) + target->unk94.vz;
+    if (other > FUNC_801A4018_MAX) {
+        other = FUNC_801A4018_MAX;
+    } else if (other < 0) {
+        other = 0;
+    }
+
+    D_801D77D4->unk70 = D_801D77DC->unk74.word;
+    dst.words = (s32 *)D_801D77D4->unk70;
+    src.ptr = view->unk4;
+    k = view->unk0;
+    palette = view->unkC;
+    for (; k > 0; k--) {
+        temp.word = *src.ptr;
+        if (temp.word >= range) {
+            *dst.words = 0;
+        } else {
+            channel = ((temp.word << 8) / range + value) & FUNC_801A4018_MASK_FF;
+            channel *= 4;
+            temp.word = 4096 - (temp.word << 12) / range;
+            color = &palette[channel];
+            temp.word = temp.word * scale / 256;
+            channel = color[0] * temp.word / 4096;
+            channel += red;
+            if (channel > FUNC_801A4018_MAX) {
+                channel = FUNC_801A4018_MAX;
+            }
+            dst.bytes[0] = channel;
+            channel = color[1] * temp.word / 4096;
+            channel += green;
+            if (channel > FUNC_801A4018_MAX) {
+                channel = FUNC_801A4018_MAX;
+            }
+            dst.bytes[1] = channel;
+            channel = color[2] * temp.word / 4096;
+            channel += other;
+            if (channel > FUNC_801A4018_MAX) {
+                channel = FUNC_801A4018_MAX;
+            }
+            dst.bytes[2] = channel;
+        }
+        dst.words++;
+        src.ptr++;
+    }
+    value = 0;
+    block = D_801D77F0->unkB8[1].unkBCPtr;
+    src.attach = &block->unk10.attach;
+    entry = &block->unk40.arg;
+    mesh = &block->unk30;
+    entry->unk04 = (func_800BB368_out *)(D_801D77DC->unk74.ptr + view->unk0 * 4);
+    func_801A3E3C(D_801D77F0->unkB8[1].unkBCPtr);
+    func_800BC420(src.attach);
+    func_800BBE48(slot);
+    CompMatrix(&D_801D7980[0].mtx, &slot->mtx, D_801D77D4->unkD0.parts.unk10);
+    func_800BD1B4(src.attach, D_801D77D4->unkD0.parts.unk10);
+    skeleton = block->unk30.skeleton;
+    parts = mesh->parts;
+    joints = skeleton->joints;
+    count = *parts++;
+    SetFarColor(entry->unk1C.byte.unk1C, entry->unk1C.byte.unk1D, entry->unk1C.byte.unk1E);
+    for (i = 0; i < count; i++) {
+        stream = (s16 *)((u8 *)mesh->parts + *parts++);
+        if (entry->unk20 & (1 << i)) {
+            out = entry->unk04;
+            jointCount = *stream++;
+            for (j = 0; j < jointCount; j++) {
+                matrix = &joints[*stream++].mtx;
+                SetRotMatrix(matrix);
+                SetTransMatrix(matrix);
+                func_800BB368(&stream, &out);
+            }
+            stream = (s16 *)(((intrptr_t)stream + 3) & ~3);
+            entry->unk08 = *stream++;
+            entry->unk0A = *stream++;
+            entry->unk0C = *stream++;
+            entry->unk0E = *stream;
+            stream += 3;
+            entry->unk00 = stream;
+            func_801A48C4(D_801D77F0->unkB8[1].unkBCPtr, D_801D77F0->unkB8[2].viewPtr, value++);
+        }
+    }
+    temp.gfx = D_800FA5E8;
+    temp.ot = temp.gfx->unk4064;
+    D_801D77DC->unk7C = func_800BC060(slot, temp.ot, 31, D_801D77DC->unk7C);
+}
 
 #ifdef NON_MATCHING
-static void func_801A48C4(D_801D77F0_Struct_UnkBC_Struct *arg0, s16 *arg1, s32 arg2) {
+void func_801A48C4(D_801D77F0_Struct_UnkBC_Struct *arg0, func_801A4018_view *arg1, s32 arg2) {
     func_800BB1B4_arg1 *mesh = &arg0->unk40.arg;
     func_800BB368_out *vertices = mesh->unk04;
-    s32 *colors = (s32 *)(D_801D77DC->unk74.ptr + arg1[arg2 + 8] * sizeof(s16));
+    s32 *colors = (s32 *)(D_801D77DC->unk74.ptr + arg1->unk10[arg2] * sizeof(s16));
     func_801A48C4_triangle *triangle = (func_801A48C4_triangle *)mesh->unk00;
     func_801A48C4_quad *quad;
     POLY_GT3 *poly3 = (POLY_GT3 *)D_801D77DC->unk7C;
@@ -6310,7 +6556,7 @@ void func_801ADCF4(void) {
         if (parent.block == NULL) {
             goto skip; // Putting the code at skip here and returning breaks the match.
         }
-        attach = (struct EffectAttachment *)&parent.block->unk10; // the block ends before unk00C, which isn't read here
+        attach = &parent.block->unk10.attach;
         parent.mtx = NULL;
     }
     if (D_801D77D8->unk4A & D_801D77D8_STRUCT_UNK4A_FLAG_800) {
