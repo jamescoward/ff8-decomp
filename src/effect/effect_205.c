@@ -29,6 +29,26 @@
 
 #define FUNC_80195108_POINTS_COUNT 9
 
+// func_801954A8 saves the start position of its target in the entry, where D_801B5528_Struct has padding and unkB8.
+typedef struct {
+    /** 0x00 */ u8 pad0[0xA8];
+    /** 0xA8 */ SVECTOR unkA8;
+    /** 0xB0 */ u8 padB0[0x10];
+    /** 0xC0 */ SVECTOR unkC0;
+} func_801954A8_entry;
+
+// func_801954A8 lays the middle of D_801B550C_Struct out differently: its two matrices overlap the shared fields.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x80];
+    /** 0x80 */ SVECTOR unk80;
+    /** 0x88 */ u8 pad88[0x14];
+    /** 0x9C */ s32 unk9C;
+    /** 0xA0 */ MATRIX unkA0;
+    /** 0xC0 */ SVECTOR unkC0;
+    /** 0xC8 */ u8 padC8[0x18];
+    /** 0xE0 */ MATRIX unkE0;
+} func_801954A8_view;
+
 typedef struct {
     /** 0x00 */ u8 pad0[0xB0];
     /** 0xB0 */ union {
@@ -2956,7 +2976,61 @@ void func_80195108(BattleEffectSlot *arg0, MATRIX *arg1, SVECTOR *arg2, s32 arg3
 INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_80195108);
 #endif
 
+#ifdef NON_MATCHING
+void func_801954A8(void) {
+    BattleEffectSlot *slot = D_801B551C->unk60[D_801B5528->unk18.bytes[3]];
+    D_801B5528_Struct *target;
+    D_801B5528_Struct_UnkBC_Struct *block;
+    func_801954A8_entry *entry;
+    func_801954A8_view *view;
+    func_800BB1B4_arg1 *arg;
+    SVECTOR *base;
+    u32 *ot;
+    s32 packet;
+
+    if (D_801B5528->unkB8[1].unkBCPtr == NULL) {
+        slot->flags |= BATTLE_SLOT_FLAG_UNK04;
+        target = func_801911DC(D_801B5528->unkB8[0].ptr[0]);
+        entry = (func_801954A8_entry *)D_801B5528;
+        *(s32 *)&entry->unkC0.vx = *(s32 *)&target->unk94.vx;
+        entry->unkC0.vz = target->unk94.vz;
+        *(s32 *)&entry->unkA8.vx = *(s32 *)&target->unk8C.vx;
+        entry->unkA8.vz = target->unk94.vz;
+        D_801B5528->unkB8[1].unkBCPtr = func_8019446C(slot);
+    }
+    target = func_801911DC(D_801B5528->unkB8[0].ptr[0]);
+    entry = (func_801954A8_entry *)D_801B5528;
+    view = (func_801954A8_view *)D_801B550C;
+    base = &D_801B551C->unkD8[D_801B5528->unk18.bytes[3]].sv;
+    view->unk80.vx = base->vx + (target->unk8C.vx - entry->unkA8.vx);
+    view->unk80.vy = base->vy + (target->unk8C.vy - entry->unkA8.vy);
+    view->unk80.vz = base->vz + (target->unk94.vz - entry->unkA8.vz);
+    func_80191440(&view->unk80, 1);
+    base = &D_801B551C->unk84[D_801B5528->unk18.bytes[3]].sv;
+    entry = (func_801954A8_entry *)D_801B5528;
+    RotMatrix(&target->unk8C, &((func_801954A8_view *)D_801B550C)->unkA0);
+    gte_ldtr((s32)target->unk94.vx, (s32)target->unk94.vy, (s32)target->unk94.vz);
+    SetRotMatrix(&((func_801954A8_view *)D_801B550C)->unkA0);
+    view = (func_801954A8_view *)D_801B550C;
+    view->unkC0.vx = base->vx - entry->unkC0.vx;
+    view->unkC0.vy = base->vy - entry->unkC0.vy;
+    view->unkC0.vz = base->vz - entry->unkC0.vz;
+    RotTrans(&view->unkC0, (VECTOR *)view->unkE0.t, &view->unk9C);
+    view = (func_801954A8_view *)D_801B550C;
+    CompMatrix(&D_801B56B8[0].mtx, &view->unkE0, &view->unkE0);
+    block = D_801B5528->unkB8[1].unkBCPtr;
+    func_8019462C(block);
+    func_800BD1B4((struct EffectAttachment *)&block->unk10, &((func_801954A8_view *)D_801B550C)->unkE0);
+    arg = &block->unk40.arg;
+    ot = D_801B5510->unk4C;
+    packet = D_801B5514->unk7C;
+    arg->unk04 = D_801B5514->unk74.structPtr;
+    D_801B5514->unk7C = func_800BB1B4(&block->unk30, arg, ot, 4, packet);
+    func_800BC420((struct EffectAttachment *)&block->unk10);
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_801954A8);
+#endif
 
 void func_80195748(void) {
 }
