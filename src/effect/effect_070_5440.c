@@ -16,6 +16,7 @@
 #include "psxsdk/libgte.h"
 #include "psxsdk/libgpu.h"
 #include "psxsdk/inline_c.h"
+#include "effect/gte_func_801A459C.h"
 #include "battle/bc_object14.h"
 #include "peripherals/vibration.h"
 #include "effect.h"
@@ -29,6 +30,17 @@
 #define FUNC_801A5A6C_GTE_FLAGS 0x60000
 
 void func_801A5478(s32 arg0);
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[0x2];
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ u8 pad12[0x2];
+    /** 0x14 */ u32 unk14;
+} func_801A65DC_work;
 
 typedef struct {
     /** 0x0 */ s16 unk0;
@@ -186,6 +198,7 @@ s32 func_801A7DB8(func_801A7DB8_arg0 *arg0);
 
 void func_801A5580(void);
 void func_801A6F64(func_801A6F64_arg0 *arg0, func_801A6F64_arg0 *arg1, s32 arg2);
+void func_801A65DC(BattleEffectSlot *arg0, s16 *arg1);
 s32 func_801A6A68(func_801A6A68_arg0 *arg0);
 s32 func_801A6D08(func_801A6A68_arg0 *arg0);
 s32 func_801A705C(func_801A705C_arg0 *arg0);
@@ -646,7 +659,66 @@ void func_801A657C(void) {
     }
 }
 
+#ifdef NON_MATCHING
+void func_801A65DC(BattleEffectSlot *arg0, s16 *arg1) {
+    func_801A65DC_work *work;
+    EffectJoint *joints;
+    EffectMesh *mesh;
+    u32 *part;
+    s16 *stream;
+    SVECTOR out;
+    s32 parts;
+    s32 groups;
+    s32 count;
+    s32 i;
+    s32 j;
+
+    func_800BD1B4(&arg0->unk060, &arg0->mtx);
+    work = func_800B3698(sizeof(func_801A65DC_work));
+    work->unk4 = -0x10000;
+    work->unk0 = 0x10000;
+    work->unk14 = arg0->unk07C;
+    joints = arg0->unk060.mesh->skeleton->joints;
+    work->unk8 = 0;
+    work->unkC = ONE;
+    mesh = arg0->unk060.mesh;
+    part = mesh->parts;
+    parts = *part++;
+    for (i = 0; i < parts; i++) {
+        stream = (s16 *)((u8 *)mesh->parts + *part++);
+        if (work->unk14 & (1 << i)) {
+            groups = *stream++;
+            for (j = 0; j < groups; j++) {
+                MATRIX *mtx = &joints[*stream++].mtx;
+
+                gte_SetRotMatrix(mtx);
+                gte_SetTransMatrix(mtx);
+                count = *stream++;
+                while (--count != -1) {
+                    gte_func_801A459C(stream);
+                    gte_rtps();
+                    stream += 3;
+                    // The original stores only the second half, for which the SDK has no macro.
+                    gte_stsv(&out);
+                    work->unk10 = out.vy;
+                    if (work->unk10 < work->unk0) {
+                        work->unk0 = work->unk10;
+                    }
+                    if (work->unk10 > work->unk4) {
+                        work->unk4 = work->unk10;
+                    }
+                }
+            }
+        }
+    }
+    arg1[0] = work->unk4;
+    arg1[1] = work->unk0;
+    func_800B36B8(sizeof(func_801A65DC_work));
+    func_800BC420(&arg0->unk060);
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_070/nonmatchings/effect_070_5440", func_801A65DC);
+#endif
 
 void func_801A6800(BattleEffectSlot *arg0, SVECTOR *arg1, SVECTOR *arg2, s16 arg3) {
     struct EffectAttachment *attach;
