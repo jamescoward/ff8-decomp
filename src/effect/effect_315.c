@@ -3,7 +3,8 @@
  * @brief Fake President Death
  */
 #include "common.h"
-#include "battle/bc_object10.h"
+#include "effect.h"
+#include "effect/effect_315.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/inline_c.h"
 
@@ -116,19 +117,77 @@ typedef struct {
     /** 0x0E */ s16 unkE;
 } D_801DB238_Node;
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+    /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
+} D_801DC058_Node;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ u8 pad16[0x18 - 0x16];
+} D_801DC078_Entry;
+
+#define D_801DB218_COUNT 2
+#define D_801DB248_COUNT 100
+#define D_801DC078_COUNT 200
+
+extern u8 D_801A74E8[];
+extern u8 D_801A7624[];
+extern EffectAnimSet *D_801DB208;
+extern s32 D_801DB20C;
+extern s32 D_801DB210;
+extern D_801DB238_Node D_801DB218[D_801DB218_COUNT];
 extern func_800B2A84_List D_801DB238;
+extern D_801DC058_Node D_801DB248[D_801DB248_COUNT];
 extern func_800B2A84_List D_801DC058;
 extern u8 *D_801DC068;
 extern s32 D_801DC06C; // a packet pointer, kept as the integer func_800CBC68 takes and returns
+extern D_801DC078_Entry D_801DC078[D_801DC078_COUNT];
 
 static func_801A36C4_prim *func_801A200C(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static func_801A36C4_prim *func_801A2514(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static func_801A36C4_prim *func_801A2B14(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static func_801A36C4_prim *func_801A305C(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
+s32 func_801A6A44(D_801DC058_Node *arg0);
 static s32 func_801A73F4(D_801DB238_Node *arg0);
 static s32 func_801A744C(D_801DB238_Node *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A0000);
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    D_801DB238_Node *task;
+    D_801DC058_Node *node;
+    s32 i;
+
+    D_801DC068 = D_801A7624;
+    D_801DB208 = arg0;
+    D_801DB20C = arg0->anims->parts->half[0].unk0;
+    D_801DB210 = arg0->slot;
+    func_800B2A00(&D_801DB238, D_801DB218, sizeof(D_801DB238_Node), D_801DB218_COUNT);
+    task = func_800B2A84(&D_801DB238, func_801A744C);
+    task->unkC = 0;
+    func_800B2A00(&D_801DC058, D_801DB248, sizeof(D_801DC058_Node), D_801DB248_COUNT);
+    node = func_800B2A84(&D_801DC058, func_801A6A44);
+    node->unkC = 0;
+    for (i = 0; i < D_801DC078_COUNT; i++) {
+        D_801DC078[i].unk0 = 0;
+    }
+    func_800C3BE0(D_801A74E8);
+    func_800BB084(D_801A7624);
+    return &D_801DB238;
+}
 
 INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A0104);
 
