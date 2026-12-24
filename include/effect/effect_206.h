@@ -736,6 +736,7 @@ typedef union {
         /** 0x00 */ s32 *unk0;
         /** 0x04 */ func_800BB368_out *unk4;
     } pointers;
+    D_801C5B3C_Struct *structPtr;
 } D_801C5B20_Struct_Unk80;
 
 typedef struct {

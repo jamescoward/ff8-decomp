@@ -588,6 +588,22 @@ typedef struct {
     /** 0x60 */ MATRIX unk60;
 } func_8019584C_view;
 
+// func_80198210 keeps vectors in a row from 0xB0, where D_801C5B20_Struct has the end of unkA0, unkC0 and unkD0.
+// unkE0 is a vector and a matrix in turn, and its last word takes the flag RotTransSV writes.
+typedef struct {
+    /** 0x00 */ u8 pad0[0xB0];
+    /** 0xB0 */ SVECTOR unkB0;
+    /** 0xB8 */ u8 padB8[0x8];
+    /** 0xC0 */ SVECTOR unkC0;
+    /** 0xC8 */ u8 padC8[0x8];
+    /** 0xD0 */ SVECTOR unkD0;
+    /** 0xD8 */ u8 padD8[0x8];
+    /** 0xE0 */ union {
+        SVECTOR sv;
+        MATRIX mtx;
+    } unkE0;
+} func_80198210_view;
+
 typedef struct {
     /** 0x0 */ s32 unk0;
     /** 0x4 */ u16 unk4;
@@ -3561,7 +3577,109 @@ INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80196E80);
 
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_801974C4);
 
+#ifdef NON_MATCHING
+void func_80198210(void) {
+    BattleEffectSlot *slot = D_801C5B30->unk60[D_801C5B3C->unk18.bytes[3]];
+    func_80198210_view *view;
+    D_801C5B3C_Struct *entry;
+    SVECTOR *sv;
+    s32 count;
+    s32 value;
+    s32 start;
+    s32 i;
+
+    slot->flags |= BATTLE_SLOT_FLAG_UNK1000;
+    D_801C5B20->unk80.vec.vy = D_801C5B3C->unkB8[0].ptr[1];
+    sv = (SVECTOR *)D_801C5B30->unk120[D_801C5B3C->unk18.bytes[3]];
+    slot->unk094 = sv->vx * D_801C5B20->unk80.vec.vy >> 12;
+    slot->unk096 = sv->vy * D_801C5B20->unk80.vec.vy >> 12;
+    slot->unk098 = sv->vz * D_801C5B20->unk80.vec.vy >> 12;
+    sv = &D_801C5B30->unk84[D_801C5B3C->unk18.bytes[3]].sv;
+    D_801C5B20->unkA0.sv.vy = 0;
+    D_801C5B20->unkA0.sv.vx = sv->vx * D_801C5B20->unk80.vec.vy >> 12;
+    D_801C5B20->unkA0.sv.vz = ((sv->vz + 2048) * D_801C5B20->unk80.vec.vy >> 12) - 1024;
+    D_801C5B20->unk6C = -D_801C5B20->unkA0.sv.vz;
+    D_801C5B20->unk80.structPtr = D_801C5B3C;
+    D_801C5B20->unk64.word = D_801C5B3C->unk8C.vy << 4;
+    D_801C5B3C = func_8019123C(D_801C5B3C->unkB8[0].ptr[0]);
+    entry = func_8019123C(D_801C5B3C->unk9C);
+    D_801C5B20->unk60.word = (u16)D_801C5B3C->unkB8[0].ptr[2];
+    value = D_801C5B20->unk64.word + D_801C5B20->unk6C;
+    start = -entry->unk94.vz;
+    D_801C5B20->unk68 = start;
+    view = (func_80198210_view *)D_801C5B20;
+    if (start >= value) {
+        slot->pos.vy = 0;
+        slot->pos.vz = start - value - D_801C5B20->unk68;
+        slot->unkC = 0;
+        slot->pos.vx = D_801C5B20->unkA0.sv.vx;
+    } else if (value < start + D_801C5B20->unk60.word * 32) {
+        value -= start;
+        count = value / D_801C5B20->unk60.word;
+        view->unkB0.vx = 0;
+        view->unkB0.vy = 0;
+        view->unkB0.vz = -(value % D_801C5B20->unk60.word);
+        view->unkC0.vx = 0;
+        view->unkC0.vy = 0;
+        view->unkC0.vz = -D_801C5B20->unk60.word;
+        view->unkD0.vx = 0;
+        view->unkD0.vy = 0;
+        view->unkD0.vz = 0;
+        view->unkE0.sv.vx = 0;
+        view->unkE0.sv.vy = 0;
+        view->unkE0.sv.vz = 0;
+        view->unkE0.sv.pad = 0;
+        for (i = 0; i <= count; i++) {
+            view = (func_80198210_view *)D_801C5B20;
+            view->unkD0.vx += D_801C5B3C->unk8C.vy;
+            gte_ldtr((s32)view->unkE0.sv.vx, (s32)view->unkE0.sv.vy, (s32)view->unkE0.sv.vz);
+            RotMatrix(&view->unkD0, &view->unkE0.mtx);
+            SetRotMatrix(&view->unkE0.mtx);
+            RotTransSV(&view->unkC0, &view->unkE0.sv, &view->unkE0.mtx.t[2]);
+        }
+        view = (func_80198210_view *)D_801C5B20;
+        RotTransSV(&view->unkB0, &view->unkC0, &view->unkE0.mtx.t[2]);
+        slot->pos.vy = view->unkC0.vy;
+        slot->pos.vz = view->unkC0.vz - D_801C5B20->unk68;
+        slot->pos.vx = D_801C5B20->unkA0.sv.vx;
+        slot->unkC = -view->unkD0.vx;
+    } else {
+        view->unkC0.vx = 0;
+        view->unkC0.vy = 0;
+        view->unkC0.vz = -D_801C5B20->unk60.word;
+        view->unkD0.vx = 0;
+        view->unkD0.vy = 0;
+        view->unkD0.vz = 0;
+        view->unkE0.sv.vx = 0;
+        view->unkE0.sv.vy = 0;
+        view->unkE0.sv.vz = 0;
+        view->unkE0.sv.pad = 0;
+        for (i = 0; i < 32; i++) {
+            view = (func_80198210_view *)D_801C5B20;
+            view->unkD0.vx += D_801C5B3C->unk8C.vy;
+            gte_ldtr((s32)view->unkE0.sv.vx, (s32)view->unkE0.sv.vy, (s32)view->unkE0.sv.vz);
+            RotMatrix(&view->unkD0, &view->unkE0.mtx);
+            SetRotMatrix(&view->unkE0.mtx);
+            RotTransSV(&view->unkC0, &view->unkE0.sv, &view->unkE0.mtx.t[2]);
+        }
+        value -= D_801C5B20->unk68 + D_801C5B20->unk60.word * 32;
+        slot->pos.vz = D_801C5B20->unk60.word + value - D_801C5B20->unk68;
+        slot->pos.vy = ((func_80198210_view *)D_801C5B20)->unkE0.sv.vy;
+        slot->unkC = 0x800;
+        slot->pos.vx = D_801C5B20->unkA0.sv.vx;
+    }
+    entry = D_801C5B20->unk80.structPtr;
+    entry->unk94.vx = slot->pos.vx;
+    entry->unk50[3].word = slot->pos.vx << 16;
+    entry->unk94.vy = slot->pos.vy;
+    entry->unk50[4].word = slot->pos.vy << 16;
+    entry->unk94.vz = slot->pos.vz;
+    entry->unk50[5].word = slot->pos.vz << 16;
+    D_801C5B3C = entry;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80198210);
+#endif
 
 #ifdef NON_MATCHING
 void func_801986A0(void) {
