@@ -5893,7 +5893,34 @@ INCLUDE_ASM("asm/ovl/effect_223/nonmatchings/effect_223", func_801AE21C);
 void func_801AE284(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_223/nonmatchings/effect_223", func_801AE28C);
+void func_801AE28C(void) {
+    RECT *rect;
+    u8 *src;
+    u8 *dst;
+    s32 size;
+    s32 i;
+
+    func_801A19E4(D_801BFD98[1]);
+    rect = D_801BFD78->unkF0.fields.unk0.rectPtr;
+    size = rect->w * rect->h * sizeof(u16);
+    src = (u8 *)D_801BFD78->unkF0.fields.unkC.halfPtr;
+    // The match needs the start of this overlay, which the offset counts from, in dst first.
+    dst = (u8 *)func_801A0000;
+    dst = GET_OFFSET(u8, dst, (D_801BFD98[2] << 4));
+    // The casts are needed for the match; comparing the pointers themselves is unsigned.
+    if ((intrptr_t)src < (intrptr_t)dst) {
+        // Copies backwards because the two blocks can overlap. The original never copies the first word here.
+        // The match needs size reused as the index.
+        for (size -= sizeof(s32); size > 0; size -= sizeof(s32)) {
+            *(s32 *)&dst[size] = *(s32 *)&src[size];
+        }
+    } else {
+        for (i = 0; i < size; i += sizeof(s32)) {
+            *(s32 *)&dst[i] = *(s32 *)&src[i];
+        }
+    }
+    D_801BFD98 += 3;
+}
 
 static s32 func_801AE378(void) {
     s32 result;
