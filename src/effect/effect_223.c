@@ -12,6 +12,7 @@
 #include "battle/bc_object1.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
 #include "effect/effect_223.h"
 #include "cd.h"
@@ -23,6 +24,12 @@
 #include "effect/gte_func_801934CC.h"
 #include "peripherals/vibration.h"
 #include "battle/bc_object14.h"
+
+// The match needs one local for both the entry and the list of parts.
+typedef union {
+    D_801BFD94_Struct *entry;
+    SubEntry *parts;
+} func_801A57A0_source;
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x60];
@@ -2586,7 +2593,37 @@ void func_801A5790(void) {
 void func_801A5798(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_223/nonmatchings/effect_223", func_801A57A0);
+void func_801A57A0(void) {
+    s32 value; // the match needs one local for both the frame count and the limit worked out from it
+    s32 index;
+    func_801A57A0_source source;
+    s32 count;
+    EffectAnim *anim;
+
+    source.entry = D_801BFD94;
+    if (source.entry->unkB8[1].word == 0) {
+        value = source.entry->unkB8[0].ptr[0];
+        source.entry->unkB8[2].word = 0;
+        source.entry->unkB8[0].word = value;
+        anim = D_801BFD80->unkCC;
+        source.entry->unkB8[3].word = anim->unk010;
+    }
+    index = D_801BFD94->unkB8[2].word;
+    count = D_801BFD94->unkB8[3].word;
+    if (index < count) {
+        // The match needs value worked out in three steps.
+        value = index + 1;
+        value *= D_801BFD94->unkB8[0].word;
+        value /= count + 1;
+        anim = D_801BFD80->unkCC;
+        source.parts = anim->parts;
+        if (D_801BFD94->unkB8[1].word >= value) {
+            func_800BFE1C(&source.parts[index]);
+            D_801BFD94->unkB8[2].word++;
+        }
+        D_801BFD94->unkB8[1].word++;
+    }
+}
 
 void func_801A58D4(void) {
     D_801BFD94->unk18.bytes[0] = 0;
