@@ -1,0 +1,121 @@
+{
+ "asm/ovl/effect_110/nonmatchings/effect_110_0044/func_801A0044": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Fills the 3x3 rotation part of the MATRIX passed as arg1 with a rotation about the Y axis by the angle in arg0, using rsin and rcos, and leaves the translation untouched. No caller was found in the effect_110 overlay, so it looks unused there."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_110/nonmatchings/effect_110_0044/func_801A00B8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Fills the 3x3 rotation part of the MATRIX passed in arg1 with a rotation about the Z axis by the angle in arg0, using rsin and rcos, and leaves the translation untouched. Its only caller in this overlay is func_801A18CC, and func_801A0044 just before it does the same for the Y axis."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_110/nonmatchings/effect_110_0044/func_801A0B44": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes a draw request whose first field points at a data file, sets one pointer to the data 8 bytes in and a second to 12 bytes past the offset stored in the file's first word, then calls func_801A012C and func_801A0604, skipping three words of the second pointer between them. From their asm, those two transform indexed vertices and link four-point primitives into the ordering table passed in, and the function returns the advanced primitive pointer from the second call; its only caller in this overlay, func_801A18CC, stores that back in D_801CE434."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_110/nonmatchings/effect_110_0044/func_801A0BCC": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "It walks the mesh parts enabled in the bit mask at arg1->unk0, subtracting each joint group's vertex count from the index in arg1->unk4 until it reaches the group where the index runs out. It copies a vertex from that group into arg1->unk10, transforms it by the joint's matrix into arg1->unk8 and returns 1, or returns 0 if the index is past the last vertex. The index is negated once it reaches zero or below, so vertices within a group are picked counting back from the group's end."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_110/nonmatchings/effect_110_0044/func_801A0D44": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It takes a battle slot, a number and an output vector. It poses the slot's model with the slot's matrix and calls func_801A0BCC, which counts through the vertices of the drawn mesh parts until it reaches that number and transforms that vertex. If the number is past the end of the model, it carries on with the slot's attached model (unk078), when there is one, with all parts enabled. It then copies the resulting position to the output vector. Its only caller, func_801A14FC, passes a random number scaled by the slot's vertex count and uses the result as the position of a new sprite task."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_110/nonmatchings/effect_110_0044/func_801A0E44": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks the part table of an EffectMesh and, for each part whose bit is set in the mask arg1 points at, adds up the 16-bit counts stored in that part's groups, skipping three halfwords of data per counted item. It returns the total; func_801A0EDC calls it for a battle slot's mesh and again, with all mask bits set, for the attachment's mesh, and adds the results."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_110/nonmatchings/effect_110_0044/func_801A0EDC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes a battle slot and adds up the counts func_801A0E44 returns for the slot's own mesh, using the slot's part mask at 0x7C, and for the attachment at 0x78 if there is one, with every part bit set. From its asm, func_801A0E44 walks the mesh parts selected by the mask and sums a halfword count from each group; the only caller in this overlay, func_801A1818, stores the total in a new task at offset 0x16."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_110/nonmatchings/effect_110_0044/func_801A0F68": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task callback that func_801A18CC passes to func_800B2A84. It draws the primitive list D_801A4E44 through func_800CBC68, using a matrix built from the task's rotation (unk20) and translation (unk10), and scales it down from frame counter value 22 onwards. It then adds 20 to the Y velocity, adds the velocity (unk18) to the position, and adds the per-frame rotation (unk28) to the rotation. When Y is at or above 0 while the Y velocity is positive, it negates the Y velocity (less a further 20) and the per-frame rotation. It returns 2 once the counter passes 29, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_110/nonmatchings/effect_110_0044/func_801A1148": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task callback that func_801A18CC passes to func_800B2A84. It works out a position from its counter unkE (radius from the sine of half the counter, angle from the counter plus the parent task's unk26, depth from the counter times the parent's unk28), transforms it by the parent's matrix at 0x44 and position at 0x34, and draws the primitive list D_801A4ADC there through func_800CBC68, with X and Y scaled by unkE + 0x400. It then adds 0x80 to unkE and returns 2 once that reaches 0x1000, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_110/nonmatchings/effect_110_0044/func_801A1418": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Updates one task record per call: it transforms the position at offset 0x10 (func_800C96E4) with an angle or scale taken from that vector's pad field, then draws the sprite animation D_801A5194 at the frame counted in offset 0x0C, storing the returned pointer in D_801CE434. It then adds the vector at 0x18 to the position, advances the frame counter, and returns 2 once the counter is above 7, otherwise 0. func_801A14FC takes its address, and it is the same as func_801A1334 except for the animation and the frame limit."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_110/nonmatchings/effect_110_0044/func_801A1818": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Allocates a task from the D_801A5378 pool that runs func_801A14FC, clears its data, and stores in it the parent task, the battle slot pointer the parent holds at index arg1, that index, and the count func_801A0EDC returns for the slot. It then sets two values that func_801A14FC counts down: for index 0 they are 10 and 15, for index 1 they are 2 and 15, and any other index leaves both at 0. func_801A2128 calls it with index 0, and func_801A18CC calls it again with its own current index."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_110/nonmatchings/effect_110_0044/func_801A24BC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets up the effect. It passes the image data at D_801A53D8 to func_800BB084 and then points D_801CE438 at that same memory for reuse, stores the EffectAnimSet argument in D_801CE410, and creates a one-entry task list at D_801A53C8. It adds func_801A2128 as the task, clears the task's two words after the node header, and returns the list; func_801A0000 in effect_110.c calls it and returns the same list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ }
+}
