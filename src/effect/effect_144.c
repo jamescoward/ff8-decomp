@@ -10,6 +10,8 @@
 
 extern void *D_801CE000;
 
+extern BattleSpriteAnim D_801CB1E4;
+
 extern BattleSpriteAnim D_801CB2D8;
 
 extern u8 *D_801CDFFC;
@@ -73,6 +75,8 @@ static void func_801A0EDC(func_801A0EDC_arg0 *arg0);
 static s32 func_801A10C4(D_801CDFEC_Node *arg0);
 
 static s32 func_801A11D0(D_801CDFEC_Node *arg0);
+
+static s32 func_801A12BC(D_801CDFEC_Node *arg0);
 
 static s32 func_801A1F80(D_801CCABC_Node *arg0);
 
@@ -193,7 +197,34 @@ static s32 func_801A11D0(D_801CDFEC_Node *arg0) {
     return (arg0->unkC > 15) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A12BC);
+static s32 func_801A12BC(D_801CDFEC_Node *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
+
+    if (arg0->unkE > 0) {
+        if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+            arg0->unkE--;
+        }
+        return 0;
+    }
+    func_800C96E4(&arg0->unk10, arg0->unk1C, -(arg0->unk1C >> 5));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = &D_801CB1E4;
+    prim->frame = (arg0->unkC > 4) ? 4 : arg0->unkC;
+    prim->flags = BATTLE_SPRITE_FLAG_UV_INSET;
+    if (arg0->unkC > 3) {
+        prim->colour.r = prim->colour.g = prim->colour.b = 128 - (arg0->unkC - 4) * 32;
+        prim->flags |= BATTLE_SPRITE_FLAG_COLOUR;
+    }
+    head = &D_801CE000; // going through a pointer is needed for the match
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unkC++;
+        return (arg0->unkC > 7) * 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A1410);
 
