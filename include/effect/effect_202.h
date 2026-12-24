@@ -187,6 +187,11 @@ typedef struct {
 
 #define D_801BBE1C_STRUCT_UNK0_COUNT 3
 
+#define D_801BBE1C_STRUCT_UNKBC_UNK2_FLAG_1 0x1
+
+#define D_801BBE1C_STRUCT_UNKBC_UNK2_FLAG_2 0x2
+#define D_801BBE1C_STRUCT_UNKBC_UNK2_FLAG_4 0x4
+
 typedef union {
     s32 word;
     s16 half[2];
@@ -216,10 +221,47 @@ typedef struct {
     /** 0x10 */ D_801BBE00_Struct_Unk44 unk10[0];
 } D_801BBE1C_Struct_UnkB8_Struct;
 
+// An EffectAttachment without its unk00C, which would overlap what follows at 0x20 in D_801BBE1C_Struct_UnkBC_Struct.
 typedef struct {
-    /** 0x00 */ u8 pad0[0x10];
-    /** 0x10 */ struct EffectAttachment unk10;
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 pad2[0x2];
+    /** 0x04 */ EffectMesh *unk4;
+    /** 0x08 */ EffectMesh *unk8;
+} D_801BBE1C_Struct_UnkBC_Struct_Unk10;
+
+typedef union {
+    func_800BB1B4_arg1 arg;
+    s32 words[sizeof(func_800BB1B4_arg1) / sizeof(s32)];
+} D_801BBE1C_Struct_UnkBC_Struct_Unk40;
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u8 pad4[0x4];
+    /** 0x08 */ union {
+        s16 half;
+        u8 bytes[2];
+    } unk8;
+    /** 0x0A */ u8 padA[0x2];
+    /** 0x0C */ BattleEffectSlot *unkC;
+    /** 0x10 */ D_801BBE1C_Struct_UnkBC_Struct_Unk10 unk10;
+    /** 0x1C */ u8 pad1C[0x4];
+    /** 0x20 */ struct EffectAttachment_unk00C unk20;
+    /** 0x28 */ u8 pad28[0x8];
+    /** 0x30 */ EffectMesh unk30;
+    /** 0x40 */ D_801BBE1C_Struct_UnkBC_Struct_Unk40 unk40;
+    /** 0x6C */ u8 pad6C[0xC];
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ s16 *unk7C;
 } D_801BBE1C_Struct_UnkBC_Struct;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x8];
+    /** 0x08 */ s16 *unk8;
+    /** 0x0C */ s16 *unkC;
+    /** 0x10 */ s16 *unk10;
+} D_801BBE1C_Struct_UnkC0_Struct;
 
 typedef union {
     s32 word;
@@ -227,6 +269,7 @@ typedef union {
     s16 *ptr;
     D_801BBE1C_Struct_UnkB8_Struct *structPtr;
     D_801BBE1C_Struct_UnkBC_Struct *unkBCPtr;
+    D_801BBE1C_Struct_UnkC0_Struct *unkC0Ptr;
 } D_801BBE1C_Struct_UnkB8;
 
 typedef union {
@@ -332,6 +375,7 @@ typedef struct {
 typedef union {
     s32 word;
     u8 *ptr;
+    func_800BB368_out *structPtr;
 } D_801BBE08_Struct_Unk74;
 
 typedef union {
@@ -490,10 +534,17 @@ typedef struct {
     /** 0x48 */ s32 unk48;
     /** 0x4C */ s16 *unk4C;
     /** 0x50 */ u8 pad50[0x14];
-    /** 0x64 */ s32 unk64;
+    /** 0x64 */ union {
+        s32 word;
+        u16 *halfPtr;
+    } unk64;
     /** 0x68 */ u8 pad68[0x4];
     /** 0x6C */ s32 unk6C;
-    /** 0x70 */ u8 pad70[0x20];
+    /** 0x70 */ s32 unk70;
+    /** 0x74 */ u8 pad74[0x4];
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ s32 unk7C;
+    /** 0x80 */ u8 pad80[0x10];
     /** 0x90 */ D_801BBE00_Struct_Unk90 unk90;
     /** 0xA0 */ D_801BBE00_Struct_UnkA0 unkA0;
     /** 0xC0 */ D_801BBE10_Struct_Unk84 unkC0;

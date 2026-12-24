@@ -272,6 +272,17 @@ void port_gte_ldopv2SV(u32 v) {
 }
 
 void port_gte_lddp(u32 p) { D_W(8, p); }
+
+/* LZCS and LZCR. PSY-Z has neither: LZCR is how many of LZCS's top bits equal its sign bit, 1 to 32. */
+static u32 lzcs;
+
+void port_gte_ldlzc(u32 value) { lzcs = value; }
+
+void port_gte_stlzc(u32 out) {
+    u32 bits = lzcs & 0x80000000u ? ~lzcs : lzcs;
+    W(out, 0) = bits != 0 ? (u32)__builtin_clz(bits) : 32;
+}
+
 void port_gte_ldrgb(u32 c) { Psyz_GteLdRgb(P(CVECTOR, c)); }
 
 void port_gte_ldrgb3(u32 c0, u32 c1, u32 c2) {
