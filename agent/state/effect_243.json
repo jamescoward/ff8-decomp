@@ -448,10 +448,11 @@
   "attempts": 2,
   "model": "opus",
   "notes": [
-   "The original keeps the argument, the pointer returned by func_801A1768 and the offset loaded through it all in $a3. With typed locals gcc puts the pointer in $v0 and the argument copy and offset in $s0; it also drops the opening \"move a3,a1\" unless the copy is assigned again later. I tried a separate offset local, a copy of the argument, the flag test before the copy, a typed local for D_801CCF5C, s16 and u16 parameters, the func_801A1768 argument worked out first, and three other store orders. The 28 version still reuses one s32 for the argument and the offset; fully separate locals give 65, mostly from shifted instructions. From gcc's register allocation dumps, the argument and the pointer seem to need to be one variable, which is the reuse the review rejected; this is an inference, not proof that no typed version exists."
+   "The original keeps the argument, the pointer returned by func_801A1768 and the offset loaded through it all in $a3. With typed locals gcc puts the pointer in $v0 and the argument copy and offset in $s0; it also drops the opening \"move a3,a1\" unless the copy is assigned again later. I tried a separate offset local, a copy of the argument, the flag test before the copy, a typed local for D_801CCF5C, s16 and u16 parameters, the func_801A1768 argument worked out first, and three other store orders. The 28 version still reuses one s32 for the argument and the offset; fully separate locals give 65, mostly from shifted instructions. From gcc's register allocation dumps, the argument and the pointer seem to need to be one variable, which is the reuse the review rejected; this is an inference, not proof that no typed version exists.",
+   "One register copy from a match: the draft for the identical func_80191B00 is in agent/attempts/effect_006_func_80191B00.c, with what was tried. The original first copies the argument to $a1 and later to $a3; gcc merges the two."
   ],
   "status": "stuck",
-  "updated": "2026-12-22"
+  "updated": "2026-12-24"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A18C4": {
   "attempts": 1,
@@ -2720,10 +2721,11 @@
   "model": "opus",
   "notes": [
    "out of time before round 2",
-   "for a person: blocked in round 3: permuter/func_801AC764/base.c reports MATCH, but only with a bare \"do { MulMatrix0(result, local, &base->mtx); } while (0);\". Without the wrapper, the same C swaps s1 and s2 (13 instructions differ). It doesn't hold any instruction in place: gcc 2.7.2 counts register uses inside a loop twice, and that makes it give s1 to local before base. Six rewrites without the wrapper didn't match: the symbol used directly, the address assigned twice, local stepped in place, base as an s16 pointer, a separate translation pointer, and a view pointer. A person has to decide whether to allow the wrapper with a comment, or keep the function as INCLUDE_ASM."
+   "for a person: blocked in round 3: permuter/func_801AC764/base.c reports MATCH, but only with a bare \"do { MulMatrix0(result, local, &base->mtx); } while (0);\". Without the wrapper, the same C swaps s1 and s2 (13 instructions differ). It doesn't hold any instruction in place: gcc 2.7.2 counts register uses inside a loop twice, and that makes it give s1 to local before base. Six rewrites without the wrapper didn't match: the symbol used directly, the address assigned twice, local stepped in place, base as an s16 pointer, a separate translation pointer, and a view pointer. A person has to decide whether to allow the wrapper with a comment, or keep the function as INCLUDE_ASM.",
+   "for a person: the C that matches is in agent/attempts/effect_006_func_801A0F10.c, for the identical func_801A0F10. It needs a do { } while (0) around the three matrix calls, for the register choice only. Allowing it would match 58 functions."
   ],
   "status": "skipped",
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AC840": {
   "attempts": 1,

@@ -6,6 +6,16 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_018/nonmatchings/effect_018/func_801A6AD8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes the next record of a ring of records, marks it used, copies a position into it and fills six values with a base plus a random amount from the entry. When the entry's mode is 6 it replaces x and z with a distance and an angle worked out from them."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_018/nonmatchings/effect_018/func_801A8A90": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"

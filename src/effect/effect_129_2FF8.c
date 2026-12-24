@@ -1014,7 +1014,6 @@ void func_801A5440(func_801A5658_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 a
     *arg0->unk14++ = arg3;
 }
 
-#ifdef NON_MATCHING
 void func_801A5658(func_801A5658_arg0 *arg0) {
     u32 *part;
     s16 *stream;
@@ -1052,8 +1051,9 @@ void func_801A5658(func_801A5658_arg0 *arg0) {
             first = arg0->unk1A + (prim[0] & 0xFFF);
             second = arg0->unk1A + (prim[1] & 0xFFF);
             third = arg0->unk1A + (prim[2] & 0xFFF);
-            arg0->unk0->unk8000[index++] = arg0->unk14 - arg0->unk0->unk8000;
+            arg0->unk0->unk8000[index] = arg0->unk14 - arg0->unk0->unk8000;
             func_801A5440(arg0, first, second, third, -1);
+            index++;
             prim += 8;
         }
         while (--arg0->unk12 != 0xFFFF) {
@@ -1061,16 +1061,14 @@ void func_801A5658(func_801A5658_arg0 *arg0) {
             second = arg0->unk1A + (prim[1] & 0xFFF);
             third = arg0->unk1A + (prim[2] & 0xFFF);
             fourth = arg0->unk1A + (prim[3] & 0xFFF);
-            arg0->unk0->unk8000[index++] = arg0->unk14 - arg0->unk0->unk8000;
+            arg0->unk0->unk8000[index] = arg0->unk14 - arg0->unk0->unk8000;
             func_801A5440(arg0, first, second, third, fourth);
+            index++;
             prim += 10;
         }
     }
     arg0->unk0->unk8000[index] = arg0->unk14 - arg0->unk0->unk8000;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A5658);
-#endif
 
 void func_801A5930(func_801A5658_arg0 *arg0) {
     EffectMesh *mesh = arg0->unk4;
