@@ -4,7 +4,6 @@
 # battle, if any build of that day went on or stopped without it.
 3 42
 281 31 # split, and not handwritten: the functions the split marks that way only move GTE registers or blend vertices.
-145 25 # `func_801A0ED0`, `func_801A174C`, `func_801A1FCC` and `func_801A296C` need a worker. `func_801A119C` is hand-written throughout and no approved macro fits, so it goes straight to guarded NON_MATCHING C with `equiv.py` agreeing. `func_801A0138` can be tried as a real match with the macro for loading IR0 from #341.
 108 22
 122 22
 105 20
@@ -17,16 +16,10 @@
 103 9 # split, and not handwritten: the functions the split marks that way only move GTE registers.
 284 8
 131 7
-10 5
 46 5
-148 5
 151 5
 226 5
-26 4
-33 4
 55 4
-111 4
-169 4
 232 4
 239 4
 104 3
@@ -34,9 +27,6 @@
 132 3
 136 3
 146 3
-168 3
-179 3
-32 2
 38 2
 45 2
 54 2
@@ -48,14 +38,11 @@
 256 2
 302 2
 14 1
-19 1
 21 1
 47 1
 101 1
 102 1
-106 1
 109 1
-113 1
 126 1
 129 1
 156 1
@@ -74,18 +61,35 @@
 320 1
 322 1
 345 1
-207 0 first # the final battle calls `func_801A86B0`. A plain copy of effect 273's `func_801A146C` fails there, so it needs a worker.
-116 0 first # Quezacotl's summon. A new game gets Quezacotl in the classroom, and a run from NEW GAME stopped here first: `func_80190000`.
-185 0 first # Shiva's summon. A new game gets Shiva together with Quezacotl.
+# From here to effect 19: what the game shows between NEW GAME and the end of the Dollet mission, for the demo in
+# January 2027 (docs/port-requests.md R35).
 201 0 first # Ifrit's summon. Ifrit is the first GF won in a battle, in the Fire Cavern.
-315 0 first # battle 104, the Fake President on disc 1, and 832. Its end also brings in his second form, with `func_800AB11C`.
-20 0 first # battle 63, NORG on disc 2. Its end also brings in his second form, with `func_800AB11C`.
-303 0 first # battle 363, Sphinxaur. Its end also brings in the second form, with `func_800AB11C`.
-17 0 first # Elvoret's entrance in the Dollet tower on disc 1. Without it the boss can't be seen in the whole fight.
-18 0 first # Elvoret's death in the Dollet tower on disc 1.
+185 0 first # Shiva's summon. A new game gets Shiva together with Quezacotl.
+116 0 first # Quezacotl's summon. A new game gets Quezacotl in the classroom, and a run from NEW GAME stopped here first: `func_80190000`.
 110 0 first # runs just before 17 in the Dollet tower.
-11 0 first # one of Elvoret's attacks in the Dollet tower.
+18 0 first # Elvoret's death in the Dollet tower on disc 1.
+276 0 first # the robot that chases the party down from the Dollet tower: one of its attacks.
 144 4 first # Blizzard. Fire, Thunder and Cure have all their C.
+111 4 first
+145 25 first # `func_801A0ED0`, `func_801A174C`, `func_801A1FCC` and `func_801A296C` need a worker. `func_801A119C` is hand-written throughout and no approved macro fits, so it goes straight to guarded NON_MATCHING C with `equiv.py` agreeing. `func_801A0138` can be tried as a real match with the macro for loading IR0 from #341.
+154 0 first # Caterchipillar, around Balamb.
+153 0 first # Caterchipillar, around Balamb.
+113 1 first # Geezard, on the hill at Dollet.
+234 0 first # Bite Bug, around Balamb: the first fights of the game.
+152 0 first # Red Bat, in the Fire Cavern.
+179 3 first # Bomb, in the Fire Cavern.
+180 0 first # Bomb, in the Fire Cavern.
+235 0 first # Bomb, in the Fire Cavern.
+168 3 first # Grat, in the training centre.
+169 4 first # Grat, in the training centre.
+10 5 first # the robot at Dollet.
+26 4 first # the robot at Dollet.
+13 0 first # Anacondaur, on the hill at Dollet.
+273 0 first
+33 4 first # the elite soldiers at Dollet.
+32 2 first # the elite soldiers at Dollet.
+106 1 first # the elite soldiers at Dollet.
+148 5 first # the elite soldiers at Dollet.
 15 0 first # drawing magic to stock it: `src/battle/bc_object3.c` gives command 6 this number. Drawing to cast uses the spell's own effect.
 141 0 first # Renzokuken. The target's file gives the effect, by how badly hurt Squall is and a random number: 160, 141, 259, 332 or 333 for nearly every monster. `func_801A2BB0`, `func_801A2F44`, `func_801A3558`, `func_801A3610`, `func_801A36DC`, `func_801A3ED0` and `func_801A4148` are the same in all 16 Renzokuken effects, the single monsters' ones too, so match these first.
 160 0 first # Renzokuken, see 141.
@@ -93,6 +97,19 @@
 332 0 first # Renzokuken, see 141.
 333 0 first # Renzokuken, see 141.
 163 0 first # Rough Divide, the first finishing move of Renzokuken.
+71 0 first # Quistis's first limit break.
+184 0 first # Quistis's Blue Magic.
+274 0 first # Zell's Duel, six of its ten moves.
+200 0 first # Seifer's limit break, at Dollet.
+5 0 first # Phoenix Down.
+40 0 first # Scan.
+19 1 first # Granaldo, in the training centre.
+207 0 first # the final battle calls `func_801A86B0`. A plain copy of effect 273's `func_801A146C` fails there, so it needs a worker.
+315 0 first # battle 104, the Fake President on disc 1, and 832. Its end also brings in his second form, with `func_800AB11C`.
+20 0 first # battle 63, NORG on disc 2. Its end also brings in his second form, with `func_800AB11C`.
+303 0 first # battle 363, Sphinxaur. Its end also brings in the second form, with `func_800AB11C`.
+17 0 first # Elvoret's entrance in the Dollet tower on disc 1. Without it the boss can't be seen in the whole fight.
+11 0 first # one of Elvoret's attacks in the Dollet tower.
 159 0 # Renzokuken against X-ATM092, from the monster's file. See 141 for the functions they share.
 161 0 # Renzokuken against Elvoret and Elnoyle, from the monster's file. See 141 for the functions they share.
 334 0 # Renzokuken against Bahamut, from the monster's file. See 141 for the functions they share.
