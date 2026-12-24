@@ -247,7 +247,7 @@ typedef union {
 typedef struct {
     /** 0x00 */ u16 unk0;
     /** 0x02 */ u16 unk2;
-    /** 0x04 */ u8 pad4[0x4];
+    /** 0x04 */ s32 unk4;
     /** 0x08 */ union {
         s16 half;
         u8 bytes[2];
@@ -390,6 +390,7 @@ typedef struct {
 typedef union {
     s32 word;
     u8 *ptr;
+    s16 *halfPtr;
     func_800BB368_out *structPtr;
 } D_801A758C_Struct_Unk74;
 
@@ -459,6 +460,12 @@ typedef union {
     MATRIX *mtxPtr;
 } D_801A7584_Struct_UnkF0_UnkC;
 
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ u8 pad2[0x2];
+    /** 0x4 */ s32 unk4[0];
+} D_801A7584_Struct_UnkF0_File;
+
 typedef union {
     struct {
         /** 0x00 */ D_801A7584_Struct_UnkF0_Unk0 unk0;
@@ -472,6 +479,12 @@ typedef union {
         /** 0x08 */ u16 *unk8;
         /** 0x0C */ s32 unkC;
     } pointers;
+    struct {
+        /** 0x00 */ D_801A7584_Struct_UnkF0_File *unk0;
+        /** 0x04 */ D_801A7584_Struct_UnkF0_File *unk4;
+        /** 0x08 */ s16 *unk8;
+        /** 0x0C */ s16 *unkC;
+    } files;
     VECTOR vec;
     SVECTOR sv;
 } D_801A7584_Struct_UnkF0;
@@ -485,6 +498,7 @@ typedef union {
     MATRIX mtx;
     u8 bytes[sizeof(MATRIX)];
     s32 words[sizeof(MATRIX) / sizeof(s32)];
+    s16 halves[sizeof(MATRIX) / sizeof(s16)];
 } D_801A80F0_Struct;
 
 typedef union {
@@ -557,6 +571,8 @@ typedef union {
     struct {
         /** 0x00 */ u16 *unk0;
         /** 0x04 */ s32 unk4;
+        /** 0x08 */ s32 unk8;
+        /** 0x0C */ s32 unkC;
     } fields;
     VECTOR vec;
 } D_801A7584_Struct_Unk80;
@@ -574,10 +590,13 @@ typedef struct {
         s32 word;
         u16 *halfPtr;
     } unk64;
-    /** 0x68 */ RECT *unk68;
+    /** 0x68 */ union {
+        RECT *rectPtr;
+        func_800BB368_out *structPtr;
+    } unk68;
     /** 0x6C */ s32 unk6C;
     /** 0x70 */ s32 unk70;
-    /** 0x74 */ u8 pad74[0x4];
+    /** 0x74 */ s32 unk74;
     /** 0x78 */ s32 unk78;
     /** 0x7C */ s32 unk7C;
     /** 0x80 */ D_801A7584_Struct_Unk80 unk80;
