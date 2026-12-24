@@ -76,6 +76,8 @@ extern s32 D_801AA850[];
 
 extern s32 D_801AC414[];
 
+extern s32 D_801AE5DC[];
+
 extern D_801AFD2C_Struct *D_801AFD2C;
 
 extern func_800BB368_out *D_801AFD34;
@@ -297,6 +299,7 @@ static s32 func_801984FC(D_801B0E14_Node *arg0);
 static void func_80198698(void);
 static s32 func_80198A28(D_801B0E14_Node *arg0);
 static s32 func_80198BE4(D_801B0E14_Node *arg0);
+static s32 func_801995FC(D_801B0E14_Node *arg0);
 static void func_80199824(void);
 static void func_8019A0C8(void);
 static s32 func_8019BE18(D_801B0E14_Node *arg0);
@@ -323,7 +326,6 @@ POLY_FT3 *func_80197600(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 
 void func_801979A8(s32 arg0);
 s32 func_80197D30(D_801B0E14_Node *arg0);
 s32 func_80198714(D_801B0E14_Node *arg0);
-s32 func_801995FC(D_801B0E14_Node *arg0);
 s32 func_80199E58(D_801B0E14_Node *arg0);
 s32 func_8019AFD4(D_801B0E14_Node *arg0);
 s32 func_8019C078(D_801B0E14_Node *arg0);
@@ -1179,7 +1181,53 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80198D08);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80199184);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801995FC);
+static s32 func_801995FC(D_801B0E14_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+
+    if (arg0->unkE > 0) {
+        if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+            return 0;
+        }
+        arg0->unkE--;
+    } else {
+        rot.vx = 0;
+        rot.vy = arg0->unk18;
+        rot.vz = 0;
+        RotMatrixYXZ(&rot, &mtx);
+        mtx.t[0] = arg0->unk10.vx;
+        mtx.t[1] = arg0->unk10.vy;
+        mtx.t[2] = arg0->unk10.vz;
+        scale.vx = scale.vz = arg0->unk1C;
+        scale.vy = arg0->unk20;
+        ScaleMatrix(&mtx, &scale);
+        CompMatrix(&D_801B0E54, &mtx, &mtx);
+        SetRotMatrix(&mtx);
+        SetTransMatrix(&mtx);
+        prim = func_800B3698(sizeof(BattleEffectPrim));
+        prim->dispatch = D_801AE5DC;
+        prim->unk08.word = 0;
+        prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+        if (arg0->unkC >= 8) {
+            prim->depth = (arg0->unkC - 8) * 682;
+            prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+        }
+        D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+        func_800B36B8(sizeof(BattleEffectPrim));
+        if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+            return 0;
+        }
+        arg0->unk18 += arg0->unk1A;
+        arg0->unk1A -= arg0->unk1A >> 3;
+        arg0->unk1C += arg0->unk1E;
+        arg0->unk1E -= arg0->unk1E / arg0->unk22;
+        arg0->unkC++;
+        return (arg0->unkC > 13) * 2;
+    }
+    return 0;
+}
 
 static void func_80199824(void) {
     D_801B0E14_Node *task;
