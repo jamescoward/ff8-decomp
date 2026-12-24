@@ -23,7 +23,11 @@ and the game goes on for two more seconds. For each it prints how it ended and w
 --frames enough: 30000 is about eight minutes.
 
 With --kind effect an ID is a battle effect, 1 to 343, and battle 147 is played with --fight and that effect in
-place of every action's (effect= in port/runtime/scenario.c). It says whether the effect ran, and to which end.
+place of every action's (effect= in port/runtime/scenario.c), or of the monsters' only when nothing else has it. It
+says whether the effect ran, and to which end. It needs the extracted disc.
+Five can't be shown there and are no fault: 20, 76 and 280 crash (20 moves a monster that only battle 63 has, 76
+needs its own stage, and 280 has room for the party's three), and the battle stands still after 101 and 211, which
+take a fighter or the menus away for what comes next in battles 431 and 796.
 
 With --disc-speed N the game's files come in the background, at N KB a second, as they do on the 3DS.
 A run with the same seed then isn't the same again.
@@ -48,6 +52,7 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 KEYS = {"field": "field", "battle": "battle", "world": "entrance", "effect": "effect"}
 EFFECT_BATTLE = 147  # a monster in it soon uses an ability
+LAST_EFFECT = 343
 
 FIELD_OVERLAY = os.path.join(ROOT, "original", "bin", "field", "field.ovl")
 FIELD_INDEX = 0x800C2568 - 0x80098000  # a halfword for each field: its place in the next table, or 0
@@ -116,12 +121,25 @@ def ending(text):
                                       ", without effects " + " ".join(left_out) if left_out else "")
 
 
+def monsters_only():
+    """The effects that nothing of the party's has, from the disc's kernel (make extract)."""
+    sys.path.insert(0, os.path.join(ROOT, "tools", "agent"))
+    from effects_order import KERNEL, disc_files
+    kernel, party = disc_files()["kernel.bin"], set()
+    for table, (start, size, count, at) in KERNEL.items():
+        if table != "attack":
+            party |= {struct.unpack_from("<H", kernel, start + size * i + at)[0] for i in range(count)}
+    return set(range(1, LAST_EFFECT + 1)) - party
+
+
 def run(args, number):
     name = "%s%d" % (args.kind, number)
     fixture = os.path.join(args.out, name + ".txt")
     with open(fixture, "w") as f:
         kind = "battle\nbattle=%d" % EFFECT_BATTLE if args.kind == "effect" else args.kind
         f.write("kind=%s\n%s=%d\nseed=%d\n" % (kind, KEYS[args.kind], number, args.seed))
+        if args.kind == "effect" and number in args.monsters_only:
+            f.write("effect_monsters=1\n")
         for key, value in zip(("party1", "party2"), args.party):
             f.write("%s=%d\n" % (key, value))
         if args.disc_number is not None:
@@ -188,6 +206,7 @@ def main():
         ap.error("--kind effect needs --fight")
     if args.fight is not None and args.party:
         ap.error("--fight picks its own party")
+    args.monsters_only = monsters_only() if args.kind == "effect" else set()
     numbers = [number for some in args.ids for number in some] or fields()
     stopped = 0
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
