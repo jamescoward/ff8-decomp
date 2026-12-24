@@ -162,6 +162,12 @@ typedef struct {
     /** 0x1E */ s16 unk1E;
 } func_801A4924_arg0;
 
+extern MATRIX D_801D5640;
+
+extern SVECTOR D_801D5620;
+
+extern s32 D_801D145C[];
+
 #define FUNC_801A46AC_COUNT 40
 
 #define D_801D4AF0_COUNT 60
@@ -664,7 +670,47 @@ static s32 func_801A4924(func_801A4924_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_333/nonmatchings/effect_333_338C", func_801A4CA8);
 
-INCLUDE_ASM("asm/ovl/effect_333/nonmatchings/effect_333_338C", func_801A5390);
+static s32 func_801A5390(func_801A4924_arg0 *arg0) {
+    SVECTOR offset;
+    MATRIX mtx;
+    MATRIX unusedMtx; // never used, but the stack frame only matches with it
+    VECTOR scale;
+    VECTOR unusedVecs[2]; // never used, but the stack frame only matches with them
+    BattleEffectPrim *prim;
+    s32 head;
+
+    mtx = D_801D5640;
+    offset.vx = 0;
+    offset.vy = 400;
+    offset.vz = -900;
+    ApplyMatrixSV(&mtx, &offset, &offset);
+    mtx.t[0] = D_801D5620.vx + offset.vx;
+    mtx.t[1] = D_801D5620.vy + offset.vy;
+    mtx.t[2] = D_801D5620.vz + offset.vz;
+    scale.vx = scale.vy = scale.vz = arg0->unk1C;
+    ScaleMatrix(&mtx, &scale);
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_801D145C;
+    prim->unk08.word = 0;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+    if (arg0->unkC >= 4) {
+        prim->depth = (arg0->unkC - 4) * (ONE / 12);
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+    head = D_801D42D4;
+    D_801D42D4 = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk1C += arg0->unk1E;
+    arg0->unk1E -= arg0->unk1E / 4;
+    arg0->unkC++;
+    return (arg0->unkC >= 16) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_333/nonmatchings/effect_333_338C", func_801A558C);
 
