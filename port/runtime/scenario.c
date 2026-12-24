@@ -27,6 +27,8 @@
  *                   story is
  *   disc=N          the disc of the game it is on, 1 to 4, which the program needs the image of. Without it,
  *                   disc 1: a new game asks for that one
+ *   effect=N        battle: the effect to show in place of every action's, 1 to 343. One of a Guardian Force that
+ *                   runs at 0x80190000 only takes the place of a summon's
  *   reads=F,F,...   battle: the frames, counted as --ram-at counts them, in which the first reads the
  *                   battle starts after frame 1 count as done. A PS1 takes longer over each than the port
  *   pad=F:B,F:B,... pad 1's buttons from frame F of the mode on, counted as --ram-at counts them, as
@@ -48,7 +50,7 @@ PortScenario port_scenario = {
     PORT_SCENARIO_NONE,  PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
-    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
+    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
 };
 
 #define MAX_READS 512
@@ -77,7 +79,7 @@ static const struct {
     {"movie", &port_scenario.movie},       {"party1", &port_scenario.party1},
     {"party2", &port_scenario.party2},     {"var256", &port_scenario.var256},
     {"kit", &port_scenario.kit},           {"level", &port_scenario.level},
-    {"disc", &port_scenario.disc},
+    {"disc", &port_scenario.disc},         {"effect", &port_scenario.effect},
 };
 
 /* A whole decimal or 0x number, with an optional minus sign. Returns 0 when s isn't one. */

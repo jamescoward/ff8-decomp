@@ -3,7 +3,7 @@
 """Run the host program from many places with random buttons, and list what stops it
 (docs/port-plan.md task D5).
 
-    soak.py --disc DISC [--kind field|battle|world] [--frames N] [--seed N] [--party A,B] [--var256 N]
+    soak.py --disc DISC [--kind field|battle|world|effect] [--frames N] [--seed N] [--party A,B] [--var256 N]
             [--fight LEVEL] [--disc-number N] [--continue-missing] [--jobs N] [--seconds N]
             [--program build/port/host/ff8] [--out build/port/soak] [ID...]
 
@@ -21,6 +21,9 @@ run from. The party, its commands and the buttons go by the seed and the battle,
 so the emulator can play the same (tools/emu/scenario.lua). A run passes when the battle ends, however it ends,
 and the game goes on for two more seconds. For each it prints how it ended and what the port left out. Give
 --frames enough: 30000 is about eight minutes.
+
+With --kind effect an ID is a battle effect, 1 to 343, and battle 147 is played with --fight and that effect in
+place of every action's (effect= in port/runtime/scenario.c). It says whether the effect ran, and to which end.
 
 With --disc-speed N the game's files come in the background, at N KB a second, as they do on the 3DS.
 A run with the same seed then isn't the same again.
@@ -43,7 +46,8 @@ import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-KEYS = {"field": "field", "battle": "battle", "world": "entrance"}
+KEYS = {"field": "field", "battle": "battle", "world": "entrance", "effect": "effect"}
+EFFECT_BATTLE = 147  # a monster in it soon uses an ability
 
 FIELD_OVERLAY = os.path.join(ROOT, "original", "bin", "field", "field.ovl")
 FIELD_INDEX = 0x800C2568 - 0x80098000  # a halfword for each field: its place in the next table, or 0
@@ -93,7 +97,7 @@ def fight(args, number):
     party = pick.sample(range(1, 6), 2)
     lines = ["buffer=1", "party1=%d" % party[0], "party2=%d" % party[1], "kit=4", "level=%d" % args.fight]
     presses, frame = [], MENU_FRAME
-    if pick.random() < 0.1:
+    if args.kind == "battle" and pick.random() < 0.1:
         presses.append("%d:%d" % (frame, ESCAPE))
     else:
         while len(presses) < MAX_CHANGES - len(LIMIT_BREAK):
@@ -116,7 +120,8 @@ def run(args, number):
     name = "%s%d" % (args.kind, number)
     fixture = os.path.join(args.out, name + ".txt")
     with open(fixture, "w") as f:
-        f.write("kind=%s\n%s=%d\nseed=%d\n" % (args.kind, KEYS[args.kind], number, args.seed))
+        kind = "battle\nbattle=%d" % EFFECT_BATTLE if args.kind == "effect" else args.kind
+        f.write("kind=%s\n%s=%d\nseed=%d\n" % (kind, KEYS[args.kind], number, args.seed))
         for key, value in zip(("party1", "party2"), args.party):
             f.write("%s=%d\n" % (key, value))
         if args.disc_number is not None:
@@ -140,8 +145,10 @@ def run(args, number):
     fatal = re.search(r"^fatal: (.*)", text, re.M)
     if args.fight is not None and status == 0:
         if "\nbattle: stopping" not in text:
-            return number, "it doesn't end"
-        print("battle %d: %s" % (number, ending(text)), flush=True)
+            loads = re.findall(r"^effect: number \d+ loads at vblank (\d+)", text, re.M)
+            return number, "it doesn't end, and the last effect loads at vblank %s" % (loads[-1] if loads else "none")
+        times = "" if args.kind == "battle" else "the effect ran %d times, " % text.count("\neffect: number %d for" % number)
+        print("%s %d: %s%s" % (args.kind, number, times, ending(text)), flush=True)
         return number, None
     if status == 0 and "\nframes: stopping" in text:
         return number, "it never drew a frame" if "\nscenario: 0 frames" in text else None
@@ -175,8 +182,10 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     if not args.ids and (args.kind != "field" or args.disc_number not in (None, 1)):
         ap.error("name the %s IDs" % args.kind)
-    if args.fight is not None and args.kind != "battle":
-        ap.error("--fight is for --kind battle")
+    if args.fight is not None and args.kind not in ("battle", "effect"):
+        ap.error("--fight is for --kind battle and effect")
+    if args.fight is None and args.kind == "effect":
+        ap.error("--kind effect needs --fight")
     if args.fight is not None and args.party:
         ap.error("--fight picks its own party")
     numbers = [number for some in args.ids for number in some] or fields()
