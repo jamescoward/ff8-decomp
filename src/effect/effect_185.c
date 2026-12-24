@@ -66,6 +66,8 @@ extern s32 D_801A2A1C[];
 
 extern s32 D_801A50BC[];
 
+extern s32 D_801AA850[];
+
 extern s32 D_801AC414[];
 
 extern D_801AFD2C_Struct *D_801AFD2C;
@@ -92,6 +94,28 @@ typedef struct {
     /** 0x7C */ MATRIX unk7C;
     /** 0x9C */ u8 pad9C[0xBC - 0x9C];
 } func_80196BB4_arg0;
+
+typedef struct {
+    /** 0x00 */ s32 *unk0;
+    /** 0x04 */ s32 *unk4;
+    /** 0x08 */ u8 unk8;
+    /** 0x09 */ u8 unk9;
+    /** 0x0A */ u8 unkA;
+    /** 0x0B */ u8 padB[0xC - 0xB];
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ s32 unk14;
+    /** 0x18 */ RECT unk18;
+    /** 0x20 */ s32 unk20;
+    /** 0x24 */ s32 *unk24;
+    /** 0x28 */ u8 pad28[0x7C - 0x28];
+} func_80191940_arg0;
+
+typedef struct {
+    /** 0x00 */ POLY_FT3 unk0;
+    /** 0x20 */ u32 unk20;
+    /** 0x24 */ u32 unk24;
+} func_80191940_prim;
 
 typedef struct {
     /** 0x00 */ EffectPrimBuild unk0;
@@ -210,6 +234,7 @@ static void func_80197984(MATRIX *arg0);
 static s32 func_801983BC(D_801B0E14_Node *arg0);
 static s32 func_801984FC(D_801B0E14_Node *arg0);
 static void func_80198698(void);
+static s32 func_80198A28(D_801B0E14_Node *arg0);
 static s32 func_80198BE4(D_801B0E14_Node *arg0);
 static void func_8019A0C8(void);
 static void func_8019C024(void);
@@ -218,6 +243,7 @@ static void func_8019CA98(void);
 static s32 func_8019D000(D_801B0E14_Node *arg0);
 static s32 func_8019DA0C(D_801B0E14_Node *arg0);
 
+func_80191940_prim *func_80191940(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
 void func_80192724(func_80193BD0_arg0 *arg0);
 void func_801929E4(func_80193BD0_arg0 *arg0);
 s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
@@ -236,7 +262,6 @@ POLY_FT3 *func_80197600(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 
 void func_801979A8(s32 arg0);
 s32 func_80197D30(D_801B0E14_Node *arg0);
 s32 func_80198714(D_801B0E14_Node *arg0);
-s32 func_80198A28(D_801B0E14_Node *arg0);
 s32 func_80199E58(D_801B0E14_Node *arg0);
 s32 func_8019BE18(D_801B0E14_Node *arg0);
 s32 func_8019C078(D_801B0E14_Node *arg0);
@@ -901,7 +926,53 @@ static void func_80198698(void) {
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80198714);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80198A28);
+static s32 func_80198A28(D_801B0E14_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    func_80191940_arg0 *work;
+    func_80191940_prim *next;
+
+    rot.vx = 0;
+    rot.vy = 64;
+    rot.vz = 0;
+    RotMatrixYXZ(&rot, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vz = arg0->unk1C;
+    scale.vy = arg0->unk20;
+    ScaleMatrix(&mtx, &scale);
+    CompMatrix(&D_801B0E54, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    work = func_800B3698(sizeof(func_80191940_arg0));
+    work->unk0 = D_801AA850;
+    work->unk20 = EFFECT_EMIT_TWO_SIDED | EFFECT_EMIT_G_TWO_SIDED;
+    *(s32 *)&work->unk8 = 0; // unk8 to unkA and the byte after them are cleared as one word
+    work->unk18.x = 0;
+    work->unk18.y = 0;
+    work->unk18.w = 64;
+    work->unk18.h = 128;
+    work->unk10 = 0;
+    work->unk14 = arg0->unkC * 8;
+    if (arg0->unkC < 4) {
+        work->unkC = ONE - arg0->unkC * 1024;
+        work->unk20 |= EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
+    } else if (arg0->unkC >= 8) {
+        work->unkC = (arg0->unkC - 8) * 1024;
+        work->unk20 |= EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
+    }
+    // storing the result through next, instead of directly in D_800FA5F0, is needed for the match
+    next = func_80191940(work, D_800FA5E8->ot, 3, (func_80191940_prim *)D_800FA5F0);
+    D_800FA5F0 = (s32)next;
+    func_800B36B8(sizeof(func_80191940_arg0));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 12) * 2;
+}
 
 static s32 func_80198BE4(D_801B0E14_Node *arg0) {
     D_801B0E14_Node *task;
