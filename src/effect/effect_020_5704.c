@@ -12,9 +12,12 @@
 #include "battle/bc_object12b.h"
 #include "peripherals/vibration.h"
 #include "psxsdk/libc.h"
+#include "psxsdk/libetc.h"
 
 #define EFFECT_TINT_MAX 0x400
 #define EFFECT_TINT_STEP 0x100
+
+#define EFFECT_ENTITY_UNK05C_FLAG_1 0x1
 
 // EffectEntity has SVECTORs at 0x30 and 0x38 and a sprite animation at 0x4C, where this entity
 // keeps a VECTOR scale and model data. From 0x54 and 0x74 it keeps two arrays of SVECTORs.
@@ -83,6 +86,17 @@ static void func_801A67D4(EffectEntity *entity);
 static void func_801A6808(EffectEntity *entity);
 void func_801A6890(EffectEntity *entity);
 s32 func_801A6898(EffectEntity *entity);
+static void func_801A6974(EffectEntity *entity);
+static void func_801A6988(EffectEntity *entity);
+static void func_801A699C(EffectEntity *entity);
+static void func_801A69F8(EffectEntity *entity);
+static void func_801A6A50(EffectEntity *entity);
+static void func_801A6AB4(EffectEntity *entity);
+static void func_801A6B1C(EffectEntity *entity);
+static void func_801A6B44(EffectEntity *entity);
+static void func_801A6B58(EffectEntity *entity);
+static void func_801A6B6C(EffectEntity *entity);
+static void func_801A6B88(EffectEntity *entity);
 
 static void func_801A5704(func_801A5AD4_arg0 *arg0) {
     MATRIX mtx;
@@ -523,7 +537,42 @@ static void func_801A6B6C(EffectEntity *entity) {
     entity->pc++;
 }
 
-void func_801A6B88(void) {
+static void func_801A6B88(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A6B90);
+s32 func_801A6B90(EffectEntity *entity) {
+    EffectHandler handlers[11] = {
+        func_801A6974, func_801A6988, func_801A699C, func_801A69F8, func_801A6A50,
+        func_801A6AB4, func_801A6B1C, func_801A6B44, func_801A6B58, func_801A6B6C,
+        func_801A6B88
+    };
+    MATRIX *view = (MATRIX *)getScratchAddr(0xB8);
+
+    *view = D_800F02C8;
+    D_801D030C = view;
+    D_801D0308 = view;
+    if (entity->unk05C & EFFECT_ENTITY_UNK05C_FLAG_1) {
+        g_effectPrimCursor = D_801D05B8;
+        D_801D05B4 = D_801D05C0;
+    } else {
+        g_effectPrimCursor = D_801D05BC;
+        D_801D05B4 = D_801D05C4;
+    }
+    effectCacheAnimSlotAnchors(entity);
+    handlers[entity->pc](entity);
+    entity->unk05E = 0;
+    entity->unk05E += func_800B2B68(&D_801D0810);
+    entity->unk05E += func_800B2B68(&D_801D1AE0);
+    entity->unk05E += func_800B2B68(&D_801D5650);
+    entity->unk05E += func_800B2B68(&D_801D05A0);
+    entity->unk05C++;
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
