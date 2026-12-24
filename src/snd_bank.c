@@ -359,7 +359,7 @@ void func_800174E4(s32 id, u32 mode) {
         for (i = 0; i < 12; i++, track++, bit <<= 1) {
             if (active & bit) {
                 if (id == -2) {
-                    if ((track->keyOnMask & mode) && track->keyOffMask < 0) {
+                    if ((track->keyOnMask & mode) && PSX_IS_PTR(track->keyOffMask)) {
                         flags = track->flags;
                         if (flags & 0x100000) {
                             track->flags = flags | 0x200000;
@@ -425,7 +425,7 @@ void func_800174E4(s32 id, u32 mode) {
         for (i = 0; i < 12; i++, track++, bit <<= 1) {
             if (active & bit) {
                 if (id == -1) {
-                    if (track->keyOffMask < 0) {
+                    if (PSX_IS_PTR(track->keyOffMask)) {
                         flags = track->flags;
                         if (flags & 0x100000) {
                             track->flags = flags | 0x200000;
@@ -1056,7 +1056,7 @@ void func_80018908(void) {
                 if (*p == 0xCA) {
                     i = 0;
                     val = D_80072F70[voice].keyOffMask;
-                    val += val >= 0;
+                    val += !PSX_IS_PTR(val);
                     if (D_80074F20[0].cmd != 0) {
                         entry = D_80074F20;
                         while (1) {
