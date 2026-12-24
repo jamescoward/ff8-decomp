@@ -26,13 +26,23 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ s32 *unk0;
-    /** 0x04 */ u8 pad4[0x1C - 0x4];
+    /** 0x04 */ s32 *unk4;
+    /** 0x08 */ u8 pad8[0x1C - 0x8];
     /** 0x1C */ s32 *unk1C;
     /** 0x20 */ s32 *unk20;
-    /** 0x24 */ u8 pad24[0xD0 - 0x24];
+    /** 0x24 */ s32 *unk24;
+    /** 0x28 */ u8 pad28[0xA8 - 0x28];
+    /** 0xA8 */ RECT unkA8;
+    /** 0xB0 */ RECT unkB0;
+    /** 0xB8 */ u8 padB8[0xCC - 0xB8];
+    /** 0xCC */ s32 unkCC;
 } func_801A0EDC_arg0;
 
+static u8 *func_801A0A90(func_801A0EDC_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3);
+
 static void func_801A0EDC(func_801A0EDC_arg0 *arg0);
+
+u8 *func_801A012C(func_801A0EDC_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 
 void func_801A0B40(func_801A0EDC_arg0 *arg0, s32 *arg1);
 
@@ -40,7 +50,30 @@ INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A0000);
 
 INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A012C);
 
-INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A0A90);
+static u8 *func_801A0A90(func_801A0EDC_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3) {
+    s32 *first;
+    s32 *second;
+    s32 *cursor;
+
+    // advancing a copy of the pointer, instead of first + 2, is needed for the match
+    cursor = arg0->unk0;
+    first = cursor;
+    cursor += 2;
+    arg0->unk1C = cursor;
+    arg0->unk20 = (s32 *)((u8 *)first + first[0]); // first[0] is an offset in bytes
+    second = arg0->unk4;
+    arg0->unk24 = (s32 *)((u8 *)second + second[0]); // second[0] is an offset in bytes
+    arg0->unkA8.x = arg0->unkA8.y = 0;
+    arg0->unkA8.w = arg0->unkA8.h = 0;
+    arg0->unkB0.x = 0;
+    arg0->unkB0.y = 128;
+    arg0->unkB0.w = 128;
+    arg0->unkB0.h = 128;
+    arg0->unkCC %= 128;
+    arg0->unk20 += 2;
+    arg0->unk24 += 2;
+    return func_801A012C(arg0, arg1, arg2, arg3);
+}
 
 INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A0B40);
 
