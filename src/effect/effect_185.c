@@ -105,6 +105,15 @@ typedef struct {
 } func_80191D04_work;
 
 typedef struct {
+    /** 0x0 */ u8 unk0;
+    /** 0x1 */ u8 unk1;
+    /** 0x2 */ u8 unk2;
+    /** 0x3 */ u8 unk3;
+    /** 0x4 */ u8 unk4;
+    /** 0x5 */ u8 unk5[1][2]; // as many pairs as the record needs
+} func_80191DF4_record;
+
+typedef struct {
     /** 0x00 */ SVECTOR unk0;
     /** 0x08 */ s32 unk8;
     /** 0x0C */ s32 unkC;
@@ -143,6 +152,7 @@ typedef struct {
 static void func_80191BD8(BattleEffectSlot *arg0, D_800F05F0_Entry *arg1, func_80191BD8_arg2 *arg2, u16 arg3);
 static void func_80191C90(BattleEffectSlot *arg0);
 static void func_80191D04(BattleEffectSlot *arg0, MATRIX *arg1);
+static void func_80191DF4(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 static void func_80191EFC(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
 static void func_80191F90(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
@@ -250,7 +260,40 @@ static void func_80191D04(BattleEffectSlot *arg0, MATRIX *arg1) {
     func_800B36B8(sizeof(func_80191D04_work));
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191DF4);
+static void func_80191DF4(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
+    RECT rect;
+    D_800F05F0_Entry *entry = (D_800F05F0_Entry *)arg0->unk084; // unk084 is a byte pointer in the shared slot struct
+    func_80191DF4_record *record;
+    u8 *offsets;
+    u8 *pair;
+    s32 page;
+    s32 x;
+    s32 y;
+    s32 i;
+
+    offsets = entry->unk30;
+    if (offsets != NULL && offsets[arg1] != 0) {
+        record = (func_80191DF4_record *)(offsets + offsets[arg1]);
+        pair = record->unk5[arg2];
+        page = record->unk0;
+        for (i = 0; i < 12; i++) {
+            if ((entry->unk2 >> i) & 1) {
+                page--;
+                if (page == -1) {
+                    page = i;
+                    break;
+                }
+            }
+        }
+        x = 832 - page / 2 * 64;
+        y = (page & 1) * 128;
+        rect.x = pair[0] + x;
+        rect.y = pair[1] + y + 256;
+        rect.w = record->unk3;
+        rect.h = record->unk4;
+        func_800BB140(&rect, record->unk1 + x, record->unk2 + y + 256);
+    }
+}
 
 static void func_80191EFC(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2) {
     arg2->vx = arg0->vy * arg1->vz - arg1->vy * arg0->vz;
