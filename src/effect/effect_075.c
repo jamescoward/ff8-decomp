@@ -90,6 +90,39 @@ typedef union {
 #define FUNC_801AE52C_COUNT 128
 
 typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ u8 padC[0xC];
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ u8 pad1E[0x6];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ s16 unk26;
+    /** 0x28 */ s16 unk28;
+    /** 0x2A */ s16 unk2A;
+    /** 0x2C */ u8 pad2C[0x4];
+} func_801A7004_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xA];
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u8 pad10[0x4];
+} func_801A7004_triangle;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u8 pad14[0x4];
+} func_801A7004_quad;
+
+typedef struct {
     /** 0x000 */ D_801D7510_Struct unk0;
     /** 0x100 */ D_801D7514_Struct unk100;
     /** 0x150 */ u8 pad150[0x30];
@@ -2776,7 +2809,109 @@ void func_801A68B4(void) {
 
 INCLUDE_ASM("asm/ovl/effect_075/nonmatchings/effect_075", func_801A68BC);
 
-INCLUDE_ASM("asm/ovl/effect_075/nonmatchings/effect_075", func_801A7004);
+s32 func_801A7004(func_801A7004_arg0 *arg0, s32 *arg1, s16 *arg2) {
+    s16 *stream = (s16 *)((u8 *)arg1 + arg1[2]);
+    SVECTOR *vertices = (SVECTOR *)((u8 *)arg1 + arg1[5]);
+    SVECTOR *vertex;
+    s32 total = 0;
+    s32 kind;
+    s32 count;
+    s32 distance;
+    s32 x;
+    s32 y;
+    s32 z;
+
+    D_801D7510->unkF0.vec.vx = arg2[4];
+    D_801D7510->unkF0.vec.vy = arg2[5];
+    D_801D7510->unkF0.vec.vz = arg2[6];
+// The match needs the goto; in a loop gcc moves the constant for the division by 3 out of it.
+next:
+    kind = stream[0];
+    count = stream[1];
+    if (kind == 0xFFFF) {
+        return total;
+    }
+    if (kind == 8) {
+        func_801A7004_triangle *triangle = (func_801A7004_triangle *)(stream + 2);
+
+        total += count;
+        for (; count > 0; count--) {
+            vertex = (SVECTOR *)((u8 *)vertices + triangle->unkA);
+            x = vertex->vx;
+            y = vertex->vy;
+            z = vertex->vz;
+            vertex = (SVECTOR *)((u8 *)vertices + triangle->unkC);
+            x += vertex->vx;
+            y += vertex->vy;
+            z += vertex->vz;
+            vertex = (SVECTOR *)((u8 *)vertices + triangle->unkE);
+            x += vertex->vx;
+            y += vertex->vy;
+            z += vertex->vz;
+            x /= 3;
+            y /= 3;
+            z /= 3;
+            arg0->unk24 = x;
+            arg0->unk26 = y;
+            arg0->unk28 = z;
+            arg0->unk0 = x << 8;
+            arg0->unk4 = y << 8;
+            arg0->unk8 = z << 8;
+            x -= D_801D7510->unkF0.vec.vx;
+            y -= D_801D7510->unkF0.vec.vy;
+            z -= D_801D7510->unkF0.vec.vz;
+            distance = SquareRoot0(x * x + y * y);
+            arg0->unk2A = SquareRoot0(distance * distance + z * z);
+            triangle++;
+            arg0++;
+        }
+        stream = (s16 *)triangle;
+        goto next;
+    }
+    if (kind == 18) {
+        func_801A7004_quad *quad = (func_801A7004_quad *)(stream + 2);
+
+        total += count;
+        for (; count > 0; count--) {
+            vertex = (SVECTOR *)((u8 *)vertices + quad->unkC);
+            x = vertex->vx;
+            y = vertex->vy;
+            z = vertex->vz;
+            vertex = (SVECTOR *)((u8 *)vertices + quad->unkE);
+            x += vertex->vx;
+            y += vertex->vy;
+            z += vertex->vz;
+            vertex = (SVECTOR *)((u8 *)vertices + quad->unk10);
+            x += vertex->vx;
+            y += vertex->vy;
+            z += vertex->vz;
+            vertex = (SVECTOR *)((u8 *)vertices + quad->unk12);
+            x += vertex->vx;
+            y += vertex->vy;
+            z += vertex->vz;
+            x /= 4;
+            y /= 4;
+            z /= 4;
+            arg0->unk24 = x;
+            arg0->unk26 = y;
+            arg0->unk28 = z;
+            arg0->unk0 = x << 8;
+            arg0->unk4 = y << 8;
+            arg0->unk8 = z << 8;
+            x -= D_801D7510->unkF0.vec.vx;
+            y -= D_801D7510->unkF0.vec.vy;
+            z -= D_801D7510->unkF0.vec.vz;
+            distance = SquareRoot0(x * x + y * y);
+            arg0->unk2A = SquareRoot0(distance * distance + z * z);
+            arg0->unk18 = arg0->unk1A = arg0->unk1C = 0;
+            quad++;
+            arg0++;
+        }
+        stream = (s16 *)quad;
+        goto next;
+    }
+    return total;
+}
 
 INCLUDE_ASM("asm/ovl/effect_075/nonmatchings/effect_075", func_801A7384);
 
