@@ -232,7 +232,8 @@ typedef struct {
     /** 0x08 */ u8 unk8;
     /** 0x09 */ u8 unk9;
     /** 0x0A */ u8 unkA;
-    /** 0x0B */ u8 padB[0x10 - 0xB];
+    /** 0x0B */ u8 padB[0xC - 0xB];
+    /** 0x0C */ s32 unkC;
     /** 0x10 */ s32 unk10;
     /** 0x14 */ s32 unk14;
     /** 0x18 */ s32 unk18;
@@ -246,9 +247,13 @@ typedef struct {
     /** 0x38 */ s32 unk38;
     /** 0x3C */ s32 unk3C;
     /** 0x40 */ SVECTOR unk40;
-    /** 0x48 */ u8 pad48[0x7C - 0x48];
+    /** 0x48 */ SVECTOR unk48;
+    /** 0x50 */ SVECTOR unk50;
+    /** 0x58 */ u8 pad58[0x64 - 0x58];
+    /** 0x64 */ SVECTOR unk64;
+    /** 0x6C */ VECTOR unk6C;
     /** 0x7C */ MATRIX unk7C;
-    /** 0x9C */ u8 pad9C[0xBC - 0x9C];
+    /** 0x9C */ MATRIX unk9C;
 } func_80196BB4_arg0;
 
 // The packet is a POLY_FT3, but its colour and code, and each pair of texture coordinates, are
@@ -527,6 +532,7 @@ static void func_80195694(func_80196BB4_arg0 *arg0);
 static POLY_FT3 *func_801956FC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static POLY_GT3 *func_80195900(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_GT3 *arg3);
 static POLY_GT3 *func_80195B1C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+static POLY_FT3 *func_80195C20(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static POLY_GT3 *func_80196868(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80196928(func_80196BB4_arg0 *arg0, s32 *arg1);
 static void func_80196BB4(func_80196BB4_arg0 *arg0);
@@ -565,7 +571,6 @@ static s32 func_8019DA0C(D_801AFFF4_Node *arg0);
 func_80191940_prim *func_801912D8(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
 s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 s32 func_80193DF0(func_80193DF0_arg0 *arg0);
-POLY_FT3 *func_80195C20(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 POLY_GT3 *func_80196234(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_GT3 *arg3);
 POLY_FT3 *func_80196BF8(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 s32 func_80197D30(D_801B0E14_Node *arg0);
@@ -1936,7 +1941,106 @@ static POLY_GT3 *func_80195B1C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, PO
     return gt3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80195C20);
+static POLY_FT3 *func_80195C20(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    func_801956FC_packet *prim;
+    EffectEmitTexTri *rec;
+    s32 count; // declared before i, which the match needs
+    s32 i;
+    D_801AFD2C_Struct *entry;
+    s32 *data;
+    s32 *verts;
+    s32 limit;
+
+    data = arg0->unk2C;
+    entry = arg0->unk28;
+    count = *data;
+    arg0->unk2C = data + 1;
+    // after the count, the list at unk2C holds EffectEmitTexTri records
+    rec = (EffectEmitTexTri *)(data + 1);
+    limit = arg0->unk20;
+    // the indices into verts count words, but each one points at an SVECTOR
+    verts = arg0->unk4;
+    prim = (func_801956FC_packet *)arg3;
+    for (i = 0; i < count; i++, rec++, entry++) {
+        if (entry->unkE >= 0) {
+            if (entry->unk0.pad * 2 < limit) {
+                arg0->unk64 = entry->unk0;
+                arg0->unk40 = *(SVECTOR *)&verts[rec->idx0];
+                arg0->unk40.vx -= arg0->unk64.vx;
+                arg0->unk40.vy -= arg0->unk64.vy;
+                arg0->unk40.vz -= arg0->unk64.vz;
+                arg0->unk48 = *(SVECTOR *)&verts[rec->idx1];
+                arg0->unk48.vx -= arg0->unk64.vx;
+                arg0->unk48.vy -= arg0->unk64.vy;
+                arg0->unk48.vz -= arg0->unk64.vz;
+                arg0->unk50 = *(SVECTOR *)&verts[(u16)rec->idx2uv2];
+                arg0->unk50.vx -= arg0->unk64.vx;
+                arg0->unk50.vy -= arg0->unk64.vy;
+                arg0->unk50.vz -= arg0->unk64.vz;
+                arg0->unk9C.t[0] = arg0->unk64.vx;
+                arg0->unk9C.t[1] = arg0->unk64.vy + entry->unkA;
+                arg0->unk9C.t[2] = arg0->unk64.vz;
+                arg0->unkC = entry->unkE != 0 ? entry->unkE * 85 : -ONE;
+                arg0->unk6C.vx = arg0->unk6C.vy = arg0->unk6C.vz = ONE - entry->unkE * 128;
+                if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                    entry->unkA += entry->unk12;
+                    entry->unk12 -= entry->unk12 >> 3;
+                    entry->unk18 += entry->unk1A;
+                    entry->unk1C += entry->unk1E;
+                    entry->unkE++;
+                    if (entry->unkE >= 48) {
+                        entry->unkE = -1;
+                    }
+                }
+                arg0->unk64.vx = entry->unk18;
+                arg0->unk64.vy = 0;
+                arg0->unk64.vz = entry->unk1C;
+                RotMatrix(&arg0->unk64, &arg0->unk9C);
+                ScaleMatrix(&arg0->unk9C, &arg0->unk6C);
+                CompMatrix(&arg0->unk7C, &arg0->unk9C, &arg0->unk9C);
+                gte_SetRotMatrix(&arg0->unk9C);
+                gte_SetTransMatrix(&arg0->unk9C);
+            } else {
+                // The do/while (0) makes gcc count these uses of verts as one loop deeper, so
+                // verts gets the register it has in the original.
+                do {
+                    arg0->unk40 = *(SVECTOR *)&verts[rec->idx0];
+                    arg0->unk48 = *(SVECTOR *)&verts[rec->idx1];
+                    arg0->unk50 = *(SVECTOR *)&verts[(u16)rec->idx2uv2];
+                } while (0);
+                gte_SetRotMatrix(&arg0->unk7C);
+                gte_SetTransMatrix(&arg0->unk7C);
+                arg0->unkC = 0;
+            }
+            gte_ldv3(&arg0->unk40, &arg0->unk48, &arg0->unk50);
+            gte_rtpt();
+            setlen(prim, 7);
+            prim->unk4 = rec->colour;
+            prim->unkC = rec->uv0;
+            prim->unk14 = rec->uv1;
+            prim->unk1C = rec->idx2uv2 >> 16;
+            gte_stflg(&arg0->unk3C);
+            if (!(arg0->unk3C & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+                gte_nclip();
+                gte_stopz(&arg0->unk30);
+                if (arg0->unk30 != 0 && (arg0->unk30 >= 0 || (arg0->unk1C & EFFECT_EMIT_G_TWO_SIDED))) {
+                    gte_stsxy3(&prim->unk8, &prim->unk10, &prim->unk18);
+                    gte_avsz3();
+                    gte_stotz(&arg0->unk38);
+                    gte_ldrgb(&prim->unk4);
+                    gte_lddp(arg0->unkC);
+                    gte_dpcs();
+                    gte_strgb(&prim->unk4);
+                    addPrim(&arg1[arg0->unk38 >> arg2], prim);
+                    prim++;
+                }
+            }
+        }
+    }
+    arg0->unk2C = (s32 *)rec;
+    arg0->unk28 = entry;
+    return (POLY_FT3 *)prim;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196234);
 
