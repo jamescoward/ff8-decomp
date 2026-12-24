@@ -141,12 +141,14 @@
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A5658": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
+   "Goes through all triangles and quads of a model and has a record written for each with its centre and its corner numbers. It also stores an index with the start of every record.",
    "Goes through all triangles and quads of a model and has a record written for each with its centre and its corner numbers. It also stores an index with the start of every record."
   ],
-  "status": "nonmatching",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A5930": {
