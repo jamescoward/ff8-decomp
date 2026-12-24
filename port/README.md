@@ -294,7 +294,9 @@ clock, the pads, HOME and sleep, and the data folder before `main` runs:
   seconds, a `perf` line. It has the pictures shown a second (a field shows 30, a battle 15), and the time the
   game's core was busy for each, average and worst, split into the game's own code, its drawing calls, showing
   the picture and waiting for the GPU; how long the GPU drew; how much of core 2 the SPU and the movies took;
-  the sound buffers that came late; and the disc's reads. Free memory is logged at the start.
+  the sound buffers that came late; and the disc's reads. Free memory is logged at the start. A picture that took
+  longer than the game gives it (34 ms in a field, 67 in a battle or a movie) gets a `long picture` line of its own, so
+  that the log says in which room it was. The waits for `play.py` count nowhere.
 - When a person plays, `main.c` raises the vblank's interrupt for the vblanks that pass while the game works
   too. PSY-Z raises it from `VSync` only, so a battle, which counts them, showed each picture for five vblanks
   and not the PS1's four. A scripted run goes without, to be the same each time.
@@ -395,6 +397,10 @@ has sent anything: leave `agent.txt` out of its data folder.
 fixtures into `build/port/kit/ff8-console-kit.zip`. The zip is made from your disc, so it is for your own console
 only; the disc itself isn't in it. What follows needs a New 3DS or New 2DS (XL) with Luma3DS and the Homebrew
 Launcher, its SD card and a card reader, and no PC on the network.
+
+`--save FILE=TEXT`, given once for each, adds saves to it, so that a test can start in the middle of the story: a file
+from `OUT/bu00` of a `play.py` run, and what to say about it in the READ ME. They go on the memory card in slot 2
+(`bu10`), in the order given, and slot 1 keeps the player's own.
 
 Never send a kit that `python3 port/tools/console_kit.py --check "rom/<disc 1>.cue"` hasn't passed. It runs the packed
 program in Azahar, walks through a field exit and back, and checks that the scratchpad is at a multiple of 1 KiB.
