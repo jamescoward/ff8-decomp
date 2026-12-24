@@ -93,6 +93,8 @@ extern s32 D_801AA850[];
 
 extern s32 D_801AC414[];
 
+extern s32 D_801AD6DC[];
+
 extern s32 D_801ADBF4[];
 
 extern s32 D_801AE5DC[];
@@ -111,6 +113,7 @@ typedef struct {
 } D_801AFD24_Struct;
 
 #define D_801AFD24_UNK0_FLAG_1 0x1
+#define D_801AFD24_UNK0_FLAG_2 0x2
 #define D_801AFD24_UNK0_FLAG_4 0x4
 
 #define D_801AFD24_COUNT 150
@@ -447,6 +450,7 @@ static void func_80199824(void);
 static s32 func_80199A34(D_801B0E14_Node *arg0);
 static s32 func_80199E58(D_801B0E14_Node *arg0);
 static void func_8019A0C8(void);
+static s32 func_8019A108(D_801B0E14_Node *arg0);
 static s32 func_8019A54C(D_801B0E14_Node *arg0);
 static s32 func_8019BE18(D_801B0E14_Node *arg0);
 static void func_8019C024(void);
@@ -2162,7 +2166,87 @@ static void func_8019A0C8(void) {
     task->unk22 = 1228;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019A108);
+static s32 func_8019A108(D_801B0E14_Node *arg0) {
+    BattleEffectPrim *prim;
+    func_8019A54C_work *work;
+    s32 active;
+    s32 i;
+    s32 j;
+
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    work = func_800B3698(sizeof(func_8019A54C_work));
+    active = 0;
+    prim->dispatch = D_801AD6DC;
+    prim->unk08.word = 0;
+    work->unk8.t[0] = D_801B0F54.vx;
+    work->unk8.t[1] = D_801B0F54.vy;
+    work->unk8.t[2] = D_801B0F54.vz;
+    ApplyMatrixLV(&D_800F02C8, (VECTOR *)work->unk8.t, (VECTOR *)work->unk8.t);
+    work->unk8.t[0] += D_800F02C8.t[0];
+    work->unk8.t[1] += D_800F02C8.t[1];
+    work->unk8.t[2] += D_800F02C8.t[2];
+    work->unk0.vx = work->unk0.vy = 0;
+    SetTransMatrix(&work->unk8);
+    work->unk28.vy = 1280;
+    work->unk28.vz = 0;
+    for (i = 0; i < D_801AFD24_COUNT; i++) {
+        if (D_801AFD24[i].unk0 & D_801AFD24_UNK0_FLAG_2) {
+            work->unk0.vz = D_801AFD24[i].unk14;
+            work->unk28.vx = D_801AFD24[i].unk6;
+            RotMatrix(&work->unk0, &work->unk8);
+            ScaleMatrix(&work->unk8, &work->unk28);
+            SetRotMatrix(&work->unk8);
+            prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+            if (D_801AFD24[i].unk4 < 6) {
+                prim->depth = ONE - D_801AFD24[i].unk4 * 682;
+                prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+            } else {
+                prim->depth = (D_801AFD24[i].unk4 - 6) * 682;
+                prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+            }
+            D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801AFD24[i].unk4++;
+                if (D_801AFD24[i].unk4 < 12) {
+                    D_801AFD24[i].unk14 += D_801AFD24[i].unk16;
+                    active++;
+                } else {
+                    D_801AFD24[i].unk0 = 0;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(func_8019A54C_work));
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC >= 0 && arg0->unkC < 24) {
+        for (i = 0; i < 1; i++) {
+            for (j = 0; j < D_801AFD24_COUNT; j++) {
+                if (D_801AFD24[j].unk0 == 0) {
+                    break;
+                }
+            }
+            if (j >= D_801AFD24_COUNT) {
+                break;
+            }
+            D_801AFD24[j].unk0 = D_801AFD24_UNK0_FLAG_2;
+            D_801AFD24[j].unk4 = 0;
+            D_801AFD24[j].unk6 = rand() % 304 + 320;
+            D_801AFD24[j].unk14 = rand() % 4096;
+            D_801AFD24[j].unk16 = rand() % 55 + 20;
+            if (D_801AFD24[j].unk14 & 1) {
+                D_801AFD24[j].unk16 = -D_801AFD24[j].unk16;
+            }
+        }
+    }
+    arg0->unkC++;
+    if (arg0->unkC < 12 || active != 0) {
+        return 0;
+    }
+    return 2;
+}
 
 static s32 func_8019A54C(D_801B0E14_Node *arg0) {
     BattleEffectPrim *prim;
