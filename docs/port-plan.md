@@ -408,6 +408,23 @@ Stereoscopic 3D, the dual-screen UI and touch come after the game runs at full s
 `docs/ui-design.md` and its GTE depth capture (`docs/design.md` section 4.3) are the reference
 for those.
 
+Smoother battles come after the touch menus (the owner, on 24 December 2026). Battles draw 15 pictures a second,
+as on the PS1, and use 12 to 14 of their 67 ms on the console. The first goal is 30, as an experiment that can be
+switched off:
+
+- The game keeps its own pace. It moves things by a fixed amount for each picture, so running it more often would
+  only make it faster. The port draws one more picture between two of the game's, with the camera and the models
+  part of the way from one to the other.
+- Start with the camera and the fighters. Leave effects at 15 until those look right.
+- What appears, goes or jumps, and every camera cut, must not be blended. Without a sure match between the two
+  pictures, draw a thing where the game has it.
+- The delay from a button to the picture may not grow by more than one of the game's pictures. Check timed presses, such
+  as Squall's trigger.
+- It has to stay inside the frame time in the busiest battles, measured on the console.
+
+If that works, the world map is next. 60 is for later: on the averages of the first console test there is hardly any
+time left for it on the world map and in battles.
+
 ## Phase E: a game that plays from start to finish
 
 The owner set this order on 23 December 2026. Scheduled sessions work on it on two tracks, one part
