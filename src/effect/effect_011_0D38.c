@@ -4,12 +4,14 @@
  */
 #include "common.h"
 #include "effect/effect_011_0D38.h"
+#include "battle/bc_object10.h"
 #include "battle/bc_object16.h"
 #include "effect/lib/emit.h"
 #include "effect/lib/fill.h"
 #include "effect/lib/interpolate.h"
 #include "effect/lib/pose.h"
 #include "psxsdk/inline_c.h"
+#include "psxsdk/libc.h"
 
 typedef struct {
     /** 0x000 */ func_800B2A84_Node node;
@@ -17,25 +19,33 @@ typedef struct {
     /** 0x00E */ s16 unkE;
     /** 0x010 */ BattleEffectSlot *unk10[3];
     /** 0x01C */ u8 unk1C[3];
-    /** 0x01F */ u8 pad1F[0x22 - 0x1F];
+    /** 0x01F */ u8 pad1F;
+    /** 0x020 */ s16 unk20;
     /** 0x022 */ s16 unk22;
-    /** 0x024 */ u8 pad24[2];
+    /** 0x024 */ s16 unk24;
     /** 0x026 */ s16 unk26;
-    /** 0x028 */ u8 pad28[2];
+    /** 0x028 */ s16 unk28;
     /** 0x02A */ s16 unk2A;
     /** 0x02C */ s16 unk2C;
     /** 0x02E */ u8 pad2E[2];
     /** 0x030 */ s32 unk30;
     /** 0x034 */ SVECTOR unk34;
-    /** 0x03C */ u8 pad3C[8];
+    /** 0x03C */ SVECTOR unk3C;
     /** 0x044 */ MATRIX unk44;
-    /** 0x064 */ u8 pad64[0x504 - 0x64];
+    /** 0x064 */ s32 unk64[296];
 } func_801A2688_arg0;
+
+typedef struct {
+    /** 0x00 */ MATRIX *unk0;
+    /** 0x04 */ u32 *unk4;
+    /** 0x08 */ SVECTOR *unk8;
+    /** 0x0C */ u8 padC[4];
+} func_801A2688_request; // the stack frame has no room for the last word of EffectDrawRequest
 
 #define D_801A3A10_COUNT 308
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0xC];
+    /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
     /** 0x0E */ u8 padE[2];
     /** 0x10 */ SVECTOR unk10;
@@ -44,7 +54,7 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
-    /** 0x0C */ u8 padC[2];
+    /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
     /** 0x10 */ func_801A2688_arg0 *unk10;
 } func_801A2090_arg0;
@@ -66,7 +76,7 @@ typedef struct {
     /** 0x0614 */ func_801A227C_arg0 unk614[128];
     /** 0x1614 */ func_801A2688_arg0 unk1614;
     /** 0x1B18 */ SVECTOR unk1B18[D_801A3A10_COUNT];
-    /** 0x24B8 */ u8 pad24B8[0x26B8 - 0x24B8];
+    /** 0x24B8 */ SVECTOR unk24B8[64];
     /** 0x26B8 */ u8 unk26B8[2][0x10000];
 } D_801A9F44_data;
 
@@ -182,6 +192,20 @@ extern BattleSpriteAnim D_801A6868;
 extern s32 D_801A5F90[];
 
 extern s32 D_801A62F8[];
+
+extern s32 D_801A3A08[];
+
+extern EffectPoseModel D_801A69AC;
+
+extern EffectPoseModel D_801A76B8;
+
+extern u8 D_801A9C58[];
+
+extern MATRIX D_801D2F50;
+
+extern u32 D_801D2F74[];
+
+extern u32 D_801D2F9C[];
 
 static s32 func_801A1EB0(func_801A1EB0_arg0 *arg0);
 static s32 func_801A25A4(func_801A227C_arg0 *arg0);
@@ -810,7 +834,341 @@ static s32 func_801A25A4(func_801A227C_arg0 *arg0) {
     return arg0->unkC > 7 ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A2688);
+s32 func_801A2688(func_801A2688_arg0 *arg0) {
+    MATRIX m;
+    u32 frame;
+    s32 dx;
+    s32 dy;
+    s32 dz;
+
+    // The match needs every loop in this function to count down.
+    func_800B3960(D_801D2FAC, 0x1D, 0x400, &arg0->unk34);
+    if (arg0->unkC == 8) {
+        func_800C4784(D_801A9C58, 0, &arg0->unk34);
+    }
+    frame = arg0->unkC - 25;
+    if (frame < 50) {
+        VECTOR dir;
+        MATRIX scale;
+        MATRIX view;
+        SVECTOR from;
+        SVECTOR to;
+        SVECTOR target;
+        func_801A1A8C_arg0 *prim;
+        SVECTOR *src;
+        SVECTOR *dst;
+        s32 i;
+        s16 phase;
+        s16 angle;
+        s32 radius;
+        s32 sin;
+
+        prim = func_800B3698(sizeof(func_801A1A8C_arg0));
+        dst = D_801A3A10;
+        src = D_801D2FD0->unk1B18;
+        func_801A1000(arg0->unk28, &m);
+        SetRotMatrix(&m);
+        SetTransMatrix(&D_801D2F50);
+        for (i = D_801A3A10_COUNT; i != 0; src++, dst++, i--) {
+            gte_ldv0(src);
+            gte_rt();
+            gte_stsv(dst);
+            phase = src->pad;
+            angle = phase + arg0->unk2A;
+            radius = rsin(phase >> 1) >> 3;
+            dst->vx += (rcos(angle) * radius) >> 12;
+            dst->vy -= (rsin(angle) * radius) >> 12;
+        }
+        func_800B3960(arg0->unk10[arg0->unk20], FUNC_800B3960_UNK_F1, 0, &from);
+        func_800B3960(arg0->unk10[arg0->unk22], FUNC_800B3960_UNK_F1, 0, &to);
+        target.vx = from.vx + (((to.vx - from.vx) * arg0->unk24) >> 12);
+        target.vy = from.vy + (((to.vy - from.vy) * arg0->unk24) >> 12);
+        target.vz = from.vz + (((to.vz - from.vz) * arg0->unk24) >> 12);
+        if (frame >= 5) {
+            arg0->unk24 += arg0->unk26;
+            if (arg0->unk24 >= ONE) {
+                func_800BFE1C(&D_801D2FA8->anims->parts[arg0->unk1C[arg0->unk20]]);
+                if (arg0->unk20 != arg0->unk22) {
+                    arg0->unk2C = func_801A1E24(arg0->unk10[arg0->unk22]);
+                }
+                arg0->unk24 -= ONE;
+                arg0->unk20 = arg0->unk22;
+                arg0->unk22++;
+                if (arg0->unk22 >= arg0->unkE) {
+                    arg0->unk22 = arg0->unkE - 1;
+                }
+            }
+        }
+        dx = target.vx - arg0->unk34.vx;
+        dy = target.vy - arg0->unk34.vy;
+        dz = target.vz - arg0->unk34.vz;
+        scale.m[2][2] = arg0->unk30 = SquareRoot0(dx * dx + dy * dy + dz * dz);
+        if (frame < 8) {
+            sin = rsin((frame << 10) / 8);
+            scale.m[2][2] = (scale.m[2][2] * sin) >> 12;
+            prim->unk8 = ONE - sin;
+            *(s32 *)&prim->unk4 = 0; // the four colour bytes are cleared in one store
+        } else if (frame >= 43) {
+            prim->unk8 = rsin(((frame - 42) << 10) / 8);
+            *(s32 *)&prim->unk4 = 0;
+        } else {
+            prim->unk8 = 0;
+        }
+        scale.m[0][0] = scale.m[1][1] = ONE;
+        scale.m[0][1] = scale.m[0][2] = scale.m[1][0] = scale.m[1][2] = scale.m[2][0] = scale.m[2][1] = 0;
+        dir.vx = -dx;
+        dir.vy = -dy;
+        dir.vz = dz;
+        func_800B51F8(&dir, &arg0->unk44);
+        m = arg0->unk44;
+        MulMatrix(&m, &scale);
+        m.t[0] = arg0->unk34.vx;
+        m.t[1] = arg0->unk34.vy;
+        m.t[2] = arg0->unk34.vz;
+        CompMatrix(&D_800F02C8, &m, &view);
+        SetRotMatrix(&view);
+        SetTransMatrix(&view);
+        prim->unk10.x = prim->unk10.y = 0;
+        prim->unk10.w = prim->unk10.h = 0x100;
+        prim->unk18.x = prim->unk18.y = 0;
+        prim->unk18.w = 0x80;
+        prim->unk18.h = 0x100;
+        prim->unkC = (frame * 16) & 0x7F;
+        prim->unk0 = D_801A3A08;
+        D_801D2FCC = func_801A1A8C(prim, D_800FA5E8->ot, 2, D_801D2FCC);
+        func_800B36B8(sizeof(func_801A1A8C_arg0));
+    }
+    frame = arg0->unkC;
+    if (frame < 24) {
+        if (frame == 0) {
+            effectPoseInit(&D_801A76B8, arg0->unk64, sizeof(arg0->unk64));
+        }
+        // The stack frame only matches with these locals in a block of their own.
+        {
+            SVECTOR rot;
+            MATRIX local;
+            func_801A2688_request req;
+            MATRIX view;
+            func_801A227C_arg0 *task;
+            s32 angle;
+            s32 i;
+
+            rot.vy = D_801D2FAC->facing + 0x800;
+            rot.vx = -0x80;
+            rot.vz = 0;
+            RotMatrix(&rot, &local);
+            local.t[0] = arg0->unk34.vx;
+            local.t[1] = arg0->unk34.vy;
+            local.t[2] = arg0->unk34.vz;
+            CompMatrix(&D_800F02C8, &local, &view);
+            req.unk0 = &view;
+            req.unk4 = D_801D2F74;
+            req.unk8 = D_801D2FD0->unk24B8;
+            effectPoseWalk(arg0->unk64, func_801A0D38, (EffectDrawRequest *)&req);
+            rand();
+            angle = rand();
+            SetRotMatrix(&local);
+            SetTransMatrix(&local);
+            for (i = 2; i != 0; i--) {
+                task = func_800B2A84(&D_801A9F14, func_801A2360);
+                if (task != NULL) {
+                    SVECTOR offset;
+
+                    effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
+                    offset.vx = rcos(angle) >> 2;
+                    offset.vy = rsin(angle) >> 2;
+                    offset.vz = (rand() & 0x3FF) + 0x400;
+                    gte_ldv0(&offset);
+                    gte_rt();
+                    gte_stsv(&task->unk10);
+                    angle += 0x800;
+                    task->unk10.pad = (rand() & 0x3FF) + 0x800;
+                }
+            }
+        }
+    }
+    if (arg0->unkC >= 29) {
+        func_801A2688_request req;
+        MATRIX view;
+
+        view = arg0->unk44;
+        if (arg0->unkC == 29) {
+            arg0->unk3C = arg0->unk34;
+            effectPoseInit(&D_801A69AC, arg0->unk64, 0x140);
+        }
+        view.t[0] = arg0->unk3C.vx;
+        view.t[1] = arg0->unk3C.vy;
+        view.t[2] = arg0->unk3C.vz;
+        CompMatrix(&D_800F02C8, &view, &view);
+        req.unk0 = &view;
+        req.unk4 = D_801D2F9C;
+        req.unk8 = D_801D2FD0->unk24B8;
+        effectPoseWalk(arg0->unk64, func_801A0D38, (EffectDrawRequest *)&req);
+    }
+    frame = arg0->unkC - 35;
+    if (frame < 30) {
+        func_801A227C_arg0 *task;
+        s32 index;
+        s32 i;
+
+        index = (rand() * arg0->unk2C) >> 16;
+        for (i = 2; i != 0; i--) {
+            task = func_800B2A84(&D_801A9F14, func_801A25A4);
+            if (task != NULL) {
+                effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
+                func_801A1C8C(arg0->unk10[arg0->unk20], index, &task->unk10);
+                task->unk10.pad = (rand() & 0x7FF) + 0xC00;
+                task->unk18.vx = (dx << 7) / arg0->unk30;
+                task->unk18.vy = 0;
+                task->unk18.vz = (dz << 7) / arg0->unk30;
+                index += arg0->unk2C >> 1;
+            }
+        }
+    }
+    frame = arg0->unkC - 30;
+    if (frame < 40) {
+        SVECTOR *src;
+        func_801A227C_arg0 *task;
+        func_801A1EB0_arg0 *debris;
+        s32 i;
+
+        src = D_801A3A10;
+        SetRotMatrix(&m);
+        SetTransMatrix(&m);
+        for (i = D_801A3A10_COUNT; i != 0; src++, i--) {
+            SVECTOR pos;
+
+            gte_ldv0(src);
+            gte_rt();
+            gte_stsv(&pos);
+            if (pos.vy >= 0) {
+                if (rand() < 0x800) {
+                    task = func_800B2A84(&D_801A9F14, func_801A227C);
+                    if (task != NULL) {
+                        effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
+                        task->unk10 = pos;
+                        task->unk10.pad = (rand() & 0x7FF) + 0x800;
+                        task->unk18.vx = (dx << 7) / arg0->unk30;
+                        task->unk18.vy = -50;
+                        task->unk18.vz = (dz << 7) / arg0->unk30;
+                    }
+                }
+                if (frame < 30 && rand() < 0x800) {
+                    debris = func_800B2A84(&D_801A9EF4, func_801A1EB0);
+                    if (debris != NULL) {
+                        effectFillWords((s32 *)&debris->unkC, 0,
+                                        (sizeof(*debris) - sizeof(debris->node)) / sizeof(s32));
+                        debris->unk10 = pos;
+                        debris->unk10.pad = (rand() & 0x7FF) + 0x800;
+                        debris->unk18.vx = (dx << 6) / arg0->unk30;
+                        debris->unk18.vy = -(rand() & 0x7F) - 0x80;
+                        debris->unk18.vz = (dz << 6) / arg0->unk30;
+                        debris->unk28.vx = (rand() & 0x3FF) - 0x200;
+                        debris->unk28.vy = (rand() & 0x3FF) - 0x200;
+                        debris->unk28.vz = (rand() & 0x3FF) - 0x200;
+                    }
+                }
+            }
+        }
+    }
+    frame = arg0->unkC - 20;
+    if (frame < 5) {
+        MATRIX local;
+        func_801A227C_arg0 *task;
+        s32 angle;
+        s32 i;
+
+        func_801A0F8C(D_801D2FAC->facing, &local);
+        local.t[0] = arg0->unk34.vx;
+        local.t[1] = arg0->unk34.vy;
+        local.t[2] = arg0->unk34.vz;
+        SetRotMatrix(&local);
+        SetTransMatrix(&local);
+        angle = rand();
+        for (i = 2; i != 0; i--) {
+            task = func_800B2A84(&D_801A9F14, func_801A24C0);
+            if (task != NULL) {
+                SVECTOR offset;
+
+                effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
+                offset.vx = rcos(angle) >> 2;
+                offset.vy = rsin(angle) >> 2;
+                offset.vz = 0x100;
+                gte_ldv0(&offset);
+                gte_rt();
+                gte_stsv(&task->unk18);
+                offset.vx >>= 3;
+                offset.vy >>= 3;
+                offset.vz = 0;
+                gte_ldv0(&offset);
+                gte_rt();
+                gte_stsv(&task->unk10);
+                angle += 0x800;
+                task->unk10.pad = (rand() & 0x7FF) + 0x800;
+                task->unk18.vx = (task->unk10.vx - task->unk18.vx) >> 4;
+                task->unk18.vy = (task->unk10.vy - task->unk18.vy) >> 4;
+                task->unk18.vz = (task->unk10.vz - task->unk18.vz) >> 4;
+            }
+        }
+    }
+    frame = arg0->unkC - 25;
+    if (frame < 40) {
+        MATRIX local;
+        func_801A227C_arg0 *task;
+        s32 angle;
+        s32 i;
+
+        func_801A0F8C(D_801D2FAC->facing, &local);
+        local.t[0] = arg0->unk34.vx;
+        local.t[1] = arg0->unk34.vy;
+        local.t[2] = arg0->unk34.vz;
+        SetRotMatrix(&local);
+        SetTransMatrix(&local);
+        angle = rand();
+        for (i = 2; i != 0; i--) {
+            task = func_800B2A84(&D_801A9F14, func_801A24C0);
+            if (task != NULL) {
+                SVECTOR offset;
+
+                effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
+                offset.vx = rcos(angle) >> 2;
+                offset.vy = rsin(angle) >> 2;
+                offset.vz = 0x400;
+                gte_ldv0(&offset);
+                gte_rt();
+                gte_stsv(&task->unk18);
+                offset.vx >>= 3;
+                offset.vy >>= 3;
+                offset.vz = 0;
+                gte_ldv0(&offset);
+                gte_rt();
+                gte_stsv(&task->unk10);
+                angle += 0x800;
+                task->unk10.pad = (rand() & 0x7FF) + 0x800;
+                task->unk18.vx = (task->unk10.vx - task->unk18.vx) >> 4;
+                task->unk18.vy = (task->unk10.vy - task->unk18.vy) >> 4;
+                task->unk18.vz = (task->unk10.vz - task->unk18.vz) >> 4;
+            }
+        }
+    }
+    frame = arg0->unkC - 25;
+    if (frame < 17 && (frame & 3) == 0) {
+        func_801A2090_arg0 *task;
+
+        task = func_800B2A84(&D_801A9F04, func_801A2090);
+        if (task != NULL) {
+            effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
+            task->unk10 = arg0;
+        }
+    }
+    arg0->unk28 -= 100;
+    arg0->unk2A += 100;
+    if (arg0->unkC >= 75) {
+        return 2;
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 static s32 func_801A3510(func_801A3510_arg0 *arg0) {
     VECTOR unused; // never used, but the stack frame only matches with it
