@@ -213,6 +213,12 @@ typedef union {
     MATRIX *mtx;
 } func_8019DD80_parent;
 
+// The match needs one local for both the graphics buffer and the matrix copied from; with two, the registers differ.
+typedef union {
+    BattleGfx *gfx;
+    MATRIX *matrix;
+} func_80190BAC_src;
+
 static void func_8019008C(EffectAnimSet *arg0);
 static void func_801900DC(void);
 static void func_801900F0(void);
@@ -223,7 +229,7 @@ static void func_80190234(void);
 static void func_80190500(void);
 static void func_80190608(void);
 static u8 *func_80190B44(s32 arg0);
-s32 func_80190BAC(func_800B2A84_Node *arg0);
+static s32 func_80190BAC(func_800B2A84_Node *arg0);
 static void func_80190E70(void);
 static void func_80190F3C(void);
 static void func_80191938(u16 *arg0, s32 arg1, s32 arg2);
@@ -268,6 +274,7 @@ void func_80193E10(D_801B1874_Struct_UnkBC_Struct *arg0);
 void func_80194B68(s16 *arg0);
 void func_8019627C(u32 arg0);
 void func_801968B4(void);
+void func_80197FF4(void);
 static void func_8019935C(s32 arg0);
 static s32 func_8019D0B4(void);
 static s32 func_8019D140(s32 arg0);
@@ -619,7 +626,82 @@ static u8 *func_80190B44(s32 arg0) {
     return result.ptr;
 }
 
-INCLUDE_ASM("asm/ovl/effect_201/nonmatchings/effect_201", func_80190BAC);
+static s32 func_80190BAC(func_800B2A84_Node *arg0) {
+    D_801B185C_Struct *entry;
+    func_80190BAC_src src;
+    MATRIX *dst;
+    s32 word0;
+    s32 word1;
+    s32 word2;
+    s32 word3;
+    s32 word4;
+    s32 word5;
+    s32 word6;
+    s32 word7;
+
+    func_80190184();
+    D_801B185C->unk40.bytes[1] = ++D_801B1860->unk30.sv.vy & 1;
+    rand();
+    if (D_801B1860->unk0 & D_801B1860_STRUCT_UNK0_FLAG_400) {
+        src.gfx = D_800FA5E8;
+        D_801B186C->unk2C = &src.gfx->unk0000[3];
+        D_801B186C->unk24 = 0;
+    }
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        D_801B1860->unk30.bytes[5] = -1;
+    } else {
+        D_801B1860->unk30.bytes[5] = 0;
+    }
+    D_801B185C->unk40.bytes[0] = D_801B185C->unk40.bytes[1];
+    entry = D_801B185C;
+    src.gfx = D_800FA5E8;
+    entry->unk38 = src.gfx->ot;
+    src.matrix = &D_800F02C8;
+    dst = &D_801B1A04[0].mtx;
+    /**
+     * The matrix is copied a word at a time, which its fields don't allow. The match also needs t written through
+     * a cast; storing to it directly lets gcc load D_801B1860 before the last stores.
+     */
+    *(u32 *)&dst->m[0][0] = word0 = *(u32 *)&src.matrix->m[0][0];
+    *(u32 *)&dst->m[0][2] = word1 = *(u32 *)&src.matrix->m[0][2];
+    *(u32 *)&dst->m[1][1] = word2 = *(u32 *)&src.matrix->m[1][1];
+    *(u32 *)&dst->m[2][0] = word3 = *(u32 *)&src.matrix->m[2][0];
+    // The match needs the cast for an unsigned load; it clears unk12 of D_801B1A04_Struct.
+    *(u32 *)&dst->m[2][2] = word4 = (u16)src.matrix->m[2][2];
+    *(u32 *)&dst->t[0] = word5 = src.matrix->t[0];
+    *(u32 *)&dst->t[1] = word6 = src.matrix->t[1];
+    *(u32 *)&dst->t[2] = word7 = src.matrix->t[2];
+    dst = &D_801B19C4.mtx;
+    *(u32 *)&dst->m[0][0] = word0;
+    *(u32 *)&dst->m[0][2] = word1;
+    *(u32 *)&dst->m[1][1] = word2;
+    *(u32 *)&dst->m[2][0] = word3;
+    *(u32 *)&dst->m[2][2] = word4;
+    *(u32 *)&dst->t[0] = word5;
+    *(u32 *)&dst->t[1] = word6;
+    *(u32 *)&dst->t[2] = word7;
+    D_801B1860->unk7C = D_800FA5F0;
+    D_801B1860->unkD8.ptr = D_801B1860->unkD4 + entry->unk40.bytes[1] * D_801B1860->unkDC;
+    D_801B1860->unk88 = D_801B1860->unk84 + entry->unk40.bytes[0] * D_801B1860->unk8C;
+    if (D_801B1860->unk0 & D_801B1860_STRUCT_UNK0_FLAG_8000) {
+        ClearOTagR(entry->unk38, 4096);
+        if (D_801B1860->unk0 & D_801B1860_STRUCT_UNK0_FLAG_8000) {
+            func_80190608();
+        }
+    }
+    D_801B1860->unkD2 = 0;
+    if (D_801B1860->unk30.bytes[5] == 0) {
+        func_8019EF2C();
+        func_8019321C();
+        func_8019F4E0();
+    }
+    D_801B185C->unk46 = D_801B186C->unk4 = 0;
+    func_80197FF4();
+    SetGeomScreen(D_800FA500);
+    D_800FA5F0 = D_801B1860->unk7C | D_800FA5F0_FLAG_80000000;
+    func_80190214();
+    return !(D_801B1870->unk8.half[1] & D_801B1870_STRUCT_UNKA_FLAG_8000) * 2;
+}
 
 static void func_80190E50(void) {
     func_80190214();
