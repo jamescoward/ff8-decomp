@@ -262,7 +262,7 @@ static void func_801A2CE8(void);
 void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 static void func_801A321C(void);
 D_801D99F0_Struct_UnkBC_Struct *func_801A3B8C(s32 arg0);
-void func_801A3CF4(D_801D99F0_Struct_UnkBC_Struct *arg0);
+s32 func_801A3CF4(D_801D99F0_Struct_UnkBC_Struct *arg0);
 void func_801A3DD8(D_801D99F0_Struct_UnkBC_Struct *arg0);
 void func_801A3E24(D_801D99F0_Struct_UnkBC_Struct *arg0);
 void func_801A4D38(s16 *arg0);
@@ -270,7 +270,7 @@ void func_801A5E90(u32 arg0);
 void func_801A64C8(void);
 static void func_801A8E30(s32 arg0);
 static s32 func_801ACB80(void);
-static s32 func_801ACC0C(s32 arg0);
+static s32 func_801ACC0C(void);
 void func_801A86E0(s32 arg0, s32 arg1);
 static void func_801AB41C(void);
 void func_801AB674(void);
@@ -1973,11 +1973,59 @@ void func_801A3B7C(void) {
 void func_801A3B84(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_232/nonmatchings/effect_232", func_801A3B8C);
+D_801D99F0_Struct_UnkBC_Struct *func_801A3B8C(s32 arg0) {
+    s32 *data = func_801A16FC(arg0 & 0xFF);
+    D_801D99F0_Struct_UnkBC_Struct *block = func_801A1604(sizeof(D_801D99F0_Struct_UnkBC_Struct));
+    D_801D99F0_Struct_UnkBC_Struct_Unk10 *attach = &block->unk10;
+    EffectMesh *mesh = &block->unk30;
+    struct EffectAttachment_unk00C *state;
+    D_801D99F0_Struct_UnkBC_Struct_Unk40 *entry;
+
+    block->unk8.half = arg0;
+    attach->unk4 = mesh;
+    mesh->skeleton = (EffectSkeleton *)((u8 *)data + data[1]);
+    mesh->parts = (u32 *)((u8 *)data + data[2]);
+    mesh->unk008 = (u8 *)data + data[3];
+    entry = &block->unk40;
+    state = &block->unk20;
+    block->unk40.words[6] = (208 << 16) | 320;
+    block->unk40.words[5] = 0;
+    entry->arg.unk1C.word = 0x808080;
+    entry->arg.unk20 = -1;
+    entry->arg.unk24 = 0;
+    entry->words[10] = 0;
+    entry->arg.unk10 = -1;
+    block->unk0 = 0;
+    block->unk2 = 0;
+    state->unk0.bytes[1] = 0;
+    block->unk78 = 0x808080;
+    func_800BCF6C((struct EffectAttachment *)attach, state, block->unk8.bytes[1]);
+    return block;
+}
 
 INCLUDE_ASM("asm/ovl/effect_232/nonmatchings/effect_232", func_801A3C64);
 
-INCLUDE_ASM("asm/ovl/effect_232/nonmatchings/effect_232", func_801A3CF4);
+// The match needs a return type here, but the original returns no value and no caller uses one.
+s32 func_801A3CF4(D_801D99F0_Struct_UnkBC_Struct *arg0) {
+    struct EffectAttachment *attach = (struct EffectAttachment *)&arg0->unk10;
+    struct EffectAttachment_unk00C *state = &arg0->unk20;
+
+    if (D_801D99D8->unk45 == 0 && !(arg0->unk2 & D_801D99F0_STRUCT_UNKBC_UNK2_FLAG_1) &&
+        (arg0->unk0 == 0 || !(arg0->unk2 & D_801D99F0_STRUCT_UNKBC_UNK2_FLAG_2))) {
+        if (arg0->unk0 != 0) {
+            if (func_800BCA3C(attach, state) == 1) {
+                func_800BCF6C(attach, state, arg0->unk8.bytes[1]);
+            }
+            arg0->unk0++;
+        }
+    } else {
+        func_800BC420(attach);
+    }
+    func_800BD1B4(attach, (MATRIX *)&D_801D99D4->unkD0.words[4]);
+    if (arg0->unk0 == 0) {
+        arg0->unk0++;
+    }
+}
 
 void func_801A3DD8(D_801D99F0_Struct_UnkBC_Struct *arg0) {
     func_801A2A48();
@@ -2917,7 +2965,25 @@ void func_801A73C0(void) {
     D_801D99F4 = src;
 }
 
-INCLUDE_ASM("asm/ovl/effect_232/nonmatchings/effect_232", func_801A74F8);
+void func_801A74F8(void) {
+    s32 i;
+    s16 *src = &D_801D99F4[1];
+    u8 *dst = D_801D99D4->unk44.ptr->unk10.unk0.bytes;
+    s16 flags = D_801D99D8->unk4A;
+    s32 value;
+
+    for (i = 0; i < 16; i += sizeof(s32)) {
+        if (flags < 0) {
+            value = *src;
+            if (value != D_801D99F4_VALUE_7654) {
+                *(s32 *)&dst[i] += value << 8;
+            }
+            src++;
+        }
+        flags <<= 1;
+    }
+    D_801D99F4 = src;
+}
 
 void func_801A7574(void) {
     D_801D99D4_Struct_Unk44 *unk44 = D_801D99D4->unk44.ptr;
@@ -5437,11 +5503,19 @@ void func_801AC854(void) {
     }
 }
 
-static void func_801AC9A0(s32 arg0) {
-    func_801ACC0C(arg0);
+static void func_801AC9A0(void) {
+    func_801ACC0C();
 }
 
-INCLUDE_ASM("asm/ovl/effect_232/nonmatchings/effect_232", func_801AC9C0);
+void func_801AC9C0(void) {
+    if (D_801DA8BC == 0 && func_801ACB80() == 0) {
+        D_801D99F4 -= 2;
+        if (func_801ACC0C() == 0) {
+            return;
+        }
+    }
+    D_801D99D8->unk3E = D_801D99F0->unkC8;
+}
 
 void func_801ACA30(void) {
     D_801D99F4 += 4;
@@ -5508,11 +5582,13 @@ static s32 func_801ACB80(void) {
     return result;
 }
 
-static s32 func_801ACC0C(s32 arg0) {
+static s32 func_801ACC0C(void) {
+    s32 result;
+
     if (D_801DA8BC == 0) {
         func_801A1AA8(D_801D99F4[1]);
-        arg0 = func_801A18F0(D_801D99D4->unkF0.fields.unk0.rectPtr, D_801D99D4->unkF0.fields.unkC.halfPtr);
-        if (arg0 == 0) {
+        result = func_801A18F0(D_801D99D4->unkF0.fields.unk0.rectPtr, D_801D99D4->unkF0.fields.unkC.halfPtr);
+        if (result == 0) {
             D_801D99F4 += 2;
         } else {
             D_801D99D8->unk3E = D_801D99F0->unkC8;
@@ -5520,7 +5596,7 @@ static s32 func_801ACC0C(s32 arg0) {
     } else {
         D_801D99D8->unk3E = D_801D99F0->unkC8;
     }
-    return arg0;
+    return result;
 }
 
 void func_801ACCAC(void) {

@@ -266,7 +266,7 @@ void func_801A59E8(u32 arg0);
 void func_801A6020(void);
 static void func_801A8988(s32 arg0);
 static s32 func_801AC78C(void);
-static s32 func_801AC818(s32 arg0);
+static s32 func_801AC818(void);
 void func_801A8238(s32 arg0, s32 arg1);
 static void func_801AB028(void);
 void func_801AB280(void);
@@ -2920,7 +2920,25 @@ void func_801A6F18(void) {
     D_801E91F0 = src;
 }
 
-INCLUDE_ASM("asm/ovl/effect_230/nonmatchings/effect_230", func_801A7050);
+void func_801A7050(void) {
+    s32 i;
+    s16 *src = &D_801E91F0[1];
+    u8 *dst = D_801E91D0->unk44.ptr->unk10.unk0.bytes;
+    s16 flags = D_801E91D4->unk4A;
+    s32 value;
+
+    for (i = 0; i < 16; i += sizeof(s32)) {
+        if (flags < 0) {
+            value = *src;
+            if (value != D_801E91F0_VALUE_7654) {
+                *(s32 *)&dst[i] += value << 8;
+            }
+            src++;
+        }
+        flags <<= 1;
+    }
+    D_801E91F0 = src;
+}
 
 void func_801A70CC(void) {
     D_801E91D0_Struct_Unk44 *unk44 = D_801E91D0->unk44.ptr;
@@ -5439,11 +5457,19 @@ void func_801AC460(void) {
     }
 }
 
-static void func_801AC5AC(s32 arg0) {
-    func_801AC818(arg0);
+static void func_801AC5AC(void) {
+    func_801AC818();
 }
 
-INCLUDE_ASM("asm/ovl/effect_230/nonmatchings/effect_230", func_801AC5CC);
+void func_801AC5CC(void) {
+    if (D_801EA0B8 == 0 && func_801AC78C() == 0) {
+        D_801E91F0 -= 2;
+        if (func_801AC818() == 0) {
+            return;
+        }
+    }
+    D_801E91D4->unk3E = D_801E91EC->unkC8;
+}
 
 void func_801AC63C(void) {
     D_801E91F0 += 4;
@@ -5510,11 +5536,13 @@ static s32 func_801AC78C(void) {
     return result;
 }
 
-static s32 func_801AC818(s32 arg0) {
+static s32 func_801AC818(void) {
+    s32 result;
+
     if (D_801EA0B8 == 0) {
         func_801A1AA8(D_801E91F0[1]);
-        arg0 = func_801A18F0(D_801E91D0->unkF0.fields.unk0.rectPtr, D_801E91D0->unkF0.fields.unkC.halfPtr);
-        if (arg0 == 0) {
+        result = func_801A18F0(D_801E91D0->unkF0.fields.unk0.rectPtr, D_801E91D0->unkF0.fields.unkC.halfPtr);
+        if (result == 0) {
             D_801E91F0 += 2;
         } else {
             D_801E91D4->unk3E = D_801E91EC->unkC8;
@@ -5522,7 +5550,7 @@ static s32 func_801AC818(s32 arg0) {
     } else {
         D_801E91D4->unk3E = D_801E91EC->unkC8;
     }
-    return arg0;
+    return result;
 }
 
 void func_801AC8B8(void) {
