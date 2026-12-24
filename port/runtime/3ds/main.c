@@ -162,7 +162,9 @@ static void on_vsync(void) {
         pad_last = pressed;
     }
     if (port_remote_active()) {
+        ctr_perf_away();
         port_remote_vsync();
+        ctr_perf_back();
     } else if (port_script_active()) {
         port_script_vsync();
     }

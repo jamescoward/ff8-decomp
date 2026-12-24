@@ -27,6 +27,9 @@ void ctr_watch_thread(const char *name);
 void ctr_perf_start(void);
 /* After each VSync. */
 void ctr_perf_vsync(void);
+/* Around a wait that isn't to count as the console's time. */
+void ctr_perf_away(void);
+void ctr_perf_back(void);
 /* The vblanks that passed before the last VSync began to wait, while the game was working. */
 unsigned int ctr_vblanks_missed(void);
 /* System ticks that core 2 has spent mixing, the longest tick of the sound driver, and the 11.6 ms buffers
