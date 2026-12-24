@@ -6,6 +6,7 @@
 #include "effect.h"
 #include "effect/effect_315.h"
 #include "effect/lib/emit_mode.h"
+#include "battle/bc_object16.h"
 #include "psxsdk/inline_c.h"
 
 typedef struct {
@@ -147,6 +148,7 @@ typedef struct {
 
 extern u8 D_801A74E8[];
 extern u8 D_801A7624[];
+extern s32 D_801D8798[];
 extern EffectAnimSet *D_801DB208;
 extern s32 D_801DB20C;
 extern s32 D_801DB210;
@@ -162,6 +164,7 @@ static func_801A36C4_prim *func_801A200C(func_801A36C4_arg0 *arg0, u32 *arg1, s3
 static func_801A36C4_prim *func_801A2514(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static func_801A36C4_prim *func_801A2B14(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static func_801A36C4_prim *func_801A305C(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
+static s32 func_801A6498(D_801DC058_Node *arg0);
 s32 func_801A6A44(D_801DC058_Node *arg0);
 static s32 func_801A73F4(D_801DB238_Node *arg0);
 static s32 func_801A744C(D_801DB238_Node *arg0);
@@ -794,7 +797,45 @@ INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A5D14);
 
 INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A62A0);
 
-INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A6498);
+static s32 func_801A6498(D_801DC058_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+    s32 head;
+
+    rot.vx = 0;
+    rot.vy = arg0->unk18;
+    rot.vz = 0;
+    RotMatrixYXZ(&rot, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vy = scale.vz = arg0->unk1C;
+    ScaleMatrix(&mtx, &scale);
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_801D8798;
+    prim->unk08.word = 0;
+    prim->depth = 2048;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 |
+                  BATTLE_EFFECT_PRIM_FLAG_UNK20 | BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    if (arg0->unkC < 16) {
+        prim->depth = 4096 - arg0->unkC * 128;
+    } else if (arg0->unkC >= 72) {
+        prim->depth = (arg0->unkC - 72) * 128 + 2048;
+    }
+    head = D_801DC06C;
+    D_801DC06C = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk18 += arg0->unk1A;
+    return (++arg0->unkC >= 88) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A6614);
 
