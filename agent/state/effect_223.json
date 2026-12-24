@@ -6,6 +6,16 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_223/nonmatchings/effect_223/func_801A39A8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Copies a 16-bit image, looked up by the first value of the script data at D_801BFD94's 0xB8, into a buffer that it allocates once and keeps at 0xBC. Each row is rotated horizontally by the low bits of D_801BFD94's unk94.vx (masked with width - 1), and the result is passed to func_800BB024 with a RECT whose position comes from the next two script values and whose size comes from the image's table entry."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_223/nonmatchings/effect_223/func_801A5DCC": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"

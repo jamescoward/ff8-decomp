@@ -20,11 +20,31 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_222/nonmatchings/effect_222/func_801A8608": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Depending on the top four bits of D_801C7AA0->unk4A, it either passes all parts of the current EffectAnim to func_800C00D8 (value 8), or looks for the parts whose first byte equals a given value and passes each one found to func_800BFE1C. For value 1 the values come from a list of up to six bytes in D_801C7AAC, and otherwise, or when that list is empty, from D_801C7AB8->unk18.bytes[3]; it then moves the script pointer D_801C7ABC on by one entry."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_222/nonmatchings/effect_222/func_801A9558": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_222/nonmatchings/effect_222/func_801ABA34": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Depending on the top four bits of D_801C7AA0->unk4A (0 or 1; other values do nothing), it takes the battle slot selected by D_801C7AB8->unk18.bytes[3] and checks whether its unk08C link is set. If it is, it saves the current index (case 0) or the whole unk48 list (case 1) into D_801C7AAC->unk174 with the count in unk17A, then makes the index of the slot returned by func_800B36E8 the selected slot and the only entry in unk48. If not, it sets unk17A to 0. In both cases it advances D_801C7ABC by one halfword."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

@@ -200,6 +200,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0BAC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "func_801A0000 passes this function to func_800B2A84 as a callback. It sets up the overlay's work pointers, toggles a 0/1 index from a counter, copies the matrix D_800F02C8 into D_801CD108[0] and D_801CD0C8, and picks two buffer addresses from that index. When bit 0 of D_800EEC5C is clear it calls func_801AD9D0, func_801A321C and func_801ADF84. It always calls func_801A6E84, then writes D_800FA5F0 back with its top bit set, and returns 2 while bit 0x8000 of the halfword at 0xA of D_801CCF74 is clear, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0E50": {
   "attempts": 1,
   "best_diff": 0,

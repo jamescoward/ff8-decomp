@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_201/nonmatchings/effect_201/func_80190BAC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The callback that func_80190000 registers through func_800B2A84. It sets up the scratch pointers, increments a counter and uses its low bit to pick one of two buffers, copies the matrix D_800F02C8 to D_801B1A04[0] and D_801B19C4, and clears an ordering table when bit 0x8000 of D_801B1860->unk0 is set. It calls func_8019EF2C, func_8019321C and func_8019F4E0 only when bit 0x1 of D_800EEC5C is clear, always calls func_80197FF4, writes the primitive pointer back to D_800FA5F0, and returns 2, or 0 when bit 0x8000 of the halfword at 0x0A of D_801B1870 is set."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_201/nonmatchings/effect_201/func_80191674": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `addi`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
@@ -34,11 +44,31 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_201/nonmatchings/effect_201/func_80197FF4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It walks the byte list D_801B1904 until 0xFF and, for each index, points D_801B1874 at that 0x100-byte entry of D_801B1860->unk90 and sets D_801B185C->unk4C from the entry's unk48. When the entry's unkE1 is non-zero, it sets the GTE colour matrix, back colour and light matrix from an entry of D_801B2284, scaling the light matrix by the three low bytes of unkCC; bit 0x80 of unkE1 first multiplies it by the matrix func_801913B4 returns. It then calls the D_8019FC28 handler picked by unk1C, with bit 0x80000000 set in D_801B1860->unk7C. When bit 0x1 of unk4C is set, D_801B1860->unkD8 takes the place of unk7C for that call and unk7C is restored afterwards. func_80190BAC calls it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_201/nonmatchings/effect_201/func_80199A0C": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_201/nonmatchings/effect_201/func_8019E5EC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It uses the script halfword D_801B1878[1] to pick a 0x50-byte entry of D_801B2284, and the next three halfwords to look up up to three D_801B1874_Struct entries through func_801911DC. Each entry's unk94 times 16 fills a row of a matrix in the D_801B1858 scratch area and its unk8C times 16 fills a column of the matrix at 0x20 of the picked entry; an index of -1 zeroes the row and leaves the column alone. It then builds a rotation matrix from the low bytes of D_801B1874's unk94, multiplies it by the scratch matrix into the entry's first matrix, stores D_801B1874's unk8C times 16 at 0x40, and moves D_801B1878 on by five halfwords. func_80197FF4 later passes the entry's matrix at 0x20 to SetColorMatrix and the values at 0x40 to SetBackColor."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }
