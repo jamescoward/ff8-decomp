@@ -3,7 +3,7 @@
 """Pack the 3DS program for a test on a console, and look up the addresses in the log that comes back
 (docs/port-plan.md task D5, "A first test on a console" in port/README.md).
 
-    console_kit.py [--out build/port/kit] [--note TEXT]...
+    console_kit.py [--out build/port/kit] [--note TEXT]... [--save FILE=TEXT]...
     console_kit.py --check DISC [--out build/port/kit]
     console_kit.py --lookup LOG [--elf ELF]
 
@@ -11,7 +11,9 @@ The first writes ff8-console-kit.zip, whose 3ds/ folder goes onto the SD card: t
 the fixtures of port/scenarios/console/ for its start menu, READ ME.txt, and build.txt, which says what it was
 built from and which the program copies into its logs. The disc isn't in it. psxrel.bin is made from your disc, so neither
 is the zip for anyone else (port/tools/gen_relocs.py). The program's ELF is kept beside the zip, with the start of
-the program's SHA-256 in its name, for the third: the functions at the addresses of a crash.
+the program's SHA-256 in its name, for the third: the functions at the addresses of a crash. Each --save puts a save of
+port/tools/play.py's memory card (OUT/bu00) on the card in slot 2, so that a test can start in the middle of the story.
+Slot 1 is left alone: a player's own saves are there.
 
 The second runs the packed program in Azahar and walks through an exit of a field and back. A link that puts the
 scratchpad where the field can't use it breaks exactly that, while everything else goes on working. It ends with
@@ -43,11 +45,33 @@ def commit(folder):
     return run("rev-parse", "--short=12", "HEAD").strip() + (" with changes" if changed else "")
 
 
-def instructions(build):
-    """The README's section on the test, for the SD card, with what was built."""
+# The game's saves on a card, by the number of the block (0 to 14).
+SAVE_NAME = "BASLUSP008920426%02d"
+SAVE_SIZE = 8192
+
+
+def read_saves(args):
+    """The files of --save and what each is, in order. They go on the second card, as the first has the player's own."""
+    saves = []
+    for save in args.save:
+        path, _, text = save.partition("=")
+        data = open(path, "rb").read()
+        if not text or len(data) != SAVE_SIZE or data[:2] != b"SC":
+            sys.exit("--save takes FILE=TEXT, with a file of %d bytes from a memory card: %s" % (SAVE_SIZE, save))
+        saves.append((SAVE_NAME % len(saves), data, text))
+    if len(saves) > 15:
+        sys.exit("a card holds 15 saves")
+    return saves
+
+
+def instructions(build, saves):
+    """The README's section on the test, for the SD card, with the saves in the kit and what was built."""
     text = open(README).read()
     text = text[text.index(SECTION) + len(SECTION):]
     text = text[text.index("Copy, with the console off"):text.index("`python3 port/tools/console_kit.py --lookup")]
+    if saves:
+        text += "Saves on the memory card in slot 2 (The game, then Continue, then slot 2):\n\n"
+        text += "".join("%d. %s\n" % (n, what) for n, (_, _, what) in enumerate(saves, 1)) + "\n"
     return "A first test of ff8 on a console\n\n" + text + "Built from:\n\n" + "".join("- %s\n" % line for line in build)
 
 
@@ -55,9 +79,10 @@ def pack(args):
     program = open(PROGRAM, "rb").read()
     sha = hashlib.sha256(program).hexdigest()[:12]
     build = ["ff8.3dsx %s" % sha, "ff8-decomp %s" % commit(ROOT), "psyz %s" % commit(os.path.join(ROOT, "port", "psyz"))]
+    saves = read_saves(args)
     files = {
         "ff8.3dsx": program,
-        "READ ME.txt": instructions(build + args.note).encode(),
+        "READ ME.txt": instructions(build + args.note, saves).encode(),
         "psxrel.bin": open(make_psxrel(PROGRAM), "rb").read(),
         "build.txt": "".join(line + "\n" for line in build + args.note).encode(),
         "PUT DISC 1 HERE.txt": DISC_NOTE.encode(),
@@ -65,6 +90,8 @@ def pack(args):
     tests = os.path.join(ROOT, "port", "scenarios", "console")
     for name in sorted(os.listdir(tests)):
         files["tests/" + name] = open(os.path.join(tests, name), "rb").read()
+    for name, data, _ in saves:
+        files["bu10/" + name] = data
     os.makedirs(args.out, exist_ok=True)
     path = os.path.join(args.out, "ff8-console-kit.zip")
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
@@ -149,6 +176,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "port", "kit"))
     ap.add_argument("--note", action="append", default=[], help="another line for build.txt")
+    ap.add_argument("--save", action="append", default=[], metavar="FILE=TEXT",
+                    help="put this save on the kit's second memory card, and TEXT in its instructions")
     ap.add_argument("--check", metavar="DISC", help="walk through a field exit and back with the packed program")
     ap.add_argument("--lookup", metavar="LOG")
     ap.add_argument("--elf")

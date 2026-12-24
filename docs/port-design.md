@@ -310,8 +310,14 @@ The unmatched asm (searched at `c41f6d7`, outside the psxsdk folders):
   `func_800CF630` and `func_800D2A48`. They build GP0 `0x80` (VRAM-to-VRAM copy) command
   words, not pointers.
 
+**Found since:** 58 of the effects keep the address of the next free primitive in a word, and OR `0x80000000`
+into it (`D_800FA5F0`, and the field 0x7C of the effect's own struct). Their flag has a name that ends in
+`D_800FA5F0_FLAG_80000000` or `UNK7C_FLAG_80000000`, and `portify.py` gives it the value of `psx_ram`, which does the
+same for a whole pointer and for a link's 24 bits. Another word used in this way needs adding there: the port crashes
+on the next primitive without it.
+
 So the 43 sites section 4 of sdk-replacement.md counted are not pointer rebuilds, and the
-search found none. A rebuild could still be written another way, such as an `addu` of
+search found no other. A rebuild could still be written another way, such as an `addu` of
 `0x80000000` or a link compared with an address, so each function is still checked when it is
 decompiled. A rebuild found then gets a macro at the source, `PSX_OT_PTR(link)`: the OR with
 `0x80000000` in the PS1 build and `psx_ram | link` on the port. Like A3's macros, it needs

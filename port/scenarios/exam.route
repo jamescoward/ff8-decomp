@@ -132,7 +132,7 @@ cross 0
 # The landing movie, and the beach at Dollet.
 field 339
 wait 1500
-talk 60
+scene 200
 wait 100
 where
 frame dollet

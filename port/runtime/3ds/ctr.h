@@ -27,6 +27,9 @@ void ctr_watch_thread(const char *name);
 void ctr_perf_start(void);
 /* After each VSync. */
 void ctr_perf_vsync(void);
+/* Around a wait that isn't to count as the console's time. */
+void ctr_perf_away(void);
+void ctr_perf_back(void);
 /* The vblanks that passed before the last VSync began to wait, while the game was working. */
 unsigned int ctr_vblanks_missed(void);
 /* System ticks that core 2 has spent mixing, the longest tick of the sound driver, and the 11.6 ms buffers
@@ -45,6 +48,9 @@ int ctr_heap_reserved(uintptr_t base, size_t size);
 
 /* The New 3DS family: 804 MHz, the L2 cache and core 2. */
 int ctr_is_new3ds(void);
+
+/* Which button of the PS1 each of the 3DS's presses. */
+void ctr_set_buttons(void);
 
 /* The directions the Circle Pad points in, as libetc's PADL* bits. */
 unsigned int ctr_circle_pad(void);

@@ -408,6 +408,23 @@ Stereoscopic 3D, the dual-screen UI and touch come after the game runs at full s
 `docs/ui-design.md` and its GTE depth capture (`docs/design.md` section 4.3) are the reference
 for those.
 
+Smoother battles come after the touch menus (the owner, on 24 December 2026). Battles draw 15 pictures a second,
+as on the PS1, and use 12 to 14 of their 67 ms on the console. The first goal is 30, as an experiment that can be
+switched off:
+
+- The game keeps its own pace. It moves things by a fixed amount for each picture, so running it more often would
+  only make it faster. The port draws one more picture between two of the game's, with the camera and the models
+  part of the way from one to the other.
+- Start with the camera and the fighters. Leave effects at 15 until those look right.
+- What appears, goes or jumps, and every camera cut, must not be blended. Without a sure match between the two
+  pictures, draw a thing where the game has it.
+- The delay from a button to the picture may not grow by more than one of the game's pictures. Check timed presses, such
+  as Squall's trigger.
+- It has to stay inside the frame time in the busiest battles, measured on the console.
+
+If that works, the world map is next. 60 is for later: on the averages of the first console test there is hardly any
+time left for it on the world map and in battles.
+
 ## Phase E: a game that plays from start to finish
 
 The owner set this order on 23 December 2026. Scheduled sessions work on it on two tracks, one part
@@ -427,6 +444,17 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    this stretch with the PS1, and also plays it in ways the routes don't: other doors, optional talks and card games,
    losing, saving and loading. Track speed keeps every room, battle and load in it inside its frame time,
    and makes the console kits for it.
+
+   So far (track battles, 24 December): `play.py --emulator` plays the same routes on the PS1 game itself, and
+   `play_compare.py` compares what each would save after every line. From NEW GAME to the Garden after the exam
+   (`tower.route`), 900 lines, both get through. Up to the first random battle nothing differs. After that only
+   what fights change does (HP, experience, items, spells), and a number that a room in Balamb takes at random. The pictures
+   of the `frame` lines that were looked at show the same.
+   `wander N SEED` in a route plays at random. 35 runs of some 20 minutes on the port, from saves in the Garden's hall
+   (with and without a card deck), the dormitory, Balamb, the world map, the beach and the comm tower, went through 55
+   rooms, with fights and card games. None stopped or got stuck.
+   Running out of time in the Fire Cavern or at Dollet ends in Game Over, as on the PS1. A lost battle goes to the
+   title, and the save loads from there. A save made in the port loads on the PS1, and the other way round.
 3. **Only the effects this stretch shows:** the magic, items, Guardian Forces, limit breaks and monster attacks up to
    Dollet. Track battles lists the ones that still stop early in `docs/port-requests.md`, for the effects runs to do first.
 
@@ -462,14 +490,20 @@ the ones the story needs in the summary.
    after two or three stopped ones the battle wrote over its own flags and stood still (309).
 
    **Before each console kit, run all 343 effects once.** An effect that gains C gets further before it stops, and
-   can then crash or leave something behind that it didn't before. In a scratch build, write the effect's number
-   over the effect of every attack and spell in the kernel's tables in `psx_ram` (`KERNEL` in
-   `tools/agent/effects_order.py` has the places), and play a battle where a monster soon uses one: 147 with
-   `--fight 60 --seed 2`. Look for crashes, and compare the battle's memory before the effect and after it stops:
-   the fighters, the scratchpad's pointer `D_800EEED8`, tints and flags. It takes about an hour. This misses
-   summons loaded at `0x80190000`, such as Ifrit (201): play those in battles, each twice in the same one.
+   can then crash or leave something behind that it didn't before:
+   `python3 port/tools/soak.py --disc DISC.cue --kind effect --fight 60 --seed 2 --frames 20000 1-343` plays a battle
+   for each, with the effect in place of every action's (`effect=` in a fixture). The effects of Guardian Forces that
+   load at `0x80190000`, such as Ifrit (201), take the place of a summon's only. "Ran 0 times" means that nothing in
+   that battle could show it: try another `--seed`. Look for crashes, and for a battle whose last effect loads long
+   before its end. No fault are 76, which needs its own stage, 20, which moves a monster that only battle 63 has, and an
+   effect that was played to its end in place of a limit break's (commands 11, 14 and 15 in the log), since the battle
+   waits there for what only a limit break's effect does. For an effect that has just gained C, also compare the
+   battle's memory before it and after it stops: the fighters, the scratchpad's pointer `D_800EEED8`, tints and flags.
+   It takes one to two hours.
    In a limit break it also ends the character's pose, which goes round until the effect takes over: the next
    action waited for it for good. Every kind of limit break now goes on, but for the pictures of its effect.
+   Zell's Duel and Irvine's Shot call the first function of their effect again for each move or shot. When the effect was
+   stopped before, each of these calls counts as over at once. The battle used to wait for the first of them for good.
    A battle on every stage but one, 162 in all, has been won on the host with random buttons and weakened
    monsters, and goes back to the world map. Losses and escapes work too, tried on a few.
    All 281 different sets of monsters were won that way too, a few only after another start. Battle 510, a later
@@ -564,8 +598,8 @@ the ones the story needs in the summary.
    player walked, the field read the room behind it ahead, and the port stood still for 45 to 60 ms until it had it.
    The disc's worker reads now while the game goes on, as on the PS1, and a room's first picture takes 25 to 34 ms
    where it took 69 to 89. What still waits is what waits on the PS1, with the screen black.
-   **First job for track speed: the 3DS's buttons** (the owner, on 24 December 2026: going back "felt backwards").
-   The port maps them by position now. For the whole game, make them:
+   The 3DS's buttons are the owner's now (24 December 2026: going back "felt backwards" when they went by position).
+   The table is `ctr_set_buttons` in `port/runtime/3ds/ctr.c`, and scripts and routes go round it:
 
    | 3DS | PS1 | In FF8, with its standard controls |
    |---|---|---|
@@ -574,11 +608,18 @@ the ones the story needs in the summary.
    | X | Circle | open the menu |
    | Y | Square | challenge to cards |
 
-   Check the last column in the game first, and ask the owner if one is wrong. PSY-Z's `3ds_input.c` holds the
-   mapping: let the port hand it a table, since other programs use that library. Scripts and routes name PS1
-   buttons, so they must work as before. Look at Zell's Duel, Squall's trigger (R1) and the settings screen for
-   buttons, and at the pictures of PS1 buttons in the game's help and tutorials: report what no longer fits, and
-   don't change those yet. Update `port/README.md` and the kit's READ ME.
+   What no longer fits, since the game still draws the PS1's symbols (nothing of this is changed yet; the owner decides):
+
+   - A player has to know that the cross is A, the triangle B, the circle X and the square Y. All the texts and menus
+     take their symbols from the game's one table of icons (12 in a row from `ICON_BUTTON_L2`), so other pictures there
+     would mend every text at once.
+   - Up to Dollet these texts have one: "talk to them by pressing (square)" (rooms 137 and 174), "press (cross) to
+     select" (177), "(triangle) to Read On, (circle) to Quit" (235), and "(cross) to rest, (square) to change clothes"
+     (245). In 235 B reads on and X quits, which is the odd one. Later the buses in Deling City have "(triangle) to
+     get off".
+   - Zell's Duel shows its moves with the same symbols, and reads the four buttons and the d-pad. In the status menu and
+     the magazines it is the same. The settings screen's list of buttons still works, on the PS1's buttons.
+   - Squall's trigger is R1, so R, as before. Boosting a Guardian Force is Square, so Y.
 
 5. **The story, from NEW GAME on.** Play on from where the committed routes of `port/tools/play.py` end,
    through disc 1 in the order of the story, with nothing preset: on the host first, then the same route in

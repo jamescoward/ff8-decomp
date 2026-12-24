@@ -81,6 +81,15 @@ static u64 busy(const Times *t) {
     return t->all - t->part[IDLE] - t->part[OWN];
 }
 
+/* In milliseconds. */
+static double ms(u64 ticks) {
+    return (double)ticks * 1000.0 / SYSCLOCK_ARM11;
+}
+
+static double game_ms(const Times *t) {
+    return ms(busy(t) - t->part[LIST] - t->part[SHOW] - t->part[GPU]);
+}
+
 static void add_window(Window *to, const Window *w) {
     int i;
     to->sum.all += w->sum.all;
@@ -139,9 +148,31 @@ static void next_picture(u64 now) {
     picture_start = vsync_start = now;
 }
 
+static u32 long_pictures; /* since the last line of log_beat */
+
+/* A picture that took longer than the game gives it, at most 20 lines in five seconds. The game shows a battle's
+ * for four vblanks, a movie's for as many as it asks VSync for, and one of a field or the world map for two. */
+static int vsync_asked;
+
+static void log_long(void) {
+    const PsxOverlay *mode = psx_overlay_by_id(psx_ovl_resident[0]);
+    const Times *t = &now_picture;
+    char text[200];
+    int len, limit = (mode && port_strcmp(mode->path, "bin/battle/battle.ovl") == 0) || vsync_asked > 3 ? 67 : 34;
+    vsync_asked = 0;
+    if (busy(t) <= (u64)limit * (SYSCLOCK_ARM11 / 1000) || long_pictures++ >= 20) {
+        return;
+    }
+    len = snprintf(text, sizeof text, "long picture in %s: %.1f ms = game %.1f list %.1f show %.1f gpu %.1f\n",
+                   mode ? port_strrchr(mode->path, '/') + 1 : "start", ms(busy(t)),
+                   game_ms(t), ms(t->part[LIST]), ms(t->part[SHOW]), ms(t->part[GPU]));
+    ctr_log_write(text, (size_t)len);
+}
+
 static void picture_done(void) {
     u64 now = svcGetSystemTick();
     now_picture.all = now - picture_start;
+    log_long();
     add_span(&second, &now_picture, 1);
     next_picture(now);
 }
@@ -195,6 +226,9 @@ int __wrap_Psyz_VideoVSync(int mode) {
     Span s = begin(SHOW, mode >= 0 && mode != 1);
     int result;
     static u32 last;
+    if (s.on && mode > vsync_asked) {
+        vsync_asked = mode;
+    }
     in_vsync += s.on; /* the interrupt thread asks for the time with VSync(-1) */
     result = __real_Psyz_VideoVSync(mode);
     in_vsync -= s.on;
@@ -240,15 +274,18 @@ void __wrap_C3D_SyncTextureCopy(u32 *in, u32 indim, u32 *out, u32 outdim, u32 si
     end(&s);
 }
 
+/* Waiting for the PC that plays (port/runtime/remote.c) isn't the console's work. */
+static Span away;
+
+void ctr_perf_away(void) {
+    away = begin(OWN, 1);
+}
+
+void ctr_perf_back(void) {
+    end(&away);
+}
+
 /* --- what is told --------------------------------------------------------------------------------- */
-
-static double ms(u64 ticks) {
-    return (double)ticks * 1000.0 / SYSCLOCK_ARM11;
-}
-
-static double game_ms(const Times *t) {
-    return ms(busy(t) - t->part[LIST] - t->part[SHOW] - t->part[GPU]);
-}
 
 static void log_memory(const char *when) {
     char text[128];
@@ -354,6 +391,7 @@ void ctr_perf_vsync(void) {
         second_start = now;
         if (now - beat_start >= 5ULL * SYSCLOCK_ARM11) {
             log_beat(ms(now - beat_start) / 1000.0);
+            long_pictures = 0;
             memset(&beat, 0, sizeof beat);
             beat_start = now;
         }
