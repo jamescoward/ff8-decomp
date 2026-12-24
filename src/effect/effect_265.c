@@ -402,6 +402,7 @@ void func_801A50C4(D_801E681C_Struct_UnkBC_Struct *arg0);
 void func_801A4474(s16 *arg0, func_800BB368_out *arg1);
 s32 func_801A44FC(func_800BB1B4_arg1 *arg0, u32 *arg1, s32 arg2, s32 arg3);
 void func_801A5C38(s32 *arg0, func_800BB368_out *arg1);
+void func_801A5FE8(func_801A5418_triangle *arg0, s32 arg1, s32 arg2);
 void func_801A6984(s16 *arg0);
 void func_801A7FF4(u32 arg0);
 void func_801A862C(void);
@@ -3087,7 +3088,99 @@ void func_801A599C(void) {
     func_801A2994(&block->unk10.attachment, &slot->mtx, -1, 0, D_801E681C->unk8C.vx);
 }
 
+#ifdef NON_MATCHING
+void func_801A5C38(s32 *arg0, func_800BB368_out *arg1) {
+    D_801E681C_Struct_UnkBC_Struct *block = D_801E6800->unk84.structPtr;
+    struct EffectAttachment *attach = &block->unk10.attachment;
+    BattleEffectSlot *slot;
+    EffectMesh *mesh;
+    EffectJoint *joints;
+    MATRIX *matrix;
+    VECTOR moved;
+    SVECTOR *point;
+    s16 *stream;
+    u32 *parts;
+    s32 *wave;
+    s32 partCount;
+    s32 jointCount;
+    s32 count;
+    s32 height;
+    s32 limit;
+    s32 angle;
+    s32 amplitude;
+    s32 depth;
+    s32 i;
+    s32 j;
+
+    func_800BC420(attach);
+    matrix = (MATRIX *)&D_801E6800->unkD0.words[4];
+    slot = D_801E6810->unk60[D_801E681C->unk18.bytes[3]];
+    func_801A15C0(matrix, &slot->mtx);
+    matrix->t[2] = 0;
+    matrix->t[0] = 0;
+    matrix->t[1] = D_801E6800->unk74;
+    func_800BD1B4(attach, (MATRIX *)&D_801E6800->unkD0.words[4]);
+    block->unk40.arg.unk04 = arg1;
+    mesh = &block->unk30;
+    joints = mesh->skeleton->joints;
+    parts = mesh->parts;
+    partCount = *parts++;
+    for (i = 0; i < partCount; i++) {
+        stream = GET_OFFSET(s16, mesh->parts, *parts++);
+        point = (SVECTOR *)arg1;
+        jointCount = *stream++;
+        for (j = 0; j < jointCount; j++) {
+            matrix = &joints[*stream].mtx;
+            SetRotMatrix(matrix);
+            SetTransMatrix(matrix);
+            count = stream[1];
+            stream += 2;
+            D_801E6800->unkF0.vec.vx = count;
+            for (; count > 0; count--) {
+                gte_func_801A459C(stream);
+                gte_rt();
+                gte_stlvnl(&moved);
+                point->vx = moved.vx;
+                point->vy = moved.vy;
+                point->vz = moved.vz;
+                stream += 3;
+                point++;
+            }
+            point -= D_801E6800->unkF0.vec.vx;
+            SetRotMatrix(&D_801E69AC[0].mtx);
+            SetTransMatrix(&D_801E69AC[0].mtx);
+            RotTrans(&slot->pos, (VECTOR *)((MATRIX *)&D_801E6800->unkD0.words[4])->t, &D_801E6800->unkD0.words[4]);
+            SetTransMatrix((MATRIX *)&D_801E6800->unkD0.words[4]);
+            limit = D_801E6800->unk70;
+            wave = D_801E6800->unk60.wordPtr;
+            for (count = D_801E6800->unkF0.vec.vx; count > 0; count--) {
+                height = point->vy;
+                *(u8 *)&point->pad = D_801E6800->unk78 < height;
+                if (height > 0 || limit < height) {
+                    if (height > 0) {
+                        point->vy = 0;
+                        height = 0;
+                    }
+                    angle = func_801A2194(0, 0, point->vx, point->vz);
+                    amplitude = wave[height - limit] >> 4;
+                    point->vx += (amplitude * (rsin(angle) >> 4)) >> 16;
+                    point->vz += (amplitude * (rcos(angle) >> 4)) >> 16;
+                }
+                gte_func_801A459C(point);
+                gte_rtps();
+                gte_stsxy(&point->vx);
+                gte_stsz(&depth);
+                point->vz = depth;
+                point++;
+            }
+        }
+        stream = (s16 *)(((intrptr_t)stream + 3) & ~3);
+        func_801A5FE8((func_801A5418_triangle *)(stream + 6), stream[0], stream[1]);
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_265/nonmatchings/effect_265", func_801A5C38);
+#endif
 
 #ifdef NON_MATCHING
 void func_801A5FE8(func_801A5418_triangle *arg0, s32 arg1, s32 arg2) {

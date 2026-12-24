@@ -3599,8 +3599,9 @@ void func_80198210(void) {
     D_801C5B20->unkA0.sv.vx = sv->vx * D_801C5B20->unk80.vec.vy >> 12;
     D_801C5B20->unkA0.sv.vz = ((sv->vz + 2048) * D_801C5B20->unk80.vec.vy >> 12) - 1024;
     D_801C5B20->unk6C = -D_801C5B20->unkA0.sv.vz;
+    value = D_801C5B3C->unk8C.vy;
     D_801C5B20->unk80.structPtr = D_801C5B3C;
-    D_801C5B20->unk64.word = D_801C5B3C->unk8C.vy << 4;
+    D_801C5B20->unk64.word = value << 4;
     D_801C5B3C = func_8019123C(D_801C5B3C->unkB8[0].ptr[0]);
     entry = func_8019123C(D_801C5B3C->unk9C);
     D_801C5B20->unk60.word = (u16)D_801C5B3C->unkB8[0].ptr[2];
