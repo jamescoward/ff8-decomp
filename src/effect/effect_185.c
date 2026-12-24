@@ -176,6 +176,7 @@ static void func_80191DF4(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 static void func_80191EFC(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
 static void func_80191F90(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
+static void func_801920E8(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 static void func_80192294(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, SVECTOR *arg4);
 static void func_801923D4(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 static void func_801924E8(func_80193BD0_arg0 *arg0);
@@ -204,7 +205,6 @@ static void func_8019CA98(void);
 static s32 func_8019D000(D_801B0E14_Node *arg0);
 static s32 func_8019DA0C(D_801B0E14_Node *arg0);
 
-void func_801920E8(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 void func_80192724(func_80193BD0_arg0 *arg0);
 void func_801929E4(func_80193BD0_arg0 *arg0);
 s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
@@ -353,7 +353,32 @@ static void func_80192094(SVECTOR *arg0, SVECTOR *arg1) {
     arg1->pad = -((arg1->vx * arg0->vx + arg1->vy * arg0->vy + arg1->vz * arg0->vz) >> 12);
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801920E8);
+static void func_801920E8(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3) {
+    s32 dx; // dx and dy also hold the u and v differences, which the match needs
+    s32 dy;
+    s32 dz;
+    s32 value; // the divisor, then arg0's u and v: the match needs one variable for all of them
+    s32 t;
+
+    dx = arg1->vx - arg0->vx;
+    dy = arg1->vy - arg0->vy;
+    dz = arg1->vz - arg0->vz;
+    value = (arg2->vx * dx + arg2->vy * dy + arg2->vz * dz) >> 12;
+    if (value == 0) {
+        value = 1;
+    }
+    t = -(arg2->vx * arg0->vx + arg2->vy * arg0->vy + arg2->vz * arg0->vz + (arg2->pad << 12)) / value;
+    arg3->vx = arg0->vx + (t * dx >> 12);
+    arg3->vy = arg0->vy + (t * dy >> 12);
+    arg3->vz = arg0->vz + (t * dz >> 12);
+    // The pads of arg0, arg1 and arg3 hold u in the low byte and v in the high byte.
+    value = arg0->pad & 0xFF;
+    dx = (arg1->pad & 0xFF) - value;
+    arg3->pad = value + (t * dx >> 12);
+    value = arg0->pad & 0xFF00;
+    dy = (arg1->pad & 0xFF00) - value;
+    arg3->pad |= (value + (t * dy >> 12)) & 0xFF00;
+}
 
 static void func_80192294(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, SVECTOR *arg4) {
     POLY_FT4 *prim = (POLY_FT4 *)arg0->unk44; // the packet buffer holds both POLY_FT3 and POLY_FT4
