@@ -1,9 +1,218 @@
 {
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80191BD8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets up a battle slot record (arg0) to use the model data block arg2 through the entry record arg1. It resets the slot's flags, colour, attachment and part mask, points the slot at arg1 and at the mesh inside it, turns four byte offsets at the start of arg2 into pointers stored in arg1 (three in the mesh, one at offset 0x30), and stores arg3 in arg1's halfword at offset 2. Its only caller found in this overlay is func_8019D078, which passes 3 for arg3 on its first step; func_80191DF4 later reads that halfword as a bit mask and reads the data at arg1's offset 0x30."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80191C90": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Advances the current animation of the skeleton attached to a battle slot (the attachment at offset 0x60) by one step. When the animation has already reached its last frame and bit 0x1 of the slot's flags is clear, it restarts the same animation from the beginning. Its only caller found in this overlay is func_8019D078, which skips the call while either of the bits 0x201 in D_800EEC5C is set."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80191EFC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Computes the cross product of the first two vectors (arg0 x arg1) and writes its three 16-bit components to the third, with no fixed-point shift, so each component keeps only its low 16 bits. Its only caller found, func_80191F90, passes two differences between points, then normalises the result with VectorNormalSS."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80192094": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Computes the dot product of the x, y and z components of two short vectors, shifts it right by 12, negates it and stores it in the fourth halfword of the second vector. Both callers (func_80198714 and func_8019D078) pass a point as the first vector and (0, -4096, 0) as the second, so the result looks like the constant term of a plane through that point with that normal."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_80193764": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `addi`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80193BD0": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Calls func_800BD1B4 on the slot's attachment (unk060) with the slot's matrix, fills in the work struct from the slot (the packed colour unk028, the mask unk07C, zero at 0x18) and stores the matrix pointer arg2 in D_801B0F7C. It then passes the attachment's mesh, the work struct and the ordering table to func_80193764, stores the returned value in D_800FA5F0, and calls func_800BC420 on the attachment. Its only caller found in the effect_185 asm is func_8019D078."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80193C74": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads one s16 from the stream arg0 points at and advances the stream pointer past it. A value of zero or more is returned as it is; a negative value is negated and used as an index into the s16 table at D_801B0F82, and that entry is returned. It is called from func_80193DF0, and func_801A18B4 in effect_076 has the same code shape."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80194CD0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Adds a task running func_80193DF0 to the pool D_801B0E14, clears the task's halfwords at 0xC and 0xE, and stores the three arguments in it: a pointer to a stream of halfwords, a matrix and a battle slot. It then sets D_801B1088 to -1 when rand() % 48 is 1 and to 1 otherwise; func_80193CA8 multiplies the x component of the vectors it reads from a halfword stream by that value. Its only caller found is func_8019D4BC, on that task's first step (its halfword at 0xC is 0), which passes D_801AFE84, D_801B0E34 and D_801B0E74."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019514C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Prepares a mesh build record and hands it to func_80194D84. It points the vertex field 8 bytes into the mesh stream unless flag 0x2000 is set, uses the stream's first word as a byte offset to place the read cursor (then moves it on 12 bytes), loads the GTE far colour from the record's three colour bytes, clears the counter at 0x58, and returns func_80194D84's result, which is the next free primitive address. Its only caller found in the overlay is func_80197D30, which stores that result in D_800FA5F0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80195694": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads the data block that arg0's first field points to, stores a pointer to the block's contents 8 bytes in (unk4), and uses the block's first word as a byte offset to set a second pointer (unk2C). It then calls func_801951CC, moves unk2C on by 12 bytes and calls func_80195424; both callees read records at unk2C, average three sets of coordinates looked up through unk4 for each record, and write 0x20-byte entries at arg0's offset 0x28. Its only caller in the split asm is func_80198698."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80196868": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets up the data pointers in the work struct from the block at unk0, loads the GTE far colour from its three colour bytes, then calls func_80195C20 (which writes POLY_FT3-sized primitives) and func_80196234 (which writes POLY_FT4-sized primitives right behind them). It stores in unk24 whether anything was written to the buffer and returns the new end of the buffer. Its only caller is func_801984FC, which stores the result in D_800FA5F0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80196BB4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes the data block that the first field of arg0 points at, stores a pointer to the data 8 bytes into it at offset 0x04, and stores a second pointer at offset 0x2C, found by adding the byte offset in the block's first word plus 8. It then calls func_80196928 with arg0 and the pointer from offset 0x04. Its only caller in the overlay's asm is func_80198714, which calls it on a newly allocated 0xBC-byte block when a counter at offset 0x0C of its own data equals 0x40."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_801972CC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Points the work struct at the vertex data and at the stream position found through the byte offset in the data's first word, then loads the GTE far colour from three bytes of the struct. It calls func_80196BF8 to write triangles into the primitive buffer, stores in unk24 whether the returned buffer pointer differs from the one passed in, and returns that pointer, which both callers store in D_800FA5F0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_801975BC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes the data block that arg0->unk0 points at, whose first word is a byte offset. It stores the address 8 bytes into the block in unk4, stores the address that many bytes further on in unk2C, then calls func_80197354 with arg0 and unk4. Its only caller, func_8019CA98, calls it twice, setting unk0 and the field at 0x28 before each call."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80197984": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets the 3x3 rotation part of the MATRIX it is given to the identity, with ONE on the diagonal and zero elsewhere, and leaves the translation untouched. Its only caller in the overlay's asm is func_8019D078, which calls it on D_801B0EB4 when the s16 at offset 0xC of its own argument is 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80198698": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Adds a task running func_801984FC to the D_801B0E14 list, with its counter and position zeroed and the fields at 0x1C and 0x20 set to 5120 and 8704. It then reserves a temporary 0xBC-byte work area, points it at the data in D_801AC414 and the buffer in D_801AFD2C, calls func_80195694, which has func_801951CC and func_80195424 fill that buffer with 0x20-byte records, and releases the work area. Its only caller in the overlay is func_8019D4BC."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019A0C8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Adds a node to the D_801B0E14 list with func_80199E58 as its callback, then sets the node's starting values: unkC to 0, unk1C and unk1E to 35, and unk22 to 1228. The callback counts unkC up, passes unk1C to func_800C96E4 every time it runs, adds unk1E to unk1C while unkC is below 36, and adds a shrinking unk22 to it from 46 on. The only reference found in the overlay's asm is a call from func_8019D078."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019C024": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Adds a node to the D_801B0E14 task list with func_8019BE18 as its callback, then sets the node's starting values: unkC to 0, the unk10 vector to (0, 0, -2500), unk1C and unk1E to 2730, and unk20 and unk22 to 1877. The callback uses the vector as a translation and unk1C and unk20 as matrix scale factors. The only direct call found is in func_8019D078, in the same overlay."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019C6E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Adds a node to the D_801B0E14 list with func_8019C078 as its callback, then clears the node's halfword at 0x0C and sets the vector at 0x10 to (0, 0, -2500). func_8019D078 calls it when the value it is comparing equals 13, and the callback uses the vector as a matrix translation and counts up the halfword at 0x0C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019CA98": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Adds a task running func_8019C71C to the D_801B0E14 list, with its counter at 0 and its vector set to (0, 700, -7000). It then allocates a temporary 0xBC-byte work area and calls func_801975BC twice, pairing D_801A2A1C with D_801B0E24 + 0x20000 and D_801A50BC with D_801B0E24 + 0x24000, and frees the work area. Its only caller found in the overlay's asm is func_8019D078."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019D000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A task step on a D_801B0E14_Node, installed by func_8019D4BC. While the counter at 0xC is 1, it passes the buffer D_801B0E24 and the address of the node's field at 0xE to func_800B2FF8, which clears the low byte of that field and queues a task that later sets it to 0xFF. It advances the counter only while D_801B0F5C is exactly 3 (bits 1 and 2, which func_8019D078 and func_8019C71C set), and returns 2 once the field at 0xE is nonzero, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019DA0C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A task callback whose address func_80190000 loads. Each call points D_801B0E28 at D_801B0E24 + 0x10000 or + 0x18000 depending on whether the counter at offset 0xC is odd or even, calls func_800B2B68 on the list D_801B0E14, adds one to the counter, and returns 2 when func_800B2B68 returned 0, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }
