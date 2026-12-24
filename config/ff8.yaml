@@ -4100,7 +4100,7 @@ binaries:
     - [0xACD0, .rodata, lib/list]
     - [0xACFC, .rodata, effect_015_9458]
     - [0xAD08, .rodata, effect_015_9778]
-    - [0xAD44, bin, effect_015_AD44]
+    - [0xAD70, bin, effect_015_AD70]
   - [0x3A7EC]
 - name: effect_016
   sha1: 7e8f8bbec8494c6281042b0b60e7598ce59cd245

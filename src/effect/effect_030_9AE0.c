@@ -8,6 +8,9 @@
 #include "effect/effect_030_9AE0.h"
 #include "effect/effect_030_9500.h"
 #include "effect/lib/sprite.h"
+#include "effect/lib/tables.h"
+
+s32 func_801AA09C(EffectEntity *entity);
 
 void func_801A9C4C(EffectEntity *entity);
 
@@ -65,7 +68,11 @@ void func_801AA094(void) {
 
 INCLUDE_ASM("asm/ovl/effect_030/nonmatchings/effect_030_9AE0", func_801AA09C);
 
-INCLUDE_ASM("asm/ovl/effect_030/nonmatchings/effect_030_9AE0", func_801AA554);
+void func_801AA554(EffectEntity *entity) {
+    effectStartChildScript(entity, func_801A9824, &D_801D74F4, 0, 45, 0);
+    effectSpawnTask(&D_801D5E34, func_801AA09C, 144, entity);
+    entity->pc++;
+}
 
 static void func_801AA5C8(EffectEntity *entity) {
     if (entity->unk024 == 10) {

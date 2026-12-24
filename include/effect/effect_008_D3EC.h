@@ -29,4 +29,6 @@ extern u8 D_801B5610[];
 
 extern s32 D_801E2700;
 
+extern u8 *D_801E270C;
+
 #endif /* EFFECT_EFFECT_008_D3EC_H */

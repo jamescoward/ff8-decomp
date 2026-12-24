@@ -694,7 +694,26 @@ static func_801A1800_prim *func_801A1800(func_801A1800_arg0 *arg0, u32 *arg1, s3
     return arg3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_156/nonmatchings/effect_156", func_801A1A98);
+static void func_801A1A98(SVECTOR *arg0, SVECTOR *arg1, u32 arg2) {
+    LINE_G2 *prim;
+    s32 otz;
+
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_SetTransMatrix(&D_800F02C8);
+    prim = (LINE_G2 *)D_801E1278; // D_801E1278 holds the address as a word
+    gte_ldv3(arg0, arg1, arg1);
+    gte_rtpt();
+    *(u32 *)&prim->r0 = arg2;
+    *(u32 *)&prim->r1 = arg2;
+    setlen(prim, 4);
+    setcode(prim, 0x52); // LINE_G2 (0x50) with the semi-transparency bit
+    gte_stsxy3(&prim->x0, &prim->x1, &prim->x1);
+    gte_avsz3();
+    gte_stotz(&otz);
+    addPrim(&D_800FA5E8->ot[otz >> 2], prim);
+    prim++;
+    D_801E1278 = (s32)prim;
+}
 
 INCLUDE_ASM("asm/ovl/effect_156/nonmatchings/effect_156", func_801A1BB8);
 

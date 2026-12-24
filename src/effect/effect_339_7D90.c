@@ -3,12 +3,19 @@
 #include "battle/bc_object14.h"
 #include "battle/bc_object16.h"
 #include "psxsdk/libc.h"
+#include "battle/bc_object12b.h"
 
-#define D_801DD888_COUNT 40
+extern VECTOR D_801DDF78;
 
-#define D_801DD6A8_COUNT 40
+extern SVECTOR D_801DDF68;
 
-#define D_801DC428_COUNT 24
+extern func_800B2A84_List D_801DD378;
+
+#define D_801DDF98_COUNT 12
+
+extern SVECTOR D_801DC4C8[D_801DDF98_COUNT];
+
+extern s32 D_801DC498[D_801DDF98_COUNT];
 
 typedef struct {
     /** 0x00 */ s16 unk0;
@@ -16,6 +23,8 @@ typedef struct {
     /** 0x04 */ SVECTOR unk4;
     /** 0x0C */ SVECTOR unkC;
 } D_801DD888_entry;
+
+#define D_801DD888_COUNT 40
 
 extern D_801DD888_entry D_801DD888[D_801DD888_COUNT];
 
@@ -25,7 +34,11 @@ typedef struct {
     /** 0x04 */ SVECTOR unk4;
 } D_801DD6A8_entry;
 
+#define D_801DD6A8_COUNT 40
+
 extern D_801DD6A8_entry D_801DD6A8[D_801DD6A8_COUNT];
+
+#define D_801DC428_COUNT 24
 
 extern u32 D_801DC428[D_801DC428_COUNT];
 
@@ -36,8 +49,6 @@ extern BattleSpriteAnim D_801D5A30;
 extern BattleSpriteAnim D_801D5884;
 
 #define D_801DDF98_UNK1C_COUNT 16
-
-#define D_801DDF98_COUNT 12
 
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
@@ -68,9 +79,9 @@ typedef struct {
     /** 0x1E */ s16 unk1E;
 } func_801A93A0_arg0;
 
-#define FUNC_801A9128_COUNT 40
+static s32 func_801A93A0(func_801A93A0_arg0 *arg0);
 
-#define D_801DDBA8_COUNT 60
+#define FUNC_801A9128_COUNT 40
 
 typedef struct {
     /** 0x00 */ s16 unk0;
@@ -79,6 +90,8 @@ typedef struct {
     /** 0x0C */ s16 unkC;
     /** 0x0E */ u8 padE[0x10 - 0xE];
 } D_801DDBA8_entry;
+
+#define D_801DDBA8_COUNT 60
 
 extern D_801DDBA8_entry D_801DDBA8[D_801DDBA8_COUNT];
 
@@ -94,9 +107,9 @@ typedef struct {
 
 #define D_801A0444_COUNT 8
 
-#define D_801A0434_COUNT 8
-
 extern u16 D_801A0444[D_801A0444_COUNT];
+
+#define D_801A0434_COUNT 8
 
 extern u16 D_801A0434[D_801A0434_COUNT];
 
@@ -436,7 +449,85 @@ static s32 func_801A93A0(func_801A93A0_arg0 *arg0) {
     return (i >= 8) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_339/nonmatchings/effect_339_7D90", func_801A9724);
+static s32 func_801A9724(func_801A9128_arg0 *arg0) {
+    SVECTOR pos;
+    func_801A93A0_arg0 *task;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 time;
+    s32 size;
+    s32 speed;
+
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    time = 0;
+    for (i = 0; i < D_800E3F48[0]; i++) {
+        time += D_800E3F48[i + 1];
+        if (arg0->unkC == time - D_801DC498[i]) {
+            task = func_800B2A84(&D_801DD378, func_801A93A0);
+            task->unkC = 0;
+            task->unkE = i;
+            task->unk1C = task->unk1E = rand() % 640 + 1024;
+            ApplyMatrixSV(&D_800EF2D0[D_801DC540].mtx, &D_801DC4C8[i], &pos);
+            pos.vx += D_801DDF68.vx;
+            pos.vy += D_801DDF68.vy;
+            pos.vz += D_801DDF68.vz;
+            D_801DDF98[i].unk0 = pos;
+            D_801DDF98[i].unk8 = D_801DDF78;
+            D_801DDF98[i].unk18 = D_801DDF98_UNK1C_COUNT;
+            for (j = 0; j < D_801DDF98[i].unk18; j++) {
+                D_801DDF98[i].unk1C[j] = rand() % 4096;
+                size = rand();
+                size = size % 2048 + 2048;
+                D_801DDF98[i].unk3C[j] = size;
+                D_801DDF98[i].unk5C[j] = (size * 1000 - 300) >> 12;
+                D_801DDF98[i].unk7C[j] = rand() % 200 + 120;
+            }
+            for (j = 0; j < 3; j++) {
+                for (k = 0; k < D_801DD6A8_COUNT; k++) {
+                    if (D_801DD6A8[k].unk0 < 0) {
+                        break;
+                    }
+                }
+                if (k >= D_801DD6A8_COUNT) {
+                    break;
+                }
+                D_801DD6A8[k].unk0 = 0;
+                D_801DD6A8[k].unk2 = rand() % 1536 + 2560;
+                D_801DD6A8[k].unk4 = pos;
+                D_801DD6A8[k].unk4.vx += rand() % 350 - 175;
+                D_801DD6A8[k].unk4.vy += rand() % 350 - 175;
+                D_801DD6A8[k].unk4.vz += rand() % 350 - 175;
+            }
+            for (j = 0; j < 12; j++) {
+                for (k = 0; k < D_801DD888_COUNT; k++) {
+                    if (D_801DD888[k].unk0 < 0) {
+                        break;
+                    }
+                }
+                if (k >= D_801DD888_COUNT) {
+                    break;
+                }
+                D_801DD888[k].unk0 = 0;
+                D_801DD888[k].unk2 = rand() % 2048 + 3072;
+                D_801DD888[k].unk4 = pos;
+                speed = rand() % 200 + 140;
+                D_801DD888[k].unkC.vx = (speed * D_801DDF78.vx >> 12) + (rand() % 200 - 100);
+                D_801DD888[k].unkC.vy = (speed * D_801DDF78.vy >> 12) + (rand() % 200 - 100);
+                D_801DD888[k].unkC.vz = (speed * D_801DDF78.vz >> 12) + (rand() % 200 - 100);
+                if (i == 3) {
+                    D_801DD888[k].unkC.vx = -D_801DD888[k].unkC.vx;
+                    D_801DD888[k].unkC.vy = -D_801DD888[k].unkC.vy;
+                    D_801DD888[k].unkC.vz = -D_801DD888[k].unkC.vz;
+                }
+            }
+        }
+    }
+    arg0->unkC++;
+    return (arg0->unkC >= D_801DD390 - 1) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_339/nonmatchings/effect_339_7D90", func_801A9E0C);
 

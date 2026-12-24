@@ -83,7 +83,7 @@ By size: under 0x100, 32 matched of 32; 0x100 to 0x300, 31 of 31; larger, 6 of 6
 Review refused the first version of 5 functions (func_80199390, func_801A0B44, func_801A6B90, func_801A1E24 and func_801A0350). A
 fixer applied the findings and review accepted all 5. The orchestrator read those diffs and the two that added a field to effect.h.
 
-Library: 117 functions in 32 overlays now come from src/effect/lib. The mesh drawers (func_801A29E8) are linked into effect_020, the
+Library: 117 functions in 33 overlays now come from src/effect/lib. The mesh drawers (func_801A29E8) are linked into effect_020, the
 sprite drawers (func_801A520C) into 009, 049, 055 and 072, and the strand functions into 28 overlays. Two library files got a setting in
 effect_params.h for overlays that keep the primitive cursor in D_800FA5F0 or read the strands' point from their state struct.
 
