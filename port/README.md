@@ -300,9 +300,9 @@ clock, the pads, HOME and sleep, and the data folder before `main` runs:
   seconds, a `perf` line. It has the pictures shown a second (a field shows 30, a battle 15), and the time the
   game's core was busy for each, average and worst, split into the game's own code, its drawing calls, showing
   the picture and waiting for the GPU; how long the GPU drew; how much of core 2 the SPU and the movies took;
-  the sound buffers that came late; and the disc's reads. Free memory is logged at the start. A picture that took
-  longer than the game gives it (34 ms in a field, 67 in a battle or a movie) gets a `long picture` line of its own, so
-  that the log says in which room it was. The waits for `play.py` count nowhere.
+  the sound buffers that came late; and the disc's reads. Free memory is logged at the start and
+  every minute. A picture that took longer than the game gives it (34 ms in a field, 67 in a battle or a movie) gets
+  a `long picture` line of its own, so that the log says in which room it was. The waits for `play.py` count nowhere.
 - When a person plays, `main.c` raises the vblank's interrupt for the vblanks that pass while the game works
   too. PSY-Z raises it from `VSync` only, so a battle, which counts them, showed each picture for five vblanks
   and not the PS1's four. A scripted run goes without, to be the same each time.
