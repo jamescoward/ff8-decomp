@@ -7,5 +7,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_032/nonmatchings/effect_032_299C/func_801A2C58": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/effect.h, give `EffectEntity` a union at 0x94 with an `s32 unk094[284]` member (pose state, 0x470 bytes) over the existing fields from `unk090.mesh` to the end of the struct, so that `func_801A2C58` can take `EffectEntity *entity` and use `entity->pos` and `entity->unk094`. Review said: The logic looks plausible, but the types and declarations break the project rules: 1. **`func_801A2C58_req`:** this is a second type for memory that already has one, `EffectDrawRequest`, as the cast at the `effectPoseWalk` call shows. Declare the local as `EffectDrawRequest req;` and use its matrix and its field at 0x48. If that field is missing or has the wrong type, fix it in the struct's header. 2. **`(EffectDrawRequest *)&req`:** this cast only silences the mismatch caused by the private view, with no comment justifying it. It should go away with item 1. 3. **`func_801A2C58_arg0`:** the comment says this memory is an `EffectEntity`, and the neighbouring functions take `EffectEntity *`. Take `EffectEntity *entity` and use its existing field at 0x1C. If 0x94 really holds either an attachment mesh or pose state, express that as a union member in `EffectEntity`, not as a private copy of the whole layout. 4. **`s32 unk094[1]`:** a one-element array standing in for a larger pose state only serves to produce an address. Give the 0x94 union member the type or size that the pose data really has. 5. **Invented field names:** `pos` and `m` are new names in new structs. If any view survives, use placeholders that keep the offset visible (`unk1C`, `unk0`). 6. **`func_801A1CA0` prototype:** its address is below this file's first function (`func_801A299C`), so it belongs to another unit. Declare it in the owner's header and include that. No comment claims the mechanical check 8 exception. 7. **`extern SVECTOR D_801D2830[];`:** a bare extern in the `.c` file. Move it to the header of the unit that owns the data, or to the effect_032 header if there is no clear owner, and include it from there. VERDICT: reject"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-24"
  }
 }

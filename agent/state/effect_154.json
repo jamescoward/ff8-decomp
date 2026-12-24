@@ -1,0 +1,22 @@
+{
+ "asm/ovl/effect_154/nonmatchings/effect_154/func_801A151C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Loops over the four BattleTint entries starting at D_800EF738 and sets the unk001_1 bit (word bit 0x200) in each entry. It is called by func_801A1F7C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_154/nonmatchings/effect_154/func_801A154C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Loops over the four entries of D_800EF738 and clears the unk001_1 bit in each entry. Called from within the same overlay."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ }
+}
