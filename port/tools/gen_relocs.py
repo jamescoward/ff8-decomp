@@ -17,7 +17,7 @@ the program's native index (linkinfo.json).
 
 Where a pointer can be: splat's typed `.word`s with a symbol operand, then a second pass over
 every other aligned word of the binary's data whose value is a function start, or an aligned address
-in the binary's own data. That pass catches the pointers in data splat didn't type (`bin` subsegments,
+in the binary's own data, or in what a battle effect keeps after its file. That pass catches the pointers in data splat didn't type (`bin` subsegments,
 words typed as halfwords), and lists each one, because those are where a wrong guess would come from:
 two texture coordinates or four pixels can look like an address. So it leaves out an address in main's
 data, which no overlay's untyped data has, and a battle stage, whose untyped data is only its model,
@@ -69,6 +69,7 @@ TOC_SIZE = 1064
 FIELD_TABLES = [0x800C0900, 0x800C2568, 0x800C2D14, 0x800C2E14]
 ZERO_RUN = 0x1000  # zero runs this long are left out of main's chunks: psx_ram starts zeroed
 MODE_SLOT = 0x80098000
+DATA_USE = re.compile(r"%lo\(D_([0-9A-F]{8})")
 WORD_LINE = re.compile(r"/\* ([0-9A-F]+) ([0-9A-F]{8}) ([0-9A-F]{8}) \*/\s+\.word\s+(\S+)")
 
 
@@ -85,6 +86,18 @@ def data_words(bi, bins):
                     raw = bytes.fromhex(m.group(3))
                     out[int(m.group(2), 16)] = (int.from_bytes(raw, "little"), m.group(4))
     return out
+
+
+def past_file(bi):
+    """[lo, hi) of what a battle effect keeps in RAM after its file, which its split doesn't name: up to the last
+    address its code uses there."""
+    lo = hi = bi.vram_of(bi.end)
+    for dirpath, _, filenames in os.walk(os.path.join(ff8bins.ROOT, bi.asm_path)):
+        for fn in filenames:
+            if fn.endswith(".s"):
+                text = open(os.path.join(dirpath, fn), errors="replace").read()
+                hi = max([hi] + [v + 4 for v in (int(m, 16) for m in DATA_USE.findall(text)) if lo <= v < RAM_HI])
+    return lo, hi
 
 
 def relocs_of(b, bins, res, report, func_names):
@@ -152,6 +165,7 @@ def relocs_of(b, bins, res, report, func_names):
     if b.startswith("stage_"):
         return relocs
     known_data = data_ranges(b)
+    after = past_file(bi) if b.startswith("effect_") else (0, 0)
     # A menu screen's tables also point at menumain's functions. A battle effect's data has too many
     # words that only look like the battle's.
     callable_in = [b, "main"] + (["menumain"] if "menumain" in bi.under else [])
@@ -168,7 +182,9 @@ def relocs_of(b, bins, res, report, func_names):
                 if t is not None:
                     relocs[vram] = t
                     report.append("untyped pointer: %s 0x%08X -> function %s" % (b, vram, t))
-            elif value % 4 == 0 and any(rl <= value < rh for rl, rh in known_data):
+            # Pixels are often round numbers, and pointers into this small area hardly ever.
+            elif value % 4 == 0 and (any(rl <= value < rh for rl, rh in known_data) or
+                                     after[0] <= value < after[1] and value % 0x8000):
                 relocs[vram] = "psx_ram + 0x%X" % (value & 0x1FFFFF)
                 report.append("untyped pointer: %s 0x%08X -> data 0x%08X" % (b, vram, value))
     # An asm subsegment can hold tables among its data, as the card game's does. In code, a word that is a

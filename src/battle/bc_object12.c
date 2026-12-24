@@ -56,7 +56,6 @@ typedef struct {
 
 extern func_800C07B4_data D_800F1950;
 extern s16 D_800F1A10[];
-extern MATRIX D_800F1A30;
 
 static void func_800BFDA0(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 static s32 func_800C07B4(s16 arg0, MATRIX *arg1);

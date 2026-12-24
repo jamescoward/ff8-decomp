@@ -21,6 +21,20 @@ typedef struct {
     /** 0x04 */ SVECTOR unk4;
 } func_801A0900_arg1;
 
+#define FUNC_801A0968_END (-1)
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4[3];
+} func_801A0968_arg1;
+
+#define FUNC_801A0900_END (-1)
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ SVECTOR unk4;
+} func_801A0900_arg1;
+
 void func_801A0330(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
     func_801A0370_1(anim, frameA, frameB, t, out);
 }

@@ -83,6 +83,20 @@ typedef struct {
 
 static void func_801ACCFC(s32 arg0, func_801ACCFC_arg1 *arg1, s16 *arg2);
 
+#define FUNC_801ACD64_END (-1)
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4[3];
+} func_801ACD64_arg1;
+
+#define FUNC_801ACCFC_END (-1)
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ SVECTOR unk4;
+} func_801ACCFC_arg1;
+
 s32 func_801AE1F8(void);
 
 static void func_801AF71C(SVECTOR *arg0);
