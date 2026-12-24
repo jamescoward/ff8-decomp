@@ -50,6 +50,7 @@ extern func_800B2A84_List D_801A9F34;
 extern u8 D_801A9D6C[];
 
 static void func_801A0F8C(s16 arg0, MATRIX *arg1);
+static void func_801A1000(s16 arg0, MATRIX *arg1);
 s32 func_801A3510(func_801A3510_arg0 *arg0);
 
 extern void *D_801D2FCC;
@@ -96,7 +97,22 @@ static void func_801A0F8C(s16 arg0, MATRIX *arg1) {
     arg1->m[2][2] = cos;
 }
 
-INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A1000);
+static void func_801A1000(s16 arg0, MATRIX *arg1) {
+    s16 sin;
+    s16 cos;
+
+    sin = rsin(arg0);
+    cos = rcos(arg0);
+    arg1->m[0][0] = cos;
+    arg1->m[0][1] = -sin;
+    arg1->m[0][2] = 0;
+    arg1->m[1][0] = sin;
+    arg1->m[1][1] = cos;
+    arg1->m[1][2] = 0;
+    arg1->m[2][0] = 0;
+    arg1->m[2][1] = 0;
+    arg1->m[2][2] = ONE;
+}
 
 INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A1074);
 
