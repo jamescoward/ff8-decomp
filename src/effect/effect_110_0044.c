@@ -6,10 +6,13 @@
 #include "battle.h"
 #include "effect.h"
 #include "effect/effect_110_0044.h"
+#include "battle/bc_object16.h"
 #include "effect/lib/fill.h"
 #include "psxsdk/inline_c.h"
 
 extern void *D_801CE434;
+
+extern s32 D_801A4E44[];
 
 extern BattleSpriteAnim D_801A5034;
 
@@ -38,6 +41,16 @@ typedef struct {
     /** 0x10 */ SVECTOR unk10;
     /** 0x18 */ SVECTOR unk18;
 } func_801A1334_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ SVECTOR unk18;
+    /** 0x20 */ SVECTOR unk20;
+    /** 0x28 */ SVECTOR unk28;
+} func_801A0F68_arg0;
 
 typedef struct {
     /** 0x00 */ u32 unk0;
@@ -119,6 +132,7 @@ static s32 func_801A0BCC(EffectMesh *arg0, func_801A0BCC_arg1 *arg1);
 static void func_801A0D44(BattleEffectSlot *arg0, s32 arg1, SVECTOR *arg2);
 static s32 func_801A0E44(EffectMesh *arg0, u32 *arg1);
 static s32 func_801A0EDC(BattleEffectSlot *arg0);
+s32 func_801A0F68(func_801A0F68_arg0 *arg0);
 static s32 func_801A1418(func_801A1334_arg0 *arg0);
 s32 func_801A14FC(func_801A14FC_arg0 *arg0);
 static void func_801A1818(func_801A18CC_arg0 *arg0, s32 arg1);
@@ -289,7 +303,43 @@ static s32 func_801A0EDC(BattleEffectSlot *arg0) {
     return count;
 }
 
-INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A0F68);
+s32 func_801A0F68(func_801A0F68_arg0 *arg0) {
+    MATRIX mtx;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    RotMatrix(&arg0->unk20, &mtx);
+    if (arg0->unkC > 21) {
+        scale.vx = scale.vy = scale.vz = ONE - ((arg0->unkC - 22) << 12) / 12;
+        ScaleMatrix(&mtx, &scale);
+    }
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim->dispatch = D_801A4E44;
+    prim->flags = 0;
+    D_801CE434 = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801CE434);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    arg0->unk18.vy += 20;
+    arg0->unk10.vx += arg0->unk18.vx;
+    arg0->unk10.vy += arg0->unk18.vy;
+    arg0->unk10.vz += arg0->unk18.vz;
+    if (arg0->unk10.vy >= 0 && arg0->unk18.vy > 0) {
+        arg0->unk18.vy = -arg0->unk18.vy - 20;
+        arg0->unk28.vx = -arg0->unk28.vx;
+        arg0->unk28.vy = -arg0->unk28.vy;
+        arg0->unk28.vz = -arg0->unk28.vz;
+    }
+    arg0->unk20.vx += arg0->unk28.vx;
+    arg0->unk20.vy += arg0->unk28.vy;
+    arg0->unk20.vz += arg0->unk28.vz;
+    arg0->unkC++;
+    return arg0->unkC > 29 ? 2 : 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A1148);
 
