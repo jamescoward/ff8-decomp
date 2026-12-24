@@ -555,9 +555,9 @@ the ones the story needs in the summary.
    All 296 rooms of disc 1 that start were timed in Azahar on 24 December, from a new game with nobody walking. They keep
    30 pictures a second (15 where a movie or a battle starts), and take 2 to 27 ms of 33 with a middle of 10. Only 77, a
    test room, reads back: it uses the picture itself as a texture, as on the PS1. The junction menu read back every other
-   picture, since a portrait's palette lies right below the menu's 216 lines. jamescoward/psyz#49 ends that: move
-   the submodule to `ff8` once it is merged. Triple Triad, the shops and the other discs' rooms haven't been searched for
-   readbacks: PSY-Z's line in the log every ten seconds counts them.
+   picture, since a portrait's palette lies right below the menu's 216 lines. jamescoward/psyz#49 ended
+   that. The other discs' rooms haven't been searched for readbacks: PSY-Z's line in the log every ten seconds counts
+   them.
    Seventeen rooms of the other discs were timed too, those with the most models and the largest backgrounds
    among them. They take 4 to 18 ms, with one exception: room 976 on disc 4 takes 34 ms, 21 pictures a second. Its models draw each
    face twice, opaque and then as a glow on top, which makes some 530 draw calls. The renderer now keeps a batch open for
@@ -570,6 +570,29 @@ the ones the story needs in the summary.
    load at `0x80190000` (6, 116, 140, 201 to 206, 291 and 325, Guardian Forces among them). To do it again, make
    `port_effect_load`'s place in the battle load the effect you want in a scratch build, and time each picture until the
    next effect loads.
+   From NEW GAME to the end of the Dollet mission, played from the routes in Azahar on 24 December: every room, battle and
+   movie keeps its rate, and nothing reads back. One scene didn't: the landing craft's ride back over the sea, on the world
+   map, showed 21 pictures a second, with up to 180 draw calls each. The world map keeps many small textures in a page,
+   each with a palette of its own, and the renderer kept a whole page's room for each palette, spread over four textures.
+   They share their room now (jamescoward/psyz#51), and the ride takes 18 ms a picture, with some 20 draw calls. Over the
+   whole mission a picture takes 15 draw calls where it took 40, and the battles are up to 7 ms shorter. To see the ride
+   again, start the world map with `entrance=12`, `vehicle=66` and `facing=60`; 11, 66 and 61 is the ride there.
+
+   | | Busy, on average | Of |
+   |---|---|---|
+   | The rooms | 3 to 22 ms | 33 ms |
+   | The world map | 15 ms, and 18 on the ride | 33 ms |
+   | The battles | 20 ms, and 34 in the slowest five seconds, against Elvoret | 67 ms |
+   | The movies | 21 ms | 67 ms |
+   | Triple Triad | 5 ms | 17 ms |
+
+   Pictures that take longer (the log's `long picture` lines) come only while something loads, behind a fade or a battle's
+   transition, or are a room's first one, at 34 to 60 ms: it decodes the room's textures as the fade begins. A door takes
+   2.2 seconds. The files are there after 0.3, and the rest is the game's own fade of 128 vblanks, as on the PS1.
+   Free memory stays the same from the second minute on.
+   The pictures of 295 of disc 1's 296 rooms that start, two frames each, have at most 0.9% of their pixels more than one
+   colour step from the software renderer's, and most under 0.1%. The one left, 324, goes to Game Over when started alone,
+   on the PS1 too, as the clock of the escape is at zero, and its fade through copies of the picture gathers rounding.
 3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
 
    So far: done. All 163 stages are split and have C.

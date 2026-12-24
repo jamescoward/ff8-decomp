@@ -360,6 +360,7 @@ void ctr_perf_start(void) {
 
 void ctr_perf_vsync(void) {
     static int first = 1;
+    static u32 beats;
     Span s;
     u64 now;
     float drew;
@@ -394,6 +395,9 @@ void ctr_perf_vsync(void) {
             long_pictures = 0;
             memset(&beat, 0, sizeof beat);
             beat_start = now;
+            if (++beats % 12 == 0) {
+                log_memory("now");
+            }
         }
     }
     end(&s);
