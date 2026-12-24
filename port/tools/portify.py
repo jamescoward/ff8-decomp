@@ -23,6 +23,10 @@ src/ and include/ are never modified. The copy differs from SRC in these ways:
   inside `PSX_RAM(type, addr)`, which the prelude maps itself, and the literals that
   port/config/addr_plain.txt lists as plain numbers. Each one wrapped is listed in the report:
   the decompilation should mark it with PSX_RAM or a symbol (docs/port-requests.md).
+- The bit that the effects OR into the address of the next free primitive, `0x80000000`, becomes the start of
+  `psx_ram`, which is 16 MiB aligned (docs/port-design.md section 7).
+- An effect's use of its own first function as memory, `(u8 *)func_801A0000`, becomes the address in `psx_ram` where
+  the overlay is loaded.
 - Inline asm left after that fails the build, unless it is empty (a register allocation
   barrier), inside a `#ifndef NON_MATCHING` branch, which the port never compiles, or in a
   macro definition, which fails where the port compiles a use of it.
@@ -40,6 +44,11 @@ HW = re.compile(r"(?<![\w(])0x1[Ff]80[0-9A-Fa-f]{4}\b")
 # A register address and an offset in their own parentheses: (0x1F801C00 + voice * 16).
 HW_SUM = re.compile(r"(?<![\w])\(\s*(0x1[Ff]80[0-9A-Fa-f]{4})\s*\+((?:[^()]|\([^()]*\))*)\)")
 RAM = re.compile(r"(?<!\w)0x80[0-9A-Fa-f]{6}\b")
+# The effects keep the next free primitive's address in a word, and set bit 31 to make an address of a link's 24
+# bits. The word is D_800FA5F0 or a field 0x7C of the effect's own.
+LINK_BIT = re.compile(r"#define \w*(?:D_800FA5F0|UNK7C)_FLAG_80000000 (0x80000000)\b")
+# An effect reaches the data in its own overlay by an offset from the overlay's start, whose symbol is a function's.
+EFFECT_START = re.compile(r"(?<=\*\))&?func_(801A0000|80190000)\b(?!\s*\()")
 REG_PIN = re.compile(r'(\bregister\b[^;=()]*?)\s*(?:__asm__|asm)\s*\(\s*"[^"]*"\s*\)')
 EMPTY_CALL = re.compile(r"(\(\(\w[\w ]*\**\s*\(\*\)\(\)\)\s*\w+\))\(\)")
 # The first line of a function's definition, with its parameters.
@@ -219,6 +228,11 @@ def portify(rel, text, report):
 
     text = substitute(text, HW_SUM, lambda m, code: "(PSX_HW(%s +%s))" % (m.group(1), m.group(2)))
     text = substitute(text, HW, lambda m, code: "PSX_HW(%s)" % m.group(0))
+
+    text = substitute(text, LINK_BIT, lambda m, code: m.group(0).replace(m.group(1), "PSX_ADDR(%s)" % m.group(1)))
+
+    if rel.startswith("src/effect/"):
+        text = substitute(text, EFFECT_START, lambda m, code: "PSX_ADDR(0x%s)" % m.group(1))
 
     plain = plain_literals(rel)
 
