@@ -3534,7 +3534,17 @@ void func_801A7B58(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_331/nonmatchings/effect_331", func_801A7BB4);
+void func_801A7BB4(void) {
+    s32 value = D_801D82AC[1]; // the match needs one local for both values; without it, the offset is loaded into another register
+
+    if (value != D_801D82A8->unk18.bytes[3]) {
+        D_801D82AC += 3;
+    } else {
+        // The offset is in bytes.
+        value = D_801D82AC[2];
+        D_801D82AC = (s16 *)((u8 *)D_801D82AC + value);
+    }
+}
 
 void func_801A7BEC(void) {
 }
