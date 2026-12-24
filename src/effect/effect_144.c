@@ -5,6 +5,7 @@
 #include "common.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
+#include "battle/bc_object16.h"
 #include "effect/effect_144.h"
 #include "effect/lib/emit_mode.h"
 
@@ -13,6 +14,8 @@ extern void *D_801CE000;
 extern BattleSpriteAnim D_801CB1E4;
 
 extern BattleSpriteAnim D_801CB2D8;
+
+extern s32 D_801CBC3C[];
 
 extern u8 *D_801CDFFC;
 
@@ -71,6 +74,8 @@ typedef struct {
 static u8 *func_801A0A90(func_801A0EDC_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 
 static void func_801A0EDC(func_801A0EDC_arg0 *arg0);
+
+static s32 func_801A0F20(D_801CDFEC_Node *arg0);
 
 static s32 func_801A10C4(D_801CDFEC_Node *arg0);
 
@@ -151,7 +156,42 @@ static void func_801A0EDC(func_801A0EDC_arg0 *arg0) {
     func_801A0B40(arg0, arg0->unk1C);
 }
 
-INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A0F20);
+static s32 func_801A0F20(D_801CDFEC_Node *arg0) {
+    SVECTOR angle;
+    MATRIX mtx;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+
+    angle.vz = angle.vy = angle.vx = 0;
+    RotMatrix(&angle, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vz = arg0->unk1C;
+    scale.vy = ONE;
+    ScaleMatrix(&mtx, &scale);
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_801CBC3C;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02;
+    if (arg0->unkC >= 8) {
+        prim->unk08.bytes.bgR = prim->unk08.bytes.bgG = prim->unk08.bytes.bgB = 0;
+        prim->depth = (arg0->unkC - 8) * (ONE / 6);
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+    // func_800CBC68 takes and returns the primitive pointer as an s32.
+    D_801CE000 = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801CE000);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk1C += arg0->unk1E;
+    arg0->unk1E -= arg0->unk1E >> 3;
+    arg0->unkC++;
+    return (arg0->unkC > 13) * 2;
+}
 
 static s32 func_801A10C4(D_801CDFEC_Node *arg0) {
     BattleSpritePrim *prim;
