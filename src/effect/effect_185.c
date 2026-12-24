@@ -90,6 +90,7 @@ typedef struct {
 
 static void func_80191BD8(BattleEffectSlot *arg0, D_800F05F0_Entry *arg1, func_80191BD8_arg2 *arg2, u16 arg3);
 static void func_80191C90(BattleEffectSlot *arg0);
+static void func_80191EFC(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
 static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
 static s32 func_80193C74(s16 **arg0);
 static POLY_FT4 *func_8019514C(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
@@ -162,7 +163,11 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191D04);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191DF4);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191EFC);
+static void func_80191EFC(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2) {
+    arg2->vx = arg0->vy * arg1->vz - arg1->vy * arg0->vz;
+    arg2->vy = arg1->vx * arg0->vz - arg0->vx * arg1->vz;
+    arg2->vz = arg0->vx * arg1->vy - arg1->vx * arg0->vy;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191F90);
 
