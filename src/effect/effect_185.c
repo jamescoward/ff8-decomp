@@ -286,6 +286,7 @@ static s32 func_80193C74(s16 **arg0);
 static void func_80194CD0(s16 *arg0, MATRIX *arg1, BattleEffectSlot *arg2);
 static POLY_FT4 *func_8019514C(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 static void func_801951CC(func_80196BB4_arg0 *arg0, s32 *arg1);
+static void func_80195424(func_80196BB4_arg0 *arg0, s32 *arg1);
 static void func_80195694(func_80196BB4_arg0 *arg0);
 static POLY_FT3 *func_801956FC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static POLY_GT3 *func_80195900(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_GT3 *arg3);
@@ -318,7 +319,6 @@ void func_801929E4(func_80193BD0_arg0 *arg0);
 s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 s32 func_80193DF0(func_80193DF0_arg0 *arg0);
 POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
-void func_80195424(func_80196BB4_arg0 *arg0, s32 *arg1);
 POLY_FT3 *func_80195C20(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 POLY_GT3 *func_80196234(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_GT3 *arg3);
 void func_80196928(func_80196BB4_arg0 *arg0, s32 *arg1);
@@ -793,7 +793,67 @@ static void func_801951CC(func_80196BB4_arg0 *arg0, s32 *arg1) {
     arg0->unk28 = entry;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80195424);
+static void func_80195424(func_80196BB4_arg0 *arg0, s32 *arg1) {
+    s32 count; // declared before rec, which the match needs
+    EffectEmitGouraudTexTri *rec;
+    s32 i;
+    D_801AFD2C_Struct *entry;
+    SVECTOR *vert;
+    s32 *data;
+    s32 random;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 scaled;
+
+    data = arg0->unk2C;
+    entry = arg0->unk28;
+    count = *data;
+    arg0->unk2C = data + 1;
+    // after the count, the list at unk2C holds EffectEmitGouraudTexTri records
+    rec = (EffectEmitGouraudTexTri *)(data + 1);
+    for (i = 0; i < count; i++, rec++, entry++) {
+        // the indices count words, but each one points at an SVECTOR
+        vert = (SVECTOR *)&arg1[rec->idx0];
+        x = vert->vx;
+        y = vert->vy;
+        z = vert->vz;
+        vert = (SVECTOR *)&arg1[rec->idx1];
+        x += vert->vx;
+        y += vert->vy;
+        z += vert->vz;
+        vert = (SVECTOR *)&arg1[(u16)rec->idx2uv2];
+        x += vert->vx;
+        y += vert->vy;
+        z += vert->vz;
+        random = rand();
+        x /= 3;
+        y /= 3;
+        z /= 3;
+        scaled = SquareRoot0(x * x + y * y + z * z) * 6 / 2000;
+        entry->unk0 = x;
+        entry->unk2 = y;
+        entry->unk4 = z;
+        entry->unk6 = scaled;
+        entry->unkE = 0;
+        entry->unkA = 0;
+        entry->unk18 = 0;
+        entry->unk1A = (random & 7) * 16;
+        // reusing x for this value is needed for the match
+        x = random % 50 * (6 - scaled) + 20;
+        entry->unk12 = -x;
+        if (random & 1) {
+            entry->unk1A = -((random & 7) * 16);
+        }
+        entry->unk1C = 0;
+        entry->unk1E = random & 0x38;
+        if (!(random & 1)) {
+            entry->unk1E = -(random & 0x38);
+        }
+    }
+    arg0->unk2C = (s32 *)rec;
+    arg0->unk28 = entry;
+}
 
 static void func_80195694(func_80196BB4_arg0 *arg0) {
     s32 *data;
