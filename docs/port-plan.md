@@ -499,6 +499,12 @@ the ones the story needs in the summary.
    Azahar. The console's 73 to 99 ms were a quarter of a second's work added up, some 5 to 7 ms a vblank: the
    intro never changes its display buffer, and the log took all of that for one picture. It now counts from VSync
    to VSync there.
+   All 296 rooms of disc 1 that start were timed in Azahar on 24 December, from a new game with nobody walking. They keep
+   30 pictures a second (15 where a movie or a battle starts), and take 2 to 27 ms of 33 with a middle of 10. Only 77, a
+   test room, reads back: it uses the picture itself as a texture, as on the PS1. The junction menu read back every other
+   picture, since a portrait's palette lies right below the menu's 216 lines. jamescoward/psyz#49 ends that: move
+   the submodule to `ff8` once it is merged. Triple Triad, the shops and the other discs' rooms haven't been searched for
+   readbacks: PSY-Z's line in the log every ten seconds counts them.
    Seventeen rooms of the other discs were timed too, those with the most models and the largest backgrounds
    among them. They take 4 to 18 ms, with one exception: room 976 on disc 4 takes 34 ms, 21 pictures a second. Its models draw each
    face twice, opaque and then as a glow on top, which makes some 530 draw calls. The renderer now keeps a batch open for
