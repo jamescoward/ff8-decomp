@@ -68,6 +68,7 @@ void func_801A2398(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
     SVECTOR pos;
     VECTOR scale;
     MATRIX scaleMtx;
+    void *head; // the match needs this local, set in both branches
 
     // The first two scale halves and the four colour bytes are read a word at a time.
     if ((*(s32 *)arg1->scale | arg1->scale[2]) == 0) {
@@ -168,10 +169,12 @@ void func_801A2398(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
         *(u32 *)&prim->color = *(u32 *)&arg1->colour;
     }
     if (req->unk24 == 1 || (req->unk24 == 2 && arg1->mesh == 0)) {
-        D_801E13B8 = func_801A3EFC((BattleEffectPrim *)prim, D_800FA5E8->ot, 2, D_801E13B8);
+        head = D_801E13B8;
+        D_801E13B8 = func_801A3EFC((BattleEffectPrim *)prim, D_800FA5E8->ot, 2, head);
     } else {
         prim->unk018 = req->unk20;
-        D_801E13B8 = func_801A1C88(prim, D_800FA5E8->ot, 2, D_801E13B8);
+        head = D_801E13B8;
+        D_801E13B8 = func_801A1C88(prim, D_800FA5E8->ot, 2, head);
     }
     func_800B36B8(sizeof(EffectPrimBuild));
 }
