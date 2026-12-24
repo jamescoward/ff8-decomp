@@ -467,10 +467,15 @@ the ones the story needs in the summary.
    for each, with the effect in place of every action's (`effect=` in a fixture). The effects of Guardian Forces that
    load at `0x80190000`, such as Ifrit (201), take the place of a summon's only. "Ran 0 times" means that nothing in
    that battle could show it: try another `--seed`. Look for crashes, and for a battle whose last effect loads long
-   before its end. For an effect that has just gained C, also compare the battle's memory before it and after it
-   stops: the fighters, the scratchpad's pointer `D_800EEED8`, tints and flags. It takes one to two hours.
+   before its end. No fault are 76, which needs its own stage, 20, which moves a monster that only battle 63 has, and an
+   effect that was played to its end in place of a limit break's (commands 11, 14 and 15 in the log), since the battle
+   waits there for what only a limit break's effect does. For an effect that has just gained C, also compare the
+   battle's memory before it and after it stops: the fighters, the scratchpad's pointer `D_800EEED8`, tints and flags.
+   It takes one to two hours.
    In a limit break it also ends the character's pose, which goes round until the effect takes over: the next
    action waited for it for good. Every kind of limit break now goes on, but for the pictures of its effect.
+   Zell's Duel and Irvine's Shot call the first function of their effect again for each move or shot. When the effect was
+   stopped before, each of these calls counts as over at once. The battle used to wait for the first of them for good.
    A battle on every stage but one, 162 in all, has been won on the host with random buttons and weakened
    monsters, and goes back to the world map. Losses and escapes work too, tried on a few.
    All 281 different sets of monsters were won that way too, a few only after another start. Battle 510, a later
