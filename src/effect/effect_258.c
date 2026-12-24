@@ -21,6 +21,7 @@
 #include "battle/bc_object17.h"
 #include "battle/bc_object2.h"
 #include "effect/gte_func_801934CC.h"
+#include "peripherals/vibration.h"
 
 #define D_801C7094_VALUE_7654 0x7654
 #define D_801C70A0_FLAG_80 0x80

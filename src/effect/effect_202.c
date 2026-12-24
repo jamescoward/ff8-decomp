@@ -21,6 +21,7 @@
 #include "battle/bc_object2.h"
 #include "effect/gte_func_801934CC.h"
 #include "btl_transition.h"
+#include "peripherals/vibration.h"
 
 #define D_801BBE20_VALUE_7654 0x7654
 #define D_801BBE2C_FLAG_80 0x80

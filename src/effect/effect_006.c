@@ -22,6 +22,7 @@
 #include "battle/bc_object17.h"
 #include "battle/bc_object2.h"
 #include "btl_transition.h"
+#include "peripherals/vibration.h"
 
 #define D_801A75A4_VALUE_7654 0x7654
 #define D_801A75B0_FLAG_80 0x80

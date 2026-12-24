@@ -18,6 +18,7 @@
 #include "cd.h"
 #include "snd_init.h"
 #include "effect.h"
+#include "peripherals/vibration.h"
 #include "battle/bc_object17.h"
 #include "battle/bc_object2.h"
 #include "effect/gte_func_801934CC.h"

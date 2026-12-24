@@ -21,6 +21,7 @@
 #include "battle/bc_object17.h"
 #include "battle/bc_object2.h"
 #include "effect/gte_func_801934CC.h"
+#include "peripherals/vibration.h"
 
 #define D_801B1878_VALUE_7654 0x7654
 #define D_801B1884_FLAG_80 0x80
@@ -321,6 +322,7 @@ static void func_8019F150(void);
 static void func_8019EBEC(void);
 static void func_8019F4E0(void);
 static void func_8019F6D0(void);
+void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
 
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
     D_801B12F4_Struct *data; // the match needs one local for both addresses
@@ -3986,7 +3988,69 @@ void func_80198C88(void) {
 void func_80198E3C(void) {
 }
 
+#ifdef NON_MATCHING
+void func_80198E44(void) {
+    D_801B12F4_Struct *file;
+    s32 i;
+    D_801B1874_Struct *entry;
+    s32 id;
+    D_801B1874_Struct *target;
+
+    switch (D_801B185C->unk4A >> 12) {
+    case 8:
+        func_800BD594();
+        break;
+    case 1:
+        file = D_801B12F4[0];
+        func_800C3BE0((u8 *)file + file->unk20);
+        break;
+    case 2:
+        file = D_801B12F4[0];
+        id = ((u8 *)D_801B1878)[2];
+        D_801B1868->unk168[id] =
+            startVibration((u8 *)file + file->unk24, ((u8 *)D_801B1878)[3] + 1, 0x80);
+        break;
+    case 3:
+        for (i = 0; i < D_801B1868_STRUCT_UNK168_COUNT; i++) {
+            id = D_801B1868->unk168[i];
+            if (id != 0) {
+                stopVibration(id);
+            }
+        }
+        break;
+    case 4:
+        D_800E3D80 = D_800E3D70;
+        D_800E3D88 = D_800E3D78;
+        D_800F02EA = D_800FA500;
+        D_800F02B8 = D_800F02A0;
+        break;
+    case 5:
+    case 6:
+        func_800B7D20(1);
+        break;
+    case 7:
+        func_800B7D20(0);
+        break;
+    default:
+        if (!(D_801B1870->unk8.half[0] & D_801B1870_STRUCT_UNK8_FLAG_2000)) {
+            entry = D_801B1874;
+            D_800E3D70.vx = entry->unk94.vx;
+            D_800E3D70.vy = entry->unk94.vy;
+            D_800E3D70.vz = entry->unk94.vz;
+            D_800FA500 = entry->unk8C.vx;
+            D_800F02A0 = entry->unk8C.vy;
+            target = func_801911DC(D_801B1878[1]);
+            D_800E3D78.vx = target->unk94.vx;
+            D_800E3D78.vy = target->unk94.vy;
+            D_800E3D78.vz = target->unk94.vz;
+        }
+        break;
+    }
+    D_801B1878 += 2;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_201/nonmatchings/effect_201", func_80198E44);
+#endif
 
 void func_801990A8(void) {
     // The match needs a pointer to the field, stepped separately; indexing drops the D_801B1878 reload.
@@ -6191,7 +6255,7 @@ void func_8019D8D8(void) {
 #ifdef NON_MATCHING
 void func_8019DA1C(void) {
     MATRIX *base = &D_801B19C4.mtx;
-    MATRIX *local = &D_801B1858->unk20.mtx;
+    MATRIX *local = &D_801B1858->unk20.fields.unk0.mtx;
     D_801B1A04_Struct *result = &D_801B2444[D_801B1878[1]];
 
     RotMatrix(&D_801B1874->unk8C, local);

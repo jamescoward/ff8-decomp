@@ -17,6 +17,7 @@
 #include "cd.h"
 #include "snd_init.h"
 #include "effect.h"
+#include "peripherals/vibration.h"
 #include "btl_transition.h"
 #include "battle/bc_object17.h"
 #include "battle/bc_object2.h"

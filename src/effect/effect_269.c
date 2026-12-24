@@ -17,6 +17,7 @@
 #include "battle/bc_object17.h"
 #include "battle/bc_object2.h"
 #include "effect/gte_func_801934CC.h"
+#include "peripherals/vibration.h"
 
 #define D_801DBC6C_VALUE_7654 0x7654
 #define D_801DBC78_FLAG_80 0x80
@@ -399,6 +400,7 @@ static s32 func_801A6C20(u16 *arg0);
 void func_801A6C8C(D_801DBC68_Struct_UnkC0_Struct_Unk20 *arg0, u16 *arg1, s8 *arg2);
 void func_801A6F40(D_801DBC68_Struct_UnkC0_Struct_Unk20 *arg0, u16 *arg1, s8 *arg2);
 void func_801A7274(func_801A7348_entry *arg0, D_801DBC68_Struct_UnkC0_Struct_Unk20 *arg1);
+s32 func_801A7348(D_801DBC68_Struct_UnkC0_Struct_Unk20 *arg0, u16 *arg1, s8 *arg2, s32 arg3);
 void func_801A73FC(D_801DBC68_Struct_UnkC0_Struct_Unk20 *arg0);
 static void func_801A75BC(D_801DBC68_Struct_UnkC0_Struct_Unk20 *arg0);
 void func_801A7714(struct EffectAttachment *arg0, D_801DBC68_Struct_UnkC0_Struct_Unk18 *arg1);

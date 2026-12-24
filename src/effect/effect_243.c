@@ -21,6 +21,7 @@
 #include "effect/gte_func_801934CC.h"
 #include "cd.h"
 #include "snd_init.h"
+#include "peripherals/vibration.h"
 
 #define D_801CCF7C_VALUE_7654 0x7654
 #define D_801CCF88_FLAG_80 0x80
