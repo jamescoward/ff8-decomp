@@ -533,6 +533,7 @@ class Game:
             before = self.vblank
             if self.win():
                 end += self.vblank - before  # a battle doesn't count
+                continue
             if self.mode() != MODES["world"]:
                 return
             u, v = self.world_place()
