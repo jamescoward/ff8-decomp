@@ -16,6 +16,16 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_223/nonmatchings/effect_223/func_801A4BAC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Copies the packed colour word at 0x58 of D_801BFD78 to 0xBC, scaling its three low bytes by a level out of 256 and keeping the top byte. Once the counter at 0x5C reaches the value at 0xB4 (and the step at 0xB6 is not zero) it uses the level at 0xBA and adds that step to it; otherwise, if the step at 0xB2 is not zero, it stores only the top byte until the counter passes the value at 0xB0, then uses the level at 0xB8 and adds the step at 0xB2. func_801A3D14 calls it twice, sets up these fields and reads the result from 0xBC."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_223/nonmatchings/effect_223/func_801A57A0": {
   "attempts": 1,
   "best_diff": 19,

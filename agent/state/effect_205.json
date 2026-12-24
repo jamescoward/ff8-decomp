@@ -6,6 +6,26 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_205/nonmatchings/effect_205/func_801947C0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It runs func_801933BC and func_801944FC for the block at D_801B5528->unkB8[1], then passes that block's mesh to func_800BB1B4 and stores the returned value back in D_801B5514->unk7C. When bit 0x4 of the block's unk2 is set, it also builds a matrix from the rotation and position of the entry that unk9C selects, scaled by the current entry's unk8C, and passes it to func_80192F30 with two halfwords from the block's unk7C and the constant 128."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_205/nonmatchings/effect_205/func_80194E20": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For the battle slot picked by byte 0x1B of D_801B5528, it adds the angles at 0x8C to the slot's stored angles and writes the result to the slot. It measures how far that rotation moves a point on the slot's model skeleton, and sets the slot's position to its stored position plus the offset at 0x94, minus that movement, so the point stays in place. On its first run it also sets slot flag 0x1000 and rotates the slot's starting offset by the negated angles into the vector at 0xBC. It ends by calling func_80195108 with the slot, the matrix and the new position. No caller appears in the split asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_205/nonmatchings/effect_205/func_80195D8C": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
@@ -40,5 +60,15 @@
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_205/nonmatchings/effect_205/func_8019F858": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Looks up the entry named by the script at D_801B552C and works out a position from one of its vectors, then stores it in unk50[3] to unk50[5] of the entry that was current at the start, makes that entry current again and calls the D_801A12CC handler picked by its unk18 byte. When bit 0x8000 of D_801B5510->unk4A is clear, it blends the same vector from two files using another entry's unk94 as weights out of 256, scales it by unk8C and adds the unk94 of the entry given by unk9C (the script advances 3 halfwords); when the bit is set, it transforms one vector from the looked-up entry's unkD8 file by a matrix built from both entries' unk8C and unk94 (the script advances 4 halfwords)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }
