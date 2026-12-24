@@ -631,7 +631,8 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ s32 unk0;
-    /** 0x04 */ u8 pad4[0x10];
+    /** 0x04 */ SVECTOR unk4;
+    /** 0x0C */ SVECTOR unkC;
 } D_801E2354_Struct;
 
 extern s32 D_801AF228[D_801AF228_COUNT];

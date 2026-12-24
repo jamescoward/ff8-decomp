@@ -23,6 +23,33 @@
 #include "effect/gte_func_801934CC.h"
 #include "peripherals/vibration.h"
 #include "battle/bc_object12b.h"
+#include "battle/bc_object14.h"
+#include "effect/lib/emit_common.h"
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x8];
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ u8 pad18[0x1C - 0x18];
+    /** 0x1C */ u32 unk1C;
+    /** 0x20 */ SVECTOR unk20;
+    /** 0x28 */ SVECTOR unk28;
+    /** 0x30 */ VECTOR unk30;
+} func_801A430C_work;
+
+#define D_801E23E4_COUNT 8
+#define D_801E2464_COUNT 32
+
+extern SVECTOR D_801E23E4[D_801E23E4_COUNT];
+extern SVECTOR D_801E2424[D_801E23E4_COUNT];
+extern SVECTOR D_801E2464[D_801E2464_COUNT];
+extern SVECTOR D_801E2564[D_801E2464_COUNT];
+extern SVECTOR D_801E2664;
+extern SVECTOR D_801E266C;
+extern VECTOR D_801E2674;
+extern VECTOR D_801E2684;
 
 // What BattleEffectSlot's unk078 points at here: a matrix at 0x24.
 typedef struct {
@@ -327,6 +354,7 @@ static void func_801AF09C(void);
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
+void func_801A430C(s16 *arg0, s16 *arg1);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801E0E74_Struct *data; // the match needs one local for both addresses
@@ -2385,7 +2413,111 @@ void func_801A4258(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_262/nonmatchings/effect_262", func_801A430C);
+void func_801A430C(s16 *arg0, s16 *arg1) {
+    func_801A430C_work *work;
+    func_800C71D8_arg1 *curve;
+    POLY_G4 *front;
+    POLY_G4 *back;
+    s32 i;
+    s32 j;
+    s32 count;
+    s32 shift;
+
+    work = func_800B3698(sizeof(func_801A430C_work));
+    func_801A41A0(&D_801E13E8->unk60[D_801E13F4->unk18.bytes[3]]->unk060, (u16)arg0[0], &work->unk30, &work->unk20);
+    work->unk28.vx = work->unk20.vx + (work->unk30.vx * D_801E13F4->unk94.vx >> 12);
+    work->unk28.vy = work->unk20.vy + (work->unk30.vy * D_801E13F4->unk94.vx >> 12);
+    work->unk28.vz = work->unk20.vz + (work->unk30.vz * D_801E13F4->unk94.vx >> 12);
+    j = (u16)arg1[0] % (u16)arg0[1];
+    D_801E2354[j].unk0 = 1;
+    D_801E2354[j].unk4 = work->unk20;
+    D_801E2354[j].unkC = work->unk28;
+    i = 100 - (u16)arg0[1];
+    if ((u16)arg1[0] < i) {
+        count = (u16)arg0[1];
+    } else {
+        count = (u16)arg0[1] - ((u16)arg1[0] - i);
+    }
+    for (i = 0; i < count; i++) {
+        if (D_801E2354[j].unk0 == 0) {
+            break;
+        }
+        D_801E23E4[i] = D_801E2354[j].unk4;
+        D_801E2424[i] = D_801E2354[j].unkC;
+        j--;
+        if (j < 0) {
+            j = (u16)arg0[1] - 1;
+        }
+    }
+    if (i >= 2) {
+        curve = func_800B3698(sizeof(func_800C71D8_arg1));
+        func_800C7134(i, D_801E23E4, curve->unk0);
+        for (j = 0; j < D_801E2464_COUNT; j++) {
+            func_800C71D8(i, curve, &D_801E2464[j], (j << 12) / (D_801E2464_COUNT - 1));
+        }
+        func_800C7134(i, D_801E2424, curve->unk0);
+        for (j = 0; j < D_801E2464_COUNT; j++) {
+            func_800C71D8(i, curve, &D_801E2564[j], (j << 12) / (D_801E2464_COUNT - 1));
+        }
+        func_800B36B8(sizeof(func_800C71D8_arg1));
+        D_801E2664 = D_801E2564[0];
+        D_801E2674.vx = D_801E2564[0].vx - D_801E2564[1].vx;
+        D_801E2674.vy = D_801E2564[0].vy - D_801E2564[1].vy;
+        D_801E2674.vz = D_801E2564[0].vz - D_801E2564[1].vz;
+        VectorNormal(&D_801E2674, &D_801E2674);
+        D_801E266C = D_801E2464[0];
+        D_801E2684.vx = D_801E2664.vx - D_801E266C.vx;
+        D_801E2684.vy = D_801E2664.vy - D_801E266C.vy;
+        D_801E2684.vz = D_801E2664.vz - D_801E266C.vz;
+        VectorNormal(&D_801E2684, &D_801E2684);
+        SetRotMatrix(&D_801E1584[0].mtx);
+        SetTransMatrix(&D_801E1584[0].mtx);
+        shift = 2; // the match needs the shift in a local
+        SetFarColor(0, 0, 0);
+        front = (POLY_G4 *)D_801E13E0->unk7C; // the word holds the address
+        work->unk1C = work->unk14 = (D_801E13F4->unkCC & 0xFFFFFF) | 0x3A000000;
+        back = front + 1;
+        for (j = 0; j < D_801E2464_COUNT - 2; j++) {
+            work->unk10 = work->unk14;
+            front->tag = 8 << 24;
+            gte_ldv3(&D_801E2464[j], &D_801E2464[j + 1], &D_801E2564[j]);
+            gte_rtpt();
+            gte_stflg(&work->unkC);
+            if (!(work->unkC & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+                gte_stsxy3(&front->x0, &front->x1, &front->x2);
+                gte_ldv0(&D_801E2564[j + 1]);
+                gte_rtps();
+                // Reusing count for the fade is needed for the match: it puts the value in the right register.
+                count = (j << 12) / (D_801E2464_COUNT - 2);
+                gte_stsxy(&front->x3);
+                gte_avsz4();
+                gte_stotz(&work->unk8);
+                gte_lddp(count);
+                gte_ldrgb(&work->unk1C);
+                gte_dpcs();
+                gte_strgb(&work->unk14);
+                // The colour words carry the primitive code, and the GTE packs each x and y into one word.
+                *(u32 *)&front->r0 = *(u32 *)&front->r2 = work->unk10;
+                *(u32 *)&front->r1 = *(u32 *)&front->r3 = work->unk14;
+                addPrim(&D_800FA5E8->ot[work->unk8 >> shift], front);
+                back->tag = 8 << 24;
+                *(u32 *)&back->r0 = *(u32 *)&back->r1 = 0x3A000000;
+                *(u32 *)&back->r2 = work->unk10;
+                *(u32 *)&back->r3 = work->unk14;
+                *(u32 *)&back->x0 = *(u32 *)&front->x0;
+                *(u32 *)&back->x1 = *(u32 *)&front->x1;
+                *(u32 *)&back->x2 = *(u32 *)&front->x2;
+                *(u32 *)&back->x3 = *(u32 *)&front->x3;
+                addPrim(&D_800FA5E8->ot[work->unk8 >> shift], back);
+                front += 2;
+                back += 2;
+            }
+        }
+        D_801E13E0->unk7C = (s32)back;
+    }
+    func_800B36B8(sizeof(func_801A430C_work));
+    arg1[0]++;
+}
 
 void func_801A4A10(void) {
 }

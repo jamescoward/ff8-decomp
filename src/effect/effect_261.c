@@ -23,6 +23,33 @@
 #include "btl_transition.h"
 #include "peripherals/vibration.h"
 #include "battle/bc_object12b.h"
+#include "battle/bc_object14.h"
+#include "effect/lib/emit_common.h"
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x8];
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ u8 pad18[0x1C - 0x18];
+    /** 0x1C */ u32 unk1C;
+    /** 0x20 */ SVECTOR unk20;
+    /** 0x28 */ SVECTOR unk28;
+    /** 0x30 */ VECTOR unk30;
+} func_801A5AD8_work;
+
+#define D_801F9934_COUNT 8
+#define D_801F99B4_COUNT 32
+
+extern SVECTOR D_801F9934[D_801F9934_COUNT];
+extern SVECTOR D_801F9974[D_801F9934_COUNT];
+extern SVECTOR D_801F99B4[D_801F99B4_COUNT];
+extern SVECTOR D_801F9AB4[D_801F99B4_COUNT];
+extern SVECTOR D_801F9BB4;
+extern SVECTOR D_801F9BBC;
+extern VECTOR D_801F9BC4;
+extern VECTOR D_801F9BD4;
 
 typedef struct {
     /** 0x00 */ MATRIX unk0;
@@ -364,6 +391,7 @@ void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A00
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
 void func_801AFA60(void);
+void func_801A5AD8(s16 *arg0, s16 *arg1);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801F83C4_Struct *data; // the match needs one local for both addresses
@@ -2736,7 +2764,111 @@ void func_801A5A24(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_261/nonmatchings/effect_261", func_801A5AD8);
+void func_801A5AD8(s16 *arg0, s16 *arg1) {
+    func_801A5AD8_work *work;
+    func_800C71D8_arg1 *curve;
+    POLY_G4 *front;
+    POLY_G4 *back;
+    s32 i;
+    s32 j;
+    s32 count;
+    s32 shift;
+
+    work = func_800B3698(sizeof(func_801A5AD8_work));
+    func_801A596C(&D_801F8938->unk60[D_801F8944->unk18.bytes[3]]->unk060, (u16)arg0[0], &work->unk30, &work->unk20);
+    work->unk28.vx = work->unk20.vx + (work->unk30.vx * D_801F8944->unk94.vx >> 12);
+    work->unk28.vy = work->unk20.vy + (work->unk30.vy * D_801F8944->unk94.vx >> 12);
+    work->unk28.vz = work->unk20.vz + (work->unk30.vz * D_801F8944->unk94.vx >> 12);
+    j = (u16)arg1[0] % (u16)arg0[1];
+    D_801F98A4[j].unk0 = 1;
+    D_801F98A4[j].unk4 = work->unk20;
+    D_801F98A4[j].unkC = work->unk28;
+    i = 100 - (u16)arg0[1];
+    if ((u16)arg1[0] < i) {
+        count = (u16)arg0[1];
+    } else {
+        count = (u16)arg0[1] - ((u16)arg1[0] - i);
+    }
+    for (i = 0; i < count; i++) {
+        if (D_801F98A4[j].unk0 == 0) {
+            break;
+        }
+        D_801F9934[i] = D_801F98A4[j].unk4;
+        D_801F9974[i] = D_801F98A4[j].unkC;
+        j--;
+        if (j < 0) {
+            j = (u16)arg0[1] - 1;
+        }
+    }
+    if (i >= 2) {
+        curve = func_800B3698(sizeof(func_800C71D8_arg1));
+        func_800C7134(i, D_801F9934, curve->unk0);
+        for (j = 0; j < D_801F99B4_COUNT; j++) {
+            func_800C71D8(i, curve, &D_801F99B4[j], (j << 12) / (D_801F99B4_COUNT - 1));
+        }
+        func_800C7134(i, D_801F9974, curve->unk0);
+        for (j = 0; j < D_801F99B4_COUNT; j++) {
+            func_800C71D8(i, curve, &D_801F9AB4[j], (j << 12) / (D_801F99B4_COUNT - 1));
+        }
+        func_800B36B8(sizeof(func_800C71D8_arg1));
+        D_801F9BB4 = D_801F9AB4[0];
+        D_801F9BC4.vx = D_801F9AB4[0].vx - D_801F9AB4[1].vx;
+        D_801F9BC4.vy = D_801F9AB4[0].vy - D_801F9AB4[1].vy;
+        D_801F9BC4.vz = D_801F9AB4[0].vz - D_801F9AB4[1].vz;
+        VectorNormal(&D_801F9BC4, &D_801F9BC4);
+        D_801F9BBC = D_801F99B4[0];
+        D_801F9BD4.vx = D_801F9BB4.vx - D_801F9BBC.vx;
+        D_801F9BD4.vy = D_801F9BB4.vy - D_801F9BBC.vy;
+        D_801F9BD4.vz = D_801F9BB4.vz - D_801F9BBC.vz;
+        VectorNormal(&D_801F9BD4, &D_801F9BD4);
+        SetRotMatrix(&D_801F8AD4[0].mtx);
+        SetTransMatrix(&D_801F8AD4[0].mtx);
+        shift = 2; // the match needs the shift in a local
+        SetFarColor(0, 0, 0);
+        front = (POLY_G4 *)D_801F8930->unk7C; // the word holds the address
+        work->unk1C = work->unk14 = (D_801F8944->unkCC & 0xFFFFFF) | 0x3A000000;
+        back = front + 1;
+        for (j = 0; j < D_801F99B4_COUNT - 2; j++) {
+            work->unk10 = work->unk14;
+            front->tag = 8 << 24;
+            gte_ldv3(&D_801F99B4[j], &D_801F99B4[j + 1], &D_801F9AB4[j]);
+            gte_rtpt();
+            gte_stflg(&work->unkC);
+            if (!(work->unkC & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+                gte_stsxy3(&front->x0, &front->x1, &front->x2);
+                gte_ldv0(&D_801F9AB4[j + 1]);
+                gte_rtps();
+                // Reusing count for the fade is needed for the match: it puts the value in the right register.
+                count = (j << 12) / (D_801F99B4_COUNT - 2);
+                gte_stsxy(&front->x3);
+                gte_avsz4();
+                gte_stotz(&work->unk8);
+                gte_lddp(count);
+                gte_ldrgb(&work->unk1C);
+                gte_dpcs();
+                gte_strgb(&work->unk14);
+                // The colour words carry the primitive code, and the GTE packs each x and y into one word.
+                *(u32 *)&front->r0 = *(u32 *)&front->r2 = work->unk10;
+                *(u32 *)&front->r1 = *(u32 *)&front->r3 = work->unk14;
+                addPrim(&D_800FA5E8->ot[work->unk8 >> shift], front);
+                back->tag = 8 << 24;
+                *(u32 *)&back->r0 = *(u32 *)&back->r1 = 0x3A000000;
+                *(u32 *)&back->r2 = work->unk10;
+                *(u32 *)&back->r3 = work->unk14;
+                *(u32 *)&back->x0 = *(u32 *)&front->x0;
+                *(u32 *)&back->x1 = *(u32 *)&front->x1;
+                *(u32 *)&back->x2 = *(u32 *)&front->x2;
+                *(u32 *)&back->x3 = *(u32 *)&front->x3;
+                addPrim(&D_800FA5E8->ot[work->unk8 >> shift], back);
+                front += 2;
+                back += 2;
+            }
+        }
+        D_801F8930->unk7C = (s32)back;
+    }
+    func_800B36B8(sizeof(func_801A5AD8_work));
+    arg1[0]++;
+}
 
 void func_801A61DC(void) {
 }
