@@ -88,6 +88,12 @@ typedef struct {
     /** 0xD0 */ VECTOR unkD0[3];
 } func_801A247C_view;
 
+// The match needs func_801A51C4 to read D_801D417C as a struct member; gcc moves a plain read above the stores
+// before it.
+typedef struct {
+    /** 0x00 */ D_801D417C_Struct *unk0;
+} func_801A51C4_view;
+
 typedef union {
     struct {
         /** 0x00 */ u8 pad0[0xD4];
@@ -261,6 +267,10 @@ static void func_801A2A48(void);
 static void func_801A2CE8(void);
 void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 static void func_801A321C(void);
+void func_801A4F60(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
+static s32 func_801A50A0(s32 arg0, s32 arg1, s32 arg2);
+s32 func_801A5130(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
+void func_801A51C4(s32 arg0, s32 arg1, SVECTOR *arg2, s32 arg3);
 void func_801A5B60(s16 *arg0);
 void func_801A6A64(u32 arg0);
 void func_801A709C(void);
@@ -283,6 +293,7 @@ static void func_801AF114(void);
 static void func_801AFA08(void);
 static void func_801AFBF8(void);
 
+void RotTransSV(SVECTOR *v0, SVECTOR *v1, s32 *flag); // psxsdk/libgte.h has no prototype for it
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 
@@ -2096,13 +2107,136 @@ INCLUDE_ASM("asm/ovl/effect_253/nonmatchings/effect_253", func_801A406C);
 
 INCLUDE_ASM("asm/ovl/effect_253/nonmatchings/effect_253", func_801A4EFC);
 
-INCLUDE_ASM("asm/ovl/effect_253/nonmatchings/effect_253", func_801A4F60);
+void func_801A4F60(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2) {
+    s32 x = arg1->vx;
+    s32 targetX = arg0->vx;
+    s32 z = arg1->vz;
+    s32 targetZ = arg0->vz;
+    s32 y = arg1->vy;
+    s32 targetY = arg0->vy;
+    D_801D417C_Struct *scratch;
+    SVECTOR *delta;
+    SVECTOR *pos;
+    s32 step;
+    s32 angle;
 
-INCLUDE_ASM("asm/ovl/effect_253/nonmatchings/effect_253", func_801A50A0);
+    arg2[0].pad = func_801A50A0(arg1[0].pad, func_801A2194(x, z, targetX, targetZ), D_801D4198->unk8C.vy);
+    arg2[1].pad = func_801A50A0(arg1[1].pad, func_801A2194(y, z, targetY, targetZ), D_801D4198->unk8C.vy);
+    scratch = D_801D417C;
+    delta = &((func_801A6E08_view *)scratch)->unkC0[1].parts.unk0;
+    pos = &scratch->unkF0.sv;
+    step = (rsin(arg2[1].pad) << 12) >> 12;
+    delta->vy = step;
+    pos->vy = step + y;
+    angle = arg2[0].pad;
+    step = (rcos(angle) << 12) >> 12;
+    delta->vz = step;
+    pos->vz = step + z;
+    step = (rsin(angle) << 12) >> 12;
+    delta->vx = step;
+    pos->vx = step + x;
+}
 
-INCLUDE_ASM("asm/ovl/effect_253/nonmatchings/effect_253", func_801A5130);
+static s32 func_801A50A0(s32 arg0, s32 arg1, s32 arg2) {
+    s32 target;
 
-INCLUDE_ASM("asm/ovl/effect_253/nonmatchings/effect_253", func_801A51C4);
+    arg1 &= 0xFFF;
+    arg0 &= 0xFFF;
+    target = arg1;
+    if (target < arg0) {
+        target += 0x1000;
+    }
+    if (target - arg0 >= 0x800) {
+        target = arg1;
+        arg0 = (arg0 - arg2) & 0xFFF;
+        if (target < arg0) {
+            target += 0x1000;
+        }
+        if (target - arg0 < 0x800) {
+            arg0 = target;
+        }
+    } else {
+        target = arg1;
+        arg0 = (arg0 + arg2) & 0xFFF;
+        if (target < arg0) {
+            target += 0x1000;
+        }
+        if (target - arg0 >= 0x800) {
+            arg0 = target;
+        }
+    }
+    return arg0 & 0xFFF;
+}
+
+s32 func_801A5130(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2) {
+    // The match needs these three locals for the squares too; with separate ones, the registers differ.
+    s32 x1 = arg1->vx;
+    s32 y1 = arg1->vy;
+    s32 z1 = arg1->vz;
+    s32 x0 = arg0->vx;
+    s32 y0 = arg0->vy;
+    s32 z0 = arg0->vz;
+    s32 dx = x0 - x1;
+    s32 dy = y0 - y1;
+    s32 dz = z0 - z1;
+    D_801D417C_Struct *scratch = D_801D417C;
+    SVECTOR *pos = &scratch->unkF0.sv;
+    SVECTOR *delta;
+
+    pos->vx = x0;
+    pos->vy = y0;
+    pos->vz = z0;
+    delta = &((func_801A6E08_view *)scratch)->unkC0[1].parts.unk0;
+    delta->vx = dx;
+    delta->vy = dy;
+    delta->vz = dz;
+    x1 = dx * dx;
+    y1 = dy * dy;
+    z1 = dz * dz;
+    return SquareRoot0(x1 + y1 + z1);
+}
+
+void func_801A51C4(s32 arg0, s32 arg1, SVECTOR *arg2, s32 arg3) {
+    func_801A51C4_view *view = (func_801A51C4_view *)&D_801D417C;
+    D_801D417C_Struct *scratch = view->unk0;
+    s16 pad0 = arg2[0].pad;
+    s16 pad1 = arg2[1].pad;
+    s32 half;
+    SVECTOR *sv = &scratch->unkF0.sv;
+
+    if (arg3 != 0) {
+        // Written as a ones' complement plus one because a minus sign compiles to negu, not the original's nor and
+        // addiu.
+        arg0 = ~arg0 + 1;
+    }
+    sv->vx = 0;
+    sv->vy = 0;
+    sv->vz = -arg1;
+    RotTransSV(sv, &arg2[0], &scratch->unkF0.vec.pad);
+    sv->vx = arg0;
+    sv->vy = 0;
+    sv->vz = -arg1;
+    RotTransSV(sv, &arg2[1], &view->unk0->unkF0.vec.pad);
+    sv->vx = -arg0;
+    RotTransSV(sv, &arg2[2], &view->unk0->unkF0.vec.pad);
+    half = arg0 * 0x600 / 0x1000;
+    sv->vx = half;
+    RotTransSV(sv, &arg2[3], &view->unk0->unkF0.vec.pad);
+    sv->vx = -half;
+    RotTransSV(sv, &arg2[4], &view->unk0->unkF0.vec.pad);
+    sv->vx = 0;
+    sv->vy = arg0;
+    sv->vz = -arg1;
+    RotTransSV(sv, &arg2[5], &view->unk0->unkF0.vec.pad);
+    sv->vy = -arg0;
+    RotTransSV(sv, &arg2[6], &view->unk0->unkF0.vec.pad);
+    sv->vy = half;
+    RotTransSV(sv, &arg2[7], &view->unk0->unkF0.vec.pad);
+    sv->vy = -half;
+    RotTransSV(sv, &arg2[8], &view->unk0->unkF0.vec.pad);
+    arg2[0].pad = pad0;
+    arg2[1].pad = pad1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_253/nonmatchings/effect_253", func_801A5380);
 
