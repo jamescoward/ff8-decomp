@@ -77,6 +77,8 @@ typedef struct {
 
 extern SVECTOR D_8019E214[];
 
+extern BattleSpriteAnim D_8019DB00;
+
 extern s32 D_8019EDEC[];
 
 extern s32 D_801A2A1C[];
@@ -104,6 +106,8 @@ typedef struct {
     /** 0x14 */ s16 unk14;
     /** 0x16 */ s16 unk16;
 } D_801AFD24_Struct;
+
+#define D_801AFD24_UNK0_FLAG_1 0x1
 
 #define D_801AFD24_COUNT 150
 
@@ -430,6 +434,7 @@ static s32 func_80198A28(D_801B0E14_Node *arg0);
 static s32 func_80198BE4(D_801B0E14_Node *arg0);
 static s32 func_801995FC(D_801B0E14_Node *arg0);
 static void func_80199824(void);
+static s32 func_80199A34(D_801B0E14_Node *arg0);
 static s32 func_80199E58(D_801B0E14_Node *arg0);
 static void func_8019A0C8(void);
 static s32 func_8019BE18(D_801B0E14_Node *arg0);
@@ -2034,7 +2039,67 @@ static void func_80199824(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80199A34);
+static s32 func_80199A34(D_801B0E14_Node *arg0) {
+    BattleSpritePrim *prim;
+    s32 active;
+    s32 jointCount;
+    s32 joint;
+    s32 i;
+    s32 j;
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    active = 0;
+    prim->anim = &D_8019DB00;
+    prim->flags = 0;
+    prim->scale.vz = ONE;
+    for (i = 0; i < D_801AFD24_COUNT; i++) {
+        if (D_801AFD24[i].unk0 & D_801AFD24_UNK0_FLAG_1) {
+            prim->frame = D_801AFD24[i].unk4;
+            func_800C96E4(&D_801AFD24[i].unk8, D_801AFD24[i].unk6, -(D_801AFD24[i].unk6 >> 4));
+            D_800FA5F0 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801AFD24[i].unk4++;
+                if ((s16)prim->nextOffset < 0) {
+                    D_801AFD24[i].unk0 = 0;
+                } else {
+                    D_801AFD24[i].unk6 -= D_801AFD24[i].unk6 >> 5;
+                    active++;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC >= 0 && arg0->unkC < 42) {
+        jointCount = D_801B0E74.unk060.mesh->skeleton->count;
+        for (i = 0; i < 4; i++) {
+            for (j = 0; j < D_801AFD24_COUNT; j++) {
+                if (D_801AFD24[j].unk0 == 0) {
+                    break;
+                }
+            }
+            if (j >= D_801AFD24_COUNT) {
+                break;
+            }
+            D_801AFD24[j].unk0 = D_801AFD24_UNK0_FLAG_1;
+            D_801AFD24[j].unk4 = 0;
+            D_801AFD24[j].unk6 = rand() % 1536 + 384;
+            joint = rand() % jointCount;
+            func_800B3960(&D_801B0E74, joint, rand() % 4096, &D_801AFD24[j].unk8);
+            ApplyMatrixSV(&D_801B0E34, &D_801AFD24[j].unk8, &D_801AFD24[j].unk8);
+            D_801AFD24[j].unk8.vx += D_801B0E34.t[0] + (rand() % 1900 - 950);
+            D_801AFD24[j].unk8.vy += D_801B0E34.t[1] + (rand() % 1900 - 950);
+            D_801AFD24[j].unk8.vz += D_801B0E34.t[2] + (rand() % 1900 - 950);
+        }
+    }
+    arg0->unkC++;
+    if (arg0->unkC < 4 || active != 0) {
+        return 0;
+    }
+    return 2;
+}
 
 static s32 func_80199E58(D_801B0E14_Node *arg0) {
     SVECTOR pos0;
