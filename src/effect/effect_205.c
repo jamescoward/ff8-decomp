@@ -61,6 +61,8 @@
 #define FUNC_8019A0E8_VALUE_363 363
 #define FUNC_8019A0E8_VALUE_FF 0xFF
 #define FUNC_8019ABEC_MASK_3FFF 0x3FFF
+#define FUNC_8019AECC_INDEX 3
+#define FUNC_8019AECC_SCENE_63 63
 #define FUNC_8019B0F8_COUNT 6
 #define FUNC_8019B0F8_MASK_F 0xF
 #define FUNC_8019B0F8_OFFSET 10
@@ -4610,7 +4612,51 @@ void func_8019AEB4(void) {
     D_801B552C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_8019AECC);
+void func_8019AECC(void) {
+    BattleEffectSlot *slot;
+    SVECTOR *dst;
+    s16 *first;
+    s16 *last;
+
+    if (g_battleConfig.battleSceneId == FUNC_8019AECC_SCENE_63) {
+        switch (D_801B5510->unk4A >> 12) {
+        case 0:
+            if (D_801B551C->unk48[0] == FUNC_8019AECC_INDEX) {
+                D_801B647C = 0;
+            } else {
+                D_801B647C = 1;
+                D_801B551C->unk40.parts.unk1 = 4;
+                D_801B551C->unk48[3] = FUNC_8019AECC_INDEX;
+                slot = &D_800EF2D0[FUNC_8019AECC_INDEX];
+                // unk84 holds positions, never a pointer. The original uses vx and vy of the first one as an address,
+                // which is NULL when both are 0.
+                dst = PSX_NULLABLE(D_801B551C->unk84[0].svPtr);
+                // The match needs this as its own statement; in one with the load, the offset is folded into the stores.
+                dst += FUNC_8019AECC_INDEX;
+                // The match needs a pointer for this store; with dst->vx, D_801B551C isn't loaded again below.
+                first = &dst->vx;
+                *first = slot->pos.vx;
+                dst->vy = slot->pos.vy;
+                // The match needs a pointer for this store too; with dst->vz, the two stores below swap places.
+                last = &dst->vz;
+                *last = slot->pos.vz;
+                D_801B551C->unk4E[FUNC_8019AECC_INDEX] = slot->flags;
+                D_801B551C->unk60[FUNC_8019AECC_INDEX] = slot;
+            }
+            break;
+        case 1:
+            if (D_801B647C != 0 && D_801B5528->unk18.bytes[3] == FUNC_8019AECC_INDEX) {
+                // The offset is in bytes.
+                D_801B552C = (s16 *)((u8 *)D_801B552C + D_801B552C[1]);
+                return;
+            }
+            break;
+        default:
+            return;
+        }
+    }
+    D_801B552C += 2;
+}
 
 void func_8019B004(void) {
     D_801B5528->unk18.bytes[0] = D_801B552C[1];
