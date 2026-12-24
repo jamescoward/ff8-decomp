@@ -111,11 +111,54 @@ typedef struct {
     /** 0x10 */ SVECTOR unk10;
 } func_801A41CC_arg0;
 
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ s16 unk4;
+} func_801A4C90_arg0_unk1C;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ SVECTOR *unk10;
+    /** 0x14 */ SVECTOR *unk14;
+    /** 0x18 */ EffectMesh *unk18;
+    /** 0x1C */ func_801A4C90_arg0_unk1C unk1C[8];
+} func_801A4C90_arg0;
+
+typedef struct {
+    /** 0x00 */ void *unk0;
+    /** 0x04 */ SVECTOR *unk4;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u8 padC[0x4];
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ u8 pad14[0x4];
+    /** 0x18 */ s32 unk18;
+} func_801A5A00_arg0;
+
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ func_801A3320_arg0 unk20;
+    /** 0x68 */ u8 pad68[0x4];
+} func_801A3BC0_work;
+
+// The halfword behind a joint's rotation, which MATRIX doesn't use, says how the joint is drawn.
+typedef union {
+    MATRIX mtx;
+    s16 halves[16];
+} func_801A3854_matrix;
+
+#define FUNC_801A3854_MATRIX_MARK 9
+
 extern BattleSpriteAnim D_801A7490;
 extern BattleSpriteAnim D_801A763C;
 extern BattleSpriteAnim D_801A77B4;
 extern func_800B2A84_List D_801A96EC;
 extern func_800B2A84_List D_801A96FC;
+extern func_800B2A84_List D_801A971C;
 extern func_800B2A84_List D_801A972C;
 extern u8 D_801AA184[][128];
 extern u8 D_801A9068[];
@@ -127,12 +170,18 @@ extern func_801A70CC_arg0 D_801D6B34;
 extern s32 D_801D6B4C;
 extern D_801AE304_Struct *D_801D6B50;
 
+void *func_801A3854(EffectMesh *arg0, func_801A3320_arg0 *arg1, u32 *arg2, s32 arg3, void *arg4);
 void func_801A3A78(s16 **arg0, func_801A3A78_vertex **arg1, func_801A3320_arg0 *arg2);
-void func_801A6590(s16 **arg0, SVECTOR **arg1);
+s32 func_801A4C90(func_801A4C90_arg0 *arg0);
+void func_801A5A00(func_801A5A00_arg0 *arg0);
+void func_801A6590(s16 **arg0, SVECTOR **arg1, func_801A5A00_arg0 *arg2);
 void func_801A407C(BattleEffectSlot *arg0, s32 arg1, s32 arg2, SVECTOR *arg3);
 s32 func_801A4C64(void);
 s32 func_801A54F8(func_801A54F8_arg0 *arg0);
 s32 func_801A70CC(func_801A70CC_arg0 *arg0);
+void func_801A6384(EffectMesh *arg0, func_801A5A00_arg0 *arg1);
+s32 func_801A5240(EffectMesh *arg0, SVECTOR *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+void func_801A3BC0(BattleEffectSlot *arg0, u8 *arg1);
 
 void *func_801A3320(func_801A3320_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     EffectMeshTri *tri = arg0->unk0;
@@ -210,7 +259,51 @@ void *func_801A3320(func_801A3320_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     return ft4;
 }
 
-INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A3854);
+void *func_801A3854(EffectMesh *arg0, func_801A3320_arg0 *arg1, u32 *arg2, s32 arg3, void *arg4) {
+    s16 *stream;
+    func_801A3A78_vertex *out;
+    u32 *part = arg0->parts;
+    EffectJoint *joints = arg0->skeleton->joints;
+    func_801A3854_matrix *matrix;
+    s32 parts = *part++;
+    s32 groups;
+    s32 count;
+    s32 bit;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < parts; i++) {
+        stream = (s16 *)((u8 *)arg0->parts + *part++);
+        bit = 1 << i;
+        if (arg1->unk18 & bit) {
+            out = arg1->unk4;
+            groups = *stream++;
+            for (j = 0; j < groups; j++) {
+                matrix = (func_801A3854_matrix *)&joints[*stream++].mtx;
+                if (matrix->halves[FUNC_801A3854_MATRIX_MARK] == 0) {
+                    gte_SetRotMatrix(matrix);
+                    gte_SetTransMatrix(matrix);
+                    func_801A3A78(&stream, &out, arg1);
+                } else {
+                    count = *stream++;
+                    stream += count * 3;
+                    // The match needs the loop to count down.
+                    while (--count != -1) {
+                        *(s16 *)out->unk6 = FUNC_801A3A78_FLAG_10;
+                        out++;
+                    }
+                }
+            }
+            stream = (s16 *)(((intrptr_t)stream + 3) & ~3);
+            arg1->unk8 = *stream++;
+            arg1->unkA = *stream++;
+            stream += 4;
+            arg1->unk0 = stream;
+            arg4 = func_801A3320(arg1, arg2, arg3, arg4);
+        }
+    }
+    return arg4;
+}
 
 void func_801A3A78(s16 **arg0, func_801A3A78_vertex **arg1, func_801A3320_arg0 *arg2) {
     func_801A3A78_vertex *out = *arg1;
@@ -248,7 +341,45 @@ void func_801A3A78(s16 **arg0, func_801A3A78_vertex **arg1, func_801A3320_arg0 *
     *arg1 = out;
 }
 
-INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A3BC0);
+void func_801A3BC0(BattleEffectSlot *arg0, u8 *arg1) {
+    struct EffectAttachment *attach;
+    func_801A3BC0_work *work = func_800B3698(sizeof(func_801A3BC0_work));
+    EffectSkeleton *skeleton;
+    EffectJoint *joint;
+    s32 count;
+    u8 id;
+
+    attach = &arg0->unk060;
+    CompMatrix(&D_800F02C8, &arg0->mtx, &work->unk0);
+    D_800FA5F0 = func_800BC060(arg0, D_800FA5E8->unk4040, 16, D_800FA5F0);
+    func_800BD1B4(attach, &work->unk0);
+    work->unk20.unkC = 0;
+    work->unk20.unkE = 0;
+    work->unk20.unk10 = 320;
+    work->unk20.unk12 = 216;
+    work->unk20.unk4 = (func_801A3A78_vertex *)D_800F085C;
+    work->unk20.unk14 = arg0->unk028.word;
+    work->unk20.unk18 = arg0->unk07C;
+    skeleton = attach->mesh->skeleton;
+    joint = skeleton->joints;
+    // The match needs both loops to count down.
+    count = skeleton->count;
+    while (--count != -1) {
+        ((func_801A3854_matrix *)&joint->mtx)->halves[FUNC_801A3854_MATRIX_MARK] = 0;
+        joint++;
+    }
+    joint = skeleton->joints;
+    count = skeleton->count;
+    while (--count != -1) {
+        id = *arg1++;
+        if (id != 0xFF) {
+            ((func_801A3854_matrix *)&joint[id].mtx)->halves[FUNC_801A3854_MATRIX_MARK] = 1;
+        }
+    }
+    D_800FA5F0 = (s32)func_801A3854(attach->mesh, &work->unk20, D_800FA5E8->ot, 0, (void *)D_800FA5F0);
+    func_800BC420(attach);
+    func_800B36B8(sizeof(func_801A3BC0_work));
+}
 
 s32 func_801A3D5C(func_801A3E54_arg0 *arg0) {
     BattleSpritePrim *prim;
@@ -502,7 +633,54 @@ s32 func_801A4C64(void) {
 
 INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A4C90);
 
-INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A5240);
+s32 func_801A5240(EffectMesh *arg0, SVECTOR *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    SVECTOR *from = &arg1[arg2 * 3];
+    SVECTOR *to = &arg1[arg3 * 3];
+    func_801A4C90_arg0 *task;
+    func_801A4C90_arg0_unk1C *entry;
+    s32 dx = from[0].vx + from[1].vx + from[2].vx;
+    s32 dy = from[0].vy + from[1].vy + from[2].vy;
+    s32 dz = from[0].vz + from[1].vz + from[2].vz;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 i;
+
+    x = to[0].vx + to[1].vx + to[2].vx;
+    y = to[0].vy + to[1].vy + to[2].vy;
+    z = to[0].vz + to[1].vz + to[2].vz;
+    dx -= x;
+    if (dx < 0) {
+        dx = -dx;
+    }
+    dy -= y;
+    if (dy < 0) {
+        dy = -dy;
+    }
+    dz -= z;
+    if (dz < 0) {
+        dz = -dz;
+    }
+    if (dx < 256 && dy < 256 && dz < 256) {
+        return 0;
+    }
+    task = func_800B2A84(&D_801A971C, func_801A4C90);
+    if (task != NULL) {
+        entry = task->unk1C;
+        task->unkC = 0;
+        task->unkE = arg4;
+        task->unkF = arg5;
+        task->unk10 = from;
+        task->unk14 = to;
+        task->unk18 = arg0;
+        for (i = 0; i < 8; i++, entry++) {
+            entry->unk0 = (u32)(rsin(i * 2048 / 7) * 65) >> 10;
+            entry->unk2 = 128;
+            entry->unk4 = 0;
+        }
+    }
+    return 1;
+}
 
 void func_801A5420(s32 arg0, s32 arg1, SVECTOR *arg2) {
     SVECTOR pos;
@@ -564,10 +742,54 @@ s32 func_801A59D4(void) {
 
 INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A5A00);
 
-INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A6384);
+void func_801A6384(EffectMesh *arg0, func_801A5A00_arg0 *arg1) {
+    s16 *stream;
+    SVECTOR *out;
+    u32 *part = arg0->parts;
+    EffectJoint *joints = arg0->skeleton->joints;
+    func_801A3854_matrix *matrix;
+    s32 parts = *part++;
+    s32 groups;
+    s32 count;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < parts; i++) {
+        stream = (s16 *)((u8 *)arg0->parts + *part++);
+        if (arg1->unk10 & (1 << i)) {
+            out = arg1->unk4;
+            groups = *stream++;
+            for (j = 0; j < groups; j++) {
+                matrix = (func_801A3854_matrix *)&joints[*stream++].mtx;
+                if (matrix->halves[FUNC_801A3854_MATRIX_MARK] != 0) {
+                    gte_SetRotMatrix(matrix);
+                    gte_SetTransMatrix(matrix);
+                    func_801A6590(&stream, &out, arg1);
+                } else {
+                    count = *stream++;
+                    stream += count * 3;
+                    // The match needs the loop to count down.
+                    while (--count != -1) {
+                        out->pad = 1;
+                        out++;
+                    }
+                }
+            }
+            stream = (s16 *)(((intrptr_t)stream + 3) & ~3);
+            arg1->unk8 = *stream++;
+            arg1->unkA = *stream++;
+            stream += 4;
+            arg1->unk0 = stream;
+            func_801A5A00(arg1);
+            if (arg1->unk18 <= 0) {
+                return;
+            }
+        }
+    }
+}
 
 #ifdef NON_MATCHING
-void func_801A6590(s16 **arg0, SVECTOR **arg1) {
+void func_801A6590(s16 **arg0, SVECTOR **arg1, func_801A5A00_arg0 *arg2) {
     s16 *stream = *arg0;
     SVECTOR *out = *arg1;
     s32 count;
