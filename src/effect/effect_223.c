@@ -303,6 +303,7 @@ static void func_801A2A48(void);
 static void func_801A2CE8(void);
 void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 static void func_801A321C(void);
+void func_801A4BAC(void);
 void func_801A91B0(void);
 void func_801A5DCC(s16 *arg0);
 void func_801A7438(u32 arg0);
@@ -2182,7 +2183,46 @@ void func_801A3D0C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_223/nonmatchings/effect_223", func_801A3D14);
 
-INCLUDE_ASM("asm/ovl/effect_223/nonmatchings/effect_223", func_801A4BAC);
+void func_801A4BAC(void) {
+    u32 top;
+    s32 red;
+    s32 green;
+    s32 blue;
+
+    D_801BFD78->unkA0.fields.unk1C = D_801BFD78->unk58;
+    top = D_801BFD78->unk58 & 0xFF000000;
+    if (D_801BFD78->unkA0.fields.unk16 != 0 && D_801BFD78->unkA0.fields.unk14 <= D_801BFD78->unk5C) {
+        if (D_801BFD78->unkA0.fields.unk1A <= 0) {
+            D_801BFD78->unkA0.fields.unk1C = top;
+        } else {
+            red = D_801BFD78->unk58 & 0xFF;
+            green = (s32)(D_801BFD78->unk58 & 0xFF00) >> 8; // the match needs the cast for a signed shift
+            blue = (D_801BFD78->unk58 >> 16) & 0xFF;
+            red = red * D_801BFD78->unkA0.fields.unk1A / 256;
+            green = (green * D_801BFD78->unkA0.fields.unk1A / 256) << 8;
+            blue = (blue * D_801BFD78->unkA0.fields.unk1A / 256) << 16;
+            D_801BFD78->unkA0.fields.unk1C = red | green | blue | top;
+        }
+        D_801BFD78->unkA0.fields.unk1A += D_801BFD78->unkA0.fields.unk16;
+    } else if (D_801BFD78->unkA0.fields.unk12 != 0) {
+        if (D_801BFD78->unkA0.fields.unk10 >= D_801BFD78->unk5C) {
+            D_801BFD78->unkA0.fields.unk1C = top;
+        } else {
+            if (D_801BFD78->unkA0.fields.unk18 >= 256) {
+                D_801BFD78->unkA0.fields.unk1C = D_801BFD78->unk58;
+            } else {
+                red = D_801BFD78->unk58 & 0xFF;
+                green = (s32)(D_801BFD78->unk58 & 0xFF00) >> 8; // the match needs the cast for a signed shift
+                blue = (D_801BFD78->unk58 >> 16) & 0xFF;
+                red = red * D_801BFD78->unkA0.fields.unk18 / 256;
+                green = (green * D_801BFD78->unkA0.fields.unk18 / 256) << 8;
+                blue = (blue * D_801BFD78->unkA0.fields.unk18 / 256) << 16;
+                D_801BFD78->unkA0.fields.unk1C = red | green | blue | top;
+            }
+            D_801BFD78->unkA0.fields.unk18 += D_801BFD78->unkA0.fields.unk12;
+        }
+    }
+}
 
 void func_801A4D84(void) {
 }
@@ -2499,87 +2539,7 @@ void func_801A5588(void) {
     func_801A5420();
 }
 #else
-#ifdef NON_MATCHING
-void func_801A5588(void) {
-    func_801A5588_scratch *scratch = (func_801A5588_scratch *)D_801BFD78;
-    s16 *position = D_801BFD94->unkB8[0].ptr;
-    POLY_FT4 *poly;
-    s32 y;
-    s32 i;
-
-    scratch->unk90 = position[0];
-    scratch->unk94 = position[1];
-    if (D_801BFD94->unkB8[3].word == 0) {
-        D_801BFD94->unkB8[3].word = -1;
-    } else {
-        poly = (POLY_FT4 *)D_801BFD80->unk7C;
-        scratch->unk80 = ((scratch->unk90 & 0x3C0) >> 6) | ((position[1] & 0x100) >> 4) | D_801BFD94->unk8C.pad | 0x100;
-        scratch->unk84 = D_801BFD94->unkCC | 0x2E000000;
-        scratch->unk60 = D_801BFD94->unk94.vx;
-        scratch->unk64 = D_801BFD94->unk94.vy;
-        for (i = 0; i < 5; i++) {
-            setlen(poly, 9);
-            *(s32 *)&poly->r0 = scratch->unk84;
-            poly->tpage = scratch->unk80;
-            poly->x0 = poly->x2 = scratch->unk60 + i * 64;
-            poly->x1 = poly->x3 = scratch->unk60 + 64 + i * 64;
-            poly->y0 = poly->y1 = scratch->unk64;
-            y = scratch->unk64 + 224;
-            setUV4(poly, 0, 0, 64, 0, 0, 224, 64, 224);
-            poly->y2 = poly->y3 = y;
-            AddPrim(&D_801BFD7C->unk4C[2], poly);
-            scratch->unk80++;
-            poly++;
-        }
-        D_801BFD80->unk7C = (s32)poly;
-    }
-    D_801BFD78->unkF0.fields.unk0.word = scratch->unk90;
-    D_801BFD78->unkF0.fields.unk4 = scratch->unk94;
-    func_801A5420();
-}
-#else
-#ifdef NON_MATCHING
-void func_801A5588(void) {
-    func_801A5588_scratch *scratch = (func_801A5588_scratch *)D_801BFD78;
-    s16 *position = D_801BFD94->unkB8[0].ptr;
-    POLY_FT4 *poly;
-    s32 y;
-    s32 i;
-
-    scratch->unk90 = position[0];
-    scratch->unk94 = position[1];
-    if (D_801BFD94->unkB8[3].word == 0) {
-        D_801BFD94->unkB8[3].word = -1;
-    } else {
-        poly = (POLY_FT4 *)D_801BFD80->unk7C;
-        scratch->unk80 = ((scratch->unk90 & 0x3C0) >> 6) | ((position[1] & 0x100) >> 4) | D_801BFD94->unk8C.pad | 0x100;
-        scratch->unk84 = D_801BFD94->unkCC | 0x2E000000;
-        scratch->unk60 = D_801BFD94->unk94.vx;
-        scratch->unk64 = D_801BFD94->unk94.vy;
-        for (i = 0; i < 5; i++) {
-            setlen(poly, 9);
-            *(s32 *)&poly->r0 = scratch->unk84;
-            poly->tpage = scratch->unk80;
-            poly->x0 = poly->x2 = scratch->unk60 + i * 64;
-            poly->x1 = poly->x3 = scratch->unk60 + 64 + i * 64;
-            poly->y0 = poly->y1 = scratch->unk64;
-            y = scratch->unk64 + 224;
-            setUV4(poly, 0, 0, 64, 0, 0, 224, 64, 224);
-            poly->y2 = poly->y3 = y;
-            AddPrim(&D_801BFD7C->unk4C[2], poly);
-            scratch->unk80++;
-            poly++;
-        }
-        D_801BFD80->unk7C = (s32)poly;
-    }
-    D_801BFD78->unkF0.fields.unk0.word = scratch->unk90;
-    D_801BFD78->unkF0.fields.unk4 = scratch->unk94;
-    func_801A5420();
-}
-#else
 INCLUDE_ASM("asm/ovl/effect_223/nonmatchings/effect_223", func_801A5588);
-#endif
-#endif
 #endif
 
 void func_801A5778(void) {

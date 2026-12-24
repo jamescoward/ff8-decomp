@@ -530,6 +530,16 @@ typedef union {
     /** 0x00 */ SVECTOR sv;
     /** 0x00 */ MATRIX mtx;
     /** 0x00 */ s32 words[sizeof(MATRIX) / sizeof(s32)];
+    struct {
+        /** 0x00 */ u8 pad0[0x10];
+        /** 0x10 */ s16 unk10;
+        /** 0x12 */ s16 unk12;
+        /** 0x14 */ s16 unk14;
+        /** 0x16 */ s16 unk16;
+        /** 0x18 */ s16 unk18;
+        /** 0x1A */ s16 unk1A;
+        /** 0x1C */ u32 unk1C;
+    } fields;
 } D_801BFD78_Struct_UnkA0;
 
 typedef struct {
@@ -546,7 +556,9 @@ typedef struct {
     } unk44;
     /** 0x48 */ s32 unk48;
     /** 0x4C */ s16 *unk4C;
-    /** 0x50 */ u8 pad50[0x10];
+    /** 0x50 */ u8 pad50[0x8];
+    /** 0x58 */ u32 unk58;
+    /** 0x5C */ s32 unk5C;
     /** 0x60 */ u16 *unk60;
     /** 0x64 */ union {
         s32 word;
