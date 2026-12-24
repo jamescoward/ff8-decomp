@@ -30,9 +30,11 @@ typedef struct {
 #define FUNC_801A1DE8_ARG0_UNK2C_FLAG_4 0x4
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x4];
+    /** 0x00 */ EffectMeshTri *unk0;
     /** 0x04 */ SVECTOR *unk4;
-    /** 0x08 */ u8 pad8[0x10 - 0x8];
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u8 padC[0x10 - 0xC];
     /** 0x10 */ CVECTOR unk10;
     /** 0x14 */ u32 unk14;
     /** 0x18 */ s16 unk18;
@@ -48,7 +50,8 @@ typedef struct {
     /** 0x3C */ u32 *unk3C;
     /** 0x40 */ s32 unk40;
     /** 0x44 */ POLY_FT3 *unk44;
-    /** 0x48 */ u8 pad48[0x50 - 0x48];
+    /** 0x48 */ s32 unk48;
+    /** 0x4C */ u8 pad4C[0x50 - 0x4C];
     /** 0x50 */ s32 unk50;
     /** 0x54 */ s32 unk54;
     /** 0x58 */ func_801A1DE8_arg0_unk58 unk58[6];
@@ -75,8 +78,11 @@ static void func_801A093C(func_801A1DE8_arg0 *arg0);
 static POLY_FT3 *func_801A10C4(func_801A1DE8_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_801A1C38(func_801A1DE8_arg0 *arg0, BattleEffectSlot *arg1);
 static void func_801A1DE8(func_801A1DE8_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2);
-void func_801A0BFC(func_801A1DE8_arg0 *arg0);
 s32 func_801A197C(EffectMesh *arg0, func_801A1DE8_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
+
+
+static void func_801A0BFC(func_801A1DE8_arg0 *arg0);
+POLY_FT3 *func_801A11E4(func_801A1DE8_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 
 INCLUDE_ASM("asm/ovl/effect_189/nonmatchings/effect_189", func_801A0000);
 
@@ -289,7 +295,95 @@ static void func_801A093C(func_801A1DE8_arg0 *arg0) {
     arg0->unk28 = (s32 *)rec;
 }
 
-INCLUDE_ASM("asm/ovl/effect_189/nonmatchings/effect_189", func_801A0BFC);
+static void func_801A0BFC(func_801A1DE8_arg0 *arg0) {
+    EffectEmitTexQuad *rec;
+    s32 *data;
+    s32 count;
+    s32 i;
+    u32 uv23;
+
+    data = arg0->unk28;
+    count = *data;
+    arg0->unk28 = data + 1;
+    // after the count, the list at unk28 holds EffectEmitTexQuad records
+    rec = (EffectEmitTexQuad *)(data + 1);
+    for (i = 0; i < count; i++, rec++) {
+        // each index counts words, and an SVECTOR starts there
+        arg0->unk58[0].unk0 = *(SVECTOR *)&arg0->unk20[rec->idx0];
+        arg0->unk58[1].unk0 = *(SVECTOR *)&arg0->unk20[rec->idx1];
+        arg0->unk58[2].unk0 = *(SVECTOR *)&arg0->unk20[rec->idx2];
+        gte_ldv3(&arg0->unk58[0].unk0, &arg0->unk58[1].unk0, &arg0->unk58[2].unk0);
+        gte_rtpt();
+        arg0->unk30 = rec->colour & (EFFECT_PRIM_CODE(0x02) | EFFECT_PRIM_RGB);
+        arg0->unk34 = rec->uv0;
+        arg0->unk38 = rec->uv1;
+        arg0->unk58[0].unk0.pad = arg0->unk34;
+        arg0->unk58[1].unk0.pad = arg0->unk38;
+        uv23 = rec->uv23;
+        arg0->unk58[2].unk0.pad = uv23;
+        gte_stflg(&arg0->unk54);
+        if (!(arg0->unk54 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+            gte_mvmva(1, 1, 0, 1, 0);
+            arg0->unk58[3].unk8 = 0;
+            gte_func_801A00DC(&arg0->unk58[3].unkC);
+            gte_mvmva(1, 1, 1, 1, 0);
+            arg0->unk58[4].unk8 = 0;
+            gte_func_801A00DC(&arg0->unk58[4].unkC);
+            gte_mvmva(1, 1, 2, 1, 0);
+            arg0->unk58[5].unk8 = 0;
+            gte_func_801A00DC(&arg0->unk58[5].unkC);
+            if (arg0->unk58[3].unkC != 0 && (arg0->unk58[3].unkC ^ arg0->unk58[4].unkC) < 0) {
+                arg0->unk58[3].unk8 = FUNC_801A1DE8_ARG0_UNK2C_FLAG_1;
+            }
+            if (arg0->unk58[4].unkC != 0 && (arg0->unk58[4].unkC ^ arg0->unk58[5].unkC) < 0) {
+                arg0->unk58[4].unk8 = FUNC_801A1DE8_ARG0_UNK2C_FLAG_2;
+            }
+            if (arg0->unk58[5].unkC != 0 && (arg0->unk58[5].unkC ^ arg0->unk58[3].unkC) < 0) {
+                arg0->unk58[5].unk8 = FUNC_801A1DE8_ARG0_UNK2C_FLAG_4;
+            }
+            arg0->unk2C = arg0->unk58[3].unk8 | arg0->unk58[4].unk8 | arg0->unk58[5].unk8;
+            if (arg0->unk2C != 0) {
+                func_801A07F0(arg0);
+            } else if ((arg0->unk58[3].unkC | arg0->unk58[4].unkC | arg0->unk58[5].unkC) > 0) {
+                func_801A05EC(arg0, &arg0->unk58[0].unk0, &arg0->unk58[1].unk0, &arg0->unk58[2].unk0);
+            }
+            arg0->unk58[0].unk0 = *(SVECTOR *)&arg0->unk20[rec->idx3];
+            arg0->unk58[1].unk0 = *(SVECTOR *)&arg0->unk20[rec->idx1];
+            arg0->unk58[2].unk0 = *(SVECTOR *)&arg0->unk20[rec->idx2];
+            gte_ldv3(&arg0->unk58[0].unk0, &arg0->unk58[1].unk0, &arg0->unk58[2].unk0);
+            gte_rtpt();
+            arg0->unk58[0].unk0.pad = uv23 >> 16;
+            arg0->unk58[1].unk0.pad = arg0->unk38;
+            arg0->unk58[2].unk0.pad = uv23;
+            gte_stflg(&arg0->unk54);
+            gte_mvmva(1, 1, 0, 1, 0);
+            arg0->unk58[3].unk8 = 0;
+            gte_func_801A00DC(&arg0->unk58[3].unkC);
+            gte_mvmva(1, 1, 1, 1, 0);
+            arg0->unk58[4].unk8 = 0;
+            gte_func_801A00DC(&arg0->unk58[4].unkC);
+            gte_mvmva(1, 1, 2, 1, 0);
+            arg0->unk58[5].unk8 = 0;
+            gte_func_801A00DC(&arg0->unk58[5].unkC);
+            if (arg0->unk58[3].unkC != 0 && (arg0->unk58[3].unkC ^ arg0->unk58[4].unkC) < 0) {
+                arg0->unk58[3].unk8 = FUNC_801A1DE8_ARG0_UNK2C_FLAG_1;
+            }
+            if (arg0->unk58[4].unkC != 0 && (arg0->unk58[4].unkC ^ arg0->unk58[5].unkC) < 0) {
+                arg0->unk58[4].unk8 = FUNC_801A1DE8_ARG0_UNK2C_FLAG_2;
+            }
+            if (arg0->unk58[5].unkC != 0 && (arg0->unk58[5].unkC ^ arg0->unk58[3].unkC) < 0) {
+                arg0->unk58[5].unk8 = FUNC_801A1DE8_ARG0_UNK2C_FLAG_4;
+            }
+            arg0->unk2C = arg0->unk58[3].unk8 | arg0->unk58[4].unk8 | arg0->unk58[5].unk8;
+            if (arg0->unk2C != 0) {
+                func_801A07F0(arg0);
+            } else if ((arg0->unk58[3].unkC | arg0->unk58[4].unkC | arg0->unk58[5].unkC) > 0) {
+                func_801A05EC(arg0, &arg0->unk58[0].unk0, &arg0->unk58[1].unk0, &arg0->unk58[2].unk0);
+            }
+        }
+    }
+    arg0->unk28 = (s32 *)rec;
+}
 
 static POLY_FT3 *func_801A10C4(func_801A1DE8_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
     func_801A1DE8_arg0_unk58 *base;
@@ -321,7 +415,146 @@ static POLY_FT3 *func_801A10C4(func_801A1DE8_arg0 *arg0, u32 *arg1, s32 arg2, PO
     return arg0->unk44;
 }
 
-INCLUDE_ASM("asm/ovl/effect_189/nonmatchings/effect_189", func_801A11E4);
+POLY_FT3 *func_801A11E4(func_801A1DE8_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    EffectMeshTri *tri = arg0->unk0;
+    EffectMeshQuad *quad;
+    SVECTOR *verts = arg0->unk4;
+    s32 uv23;
+    s32 i;
+
+    // The colour, and each pair of u, v and CLUT or texture page, are copied as one word.
+    arg0->unk30 = *(u32 *)&arg0->unk10;
+    arg0->unk3C = arg1;
+    arg0->unk40 = arg2;
+    arg0->unk44 = arg3;
+    for (i = 0; i < arg0->unk8; i++, tri++) {
+        arg0->unk58[0].unk0 = verts[tri->idx0 & EFFECT_MESH_INDEX_MASK];
+        arg0->unk58[1].unk0 = verts[tri->idx1 & EFFECT_MESH_INDEX_MASK];
+        arg0->unk58[2].unk0 = verts[tri->idx2 & EFFECT_MESH_INDEX_MASK];
+        gte_ldv3(&arg0->unk58[0].unk0, &arg0->unk58[1].unk0, &arg0->unk58[2].unk0);
+        gte_rtpt();
+        arg0->unk34 = tri->uv0;
+        arg0->unk38 = *(u32 *)&tri->uv1;
+        arg0->unk58[0].unk0.pad = arg0->unk34;
+        arg0->unk58[1].unk0.pad = arg0->unk38;
+        // Read through the word at idx2: the match needs it, or gcc bases the record pointer on uv2.
+        arg0->unk58[2].unk0.pad = *(u32 *)&tri->idx2 >> 16;
+        gte_stflg(&arg0->unk54);
+        if (arg0->unk54 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000)) {
+            continue;
+        }
+        gte_nclip();
+        gte_stopz(&arg0->unk48);
+        if (arg0->unk48 <= 0) {
+            continue;
+        }
+        gte_mvmva(1, 1, 0, 1, 0);
+        arg0->unk58[3].unk8 = 0;
+        gte_func_801A00DC(&arg0->unk58[3].unkC);
+        gte_mvmva(1, 1, 1, 1, 0);
+        arg0->unk58[4].unk8 = 0;
+        gte_func_801A00DC(&arg0->unk58[4].unkC);
+        gte_mvmva(1, 1, 2, 1, 0);
+        arg0->unk58[5].unk8 = 0;
+        gte_func_801A00DC(&arg0->unk58[5].unkC);
+        if (arg0->unk58[3].unkC != 0 && (arg0->unk58[3].unkC ^ arg0->unk58[4].unkC) < 0) {
+            arg0->unk58[3].unk8 = FUNC_801A1DE8_ARG0_UNK2C_FLAG_1;
+        }
+        if (arg0->unk58[4].unkC != 0 && (arg0->unk58[4].unkC ^ arg0->unk58[5].unkC) < 0) {
+            arg0->unk58[4].unk8 = FUNC_801A1DE8_ARG0_UNK2C_FLAG_2;
+        }
+        if (arg0->unk58[5].unkC != 0 && (arg0->unk58[5].unkC ^ arg0->unk58[3].unkC) < 0) {
+            arg0->unk58[5].unk8 = FUNC_801A1DE8_ARG0_UNK2C_FLAG_4;
+        }
+        arg0->unk2C = arg0->unk58[3].unk8 | arg0->unk58[4].unk8 | arg0->unk58[5].unk8;
+        if (arg0->unk2C != 0) {
+            func_801A07F0(arg0);
+        } else if ((arg0->unk58[3].unkC | arg0->unk58[4].unkC | arg0->unk58[5].unkC) > 0) {
+            func_801A05EC(arg0, &arg0->unk58[0].unk0, &arg0->unk58[1].unk0, &arg0->unk58[2].unk0);
+        }
+    }
+    quad = (EffectMeshQuad *)tri;
+    for (i = 0; i < arg0->unkA; i++, quad++) {
+        arg0->unk58[0].unk0 = verts[quad->idx0 & EFFECT_MESH_INDEX_MASK];
+        arg0->unk58[1].unk0 = verts[quad->idx1 & EFFECT_MESH_INDEX_MASK];
+        arg0->unk58[2].unk0 = verts[quad->idx2 & EFFECT_MESH_INDEX_MASK];
+        gte_ldv3(&arg0->unk58[0].unk0, &arg0->unk58[1].unk0, &arg0->unk58[2].unk0);
+        gte_rtpt();
+        arg0->unk34 = quad->uv0;
+        arg0->unk38 = *(u32 *)&quad->uv1;
+        arg0->unk58[0].unk0.pad = arg0->unk34;
+        arg0->unk58[1].unk0.pad = arg0->unk38;
+        uv23 = *(s32 *)&quad->uv2;
+        arg0->unk58[2].unk0.pad = uv23;
+        gte_stflg(&arg0->unk54);
+        if (arg0->unk54 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000)) {
+            continue;
+        }
+        gte_nclip();
+        gte_stopz(&arg0->unk48);
+        if (arg0->unk48 <= 0) {
+            continue;
+        }
+        gte_mvmva(1, 1, 0, 1, 0);
+        arg0->unk58[3].unk8 = 0;
+        gte_func_801A00DC(&arg0->unk58[3].unkC);
+        gte_mvmva(1, 1, 1, 1, 0);
+        arg0->unk58[4].unk8 = 0;
+        gte_func_801A00DC(&arg0->unk58[4].unkC);
+        gte_mvmva(1, 1, 2, 1, 0);
+        arg0->unk58[5].unk8 = 0;
+        gte_func_801A00DC(&arg0->unk58[5].unkC);
+        if (arg0->unk58[3].unkC != 0 && (arg0->unk58[3].unkC ^ arg0->unk58[4].unkC) < 0) {
+            arg0->unk58[3].unk8 = FUNC_801A1DE8_ARG0_UNK2C_FLAG_1;
+        }
+        if (arg0->unk58[4].unkC != 0 && (arg0->unk58[4].unkC ^ arg0->unk58[5].unkC) < 0) {
+            arg0->unk58[4].unk8 = FUNC_801A1DE8_ARG0_UNK2C_FLAG_2;
+        }
+        if (arg0->unk58[5].unkC != 0 && (arg0->unk58[5].unkC ^ arg0->unk58[3].unkC) < 0) {
+            arg0->unk58[5].unk8 = FUNC_801A1DE8_ARG0_UNK2C_FLAG_4;
+        }
+        arg0->unk2C = arg0->unk58[3].unk8 | arg0->unk58[4].unk8 | arg0->unk58[5].unk8;
+        if (arg0->unk2C != 0) {
+            func_801A07F0(arg0);
+        } else if ((arg0->unk58[3].unkC | arg0->unk58[4].unkC | arg0->unk58[5].unkC) > 0) {
+            func_801A05EC(arg0, &arg0->unk58[0].unk0, &arg0->unk58[1].unk0, &arg0->unk58[2].unk0);
+        }
+        arg0->unk58[0].unk0 = verts[quad->idx3 & EFFECT_MESH_INDEX_MASK];
+        arg0->unk58[1].unk0 = verts[quad->idx1 & EFFECT_MESH_INDEX_MASK];
+        arg0->unk58[2].unk0 = verts[quad->idx2 & EFFECT_MESH_INDEX_MASK];
+        gte_ldv3(&arg0->unk58[0].unk0, &arg0->unk58[1].unk0, &arg0->unk58[2].unk0);
+        gte_rtpt();
+        arg0->unk58[0].unk0.pad = uv23 >> 16;
+        arg0->unk58[1].unk0.pad = arg0->unk38;
+        arg0->unk58[2].unk0.pad = uv23;
+        gte_stflg(&arg0->unk54);
+        gte_mvmva(1, 1, 0, 1, 0);
+        arg0->unk58[3].unk8 = 0;
+        gte_func_801A00DC(&arg0->unk58[3].unkC);
+        gte_mvmva(1, 1, 1, 1, 0);
+        arg0->unk58[4].unk8 = 0;
+        gte_func_801A00DC(&arg0->unk58[4].unkC);
+        gte_mvmva(1, 1, 2, 1, 0);
+        arg0->unk58[5].unk8 = 0;
+        gte_func_801A00DC(&arg0->unk58[5].unkC);
+        if (arg0->unk58[3].unkC != 0 && (arg0->unk58[3].unkC ^ arg0->unk58[4].unkC) < 0) {
+            arg0->unk58[3].unk8 = FUNC_801A1DE8_ARG0_UNK2C_FLAG_1;
+        }
+        if (arg0->unk58[4].unkC != 0 && (arg0->unk58[4].unkC ^ arg0->unk58[5].unkC) < 0) {
+            arg0->unk58[4].unk8 = FUNC_801A1DE8_ARG0_UNK2C_FLAG_2;
+        }
+        if (arg0->unk58[5].unkC != 0 && (arg0->unk58[5].unkC ^ arg0->unk58[3].unkC) < 0) {
+            arg0->unk58[5].unk8 = FUNC_801A1DE8_ARG0_UNK2C_FLAG_4;
+        }
+        arg0->unk2C = arg0->unk58[3].unk8 | arg0->unk58[4].unk8 | arg0->unk58[5].unk8;
+        if (arg0->unk2C != 0) {
+            func_801A07F0(arg0);
+        } else if ((arg0->unk58[3].unkC | arg0->unk58[4].unkC | arg0->unk58[5].unkC) > 0) {
+            func_801A05EC(arg0, &arg0->unk58[0].unk0, &arg0->unk58[1].unk0, &arg0->unk58[2].unk0);
+        }
+    }
+    return arg0->unk44;
+}
 
 INCLUDE_ASM("asm/ovl/effect_189/nonmatchings/effect_189", func_801A197C);
 
