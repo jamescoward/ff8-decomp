@@ -212,6 +212,10 @@ typedef struct {
 
 static s32 func_801A371C(func_801A371C_arg0 *arg0);
 
+extern SVECTOR D_801D4C58;
+
+extern s32 D_801D14CC[];
+
 typedef struct {
     /** 0x00 */ struct EffectAttachment unk00;
     /** 0x14 */ u8 pad14[0x24 - 0x14];
@@ -666,7 +670,47 @@ static s32 func_801A4CB4(func_801A4CB4_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_259/nonmatchings/effect_259_371C", func_801A5038);
 
-INCLUDE_ASM("asm/ovl/effect_259/nonmatchings/effect_259_371C", func_801A56C0);
+static s32 func_801A56C0(func_801A4CB4_arg0 *arg0) {
+    SVECTOR offset;
+    MATRIX mtx;
+    MATRIX unused0; // never used, but the stack frame only matches the original with it
+    VECTOR scale;
+    MATRIX unused1; // never used, but the stack frame only matches the original with it
+    BattleEffectPrim *prim;
+    s32 head;
+
+    mtx = D_800EF2D0[D_801D2AC0].mtx;
+    offset.vx = 0;
+    offset.vy = -800;
+    offset.vz = 0;
+    ApplyMatrixSV(&mtx, &offset, &offset);
+    mtx.t[0] = D_801D4C58.vx + offset.vx;
+    mtx.t[1] = D_801D4C58.vy + offset.vy;
+    mtx.t[2] = D_801D4C58.vz + offset.vz;
+    scale.vx = scale.vy = scale.vz = arg0->unk1C;
+    ScaleMatrix(&mtx, &scale);
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_801D14CC;
+    prim->unk08.word = 0;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+    if (arg0->unkC >= 4) {
+        prim->depth = (arg0->unkC - 4) * (ONE / 12);
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+    head = (s32)D_801D390C; // func_800CBC68 takes and returns the address as a word
+    D_801D390C = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk1C += arg0->unk1E;
+    arg0->unk1E -= arg0->unk1E / 4;
+    arg0->unkC++;
+    return (arg0->unkC >= 16) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_259/nonmatchings/effect_259_371C", func_801A58D8);
 
