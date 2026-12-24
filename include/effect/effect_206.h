@@ -849,6 +849,7 @@ typedef struct {
 #define D_801A8F0C_COUNT 5
 #define D_801A8F20_COUNT 23
 #define D_801A8F80_COUNT 73
+#define D_801A8DBC_COUNT 32
 #define D_801A90F4_COUNT 14
 #define D_801A9104_COUNT 4
 #define D_801A9124_COUNT 327
@@ -958,6 +959,7 @@ extern RECT D_801C6A0C[D_801C6A0C_COUNT];
 extern s32 D_801C6A8C[];
 
 extern D_801C55BC_Struct D_801A8404;
+extern u8 D_801A8DBC[D_801A8DBC_COUNT];
 
 void func_8019114C(s32 arg0);
 void func_801911E8(s32 arg0);

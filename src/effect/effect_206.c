@@ -682,6 +682,8 @@ typedef struct {
     /** 0x7 */ u8 pad7;
 } func_8019A228_vertex;
 
+#define FUNC_80196E80_COLUMNS_OFFSET 64
+#define FUNC_80196E80_LEVELS_COUNT 48
 #define FUNC_80199F4C_CODE_40000000 0x40000000
 #define FUNC_80199F4C_MASK_3FFC 0x3FFC
 #define FUNC_8019A228_FLAG_1 0x1
@@ -3854,7 +3856,176 @@ void func_80196D64(void) {
     }
 }
 
+#ifdef NON_MATCHING
+void func_80196E80(func_80196D64_block *arg0, func_80196D64_file *arg1) {
+    func_80196D64_file *file = arg1;
+    s8 *levels = (s8 *)arg0->unk4;
+    s8 *centre;
+    func_800BB368_out *point;
+    SVECTOR *vertex;
+    LINE_F2 *line;
+    LINE_G2 *shaded;
+    s32 limit;
+    s32 level;
+    s32 step;
+    s32 coord;
+    s32 depth;
+    s32 near;
+    s32 far;
+    s32 i;
+    s32 j;
+
+    centre = levels + 16;
+    limit = D_801C5B3C->unk94.vz;
+    if (limit > 16) {
+        limit = 16;
+    }
+    for (i = 1; i <= limit; i++) {
+        if (centre[i] == -1) {
+            centre[i] = 0;
+        }
+        if (centre[-i] == -1) {
+            centre[-i] = 0;
+        }
+    }
+    if (limit > 0 && centre[0] == -1) {
+        centre[0] = 0;
+    }
+    centre = levels + 96;
+    limit = D_801C5B3C->unk94.vx;
+    if (limit > 32) {
+        limit = 32;
+    }
+    for (i = 1; i <= limit; i++) {
+        if (centre[i] == -1) {
+            centre[i] = 0;
+        }
+        if (centre[-i] == -1) {
+            centre[-i] = 0;
+        }
+    }
+    if (limit > 0 && centre[0] == -1) {
+        centre[0] = 0;
+    }
+    for (i = 0; i < FUNC_80196E80_LEVELS_COUNT; i++) {
+        level = levels[i];
+        if (level >= 0) {
+            level++;
+        }
+        if (level >= 16) {
+            level = 16;
+        }
+        levels[i] = level;
+        level = levels[FUNC_80196E80_COLUMNS_OFFSET + i];
+        if (level >= 0) {
+            level++;
+        }
+        if (level >= 16) {
+            level = 16;
+        }
+        levels[FUNC_80196E80_COLUMNS_OFFSET + i] = level;
+    }
+    func_80192EB4(&D_801C5C4C.sv[0], 0x1000);
+    point = D_801C5B28->unk74.structPtr;
+    vertex = &D_801C5B20->unkC0.sv;
+    D_801C5B20->unkF0.fields.unk0.word = -file->unk4 * 32;
+    D_801C5B20->unkC0.sv.vy = 0;
+    D_801C5B20->unkC0.sv.vz = -file->unk6 * 16;
+    step = file->unk4 * 4;
+    for (i = 0; i < 33; i++) {
+        D_801C5B20->unkC0.sv.vx = (i - 15) * file->unk6;
+        coord = -file->unk4 * 32;
+        for (j = 0; j < 13; j++) {
+            vertex->vz = coord;
+            gte_func_801A459C(vertex);
+            gte_rtps();
+            gte_stsxy(&point->unk0);
+            gte_stsz(&depth);
+            *(s16 *)&point->unk4 = depth;
+            coord += step;
+            point++;
+        }
+    }
+    line = (LINE_F2 *)D_801C5B28->unk7C;
+    point = D_801C5B28->unk74.structPtr;
+    for (i = 0; i < 32; i++) {
+        level = levels[i];
+        if (level == -1) {
+            point += 13;
+            continue;
+        }
+        D_801C5B20->unkF0.fields.unk4 = func_801920A0(D_801C5B20->unk60.word, level * D_801A8DBC[i]);
+        for (j = 0; j < 12; j++) {
+            setlen(line, 3);
+            *(s32 *)&line->r0 = D_801C5B20->unkF0.fields.unk4;
+            *(s32 *)&line->x0 = point[0].unk0;
+            *(s32 *)&line->x1 = point[1].unk0;
+            AddPrim(&D_801C5B24->unk4C[(*(u16 *)&point[0].unk4 + *(u16 *)&point[1].unk4) >> 5], line);
+            line++;
+            point++;
+        }
+        point++;
+    }
+    point = D_801C5B28->unk74.structPtr;
+    vertex = &D_801C5B20->unkC0.sv;
+    D_801C5B20->unkF0.fields.unk0.word = -file->unk4 * 32;
+    D_801C5B20->unkC0.sv.vy = 0;
+    D_801C5B20->unkC0.sv.vz = -file->unk6 * 16;
+    step = file->unk6 * 4;
+    for (i = 0; i < 49; i++) {
+        D_801C5B20->unkC0.sv.vz = (i - 31) * file->unk4;
+        coord = -file->unk6 * 16;
+        for (j = 0; j < 9; j++) {
+            vertex->vx = coord;
+            gte_func_801A459C(vertex);
+            gte_rtps();
+            gte_stsxy(&point->unk0);
+            gte_stsz(&depth);
+            *(s16 *)&point->unk4 = depth;
+            coord += step;
+            point++;
+        }
+    }
+    point = D_801C5B28->unk74.structPtr;
+    D_801C5B28->unk7C = (s32)line;
+    for (i = 0; i < FUNC_80196E80_LEVELS_COUNT; i++) {
+        level = levels[FUNC_80196E80_COLUMNS_OFFSET + i];
+        if (level == -1) {
+            point += 9;
+            continue;
+        }
+        D_801C5B20->unkF0.fields.unk4 = func_801920A0(D_801C5B20->unk60.word, level * 16);
+        for (j = 0; j < 8; j++) {
+            near = D_801A8DBC[j * 4];
+            far = D_801A8DBC[j * 4 + 3];
+            if (near == far) {
+                setlen(line, 3);
+                *(s32 *)&line->x0 = point[0].unk0;
+                *(s32 *)&line->x1 = point[1].unk0;
+                *(s32 *)&line->r0 = D_801C5B20->unkF0.fields.unk4;
+                depth = (*(u16 *)&point[0].unk4 + *(u16 *)&point[1].unk4) >> 5;
+                AddPrim(&D_801C5B24->unk4C[depth], line);
+                line++;
+            } else {
+                shaded = (LINE_G2 *)line;
+                setlen(shaded, 4);
+                *(s32 *)&shaded->x0 = point[0].unk0;
+                *(s32 *)&shaded->x1 = point[1].unk0;
+                *(s32 *)&shaded->r0 = func_801920A0(D_801C5B20->unk64.word, level * near);
+                *(s32 *)&shaded->r1 = func_801920A0(D_801C5B20->unk64.word, level * far);
+                depth = (*(u16 *)&point[0].unk4 + *(u16 *)&point[1].unk4) >> 5;
+                AddPrim(&D_801C5B24->unk4C[depth], shaded);
+                line = (LINE_F2 *)(shaded + 1);
+            }
+            point++;
+        }
+        point++;
+    }
+    D_801C5B28->unk7C = (s32)line;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80196E80);
+#endif
 
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_801974C4);
 
