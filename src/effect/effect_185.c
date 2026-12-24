@@ -5,6 +5,7 @@
 #include "common.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
+#include "effect/gte_func_801A0774.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/libc.h"
 #include "psxsdk/libcd.h"
@@ -67,6 +68,10 @@ extern D_801AFD2C_Struct *D_801AFD2C;
 
 extern func_800BB368_out *D_801AFD34;
 
+#define D_801AFDA4_COUNT 56
+
+extern s32 D_801AFDA4[D_801AFDA4_COUNT];
+
 typedef struct {
     /** 0x00 */ s32 *unk0;
     /** 0x04 */ s32 *unk4;
@@ -119,12 +124,19 @@ typedef struct {
     /** 0x0C */ s32 unkC;
 } func_80193BD0_arg0_unk58;
 
+#define FUNC_80193BD0_ARG0_UNK24_FLAG_2000 0x2000
+
 typedef struct {
     /** 0x00 */ u8 pad0[0x10];
     /** 0x10 */ CVECTOR unk10;
     /** 0x14 */ u32 unk14;
     /** 0x18 */ s16 unk18;
-    /** 0x1A */ u8 pad1A[0x30 - 0x1A];
+    /** 0x1A */ u8 pad1A[0x1C - 0x1A];
+    /** 0x1C */ s32 *unk1C;
+    /** 0x20 */ s32 *unk20;
+    /** 0x24 */ s32 unk24;
+    /** 0x28 */ s32 *unk28;
+    /** 0x2C */ u8 pad2C[0x30 - 0x2C];
     /** 0x30 */ u32 unk30;
     /** 0x34 */ u32 unk34;
     /** 0x38 */ u32 unk38;
@@ -134,8 +146,10 @@ typedef struct {
     /** 0x48 */ u8 pad48[0x50 - 0x48];
     /** 0x50 */ s32 unk50;
     /** 0x54 */ u8 pad54[0x58 - 0x54];
-    /** 0x58 */ func_80193BD0_arg0_unk58 unk58[3];
-    /** 0x88 */ u8 pad88[0x1A8 - 0x88];
+    /** 0x58 */ func_80193BD0_arg0_unk58 unk58[6];
+    /** 0xB8 */ SVECTOR unkB8;
+    /** 0xC0 */ u8 padC0[0xC8 - 0xC0];
+    /** 0xC8 */ func_80193BD0_arg0_unk58 *unkC8[D_801AFDA4_COUNT];
 } func_80193BD0_arg0;
 
 // The task func_80193DF0 runs keeps pointers where D_801B0E14_Node has a vector and halfwords.
@@ -158,6 +172,7 @@ static void func_80191F90(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *
 static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
 static void func_801923D4(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 static void func_801924E8(func_80193BD0_arg0 *arg0);
+static POLY_FT3 *func_80192EAC(func_80193BD0_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80193BD0(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2);
 static s32 func_80193C74(s16 **arg0);
 static void func_80194CD0(s16 *arg0, MATRIX *arg1, BattleEffectSlot *arg2);
@@ -178,6 +193,8 @@ static void func_8019CA98(void);
 static s32 func_8019D000(D_801B0E14_Node *arg0);
 static s32 func_8019DA0C(D_801B0E14_Node *arg0);
 
+void func_80192724(func_80193BD0_arg0 *arg0);
+void func_801929E4(func_80193BD0_arg0 *arg0);
 s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 s32 func_80193DF0(func_80193DF0_arg0 *arg0);
 POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
@@ -371,7 +388,35 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80192724);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801929E4);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80192EAC);
+static POLY_FT3 *func_80192EAC(func_80193BD0_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    func_80193BD0_arg0_unk58 *base;
+    s32 i;
+
+    if (!(arg0->unk24 & FUNC_80193BD0_ARG0_UNK24_FLAG_2000)) {
+        arg0->unk20 = arg0->unk1C + 2;
+    }
+    arg0->unk28 = (s32 *)((u8 *)arg0->unk1C + arg0->unk1C[0]); // unk1C[0] is an offset in bytes
+    gte_func_801A0774(&arg0->unkB8);
+    base = arg0->unk58;
+    for (i = 0; i < D_801AFDA4_COUNT; i++) {
+        arg0->unkC8[i] = &base[D_801AFDA4[i]];
+    }
+    arg0->unk3C = arg1;
+    arg0->unk40 = arg2;
+    arg0->unk44 = arg3;
+    arg0->unk28 += 2;
+    if (*arg0->unk28 != 0) {
+        func_80192724(arg0);
+    } else {
+        arg0->unk28++;
+    }
+    if (*arg0->unk28 != 0) {
+        func_801929E4(arg0);
+    } else {
+        arg0->unk28++;
+    }
+    return arg0->unk44;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80192FCC);
 
