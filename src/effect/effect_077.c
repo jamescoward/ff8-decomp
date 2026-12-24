@@ -334,6 +334,7 @@ void func_801A2F80(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 static void func_801A327C(void);
 void func_801ACF80(void);
 D_801C742C_Struct_UnkBC_Struct *func_801A48C0(s32 arg0);
+D_801C742C_Struct_UnkBC_Struct *func_801A4998(BattleEffectSlot *arg0);
 s32 func_801A4A28(D_801C742C_Struct_UnkBC_Struct *arg0);
 void func_801A4B0C(D_801C742C_Struct_UnkBC_Struct *arg0);
 void func_801A4B58(D_801C742C_Struct_UnkBC_Struct *arg0);
@@ -2308,7 +2309,30 @@ D_801C742C_Struct_UnkBC_Struct *func_801A48C0(s32 arg0) {
     return block;
 }
 
+#ifdef NON_MATCHING
+D_801C742C_Struct_UnkBC_Struct *func_801A4998(BattleEffectSlot *arg0) {
+    D_801C742C_Struct_UnkBC_Struct *block = func_801A1664(sizeof(D_801C742C_Struct_UnkBC_Struct));
+    D_801C742C_Struct_UnkBC_Struct_Unk40 *entry;
+
+    block->unkC = arg0;
+    func_801A4B58(block);
+    entry = &block->unk40;
+    entry->words[5] = 0;
+    entry->words[6] = (208 << 16) | 320;
+    block->unk78 = arg0->unk028.word;
+    entry->arg.unk1C.word = block->unk78;
+    entry->arg.unk20 = arg0->unk07C;
+    entry->arg.unk24 = 0;
+    entry->words[10] = 0;
+    entry->arg.unk10 = -1;
+    block->unk0 = 0;
+    block->unk2 = 0;
+    block->unk20.unk0.bytes[1] = 0;
+    return block;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A4998);
+#endif
 
 // The match needs a return type here, but the original returns no value and no caller uses one.
 s32 func_801A4A28(D_801C742C_Struct_UnkBC_Struct *arg0) {

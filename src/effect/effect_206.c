@@ -305,11 +305,13 @@ static void func_80192D48(void);
 void func_80192F80(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 static void func_8019327C(void);
 void func_801A0A34(void);
+void func_8019B5BC(s32 arg0, u32 *arg1);
 void func_8019B620(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
 static s32 func_8019B760(s32 arg0, s32 arg1, s32 arg2);
 s32 func_8019B7F0(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
 void func_8019B884(s32 arg0, s32 arg1, SVECTOR *arg2, s32 arg3);
 D_801C5B3C_Struct_UnkBC_Struct *func_801948C0(s32 arg0);
+D_801C5B3C_Struct_UnkBC_Struct *func_80194998(BattleEffectSlot *arg0);
 s32 func_80194A28(D_801C5B3C_Struct_UnkBC_Struct *arg0);
 void func_80194B0C(D_801C5B3C_Struct_UnkBC_Struct *arg0);
 void func_80194B58(D_801C5B3C_Struct_UnkBC_Struct *arg0);
@@ -2278,7 +2280,30 @@ D_801C5B3C_Struct_UnkBC_Struct *func_801948C0(s32 arg0) {
     return block;
 }
 
+#ifdef NON_MATCHING
+D_801C5B3C_Struct_UnkBC_Struct *func_80194998(BattleEffectSlot *arg0) {
+    D_801C5B3C_Struct_UnkBC_Struct *block = func_80191664(sizeof(D_801C5B3C_Struct_UnkBC_Struct));
+    D_801C5B3C_Struct_UnkBC_Struct_Unk40 *entry;
+
+    block->unkC = arg0;
+    func_80194B58(block);
+    entry = &block->unk40;
+    entry->words[5] = 0;
+    entry->words[6] = (208 << 16) | 320;
+    block->unk78 = arg0->unk028.word;
+    entry->arg.unk1C.word = block->unk78;
+    entry->arg.unk20 = arg0->unk07C;
+    entry->arg.unk24 = 0;
+    entry->words[10] = 0;
+    entry->arg.unk10 = -1;
+    block->unk0 = 0;
+    block->unk2 = 0;
+    block->unk20.unk0.bytes[1] = 0;
+    return block;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80194998);
+#endif
 
 // The match needs a return type here, but the original returns no value and no caller uses one.
 s32 func_80194A28(D_801C5B3C_Struct_UnkBC_Struct *arg0) {
@@ -2569,7 +2594,13 @@ void func_8019A724(void) {
 
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019A72C);
 
+#ifdef NON_MATCHING
+void func_8019B5BC(s32 arg0, u32 *arg1) {
+    addPrim(&D_801C5B24->unk4C[arg0 / 4 >> 4], arg1);
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019B5BC);
+#endif
 
 void func_8019B620(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2) {
     s32 x = arg1->vx;

@@ -300,6 +300,7 @@ static void func_801A2CE8(void);
 void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 static void func_801A321C(void);
 void func_801A87DC(void);
+void func_801A4EFC(s32 arg0, u32 *arg1);
 void func_801A4F60(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
 static s32 func_801A50A0(s32 arg0, s32 arg1, s32 arg2);
 s32 func_801A5130(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
@@ -2348,7 +2349,13 @@ void func_801A4064(void) {
 
 INCLUDE_ASM("asm/ovl/effect_254/nonmatchings/effect_254", func_801A406C);
 
+#ifdef NON_MATCHING
+void func_801A4EFC(s32 arg0, u32 *arg1) {
+    addPrim(&D_801D4028->unk4C[arg0 / 4 >> 4], arg1);
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_254/nonmatchings/effect_254", func_801A4EFC);
+#endif
 
 void func_801A4F60(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2) {
     s32 x = arg1->vx;
