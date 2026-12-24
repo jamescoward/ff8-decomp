@@ -16,6 +16,7 @@
 #include "effect/effect_129_2FF8.h"
 #include "battle/bc_object12.h"
 #include "psxsdk/inline_c.h"
+#include "battle/bc_object14.h"
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -59,15 +60,6 @@ typedef struct func_801A38CC_ret {
 } func_801A38CC_ret;
 
 #define D_801DE5B8_STRUCT_UNK19C0_COUNT 256
-
-typedef struct {
-    /** 0x0000 */ u8 pad0[0x16BA];
-    /** 0x16BA */ s16 unk16BA;
-    /** 0x16BC */ u8 pad16BC[0x304];
-    /** 0x19C0 */ func_801A38CC_ret unk19C0[D_801DE5B8_STRUCT_UNK19C0_COUNT];
-    /** 0x35C0 */ s16 unk35C0[24];
-    /** 0x35F0 */ SVECTOR unk35F0[1];
-} D_801DE5B8_Struct;
 
 typedef struct {
     /** 0x00 */ s32 *unk0;
@@ -115,7 +107,42 @@ typedef struct {
     /** 0x10 */ SVECTOR unk10;
     /** 0x18 */ s32 unk18[68];
     /** 0x128 */ SVECTOR unk128;
+    /** 0x130 */ u8 pad130[0xB8];
 } func_801A36EC_arg0;
+
+typedef struct {
+    /** 0x000 */ func_800B2A84_Node node;
+    /** 0x00C */ s16 unkC;
+    /** 0x00E */ s16 unkE;
+    /** 0x010 */ BattleEffectSlot *unk10[3];
+    /** 0x01C */ u8 unk1C[3];
+    /** 0x01F */ u8 pad1F[0x3];
+    /** 0x022 */ s16 unk22;
+    /** 0x024 */ s16 unk24;
+    /** 0x026 */ s16 unk26;
+    /** 0x028 */ s16 unk28;
+    /** 0x02A */ s16 unk2A;
+    /** 0x02C */ u8 pad2C[0xC];
+    /** 0x038 */ s32 unk38[66];
+    /** 0x140 */ s32 unk140[26];
+    /** 0x1A8 */ s32 unk1A8[98];
+} func_801A60A4_arg0;
+
+typedef struct {
+    /** 0x0000 */ func_801A3638_arg0 unk0[9];
+    /** 0x00D8 */ func_801A36EC_arg0 unkD8[3];
+    /** 0x0690 */ func_801A4D10_arg0 unk690[16];
+    /** 0x0E90 */ func_801A3EF0_arg0 unkE90[64];
+    /** 0x1690 */ func_801A60A4_arg0 unk1690[1];
+    /** 0x19C0 */ func_801A38CC_ret unk19C0[D_801DE5B8_STRUCT_UNK19C0_COUNT];
+    /** 0x35C0 */ s16 unk35C0[16];
+    /** 0x35E0 */ s32 unk35E0;
+    /** 0x35E4 */ BattleEffectSlot *unk35E4;
+    /** 0x35E8 */ BattleEffectSlot *unk35E8;
+    /** 0x35EC */ BattleEffectSlot *unk35EC;
+    /** 0x35F0 */ SVECTOR unk35F0[176];
+    /** 0x3B70 */ u8 unk3B70[2][0x18000];
+} D_801DE5B8_Struct;
 
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
@@ -150,10 +177,16 @@ typedef struct {
 #define FUNC_801A3B30_GTE_FLAGS 0x60000
 
 extern BattleSpriteAnim D_801A6F78;
+extern EffectPoseModel D_801A7070;
+extern EffectPoseModel D_801A9750;
+extern EffectPoseModel D_801A9F44;
+extern func_801A68B0_arg0 D_801AA994;
+extern func_801A68B0_arg0 D_801AC5BC;
 extern u8 D_801AD7A8[][128];
 extern u8 D_801AC884[];
 extern func_800B2A84_List D_801ACB68;
 extern u8 D_801B5928[];
+extern s32 D_801DE548;
 extern EffectAnimSet *D_801DE54C;
 extern BattleEffectSlot *D_801DE550;
 extern func_801A6930_arg0 D_801DE558;
@@ -161,7 +194,9 @@ extern MATRIX D_801DE578;
 extern MATRIX D_801DE598;
 extern D_801DE5B8_Struct *D_801DE5B8;
 extern func_800B2A84_List D_801ACB38;
+extern func_800B2A84_List D_801ACB28;
 extern func_800B2A84_List D_801ACB48;
+extern func_800B2A84_List D_801ACB58;
 extern func_800B2A84_List D_801ACB18;
 extern s16 D_801ACB78[][4];
 extern SVECTOR D_801AC5C4[];
@@ -176,6 +211,7 @@ void func_801A3B30(func_801A38CC_ret *arg0, s16 arg1, s32 arg2);
 s32 func_801A3EF0(func_801A3EF0_arg0 *arg0);
 void func_801A4140(s16 *arg0, s32 arg1);
 void func_801A422C(s16 *arg0, s32 arg1);
+s32 func_801A60A4(func_801A60A4_arg0 *arg0);
 void func_801A682C(s16 arg0, s16 arg1, MATRIX *arg2);
 void func_801A5658(func_801A5658_arg0 *arg0);
 void func_801A5930(func_801A5658_arg0 *arg0);
@@ -476,7 +512,7 @@ s32 func_801A3EF0(func_801A3EF0_arg0 *arg0) {
         entry = entry->unk18;
     } while (entry != NULL);
     if (arg0->unkC >= 2) {
-        func_801A3B30(arg0->unk18, D_801DE5B8->unk16BA, arg0->unkC);
+        func_801A3B30(arg0->unk18, D_801DE5B8->unk1690[0].unk2A, arg0->unkC);
     }
     // The match needs a goto here; a loop statement swaps two registers.
 next_entry:
@@ -1008,7 +1044,110 @@ void func_801A68B0(func_801A68B0_arg0 *arg0) {
     } while (i != 0);
 }
 
-INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A6930);
+s32 func_801A6930(func_801A6930_arg0 *arg0) {
+    func_801A60A4_arg0 *task;
+    func_801A38CC_ret *entry;
+    BattleEffectSlot *slot;
+    u8 order;
+    s32 breaths;
+    s32 trails;
+    s32 parts;
+    s32 sprites;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    if (arg0->unk10) {
+        arg0->unk10 = 0;
+        D_801DE56C = D_801DE5B8->unk3B70[0];
+    } else {
+        arg0->unk10 = 1;
+        D_801DE56C = D_801DE5B8->unk3B70[1];
+    }
+    D_801DE548 = 0;
+    if (arg0->unkC == 1) {
+        if (arg0->unkF == 0) {
+            arg0->unkF = 1;
+            func_800B2A00(&D_801ACB58, D_801DE5B8->unk1690, sizeof(D_801DE5B8->unk1690[0]), 1);
+            func_800B2A00(&D_801ACB48, D_801DE5B8->unkE90, sizeof(D_801DE5B8->unkE90[0]), 64);
+            func_800B2A00(&D_801ACB38, D_801DE5B8->unk690, sizeof(D_801DE5B8->unk690[0]), 16);
+            func_800B2A00(&D_801ACB28, D_801DE5B8->unkD8, sizeof(D_801DE5B8->unkD8[0]), 3);
+            func_800B2A00(&D_801ACB18, D_801DE5B8->unk0, sizeof(D_801DE5B8->unk0[0]), 9);
+            effectFillWords((s32 *)D_801DE5B8->unk19C0, 0, sizeof(D_801DE5B8->unk19C0) / 4);
+            // The match needs the count to go down.
+            for (i = D_801DE5B8_STRUCT_UNK19C0_COUNT, entry = D_801DE5B8->unk19C0; i != 0; i--, entry++) {
+                entry->unk0 = -1;
+            }
+            for (i = 0; i < 16; i++) {
+                D_801DE5B8->unk35C0[i] = rsin(i * 2048 / 15);
+            }
+            task = func_800B2A84(&D_801ACB58, func_801A60A4);
+            effectFillWords((s32 *)&task->unkC, 0, 0xC9);
+            effectPoseInit(&D_801A7070, task->unk38, sizeof(task->unk38));
+            effectPoseInit(&D_801A9750, task->unk140, sizeof(task->unk140));
+            effectPoseInit(&D_801A9F44, task->unk1A8, sizeof(task->unk1A8));
+            task->unkE = D_801DE54C->anims->unk010;
+            for (j = 0; j < task->unkE; j++) {
+                task->unk1C[j] = j;
+                task->unk10[j] = &D_800EF2D0[D_801DE54C->anims->parts[j].half[0].unk0];
+            }
+            for (j = 0; j < task->unkE - 1; j++) {
+                for (k = j + 1; k < task->unkE; k++) {
+                    if (task->unk10[j]->pos.vx > task->unk10[k]->pos.vx) {
+                        slot = task->unk10[j];
+                        task->unk10[j] = task->unk10[k];
+                        task->unk10[k] = slot;
+                        order = task->unk1C[j];
+                        task->unk1C[j] = task->unk1C[k];
+                        task->unk1C[k] = order;
+                    }
+                }
+            }
+            if (task->unkE >= 2) {
+                task->unk22 = 1;
+            } else {
+                task->unk22 = 0;
+            }
+            task->unk26 = task->unkE * 4096 / 33;
+            func_801A68B0(&D_801AA994);
+            func_801A68B0(&D_801AC5BC);
+            D_801DE5B8->unk35E0 = 0;
+            D_801DE5B8->unk35E4 = D_801DE5B8->unk35E8 = D_801DE5B8->unk35EC = NULL;
+        }
+    }
+    if (arg0->unkF) {
+        breaths = func_800B2B68(&D_801ACB58);
+        if (D_801DE5B8->unk35E4 != NULL) {
+            func_800BD1B4(&D_801DE5B8->unk35E4->unk060, &D_801DE5B8->unk35E4->mtx);
+        }
+        if (D_801DE5B8->unk35E8 != NULL) {
+            func_800BD1B4(&D_801DE5B8->unk35E8->unk060, &D_801DE5B8->unk35E8->mtx);
+        }
+        if (D_801DE5B8->unk35EC != NULL) {
+            func_800BD1B4(&D_801DE5B8->unk35EC->unk060, &D_801DE5B8->unk35EC->mtx);
+        }
+        func_800BD1B4(&D_801DE550->unk060, &D_801DE550->mtx);
+        trails = func_800B2B68(&D_801ACB38);
+        if (D_801DE5B8->unk35E4 != NULL) {
+            func_800BC420(&D_801DE5B8->unk35E4->unk060);
+        }
+        if (D_801DE5B8->unk35E8 != NULL) {
+            func_800BC420(&D_801DE5B8->unk35E8->unk060);
+        }
+        if (D_801DE5B8->unk35EC != NULL) {
+            func_800BC420(&D_801DE5B8->unk35EC->unk060);
+        }
+        func_800BC420(&D_801DE550->unk060);
+        parts = func_800B2B68(&D_801ACB28);
+        sprites = func_800B2B68(&D_801ACB18);
+    }
+    func_800C6DB4(D_801DE548, 0);
+    if (arg0->unkF && breaths == 0 && trails == 0 && parts == 0 && sprites == 0) {
+        return 2;
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 func_800B2A84_List *func_801A6EA8(EffectAnimSet *arg0) {
     func_801A6930_arg0 *task;
