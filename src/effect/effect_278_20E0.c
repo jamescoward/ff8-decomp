@@ -144,6 +144,7 @@ extern BattleSpriteAnim D_801AE1E4;
 extern BattleSpriteAnim D_801AE370;
 extern EffectAnimSet *D_801B8B70;
 extern s32 D_801B04F4[];
+extern s32 D_801B041C[];
 
 extern s32 D_801B8B6C;
 
@@ -185,6 +186,7 @@ s32 *func_801A284C(s32 arg0, u8 *arg1, s32 **arg2, s32 *arg3, s32 arg4, s16 *arg
 static s32 func_801A4E14(func_801A4E14_arg0 *arg0);
 void *func_801A4FE0(BattleSpritePrim *arg0, u32 *arg1, s32 arg2, void *arg3);
 static s32 func_801A5498(func_801A4E14_arg0 *arg0);
+static s32 func_801A57F4(func_801A4E14_arg0 *arg0);
 
 void func_801A20E0(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX ry;
@@ -860,7 +862,54 @@ s32 func_801A5754(void) {
     return count;
 }
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A57F4);
+static s32 func_801A57F4(func_801A4E14_arg0 *arg0) {
+    SVECTOR out;
+    MATRIX mtx;
+    MATRIX rot;
+    MATRIX scale;
+    BattleEffectPrim *prim;
+
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    func_801A53EC(&arg0->unk18->unk54, &out, arg0->unk10);
+    SetRotMatrix(&arg0->unk18->unk34);
+    SetTransMatrix(&arg0->unk18->unk34);
+    gte_ldv0(&out);
+    gte_rt();
+    gte_stlvnl(mtx.t);
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20 |
+                  BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    prim->unk08.cv.r = prim->unk08.cv.g = prim->unk08.cv.b = 0;
+    if (arg0->unkC > 10) {
+        prim->depth = (arg0->unkC - 10) * ONE / 6;
+        scale.m[0][0] = ONE - prim->depth;
+        prim->depth = (prim->depth >> 1) + ONE / 2;
+    } else {
+        scale.m[0][0] = ONE;
+        prim->depth = ONE / 2;
+    }
+    scale.m[1][1] = scale.m[2][2] = ONE;
+    scale.m[0][1] = scale.m[0][2] = scale.m[1][0] = scale.m[1][2] = scale.m[2][0] = scale.m[2][1] = 0;
+    effectMatrixSetRotZ(arg0->unk10, &rot);
+    MulMatrix(&rot, &scale);
+    MulMatrix2(&arg0->unk18->unk34, &rot);
+    effectMatrixSetRotX(-arg0->unkE, &mtx);
+    MulMatrix2(&rot, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim->dispatch = D_801B041C;
+    D_801B8C0C = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801B8C0C);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_801A8004 != 0) {
+        return 0;
+    }
+    if (arg0->unkC >= 16) {
+        return 2;
+    }
+    arg0->unk10 += arg0->unk12;
+    arg0->unkE += arg0->unk14;
+    arg0->unkC++;
+    return 0;
+}
 
 void func_801A5A28(BattleEffectSlot *arg0) {
     s32 slot = arg0 - D_800EF2D0;
