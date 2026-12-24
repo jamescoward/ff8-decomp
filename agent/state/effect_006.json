@@ -62,6 +62,16 @@
   "status": "nonmatching",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_006/nonmatchings/effect_006/func_80195E6C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Allocates a 0x80 byte block for a battle slot, stores the slot in it, runs func_8019602C on it, sets the drawing limits to 320 by 208 with no offset, copies two words from the slot into it, clears its counters and a flag byte, and returns the block."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_006/nonmatchings/effect_006/func_80196268": {
   "attempts": 1,
   "best_diff": 0,

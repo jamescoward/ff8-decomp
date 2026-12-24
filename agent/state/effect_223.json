@@ -37,13 +37,14 @@
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_223/nonmatchings/effect_223/func_801A57A0": {
-  "attempts": 1,
-  "best_diff": 19,
+  "attempts": 2,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: A person or the driver must first restore the eight root files listed above, because without the Makefile nothing can be built or verified. The match itself is not blocked by a rule: control flow, calls and stores line up, but the registers and load order around the D_801BFD80 and unkB8[1] loads differ. I tried sharing or splitting the locals and reordering statements. base.c holds a later variant with 27 differences; the 19 version used separate locals for the value read through unkB8[0].ptr and for the quotient, and computed the quotient in three statements. equiv.py was not run."
+   "for a person: blocked in round 1: A person or the driver must first restore the eight root files listed above, because without the Makefile nothing can be built or verified. The match itself is not blocked by a rule: control flow, calls and stores line up, but the registers and load order around the D_801BFD80 and unkB8[1] loads differ. I tried sharing or splitting the locals and reordering statements. base.c holds a later variant with 27 differences; the 19 version used separate locals for the value read through unkB8[0].ptr and for the quotient, and computed the quotient in three statements. equiv.py was not run.",
+   "On the first call reads a number of frames from the script and the number of parts of an animation entry. After that it passes the parts one at a time to func_800BFE1C, spread evenly over those frames."
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_223/nonmatchings/effect_223/func_801A5DCC": {

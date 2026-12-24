@@ -78,12 +78,13 @@
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_206/nonmatchings/effect_206/func_801974C4": {
-  "attempts": 1,
+  "attempts": 2,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: A person has to decide whether to allow four inline asm sequences. I found none of them in the SDK macros or the allowed list, and gcc never allocates `$at`."
+   "for a person: blocked in round 1: A person has to decide whether to allow four inline asm sequences. I found none of them in the SDK macros or the allowed list, and gcc never allocates `$at`.",
+   "Builds a curved grid of points row by row, projects it and draws its lines in both directions, single coloured or shaded depending on a table. Two flags add a second and a third grid of lines, laid flat at a fixed height."
   ],
-  "status": "skipped",
+  "status": "nonmatching",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_206/nonmatchings/effect_206/func_80198210": {

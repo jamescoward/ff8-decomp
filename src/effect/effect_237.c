@@ -24,6 +24,13 @@
 #include "peripherals/vibration.h"
 #include "battle/bc_object12b.h"
 
+// The match needs one local for the divisors, the first address, the masked index and the last value stored.
+typedef union {
+    s32 word;
+    u8 *bytes;
+    D_801F5780_Struct *entry;
+} func_801AD8E4_temp;
+
 // The match needs one local for both the block read from unkB8 and the vectors walked.
 typedef union {
     s16 *args;
@@ -6427,15 +6434,16 @@ void func_801AD818(void) {
     D_801F5784 += 3;
 }
 
-#ifdef NON_MATCHING
 void func_801AD8E4(void) {
     D_801F5780_Struct *from = func_801A11DC(D_801F5784[2]);
     D_801F5780_Struct *to = func_801A11DC(D_801F5784[3]);
     s32 dx = to->unk94.vx - from->unk94.vx;
     s32 dy = to->unk94.vy - from->unk94.vy;
     s32 dz = to->unk94.vz - from->unk94.vz;
-    s32 value;
+    s32 value; // the match needs one local for the distance, the script's halfword and the offsets, which are in bytes
     s32 step;
+    func_801AD8E4_temp temp;
+    u8 *base;
 
     if (!(D_801F5768->unk4A & D_801F5768_STRUCT_UNK4A_FLAG_8000)) {
         value = SquareRoot0(dx * dx + dy * dy);
@@ -6444,9 +6452,14 @@ void func_801AD8E4(void) {
             step = 0;
         } else {
             value <<= 16;
-            step = value / D_801F5784[4];
+            temp.word = D_801F5784[4];
+            step = value / temp.word;
         }
-        D_801F5780->unk50[D_801F5784[1]].word = step << 8;
+        // The match needs the byte offset added to the struct's address; indexing unk50 gives other registers.
+        value = D_801F5784[1] * sizeof(D_801F5780_Struct_Unk50);
+        temp.entry = D_801F5780;
+        temp.bytes += value;
+        temp.entry->unk50[0].word = step << 8;
     }
     value = D_801F5784[1];
     step = 0;
@@ -6460,14 +6473,18 @@ void func_801AD8E4(void) {
         step += dz * dz;
     }
     step = SquareRoot0(step) << 16;
-    step /= D_801F5784[4];
-    D_801F5780->unk50[value & FUNC_801AD8E4_MASK_7].word = step << 8;
+    temp.word = D_801F5784[4];
+    step /= temp.word;
+    // The match needs the byte offset added here too.
+    temp.word = value & FUNC_801AD8E4_MASK_7;
+    base = (u8 *)D_801F5780;
+    value = temp.word * sizeof(D_801F5780_Struct_Unk50);
+    base += value;
+    temp.word = step << 8;
+    ((D_801F5780_Struct *)base)->unk50[0].word = temp.word;
     func_801A3410();
     D_801F5784 += 5;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_237/nonmatchings/effect_237", func_801AD8E4);
-#endif
 
 void func_801ADB00(void) {
     D_801F5780_Struct *entry = func_801A11DC(D_801F5784[2]);

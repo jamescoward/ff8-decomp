@@ -2687,16 +2687,19 @@ D_801C742C_Struct_UnkBC_Struct *func_801A48C0(s32 arg0) {
     return block;
 }
 
-#ifdef NON_MATCHING
 D_801C742C_Struct_UnkBC_Struct *func_801A4998(BattleEffectSlot *arg0) {
     D_801C742C_Struct_UnkBC_Struct *block = func_801A1664(sizeof(D_801C742C_Struct_UnkBC_Struct));
     D_801C742C_Struct_UnkBC_Struct_Unk40 *entry;
+    struct EffectAttachment_unk00C *state;
 
     block->unkC = arg0;
+    // The match needs this address taken before the call.
+    state = &block->unk10.parts.unk10;
     func_801A4B58(block);
     entry = &block->unk40;
-    entry->words[5] = 0;
-    entry->words[6] = (208 << 16) | 320;
+    // The match needs these two stores made through block.
+    block->unk40.words[5] = 0;
+    block->unk40.words[6] = (208 << 16) | 320;
     block->unk78 = arg0->unk028.word;
     entry->arg.unk1C.word = block->unk78;
     entry->arg.unk20 = arg0->unk07C;
@@ -2705,12 +2708,9 @@ D_801C742C_Struct_UnkBC_Struct *func_801A4998(BattleEffectSlot *arg0) {
     entry->arg.unk10 = -1;
     block->unk0 = 0;
     block->unk2 = 0;
-    block->unk10.parts.unk10.unk0.bytes[1] = 0;
+    state->unk0.bytes[1] = 0;
     return block;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A4998);
-#endif
 
 // The match needs a return type here, but the original returns no value and no caller uses one.
 s32 func_801A4A28(D_801C742C_Struct_UnkBC_Struct *arg0) {
@@ -3754,17 +3754,19 @@ s32 func_801A7134(D_801C742C_Struct_UnkC0_Struct_Unk20 *arg0, u16 *arg1, s8 *arg
     return result;
 }
 
-#ifdef NON_MATCHING
 void func_801A71E8(D_801C742C_Struct_UnkC0_Struct_Unk20 *arg0) {
     func_801A7134_entry *entry = (func_801A7134_entry *)D_801C7410->unk90.words.unk0;
     D_801C7410_Struct_Unk8C *record;
+    s32 value; // the match needs one local for both the counter and the x distance
     s32 index;
     s32 angle;
     s32 distance;
 
-    index = D_801C7410->unk84->unk1C++;
-    index %= entry->unk2E;
-    record = &D_801C7410->unk8C[index];
+    value = D_801C7410->unk84->unk1C;
+    D_801C7410->unk84->unk1C = value + 1;
+    index = value % entry->unk2E;
+    // The match needs the byte offset added first; indexing unk8C swaps the operands.
+    record = GET_OFFSET(D_801C7410_Struct_Unk8C, D_801C7410->unk8C, index * sizeof(D_801C7410_Struct_Unk8C));
     record->unk18 = 1;
     record->unk19 = entry->unk32;
     record->unk0 = arg0->unk4;
@@ -3777,15 +3779,13 @@ void func_801A71E8(D_801C742C_Struct_UnkC0_Struct_Unk20 *arg0) {
     record->unk14 = entry->unk44 + func_801A16D4(entry->unk46);
     record->unk16 = entry->unk48 + func_801A16D4(entry->unk4A);
     if (entry->unk8 == 6) {
-        angle = func_801A21F4(0, 0, record->unk0 >> 8, record->unk8 >> 8);
+        value = record->unk0 >> 8;
+        angle = func_801A21F4(0, 0, value, record->unk8 >> 8);
         distance = D_801C7410->unkF0.fields.unkC.word;
         record->unk8 = angle << 4;
         record->unk0 = distance << 8;
     }
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A71E8);
-#endif
 
 static void func_801A73A8(D_801C742C_Struct_UnkC0_Struct_Unk20 *arg0) {
     func_801A7134_entry *entry = (func_801A7134_entry *)D_801C7410->unk90.words.unk0;
