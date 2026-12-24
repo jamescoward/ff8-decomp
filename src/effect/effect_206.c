@@ -35,6 +35,71 @@
 #define FUNC_8019E67C_MASK_3FFC 0x3FFC
 
 #define FUNC_8019E67C_VALUE_6A000000 0x6A000000
+#define FUNC_801963EC_COLUMNS 16
+#define FUNC_801963EC_SCRATCH ((func_801963EC_scratch *)D_801C5B20)
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA[16];
+} func_801963EC_unkB8;
+
+typedef struct {
+    /** 0x00 */ s32 *unk0;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ u8 pad6[0x2];
+    /** 0x08 */ u16 unk8[17];
+    /** 0x2A */ u16 unk2A[17];
+} func_801963EC_unkBC;
+
+typedef union {
+    MATRIX mtx;
+    s32 words[sizeof(MATRIX) / sizeof(s32)];
+} func_801963EC_matrix;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u8 pad6[0x2];
+} func_801963EC_point;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x60];
+    /** 0x60 */ s8 *unk60;
+    /** 0x64 */ s8 *unk64;
+    /** 0x68 */ func_801963EC_point *unk68;
+    /** 0x6C */ s32 *unk6C;
+    /** 0x70 */ s32 unk70;
+    /** 0x74 */ s32 unk74;
+    /** 0x78 */ u8 pad78[0x8];
+    /** 0x80 */ func_801963EC_unkB8 *unk80;
+    /** 0x84 */ func_801963EC_unkBC *unk84;
+    /** 0x88 */ u8 pad88[0x38];
+    /** 0xC0 */ VECTOR unkC0;
+    /** 0xD0 */ SVECTOR unkD0;
+    /** 0xD8 */ u8 padD8[0x8];
+    /** 0xE0 */ func_801963EC_matrix unkE0;
+} func_801963EC_scratch;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ u8 r0, g0, b0, code;
+    /** 0x10 */ s16 x0, y0;
+    /** 0x14 */ u8 r1, g1, b1, p1;
+    /** 0x18 */ s16 x1, y1;
+} func_801963EC_prim;
+
+typedef union {
+    SVECTOR *sv;
+    s8 *bytes;
+    s32 *words;
+    func_801963EC_point *point;
+} func_801963EC_ptr;
 
 typedef struct {
     /** 0x00 */ u8 pad0[0xE0];
@@ -3547,7 +3612,216 @@ void func_80196308(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80196308);
 #endif
 
+#ifdef NON_MATCHING
+void func_801963EC(void) {
+    s32 *colors;
+    s32 *shade;
+    func_801963EC_unkBC *block;
+    func_801963EC_unkB8 *data;
+    s32 *file;
+    s32 i;
+    s32 j;
+    func_801963EC_ptr dst;
+    func_801963EC_ptr src;
+    func_801963EC_prim *prim;
+    s32 temp;
+    s32 step;
+    s32 value;
+    s32 mask;
+    s32 color;
+    s32 half;
+    s32 flag;
+
+    if (D_801C5B3C->unkB8[1].ptr == NULL) {
+        data = (func_801963EC_unkB8 *)D_801C5B3C->unkB8[0].ptr;
+        D_801C5B3C->unkB8[1].word = (s32)(block = func_80191664(sizeof(func_801963EC_unkBC)));
+        block->unk0 = GET_OFFSET(s32, data, data->unk0);
+        block->unk4 = 1;
+        file = func_8019175C(data->unk4);
+        dst.sv = GET_OFFSET(SVECTOR, file, file[5]);
+        for (i = 0; i < FUNC_801963EC_COLUMNS; i++) {
+            temp = data->unkA[i] * sizeof(SVECTOR);
+            src.sv = GET_OFFSET(SVECTOR, dst.sv, temp);
+            block->unk8[i] = src.sv->vx;
+            block->unk2A[i] = src.sv->vz;
+        }
+        temp = data->unkA[0] * sizeof(SVECTOR);
+        src.sv = GET_OFFSET(SVECTOR, dst.sv, temp);
+        block->unk8[FUNC_801963EC_COLUMNS] = src.sv->vx;
+        block->unk2A[FUNC_801963EC_COLUMNS] = src.sv->vz;
+    }
+    data = FUNC_801963EC_SCRATCH->unk80 = (func_801963EC_unkB8 *)D_801C5B3C->unkB8[0].ptr;
+    block = FUNC_801963EC_SCRATCH->unk84 = (func_801963EC_unkBC *)D_801C5B3C->unkB8[1].ptr;
+    FUNC_801963EC_SCRATCH->unk70 = D_801C5B3C->unk8C.vy;
+    FUNC_801963EC_SCRATCH->unk74 = D_801C5B3C->unk94.vy & 0x7FFF;
+    dst.bytes = FUNC_801963EC_SCRATCH->unk60 = FUNC_801963EC_SCRATCH->unk64 = (s8 *)D_801C5B28->unk74.ptr;
+    step = FUNC_801963EC_SCRATCH->unk74 / FUNC_801963EC_SCRATCH->unk70;
+    value = D_801C5B3C->unk94.vx;
+    mask = data->unk8 - 1;
+    for (j = 0; j <= data->unk6; j++) {
+        for (i = 0; i < FUNC_801963EC_COLUMNS + 1; i++) {
+            temp = j + i;
+            if (value < temp) {
+                *dst.bytes = -128;
+            } else {
+                *dst.bytes = (temp + value - step) & mask;
+            }
+            dst.bytes++;
+        }
+    }
+    value = FUNC_801963EC_SCRATCH->unk74 % FUNC_801963EC_SCRATCH->unk70;
+    half = FUNC_801963EC_SCRATCH->unk70;
+    dst.point = (func_801963EC_point *)((s32)(dst.bytes + 4) & ~3);
+    FUNC_801963EC_SCRATCH->unk68 = dst.point;
+    half = half * data->unk6 / 2;
+    step = value << 12;
+    half = value - half;
+    FUNC_801963EC_SCRATCH->unkD0.vy = half;
+    step /= FUNC_801963EC_SCRATCH->unk70;
+    if (data->unk2 == 0) {
+        temp = D_801C5B3C->unk8C.vx << 12;
+        FUNC_801963EC_SCRATCH->unkE0.words[6] = temp;
+        half = D_801C5B3C->unk8C.vz << 12;
+        half -= temp;
+        value = half / data->unk6;
+        temp = value * step >> 12;
+        FUNC_801963EC_SCRATCH->unkE0.words[6] += temp;
+        step = 0;
+    }
+    if (data->unk2 == 1) {
+        FUNC_801963EC_SCRATCH->unkE0.words[6] = D_801C5B3C->unk8C.vx << 12;
+        value = D_801C5B3C->unk8C.vz << 4;
+        step = D_801C5B3C->unk94.vz << 4;
+    }
+    src.words = func_80191414(D_801C5B3C->unk9C)->words;
+    gte_SetRotMatrix(src.words);
+    gte_SetTransMatrix(src.words);
+    gte_ldv0(&D_801C5C4C.sv[0]);
+    gte_rt();
+    gte_mvlvtr();
+    FUNC_801963EC_SCRATCH->unkC0.vy = 0x1000;
+    for (j = 0; j <= data->unk6; j++) {
+        FUNC_801963EC_SCRATCH->unkE0.words[0] = src.words[0];
+        FUNC_801963EC_SCRATCH->unkE0.words[1] = src.words[1];
+        FUNC_801963EC_SCRATCH->unkE0.words[2] = src.words[2];
+        FUNC_801963EC_SCRATCH->unkE0.words[3] = src.words[3];
+        FUNC_801963EC_SCRATCH->unkE0.words[4] = src.words[4];
+        FUNC_801963EC_SCRATCH->unkC0.vx = FUNC_801963EC_SCRATCH->unkC0.vz = FUNC_801963EC_SCRATCH->unkE0.words[6] >> 8;
+        ScaleMatrix(&FUNC_801963EC_SCRATCH->unkE0.mtx, &FUNC_801963EC_SCRATCH->unkC0);
+        SetRotMatrix(&FUNC_801963EC_SCRATCH->unkE0.mtx);
+        for (i = 0; i < FUNC_801963EC_COLUMNS + 1; i++) {
+            FUNC_801963EC_SCRATCH->unkD0.vx = block->unk8[i];
+            FUNC_801963EC_SCRATCH->unkD0.vz = block->unk2A[i];
+            dst.point->unk4 = RotTransPers(&FUNC_801963EC_SCRATCH->unkD0, &dst.point->unk0, &FUNC_801963EC_SCRATCH->unkE0.words[7], &FUNC_801963EC_SCRATCH->unkE0.words[7]);
+            dst.point++;
+        }
+        value += step;
+        FUNC_801963EC_SCRATCH->unkE0.words[6] += value;
+        FUNC_801963EC_SCRATCH->unkD0.vy += FUNC_801963EC_SCRATCH->unk70;
+    }
+    temp = FUNC_801963EC_SCRATCH->unk74 % FUNC_801963EC_SCRATCH->unk70;
+    half = 0x10000;
+    half /= FUNC_801963EC_SCRATCH->unk70;
+    half = temp * half;
+    half >>= 10;
+    FUNC_801963EC_SCRATCH->unk6C = dst.words;
+    value = data->unk6 << 6;
+    value -= half;
+    for (i = data->unk6; i >= 0; i--) {
+        if (value < 0) {
+            value = 0;
+        }
+        *dst.words++ = value;
+        value -= 64;
+    }
+    prim = (func_801963EC_prim *)D_801C5B28->unk7C;
+    dst.point = FUNC_801963EC_SCRATCH->unk68;
+    FUNC_801963EC_SCRATCH->unkE0.words[4] = data->unk8 - 1;
+    src.bytes = FUNC_801963EC_SCRATCH->unk64;
+    colors = block->unk0;
+    for (j = 0; j < data->unk6; j++) {
+        shade = &FUNC_801963EC_SCRATCH->unk6C[j];
+        value = *shade;
+        flag = value < 256;
+        for (i = 0; i < FUNC_801963EC_COLUMNS; i++) {
+            temp = *src.bytes;
+            if (temp >= 0) {
+                color = temp * sizeof(s32);
+                color = *(s32 *)((u8 *)colors + color);
+                if (flag) {
+                    color = func_801920A0(color, value);
+                }
+                *(s32 *)&prim->r0 = color | 0x52000000;
+                color = (temp + 1) & FUNC_801963EC_SCRATCH->unkE0.words[4];
+                color *= sizeof(s32);
+                color = *(s32 *)((u8 *)colors + color);
+                if (flag) {
+                    color = func_801920A0(color, value);
+                }
+                *(s32 *)&prim->r1 = color;
+                prim->unk4 = _get_mode(0, 1, 0x20);
+                setlen(prim, 6);
+                prim->unk8 = 0;
+                *(s32 *)&prim->x0 = dst.point[0].unk0;
+                *(s32 *)&prim->x1 = dst.point[1].unk0;
+                temp = dst.point[0].unk4;
+                color = (temp + dst.point[1].unk4) >> 3;
+                temp = color * sizeof(u32);
+                AddPrim(GET_OFFSET(u32, D_801C5B24->unk4C, temp), prim);
+                prim++;
+            }
+            dst.point++;
+            src.bytes++;
+        }
+        dst.point++;
+        src.bytes++;
+    }
+    dst.point = FUNC_801963EC_SCRATCH->unk68;
+    FUNC_801963EC_SCRATCH->unkE0.words[5] = (FUNC_801963EC_COLUMNS + 1) * sizeof(func_801963EC_point);
+    src.bytes = FUNC_801963EC_SCRATCH->unk64;
+    colors = block->unk0;
+    for (j = 0; j < data->unk6; j++) {
+        shade = &FUNC_801963EC_SCRATCH->unk6C[j];
+        for (i = 0; i < FUNC_801963EC_COLUMNS; i++) {
+            temp = *src.bytes;
+            if (temp >= 0) {
+                value = shade[0];
+                color = temp * sizeof(s32);
+                color = *(s32 *)((u8 *)colors + color);
+                if (value < 256) {
+                    color = func_801920A0(color, value);
+                }
+                *(s32 *)&prim->r0 = color | 0x52000000;
+                value = shade[1];
+                color = (temp + 1) & FUNC_801963EC_SCRATCH->unkE0.words[4];
+                color *= sizeof(s32);
+                color = *(s32 *)((u8 *)colors + color);
+                if (value < 256) {
+                    color = func_801920A0(color, value);
+                }
+                *(s32 *)&prim->r1 = color;
+                prim->unk4 = _get_mode(0, 1, 0x20);
+                setlen(prim, 6);
+                prim->unk8 = 0;
+                *(s32 *)&prim->x0 = dst.point[0].unk0;
+                *(s32 *)&prim->x1 = *(s32 *)((u8 *)dst.point + FUNC_801963EC_SCRATCH->unkE0.words[5]);
+                temp = dst.point[0].unk4;
+                color = (temp + dst.point[1].unk4) >> 3;
+                temp = color * sizeof(u32);
+                AddPrim(GET_OFFSET(u32, D_801C5B24->unk4C, temp), prim);
+                prim++;
+            }
+            dst.point++;
+            src.bytes++;
+        }
+        dst.point++;
+        src.bytes++;
+    }
+    D_801C5B28->unk7C = (s32)prim;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_801963EC);
+#endif
 
 void func_80196D64(void) {
     func_80196D64_file *file;
