@@ -10,6 +10,7 @@
 #include "effect/effect_185.h"
 #include "effect/gte_func_801A00DC.h"
 #include "effect/gte_func_801A0774.h"
+#include "effect/gte_func_801ABBD8.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/inline_c.h"
 #include "psxsdk/libc.h"
@@ -407,6 +408,13 @@ typedef struct {
     /** 0x28 */ VECTOR unk28;
 } func_8019A54C_work;
 
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ MATRIX unk8;
+    /** 0x28 */ VECTOR unk28;
+    /** 0x38 */ VECTOR unk38;
+} func_8019CB50_work;
+
 static func_80191940_prim *func_80191940(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
 static void func_80191BD8(BattleEffectSlot *arg0, D_800F05F0_Entry *arg1, func_80191BD8_arg2 *arg2, u16 arg3);
 static void func_80191C90(BattleEffectSlot *arg0);
@@ -464,6 +472,7 @@ static void func_8019C024(void);
 static void func_8019C6E0(void);
 static s32 func_8019C71C(D_801B0E14_Node *arg0);
 static void func_8019CA98(void);
+static s32 func_8019CB50(D_801B0E14_Node *arg0);
 static s32 func_8019D000(D_801B0E14_Node *arg0);
 static s32 func_8019DA0C(D_801AFFF4_Node *arg0);
 
@@ -2798,7 +2807,83 @@ static void func_8019CA98(void) {
     func_800B36B8(sizeof(func_80196BB4_arg0));
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019CB50);
+static s32 func_8019CB50(D_801B0E14_Node *arg0) {
+    BattleSpritePrim *prim;
+    func_8019CB50_work *work;
+    s32 active;
+    s32 i;
+    s32 j; // also holds the distance to move a sprite along its view direction, which the match needs
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    work = func_800B3698(sizeof(func_8019CB50_work));
+    active = 0;
+    prim->anim = &D_8019DB00;
+    prim->flags = 0;
+    work->unk0.vx = 0;
+    work->unk0.vy = 0;
+    work->unk0.vz = 0;
+    RotMatrixYXZ(&work->unk0, &work->unk8);
+    work->unk8.t[0] = 0;
+    work->unk8.t[1] = 700;
+    work->unk8.t[2] = -7000;
+    CompMatrix(&D_801B0E54, &work->unk8, &work->unk8);
+    gte_SetLightMatrix(&work->unk8);
+    gte_func_801ABBD8_ldbk(&work->unk8);
+    for (i = 0; i < D_801AFD24_COUNT; i++) {
+        if (D_801AFD24[i].unk0 & D_801AFD24_UNK0_FLAG_4) {
+            gte_ldv0(&D_801AFD24[i].unk8);
+            gte_mvmva(1, 1, 0, 1, 0);
+            gte_func_801ABBD8_ldrot(D_801AFD24[i].unk6);
+            prim->frame = D_801AFD24[i].unk4;
+            gte_stlvnl(&work->unk38);
+            VectorNormal(&work->unk38, &work->unk28);
+            j = -(D_801AFD24[i].unk6 >> 3);
+            work->unk38.vx += work->unk28.vx * j >> 12;
+            work->unk38.vy += work->unk28.vy * j >> 12;
+            work->unk38.vz += work->unk28.vz * j >> 12;
+            gte_SetTransVector(&work->unk38);
+            D_800FA5F0 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801AFD24[i].unk4++;
+                if ((s16)prim->nextOffset < 0) {
+                    D_801AFD24[i].unk0 = 0;
+                } else {
+                    active++;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(func_8019CB50_work));
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    work = func_800B3698(sizeof(func_8019CB50_work));
+    if (arg0->unkC >= 0 && arg0->unkC < 27) {
+        for (i = 0; i < 3; i++) {
+            for (j = 0; j < D_801AFD24_COUNT; j++) {
+                if (D_801AFD24[j].unk0 == 0) {
+                    break;
+                }
+            }
+            if (j >= D_801AFD24_COUNT) {
+                break;
+            }
+            D_801AFD24[j].unk0 = D_801AFD24_UNK0_FLAG_4;
+            D_801AFD24[j].unk4 = 0;
+            D_801AFD24[j].unk6 = rand() % 3584 + 768;
+            D_801AFD24[j].unk8.vx = rand() % 8000 - 4000;
+            D_801AFD24[j].unk8.vy = -(rand() % 3500 + 300);
+            D_801AFD24[j].unk8.vz = rand() % 8000 - 4000;
+        }
+    }
+    func_800B36B8(sizeof(func_8019CB50_work));
+    arg0->unkC++;
+    if (arg0->unkC < 4 || active != 0) {
+        return 0;
+    }
+    return 2;
+}
 
 static s32 func_8019D000(D_801B0E14_Node *arg0) {
     if (arg0->unkC == 1) {
