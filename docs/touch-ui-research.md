@@ -271,15 +271,18 @@ than the field screen, 5 and 6 can change places.
 Test each step with a switch that turns the second screen off and gives the original single picture. FF9 lacks
 one. It would help here, because our comparisons with the PS1 use that picture.
 
-## Decisions for the owner
+## Decisions
 
-1. **Finger or stylus?** With the stylus, the game's own menus are enough. For a finger, more screens need new large
-   buttons, which is several times the work. Suggested: stylus for menus, finger-sized buttons for the field,
-   battle and title.
-2. **Is the squeezed menu text good enough?** Only the prototype on your console can answer this.
-3. **Touch before playing, but how much of it?** Steps 1 to 3 make all menus touchable. The full set is much longer. Suggested: play after
-   step 3.
-4. **Battle: the game's windows or new buttons?** Suggested: the game's windows first, as a step that can already be played.
-5. **Which gesture goes back?** Suggested: a Back button in a corner, with left and right swipes turning pages.
-6. **How far should the room map help?** Showing exits is a help the original didn't give. FF9 shows them.
-7. **The log and statistics** on the bottom screen have to go. Suggested: a file always, and the screen only when a setting asks for it.
+Decided by the owner on 24 December 2026:
+
+1. **The stylus for menus.** The game's own menus stay as they are, with their small rows.
+2. **All the menus first, then play.** That is steps 1 to 3 above.
+3. **Battle starts with the game's own windows** at the bottom. New large buttons can come later.
+
+Still open:
+
+1. **Is the squeezed menu text good enough?** Only the prototype on the owner's console can answer this.
+2. **Which gesture goes back?** Suggested: a Back button in a corner, with left and right swipes turning pages.
+3. **How far should the room map help?** Showing exits is a help the original didn't give. FF9 shows them.
+4. **The log and statistics** on the bottom screen have to go. Suggested: a file always, and the screen only when a setting
+   asks for it.
