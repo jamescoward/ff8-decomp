@@ -7,6 +7,8 @@
 #include "battle/bc_object16.h"
 #include "effect/lib/emit.h"
 #include "effect/lib/fill.h"
+#include "effect/lib/interpolate.h"
+#include "effect/lib/pose.h"
 #include "psxsdk/inline_c.h"
 
 typedef struct {
@@ -95,6 +97,16 @@ typedef struct {
     /** 0x24 */ EffectPrimUV unk24;
 } func_801A1074_packet;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x8];
+    /** 0x08 */ s32 unk8[1]; // byte offsets from the start of this struct
+} func_801A0D38_model;
+
+typedef struct {
+    /** 0x00 */ func_801A0D38_model *unk0;
+} func_801A0D38_arg0;
+
+static void func_801A0D38(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2);
 static void func_801A0F8C(s16 arg0, MATRIX *arg1);
 static void func_801A1000(s16 arg0, MATRIX *arg1);
 static void *func_801A1074(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
@@ -148,7 +160,76 @@ typedef struct {
 static s32 func_801A1EB0(func_801A1EB0_arg0 *arg0);
 static s32 func_801A25A4(func_801A227C_arg0 *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A0D38);
+static void func_801A0D38(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
+    // EffectPartFn fixes the parameter type, but the pose state starts with a pointer to the model.
+    func_801A0D38_arg0 *pose = (func_801A0D38_arg0 *)arg0;
+    BattleEffectPrim *prim;
+    func_801A0D38_model *model;
+    EffectVertexAnim *anim;
+    SVECTOR *verts;
+    MATRIX m;
+    VECTOR scale;
+
+    // The first two scale halves and the four colour bytes are read a word at a time.
+    if ((*(s32 *)arg1->scale | arg1->scale[2]) == 0) {
+        return;
+    }
+    if (arg1->depth >= ONE && *(u32 *)&arg1->colour == 0) {
+        return;
+    }
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    model = pose->unk0;
+    anim = (EffectVertexAnim *)((u8 *)model + model->unk8[arg1->mesh]);
+    prim->dispatch = (s32 *)anim;
+    if (arg1->frameA == arg1->frameB) {
+        if (arg1->frameB == 0) {
+            verts = anim->frames;
+        } else {
+            verts = &anim->frames[arg1->frameB * anim->count];
+        }
+        prim->unk04 = (s32 *)verts;
+    } else if (arg1->weight == 0) {
+        if (arg1->frameA == 0) {
+            verts = anim->frames;
+        } else {
+            verts = &anim->frames[arg1->frameA * anim->count];
+        }
+        prim->unk04 = (s32 *)verts;
+    } else if (arg1->weight == ONE) {
+        if (arg1->frameB == 0) {
+            verts = anim->frames;
+        } else {
+            verts = &anim->frames[arg1->frameB * anim->count];
+        }
+        prim->unk04 = (s32 *)verts;
+    } else {
+        // The match needs anim read back from the primitive here.
+        effectInterpolateFrames((EffectVertexAnim *)prim->dispatch, arg1->frameA, arg1->frameB, arg1->weight,
+                                arg2->unk08);
+        prim->unk04 = arg2->unk08;
+    }
+    RotMatrixYXZ((SVECTOR *)arg1->rot, &m);
+    m.t[0] = arg1->pos[0];
+    m.t[1] = arg1->pos[1];
+    m.t[2] = arg1->pos[2];
+    CompMatrix(arg2->m, &m, &m);
+    if (*(s32 *)arg1->scale != ((ONE << 16) | ONE) || arg1->scale[2] != ONE) {
+        scale.vx = arg1->scale[0];
+        scale.vy = arg1->scale[1];
+        scale.vz = arg1->scale[2];
+        ScaleMatrix(&m, &scale);
+    }
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+    prim->flags = (u16)arg2->colours[arg1->index] | BATTLE_EFFECT_PRIM_FLAG_UNK2000;
+    prim->depth = arg1->depth;
+    if (prim->depth != 0) {
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+        prim->unk08.word = *(u32 *)&arg1->colour;
+    }
+    D_801D2FCC = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801D2FCC);
+    func_800B36B8(sizeof(BattleEffectPrim));
+}
 
 static void func_801A0F8C(s16 arg0, MATRIX *arg1) {
     s16 sin;
