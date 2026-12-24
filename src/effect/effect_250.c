@@ -258,19 +258,14 @@ typedef union {
     MATRIX *mtx;
 } func_801AEB14_parent;
 
-// func_801A9BE0 copies a vector's x and y as one word.
-typedef struct {
-    /** 0x0 */ s32 unk0;
-    /** 0x4 */ s16 unk4;
-} func_801A9BE0_vector;
-
 // The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801B8084_Struct *file;
     s32 word;
-    func_801A9BE0_vector *vector;
+    SVECTOR *vector;
 } func_801A9BE0_value;
 
+// The match needs one local for both the entry and the script pointer.
 typedef union {
     D_801B8604_Struct *entry;
     s16 *args;
@@ -4157,22 +4152,22 @@ void func_801A9BE0(void) {
     default:
         if (!(D_801B8600->unk8.half[0] & D_801B8600_STRUCT_UNK8_FLAG_2000)) {
             source.entry = D_801B8604;
-            value.vector = (func_801A9BE0_vector *)&D_800E3D70;
+            value.vector = &D_800E3D70;
+            // The match needs vx and vy copied as one word, here and below.
             xy = *(s32 *)&source.entry->unk94.vx;
             z = source.entry->unk94.vz;
-            value.vector->unk0 = xy;
-            value.vector->unk4 = z;
+            *(s32 *)&value.vector->vx = xy;
+            value.vector->vz = z;
             D_800FA500 = source.entry->unk8C.vx;
             D_800F02A0 = source.entry->unk8C.vy;
-            source.args = D_801B8608;
-            source.args++;
+            source.args = D_801B8608 + 1;
             // The match needs the address set before the call.
-            value.vector = (func_801A9BE0_vector *)&D_800E3D78;
+            value.vector = &D_800E3D78;
             target = func_801A11DC(*source.args);
             targetXy = *(s32 *)&target->unk94.vx;
             targetZ = target->unk94.vz;
-            value.vector->unk0 = targetXy;
-            value.vector->unk4 = targetZ;
+            *(s32 *)&value.vector->vx = targetXy;
+            value.vector->vz = targetZ;
         }
         break;
     }
