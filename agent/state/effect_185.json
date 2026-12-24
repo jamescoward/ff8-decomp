@@ -255,14 +255,23 @@
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_80193DF0": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-24",
+    "status": "matched"
+   }
+  ],
   "model": "opus",
   "notes": [
    "for a person: blocked in round 1: The matching C is in src/effect/effect_185.c, with 0 compiler warnings from the file, but tools/portability/run.py --bin effect_185 fails on one new arg_check finding: \"func_800C7134() gets 3 args, reads 4\". This is the false positive already baselined for effect_076.c (the callee's $a3 only holds a local that the first loop pass sets before any read), so a person needs to add this line to config/portability/arg_check.txt: \"CALL effect func_800C7134 src/effect/effect_185.c # false positive: coef lives in $a3 and the first loop pass sets it before any read\".",
-   "The arg_check finding is in the baseline now, so the matching C can go in."
+   "The arg_check finding is in the baseline now, so the matching C can go in.",
+   "A task function that func_80194CD0 starts, which runs a script of 16-bit commands to move two points (D_801B0FA4 and D_801B1014) by fixed steps, by eased steps, along a curve through several points, or at a changing distance from the other point. Each run it transforms both points by the matrix at the task's unk18 and stores them in D_800E3D70 and D_800E3D78, after copying the old values to D_801B108C and D_801B1094; other commands set or gradually change D_800FA500 and D_800F02A0. The script and the movement pause while BATTLE_STATE_UNK001 or BATTLE_STATE_UNK200 is set, and an unknown command ends the task by returning 2."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_80194CD0": {
