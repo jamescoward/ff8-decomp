@@ -116,13 +116,17 @@ typedef struct {
     /** 0x0E */ s16 unkE;
 } D_801DB238_Node;
 
+extern func_800B2A84_List D_801DB238;
+extern func_800B2A84_List D_801DC058;
 extern u8 *D_801DC068;
+extern s32 D_801DC06C; // a packet pointer, kept as the integer func_800CBC68 takes and returns
 
 static func_801A36C4_prim *func_801A200C(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static func_801A36C4_prim *func_801A2514(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static func_801A36C4_prim *func_801A2B14(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static func_801A36C4_prim *func_801A305C(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static s32 func_801A73F4(D_801DB238_Node *arg0);
+static s32 func_801A744C(D_801DB238_Node *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A0000);
 
@@ -747,4 +751,17 @@ static s32 func_801A73F4(D_801DB238_Node *arg0) {
     return (arg0->unkE != 0) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A744C);
+static s32 func_801A744C(D_801DB238_Node *arg0) {
+    D_801DB238_Node *task;
+    s32 count;
+
+    D_801DC06C = (s32)((arg0->unkC & 1) ? D_801DC068 + 0xC000 : D_801DC068);
+    count = func_800B2B68(&D_801DC058);
+    if (count == 0) {
+        task = func_800B2A84(&D_801DB238, func_801A73F4);
+        task->unkC = 0;
+        task->unkE = 0;
+    }
+    arg0->unkC++;
+    return (count == 0) * 2;
+}
