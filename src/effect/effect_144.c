@@ -8,6 +8,7 @@
 #include "battle/bc_object16.h"
 #include "effect/effect_144.h"
 #include "effect/lib/emit_mode.h"
+#include "psxsdk/libc.h"
 
 extern void *D_801CE000;
 
@@ -98,7 +99,17 @@ typedef struct {
 #define FUNC_801A0EDC_ARG0_UNK18_FLAG_40 0x40
 #define FUNC_801A0EDC_ARG0_UNK18_FLAG_80 0x80
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x4 - 0x0];
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u8 padA[0x14 - 0xA];
+} func_801A0B40_Entry;
+
 static u8 *func_801A0A90(func_801A0EDC_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3);
+
+static void func_801A0B40(func_801A0EDC_arg0 *arg0, s32 *arg1);
 
 static void func_801A0EDC(func_801A0EDC_arg0 *arg0);
 
@@ -115,8 +126,6 @@ static s32 func_801A1410(D_801CDFEC_Node *arg0);
 static s32 func_801A1F80(D_801CCABC_Node *arg0);
 
 u8 *func_801A012C(func_801A0EDC_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3);
-
-void func_801A0B40(func_801A0EDC_arg0 *arg0, s32 *arg1);
 
 s32 func_801A1698(D_801CDFEC_Node *arg0);
 
@@ -170,7 +179,75 @@ static u8 *func_801A0A90(func_801A0EDC_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3
     return func_801A012C(arg0, arg1, arg2, arg3);
 }
 
-INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A0B40);
+static void func_801A0B40(func_801A0EDC_arg0 *arg0, s32 *arg1) {
+    s32 count;
+    s32 i;
+    func_801A0B40_Entry *record;
+    D_801CE00C_Entry *entry;
+    SVECTOR *vertex;
+    s32 *data;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 random;
+    s32 frames;
+    s32 length;
+    s32 distance;
+
+    data = arg0->unk20;
+    count = data[0];
+    arg0->unk20 = data + 1;
+    record = (func_801A0B40_Entry *)(data + 1);
+    entry = arg0->unk28;
+    for (i = 0; i < count; i++, record++, entry++) {
+        // unk4, unk6 and unk8 count words, not vertices
+        vertex = (SVECTOR *)&arg1[record->unk4];
+        x = vertex->vx;
+        y = vertex->vy;
+        z = vertex->vz;
+        vertex = (SVECTOR *)&arg1[record->unk6];
+        x += vertex->vx;
+        y += vertex->vy;
+        z += vertex->vz;
+        vertex = (SVECTOR *)&arg1[record->unk8];
+        x += vertex->vx;
+        y += vertex->vy;
+        z += vertex->vz;
+        random = rand();
+        frames = 8 - (y + 2288) * 8 / 3958;
+        frames += random % 3;
+        x /= 3;
+        entry->unk0.vx = x;
+        entry->unk0.vy = y / 3;
+        z /= 3;
+        entry->unk0.vz = z;
+        entry->unk0.pad = frames;
+        entry->unk10.vx = (random & 7) << 5;
+        entry->unk8.vy = random % 1000 + 1000;
+        entry->unk10.vz = ((random >> 3) & 7) << 4;
+        entry->unk8.pad = 0;
+        if (random & 0x800) {
+            entry->unk10.vx = -entry->unk10.vx;
+        }
+        if (random & 0x4080) {
+            entry->unk10.vz = -entry->unk10.vz;
+        }
+        frames = random % 8 + 12;
+        entry->unk10.pad = frames;
+        entry->unk8.vx = entry->unk10.vx * frames;
+        entry->unk8.vz = entry->unk10.vz * frames;
+        entry->unk10.vy = entry->unk8.vy / frames;
+        entry->unk18.vx = x;
+        entry->unk18.vy = 0;
+        entry->unk18.vz = z;
+        length = SquareRoot0(VectorNormalSS(&entry->unk18, &entry->unk18));
+        distance = random % 5000 + 3500;
+        entry->unk18.pad = length + distance;
+        entry->unk18.vy = distance / frames;
+    }
+    arg0->unk20 = (s32 *)record;
+    arg0->unk28 = entry;
+}
 
 static void func_801A0EDC(func_801A0EDC_arg0 *arg0) {
     s32 *data;
