@@ -1055,7 +1055,137 @@ s32 func_801A59D4(void) {
     return D_801D6B4C = (D_801D6B4C * 128 - D_801D6B4C - D_801D6B4C - D_801D6B4C + 14) & 0x7FFF;
 }
 
-INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A5A00);
+void func_801A5A00(func_801A5A00_arg0 *arg0) {
+    EffectMeshTri *tri = arg0->unk0;
+    EffectMeshQuad *quad;
+    SVECTOR *verts = arg0->unk4;
+    func_801A596C_ret *entry;
+    MATRIX *mtx;
+    s32 x;
+    s32 y;
+    s32 z;
+    s16 u;
+    s16 v;
+
+    for (; --arg0->unk8 != 0xFFFF; tri++) {
+        if (func_801A59D4() <= arg0->unk14) {
+            arg0->unk24[0] = verts[tri->idx0 & EFFECT_MESH_INDEX_MASK];
+            arg0->unk24[1] = verts[tri->idx1 & EFFECT_MESH_INDEX_MASK];
+            arg0->unk24[2] = verts[tri->idx2 & EFFECT_MESH_INDEX_MASK];
+            if ((u8)arg0->unk24[0].pad | (u8)arg0->unk24[1].pad | (u8)arg0->unk24[2].pad) {
+                continue;
+            }
+            entry = func_801A596C(arg0->unk20);
+            if (entry == NULL) {
+                arg0->unk18 = 0;
+                return;
+            }
+            entry->unk0 = (arg0->unk24[0].vx + arg0->unk24[1].vx + arg0->unk24[2].vx) / 3;
+            entry->unk2 = (arg0->unk24[0].vy + arg0->unk24[1].vy + arg0->unk24[2].vy) / 3;
+            entry->unk4 = (arg0->unk24[0].vz + arg0->unk24[1].vz + arg0->unk24[2].vz) / 3;
+            entry->unk6 = 1;
+            mtx = &arg0->unk8C[func_801A59D4() & 0x3F];
+            gte_SetRotMatrix(mtx);
+            gte_ldv0(&arg0->unk54[0]);
+            gte_mvmva(1, 0, 0, 3, 0);
+            gte_stsv(&entry->unk24[0]);
+            gte_ldv0(&arg0->unk54[1]);
+            gte_mvmva(1, 0, 0, 3, 0);
+            gte_stsv(&entry->unk24[1]);
+            gte_ldv0(&arg0->unk54[2]);
+            gte_mvmva(1, 0, 0, 3, 0);
+            gte_stsv(&entry->unk24[2]);
+            entry->unk8 = (func_801A59D4() & arg0->unk1C) - (arg0->unk1C >> 1);
+            entry->unkC = (func_801A59D4() & arg0->unk1C) - (arg0->unk1C >> 1);
+            entry->unkA = (func_801A59D4() & (arg0->unk1C >> 1)) - (arg0->unk1C >> 1) + (arg0->unk1C >> 3);
+            entry->unkE = (func_801A59D4() & 7) + 12;
+            *(s32 *)&entry->unk3C = tri->uv0;
+            *(s32 *)&entry->unk40 = *(s32 *)&tri->uv1;
+            *(u16 *)&entry->unk44 = tri->uv2;
+            u = (entry->unk3C[0] + entry->unk40[0] + entry->unk44[0]) / 3;
+            entry->unk3C[0] = ((entry->unk3C[0] - u) >> 1) + u;
+            entry->unk40[0] = ((entry->unk40[0] - u) >> 1) + u;
+            entry->unk44[0] = ((entry->unk44[0] - u) >> 1) + u;
+            v = (entry->unk3C[1] + entry->unk40[1] + entry->unk44[1]) / 3;
+            entry->unk3C[1] = ((entry->unk3C[1] - v) >> 1) + v;
+            entry->unk40[1] = ((entry->unk40[1] - v) >> 1) + v;
+            entry->unk44[1] = ((entry->unk44[1] - v) >> 1) + v;
+            mtx = &arg0->unk90[func_801A59D4() & 0x3F];
+            entry->unk10[0] = *(s32 *)&mtx->m[0][0];
+            entry->unk10[1] = *(s32 *)&mtx->m[0][2];
+            entry->unk10[2] = *(s32 *)&mtx->m[1][1];
+            entry->unk10[3] = *(s32 *)&mtx->m[2][0];
+            entry->unk20 = mtx->m[2][2];
+            if (--arg0->unk18 <= 0) {
+                return;
+            }
+        }
+    }
+    for (quad = (EffectMeshQuad *)tri; --arg0->unkA != 0xFFFF; quad++) {
+        if (func_801A59D4() <= arg0->unk14) {
+            arg0->unk24[0] = verts[quad->idx0 & EFFECT_MESH_INDEX_MASK];
+            arg0->unk24[1] = verts[quad->idx1 & EFFECT_MESH_INDEX_MASK];
+            arg0->unk24[2] = verts[quad->idx2 & EFFECT_MESH_INDEX_MASK];
+            arg0->unk24[3] = verts[quad->idx3 & EFFECT_MESH_INDEX_MASK];
+            if ((u8)arg0->unk24[0].pad | (u8)arg0->unk24[1].pad | (u8)arg0->unk24[2].pad | (u8)arg0->unk24[3].pad) {
+                continue;
+            }
+            entry = func_801A596C(arg0->unk20);
+            if (entry == NULL) {
+                arg0->unk18 = 0;
+                return;
+            }
+            x = (arg0->unk24[0].vx + arg0->unk24[1].vx + arg0->unk24[2].vx + arg0->unk24[3].vx) / 4;
+            y = (arg0->unk24[0].vy + arg0->unk24[1].vy + arg0->unk24[2].vy + arg0->unk24[3].vy) / 4;
+            z = (arg0->unk24[0].vz + arg0->unk24[1].vz + arg0->unk24[2].vz + arg0->unk24[3].vz) / 4;
+            mtx = &arg0->unk8C[func_801A59D4() & 0x3F];
+            gte_SetRotMatrix(mtx);
+            gte_ldv0(&arg0->unk54[3]);
+            gte_mvmva(1, 0, 0, 3, 0);
+            gte_stsv(&entry->unk24[0]);
+            gte_ldv0(&arg0->unk54[4]);
+            gte_mvmva(1, 0, 0, 3, 0);
+            gte_stsv(&entry->unk24[1]);
+            gte_ldv0(&arg0->unk54[5]);
+            gte_mvmva(1, 0, 0, 3, 0);
+            gte_stsv(&entry->unk24[2]);
+            gte_ldv0(&arg0->unk54[6]);
+            gte_mvmva(1, 0, 0, 3, 0);
+            gte_stsv(&entry->unk24[3]);
+            entry->unk0 = x;
+            entry->unk2 = y;
+            entry->unk4 = z;
+            entry->unk6 = 2;
+            entry->unk8 = (func_801A59D4() & 0x1FF) - 0x100;
+            entry->unkC = (func_801A59D4() & 0x1FF) - 0x100;
+            entry->unkA = (func_801A59D4() & 0xFF) - 200;
+            entry->unkE = (func_801A59D4() & 7) + 12;
+            *(s32 *)&entry->unk3C = quad->uv0;
+            *(s32 *)&entry->unk40 = *(s32 *)&quad->uv1;
+            *(u16 *)&entry->unk44 = quad->uv2;
+            *(u16 *)&entry->unk46 = quad->uv3;
+            u = (entry->unk3C[0] + entry->unk40[0] + entry->unk44[0] + entry->unk46[0]) / 4;
+            entry->unk3C[0] = ((entry->unk3C[0] - u) >> 1) + u;
+            entry->unk40[0] = ((entry->unk40[0] - u) >> 1) + u;
+            entry->unk44[0] = ((entry->unk44[0] - u) >> 1) + u;
+            entry->unk46[0] = ((entry->unk46[0] - u) >> 1) + u;
+            v = (entry->unk3C[1] + entry->unk40[1] + entry->unk44[1] + entry->unk46[1]) / 4;
+            entry->unk3C[1] = ((entry->unk3C[1] - v) >> 1) + v;
+            entry->unk40[1] = ((entry->unk40[1] - v) >> 1) + v;
+            entry->unk44[1] = ((entry->unk44[1] - v) >> 1) + v;
+            entry->unk46[1] = ((entry->unk46[1] - v) >> 1) + v;
+            mtx = &arg0->unk90[func_801A59D4() & 0x3F];
+            entry->unk10[0] = *(s32 *)&mtx->m[0][0];
+            entry->unk10[1] = *(s32 *)&mtx->m[0][2];
+            entry->unk10[2] = *(s32 *)&mtx->m[1][1];
+            entry->unk10[3] = *(s32 *)&mtx->m[2][0];
+            entry->unk20 = mtx->m[2][2];
+            if (--arg0->unk18 <= 0) {
+                return;
+            }
+        }
+    }
+}
 
 void func_801A6384(EffectMesh *arg0, func_801A5A00_arg0 *arg1) {
     s16 *stream;
