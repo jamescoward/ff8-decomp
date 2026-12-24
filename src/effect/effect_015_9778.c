@@ -33,18 +33,19 @@ static s32 func_801A9858(EffectEntity *entity);
 
 static s32 func_801AA24C(EffectEntity *entity);
 
-void func_801A9928(EffectEntity *entity);
+static void func_801A9928(EffectEntity *entity);
 
 void func_801A9ADC(EffectEntity *entity);
 
 static void func_801AA6AC(EffectEntity *entity);
 
-// EffectEntity reads the bytes from 0x60 to 0x8F as separate fields, but this task keeps a matrix and two vectors there.
+// EffectEntity reads the bytes from 0x60 to 0xE7 as separate fields, but this task keeps a matrix and vectors there.
 typedef struct {
     /** 0x00 */ u8 pad0[0x60];
     /** 0x60 */ MATRIX unk60;
     /** 0x80 */ SVECTOR unk80;
     /** 0x88 */ SVECTOR unk88;
+    /** 0x90 */ SVECTOR unk90[11];
 } func_801AA080_arg0;
 
 static void func_801A9778(EffectEntity *entity) {
@@ -90,7 +91,25 @@ static s32 func_801A9858(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_015/nonmatchings/effect_015_9778", func_801A9928);
+static void func_801A9928(EffectEntity *entity) {
+    SVECTOR offset;
+    SVECTOR rotated;
+    func_801AA080_arg0 *view = (func_801AA080_arg0 *)entity;
+    s16 angle = entity->unk124 * 204;
+
+    entity->pos = view->unk88;
+    entity->pos.vx += (view->unk80.vx - view->unk88.vx) * entity->unk124 / 10;
+    entity->pos.vy += (view->unk80.vy - view->unk88.vy) * entity->unk124 / 10;
+    entity->pos.vz += (view->unk80.vz - view->unk88.vz) * entity->unk124 / 10;
+    offset.vx = 0;
+    offset.vy = rsin(angle) / 3;
+    offset.vz = 0;
+    ApplyMatrixSV(&view->unk60, &offset, &rotated);
+    entity->pos.vx += rotated.vx;
+    entity->pos.vy += rotated.vy;
+    entity->pos.vz += rotated.vz;
+    view->unk90[entity->unk124] = entity->pos;
+}
 
 INCLUDE_ASM("asm/ovl/effect_015/nonmatchings/effect_015_9778", func_801A9ADC);
 
