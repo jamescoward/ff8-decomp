@@ -540,7 +540,7 @@ void port_effect_missing(const char *name) {
 /* A summon's effect runs at 0x80190000, and the battle starts it another way. So a fixture's effect takes the place
  * of a summon's when it is one, and of any other action's when it isn't. */
 int port_effect_load(int effect, int entity, int command, int ability) {
-    enum { SUMMON = 0xFE };
+    enum { DUEL = 11, SHOT = 14, BLUE_MAGIC = 15, SUMMON = 0xFE, FIRST_MONSTER = 3 };
     char name[16];
     const PsxOverlay *forced = NULL;
     effect_dead = 0;
@@ -548,7 +548,8 @@ int port_effect_load(int effect, int entity, int command, int ability) {
         snprintf(name, sizeof name, "mag%03d", port_scenario.effect);
         forced = psx_overlay_by_name(name);
     }
-    if (forced && (forced->vram == 0x80190000) == (command == SUMMON)) {
+    if (forced && (forced->vram == 0x80190000) == (command == SUMMON) && command != DUEL && command != SHOT &&
+        command != BLUE_MAGIC && (port_scenario.effect_monsters != 1 || entity >= FIRST_MONSTER)) {
         port_log("effect: number %d for number %d\n", port_scenario.effect, effect);
         effect = port_scenario.effect;
     }
