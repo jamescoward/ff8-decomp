@@ -7,6 +7,8 @@
 
 extern func_800B2A84_List D_801DB51C;
 
+extern func_800B2A84_List D_801E2A5C;
+
 extern BattleSpriteAnim D_801D4D88;
 
 #endif /* EFFECT_EFFECT_015_9778_H */
