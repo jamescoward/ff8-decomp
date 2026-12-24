@@ -7,6 +7,7 @@
 #include "effect.h"
 #include "effect/effect_110_0044.h"
 #include "effect/lib/fill.h"
+#include "psxsdk/inline_c.h"
 
 extern void *D_801CE434;
 
@@ -114,7 +115,7 @@ static void func_801A00B8(s16 arg0, MATRIX *arg1);
 void *func_801A012C(func_801A0B44_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 void *func_801A0604(func_801A0B44_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 static void *func_801A0B44(func_801A0B44_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
-s32 func_801A0BCC(EffectMesh *arg0, func_801A0BCC_arg1 *arg1);
+static s32 func_801A0BCC(EffectMesh *arg0, func_801A0BCC_arg1 *arg1);
 static void func_801A0D44(BattleEffectSlot *arg0, s32 arg1, SVECTOR *arg2);
 static s32 func_801A0E44(EffectMesh *arg0, u32 *arg1);
 static s32 func_801A0EDC(BattleEffectSlot *arg0);
@@ -174,7 +175,49 @@ static void *func_801A0B44(func_801A0B44_arg0 *arg0, u32 *arg1, s32 arg2, void *
     return func_801A0604(arg0, arg1, arg2, arg3);
 }
 
-INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A0BCC);
+static s32 func_801A0BCC(EffectMesh *arg0, func_801A0BCC_arg1 *arg1) {
+    EffectJoint *joints;
+    MATRIX *mtx;
+    u32 *list;
+    s16 *data;
+    s32 count;
+    s32 groups;
+    s32 joint;
+    s32 size;
+    s32 i;
+    s32 j;
+
+    joints = arg0->skeleton->joints;
+    list = arg0->parts;
+    count = *list++;
+    for (i = 0; i < count; i++) {
+        data = (s16 *)((u8 *)arg0->parts + *list++);
+        if (arg1->unk0 & (1 << i)) {
+            groups = *data++;
+            for (j = 0; j < groups; j++) {
+                joint = *data++;
+                size = *data++;
+                mtx = &joints[joint].mtx;
+                arg1->unk4 -= size;
+                if (arg1->unk4 <= 0) {
+                    arg1->unk4 = -arg1->unk4;
+                    data += arg1->unk4 * 3;
+                    SetRotMatrix(mtx);
+                    SetTransMatrix(mtx);
+                    arg1->unk10.vx = *data++;
+                    arg1->unk10.vy = *data++;
+                    arg1->unk10.vz = *data++;
+                    gte_ldv0(&arg1->unk10);
+                    gte_rt();
+                    gte_stsv(&arg1->unk8);
+                    return 1;
+                }
+                data += size * 3;
+            }
+        }
+    }
+    return 0;
+}
 
 static void func_801A0D44(BattleEffectSlot *arg0, s32 arg1, SVECTOR *arg2) {
     func_801A0EDC_scratch *scratch;
