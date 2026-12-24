@@ -12,6 +12,13 @@
 #include "effect/effect_093_B47C.h"
 
 typedef struct {
+    /** 0x00 */ u8 pad00[0x30];
+    /** 0x30 */ BattleEffectSlot unk30;
+    /** 0xCC */ u8 padCC[0x13C - 0xCC];
+    /** 0x13C */ s16 unk13C;
+} func_801ADE50_arg0;
+
+typedef struct {
     /** 0x00 */ u8 pad00[0x04];
     /** 0x04 */ s32 unk04;
     /** 0x08 */ s32 unk08;
@@ -161,7 +168,14 @@ void func_801ADE20(func_801ADE20_arg0 *arg0, s16 arg1) {
     func_801ADAF8(&arg0->unk30, arg0->unk13A, arg1);
 }
 
-INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_D458", func_801ADE50);
+void func_801ADE50(func_801ADE50_arg0 *arg0) {
+    BattleEffectSlot *slot = &arg0->unk30;
+    s16 scale = arg0->unk13C;
+
+    slot->unk02C.cv.r = D_800E3E80.r - (D_800E3E80.r * scale) / 0x1000;
+    slot->unk02C.cv.g = D_800E3E80.g - (D_800E3E80.g * scale) / 0x1000;
+    slot->unk02C.cv.b = D_800E3E80.b - (D_800E3E80.b * scale) / 0x1000;
+}
 
 static void func_801ADED8(func_801ADED8_arg0 *arg0, func_801ADED8_arg1 *arg1, u16 arg2) {
     BattleEffectSlot *slot = &arg0->parts.unk30;
