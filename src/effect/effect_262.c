@@ -3414,7 +3414,18 @@ void func_801A7BBC(void) {
     D_801E13F8 += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_262/nonmatchings/effect_262", func_801A7C50);
+void func_801A7C50(void) {
+    D_801E13D8_Struct_Unk44 *unk44 = D_801E13D8->unk44.ptr;
+    s32 divisor = D_801E13F8[1];
+    s16 x = unk44->unk10.halves.unk12[0] / divisor;
+    s16 y = unk44->unk10.halves.unk12[1] / divisor;
+    s16 z = unk44->unk10.halves.unk12[2] / divisor;
+
+    D_801E13F8 += 2;
+    unk44->unk10.halfArrays.unk18.halves[1] = -x;
+    unk44->unk10.halfArrays.unk18.halves[2] = -y;
+    unk44->unk10.halfArrays.unk18.halves[3] = -z;
+}
 
 void func_801A7D28(void) {
     u8 *list; // The match needs the local; indexing D_801E1484 directly changes the registers.
