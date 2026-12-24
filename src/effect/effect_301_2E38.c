@@ -6,6 +6,9 @@
 #include "effect/effect_301_20E0.h"
 #include "effect.h"
 #include "effect/lib/fill.h"
+#include "effect/lib/rot.h"
+#include "battle/bc_object16.h"
+#include "peripherals/vibration.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object14.h"
 #include "effect/effect_301_2E38.h"
@@ -48,16 +51,37 @@ typedef struct {
 } func_801A3258_arg1;
 
 typedef struct {
-    /** 0x000 */ u8 pad0[0xAC];
+    /** 0x000 */ func_800B2A84_Node node;
+    /** 0x00C */ s16 unkC;
+    /** 0x00E */ u8 padE[0x2];
+    /** 0x010 */ s32 unk10;
+    /** 0x014 */ SVECTOR unk14;
+    /** 0x01C */ s32 unk1C[36];
     /** 0x0AC */ func_801A3258_arg1 unkAC[128];
     /** 0x4AC */ u8 unk4AC[0x960];
     /** 0xE0C */ func_801A3258_arg1 *unkE0C;
+    /** 0xE10 */ CVECTOR unkE10;
+} func_801A4660_arg0;
+
+typedef struct {
+    /** 0x0000 */ func_801A4660_arg0 unk0;
+    /** 0x0E14 */ func_801A4188_arg0 unkE14[32];
+    /** 0x1194 */ func_801A4320_arg0 unk1194[32];
+    /** 0x1494 */ u8 unk1494[0x4D70];
+    /** 0x6204 */ u8 unk6204[2][0x10000];
 } D_801A6F88_Struct;
 
 typedef struct {
-    /** 0x00 */ s32 unk0;
+    /** 0x00 */ BattleEffectPrim unk0;
+    /** 0x58 */ MATRIX unk58;
+    /** 0x78 */ MATRIX unk78;
+} func_801A4188_work;
+
+typedef struct {
+    /** 0x00 */ s16 *unk0;
     /** 0x04 */ s32 unk4;
-    /** 0x08 */ s32 unk8;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
     /** 0x10 */ s16 unk10;
@@ -68,7 +92,7 @@ typedef struct {
     /** 0x6C */ s32 unk6C;
     /** 0x70 */ s32 unk70;
     /** 0x74 */ s32 unk74;
-    /** 0x78 */ s32 unk78;
+    /** 0x78 */ s16 *unk78;
     /** 0x7C */ u32 *unk7C;
     /** 0x80 */ s32 unk80;
     /** 0x84 */ s32 unk84;
@@ -76,6 +100,10 @@ typedef struct {
 
 extern func_800B2A84_List D_801A6F14;
 extern func_800B2A84_List D_801A6F24;
+extern func_800B2A84_List D_801A6F34;
+extern EffectPoseModel D_801A64F4;
+extern s32 D_801A639C[];
+extern u8 D_801A4C60[];
 extern s16 *D_801A6F84;
 
 extern BattleSpriteAnim D_801A61A0;
@@ -95,13 +123,16 @@ void func_801A3258(BattleSpritePrim *arg0, func_801A3258_arg1 *arg1);
 s32 func_801A3CE0(EffectMesh *arg0, func_801A3CE0_arg1 *arg1, s32 arg2);
 s32 func_801A4188(func_801A4188_arg0 *arg0);
 s32 func_801A4320(func_801A4320_arg0 *arg0);
+s32 func_801A4660(func_801A4660_arg0 *arg0);
 s32 func_801A48B4(func_801A48B4_arg0 *arg0);
+void func_801A3E90(func_801A3CE0_arg1 *arg0);
+s32 func_801A34DC(func_801A3CE0_arg1 *arg0, s32 arg1);
 
 INCLUDE_ASM("asm/ovl/effect_301/nonmatchings/effect_301_2E38", func_801A2E38);
 
 INCLUDE_ASM("asm/ovl/effect_301/nonmatchings/effect_301_2E38", func_801A3258);
 
-void func_801A33A0(D_801A6F88_Struct *arg0) {
+void func_801A33A0(func_801A4660_arg0 *arg0) {
     BattleSpritePrim *work;
     func_801A3258_arg1 *entry;
     s32 i;
@@ -121,7 +152,7 @@ void func_801A33A0(D_801A6F88_Struct *arg0) {
 
 #ifdef NON_MATCHING
 void func_801A343C(s16 arg0, s16 arg1, s16 arg2) {
-    D_801A6F88_Struct *base = D_801A6F80;
+    func_801A4660_arg0 *base = &D_801A6F80->unk0;
     func_801A3258_arg1 *entry = base->unkE0C;
     func_801A3258_arg1 *next;
     u8 index = base->unk4AC[arg2];
@@ -158,7 +189,38 @@ INCLUDE_ASM("asm/ovl/effect_301/nonmatchings/effect_301_2E38", func_801A343C);
 
 INCLUDE_ASM("asm/ovl/effect_301/nonmatchings/effect_301_2E38", func_801A34DC);
 
-INCLUDE_ASM("asm/ovl/effect_301/nonmatchings/effect_301_2E38", func_801A3CE0);
+s32 func_801A3CE0(EffectMesh *arg0, func_801A3CE0_arg1 *arg1, s32 arg2) {
+    s32 *part = (s32 *)arg0->parts;
+    EffectJoint *joints = arg0->skeleton->joints;
+    s32 parts = *part++;
+    s32 i;
+    s32 j;
+    s32 count;
+    s32 bit;
+    MATRIX *mtx;
+
+    for (i = 0; i < parts; i++) {
+        arg1->unk78 = (s16 *)((u8 *)arg0->parts + *part++);
+        bit = 1 << i;
+        if (arg1->unk18 & bit) {
+            arg1->unk84 = arg1->unk4;
+            count = *arg1->unk78++;
+            for (j = 0; j < count; j++) {
+                mtx = &joints[*arg1->unk78++].mtx;
+                gte_SetRotMatrix(mtx);
+                gte_SetTransMatrix(mtx);
+                func_801A3E90(arg1);
+            }
+            arg1->unk78 = (s16 *)(((s32)arg1->unk78 + 3) & ~3); // round the address up to a word
+            arg1->unk8 = *arg1->unk78++;
+            arg1->unkA = *arg1->unk78;
+            arg1->unk78 += 5;
+            arg1->unk0 = arg1->unk78;
+            arg2 = func_801A34DC(arg1, arg2);
+        }
+    }
+    return arg2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_301/nonmatchings/effect_301_2E38", func_801A3E90);
 
@@ -190,7 +252,36 @@ void func_801A4094(BattleEffectSlot *arg0, s32 arg1, s32 arg2, s32 arg3) {
 INCLUDE_ASM("asm/ovl/effect_301/nonmatchings/effect_301_2E38", func_801A4094);
 #endif
 
-INCLUDE_ASM("asm/ovl/effect_301/nonmatchings/effect_301_2E38", func_801A4188);
+s32 func_801A4188(func_801A4188_arg0 *arg0) {
+    func_801A4188_work *work = func_800B3698(sizeof(func_801A4188_work));
+    BattleEffectPrim *prim;
+
+    effectMatrixSetRotY(arg0->unk19 * 16, &work->unk78);
+    effectMatrixSetRotX(arg0->unk18 * 16, &work->unk58);
+    MulMatrix(&work->unk58, &work->unk78);
+    work->unk58.t[0] = arg0->unkC.vx;
+    work->unk58.t[1] = arg0->unkC.vy;
+    work->unk58.t[2] = arg0->unkC.vz;
+    CompMatrix(&D_800F02C8, &work->unk58, &work->unk58);
+    SetRotMatrix(&work->unk58);
+    SetTransMatrix(&work->unk58);
+    prim = &work->unk0;
+    prim->dispatch = D_801A639C;
+    prim->flags = 0;
+    D_801A6F68 = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801A6F68);
+    func_800B36B8(sizeof(func_801A4188_work));
+    arg0->unk18 += arg0->unk1A;
+    arg0->unk19 += arg0->unk1B;
+    arg0->unkC.vx += arg0->unk14 * 16;
+    arg0->unkC.vz += arg0->unk16 * 16;
+    arg0->unkC.vy += arg0->unk15 * 4;
+    if (arg0->unkC.vy >= 0) {
+        arg0->unk15 = -arg0->unk15 >> 1;
+    }
+    arg0->unk15 += arg0->unk17;
+    arg0->unkC.pad++;
+    return arg0->unkC.pad >= 16 ? 2 : 0;
+}
 
 s32 func_801A4320(func_801A4320_arg0 *arg0) {
     BattleSpritePrim *prim;
@@ -251,7 +342,50 @@ void func_801A455C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_301/nonmatchings/effect_301_2E38", func_801A4660);
 
-INCLUDE_ASM("asm/ovl/effect_301/nonmatchings/effect_301_2E38", func_801A48B4);
+s32 func_801A48B4(func_801A48B4_arg0 *arg0) {
+    func_801A4660_arg0 *task;
+    s32 count;
+
+    if (arg0->unk10) {
+        arg0->unk10 = 0;
+        D_801A6F68 = D_801A6F80->unk6204[0];
+    } else {
+        arg0->unk10 = 1;
+        D_801A6F68 = D_801A6F80->unk6204[1];
+    }
+    D_801A6F10->flags |= BATTLE_SLOT_FLAG_UNK04 | BATTLE_SLOT_FLAG_UNK08;
+    if (arg0->unkC == 1) {
+        if (arg0->unkF == 0) {
+            arg0->unkF = 1;
+            func_800B2A00(&D_801A6F34, &D_801A6F80->unk0, sizeof(D_801A6F80->unk0), 1);
+            func_800B2A00(&D_801A6F24, D_801A6F80->unkE14, sizeof(D_801A6F80->unkE14[0]), 32);
+            func_800B2A00(&D_801A6F14, D_801A6F80->unk1194, sizeof(D_801A6F80->unk1194[0]), 32);
+            task = func_800B2A84(&D_801A6F34, func_801A4660);
+            effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
+            effectFillWords((s32 *)task->unk4AC, -1, sizeof(task->unk4AC) / sizeof(s32));
+            task->unk10 = startVibration(D_801A4C60, 1, 0x80);
+            effectPoseInit(&D_801A64F4, task->unk1C, sizeof(task->unk1C));
+            func_800C6DEC(D_801A6F10, &task->unk14);
+            task->unkE10 = D_801A6F10->unk02C.cv;
+            task->unk14.vy = 0;
+        }
+    }
+    if (arg0->unkF) {
+        count = func_800B2B68(&D_801A6F34);
+        func_800B2B68(&D_801A6F24);
+        func_800B2B68(&D_801A6F14);
+        // The match needs unkF tested again.
+        if (arg0->unkF && count == 0) {
+            D_800EF2D0[0].flags = (D_800EF2D0[0].flags & ~BATTLE_SLOT_FLAG_UNK04) | (D_801A6F70 & BATTLE_SLOT_FLAG_UNK04);
+            D_800EF2D0[1].flags = (D_800EF2D0[1].flags & ~BATTLE_SLOT_FLAG_UNK04) | (D_801A6F74 & BATTLE_SLOT_FLAG_UNK04);
+            D_800EF2D0[2].flags = (D_800EF2D0[2].flags & ~BATTLE_SLOT_FLAG_UNK04) | (D_801A6F78 & BATTLE_SLOT_FLAG_UNK04);
+            D_801A6F10->flags &= ~(BATTLE_SLOT_FLAG_UNK04 | BATTLE_SLOT_FLAG_UNK08);
+            return 2;
+        }
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 func_800B2A84_List *func_801A4B2C(EffectAnimSet *arg0) {
     func_801A48B4_arg0 *task;
