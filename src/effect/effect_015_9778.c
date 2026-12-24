@@ -8,6 +8,7 @@
 #include "effect/lib/aim.h"
 #include "effect/lib/bankclear.h"
 #include "effect/lib/rotz.h"
+#include "effect/lib/sprite.h"
 #include "effect/lib/step.h"
 #include "effect/lib/entity.h"
 #include "effect/lib/tables.h"
@@ -30,7 +31,11 @@ static s32 func_801AA7E4(EffectEntity *entity);
 
 static s32 func_801A9858(EffectEntity *entity);
 
-s32 func_801AA24C(EffectEntity *entity);
+static s32 func_801AA24C(EffectEntity *entity);
+
+void func_801A9928(EffectEntity *entity);
+
+void func_801A9ADC(EffectEntity *entity);
 
 static void func_801AA6AC(EffectEntity *entity);
 
@@ -127,10 +132,45 @@ static void func_801AA1D8(EffectEntity *entity) {
     }
 }
 
-void func_801AA244(void) {
+static void func_801AA244(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_015/nonmatchings/effect_015_9778", func_801AA24C);
+static s32 func_801AA24C(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801AA080, func_801AA1D8, func_801AA244 };
+
+    handlers[entity->pc](entity);
+    func_801A9928(entity);
+    effectDrawSprite(entity);
+    entity->unk126 = (entity->unk126 + 0x180) & 0xFFF;
+    func_801A9ADC(entity);
+    entity->unk124++;
+    if (entity->unk124 > 10) {
+        entity->unk124 = 10;
+    }
+    entity->unk12A++;
+    if (entity->unk12A < 10) {
+        entity->unk128 = entity->unk12A - 6;
+        if (entity->unk128 <= 0) {
+            entity->unk128 = 1;
+        }
+    } else {
+        entity->unk12A = 10;
+        entity->unk128++;
+        if (entity->unk128 > 10) {
+            entity->unk128 = 10;
+        }
+    }
+    func_801A9778(entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801AA3AC(EffectEntity *entity) {
     EffectEntity *child;
