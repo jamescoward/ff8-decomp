@@ -1128,7 +1128,12 @@ INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B29DC);
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B2B70);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B2BE8);
+void func_801B2BE8(EffectEntity *entity) {
+    if (D_801B34CC->unk48 == 1) {
+        func_800BFE1C(&entity->animSet->anims[entity->unk02A].parts[entity->unk02B]);
+        entity->pc++;
+    }
+}
 
 void func_801B2C68(EffectEntity *entity) {
     if (entity->wait == 0 || D_801B34CC->unk4C == 1) {

@@ -7,6 +7,7 @@
 #include "effect/lib/step.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_037_C26C.h"
+#include "effect/lib/common.h"
 
 void func_801AC29C(SVECTOR *arg0);
 
@@ -27,7 +28,30 @@ static void func_801AC26C(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801AC29C);
+void func_801AC29C(SVECTOR *arg0) {
+    MATRIX unused;
+    DVECTOR sxy;
+    u32 *ot = D_800FA5E8->ot;
+    LINE_F2 *line;
+
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_ldv0(arg0);
+    gte_rtps();
+    gte_stsxy(&sxy);
+    line = g_effectPrimCursor;
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, sxy.vx - 8, sxy.vy - 8, sxy.vx + 8, sxy.vy + 8);
+    AddPrim(ot, line);
+    line++;
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, sxy.vx + 8, sxy.vy - 8, sxy.vx - 8, sxy.vy + 8);
+    AddPrim(ot, line);
+    line++;
+    g_effectPrimCursor = line;
+}
 
 static void func_801AC42C(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
     SVECTOR pos;

@@ -11,6 +11,8 @@
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
 #include "battle/bc_object16.h"
+#include "battle/bc_object13.h"
+#include "battle/bc_object11.h"
 
 typedef struct {
     /** 0x00 */ s32 words[4];
@@ -516,7 +518,22 @@ void func_80193A68(D_801B3C64_Struct *arg0) {
     D_8019B358 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80193AA8);
+void func_80193AA8(s32 arg0) {
+    D_801B3C64_Entry *entry = &D_801B3C64->unk8[D_801B3C64->unk4];
+
+    if (entry->unk0 < 3) {
+        func_800BB084(entry->unk4);
+        D_801B3C64->unk1 = entry->unk0;
+    } else if (entry->unk0 < 5) {
+        D_801B3C64->unk2 = 0;
+        func_800C49A8(entry->unk4, &D_801B3C64->unk2);
+        D_801B3C64->unk1 = entry->unk0 - 3;
+    } else {
+        D_801B3C64->unk1 = 0;
+    }
+    D_801B3C64->unk4++;
+    D_801B3C64->unk0 = 0;
+}
 
 void func_80193B78(s16 arg0, u8 *arg1, s16 arg2) {
     D_801B3C64_Struct *queue = D_801B3C64;
@@ -617,7 +634,22 @@ void func_80194424(MATRIX *arg0) {
     arg0->t[2] += D_800F02C8.t[2];
 }
 
-INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_801944D0);
+void func_801944D0(s32 arg0, s32 arg1) {
+    s32 dx;
+    s32 dy;
+    s32 dz;
+    s32 sine;
+    s32 cosine;
+
+    dy = (D_800E3D70.vy - D_800E3D78.vy) * arg1 >> 12;
+    dx = (D_800E3D70.vx - D_800E3D78.vx) * arg1 >> 12;
+    dz = (D_800E3D70.vz - D_800E3D78.vz) * arg1 >> 12;
+    D_800E3D70.vy = D_800E3D78.vy + dy;
+    sine = rsin(arg0);
+    cosine = rcos(arg0);
+    D_800E3D70.vx = D_800E3D78.vx + ((dx * cosine - dz * sine) >> 12);
+    D_800E3D70.vz = D_800E3D78.vz + ((dx * sine + dz * cosine) >> 12);
+}
 
 INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80194604);
 

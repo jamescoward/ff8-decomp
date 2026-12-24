@@ -8,6 +8,7 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_074_BA54.h"
 #include "effect/lib/particle.h"
+#include "effect/lib/common.h"
 
 void func_801AC564(EffectDrawScript *script);
 
@@ -130,7 +131,30 @@ INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AD478);
 
 INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AD558);
 
-INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AD5B0);
+void func_801AD5B0(SVECTOR *arg0) {
+    MATRIX unused;
+    DVECTOR sxy;
+    u32 *ot = D_800FA5E8->ot;
+    LINE_F2 *line;
+
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_ldv0(arg0);
+    gte_rtps();
+    gte_stsxy(&sxy);
+    line = g_effectPrimCursor;
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, sxy.vx - 8, sxy.vy - 8, sxy.vx + 8, sxy.vy + 8);
+    AddPrim(ot, line);
+    line++;
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, sxy.vx + 8, sxy.vy - 8, sxy.vx - 8, sxy.vy + 8);
+    AddPrim(ot, line);
+    line++;
+    g_effectPrimCursor = line;
+}
 
 static void func_801AD740(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
     SVECTOR pos;
@@ -283,7 +307,12 @@ void func_801AF75C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AF764);
 
-INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AF7B8);
+void func_801AF7B8(EffectEntity *entity) {
+    if (D_801AFED4->unk48 == 1) {
+        func_800BFE1C(&entity->animSet->anims[entity->unk02A].parts[entity->unk02B]);
+        entity->pc++;
+    }
+}
 
 void func_801AF838(EffectEntity *entity) {
     if (entity->wait == 0 || D_801AFED4->unk4C == 1) {

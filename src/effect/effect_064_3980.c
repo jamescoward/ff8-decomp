@@ -8,6 +8,8 @@
 #include "effect/effect_064_3980.h"
 #include "effect/gte_func_801A459C.h"
 
+extern BattleEffectSlot *D_801AAEF4;
+
 #define FUNC_801A459C_POINT_UNK6_FLAG_1 0x1
 #define FUNC_801A459C_POINT_UNK6_FLAG_2 0x2
 #define FUNC_801A459C_POINT_UNK6_FLAG_4 0x4
@@ -75,7 +77,25 @@ void func_801A459C(s16 **arg0, func_801A459C_point **arg1, func_801A459C_arg2 *a
 
 INCLUDE_ASM("asm/ovl/effect_064/nonmatchings/effect_064_3980", func_801A46F4);
 
-INCLUDE_ASM("asm/ovl/effect_064/nonmatchings/effect_064_3980", func_801A48C4);
+void func_801A48C4(s32 arg0, s32 arg1, SVECTOR *arg2) {
+    SVECTOR pos;
+    EffectJoint *parent;
+    EffectJoint *joints = D_801AAEF4->unk060.mesh->skeleton->joints;
+    EffectJoint *joint = &joints[arg0];
+
+    *(s32 *)&pos = 0; // vx and vy
+    if (joint->unk000 >= 0) {
+        parent = joints + joint->unk000;
+        pos.vz = parent->unk002 * arg1 >> 12;
+    } else {
+        pos.vz = 0;
+    }
+    SetRotMatrix(&joint->mtx);
+    SetTransMatrix(&joint->mtx);
+    gte_ldv0(&pos);
+    gte_rt();
+    gte_stsv(arg2);
+}
 
 INCLUDE_ASM("asm/ovl/effect_064/nonmatchings/effect_064_3980", func_801A499C);
 
@@ -107,7 +127,18 @@ INCLUDE_ASM("asm/ovl/effect_064/nonmatchings/effect_064_3980", func_801A567C);
 
 INCLUDE_ASM("asm/ovl/effect_064/nonmatchings/effect_064_3980", func_801A5BB8);
 
-INCLUDE_ASM("asm/ovl/effect_064/nonmatchings/effect_064_3980", func_801A5C44);
+POLY_F4 *func_801A5C44(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
+    arg4->x1 = arg4->x3 = 320;
+    arg4->y2 = arg4->y3 = 216;
+    setPolyF4(arg4);
+    setSemiTrans(arg4, 1);
+    arg4->y0 = arg4->y1 = arg4->x2 = arg4->x0 = 0;
+    arg4->r0 = arg0 * arg3 >> 12;
+    arg4->g0 = arg1 * arg3 >> 12;
+    arg4->b0 = arg2 * arg3 >> 12;
+    addPrim(&D_800FA5E8->frontOT[3], arg4);
+    return arg4 + 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_064/nonmatchings/effect_064_3980", func_801A5D00);
 

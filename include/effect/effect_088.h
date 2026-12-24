@@ -2,6 +2,7 @@
 #define EFFECT_EFFECT_088_H
 
 #include "common.h"
+#include "psxsdk/libgte.h"
 
 s32 func_801A028C(s16 arg0);
 
@@ -20,5 +21,9 @@ void func_801A052C(void);
 void func_801A0590(void);
 
 void func_801A05F0(void);
+
+void effectMatrixIdentity(MATRIX *m);
+
+void effectMatrixRotX(MATRIX *m, s32 angle);
 
 #endif /* EFFECT_EFFECT_088_H */

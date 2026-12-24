@@ -299,7 +299,53 @@ static s32 func_801A7974(D_801B45C4_Node *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801A7BC8);
+s32 func_801A7BC8(D_801B45C4_Node *arg0) {
+    DR_TPAGE *prim;
+    func_801A7974_sprite *sprite;
+    s32 i;
+    s32 j;
+    s32 base;
+    DISPENV *disp;
+
+    if (arg0->unkC > 0) {
+        prim = (DR_TPAGE *)D_800FA5F0;
+        prim->tag = 0x01000000;
+        prim->code[0] = _get_mode(0, 1, 0x20);
+        addPrim(D_800FA5E8->ot, prim);
+        sprite = (func_801A7974_sprite *)(prim + 1);
+        disp = &D_800FA5C0[D_800E3F78 ^ 1];
+        base = GetTPage(2, 0, disp->disp.x, disp->disp.y);
+        for (i = 0; i < 10; i++) {
+            for (j = 0; j < 7; j++) {
+                sprite->tag = 0x04000000;
+                sprite->code = 0x66808080;
+                sprite->x0 = i * 32;
+                sprite->y0 = j * 32;
+                if (i & 1) {
+                    sprite->u0 = 32;
+                } else {
+                    sprite->u0 = 0;
+                }
+                sprite->v0 = j * 32;
+                sprite->w = sprite->h = 32;
+                addPrim(D_800FA5E8->ot, sprite);
+                sprite++;
+            }
+            j = base + i / 2;
+            prim = (DR_TPAGE *)sprite;
+            prim->tag = 0x01000000;
+            prim->code[0] = _get_mode(0, 1, j);
+            addPrim(D_800FA5E8->ot, prim);
+            sprite = (func_801A7974_sprite *)(prim + 1);
+        }
+        D_800FA5F0 = (s32)sprite;
+    }
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unkC++;
+        return (arg0->unkC >= arg0->unkE) * 2;
+    }
+    return 0;
+}
 
 void func_801A7E04(s32 arg0, s16 arg1) {
     D_801B45C4_Node *task;

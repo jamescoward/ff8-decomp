@@ -11,6 +11,19 @@
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
 #include "battle/bc_object16.h"
+#include "battle/bc_object13.h"
+#include "battle/bc_object11.h"
+
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ s16 unk4;
+} func_801A5B28_vec;
+
+typedef struct {
+    /** 0x0 */ func_801A5B28_vec unk0;
+    /** 0x6 */ func_801A5B28_vec unk6;
+} func_801A5B28_arg0;
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -538,7 +551,22 @@ void func_801A53E0(D_801B6D20_Struct *arg0) {
     D_801A7274 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A5420);
+void func_801A5420(s32 arg0) {
+    D_801B6D20_Entry *entry = &D_801B6D20->unk8[D_801B6D20->unk4];
+
+    if (entry->unk0 < 3) {
+        func_800BB084(entry->unk4);
+        D_801B6D20->unk1 = entry->unk0;
+    } else if (entry->unk0 < 5) {
+        D_801B6D20->unk2 = 0;
+        func_800C49A8(entry->unk4, &D_801B6D20->unk2);
+        D_801B6D20->unk1 = entry->unk0 - 3;
+    } else {
+        D_801B6D20->unk1 = 0;
+    }
+    D_801B6D20->unk4++;
+    D_801B6D20->unk0 = 0;
+}
 
 void func_801A54F0(s16 arg0, u8 *arg1, s16 arg2) {
     D_801B6D20_Struct *queue = D_801B6D20;
@@ -646,7 +674,22 @@ INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A595C);
 
 INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A5A18);
 
-INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A5B28);
+void func_801A5B28(func_801A5B28_arg0 *arg0, func_801A5B28_arg0 *arg1, s32 arg2) {
+    gte_lddp(0x1000 - arg2);
+    gte_ldsv(&arg0->unk0);
+    gte_gpf1();
+    gte_lddp(arg2);
+    gte_ldsv(&arg1->unk0);
+    gte_gpl1();
+    gte_stsv(&D_800E3D78);
+    gte_lddp(0x1000 - arg2);
+    gte_ldsv(&arg0->unk6);
+    gte_gpf1();
+    gte_lddp(arg2);
+    gte_ldsv(&arg1->unk6);
+    gte_gpl1();
+    gte_stsv(&D_800E3D70);
+}
 
 INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A5C20);
 

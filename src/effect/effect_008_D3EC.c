@@ -764,7 +764,12 @@ static void func_801AF8A8(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801AF904);
+void func_801AF904(EffectEntity *entity) {
+    if (effectDrawScriptRun((EffectDrawScript *)entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801AF94C(EffectEntity *entity) {
 }
@@ -1075,7 +1080,12 @@ INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B2D94);
 
 INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B2F08);
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B2F80);
+void func_801B2F80(EffectEntity *entity) {
+    if (D_801B376C->unk48 == 1) {
+        func_800BFE1C(&entity->animSet->anims[entity->unk02A].parts[entity->unk02B]);
+        entity->pc++;
+    }
+}
 
 void func_801B3000(EffectEntity *entity) {
     if (entity->wait == 0 || D_801B376C->unk4C == 1) {

@@ -68,7 +68,20 @@ void func_801A10B4(s32 *arg0, s32 *arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_103/nonmatchings/effect_103_10B4", func_801A10E0);
+void func_801A10E0(s16 arg0, MATRIX *arg1, s16 arg2) {
+    s32 sine = rsin(arg0) * arg2 >> 12;
+    s32 cosine = rcos(arg0) * arg2 >> 12;
+
+    arg1->m[0][0] = cosine;
+    arg1->m[0][1] = 0;
+    arg1->m[0][2] = sine;
+    arg1->m[1][0] = 0;
+    arg1->m[1][1] = arg2;
+    arg1->m[1][2] = 0;
+    arg1->m[2][0] = -sine;
+    arg1->m[2][1] = 0;
+    arg1->m[2][2] = cosine;
+}
 
 INCLUDE_ASM("asm/ovl/effect_103/nonmatchings/effect_103_10B4", func_801A1180);
 

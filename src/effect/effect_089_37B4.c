@@ -8,6 +8,10 @@
 #include "effect/effect_089_37B4.h"
 #include "battle/bc_object1.h"
 #include "psxsdk/inline_c.h"
+#include "battle/bc_object13.h"
+#include "battle/bc_object11.h"
+
+extern s32 D_801C8594[];
 
 #define FUNC_801A536C_GTE_FLAGS 0x60000
 
@@ -54,7 +58,22 @@ void func_801A37B4(D_801C8410_Struct *arg0) {
     D_801C8410->unk2 = 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A37EC);
+void func_801A37EC(s32 arg0) {
+    D_801C8410_Entry *entry = &D_801C8410->unk8[D_801C8410->unk4];
+
+    if (entry->unk0 < 3) {
+        func_800BB084(entry->unk4);
+        D_801C8410->unk1 = entry->unk0;
+    } else if (entry->unk0 < 5) {
+        D_801C8410->unk2 = 0;
+        func_800C49A8(entry->unk4, &D_801C8410->unk2);
+        D_801C8410->unk1 = entry->unk0 - 3;
+    } else {
+        D_801C8410->unk1 = 0;
+    }
+    D_801C8410->unk4++;
+    D_801C8410->unk0 = 0;
+}
 
 void func_801A38BC(s16 arg0, u8 *arg1, s16 arg2) {
     D_801C8410_Struct *queue = D_801C8410;
@@ -168,15 +187,37 @@ static s32 func_801A3C5C(BattleEffectSlot *arg0, func_800BB368_out *arg1, u32 ar
     return arg2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A3D54);
+void func_801A3D54(void) {
+    s32 i;
+
+    for (i = 0; i < 7; i++) {
+        D_801C8594[i] = D_800EF2D0[i].flags;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A3D8C);
 
 INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A3DCC);
 
-INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A3E2C);
+void func_801A3E2C(void) {
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A3E68);
+    for (i = 0; i < 3; i++) {
+        if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+            D_800EF2D0[i].flags |= BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
+
+void func_801A3E68(void) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+            D_800EF2D0[i].flags = (D_800EF2D0[i].flags & ~BATTLE_SLOT_FLAG_UNK04) | (D_801C8594[i] & BATTLE_SLOT_FLAG_UNK04);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A3EC0);
 
@@ -203,7 +244,18 @@ INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A486C);
 
 INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A49C0);
 
-INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A4A40);
+POLY_F4 *func_801A4A40(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
+    arg4->x1 = arg4->x3 = 320;
+    arg4->y2 = arg4->y3 = 216;
+    setPolyF4(arg4);
+    setSemiTrans(arg4, 1);
+    arg4->y0 = arg4->y1 = arg4->x2 = arg4->x0 = 0;
+    arg4->r0 = arg0 * arg3 >> 12;
+    arg4->g0 = arg1 * arg3 >> 12;
+    arg4->b0 = arg2 * arg3 >> 12;
+    addPrim(&D_800FA5E8->frontOT[3], arg4);
+    return arg4 + 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A4AFC);
 
