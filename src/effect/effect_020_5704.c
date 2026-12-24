@@ -37,13 +37,14 @@ typedef struct {
     /** 0x74 */ SVECTOR unk74[2];
 } func_801A5AD4_arg0;
 
-// EffectEntity has bytes at 0x60 and a pointer at 0x70, where this entity keeps a vector and a
-// counter.
+// EffectEntity has bytes at 0x60 and a pointer at 0x70, where this entity keeps a vector and
+// two counters.
 typedef struct {
     /** 0x00 */ u8 pad0[0x60];
     /** 0x60 */ SVECTOR unk60;
     /** 0x68 */ u8 pad68[0x70 - 0x68];
     /** 0x70 */ s16 unk70;
+    /** 0x72 */ s16 unk72;
 } func_801A6558_arg0;
 
 // EffectEntity has an SVECTOR at 0x30, where a func_801A2B3C task keeps a pointer in the second half.
@@ -69,7 +70,7 @@ static void func_801A5E40(EffectEntity *entity);
 static void func_801A5E6C(EffectEntity *entity);
 void func_801A5EB4(EffectEntity *entity);
 static s32 func_801A5EBC(EffectEntity *entity);
-void func_801A5F88(EffectEntity *entity);
+static void func_801A5F88(EffectEntity *entity);
 void func_801A6130(EffectEntity *entity);
 static void func_801A6498(EffectEntity *entity);
 static void func_801A6558(EffectEntity *entity);
@@ -292,7 +293,30 @@ static s32 func_801A5EBC(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A5F88);
+static void func_801A5F88(EffectEntity *entity) {
+    func_801A6558_arg0 *script = (func_801A6558_arg0 *)entity;
+    EffectEntity *task;
+    SVECTOR *offset;
+    s32 i;
+
+    if (D_801D02EC[script->unk72] == entity->unk024) {
+        script->unk72++;
+        for (i = 0; i < 4; i++) {
+            offset = &D_801D028C[rand() % 12];
+            task = effectSpawnTask(&D_801D1AE0, func_801A5EBC, 0x78, entity);
+            task->pos = entity->pos;
+            task->pos.vx += offset->vx;
+            task->pos.vy += offset->vy;
+            task->pos.vz += offset->vz;
+            task->pos.vx += (rand() & 0xFF) - 0x80;
+            task->pos.vy += (rand() & 0xFF) - 0x80;
+            task->pos.vz += (rand() & 0xFF) - 0x80;
+            if (i & 1) {
+                task->pos.vx *= -1;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A6130);
 

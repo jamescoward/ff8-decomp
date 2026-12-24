@@ -8,6 +8,10 @@
 
 extern EffectTintStep D_801D027C[];
 
+extern SVECTOR D_801D028C[];
+
+extern s16 D_801D02EC[];
+
 extern func_800B2A84_List D_801D0810;
 
 extern func_800B2A84_List D_801D05A0;
