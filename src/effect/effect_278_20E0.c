@@ -147,6 +147,34 @@ typedef struct {
     /** 0x0C */ u32 unkC;
     /** 0x10 */ u32 unk10;
     /** 0x14 */ u32 unk14;
+} func_801A663C_rec;
+
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ u16 unk18;
+    /** 0x1A */ u16 unk1A;
+    /** 0x1C */ u32 unk1C;
+    /** 0x20 */ u16 unk20;
+    /** 0x22 */ u16 unk22;
+    /** 0x24 */ u32 unk24;
+} func_801A663C_packet;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ u32 unk14;
     /** 0x18 */ u32 unk18;
 } func_801A3F6C_rec;
 
@@ -1459,7 +1487,92 @@ static s32 func_801A4E14(func_801A4E14_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A4FE0);
+void *func_801A4FE0(BattleSpritePrim *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    BattleSprite *sprite = arg0->sprites;
+    s32 count = arg0->spriteCount;
+    POLY_FT4 *p = arg3;
+    s32 i;
+    s32 flags;
+    s32 w;
+    s32 h;
+    s32 uv;
+
+    for (i = 0; i < count; i++, sprite++) {
+        arg0->m.m[2][1] = 0;
+        arg0->m.m[2][0] = 0;
+        arg0->m.m[1][2] = 0;
+        arg0->m.m[1][0] = 0;
+        arg0->m.m[0][2] = 0;
+        arg0->m.m[0][1] = 0;
+        arg0->m.m[2][2] = ONE;
+        flags = sprite->flags;
+        arg0->m.m[0][0] = sprite->scaleX;
+        arg0->m.m[1][0] = 0;
+        arg0->m.m[0][1] = 0;
+        arg0->m.m[1][1] = sprite->scaleY;
+        w = sprite->w;
+        h = sprite->h;
+        arg0->corners[2].vx = -(w << 3);
+        arg0->corners[0].vx = -(w << 3);
+        arg0->corners[3].vx = w << 3;
+        arg0->corners[1].vx = w << 3;
+        arg0->corners[1].vy = -(h << 3);
+        arg0->corners[0].vy = -(h << 3);
+        arg0->corners[3].vy = h << 3;
+        arg0->corners[2].vy = h << 3;
+        arg0->m.t[0] = (sprite->x << 4) + (w << 3);
+        arg0->m.t[1] = (sprite->y << 4) + (h << 3);
+        arg0->m.t[2] = 0;
+        gte_SetRotMatrix(&arg0->mtx);
+        gte_ldclmv(&arg0->m.m[0][0]);
+        gte_rtir();
+        setlen(p, 9);
+        // The sprite's first two words are laid out like the packet's colour and texture words.
+        *(u32 *)&p->r0 = *(u32 *)&sprite->w;
+        gte_stclmv(&arg0->m.m[0][0]);
+        gte_ldclmv(&arg0->m.m[0][1]);
+        gte_rtir();
+        *(u32 *)&p->u0 = *(u32 *)&sprite->u;
+        gte_stclmv(&arg0->m.m[0][1]);
+        gte_ldclmv(&arg0->m.m[0][2]);
+        gte_rtir();
+        p->u2 = sprite->u;
+        gte_stclmv(&arg0->m.m[0][2]);
+        gte_SetTransMatrix(&arg0->mtx);
+        gte_ldlv0(arg0->m.t);
+        gte_rt();
+        p->v1 = sprite->v;
+        gte_stlvnl(arg0->m.t);
+        gte_SetRotMatrix(&arg0->m);
+        gte_SetTransMatrix(&arg0->m);
+        gte_ldv3(&arg0->corners[0], &arg0->corners[1], &arg0->corners[2]);
+        gte_rtpt();
+        uv = sprite->u + w;
+        if (uv > 0xFF) {
+            uv = 0xFF;
+        }
+        p->u3 = uv;
+        p->u1 = uv;
+        p->clut += arg0->clutRow[(u16)flags >> BATTLE_SPRITE_CLUT_ROW_SHIFT] << 6;
+        gte_stflg(&arg0->gteFlag);
+        if (!(arg0->gteFlag & (FUNC_801A4CD8_GTE_FLAG_20000 | FUNC_801A4CD8_GTE_FLAG_40000))) {
+            p->tpage = flags & BATTLE_SPRITE_TPAGE_MASK;
+            gte_stsxy3(&p->x0, &p->x1, &p->x2);
+            gte_ldv0(&arg0->corners[3]);
+            gte_rtps();
+            uv = sprite->v + h;
+            if (uv > 0xFF) {
+                uv = 0xFF;
+            }
+            p->v3 = uv;
+            p->v2 = uv;
+            gte_stsxy(&p->x3);
+            addPrim(&arg1[arg2], p);
+            p++;
+        }
+    }
+    return p;
+}
 
 void func_801A53EC(SVECTOR *arg0, SVECTOR *arg1, s32 arg2) {
     DVECTOR *turn = &D_801B8C48[arg2 & 0xFFF];
@@ -1832,7 +1945,95 @@ void func_801A6144(s32 *arg0, func_801A6144_arg1 *arg1) {
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A623C);
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A663C);
+s32 func_801A663C(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
+    func_801A663C_rec *rec;
+    func_801A663C_packet *p;
+    func_801A663C_packet *poly;
+    DR_TPAGE *mode;
+    u32 *ot;
+    s32 count;
+    s32 i;
+    s32 clip;
+    u32 uv;
+    s32 *verts;
+    s32 *data;
+
+    data = arg0->unk20;
+    count = *data;
+    verts = arg0->unk04;
+    arg0->unk20 = data + 1;
+    rec = (func_801A663C_rec *)(data + 1);
+    p = (func_801A663C_packet *)arg3;
+    arg0->unk08.bytes.pad0B = 0x2C; // the code byte of every quad's colour word
+    for (i = 0; i < count; i++, rec++) {
+        gte_ldv3(&verts[rec->unk4], &verts[rec->unk6], &verts[rec->unk8]);
+        gte_rtpt();
+        setlen(p, 9);
+        p->unk4 = arg0->unk08.word;
+        p->unkC = rec->unkC;
+        p->unk14 = rec->unk10;
+        uv = rec->unk14;
+        p->unk1C = uv;
+        p->unk24 = uv >> 16;
+        gte_stflg(&arg0->unk30);
+        if (arg0->unk30 & (FUNC_801A4CD8_GTE_FLAG_20000 | FUNC_801A4CD8_GTE_FLAG_40000)) {
+            continue;
+        }
+        clip = 0;
+        gte_stsxy3(&p->unk8, &p->unk10, &p->unk18);
+        gte_ldv0(&verts[rec->unkA]);
+        gte_rtps();
+        if (p->unk8 > FUNC_801A4CD8_SCREEN_WIDTH) {
+            clip = FUNC_801A4CD8_FLAG_1;
+        }
+        if (p->unk10 > FUNC_801A4CD8_SCREEN_WIDTH) {
+            clip |= FUNC_801A4CD8_FLAG_2;
+        }
+        if (p->unk18 > FUNC_801A4CD8_SCREEN_WIDTH) {
+            clip |= FUNC_801A4CD8_FLAG_4;
+        }
+        if (p->unkA > FUNC_801A4CD8_SCREEN_HEIGHT) {
+            clip |= FUNC_801A4CD8_FLAG_10;
+        }
+        if (p->unk12 > FUNC_801A4CD8_SCREEN_HEIGHT) {
+            clip |= FUNC_801A4CD8_FLAG_20;
+        }
+        if (p->unk1A > FUNC_801A4CD8_SCREEN_HEIGHT) {
+            clip |= FUNC_801A4CD8_FLAG_40;
+        }
+        gte_stsxy(&p->unk20);
+        gte_avsz4();
+        if (p->unk20 > FUNC_801A4CD8_SCREEN_WIDTH) {
+            clip |= FUNC_801A4CD8_FLAG_8;
+        }
+        if (p->unk22 > FUNC_801A4CD8_SCREEN_HEIGHT) {
+            clip |= FUNC_801A4CD8_FLAG_80;
+        }
+        if ((clip & (FUNC_801A4CD8_FLAG_1 | FUNC_801A4CD8_FLAG_2 | FUNC_801A4CD8_FLAG_4 | FUNC_801A4CD8_FLAG_8)) == (FUNC_801A4CD8_FLAG_1 | FUNC_801A4CD8_FLAG_2 | FUNC_801A4CD8_FLAG_4 | FUNC_801A4CD8_FLAG_8) ||
+            (clip & (FUNC_801A4CD8_FLAG_10 | FUNC_801A4CD8_FLAG_20 | FUNC_801A4CD8_FLAG_40 | FUNC_801A4CD8_FLAG_80)) == (FUNC_801A4CD8_FLAG_10 | FUNC_801A4CD8_FLAG_20 | FUNC_801A4CD8_FLAG_40 | FUNC_801A4CD8_FLAG_80)) {
+            continue;
+        }
+        gte_stotz(&arg0->unk2C);
+        arg0->unk2C -= 128;
+        if (arg0->unk2C < 0) {
+            arg0->unk2C = 0;
+        }
+        poly = p;
+        p++;
+        mode = (DR_TPAGE *)p;
+        p = (func_801A663C_packet *)(mode + 1);
+        ot = &arg1[arg0->unk2C >> arg2];
+        setDrawTPage(mode, 1, 1, 0x20);
+        addPrim(ot, mode);
+        addPrim(ot, poly);
+        mode = (DR_TPAGE *)p;
+        p = (func_801A663C_packet *)(mode + 1);
+        setDrawTPage(mode, 1, 0, 0x20);
+        addPrim(ot, mode);
+    }
+    arg0->unk20 = (s32 *)rec;
+    return (s32)p;
+}
 
 s32 func_801A697C(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     s32 *file = arg0->dispatch;
