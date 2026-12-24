@@ -1690,7 +1690,7 @@ void func_801A30A0(void) {
 
     D_801D4048 = D_801D4040->unkD8;
     D_801D4024->unk6C = *D_801D4048++;
-    D_801D4024->unk64 = D_801D402C->unk7C;
+    D_801D4024->unk64.word = D_801D402C->unk7C;
     entry = func_801A13B4(D_801D4040->unk9C);
     gte_SetRotMatrix(&entry->mtx);
     gte_SetTransMatrix(&entry->mtx);
@@ -2897,7 +2897,25 @@ void func_801A7F94(void) {
     D_801D4044 = src;
 }
 
-INCLUDE_ASM("asm/ovl/effect_254/nonmatchings/effect_254", func_801A80CC);
+void func_801A80CC(void) {
+    s32 i;
+    s16 *src = &D_801D4044[1];
+    u8 *dst = D_801D4024->unk44.ptr->unk10.unk0.bytes;
+    s16 flags = D_801D4028->unk4A;
+    s32 value;
+
+    for (i = 0; i < 16; i += sizeof(s32)) {
+        if (flags < 0) {
+            value = *src;
+            if (value != D_801D4044_VALUE_7654) {
+                *(s32 *)&dst[i] += value << 8;
+            }
+            src++;
+        }
+        flags <<= 1;
+    }
+    D_801D4044 = src;
+}
 
 void func_801A8148(void) {
     D_801D4024_Struct_Unk44 *unk44 = D_801D4024->unk44.ptr;
@@ -5825,7 +5843,7 @@ void func_801AE420(void) {
         if (parent.block == NULL) {
             goto skip; // Putting the code at skip here and returning breaks the match.
         }
-        attach = &parent.block->unk10;
+        attach = (struct EffectAttachment *)&parent.block->unk10; // the block ends before unk00C, which isn't read here
         parent.mtx = NULL;
     }
     if (D_801D4028->unk4A & D_801D4028_STRUCT_UNK4A_FLAG_800) {

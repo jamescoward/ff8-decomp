@@ -4,6 +4,9 @@
  */
 #include "common.h"
 #include "battle.h"
+#include "battle/bc_object9.h"
+#include "battle/bc_object11.h"
+#include "battle/bc_object15.h"
 #include "effect.h"
 #include "effect/lib/func_801A0020.h"
 #include "effect/lib/interpolate.h"
@@ -14,6 +17,44 @@
 #include "effect/effect_278_20E0.h"
 #include "battle/bc_object1.h"
 
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ s32 unk10;
+} func_801A3078_arg2;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ SVECTOR unkC;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ s16 unk16;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+} func_801A6BA4_arg0;
+
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ func_800BB1B4_arg1 unk20;
+} func_801A3184_work;
+
+typedef struct func_801A56A4_node {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ u8 pad2[0x2];
+    /** 0x04 */ struct func_801A56A4_node *unk4;
+    /** 0x08 */ s32 (*unk8)(struct func_801A56A4_node *);
+} func_801A56A4_node;
+
+extern s32 D_801A8004;
+extern BattleSpriteAnim D_801ADF0C;
+extern BattleSpritePrim *D_801B8B68;
+extern func_801A56A4_node *D_801B8B78;
+extern func_801A56A4_node *D_801B8B7C;
+extern DVECTOR D_801B8C48[];
+extern BattleSpriteAnim D_801AE0B8;
+extern BattleSpriteAnim D_801AE1E4;
+extern BattleSpriteAnim D_801AE370;
 extern EffectAnimSet *D_801B8B70;
 
 extern s32 D_801B8B6C;
@@ -38,6 +79,7 @@ typedef struct {
 
 extern D_801B8C44_Struct *D_801B8C44;
 
+s32 func_801A56A4(void);
 void func_801A3404(void);
 
 void func_801A20E0(SVECTOR *arg0, MATRIX *arg1) {
@@ -172,13 +214,63 @@ INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A284C);
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A2A58);
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A3078);
+void func_801A3078(BattleEffectSlot *arg0, EffectMesh *arg1, func_801A3078_arg2 *arg2) {
+    arg0->flags = 2;
+    arg0->unk07C = -1;
+    arg0->unk08C = NULL;
+    arg0->unk078 = NULL;
+    arg0->unk060.unk001 = 0;
+    arg0->unk060.unk000 = 0;
+    arg0->unk060.unk008 = arg1;
+    arg0->unk060.mesh = arg1;
+    *((u8 *)&arg0->unk060.unk00C + 1) = 0;
+    arg0->unk028.word = 0x808080;
+    arg1->skeleton = (EffectSkeleton *)((u8 *)arg2 + arg2->unk4);
+    arg1->parts = (u32 *)((u8 *)arg2 + arg2->unk8);
+    arg1->unk008 = (u8 *)arg2 + arg2->unkC;
+    arg1->unk00C.u = (u16 *)((u8 *)arg2 + arg2->unk10);
+}
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A30F4);
+void func_801A30F4(BattleEffectSlot *arg0, s16 arg1) {
+    func_800BCF6C(&arg0->unk060, &arg0->unk060.unk00C, arg1);
+}
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A3124);
+void func_801A3124(BattleEffectSlot *arg0) {
+    struct EffectAttachment *attach = &arg0->unk060;
+    struct EffectAttachment_unk00C *state = &arg0->unk060.unk00C;
 
+    if (func_800BCA3C(attach, state) == 1) {
+        func_800BCF6C(attach, state, arg0->unk060.unk00C.unk0.b);
+    }
+}
+
+#ifdef NON_MATCHING
+s32 func_801A3184(BattleEffectSlot *arg0, func_800BB368_out *arg1, s32 arg2, s32 arg3) {
+    func_801A3184_work *work;
+    struct EffectAttachment *attach;
+
+    work = func_800B3698(sizeof(func_801A3184_work));
+    attach = &arg0->unk060;
+    CompMatrix(&D_800F02C8, &arg0->mtx, &work->unk0);
+    func_800BD1B4(attach, &work->unk0);
+    work->unk20.unk04 = arg1;
+    work->unk20.unk14 = 0;
+    work->unk20.unk16 = 0;
+    work->unk20.unk18 = 320;
+    work->unk20.unk1A = 216;
+    *(s32 *)&work->unk20.unk1C = arg0->unk028.word;
+    *(s32 *)&work->unk20.unk28 = 0; // the original clears all four bytes at once
+    work->unk20.unk24 = 0;
+    work->unk20.unk20 = arg0->unk07C;
+    work->unk20.unk10 = arg3;
+    arg2 = func_800BB1B4(attach->mesh, &work->unk20, D_800FA5E8->ot, 4, arg2);
+    func_800BC420(attach);
+    func_800B36B8(sizeof(func_801A3184_work));
+    return arg2;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A3184);
+#endif
 
 static void func_801A327C(void) {
     func_800C5338(0x1);
@@ -188,7 +280,14 @@ void func_801A329C(void) {
     func_800C5338(0);
 }
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A32BC);
+void func_801A32BC(D_801B8C44_Struct *arg0) {
+    D_801B8C44 = arg0;
+    arg0->unk0 = 0;
+    D_801B8C44->unk1 = 0;
+    D_801B8C44->unk3 = D_801B8C44->unk4 = 0;
+    D_801B8C44->unk2 = 1;
+    D_801A8004 = 0;
+}
 
 void func_801A32FC(s32 arg0) {
     D_801B8C44_Struct_Unk8 *entry = &D_801B8C44->unk8[D_801B8C44->unk4];
@@ -235,9 +334,37 @@ void func_801A3404(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A34B0);
+s32 func_801A34B0(void) {
+    if (D_801B8C44->unk3 != D_801B8C44->unk4 || D_801B8C44->unk0 != 0 || D_801B8C44->unk2 == 0 || D_801B8C44->unk1 != 0) {
+        func_801A3404();
+        func_801A327C();
+        D_801A8004 = 1;
+        return 1;
+    }
+    func_801A329C();
+    D_801A8004 = 0;
+    D_801B8C44->unk3 = D_801B8C44->unk4 = 0;
+    D_801B8C44->unk2 = 1;
+    return 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A3568);
+s32 func_801A3568(s32 arg0) {
+    s32 ready = 0;
+
+    if ((arg0 < D_801B8C44->unk4 && D_801B8C44->unk2 != 0 && D_801B8C44->unk1 == 0) || arg0 + 1 < D_801B8C44->unk4) {
+        ready = 1;
+    }
+    if (ready == 0) {
+        func_801A3404();
+    }
+    if (ready != 0) {
+        func_801A329C();
+    } else {
+        func_801A327C();
+    }
+    D_801A8004 = ready == 0;
+    return ready;
+}
 
 static s32 func_801A3628(s32 arg0) {
     s32 ready = 0;
@@ -263,13 +390,34 @@ INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A4590);
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A4CD8);
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A4D74);
+void func_801A4D74(s16 arg0, MATRIX *arg1, s16 arg2) {
+    s32 sine = rsin(arg0) * arg2 >> 12;
+    s32 cosine = rcos(arg0) * arg2 >> 12;
+
+    arg1->m[0][0] = cosine;
+    arg1->m[0][1] = 0;
+    arg1->m[0][2] = sine;
+    arg1->m[1][0] = 0;
+    arg1->m[1][1] = arg2;
+    arg1->m[1][2] = 0;
+    arg1->m[2][0] = -sine;
+    arg1->m[2][1] = 0;
+    arg1->m[2][2] = cosine;
+}
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A4E14);
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A4FE0);
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A53EC);
+void func_801A53EC(SVECTOR *arg0, SVECTOR *arg1, s32 arg2) {
+    DVECTOR *turn = &D_801B8C48[arg2 & 0xFFF];
+    s32 cosine = turn->vy;
+    s32 sine = -turn->vx;
+
+    arg1->vx = (arg0->vx * cosine - arg0->vy * sine) >> 12;
+    arg1->vy = (arg0->vx * sine + arg0->vy * cosine) >> 12;
+    arg1->vz = arg0->vz;
+}
 
 s32 func_801A546C(void) {
 
@@ -278,9 +426,46 @@ s32 func_801A546C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A5498);
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A56A4);
+s32 func_801A56A4(void) {
+    func_801A56A4_node *node = D_801B8B78;
+    func_801A56A4_node *last = NULL;
+    s32 count = 0;
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A5754);
+    while (node != NULL) {
+        if (node->unk8(node) & 2) {
+            node->unk0 = 0;
+            if (last != NULL) {
+                last->unk4 = node->unk4;
+            } else {
+                D_801B8B78 = node->unk4;
+            }
+        } else {
+            last = node;
+            count++;
+        }
+        node = node->unk4;
+    }
+    D_801B8B7C = last;
+    return count;
+}
+
+s32 func_801A5754(void) {
+    BattleSpritePrim *work;
+    s32 count;
+
+    work = func_800B3698(sizeof(BattleSpritePrim));
+    work->anim = &D_801ADF0C;
+    work->mtx.m[0][1] = work->mtx.m[0][2] = work->mtx.m[1][0] = work->mtx.m[1][2] = work->mtx.m[2][0] = work->mtx.m[2][1] = 0;
+    work->corners[0].vz = work->corners[1].vz = work->corners[2].vz = work->corners[3].vz = 0;
+    D_801B8B68 = work;
+    work->clutRow[0] = D_801ADF0C.clutRow[0];
+    work->clutRow[1] = D_801ADF0C.clutRow[1];
+    work->clutRow[2] = D_801ADF0C.clutRow[2];
+    work->clutRow[3] = D_801ADF0C.clutRow[3];
+    count = func_801A56A4();
+    func_800B36B8(sizeof(BattleSpritePrim));
+    return count;
+}
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A57F4);
 
@@ -297,9 +482,17 @@ void func_801A5A28(BattleEffectSlot *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A5AF8);
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A60DC);
+void func_801A60DC(void) {
+    D_800EF2D0[0].flags |= BATTLE_SLOT_FLAG_UNK04;
+    D_800EF2D0[1].flags |= BATTLE_SLOT_FLAG_UNK04;
+    D_800EF2D0[2].flags |= BATTLE_SLOT_FLAG_UNK04;
+}
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A6110);
+void func_801A6110(void) {
+    D_800EF2D0[0].flags &= ~BATTLE_SLOT_FLAG_UNK04;
+    D_800EF2D0[1].flags &= ~BATTLE_SLOT_FLAG_UNK04;
+    D_800EF2D0[2].flags &= ~BATTLE_SLOT_FLAG_UNK04;
+}
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A6144);
 
@@ -311,11 +504,69 @@ INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A697C);
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A69B4);
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A6A70);
+void func_801A6A70(s32 arg0, s32 arg1) {
+    s32 dx;
+    s32 dy;
+    s32 dz;
+    s32 sine;
+    s32 cosine;
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A6BA4);
+    dy = (D_800E3D70.vy - D_800E3D78.vy) * arg1 >> 12;
+    dx = (D_800E3D70.vx - D_800E3D78.vx) * arg1 >> 12;
+    dz = (D_800E3D70.vz - D_800E3D78.vz) * arg1 >> 12;
+    D_800E3D70.vy = D_800E3D78.vy + dy;
+    sine = rsin(arg0);
+    cosine = rcos(arg0);
+    D_800E3D70.vx = D_800E3D78.vx + ((dx * cosine - dz * sine) >> 12);
+    D_800E3D70.vz = D_800E3D78.vz + ((dx * sine + dz * cosine) >> 12);
+}
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A6CA8);
+s32 func_801A6BA4(func_801A6BA4_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    BattleSpriteAnim *anim;
+    void **head;
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    func_800C96E4(&arg0->unkC, 0x800, -0x200);
+    if (arg0->unk1A != 0) {
+        anim = &D_801AE370;
+    } else {
+        anim = &D_801AE1E4;
+    }
+    head = &D_801B8C0C;
+    prim->anim = anim;
+    prim->frame = arg0->unkC.pad;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_801A8004 != 0) {
+        return 0;
+    }
+    arg0->unkC.vx += arg0->unk14;
+    arg0->unkC.vy += arg0->unk16;
+    arg0->unkC.vz += arg0->unk18;
+    arg0->unkC.pad++;
+    return arg0->unkC.pad >= 14 ? 2 : 0;
+}
+
+s32 func_801A6CA8(func_801A6BA4_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    func_800C96E4(&arg0->unkC, 0x400, -0x100);
+    head = &D_801B8C0C;
+    prim->anim = &D_801AE0B8;
+    prim->frame = arg0->unkC.pad;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_801A8004 != 0) {
+        return 0;
+    }
+    arg0->unkC.pad++;
+    return arg0->unkC.pad >= 11 ? 2 : 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A6D64);
 

@@ -5,6 +5,7 @@
 #include "psxsdk/libgte.h"
 #include "psxsdk/libgpu.h"
 #include "effect.h"
+#include "battle/bc_object11.h"
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -224,18 +225,42 @@ typedef struct {
     /** 0x08 */ EffectMesh *unk8;
 } D_801DBD38_Struct_UnkBC_Struct_Unk10;
 
+typedef union {
+    func_800BB1B4_arg1 arg;
+    s32 words[sizeof(func_800BB1B4_arg1) / sizeof(s32)];
+} D_801DBD38_Struct_UnkBC_Struct_Unk40;
+
 typedef struct {
     /** 0x00 */ u16 unk0;
     /** 0x02 */ u16 unk2;
-    /** 0x04 */ u8 pad4[0x8];
+    /** 0x04 */ u8 pad4[0x4];
+    /** 0x08 */ union {
+        s16 half;
+        u8 bytes[2];
+    } unk8;
+    /** 0x0A */ u8 padA[0x2];
     /** 0x0C */ BattleEffectSlot *unkC;
     /** 0x10 */ D_801DBD38_Struct_UnkBC_Struct_Unk10 unk10;
-    /** 0x1C */ u8 pad1C[0x14];
+    /** 0x1C */ u8 pad1C[0x4];
+    /** 0x20 */ struct EffectAttachment_unk00C unk20;
+    /** 0x28 */ u8 pad28[0x8];
     /** 0x30 */ EffectMesh unk30;
-    /** 0x40 */ u8 pad40[0x40];
+    /** 0x40 */ D_801DBD38_Struct_UnkBC_Struct_Unk40 unk40;
+    /** 0x6C */ u8 pad6C[0xC];
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ s16 *unk7C;
 } D_801DBD38_Struct_UnkBC_Struct;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x8];
+    /** 0x08 */ s16 *unk8;
+    /** 0x0C */ s16 *unkC;
+    /** 0x10 */ s16 *unk10;
+} D_801DBD38_Struct_UnkC0_Struct;
+
+#define D_801DBD38_STRUCT_UNKBC_UNK2_FLAG_1 0x1
 #define D_801DBD38_STRUCT_UNKBC_UNK2_FLAG_2 0x2
+#define D_801DBD38_STRUCT_UNKBC_UNK2_FLAG_4 0x4
 
 typedef union {
     s32 word;
@@ -243,6 +268,7 @@ typedef union {
     s16 *ptr;
     D_801DBD38_Struct_UnkB8_Struct *structPtr;
     D_801DBD38_Struct_UnkBC_Struct *unkBCPtr;
+    D_801DBD38_Struct_UnkC0_Struct *unkC0Ptr;
 } D_801DBD38_Struct_UnkB8;
 
 typedef union {
@@ -346,6 +372,7 @@ typedef struct {
 typedef union {
     s32 word;
     u8 *ptr;
+    func_800BB368_out *structPtr;
 } D_801DBD24_Struct_Unk74;
 
 typedef union {

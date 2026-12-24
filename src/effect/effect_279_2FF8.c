@@ -26,15 +26,48 @@ typedef struct {
     /** 0x10 */ s32 unk10;
 } func_801A54C0_arg0;
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ MATRIX unkC;
+    /** 0x2C */ s32 unk2C[1];
+} func_801A309C_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x6];
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ u8 pad8[0x20];
+} func_801A3108_entry;
+
+typedef struct {
+    /** 0x0000 */ u8 pad0[0x3E68];
+    /** 0x3E68 */ func_801A3108_entry unk3E68[384];
+    /** 0x7A68 */ s32 unk7A68;
+    /** 0x7A6C */ SVECTOR unk7A6C[1];
+} D_801B198C_Struct;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s8 unkC;
+    /** 0x0D */ s8 unkD;
+    /** 0x0E */ s8 unkE;
+    /** 0x0F */ s8 unkF;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s32 unk18;
+    /** 0x1C */ s32 unk1C;
+    /** 0x20 */ DVECTOR unk20[8];
+} func_801A46F0_arg0;
+
+extern func_800B2A84_List D_801AC558;
 extern u8 D_801AC1EC[];
 extern EffectAnimSet *D_801AC510;
 extern BattleEffectSlot *D_801AC514;
 extern func_800B2A84_List D_801AC578;
 extern func_801A54C0_arg0 D_801AC588;
 extern s32 D_801AC5A0;
-extern u8 *D_801AC5A4;
-extern u8 D_801B198C[];
+extern D_801B198C_Struct *D_801AC5A4;
+extern D_801B198C_Struct D_801B198C;
 
+s32 func_801A46F0(func_801A46F0_arg0 *arg0);
 s32 func_801A54C0(func_801A54C0_arg0 *arg0);
 
 s32 func_801A2FF8(func_801A2FF8_arg0 *arg0) {
@@ -53,9 +86,25 @@ s32 func_801A2FF8(func_801A2FF8_arg0 *arg0) {
     return arg0->unkC.pad >= 8 ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A309C);
+s32 func_801A309C(func_801A309C_arg0 *arg0) {
+    func_801A2274_arg2 req;
 
-INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A3108);
+    CompMatrix(&D_800F02C8, &arg0->unkC, &req.unk0);
+    req.unk20 = -0x80;
+    req.unk24 = D_801AC5A4->unk7A6C;
+    return effectPoseWalk(arg0->unk2C, func_801A2274, (EffectDrawRequest *)&req) == 0 ? 2 : 0;
+}
+
+void func_801A3108(void) {
+    func_801A3108_entry *entry;
+    s32 i;
+
+    // The match needs the count to go down.
+    for (i = 384, entry = D_801AC5A4->unk3E68; i != 0; i--, entry++) {
+        entry->unk6 = -1;
+    }
+    D_801AC5A4->unk7A68 = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A313C);
 
@@ -85,7 +134,27 @@ s32 func_801A46C4(void) {
 
 INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A46F0);
 
-INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A4D84);
+s32 func_801A4D84(s32 arg0, s32 arg1, SVECTOR *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    func_801A46F0_arg0 *task;
+    DVECTOR *point;
+    s32 i;
+
+    task = func_800B2A84(&D_801AC558, func_801A46F0);
+    if (task != NULL) {
+        task->unkC = 0;
+        task->unkE = arg4;
+        task->unkF = arg5;
+        task->unkD = arg3;
+        task->unk10 = *arg2;
+        task->unk18 = arg1;
+        task->unk1C = arg0;
+        for (point = task->unk20, i = 0; i < 8; i++, point++) {
+            point->vx = 0x80;
+            point->vy = 0;
+        }
+    }
+    return 1;
+}
 
 void func_801A4E58(SVECTOR *arg0, VECTOR *arg1) {
     s32 index = arg0->pad;
@@ -106,8 +175,8 @@ INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A54C0);
 func_800B2A84_List *func_801A5824(EffectAnimSet *arg0) {
     func_801A54C0_arg0 *task;
 
-    func_800BB084(D_801B198C);
-    D_801AC5A4 = D_801B198C;
+    func_800BB084(&D_801B198C);
+    D_801AC5A4 = &D_801B198C;
     D_801AC5A0 = rand();
     D_801AC510 = arg0;
     D_801AC514 = &D_800EF2D0[arg0->slot];
