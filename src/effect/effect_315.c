@@ -110,10 +110,19 @@ typedef struct {
     /** 0x38 */ u32 unk38;
 } func_801A305C_packet;
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} D_801DB238_Node;
+
+extern u8 *D_801DC068;
+
 static func_801A36C4_prim *func_801A200C(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static func_801A36C4_prim *func_801A2514(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static func_801A36C4_prim *func_801A2B14(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static func_801A36C4_prim *func_801A305C(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
+static s32 func_801A73F4(D_801DB238_Node *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A0000);
 
@@ -730,6 +739,12 @@ INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A6830);
 
 INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A6A44);
 
-INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A73F4);
+static s32 func_801A73F4(D_801DB238_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801DC068, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A744C);
