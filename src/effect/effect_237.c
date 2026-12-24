@@ -6455,7 +6455,8 @@ void func_801AD8E4(void) {
             temp.word = D_801F5784[4];
             step = value / temp.word;
         }
-        value = D_801F5784[1] * sizeof(s32);
+        // The match needs the byte offset added to the struct's address; indexing unk50 gives other registers.
+        value = D_801F5784[1] * sizeof(D_801F5780_Struct_Unk50);
         temp.entry = D_801F5780;
         temp.bytes += value;
         temp.entry->unk50[0].word = step << 8;
@@ -6474,9 +6475,10 @@ void func_801AD8E4(void) {
     step = SquareRoot0(step) << 16;
     temp.word = D_801F5784[4];
     step /= temp.word;
+    // The match needs the byte offset added here too.
     temp.word = value & FUNC_801AD8E4_MASK_7;
     base = (u8 *)D_801F5780;
-    value = temp.word * sizeof(s32);
+    value = temp.word * sizeof(D_801F5780_Struct_Unk50);
     base += value;
     temp.word = step << 8;
     ((D_801F5780_Struct *)base)->unk50[0].word = temp.word;

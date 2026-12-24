@@ -37,8 +37,6 @@
 #define FUNC_8019E67C_VALUE_6A000000 0x6A000000
 #define FUNC_801963EC_COLUMNS 16
 #define FUNC_801963EC_CODE 0x52000000
-#define FUNC_801974C4_FLAG_1 0x1
-#define FUNC_801974C4_FLAG_2 0x2
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -3444,7 +3442,7 @@ void func_8019584C(void) {
     slot->unk094 = sv->vx * scale / 4096;
     slot->unk096 = sv->vy * scale / 4096;
     slot->unk098 = sv->vz * scale / 4096;
-    if (D_801C5B3C->unk4A & 1) {
+    if (D_801C5B3C->unk4A & D_801C5B3C_STRUCT_UNK4A_FLAG_1) {
         func_80195370(slot, &view->unk60, angles, 4096);
     } else {
         slot->flags &= ~BATTLE_SLOT_FLAG_UNK1000;
@@ -4098,7 +4096,7 @@ void func_801974C4(func_80196D64_block *arg0, func_80196D64_file *arg1) {
     sv = D_801C5B28->unk74.svPtr;
     *(s32 *)&sv->vx = 0;
     sv->vz = 0;
-    *(s32 *)&view->unkB0.sv.vx = 0;
+    view->unkB0.words[0] = 0;
     view->unkB0.sv.vz = -(D_801C5B3C->unk94.vy % arg1->unk4);
     view->unkC0.words[0] = 0;
     view->unkC0.sv.vz = -arg1->unk4;
@@ -4196,7 +4194,7 @@ void func_801974C4(func_80196D64_block *arg0, func_80196D64_file *arg1) {
         point++;
     }
     D_801C5B28->unk7C = (s32)prim.bytes;
-    if (D_801C5B3C->unk4A & FUNC_801974C4_FLAG_1) {
+    if (D_801C5B3C->unk4A & D_801C5B3C_STRUCT_UNK4A_FLAG_1) {
         func_80192EB4(&D_801C5C4C.sv[0], ONE);
         point = (func_801974C4_point *)D_801C5B28->unk74.svPtr;
         view->unkC0.sv.vy = 0;
@@ -4282,7 +4280,7 @@ void func_801974C4(func_80196D64_block *arg0, func_80196D64_file *arg1) {
         }
         D_801C5B28->unk7C = (s32)prim.bytes;
     }
-    if (D_801C5B3C->unk4A & FUNC_801974C4_FLAG_2) {
+    if (D_801C5B3C->unk4A & D_801C5B3C_STRUCT_UNK4A_FLAG_2) {
         sv = &view->unkC0.sv;
         point = (func_801974C4_point *)D_801C5B28->unk74.svPtr;
         view->unkC0.sv.vy = view->unk94;
