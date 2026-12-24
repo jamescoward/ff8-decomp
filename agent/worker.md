@@ -59,6 +59,9 @@ Raw addresses (outside `PSX_RAM`, see AGENTS.md) or offsets, inline asm, registe
 an `extern` inside a function, invented names for anything other than locals. If the only way
 to match needs one of these, stop and report it; the orchestrator decides.
 
+`setPrimLen` in `include/set_prim_len.h` is one of the inline asm macros AGENTS.md allows. Use it in place
+of `setlen` in an effect function whose asm loads a primitive's length with `ori`, and nowhere else.
+
 Review sends work back for these more than anything else, so get them right first time:
 
 - Struct fields, union members you add, flags and parameters get placeholders that keep the

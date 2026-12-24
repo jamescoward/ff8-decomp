@@ -377,6 +377,7 @@ typedef union {
 #define FUNC_801A3D14_FLAG_10 0x10
 #define FUNC_801A3D14_FLAG_1 0x1
 #define FUNC_801A3D14_CODE 0x3C000000
+#define FUNC_801A3D14_DEPTHS_SIZE 0x200 // bytes in each of the two buffers of depths
 
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
@@ -2349,7 +2350,7 @@ void func_801A3D14(void) {
     } else {
         wave = func_801A11DC(scratch->unkF0.word);
     }
-    scratch->unkE0 = (s32 *)(D_801BFD80->unk74.ptr + 0x400);
+    scratch->unkE0 = (s32 *)(D_801BFD80->unk74.ptr + 2 * FUNC_801A3D14_DEPTHS_SIZE);
     func_801A1BC4(args[5]);
     scratch->unkE4 = scratch->unkF8;
     texture = scratch->unkF0.structPtr;
@@ -2430,7 +2431,7 @@ void func_801A3D14(void) {
     if (count == 0) {
         depths = (s16 *)D_801BFD80->unk74.ptr;
     } else {
-        depths = (s16 *)(D_801BFD80->unk74.ptr + 0x200);
+        depths = (s16 *)(D_801BFD80->unk74.ptr + FUNC_801A3D14_DEPTHS_SIZE);
     }
     value = angle >> 16;
     scratch->unkC0.vx = (rcos(value) * (radius >> 4)) >> 16;
@@ -2530,10 +2531,10 @@ void func_801A3D14(void) {
         angle = scratch->unk68;
         value = scratch->unk64 & 1;
         if (value == 0) {
-            depths = (s16 *)(D_801BFD80->unk74.ptr + 0x200);
+            depths = (s16 *)(D_801BFD80->unk74.ptr + FUNC_801A3D14_DEPTHS_SIZE);
             prevDepths = (s16 *)D_801BFD80->unk74.ptr;
         } else {
-            prevDepths = (s16 *)(D_801BFD80->unk74.ptr + 0x200);
+            prevDepths = (s16 *)(D_801BFD80->unk74.ptr + FUNC_801A3D14_DEPTHS_SIZE);
             depths = (s16 *)D_801BFD80->unk74.ptr;
         }
         value = angle >> 16;

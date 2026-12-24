@@ -21,9 +21,10 @@
   "model": "opus",
   "notes": [
    "for a person: blocked in round 1: For a person: the owner has to decide whether to allow two inline asm macros, because they are all that stops the match.",
-   "for a person: complete C is in agent/attempts/effect_223_func_801A3D14.c. The original tests a stack slot it only sets when a flag is set, and that picks the depth buffer the first row uses, so equiv.py agrees in 73 of 76 trials. A person has to decide what the C should do there."
+   "for a person: complete C is in agent/attempts/effect_223_func_801A3D14.c. The original tests a stack slot it only sets when a flag is set, and that picks the depth buffer the first row uses, so equiv.py agrees in 73 of 76 trials. A person has to decide what the C should do there.",
+   "Builds a grid of textured, gouraud-shaded quads around a circle whose radius, angle and height change along each row, and links each quad into the ordering table by its depth. The length macro is allowed now, but its last loop also links packets with another inline asm macro (masks loaded into $a2 and $a3, $a0 and $a1 as temporaries, the packet pointer masked in place), as func_801A3F88 of effect_243 does, so it can't match until that is allowed. The guarded C agrees in equiv.py."
   ],
-  "status": "skipped",
+  "status": "nonmatching",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_223/nonmatchings/effect_223/func_801A4BAC": {

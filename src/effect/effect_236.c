@@ -2740,7 +2740,6 @@ next_group:
     D_801F4D34->unk7C = D_801F4D2C->unk60;
 }
 
-#ifdef NON_MATCHING
 void func_801A5B70(void) {
     POLY_G4 *poly;
     DR_MODE *mode;
@@ -2776,7 +2775,7 @@ void func_801A5B70(void) {
         offset = quad->unk10[3] >> 3;
         value |= hidden[offset];
         if (value == 0) {
-            setlen(poly, 8);
+            setPrimLen(poly, 8);
             vertex = (D_801F4D2C_Struct_Unk7C *)((u8 *)vertices + first);
             *(s32 *)&poly->x0 = vertex->unk0;
             depth.word = vertex->unk4;
@@ -2798,7 +2797,7 @@ void func_801A5B70(void) {
             NormalColorCol(&((func_801A62A4_view *)D_801F4D2C)->unkC0[1].sv, &quad->unk0[3], (CVECTOR *)&poly->r3);
             poly->code = code;
             depth.word = (depth.word / 4 >> 2) * sizeof(*depth.ot);
-            depth.ot = (u32 *)(depth.word + (u8 *)D_801F4D30->unk4C);
+            depth.word += (s32)D_801F4D30->unk4C;
             AddPrim(depth.ot, poly);
             poly++;
             mode = (DR_MODE *)poly;
@@ -2810,9 +2809,6 @@ void func_801A5B70(void) {
     }
     D_801F4D2C->unk60 = (s32)poly;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_236/nonmatchings/effect_236", func_801A5B70);
-#endif
 
 void func_801A5DC0(void) {
     D_801F4D48_Struct *entry;
