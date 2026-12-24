@@ -1,0 +1,103 @@
+# From the Garden's hall after the exam to the night of the ball. It goes on from where tower.route ends:
+# play.py ... dollet.route tower.route seed.route
+exit 172
+wait 100
+cross 0
+wait 100
+talk 6
+field 137
+wait 100
+cross 1
+field 141
+wait 100
+scene 200
+# The candidates wait in the hallway. Fujin and Raijin first, then the names are read out, and Cid's office.
+to 2
+talk 20
+wait 60
+scene 300
+field 251 3000
+wait 200
+scene 400
+frame seeds
+# The way out of the office leads back to the lift on the second floor. Zell meets Squall in front of it.
+cross 0
+field 137
+wait 100
+scene 200
+walk 0 -4000
+wait 60
+scene 200
+walk 100 -4800
+cross 1
+field 141
+wait 100
+# Seifer's applause, the exam's report, and the evening.
+scene 400
+field 223
+talk 100
+field 243 3000
+wait 400
+scene 300
+# Selphie waits in the dormitory. The uniform hangs in Squall's room: "Get changed".
+exit 241
+wait 60
+cross 0
+wait 60
+tap cross
+wait 60
+tap down
+wait 20
+tap cross
+wait 200
+scene 100
+frame uniform-seed
+exit 243
+wait 100
+scene 200
+to 1
+wait 60
+talk 20
+# The ball, with its movie, and Quistis on the balcony.
+field 221
+wait 200
+scene 300
+field 222 6000
+wait 3000
+scene 300
+frame balcony
+cross 0
+wait 200
+talk 20
+field 243 3000
+wait 100
+scene 300
+# A save in the dormitory, over the last one.
+walk -171 283
+wait 60
+talk 1
+wait 60
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-night
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+where

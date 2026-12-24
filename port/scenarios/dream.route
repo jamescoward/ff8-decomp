@@ -1,0 +1,180 @@
+# The dream on the train, in which Squall is Laguna, and the Forest Owls' base in Timber. It goes on from where
+# timber.route ends: play.py ... training.route timber.route dream.route
+saved
+battles down
+cross 0
+field 263
+wait 60
+scene 200
+exit 264
+wait 100
+scene 300
+to 1
+wait 60
+scene 300
+field 95
+wait 300
+scene 300
+field 818
+# The forest: Laguna, Kiros and Ward are lost. The draw point on the path can't be used.
+wait 200
+scene 200
+exit 819
+wait 60
+cross 0
+wait 60
+scene 200
+exit 817
+wait 60
+cross 0
+wait 60
+scene 60
+exit 820
+wait 60
+cross 0
+wait 100
+scene 300
+field 821
+wait 300
+scene 200
+# The car is the way to Deling City.
+walk -200 100
+to 3
+talk 40
+field 757 3000
+wait 60
+scene 300
+wait 300
+exit 759
+wait 60
+exit 741
+wait 60
+exit 736
+wait 60
+walk -354 512
+wait 60
+talk 1
+wait 60
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-hotel
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+saved
+# The bar downstairs. The waitress asks, and the second answer has them sit down: "Alright, I'm there!"
+exit 717
+wait 100
+cross 0
+wait 60
+scene 200
+to 4
+wait 60
+tap cross
+wait 60
+choose 1 1
+wait 100
+scene 400
+wait 300
+scene 100
+# Up to the piano, and back to the table.
+walk -250 47
+field 719
+wait 60
+walk -500 450
+wait 100
+scene 300
+field 717
+wait 100
+scene 400
+to 1
+wait 100
+scene 400
+wait 100
+frame julia
+# Julia's room: the desk upstairs says which.
+exit 736
+wait 100
+walk 175 746
+to 0
+wait 60
+talk 20
+field 738 3000
+wait 300
+scene 400
+to 1
+wait 60
+scene 400
+wait 200
+walk -150 -650
+walk -60 -500
+tap cross
+wait 60
+talk 400
+field 264 6000
+wait 200
+scene 600
+# Timber. The man at the foot of the stairs is the one to meet.
+field 919 6000
+wait 60
+scene 300
+wait 100
+to 3
+wait 60
+scene 100
+exit 918
+wait 100
+scene 300
+field 892
+scene 300
+# The Forest Owls' train, and a save in the room upstairs.
+walk 200 0
+exit 894
+wait 60
+cross 0
+wait 60
+walk 243 -320
+wait 60
+talk 1
+wait 60
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-owls
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+where

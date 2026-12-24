@@ -1,0 +1,244 @@
+# The top of the comm tower, the way back to the beach with the robot behind, and the Garden. It goes on from where
+# dollet.route ends: play.py ... exam.route dollet.route tower.route
+saved
+# Quistis has stayed behind with Quezacotl. Selphie takes it, which the robot is weak to, and the GF command.
+tap circle
+wait 150
+tap down 6
+wait 20
+tap cross
+wait 100
+tap down 2
+wait 20
+tap cross
+wait 60
+tap right
+wait 20
+tap cross
+wait 100
+frame quezacotl
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+# The lift, Biggs and Wedge, and Elvoret.
+battles down
+cross 0
+wait 100
+talk 10
+field 313
+wait 200
+scene 200
+wait 60
+scene 200
+field 311
+scene 300
+wait 800
+talk 200
+field 314
+talk 200
+mode battle 400
+fight 900 down
+wait 100
+talk 60
+scene 300
+field 312 3000
+# Selphie's orders: back to the beach within 30 minutes.
+wait 200
+talk 40
+scene 200
+cross 0
+wait 100
+talk 6
+to 4
+wait 100
+field 310 1500
+scene 200
+wait 30
+scene 100
+# The way to the save point leads over the lift's trigger: "Stay". Then a Tent, and a save in the next block.
+walk 301 -1437
+wait 60
+choose 1 1
+walk 301 -1437
+wait 60
+talk 1
+wait 60
+tap circle
+mode menu
+wait 150
+tap down
+wait 10
+tap cross
+wait 100
+tap down 3
+wait 20
+tap cross
+wait 60
+tap cross
+wait 100
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+wait 80
+tap up 2
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap down
+wait 20
+tap cross
+wait 250
+frame saved-countdown
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+saved
+# The robot waits outside. It can't be beaten, only broken down for a while, and then the party can escape.
+battles down flee
+cross 1
+field 308
+wait 60
+talk 10
+hold down 65
+wait 100
+talk 40
+mode battle 100
+flee 300 down
+tap cross 40
+mode field
+wait 60
+scene 100
+heal
+field 326
+cross 0
+# Down the hill. It catches up in a scene here, and then again wherever the party stands still.
+field 327
+cross 2
+wait 60
+talk 60
+cross 0
+field 324
+cross 0
+field 328
+exit 322
+cross 1
+wait 60
+talk 15
+exit 321
+# Over the bridge, through the square, and past the pub.
+walk 4446 -476
+field 333
+cross 1
+field 344
+exit 342
+exit 340
+cross 2
+# Quistis at the landing craft's gun, the sea, and Balamb.
+field 123 6000
+battles down
+wait 100
+scene 300
+wait 100
+scene 100
+heal
+cross 0
+field 120
+wait 60
+scene 100
+cross 0
+field 125
+wait 60
+exit 102
+wait 60
+exit 106
+wait 60
+cross 1
+mode world
+wait 100
+go 13800 26900
+go 17000 26000
+go 19500 26000
+go 22000 26000
+go 24576 27000
+go 24576 31000
+# The Garden: Cid in the hall, Seifer, and the call to the second floor.
+field 159
+wait 60
+talk 5
+cross 0
+wait 60
+scene 100
+exit 160
+wait 60
+exit 161
+wait 60
+exit 162
+wait 60
+exit 163
+wait 60
+exit 165
+wait 60
+cross 0
+field 175
+wait 60
+scene 200
+wait 60
+scene 100
+cross 1
+field 165
+exit 170
+wait 60
+cross 0
+wait 60
+scene 400
+wait 60
+scene 100
+cross 5
+field 165
+cross 4
+wait 60
+scene 200
+# A save, over the one made in the tower, which is of no more use.
+walk -700 -8593
+wait 60
+talk 1
+wait 60
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-garden
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+where
+frame garden
