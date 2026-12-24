@@ -63,3 +63,30 @@
 | 2026-12-24 | asm/ovl/effect_185/nonmatchings/effect_185/func_801979A8 | 9 effect | 0x388 | opus | 9 | no | 0 | matched | 0 | 0 | Clears the pad field of the 74 vectors at D_801AFD20, then, for arg0 + 1 pairs starting at index (36 - arg0) * 2, writes two points centred on the midpoint of the matching D_8019E214 pair. They lie along that pair's direction, each offset by half the length of the pair the same number of steps from the start of D_8019E214, and their pad is set to 1. On the first pair it copies D_801B0F6C to D_801B0F74, stores the new midpoint in D_801B0F6C and swaps the two vy values if the new one is smaller; at the end it stores the start index in D_801B0F6C.pad. Its only caller in the overlay is func_801983BC, which passes its counter unkE capped at 36. commit f9a2ae3. review: The diff follows the project rules, and the two odd constructs (`dst += start` and reusing `length`) have comments saying the match needs them.. cost: pi $1.2247, review $0.0994 |
 | 2026-12-24 | asm/ovl/effect_185/nonmatchings/effect_185/func_80194D84 | 9 effect | 0x3c8 | opus | 1 | no | 0 | matched | 0 | 0 | Walks up to unk60 textured quad records, stopping early once the running count at unk58 reaches unk5C, and builds one POLY_FT4-sized packet for each quad that passes its tests, linking it into the ordering table by average depth. The four vertex indices come from a record (36 - unk5C) places ahead of the one supplying the texture coordinates, and the grey colour starts at 0x90 per channel and drops by a fixed step for each quad. Quads are skipped when the GTE flags a depth or divide overflow, when they have zero area, when they face away and flag 0x10 is clear, or when all four corners are off screen on the same axis; flag 0x40 blends the colour toward the far colour. It leaves the cursor at the last texture record reached and returns the next free packet address. Its only caller found in this overlay is func_8019514C, which sets the far colour, clears unk58 and positions the cursor first. commit 2ed7747. review: The C reads as natural source. The packet view follows the file's existing pattern, and the prototype is correctly made `static` in the private block.. cost: pi $1.0046, review $0.1109 |
 | 2026-12-24 | asm/ovl/effect_185/nonmatchings/effect_185/func_80199A34 | 9 effect | 0x424 | opus | 7 | no | 0 | matched | 0 | 0 | A task callback that draws up to 150 animated sprites from the D_801AFD24 table, advancing each one's frame, shrinking its scale and freeing it when its animation ends. While its counter is below 42 it also adds up to 4 sprites per tick at random joints of the model in D_801B0E74, moved by D_801B0E34 and a random offset, and it returns 2 once the counter reaches 4 and no sprites are left. commit 9f83cf3. review: The code reads as natural source: indexed ascending loops, struct fields throughout, placeholder names kept, and the new flag is a single bit. The `(s32)`/`(void *)` casts around `D_800FA5F0` and the `(s16)` on `nextOffset` come from the types those shared symbols appear to have, which this change doesn't touch.. cost: pi $1.1679, review $0.0970 |
+
+## Run summary
+
+Effects lane, track y, started from a36fa5d at 01:33 UTC. This is the first of the run's pull requests. All workers were Opus,
+as asked. 61 functions tried, 61 matched: 59 in effect_185, func_80198C34 in effect_116 and func_801A82CC in
+effect_207. No NON_MATCHING blocks, nothing skipped.
+
+By size: under 0x100, 25 matched of 25; 0x100 to 0x300, 29 of 29; larger, 7 of 7. No flash or Fable runs, so no
+fallbacks. The two functions outside effect_185 were hint rounds of functions an earlier run had left, and both matched.
+
+The table's row for func_801A82CC says stuck: the worker's C matched, but review refused it because it indexed from a label
+0x80 bytes before the table it reads. The orchestrator then gave the table its own data segment and symbol (D_801AFA54) and
+matched it with that.
+
+Review refused the first version of 4 functions. The reasons: a function or prototype that should be static (2), a comment
+that contradicted the code together with a cast a union replaces (1), and the table label above (1).
+
+Copies: 120 functions in 31 other overlays got the C of this run's matches from `propagate.py`. It drops comments, so the
+orchestrator put back the ones that explain a cast or an odd local. 57 copies failed to build and are still asm, 56 of them
+one family of eight functions (func_80192294, 801923D4, 801924E8, 801925D8, 80192724, 80192EAC, 80193A20 and 80193BD0 of
+effect_185) in effects 153, 165, 189 and 327 to 330. The other track's overlays have no copies of these functions.
+
+Cost: workers $48.10 and review $8.30, about $0.92 per match.
+
+Port: no function of this lane without C is on the port's path (`pick.py stats` counts 0), and none of this run's functions
+was. The host program wasn't built or traced, because port/psyz isn't checked out in this container; agent/traces/host_boot.txt
+is unchanged. No earlier branch of this track had anything left to adopt.
