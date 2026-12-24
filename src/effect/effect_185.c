@@ -8,6 +8,7 @@
 #include "battle/bc_object16.h"
 #include "effect/gte_func_801A0774.h"
 #include "effect/lib/emit_mode.h"
+#include "psxsdk/inline_c.h"
 #include "psxsdk/libc.h"
 #include "psxsdk/libcd.h"
 
@@ -93,10 +94,30 @@ typedef struct {
     /** 0x24 */ s32 unk24;
     /** 0x28 */ D_801AFD2C_Struct *unk28;
     /** 0x2C */ s32 *unk2C;
-    /** 0x30 */ u8 pad30[0x7C - 0x30];
+    /** 0x30 */ s32 unk30;
+    /** 0x34 */ u8 pad34[0x38 - 0x34];
+    /** 0x38 */ s32 unk38;
+    /** 0x3C */ s32 unk3C;
+    /** 0x40 */ u8 pad40[0x7C - 0x40];
     /** 0x7C */ MATRIX unk7C;
     /** 0x9C */ u8 pad9C[0xBC - 0x9C];
 } func_80196BB4_arg0;
+
+// The packet is a POLY_FT3, but its colour and code, and each pair of texture coordinates, are
+// written as one word, which the SDK's separate fields can't express.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ u32 unk1C;
+} func_801956FC_packet;
 
 typedef struct {
     /** 0x00 */ s32 *unk0;
@@ -227,6 +248,7 @@ static s32 func_80193C74(s16 **arg0);
 static void func_80194CD0(s16 *arg0, MATRIX *arg1, BattleEffectSlot *arg2);
 static POLY_FT4 *func_8019514C(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 static void func_80195694(func_80196BB4_arg0 *arg0);
+static POLY_FT3 *func_801956FC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static POLY_FT4 *func_80195B1C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static POLY_FT4 *func_80196868(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80196BB4(func_80196BB4_arg0 *arg0);
@@ -254,7 +276,6 @@ s32 func_80193DF0(func_80193DF0_arg0 *arg0);
 POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 void func_801951CC(func_80196BB4_arg0 *arg0, s32 *arg1);
 void func_80195424(func_80196BB4_arg0 *arg0, s32 *arg1);
-POLY_FT3 *func_801956FC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 POLY_FT4 *func_80195900(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 POLY_FT3 *func_80195C20(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 POLY_FT4 *func_80196234(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
@@ -695,7 +716,61 @@ static void func_80195694(func_80196BB4_arg0 *arg0) {
     func_80195424(arg0, arg0->unk4);
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801956FC);
+static POLY_FT3 *func_801956FC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    func_801956FC_packet *prim;
+    EffectEmitTexTri *rec;
+    s32 i; // declared before entry, which the match needs
+    D_801AFD2C_Struct *entry;
+    s32 *data;
+    s32 *verts;
+    s32 count;
+    s32 limit;
+    s32 idx0;
+    s32 idx1;
+    s32 idx2;
+
+    data = arg0->unk2C;
+    entry = arg0->unk28;
+    limit = arg0->unk20;
+    verts = arg0->unk4;
+    count = *data;
+    arg0->unk2C = data + 1;
+    // after the count, the list at unk2C holds EffectEmitTexTri records
+    rec = (EffectEmitTexTri *)(data + 1);
+    prim = (func_801956FC_packet *)arg3;
+    for (i = 0; i < count; i++, rec++, entry++) {
+        if (entry->unk6 < limit || limit >= 6) {
+            idx0 = rec->idx0;
+            idx1 = rec->idx1;
+            idx2 = (u16)rec->idx2uv2;
+            // The do/while (0) does nothing, but the compiled code only matches the original with it.
+            do {
+                gte_ldv3(&verts[idx0], &verts[idx1], &verts[idx2]);
+            } while (0);
+            gte_rtpt();
+            setlen(prim, 7);
+            prim->unk4 = rec->colour;
+            prim->unkC = rec->uv0;
+            prim->unk14 = rec->uv1;
+            prim->unk1C = rec->idx2uv2 >> 16;
+            gte_stflg(&arg0->unk3C);
+            if (!(arg0->unk3C & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+                gte_nclip();
+                gte_stopz(&arg0->unk30);
+                if (arg0->unk30 != 0 && (arg0->unk30 >= 0 || (arg0->unk1C & EFFECT_EMIT_TWO_SIDED))) {
+                    gte_stsxy3(&prim->unk8, &prim->unk10, &prim->unk18);
+                    gte_avsz3();
+                    gte_stotz(&arg0->unk38);
+                    addPrim(&arg1[arg0->unk38 >> arg2], prim);
+                    prim++;
+                }
+            }
+        }
+    }
+    arg0->unk2C = (s32 *)rec;
+    arg0->unk28 = entry;
+    return (POLY_FT3 *)prim;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80195900);
 
