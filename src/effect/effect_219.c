@@ -22,6 +22,7 @@
 #include "effect/gte_func_801934CC.h"
 #include "btl_transition.h"
 #include "peripherals/vibration.h"
+#include "battle/bc_object14.h"
 
 #define D_801C9CBC_VALUE_7654 0x7654
 #define D_801C9CC8_FLAG_80 0x80
@@ -70,6 +71,9 @@
 #define FUNC_801AE70C_COUNT 4
 #define FUNC_801AECE4_VALUE_3 3
 #define FUNC_801AFBEC_COUNT 128
+#define FUNC_801A5BC0_MASK_3C0 0x3C0
+#define FUNC_801A5BC0_FLAG_100 0x100
+#define FUNC_801A5BC0_CODE_FT4 0x2E000000
 
 typedef struct {
     /** 0x000 */ D_801C9C9C_Struct unk0;
@@ -259,6 +263,13 @@ typedef union {
     u16 *halfPtr;
     D_801C9CA4_Struct_Unk9C *entry;
 } func_801A3BCC_ptr;
+
+// func_801A5BC0 keeps a texture page and a colour word where D_801C9C9C_Struct has two pointers.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x80];
+    /** 0x80 */ s32 unk80;
+    /** 0x84 */ s32 unk84;
+} func_801A5BC0_scratch;
 
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
@@ -2631,7 +2642,61 @@ void func_801A5BB0(void) {
 void func_801A5BB8(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801A5BC0(void) {
+    s32 i;
+    s32 j;
+    s32 *xy;
+    POLY_FT4 *poly;
+    s32 tpage;
+    DISPENV *disp;
+
+    disp = &D_800FA5C0[(D_800E3F78 + 1) & 1];
+    j = disp->disp.x;
+    i = disp->disp.y;
+    ((func_801A5BC0_scratch *)D_801C9C9C)->unk80 = ((j & FUNC_801A5BC0_MASK_3C0) >> 6) | ((i & FUNC_801A5BC0_FLAG_100) >> 4) | D_801C9CB8->unk8C.pad | FUNC_801A5BC0_FLAG_100;
+    ((func_801A5BC0_scratch *)D_801C9C9C)->unk84 = D_801C9CB8->unkCC | FUNC_801A5BC0_CODE_FT4;
+    func_801A2C6C();
+    xy = D_801C9CA4->unk74.wordPtr;
+    D_801C9C9C->unkC0.sv.vy = -112;
+    D_801C9C9C->unkC0.sv.vz = 0;
+    for (i = 0; i < 5; i++) {
+        D_801C9C9C->unkC0.sv.vx = -160;
+        for (j = 0; j < 6; j++) {
+            RotTransPers(&D_801C9C9C->unkC0.sv, xy, &D_801C9C9C->unkF0.vec.pad, &D_801C9C9C->unkF0.vec.pad);
+            xy++;
+            D_801C9C9C->unkC0.sv.vx += 64;
+        }
+        D_801C9C9C->unkC0.sv.vy += 56;
+    }
+    poly = (POLY_FT4 *)D_801C9CA4->unk7C;
+    xy = D_801C9CA4->unk74.wordPtr;
+    for (i = 0; i < 4; i++) {
+        tpage = ((func_801A5BC0_scratch *)D_801C9C9C)->unk80;
+        for (j = 0; j < 5; j++) {
+            setlen(poly, 9);
+            *(s32 *)&poly->r0 = ((func_801A5BC0_scratch *)D_801C9C9C)->unk84;
+            poly->tpage = tpage;
+            *(s32 *)&poly->x0 = xy[0];
+            *(s32 *)&poly->x1 = xy[1];
+            *(s32 *)&poly->x2 = xy[6];
+            *(s32 *)&poly->x3 = xy[7];
+            poly->u0 = poly->u2 = 0;
+            poly->u1 = poly->u3 = 64;
+            poly->v0 = poly->v1 = i * 56;
+            poly->v2 = poly->v3 = i * 56 + 56;
+            AddPrim(D_801C9CA0->unk4C, poly);
+            poly++;
+            xy++;
+            tpage++;
+        }
+        xy++;
+    }
+    D_801C9CA4->unk7C = (s32)poly;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A5BC0);
+#endif
 
 void func_801A5E28(void) {
 }

@@ -2848,8 +2848,8 @@ s32 func_801A5FE4(s16 *arg0) {
 
     D_801C742C->unkB8[0].ptr = arg0;
     entry = D_801C742C->unkB8[2].unkC0Ptr;
-    entry->unk8 = GET_OFFSET(s16, arg0, arg0[0]);
-    entry->unkC = GET_OFFSET(s16, arg0, arg0[1]);
+    entry->unk8 = GET_OFFSET(s32, arg0, arg0[0]);
+    entry->unkC = GET_OFFSET(s32, arg0, arg0[1]);
     entry->unk10 = GET_OFFSET(s16, arg0, arg0[2]);
     return 0x4C;
 }

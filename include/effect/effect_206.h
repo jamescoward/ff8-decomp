@@ -367,6 +367,7 @@ typedef struct {
 #define D_801C5B3C_STRUCT_UNK48_MASK_FFF 0xFFF
 #define D_801C5B3C_STRUCT_UNK4C_FLAG_1 0x1
 #define D_801C5B3C_STRUCT_UNK92_FLAG_20 0x20
+#define D_801C5B3C_STRUCT_UNK92_FLAG_40 0x40
 #define D_801C5B3C_STRUCT_UNK92_MASK_19F 0x19F
 #define D_801C5B3C_STRUCT_UNK92_MASK_FF9F 0xFF9F
 #define D_801C5B3C_STRUCT_UNKA0_FLAG_400 0x400
@@ -391,6 +392,7 @@ typedef struct {
 
 typedef union {
     s32 word;
+    s32 *wordPtr;
     u8 *ptr;
     func_800BB368_out *structPtr;
     func_80196308_unk74 *unk200Ptr;
@@ -559,7 +561,10 @@ typedef struct {
     /** 0x48 */ s32 unk48;
     /** 0x4C */ s16 *unk4C;
     /** 0x50 */ u8 pad50[0x10];
-    /** 0x60 */ D_801C5B3C_Struct *unk60;
+    /** 0x60 */ union {
+        D_801C5B3C_Struct *ptr;
+        s32 word;
+    } unk60;
     /** 0x64 */ union {
         s32 word;
         u16 *halfPtr;
@@ -650,6 +655,48 @@ typedef struct {
 #define D_801C68CC_COUNT 2
 #define D_801C6A0C_COUNT 16
 
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+} func_801991AC_triangle;
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ func_801991AC_triangle unk4[0];
+} func_801991AC_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 pad1[0x3];
+    /** 0x04 */ u8 unk4;
+    /** 0x05 */ u8 pad5[0x3];
+    /** 0x08 */ u8 unk8;
+    /** 0x09 */ u8 pad9[0x3];
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u16 unk16;
+    /** 0x18 */ u16 unk18;
+    /** 0x1A */ u16 unk1A;
+} func_80198BC8_triangle;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ func_80198BC8_triangle unk4[0];
+} func_80198BC8_arg0;
+
 extern u8 D_801A0000[];
 extern s32 D_801A8D00[D_801A8D00_COUNT];
 extern D_801A8D2C_Struct D_801A8D2C;
@@ -713,5 +760,8 @@ void func_801A5BE4(void);
 void func_80193BA0(struct EffectAttachment *arg0);
 void func_8019C954(void);
 void func_80196308(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_8019C1EC(void);
+func_801991AC_triangle *func_801991AC(func_801991AC_arg0 *arg0, func_800BB368_out *arg1, s32 *arg2);
+func_80198BC8_triangle *func_80198BC8(func_80198BC8_arg0 *arg0, func_800BB368_out *arg1, s32 *arg2);
 
 #endif

@@ -37,10 +37,10 @@ Effects lane, track x, Opus only, started at 01:33 UTC. This is the first part o
   func_801A518C, func_801A3AB8 (effect_303), func_801A9598 (effect_077), func_801A4B20 and func_801A453C (effect_075) need
   a macro that isn't allowed; func_801AE21C (effect_223) passes a register nobody sets; func_801A57A0 (effect_223) stopped
   early when its worker deleted eight files of the repository root by accident. They were restored from git and nothing was lost.
-- The orchestrator matched 38 more functions by hand and wrote the C of 19 NON_MATCHING functions, since most of them have
+- The orchestrator matched 38 more functions by hand and wrote or finished the C of 22 NON_MATCHING functions, since most of them have
   many copies. An Opus subagent reviewed all of these against agent/review.md, and its findings were fixed in every copy.
 - Match rate by size: under 0x100, 3 of 4; 0x100 to 0x300, 15 of 20; larger, 1 of 2 (0x38c).
-- Copies: with the copies, 314 functions went from asm to C, 560 to NON_MATCHING and 6 from NON_MATCHING to a match.
+- Copies: with the copies, 314 functions went from asm to C, 569 to NON_MATCHING and 6 from NON_MATCHING to a match.
 - Review rejections: Opus fixed the findings of 5 driver matches before review accepted them.
 - Six functions that were NON_MATCHING match now with gte_func_801A459C, which loads a vertex from three halfwords.
 - equiv.py: overlay data near the end of RAM lies in the interpreter's stack range, where the asm's pointer compared as

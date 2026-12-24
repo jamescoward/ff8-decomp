@@ -380,6 +380,7 @@ typedef struct {
 
 typedef union {
     s32 word;
+    s32 *wordPtr;
     u8 *ptr;
     func_800BB368_out *structPtr;
 } D_801C9CA4_Struct_Unk74;
@@ -689,5 +690,6 @@ void func_801A1188(s32 arg0);
 void func_801A3634(void);
 void func_801B0FC0(void);
 void func_801AB8C8(void);
+void func_801A5BC0(void);
 
 #endif
