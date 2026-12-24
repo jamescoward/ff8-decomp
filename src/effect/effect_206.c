@@ -37,6 +37,45 @@
 #define FUNC_8019E67C_VALUE_6A000000 0x6A000000
 #define FUNC_801963EC_COLUMNS 16
 #define FUNC_801963EC_CODE 0x52000000
+#define FUNC_801974C4_FLAG_1 0x1
+#define FUNC_801974C4_FLAG_2 0x2
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u8 pad6[0x2];
+} func_801974C4_point;
+
+typedef union {
+    LINE_F2 *f2;
+    LINE_G2 *g2;
+    u8 *bytes;
+} func_801974C4_prim;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x60];
+    /** 0x60 */ s32 unk60;
+    /** 0x64 */ s32 unk64;
+    /** 0x68 */ u8 pad68[0x28];
+    /** 0x90 */ func_801974C4_point *unk90;
+    /** 0x94 */ s32 unk94;
+    /** 0x98 */ u8 pad98[0x18];
+    /** 0xB0 */ D_801C5B30_Struct_Unk84 unkB0;
+    /** 0xB8 */ u8 padB8[0x8];
+    /** 0xC0 */ D_801C5B30_Struct_Unk84 unkC0;
+    /** 0xC8 */ u8 padC8[0x8];
+    /** 0xD0 */ D_801C5B30_Struct_Unk84 unkD0;
+    /** 0xD8 */ u8 padD8[0x8];
+    /** 0xE0 */ union {
+        MATRIX mtx;
+        struct {
+            /** 0x00 */ u8 pad0[0x14];
+            /** 0x14 */ s32 unk14;
+            /** 0x18 */ u8 pad18[0x4];
+            /** 0x1C */ s32 unk1C;
+        } words;
+    } unkE0;
+} func_801974C4_view;
 
 typedef struct {
     /** 0x00 */ s16 unk0;
@@ -4041,7 +4080,297 @@ void func_80196E80(func_80196D64_block *arg0, func_80196D64_file *arg1) {
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80196E80);
 #endif
 
+#ifdef NON_MATCHING
+void func_801974C4(func_80196D64_block *arg0, func_80196D64_file *arg1) {
+    SVECTOR *sv;
+    func_801974C4_point *point;
+    func_801974C4_prim prim;
+    s32 i;
+    s32 j;
+    s32 value;
+    s32 step;
+    s32 x;
+    s32 offset;
+    s32 depth;
+    func_801974C4_view *view;
+
+    view = (func_801974C4_view *)D_801C5B20;
+    sv = D_801C5B28->unk74.svPtr;
+    *(s32 *)&sv->vx = 0;
+    sv->vz = 0;
+    *(s32 *)&view->unkB0.sv.vx = 0;
+    view->unkB0.sv.vz = -(D_801C5B3C->unk94.vy % arg1->unk4);
+    view->unkC0.words[0] = 0;
+    view->unkC0.sv.vz = -arg1->unk4;
+    view->unkD0.words[0] = 0;
+    view->unkD0.sv.vz = 0;
+    sv += 2;
+    SetTransMatrix(&D_801C5C4C.mtx);
+    for (i = 0; i < 33; i++) {
+        view->unkD0.sv.vx += D_801C5B3C->unk8C.vy;
+        RotMatrix(&view->unkD0.sv, &view->unkE0.mtx);
+        SetRotMatrix(&view->unkE0.mtx);
+        RotTransSV(&view->unkC0.sv, sv, &view->unkE0.words.unk1C);
+        RotTransSV(&view->unkB0.sv, sv - 1, &view->unkE0.words.unk1C);
+        gte_ldtr((s32)sv->vx, (s32)sv->vy, (s32)sv->vz);
+        sv += 2;
+    }
+    view->unk94 = sv[-4].vy;
+    view->unk90 = (func_801974C4_point *)sv;
+    func_80192EB4(&D_801C5C4C.sv[0], ONE);
+    point = view->unk90;
+    view->unkC0.sv.vx = -arg1->unk6 * 16;
+    step = arg1->unk6;
+    for (j = 0; j < 33; j++) {
+        sv = D_801C5B28->unk74.svPtr;
+        view->unkC0.sv.vx += step;
+        for (i = 0; i < 33; i++) {
+            sv->vx = view->unkC0.sv.vx;
+            gte_func_801A459C(sv);
+            gte_rtps();
+            gte_stsxy(&point->unk0);
+            gte_stsz(&depth);
+            point->unk4 = depth;
+            sv += 2;
+            point++;
+        }
+    }
+    prim.bytes = (u8 *)D_801C5B28->unk7C;
+    point = view->unk90;
+    for (j = 0; j < 32; j++) {
+        view->unkE0.words.unk14 = func_801920A0(view->unk60, D_801A8DBC[j] * 16);
+        for (i = 0; i < 32; i++) {
+            setlen(prim.f2, 3);
+            *(s32 *)&prim.f2->r0 = view->unkE0.words.unk14;
+            *(s32 *)&prim.f2->x0 = point[0].unk0;
+            *(s32 *)&prim.f2->x1 = point[1].unk0;
+            AddPrim(&D_801C5B24->unk4C[(point[0].unk4 + point[1].unk4) >> 5], prim.f2);
+            prim.f2++;
+            point++;
+        }
+        point++;
+    }
+    D_801C5B28->unk7C = (s32)prim.bytes;
+    func_80192EB4(&D_801C5C4C.sv[0], ONE);
+    sv = D_801C5B28->unk74.svPtr + 1;
+    point = view->unk90;
+    step = arg1->unk6 * 4;
+    for (i = 0; i < 33; i++) {
+        value = -arg1->unk6 * 16;
+        for (j = 0; j < 9; j++) {
+            sv->vx = value;
+            gte_func_801A459C(sv);
+            gte_rtps();
+            gte_stsxy(&point->unk0);
+            gte_stsz(&depth);
+            point->unk4 = depth;
+            point++;
+            value += step;
+        }
+        sv += 2;
+    }
+    prim.bytes = (u8 *)D_801C5B28->unk7C;
+    point = view->unk90;
+    for (j = 0; j < 32; j++) {
+        for (i = 0; i < 8; i++) {
+            step = D_801A8DBC[i * 4];
+            value = D_801A8DBC[i * 4 + 3];
+            if (step == value) {
+                setlen(prim.f2, 3);
+                *(s32 *)&prim.f2->r0 = view->unk60;
+                *(s32 *)&prim.f2->x0 = point[0].unk0;
+                *(s32 *)&prim.f2->x1 = point[1].unk0;
+                value = sizeof(LINE_F2);
+            } else {
+                setlen(prim.g2, 4);
+                *(s32 *)&prim.g2->x0 = point[0].unk0;
+                *(s32 *)&prim.g2->x1 = point[1].unk0;
+                *(s32 *)&prim.g2->r0 = func_801920A0(view->unk64, step * 16);
+                *(s32 *)&prim.g2->r1 = func_801920A0(view->unk64, value * 16);
+                value = sizeof(LINE_G2);
+            }
+            AddPrim(&D_801C5B24->unk4C[(point[0].unk4 + point[1].unk4) >> 5], prim.bytes);
+            prim.bytes += value;
+            point++;
+        }
+        point++;
+    }
+    D_801C5B28->unk7C = (s32)prim.bytes;
+    if (D_801C5B3C->unk4A & FUNC_801974C4_FLAG_1) {
+        func_80192EB4(&D_801C5C4C.sv[0], ONE);
+        point = (func_801974C4_point *)D_801C5B28->unk74.svPtr;
+        view->unkC0.sv.vy = 0;
+        sv = &view->unkC0.sv;
+        step = arg1->unk4 * 4;
+        for (j = 0; j < 33; j++) {
+            x = arg1->unk6 * -15;
+            x += j * arg1->unk6;
+            view->unkC0.sv.vx = x;
+            value = 0;
+            for (i = 0; i < 5; i++) {
+                view->unkC0.sv.vz = value;
+                gte_func_801A459C(sv);
+                gte_rtps();
+                gte_stsxy(&point->unk0);
+                gte_stsz(&depth);
+                point->unk4 = depth;
+                point++;
+                value += step;
+            }
+        }
+        prim.bytes = (u8 *)D_801C5B28->unk7C;
+        point = (func_801974C4_point *)D_801C5B28->unk74.svPtr;
+        for (j = 0; j < 32; j++) {
+            view->unkE0.words.unk14 = func_801920A0(view->unk60, D_801A8DBC[j] * 16);
+            for (i = 0; i < 4; i++) {
+                setlen(prim.f2, 3);
+                *(s32 *)&prim.f2->r0 = view->unkE0.words.unk14;
+                *(s32 *)&prim.f2->x0 = point[0].unk0;
+                *(s32 *)&prim.f2->x1 = point[1].unk0;
+                AddPrim(&D_801C5B24->unk4C[(point[0].unk4 + point[1].unk4) >> 5], prim.f2);
+                prim.f2++;
+                point++;
+            }
+            point++;
+        }
+        D_801C5B28->unk7C = (s32)prim.bytes;
+        point = (func_801974C4_point *)D_801C5B28->unk74.svPtr;
+        view->unkC0.sv.vy = 0;
+        offset = D_801C5B3C->unk94.vy % arg1->unk4;
+        view->unkC0.sv.vz = arg1->unk4 - offset;
+        sv = &view->unkC0.sv;
+        step = arg1->unk6 * 4;
+        for (i = 0; i < 17; i++) {
+            value = -arg1->unk6 * 16;
+            for (j = 0; j < 9; j++) {
+                view->unkC0.sv.vx = value;
+                gte_func_801A459C(sv);
+                gte_rtps();
+                gte_stsxy(&point->unk0);
+                gte_stsz(&depth);
+                point->unk4 = depth;
+                point++;
+                value += step;
+            }
+            view->unkC0.sv.vz += arg1->unk4;
+        }
+        prim.bytes = (u8 *)D_801C5B28->unk7C;
+        point = (func_801974C4_point *)D_801C5B28->unk74.svPtr;
+        for (i = 0; i < 16; i++) {
+            for (j = 0; j < 8; j++) {
+                step = D_801A8DBC[j * 4];
+                value = D_801A8DBC[j * 4 + 3];
+                if (step == value) {
+                    setlen(prim.f2, 3);
+                    *(s32 *)&prim.f2->r0 = view->unk60;
+                    *(s32 *)&prim.f2->x0 = point[0].unk0;
+                    *(s32 *)&prim.f2->x1 = point[1].unk0;
+                    value = sizeof(LINE_F2);
+                } else {
+                    setlen(prim.g2, 4);
+                    *(s32 *)&prim.g2->x0 = point[0].unk0;
+                    *(s32 *)&prim.g2->x1 = point[1].unk0;
+                    *(s32 *)&prim.g2->r0 = func_801920A0(view->unk64, step * 16);
+                    *(s32 *)&prim.g2->r1 = func_801920A0(view->unk64, value * 16);
+                    value = sizeof(LINE_G2);
+                }
+                AddPrim(&D_801C5B24->unk4C[(point[0].unk4 + point[1].unk4) >> 5], prim.bytes);
+                prim.bytes += value;
+                point++;
+            }
+            point++;
+        }
+        D_801C5B28->unk7C = (s32)prim.bytes;
+    }
+    if (D_801C5B3C->unk4A & FUNC_801974C4_FLAG_2) {
+        sv = &view->unkC0.sv;
+        point = (func_801974C4_point *)D_801C5B28->unk74.svPtr;
+        view->unkC0.sv.vy = view->unk94;
+        step = arg1->unk4 * 4;
+        for (j = 0; j < 33; j++) {
+            x = arg1->unk6 * -15;
+            x += j * arg1->unk6;
+            view->unkC0.sv.vx = x;
+            value = arg1->unk4;
+            for (i = 0; i < 5; i++) {
+                view->unkC0.sv.vz = value;
+                gte_func_801A459C(sv);
+                gte_rtps();
+                gte_stsxy(&point->unk0);
+                gte_stsz(&depth);
+                point->unk4 = depth;
+                point++;
+                value += step;
+            }
+        }
+        prim.bytes = (u8 *)D_801C5B28->unk7C;
+        point = (func_801974C4_point *)D_801C5B28->unk74.svPtr;
+        for (j = 0; j < 32; j++) {
+            view->unkE0.words.unk14 = func_801920A0(view->unk60, D_801A8DBC[j] * 16);
+            for (i = 0; i < 4; i++) {
+                setlen(prim.f2, 3);
+                *(s32 *)&prim.f2->r0 = view->unkE0.words.unk14;
+                *(s32 *)&prim.f2->x0 = point[0].unk0;
+                *(s32 *)&prim.f2->x1 = point[1].unk0;
+                AddPrim(&D_801C5B24->unk4C[(point[0].unk4 + point[1].unk4) >> 5], prim.f2);
+                prim.f2++;
+                point++;
+            }
+            point++;
+        }
+        D_801C5B28->unk7C = (s32)prim.bytes;
+        point = (func_801974C4_point *)D_801C5B28->unk74.svPtr;
+        view->unkC0.sv.vy = view->unk94;
+        offset = D_801C5B3C->unk94.vy % arg1->unk4;
+        view->unkC0.sv.vz = arg1->unk4 + offset;
+        sv = &view->unkC0.sv;
+        step = arg1->unk6 * 4;
+        for (i = 0; i < 17; i++) {
+            value = -arg1->unk6 * 16;
+            for (j = 0; j < 9; j++) {
+                view->unkC0.sv.vx = value;
+                gte_func_801A459C(sv);
+                gte_rtps();
+                gte_stsxy(&point->unk0);
+                gte_stsz(&depth);
+                point->unk4 = depth;
+                point++;
+                value += step;
+            }
+            view->unkC0.sv.vz += arg1->unk4;
+        }
+        prim.bytes = (u8 *)D_801C5B28->unk7C;
+        point = (func_801974C4_point *)D_801C5B28->unk74.svPtr;
+        for (i = 0; i < 16; i++) {
+            for (j = 0; j < 8; j++) {
+                step = D_801A8DBC[j * 4];
+                value = D_801A8DBC[j * 4 + 3];
+                if (step == value) {
+                    setlen(prim.f2, 3);
+                    *(s32 *)&prim.f2->r0 = view->unk60;
+                    *(s32 *)&prim.f2->x0 = point[0].unk0;
+                    *(s32 *)&prim.f2->x1 = point[1].unk0;
+                    value = sizeof(LINE_F2);
+                } else {
+                    setlen(prim.g2, 4);
+                    *(s32 *)&prim.g2->x0 = point[0].unk0;
+                    *(s32 *)&prim.g2->x1 = point[1].unk0;
+                    *(s32 *)&prim.g2->r0 = func_801920A0(view->unk64, step * 16);
+                    *(s32 *)&prim.g2->r1 = func_801920A0(view->unk64, value * 16);
+                    value = sizeof(LINE_G2);
+                }
+                AddPrim(&D_801C5B24->unk4C[(point[0].unk4 + point[1].unk4) >> 5], prim.bytes);
+                prim.bytes += value;
+                point++;
+            }
+            point++;
+        }
+        D_801C5B28->unk7C = (s32)prim.bytes;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_801974C4);
+#endif
 
 #ifdef NON_MATCHING
 void func_80198210(void) {
