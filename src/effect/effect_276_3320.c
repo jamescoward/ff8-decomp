@@ -572,7 +572,6 @@ void func_801A6590(s16 **arg0, SVECTOR **arg1) {
     SVECTOR *out = *arg1;
     s32 count;
     s32 i;
-    s32 i;
 
     count = *stream++;
     for (i = 0; i < count; i++) {
