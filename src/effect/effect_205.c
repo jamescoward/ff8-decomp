@@ -244,6 +244,13 @@ typedef union {
     MATRIX *mtx;
 } func_8019F2A4_parent;
 
+// The match needs one local for the linked slot, the loop counter, the slot array and the slot index; with separate
+// ones, the registers differ.
+typedef union {
+    BattleEffectSlot *ptr;
+    s32 word;
+} func_8019CFD4_value;
+
 static void func_8019008C(EffectAnimSet *arg0);
 static void func_801900DC(void);
 static void func_801900F0(void);
@@ -3781,7 +3788,55 @@ void func_80199910(void) {
     D_801B552C += 4;
 }
 
-INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_80199A10);
+void func_80199A10(void) {
+    EffectAnim *anim = D_801B5514->unkCC;
+    SubEntry *part = anim->parts;
+    s32 count = (s8)anim->unk010; // The original reads this byte as signed, unlike the shared type.
+    s32 value;
+    s32 i;
+    s32 j;
+    u8 *list;
+
+    // The match needs the gotos: with the calls inside the loops, gcc orders the branches differently. It also needs
+    // the part loops to count down and step the pointer, as in the other effects' copies of this search.
+    switch (D_801B5510->unk4A >> 12) {
+    case 8:
+        func_800C00D8(part, count);
+        break;
+    case 1:
+        i = D_801B551C->unk17A;
+        if (i != 0) {
+            list = D_801B551C->unk174;
+            // The list is walked from its last entry to its first.
+            for (; i > 0; i--) {
+                value = *(list + i - 1); // the match needs this form; list[i - 1] swaps the operands of the addition
+                part = anim->parts;
+                for (j = count; j > 0; j--, part++) {
+                    if (value == part->half[0].unk0) {
+                        goto foundListed;
+                    }
+                }
+                continue;
+            foundListed:
+                func_800BFE1C(part);
+            }
+            break;
+        }
+        // An empty list is handled like the other values.
+    default:
+        value = D_801B5528->unk18.bytes[3];
+        for (; count > 0; count--, part++) {
+            if (value == part->half[0].unk0) {
+                goto found;
+            }
+        }
+        break;
+    found:
+        func_800BFE1C(part);
+        break;
+    }
+    D_801B552C++;
+}
 
 void func_80199B58(void) {
 }
@@ -5315,7 +5370,55 @@ void func_8019CF8C(void) {
     current->unk16 = previous->unk14;
 }
 
-INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_8019CFD4);
+void func_8019CFD4(void) {
+    BattleEffectSlot *slot;
+    func_8019CFD4_value value;
+    s32 index;
+
+    switch (D_801B5510->unk4A >> 12) {
+    case 0:
+        index = D_801B5528->unk18.bytes[3];
+        slot = D_801B551C->unk60[index];
+        value.ptr = slot->unk08C;
+        if (value.ptr != NULL) {
+            D_801B551C->unk174[0] = index;
+            D_801B551C->unk17A = 1;
+            // The match needs the byte offset divided as unsigned in its own statement; subtracting the slot pointers
+            // divides as signed.
+            slot = func_800B36E8(slot);
+            value.ptr = D_800EF2D0;
+            value.word = (u8 *)slot - (u8 *)value.ptr;
+            value.word /= sizeof(BattleEffectSlot);
+            D_801B5528->unk18.bytes[3] = value.word;
+            D_801B551C->unk48[0] = value.word;
+            D_801B551C->unk40.parts.unk1 = 1;
+        } else {
+            D_801B551C->unk17A = 0;
+        }
+        D_801B552C++;
+        break;
+    case 1:
+        slot = D_801B551C->unk60[D_801B5528->unk18.bytes[3]];
+        value.ptr = slot->unk08C;
+        if (value.ptr != NULL) {
+            // The match needs the loop to count down.
+            for (value.word = D_801B551C->unk17A = D_801B551C->unk40.parts.unk1; value.word > 0; value.word--) {
+                D_801B551C->unk174[value.word - 1] = D_801B551C->unk48[value.word - 1];
+            }
+            slot = func_800B36E8(slot);
+            value.ptr = D_800EF2D0;
+            value.word = (u8 *)slot - (u8 *)value.ptr;
+            value.word /= sizeof(BattleEffectSlot);
+            D_801B5528->unk18.bytes[3] = value.word;
+            D_801B551C->unk48[0] = value.word;
+            D_801B551C->unk40.parts.unk1 = 1;
+        } else {
+            D_801B551C->unk17A = 0;
+        }
+        D_801B552C++;
+        break;
+    }
+}
 
 static void func_8019D198(void) {
     s32 index = D_801B550C->unkF0.fields.unk0.word;
