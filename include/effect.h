@@ -327,7 +327,8 @@ typedef struct EffectEntity {
     /** 0x132 */ s16 unk132;
     /** 0x134 */ u8 pad134[2];
     /** 0x136 */ s16 unk136;
-} EffectEntity; /* >= 0x138 */
+    /** 0x138 */ s16 unk138;
+} EffectEntity; /* >= 0x13A */
 
 /** @brief One step of an effect script: the handler for a single @c pc value. */
 typedef void (*EffectHandler)(EffectEntity *);
