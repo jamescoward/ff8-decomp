@@ -24,6 +24,12 @@
 #include "peripherals/vibration.h"
 #include "battle/bc_object14.h"
 
+#define FUNC_801957E4_VALUE_38000000 0x38000000
+
+#define FUNC_801957E4_MASK_2FFFFFF 0x2FFFFFF
+
+#define FUNC_801957E4_CODE_G4 0x3A
+
 #define FUNC_80198084_MODE 0xE1000040
 #define FUNC_80198084_CODE_GT4 0x3C000000
 #define FUNC_80198084_CODE_G2 0x52000000
@@ -2644,7 +2650,100 @@ void func_80195628(s32 arg0, s32 arg1, SVECTOR *arg2, s32 arg3) {
     arg2[1].pad = pad1;
 }
 
+#ifdef NON_MATCHING
+void func_801957E4(u32 arg0, u32 arg1, CVECTOR *arg2) {
+    CVECTOR *from;
+    SVECTOR colour;
+    u32 code = FUNC_801957E4_CODE_G4 << 24;
+    s32 count;
+    s32 weight;
+    s32 step;
+    u32 inner;
+    u32 outer;
+
+    gte_ldrgb(&code);
+    D_801C3BD4->unkD0.words[4] = (arg0 & FUNC_801957E4_MASK_2FFFFFF) | FUNC_801957E4_VALUE_38000000;
+    D_801C3BD4->unkD0.words[5] = (arg1 & FUNC_801957E4_MASK_2FFFFFF) | FUNC_801957E4_VALUE_38000000;
+    from = (CVECTOR *)&D_801C3BD4->unkD0.words[4];
+    count = D_801C3BD4->unkF0.vec.vx;
+    if (count != 0) {
+        step = ONE / count;
+        weight = 0;
+        for (; count > 0; count--) {
+            gte_lddp(weight);
+            colour.vx = from[0].r;
+            colour.vy = from[0].g;
+            colour.vz = from[0].b;
+            gte_ldsv(&colour);
+            gte_gpf1();
+            gte_stsv(&colour);
+            arg2[0].r = colour.vx;
+            arg2[0].g = colour.vy;
+            arg2[0].b = colour.vz;
+            arg2[0].cd = FUNC_801957E4_CODE_G4;
+            gte_lddp(weight);
+            colour.vx = from[1].r;
+            colour.vy = from[1].g;
+            colour.vz = from[1].b;
+            gte_ldsv(&colour);
+            gte_gpf1();
+            gte_stsv(&colour);
+            arg2[1].r = colour.vx;
+            arg2[1].g = colour.vy;
+            arg2[1].b = colour.vz;
+            arg2[1].cd = FUNC_801957E4_CODE_G4;
+            arg2 += 2;
+            weight += step;
+        }
+    }
+    count = D_801C3BD4->unkF0.vec.vy - D_801C3BD4->unkF0.vec.vx;
+    inner = D_801C3BD4->unkD0.words[4];
+    outer = D_801C3BD4->unkD0.words[5];
+    for (; count > 0; count--) {
+        *(u32 *)&arg2[0] = inner;
+        *(u32 *)&arg2[1] = outer;
+        arg2 += 2;
+    }
+    count = D_801C3BD4->unkF0.vec.vz - D_801C3BD4->unkF0.vec.vy;
+    if (count != 0) {
+        weight = ONE;
+        step = ONE / count;
+        for (; count > 0; count--) {
+            gte_lddp(weight);
+            colour.vx = from[0].r;
+            colour.vy = from[0].g;
+            colour.vz = from[0].b;
+            gte_ldsv(&colour);
+            gte_gpf1();
+            gte_stsv(&colour);
+            arg2[0].r = colour.vx;
+            arg2[0].g = colour.vy;
+            arg2[0].b = colour.vz;
+            arg2[0].cd = FUNC_801957E4_CODE_G4;
+            gte_lddp(weight);
+            colour.vx = from[1].r;
+            colour.vy = from[1].g;
+            colour.vz = from[1].b;
+            gte_ldsv(&colour);
+            gte_gpf1();
+            gte_stsv(&colour);
+            arg2[1].r = colour.vx;
+            arg2[1].g = colour.vy;
+            arg2[1].b = colour.vz;
+            arg2[1].cd = FUNC_801957E4_CODE_G4;
+            arg2 += 2;
+            weight -= step;
+        }
+    }
+    for (count = D_801C3BD4->unkF0.vec.vz; count > 0; count--) {
+        *(u32 *)&arg2[0] = FUNC_801957E4_CODE_G4 << 24;
+        *(u32 *)&arg2[1] = FUNC_801957E4_CODE_G4 << 24;
+        arg2 += 2;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_203/nonmatchings/effect_203", func_801957E4);
+#endif
 
 void func_80195A8C(void) {
     DR_STP *stp = (DR_STP *)D_801C3BDC->unk7C;

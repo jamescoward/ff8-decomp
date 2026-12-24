@@ -24,6 +24,11 @@
 #include "battle/bc_object2.h"
 #include "btl_transition.h"
 #include "peripherals/vibration.h"
+#include "effect/gte_func_801A459C.h"
+
+#define FUNC_80195A18_MASK_FFF 0xFFF
+
+s32 func_80195950(EffectMesh *arg0);
 
 typedef union {
     DRAWENV env;
@@ -2497,7 +2502,28 @@ void func_80195360(struct EffectAttachment *arg0, MATRIX *arg1) {
     }
 }
 
+#ifdef NON_MATCHING
+void func_801953DC(s16 *arg0, func_800BB368_out *arg1) {
+    s32 count = (u16)*arg0++;
+
+    D_801A7584->unkF0.fields.unk0.word = count;
+    D_801A7584->unkF0.fields.unk4 = (s32)arg0;
+    D_801A7584->unkF0.fields.unk8 = (s32)arg1;
+    do {
+        gte_func_801A459C(arg0);
+        gte_rtps();
+        arg0 += 3;
+        gte_stsxy(&arg1->unk0);
+        arg1++;
+        gte_stsz(&arg1->unk4);
+        count--;
+    } while (count > 0);
+    D_801A7584->unkF0.fields.unkC.word = (s32)arg1;
+    D_801A7584->unkF0.fields.unk8 = (s32)arg0;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_801953DC);
+#endif
 
 INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80195464);
 
@@ -2577,7 +2603,96 @@ s32 func_80195950(EffectMesh *arg0) {
     return total;
 }
 
+#ifdef NON_MATCHING
+void func_80195A18(struct EffectAttachment *arg0, SVECTOR *arg1) {
+    EffectMesh *mesh;
+    EffectJoint *joints;
+    u32 *list;
+    s16 *data;
+    u16 *prim;
+    SVECTOR *points;
+    SVECTOR *point;
+    SVECTOR *vertex0;
+    SVECTOR *vertex1;
+    SVECTOR *vertex2;
+    VECTOR moved;
+    s32 count;
+    s32 parts;
+    s32 triangles;
+    s32 quads;
+    s32 size;
+    s32 i;
+    s32 j;
+
+    func_800BC420(arg0);
+    mesh = arg0->mesh;
+    size = func_80195950(mesh);
+    points = (SVECTOR *)D_801A758C->unk74.ptr + size;
+    list = mesh->parts;
+    count = *list++;
+    joints = mesh->skeleton->joints;
+    for (i = 0; i < count; i++) {
+        data = (s16 *)((u8 *)mesh->parts + *list++);
+        point = points;
+        parts = *data++;
+        for (j = 0; j < parts; j++) {
+            EffectJoint *joint = &joints[*data++];
+
+            SetRotMatrix(&joint->mtx);
+            SetTransMatrix(&joint->mtx);
+            for (size = *data++; size > 0; size--) {
+                gte_func_801A459C(data);
+                gte_rt();
+                data += 3;
+
+                gte_stlvnl(&moved);
+                point->vx = moved.vx;
+                point->vy = moved.vy;
+                point->vz = moved.vz;
+                point++;
+            }
+        }
+        data = (s16 *)(((intrptr_t)data + 3) & ~3);
+        triangles = data[0];
+        quads = data[1];
+        prim = (u16 *)(data + 6);
+        for (; triangles > 0; triangles--) {
+            VECTOR *edge = (VECTOR *)&D_801A7584->unkD0.words[4];
+
+            vertex0 = &points[prim[0] & FUNC_80195A18_MASK_FFF];
+            vertex1 = &points[prim[1] & FUNC_80195A18_MASK_FFF];
+            vertex2 = &points[prim[2] & FUNC_80195A18_MASK_FFF];
+            edge->vx = vertex1->vx - vertex0->vx;
+            edge->vy = vertex1->vy - vertex0->vy;
+            edge->vz = vertex1->vz - vertex0->vz;
+            D_801A7584->unkF0.vec.vx = vertex2->vx - vertex0->vx;
+            D_801A7584->unkF0.vec.vy = vertex2->vy - vertex0->vy;
+            D_801A7584->unkF0.vec.vz = vertex2->vz - vertex0->vz;
+            OuterProduct12(edge, &D_801A7584->unkF0.vec, &D_801A7584->unkF0.vec);
+            VectorNormalS(&D_801A7584->unkF0.vec, arg1++);
+            prim += 8;
+        }
+        for (; quads > 0; quads--) {
+            VECTOR *edge = (VECTOR *)&D_801A7584->unkD0.words[4];
+
+            vertex0 = &points[prim[0] & FUNC_80195A18_MASK_FFF];
+            vertex1 = &points[prim[1] & FUNC_80195A18_MASK_FFF];
+            vertex2 = &points[prim[2] & FUNC_80195A18_MASK_FFF];
+            edge->vx = vertex1->vx - vertex0->vx;
+            edge->vy = vertex1->vy - vertex0->vy;
+            edge->vz = vertex1->vz - vertex0->vz;
+            D_801A7584->unkF0.vec.vx = vertex2->vx - vertex0->vx;
+            D_801A7584->unkF0.vec.vy = vertex2->vy - vertex0->vy;
+            D_801A7584->unkF0.vec.vz = vertex2->vz - vertex0->vz;
+            OuterProduct12(edge, &D_801A7584->unkF0.vec, &D_801A7584->unkF0.vec);
+            VectorNormalS(&D_801A7584->unkF0.vec, arg1++);
+            prim += 10;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80195A18);
+#endif
 
 D_801A75A0_Struct_UnkBC_Struct *func_80195D94(s32 arg0) {
     s32 *data = func_801916FC(arg0 & 0xFF);

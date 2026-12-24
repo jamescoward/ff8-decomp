@@ -231,13 +231,23 @@ typedef struct {
     /** 0x10 */ D_801C7410_Struct_Unk44 unk10[0];
 } D_801C742C_Struct_UnkB8_Struct;
 
-// An EffectAttachment without its unk00C, which would overlap what follows at 0x20 in D_801C742C_Struct_UnkBC_Struct.
+// An EffectAttachment without its unk00C.
 typedef struct {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
     /** 0x02 */ u8 pad2[0x2];
     /** 0x04 */ EffectMesh *unk4;
     /** 0x08 */ EffectMesh *unk8;
+} D_801C742C_Struct_UnkBC_Struct_Unk10_Unk0;
+
+// The attachment's own unk00C isn't used here. The block keeps that state at 0x10 instead, which overlaps it.
+typedef union {
+    struct EffectAttachment attach;
+    struct {
+        /** 0x00 */ D_801C742C_Struct_UnkBC_Struct_Unk10_Unk0 unk0;
+        /** 0x0C */ u8 padC[0x4];
+        /** 0x10 */ struct EffectAttachment_unk00C unk10;
+    } parts;
 } D_801C742C_Struct_UnkBC_Struct_Unk10;
 
 typedef union {
@@ -256,8 +266,6 @@ typedef struct {
     /** 0x0A */ u8 padA[0x2];
     /** 0x0C */ BattleEffectSlot *unkC;
     /** 0x10 */ D_801C742C_Struct_UnkBC_Struct_Unk10 unk10;
-    /** 0x1C */ u8 pad1C[0x4];
-    /** 0x20 */ struct EffectAttachment_unk00C unk20;
     /** 0x28 */ u8 pad28[0x8];
     /** 0x30 */ EffectMesh unk30;
     /** 0x40 */ D_801C742C_Struct_UnkBC_Struct_Unk40 unk40;
@@ -340,6 +348,18 @@ typedef struct {
     /** 0x08 */ s16 unk8[FUNC_801A8BE8_COUNT];
 } func_801A8BE8_unkBC;
 
+typedef struct {
+    /** 0x000 */ s16 unk0;
+    /** 0x002 */ u8 pad2[0x2];
+    /** 0x004 */ s16 *unk4;
+    /** 0x008 */ s16 unk8;
+    /** 0x00A */ u8 padA[0x2];
+    /** 0x00C */ u8 *unkC;
+#define FUNC_801A4DB4_VIEW_UNK10_COUNT 248
+    /** 0x010 */ s16 unk10[FUNC_801A4DB4_VIEW_UNK10_COUNT];
+    /** 0x200 */ s16 unk200[0];
+} func_801A4DB4_view;
+
 typedef union {
     s32 word;
     s16 half[2];
@@ -350,6 +370,8 @@ typedef union {
     D_801C742C_Struct_UnkBC_Struct *unkBCPtr;
     D_801C742C_Struct_UnkC0_Struct *unkC0Ptr;
     DR_ENV (*drEnvPtr)[2];
+    u8 *bytePtr;
+    func_801A4DB4_view *viewPtr;
 } D_801C742C_Struct_UnkB8;
 
 typedef union {
@@ -476,6 +498,7 @@ typedef union {
     SVECTOR *svPtr;
     func_801A9280_unk74 *unk200Ptr;
     D_801C7418_Struct_Unk74_Env *envPtr;
+    func_801A4DB4_view *viewPtr;
 } D_801C7418_Struct_Unk74;
 
 typedef union {
@@ -570,6 +593,10 @@ typedef union {
     SVECTOR sv;
     u8 bytes[sizeof(MATRIX)];
     s32 words[sizeof(MATRIX) / sizeof(s32)];
+    struct {
+        /** 0x00 */ u8 pad0[0x10];
+        /** 0x10 */ MATRIX unk10[0];
+    } parts;
 } D_801C7F7C_Struct;
 
 typedef union {
@@ -664,7 +691,7 @@ typedef struct {
         s32 word;
         u16 *halfPtr;
     } unk64;
-    /** 0x68 */ u8 pad68[0x4];
+    /** 0x68 */ s32 unk68;
     /** 0x6C */ s32 unk6C;
     /** 0x70 */ s32 unk70;
     /** 0x74 */ s32 unk74;
