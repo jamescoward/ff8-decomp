@@ -327,7 +327,7 @@ typedef struct {
     /** 0x5C */ s32 unk5C;
     /** 0x60 */ s32 unk60;
     /** 0x64 */ s32 unk64;
-    /** 0x68 */ u8 pad68[0x6C - 0x68];
+    /** 0x68 */ s32 unk68;
     /** 0x6C */ s32 unk6C;
     /** 0x70 */ s32 unk70;
     /** 0x74 */ u32 unk74;
@@ -350,6 +350,26 @@ typedef struct {
     /** 0x20 */ EffectPrimUV unk20;
     /** 0x24 */ u32 unk24;
 } func_80191940_prim;
+
+// The packet is a POLY_FT4 with a texture window command in front of its colour and another behind it.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ u32 unk8;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ EffectPrimUV unk10;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u16 unk16;
+    /** 0x18 */ EffectPrimUV unk18;
+    /** 0x1C */ u16 unk1C;
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ EffectPrimUV unk20;
+    /** 0x24 */ u16 unk24;
+    /** 0x26 */ u16 unk26;
+    /** 0x28 */ EffectPrimUV unk28;
+    /** 0x2C */ u32 unk2C;
+} func_80190790_packet;
 
 // The packet is a POLY_GT3 with a texture window command in front of its first colour and another
 // behind it.
@@ -477,6 +497,7 @@ typedef struct {
 } func_8019CB50_work;
 
 static func_80191940_prim *func_80190288(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
+static func_80191940_prim *func_80190790(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
 static func_80191940_prim *func_80190D90(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
 static func_80191940_prim *func_80191940(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
 static void func_80191BD8(BattleEffectSlot *arg0, D_800F05F0_Entry *arg1, func_80191BD8_arg2 *arg2, u16 arg3);
@@ -541,7 +562,6 @@ static s32 func_8019D000(D_801B0E14_Node *arg0);
 static s32 func_8019D4BC(D_801B0E14_Node *arg0);
 static s32 func_8019DA0C(D_801AFFF4_Node *arg0);
 
-func_80191940_prim *func_80190790(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
 func_80191940_prim *func_801912D8(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
 s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 s32 func_80193DF0(func_80193DF0_arg0 *arg0);
@@ -725,7 +745,142 @@ static func_80191940_prim *func_80190288(func_80191940_arg0 *arg0, u32 *arg1, s3
     return prim;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80190790);
+static func_80191940_prim *func_80190790(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3) {
+    EffectEmitTexQuad *quad;
+    func_80190790_packet *prim;
+    s32 *cursor;
+    s32 *verts;
+    u32 colour;
+    u32 uv;
+    s32 width;
+    s32 height;
+    s32 count;
+    s32 reject;
+    s32 i;
+
+    cursor = arg0->unk24;
+    verts = arg0->unk4;
+    prim = (func_80190790_packet *)arg3; // the packet buffer holds every kind of packet
+    width = arg0->unk18.w;
+    height = arg0->unk18.h;
+    count = cursor[0];
+    arg0->unk24 = cursor + 1;
+    // after the count, the list at unk24 holds EffectEmitTexQuad records
+    quad = (EffectEmitTexQuad *)arg0->unk24;
+    for (i = 0; i < count; i++, quad++) {
+        gte_ldv3(&verts[quad->idx0], &verts[quad->idx1], &verts[quad->idx2]);
+        gte_rtpt();
+        setlen(prim, 11);
+        colour = quad->colour;
+        prim->unk8 = colour;
+        if (arg0->unk20 & EFFECT_EMIT_SEMITRANS) {
+            prim->unk8 = colour | EFFECT_PRIM_CODE(2);
+        }
+        if (arg0->unk20 & EFFECT_EMIT_OPAQUE) {
+            prim->unk8 &= ~EFFECT_PRIM_CODE(2);
+        }
+        prim->unk10.word = quad->uv0;
+        prim->unk18.word = quad->uv1;
+        uv = quad->uv23;
+        prim->unk20.word = uv;
+        prim->unk28.word = uv >> 16;
+        gte_stflg(&arg0->unk34);
+        if (!(arg0->unk34 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+            gte_nclip();
+            if (arg0->unk6C != 0) {
+                arg0->unk5C = prim->unk10.byte[0] + arg0->unk6C;
+                arg0->unk60 = prim->unk18.byte[0] + arg0->unk6C;
+                arg0->unk64 = prim->unk20.byte[0] + arg0->unk6C;
+                arg0->unk68 = prim->unk28.byte[0] + arg0->unk6C;
+                if (arg0->unk5C >= 256 || arg0->unk60 >= 256 || arg0->unk64 >= 256 || arg0->unk68 >= 256) {
+                    arg0->unk5C -= width;
+                    arg0->unk60 -= width;
+                    arg0->unk64 -= width;
+                    arg0->unk68 -= width;
+                } else if (arg0->unk5C < 0 || arg0->unk60 < 0 || arg0->unk64 < 0 || arg0->unk68 < 0) {
+                    arg0->unk5C += width;
+                    arg0->unk60 += width;
+                    arg0->unk64 += width;
+                    arg0->unk68 += width;
+                }
+                prim->unk10.byte[0] = arg0->unk5C;
+                prim->unk18.byte[0] = arg0->unk60;
+                prim->unk20.byte[0] = arg0->unk64;
+                prim->unk28.byte[0] = arg0->unk68;
+            }
+            if (arg0->unk70 != 0) {
+                arg0->unk5C = prim->unk10.byte[1] + arg0->unk70;
+                arg0->unk60 = prim->unk18.byte[1] + arg0->unk70;
+                arg0->unk64 = prim->unk20.byte[1] + arg0->unk70;
+                arg0->unk68 = prim->unk28.byte[1] + arg0->unk70;
+                if (arg0->unk5C >= 256 || arg0->unk60 >= 256 || arg0->unk64 >= 256 || arg0->unk68 >= 256) {
+                    arg0->unk5C -= height;
+                    arg0->unk60 -= height;
+                    arg0->unk64 -= height;
+                    arg0->unk68 -= height;
+                } else if (arg0->unk5C < 0 || arg0->unk60 < 0 || arg0->unk64 < 0 || arg0->unk68 < 0) {
+                    arg0->unk5C += height;
+                    arg0->unk60 += height;
+                    arg0->unk64 += height;
+                    arg0->unk68 += height;
+                }
+                prim->unk10.byte[1] = arg0->unk5C;
+                prim->unk18.byte[1] = arg0->unk60;
+                prim->unk20.byte[1] = arg0->unk64;
+                prim->unk28.byte[1] = arg0->unk68;
+            }
+            reject = 0;
+            gte_stopz(&arg0->unk28);
+            if (arg0->unk28 != 0 && (arg0->unk28 >= 0 || (arg0->unk20 & EFFECT_EMIT_TWO_SIDED))) {
+                gte_stsxy3(&prim->unkC, &prim->unk14, &prim->unk1C);
+                gte_ldv0(&verts[quad->idx3]);
+                gte_rtps();
+                if (prim->unkC >= EFFECT_EMIT_CLIP_X) {
+                    reject = EFFECT_CLIP_X0;
+                }
+                if (prim->unk14 >= EFFECT_EMIT_CLIP_X) {
+                    reject |= EFFECT_CLIP_X1;
+                }
+                if (prim->unk1C >= EFFECT_EMIT_CLIP_X) {
+                    reject |= EFFECT_CLIP_X2;
+                }
+                if (prim->unkE >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y0;
+                }
+                if (prim->unk16 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y1;
+                }
+                if (prim->unk1E >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y2;
+                }
+                gte_stsxy(&prim->unk24);
+                gte_avsz4();
+                if (prim->unk24 >= EFFECT_EMIT_CLIP_X) {
+                    reject |= EFFECT_CLIP_X3;
+                }
+                if (prim->unk26 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y3;
+                }
+                if ((reject & EFFECT_CLIP_QUAD_X) != EFFECT_CLIP_QUAD_X &&
+                    (reject & EFFECT_CLIP_QUAD_Y) != EFFECT_CLIP_QUAD_Y) {
+                    gte_stotz(&arg0->unk30);
+                    if (arg0->unk20 & EFFECT_EMIT_DEPTH_CUE) {
+                        gte_ldrgb(&prim->unk8);
+                        gte_lddp(arg0->unkC);
+                        gte_dpcs();
+                        gte_strgb(&prim->unk8);
+                    }
+                    prim->unk4 = arg0->unk74;
+                    prim->unk2C = arg0->unk78;
+                    addPrim(&arg1[arg0->unk30 >> arg2], prim);
+                    prim++;
+                }
+            }
+        }
+    }
+    arg0->unk24 = (s32 *)quad;
+    return (func_80191940_prim *)prim;
+}
 
 static func_80191940_prim *func_80190D90(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3) {
     EffectEmitGouraudTexTri *tri;
