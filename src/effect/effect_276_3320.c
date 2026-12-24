@@ -11,6 +11,7 @@
 #include "psxsdk/inline_c.h"
 #include "effect/lib/pose.h"
 #include "effect/effect_276_20E0.h"
+#include "effect/gte_func_801A459C.h"
 #include "effect.h"
 #include "effect/lib/fill.h"
 #include "effect/effect_276_3320.h"
@@ -120,6 +121,8 @@ extern func_801A70CC_arg0 D_801D6B34;
 extern s32 D_801D6B4C;
 extern D_801AE304_Struct *D_801D6B50;
 
+void func_801A3A78(s16 **arg0, func_801A3A78_vertex **arg1, func_801A3320_arg0 *arg2);
+void func_801A6590(s16 **arg0, SVECTOR **arg1);
 void func_801A407C(BattleEffectSlot *arg0, s32 arg1, s32 arg2, SVECTOR *arg3);
 s32 func_801A4C64(void);
 s32 func_801A54F8(func_801A54F8_arg0 *arg0);
@@ -203,7 +206,40 @@ void *func_801A3320(func_801A3320_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
 
 INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A3854);
 
-INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A3A78);
+void func_801A3A78(s16 **arg0, func_801A3A78_vertex **arg1, func_801A3320_arg0 *arg2) {
+    func_801A3A78_vertex *out = *arg1;
+    s16 *stream = *arg0;
+    s32 count;
+
+    count = *stream++;
+    while (--count != -1) {
+        gte_func_801A459C(stream);
+        gte_rtps();
+        stream += 3;
+        gte_stsxy(&arg2->unk1C[0].unk0);
+        gte_stszotz(&arg2->unk1C[0].unk4);
+        if (arg2->unk1C[0].unk4 == 0) {
+            // Both bytes of unk6 are stored as one halfword.
+            *(s16 *)out->unk6 = 0x10;
+        } else {
+            *(u16 *)arg2->unk1C[0].unk6 = 0;
+            if (arg2->unk1C[0].unk0.vx < arg2->unkC) {
+                *(u16 *)arg2->unk1C[0].unk6 = 1;
+            } else if (arg2->unk1C[0].unk0.vx >= arg2->unk10) {
+                *(u16 *)arg2->unk1C[0].unk6 = 2;
+            }
+            if (arg2->unk1C[0].unk0.vy < arg2->unkE) {
+                *(u16 *)arg2->unk1C[0].unk6 |= 4;
+            } else if (arg2->unk1C[0].unk0.vy >= arg2->unk12) {
+                *(u16 *)arg2->unk1C[0].unk6 |= 8;
+            }
+            *out = arg2->unk1C[0];
+        }
+        out++;
+    }
+    *arg0 = stream;
+    *arg1 = out;
+}
 
 INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A3BC0);
 
@@ -287,7 +323,42 @@ s32 func_801A3FE8(BattleEffectSlot *arg0, s32 arg1) {
     return total;
 }
 
-INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A407C);
+void func_801A407C(BattleEffectSlot *arg0, s32 arg1, s32 arg2, SVECTOR *arg3) {
+    EffectMesh *mesh = arg0->unk060.mesh;
+    EffectJoint *joints = mesh->skeleton->joints;
+    u32 *offset = mesh->parts;
+    s32 partCount = *offset++;
+    s32 groupCount;
+    s32 vertexCount;
+    s32 i;
+    s32 j;
+    s32 index;
+    s16 *stream;
+    MATRIX *matrix;
+
+    for (i = 0; i < partCount; i++) {
+        stream = (s16 *)((u8 *)mesh->parts + *offset++);
+        groupCount = *stream++;
+        for (j = 0; j < groupCount; j++) {
+            index = *stream++;
+            vertexCount = *stream++;
+            if (index == arg1) {
+                if (arg2 < vertexCount) {
+                    matrix = &joints[arg1].mtx;
+                    gte_SetRotMatrix(matrix);
+                    gte_SetTransMatrix(matrix);
+                    stream += arg2 * 3;
+                    gte_func_801A459C(stream);
+                    gte_rt();
+                    gte_stsv(arg3);
+                    return;
+                }
+                arg2 -= vertexCount;
+            }
+            stream += vertexCount * 3;
+        }
+    }
+}
 
 s32 func_801A41CC(func_801A41CC_arg0 *arg0) {
     BattleSpritePrim *prim;
@@ -488,7 +559,27 @@ INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A5A00);
 
 INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A6384);
 
+#ifdef NON_MATCHING
+void func_801A6590(s16 **arg0, SVECTOR **arg1) {
+    s16 *stream = *arg0;
+    SVECTOR *out = *arg1;
+    s32 count;
+
+    count = *stream++;
+    while (--count != -1) {
+        gte_func_801A459C(stream);
+        gte_rt();
+        stream += 3;
+        out->pad = 0;
+        gte_stsv(out);
+        out++;
+    }
+    *arg0 = stream;
+    *arg1 = out;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A6590);
+#endif
 
 INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A6618);
 
