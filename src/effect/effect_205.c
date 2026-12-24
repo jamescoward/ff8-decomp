@@ -233,7 +233,8 @@ typedef struct {
     /** 0x20 */ VECTOR unk20;
 } func_8019F2A4_view_Unk60;
 
-// func_8019F2A4 builds a matrix at 0x60 and a scale vector at 0x80, where D_801B550C_Struct has unk64 and unk6C.
+// func_80194E20 and func_8019F2A4 build a matrix at 0x60, and func_8019F2A4 a scale vector at 0x80. The matrix covers
+// the memory where D_801B550C_Struct has unk60, unk64 and unk6C.
 typedef struct {
     /** 0x00 */ u8 pad0[0x60];
     /** 0x60 */ func_8019F2A4_view_Unk60 unk60;
@@ -314,6 +315,7 @@ D_801B5528_Struct_UnkBC_Struct *func_8019446C(BattleEffectSlot *arg0);
 s32 func_801944FC(D_801B5528_Struct_UnkBC_Struct *arg0);
 void func_801945E0(D_801B5528_Struct_UnkBC_Struct *arg0);
 void func_8019462C(D_801B5528_Struct_UnkBC_Struct *arg0);
+void func_80195108(BattleEffectSlot *arg0, MATRIX *arg1, SVECTOR *arg2, s32 arg3);
 void func_80195D8C(s16 *arg0);
 void func_8019726C(u32 arg0);
 void func_801978A4(void);
@@ -335,6 +337,7 @@ static void func_801A0A80(void);
 static void func_801A051C(void);
 static void func_801A0E10(void);
 void func_801A1000(void);
+void RotTransSV(SVECTOR *v0, SVECTOR *v1, s32 *flag); // psxsdk/libgte.h has no prototype for it
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
@@ -2376,7 +2379,66 @@ static void func_80194980(D_801B5528_Struct_UnkBC_Struct *arg0, s16 *arg1, s32 a
 INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_80194980);
 #endif
 
-INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_80194E20);
+void func_80194E20(void) {
+    BattleEffectSlot *slot = D_801B551C->unk60[D_801B5528->unk18.bytes[3]];
+    struct EffectAttachment *attach;
+    SVECTOR *sv;
+    SVECTOR *offset;
+    SVECTOR *base;
+    s32 x;
+    s32 y;
+    s32 z;
+
+    if (D_801B5528->unkB8[3].word == 0) {
+        D_801B5528->unkB8[3].word = -1;
+        slot->flags |= BATTLE_SLOT_FLAG_UNK1000;
+        D_801B550C->unkC0.sv.vx = slot->mtx.t[0] - slot->pos.vx;
+        D_801B550C->unkC0.sv.vy = slot->mtx.t[1] - slot->pos.vy;
+        D_801B550C->unkC0.sv.vz = slot->mtx.t[2] - slot->pos.vz;
+        // The match needs the array's address taken first and the index added to it afterwards.
+        sv = &D_801B551C->unkD8[0].sv;
+        sv += D_801B5528->unk18.bytes[3];
+        // Written as a ones' complement plus one because -sv->vx compiles to negu, not the original's nor and addiu.
+        D_801B550C->unkD0.sv.vx = ~sv->vx + 1;
+        D_801B550C->unkD0.sv.vy = ~sv->vy + 1;
+        D_801B550C->unkD0.sv.vz = ~sv->vz + 1;
+        RotMatrixYXZ(&D_801B550C->unkD0.sv, &((func_8019F2A4_view *)D_801B550C)->unk60.unk0.mtx);
+        SetRotMatrix(&((func_8019F2A4_view *)D_801B550C)->unk60.unk0.mtx);
+        SetTransMatrix(&D_801B5638.mtx);
+        // This vector covers two entries of unkB8, so no member of that union can hold it.
+        offset = (SVECTOR *)&D_801B5528->unkB8[1];
+        RotTransSV(&D_801B550C->unkC0.sv, offset, &D_801B550C->unkF0.vec.pad);
+    }
+    sv = &D_801B551C->unkD8[0].sv;
+    sv += D_801B5528->unk18.bytes[3];
+    offset = (SVECTOR *)&D_801B5528->unkB8[1];
+    RotMatrixYXZ(sv, &((func_8019F2A4_view *)D_801B550C)->unk60.unk0.mtx);
+    ApplyMatrix(&((func_8019F2A4_view *)D_801B550C)->unk60.unk0.mtx, offset,
+                (VECTOR *)((func_8019F2A4_view *)D_801B550C)->unk60.unk0.mtx.t);
+    attach = &slot->unk060;
+    func_800BC420(attach);
+    func_80192794(attach, EFFECT_SKELETON_UNK_F0 + 1, 4096, &((func_8019F2A4_view *)D_801B550C)->unk60.unk0.mtx);
+    x = D_801B550C->unkF0.vec.vx;
+    y = D_801B550C->unkF0.vec.vy;
+    z = D_801B550C->unkF0.vec.vz;
+    slot->unkC = D_801B550C->unkD0.sv.vx = sv->vx + D_801B5528->unk8C.vx;
+    slot->facing = D_801B550C->unkD0.sv.vy = sv->vy + D_801B5528->unk8C.vy;
+    slot->unk10 = D_801B550C->unkD0.sv.vz = sv->vz + D_801B5528->unk8C.vz;
+    RotMatrixYXZ(&D_801B550C->unkD0.sv, &((func_8019F2A4_view *)D_801B550C)->unk60.unk0.mtx);
+    ApplyMatrix(&((func_8019F2A4_view *)D_801B550C)->unk60.unk0.mtx, offset,
+                (VECTOR *)((func_8019F2A4_view *)D_801B550C)->unk60.unk0.mtx.t);
+    func_80192794(attach, EFFECT_SKELETON_UNK_F0 + 1, 4096, &((func_8019F2A4_view *)D_801B550C)->unk60.unk0.mtx);
+    x = D_801B550C->unkF0.vec.vx - x;
+    y = D_801B550C->unkF0.vec.vy - y;
+    z = D_801B550C->unkF0.vec.vz - z;
+    base = &D_801B551C->unk84[0].sv;
+    base += D_801B5528->unk18.bytes[3];
+    sv = &D_801B550C->unk50;
+    slot->pos.vx = sv->vx = D_801B5528->unk94.vx + (base->vx - x);
+    slot->pos.vy = sv->vy = D_801B5528->unk94.vy + (base->vy - y);
+    slot->pos.vz = sv->vz = D_801B5528->unk94.vz + (base->vz - z);
+    func_80195108(slot, &((func_8019F2A4_view *)D_801B550C)->unk60.unk0.mtx, sv, 4096);
+}
 
 INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_80195108);
 
@@ -6702,7 +6764,7 @@ void func_801A02F0(void) {
     s32 value;
     s32 *word;
     s32 *dst;
-    s32 (*unkD8)[2];
+    D_801B551C_Struct_Unk84 *unkD8;
     s32 (*unk120)[2];
     BattleEffectSlot *slot;
 
@@ -6767,7 +6829,7 @@ void func_801A02F0(void) {
         dst = unk120[i];
         dst[0] = *(s32 *)&slot->unk094;
         dst[1] = *(s32 *)&slot->unk098;
-        dst = unkD8[i];
+        dst = unkD8[i].words;
         dst[0] = *(s32 *)&slot->unkC;
         dst[1] = *(s32 *)&slot->unk10;
     }
