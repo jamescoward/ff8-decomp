@@ -8,6 +8,7 @@
 #include "battle/bc_object15.h"
 #include "battle/bc_object16.h"
 #include "effect/effect_185.h"
+#include "effect/gte_func_801A00DC.h"
 #include "effect/gte_func_801A0774.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/inline_c.h"
@@ -290,6 +291,10 @@ typedef struct {
 
 #define FUNC_80193BD0_ARG0_UNK24_FLAG_2000 0x2000
 
+#define FUNC_80193BD0_ARG0_UNK2C_FLAG_1 0x1
+#define FUNC_80193BD0_ARG0_UNK2C_FLAG_2 0x2
+#define FUNC_80193BD0_ARG0_UNK2C_FLAG_4 0x4
+
 typedef struct {
     /** 0x00 */ u8 pad0[0x4];
     /** 0x04 */ SVECTOR *unk4;
@@ -311,7 +316,7 @@ typedef struct {
     /** 0x44 */ POLY_FT3 *unk44;
     /** 0x48 */ u8 pad48[0x50 - 0x48];
     /** 0x50 */ s32 unk50;
-    /** 0x54 */ u8 pad54[0x58 - 0x54];
+    /** 0x54 */ s32 unk54;
     /** 0x58 */ func_80193BD0_arg0_unk58 unk58[6];
     /** 0xB8 */ SVECTOR unkB8;
     /** 0xC0 */ u8 padC0[0xC8 - 0xC0];
@@ -352,6 +357,7 @@ static void func_80192294(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2
 static void func_801923D4(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 static void func_801924E8(func_80193BD0_arg0 *arg0);
 static void func_801925D8(func_80193BD0_arg0 *arg0);
+static void func_80192724(func_80193BD0_arg0 *arg0);
 static POLY_FT3 *func_80192EAC(func_80193BD0_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80193A20(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1);
 static void func_80193BD0(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2);
@@ -393,7 +399,6 @@ func_80191940_prim *func_80190288(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2,
 func_80191940_prim *func_80190790(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
 func_80191940_prim *func_80190D90(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
 func_80191940_prim *func_801912D8(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
-void func_80192724(func_80193BD0_arg0 *arg0);
 void func_801929E4(func_80193BD0_arg0 *arg0);
 s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 s32 func_80193DF0(func_80193DF0_arg0 *arg0);
@@ -744,7 +749,60 @@ static void func_801925D8(func_80193BD0_arg0 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80192724);
+static void func_80192724(func_80193BD0_arg0 *arg0) {
+    EffectEmitTexTri *rec;
+    s32 *data;
+    s32 count;
+    s32 i;
+
+    data = arg0->unk28;
+    count = *data;
+    arg0->unk28 = data + 1;
+    // after the count, the list at unk28 holds EffectEmitTexTri records
+    rec = (EffectEmitTexTri *)(data + 1);
+    for (i = 0; i < count; i++, rec++) {
+        // each index counts words, and an SVECTOR starts there
+        arg0->unk58[0].unk0 = *(SVECTOR *)&arg0->unk20[rec->idx0];
+        arg0->unk58[1].unk0 = *(SVECTOR *)&arg0->unk20[rec->idx1];
+        arg0->unk58[2].unk0 = *(SVECTOR *)&arg0->unk20[(u16)rec->idx2uv2];
+        gte_ldv3(&arg0->unk58[0].unk0, &arg0->unk58[1].unk0, &arg0->unk58[2].unk0);
+        gte_rtpt();
+        arg0->unk30 = rec->colour & (EFFECT_PRIM_CODE(0x02) | EFFECT_PRIM_RGB);
+        arg0->unk34 = rec->uv0;
+        arg0->unk38 = rec->uv1;
+        arg0->unk58[0].unk0.pad = arg0->unk34;
+        arg0->unk58[1].unk0.pad = arg0->unk38;
+        arg0->unk58[2].unk0.pad = rec->idx2uv2 >> 16;
+        gte_stflg(&arg0->unk54);
+        if (!(arg0->unk54 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+            gte_mvmva(1, 1, 0, 1, 0);
+            arg0->unk58[3].unk8 = 0;
+            gte_func_801A00DC(&arg0->unk58[3].unkC);
+            gte_mvmva(1, 1, 1, 1, 0);
+            arg0->unk58[4].unk8 = 0;
+            gte_func_801A00DC(&arg0->unk58[4].unkC);
+            gte_mvmva(1, 1, 2, 1, 0);
+            arg0->unk58[5].unk8 = 0;
+            gte_func_801A00DC(&arg0->unk58[5].unkC);
+            if (arg0->unk58[3].unkC != 0 && (arg0->unk58[3].unkC ^ arg0->unk58[4].unkC) < 0) {
+                arg0->unk58[3].unk8 = FUNC_80193BD0_ARG0_UNK2C_FLAG_1;
+            }
+            if (arg0->unk58[4].unkC != 0 && (arg0->unk58[4].unkC ^ arg0->unk58[5].unkC) < 0) {
+                arg0->unk58[4].unk8 = FUNC_80193BD0_ARG0_UNK2C_FLAG_2;
+            }
+            if (arg0->unk58[5].unkC != 0 && (arg0->unk58[5].unkC ^ arg0->unk58[3].unkC) < 0) {
+                arg0->unk58[5].unk8 = FUNC_80193BD0_ARG0_UNK2C_FLAG_4;
+            }
+            arg0->unk2C = arg0->unk58[3].unk8 | arg0->unk58[4].unk8 | arg0->unk58[5].unk8;
+            if (arg0->unk2C != 0) {
+                func_801925D8(arg0);
+            } else if ((arg0->unk58[3].unkC | arg0->unk58[4].unkC | arg0->unk58[5].unkC) > 0) {
+                func_801923D4(arg0, &arg0->unk58[0].unk0, &arg0->unk58[1].unk0, &arg0->unk58[2].unk0);
+            }
+        }
+    }
+    arg0->unk28 = (s32 *)rec;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801929E4);
 
