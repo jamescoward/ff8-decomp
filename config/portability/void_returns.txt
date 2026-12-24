@@ -1,3 +1,13 @@
 # void_returns findings that aren't fixed yet, one per line: the finding, then # and why.
 # See tools/portability/void_returns.py and tools/portability/run.py. Remove a line once its
 # finding is fixed; don't add lines for new code.
+effect func_801A0020 src/effect/effect_107.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
+effect func_801A0020 src/effect/effect_137.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
+effect func_801A0020 src/effect/effect_274.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
+effect func_801A0020 src/effect/effect_290.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
+effect func_801A0020 src/effect/effect_298.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
+effect func_801A0020 src/effect/effect_308.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
+effect func_801A0020 src/effect/effect_310.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
+effect func_801A0020 src/effect/effect_314.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
+effect func_801A0020 src/effect/effect_318.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
+effect func_801A0020 src/effect/effect_322.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
