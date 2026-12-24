@@ -24,6 +24,21 @@
 #include "btl_transition.h"
 #include "peripherals/vibration.h"
 
+// The head of the block func_801A0308 reserves; the buffers its pointers name follow it.
+typedef struct {
+    /** 0x00 */ u8 *unk0;
+    /** 0x04 */ u8 *unk4;
+    /** 0x08 */ u8 *unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ func_800BB1B4_arg1 unk10;
+    /** 0x3C */ u8 pad3C[0x14];
+    /** 0x50 */ DRAWENV unk50;
+    /** 0xAC */ DR_ENV unkAC;
+} func_801A0308_block;
+
+#define FUNC_801A0308_FLAG_1 0x1
+#define FUNC_801A0308_FLAG_2 0x2
+
 typedef struct {
     /** 0x00 */ MATRIX unk0;
     /** 0x20 */ VECTOR unk20;
@@ -341,6 +356,7 @@ D_801A75A0_Struct_UnkD0 *func_80191AB0(s32 arg0);
 MATRIX *func_80192540(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX *arg3);
 s32 func_801927C4(VECTOR *arg0, MATRIX *arg1);
 static s32 func_80192A30(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2);
+void func_80191748(void);
 static void func_80192CE4(void);
 static void func_80192D90(void);
 static void func_80193030(void);
@@ -6151,7 +6167,43 @@ static void func_801A0278(s32 arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_801A0298);
 
-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_801A0308);
+void func_801A0308(void) {
+    func_801A0308_block *block;
+    s32 flags;
+    s32 size;
+    SVECTOR *sv;
+
+    if (D_801A7598->unk30 == 0) {
+        ((SVECTOR *)&D_801A7584->unkD0)->vz = D_801A75A4[2];
+        ((SVECTOR *)&D_801A7584->unkD0)->pad = D_801A75A4[3];
+        block = (func_801A0308_block *)D_801A758C->unk74.ptr;
+        block->unk0 = NULL;
+        block->unk4 = NULL;
+        flags = D_801A75A4[1];
+        size = sizeof(func_801A0308_block);
+        if (flags & FUNC_801A0308_FLAG_1) {
+            block->unk4 = D_801A758C->unk74.ptr + sizeof(func_801A0308_block);
+            size = sizeof(func_801A0308_block) + 0x4000;
+        }
+        if (flags & FUNC_801A0308_FLAG_2) {
+            block->unk0 = D_801A758C->unk74.ptr + size;
+            size += 0x1000;
+        }
+        block->unk8 = D_801A758C->unk74.ptr + size;
+        D_801A75A0->unkB8[3].word = block->unkC = size + 0x5DC0;
+        func_80191604(block->unkC);
+        block->unk10.unk04 = D_801A758C->unk74.structPtr;
+        func_80192CE4();
+        sv = &D_801A7584->unkF0.sv;
+        // vx and vy are copied as one word.
+        *(s32 *)&sv->vx = *(s32 *)&D_801A75A0->unk94.vx;
+        sv->vz = D_801A75A0->unk94.vz;
+        RotTransPers(sv, (s32 *)&D_801A7584->unkD0, &D_801A7584->unkF0.fields.unkC.word, &D_801A7584->unkF0.fields.unkC.word);
+        D_801A7584->unkF0.fields.unk0.word = (s32)block; // the word holds the block's address
+        func_80191748();
+    }
+    D_801A75A4 += 4;
+}
 
 void func_801A0470(void) {
     D_801A75A4 += 3;

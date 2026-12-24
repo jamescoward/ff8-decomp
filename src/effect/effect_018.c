@@ -26,6 +26,30 @@
 
 typedef struct {
     /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ MATRIX unk20;
+    /** 0x40 */ s32 unk40;
+    /** 0x44 */ s32 unk44;
+    /** 0x48 */ s32 unk48;
+    /** 0x4C */ u8 pad4C[0x4];
+} D_801DEE44_Struct;
+
+// What func_801B25E4 builds at D_801DE418_Struct's unk20.
+typedef struct {
+    /** 0x00 */ s16 unk0[3][3];
+    /** 0x12 */ u8 pad12[0x1E];
+    /** 0x30 */ SVECTOR unk30;
+} func_801B25E4_work;
+
+extern D_801DEE44_Struct D_801DEE44[4];
+extern void (*D_801B3AC8[])(void);
+
+#define D_801DE434_STRUCT_UNK48_MASK_FFF 0xFFF
+#define D_801DE434_STRUCT_UNK4C_FLAG_1 0x1
+#define D_801DE434_STRUCT_UNKE1_FLAG_80 0x80
+#define D_801DE420_STRUCT_UNK7C_FLAG_80000000 0x80000000
+
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
     /** 0x20 */ VECTOR unk20;
 } func_801A3D34_work;
 
@@ -5065,7 +5089,62 @@ void func_801ABE24(void) {
 void func_801ABEB8(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_018", func_801ABEC0);
+void func_801ABEC0(void) {
+    D_801DEE44_Struct *light;
+    MATRIX *mtx;
+    D_801DE5C4_Struct *matrix;
+    s32 flags;
+    u8 *list; // The match needs the local; indexing D_801DE4C4 directly changes the registers.
+
+    D_801DE418->unk0 = 0;
+    D_801DE418->unk4 = D_801DE420->unk7C;
+    list = D_801DE4C4;
+    while (list[D_801DE418->unk0] != D_801DE4C4_VALUE_FF) {
+        D_801DE41C->unk42 = list[D_801DE418->unk0];
+        // The match needs the byte offset added first, here and for unk38; indexing swaps the operands.
+        D_801DE434 = GET_OFFSET(D_801DE434_Struct, D_801DE420->unk90,
+                                D_801DE41C->unk42 * sizeof(D_801DE434_Struct));
+        D_801DE41C->unk4C = GET_OFFSET(u32, D_801DE41C->unk38,
+                                        (D_801DE434->unk48 & D_801DE434_STRUCT_UNK48_MASK_FFF) * sizeof(u32));
+        flags = D_801DE434->unkE1;
+        if (flags != 0) {
+            light = D_801DEE44;
+            light += flags & 0xF;
+            SetColorMatrix(&light->unk20);
+            SetBackColor(light->unk40, light->unk44, light->unk48);
+            ((VECTOR *)&D_801DE418->unk80)->vx = (D_801DE434->unkCC & 0xFF) << 5;
+            ((VECTOR *)&D_801DE418->unk80)->vy = (D_801DE434->unkCC & 0xFF00) >> 3;
+            ((VECTOR *)&D_801DE418->unk80)->vz = ((u32)D_801DE434->unkCC >> 11) & 0x1FE0;
+            mtx = &D_801DE418->unk20.mtx;
+            if (flags & D_801DE434_STRUCT_UNKE1_FLAG_80) {
+                matrix = func_801A13B4(D_801DE434->unk9C);
+                D_801DE418->unkF0.fields.unkC.word = (s32)matrix;
+                MulMatrix0(&light->unk0, (MATRIX *)matrix, mtx);
+                ScaleMatrix(mtx, (VECTOR *)&D_801DE418->unk80);
+                SetLightMatrix(mtx); // The match needs both calls in each branch.
+            } else {
+                *(s32 *)&mtx->m[0][0] = *(s32 *)&light->unk0.m[0][0];
+                *(s32 *)&mtx->m[0][2] = *(s32 *)&light->unk0.m[0][2];
+                *(s32 *)&mtx->m[1][1] = *(s32 *)&light->unk0.m[1][1];
+                *(s32 *)&mtx->m[2][0] = *(s32 *)&light->unk0.m[2][0];
+                *(s32 *)&mtx->m[2][2] = *(s32 *)&light->unk0.m[2][2];
+                ScaleMatrix(mtx, (VECTOR *)&D_801DE418->unk80);
+                SetLightMatrix(mtx);
+            }
+        }
+        if (D_801DE434->unk4C & D_801DE434_STRUCT_UNK4C_FLAG_1) {
+            D_801DE418->unk4 = D_801DE420->unk7C;
+            D_801DE420->unk7C = D_801DE420->unkD8.word | D_801DE420_STRUCT_UNK7C_FLAG_80000000;
+            D_801B3AC8[D_801DE434->unk1C]();
+            D_801DE420->unkD8.word = D_801DE420->unk7C;
+            D_801DE420->unk7C = D_801DE418->unk4;
+        } else {
+            D_801DE420->unk7C |= D_801DE420_STRUCT_UNK7C_FLAG_80000000;
+            D_801B3AC8[D_801DE434->unk1C]();
+        }
+        D_801DE418->unk0++;
+    }
+}
 
 void func_801AC1B8(void) {
     D_801DE438++;
@@ -8107,7 +8186,64 @@ void func_801B2518(void) {
     D_801DE438 += 8;
 }
 
-INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_018", func_801B25E4);
+void func_801B25E4(void) {
+    s32 value = D_801DE438[1];
+    D_801DEE44_Struct *light = D_801DEE44;
+    func_801B25E4_work *work;
+    D_801DE434_Struct *entry;
+    s32 *out; // the match needs the three stores through a pointer
+
+    // The match needs the byte offset; an index changes the registers.
+    value *= sizeof(D_801DEE44_Struct);
+    light = GET_OFFSET(D_801DEE44_Struct, light, value);
+    work = (func_801B25E4_work *)&D_801DE418->unk20;
+    value = D_801DE438[2];
+    if (value != -1) {
+        entry = func_801A11DC(value);
+        work->unk0[0][0] = entry->unk94.vx * 16;
+        work->unk0[0][1] = entry->unk94.vy * 16;
+        work->unk0[0][2] = entry->unk94.vz * 16;
+        light->unk20.m[0][0] = entry->unk8C.vx * 16;
+        light->unk20.m[1][0] = entry->unk8C.vy * 16;
+        light->unk20.m[2][0] = entry->unk8C.vz * 16;
+    } else {
+        work->unk0[0][0] = work->unk0[0][1] = work->unk0[0][2] = 0;
+    }
+    value = D_801DE438[3];
+    if (value != -1) {
+        entry = func_801A11DC(value);
+        work->unk0[1][0] = entry->unk94.vx * 16;
+        work->unk0[1][1] = entry->unk94.vy * 16;
+        work->unk0[1][2] = entry->unk94.vz * 16;
+        light->unk20.m[0][1] = entry->unk8C.vx * 16;
+        light->unk20.m[1][1] = entry->unk8C.vy * 16;
+        light->unk20.m[2][1] = entry->unk8C.vz * 16;
+    } else {
+        work->unk0[1][0] = work->unk0[1][1] = work->unk0[1][2] = 0;
+    }
+    value = D_801DE438[4];
+    if (value != -1) {
+        entry = func_801A11DC(value);
+        work->unk0[2][0] = entry->unk94.vx * 16;
+        work->unk0[2][1] = entry->unk94.vy * 16;
+        work->unk0[2][2] = entry->unk94.vz * 16;
+        light->unk20.m[0][2] = entry->unk8C.vx * 16;
+        light->unk20.m[1][2] = entry->unk8C.vy * 16;
+        light->unk20.m[2][2] = entry->unk8C.vz * 16;
+    } else {
+        work->unk0[2][0] = work->unk0[2][1] = work->unk0[2][2] = 0;
+    }
+    work->unk30.vx = (u8)D_801DE434->unk94.vx * 16;
+    work->unk30.vy = (u8)D_801DE434->unk94.vy * 16;
+    work->unk30.vz = (u8)D_801DE434->unk94.vz * 16;
+    RotMatrix(&work->unk30, &light->unk0);
+    MulMatrix2((MATRIX *)work, &light->unk0);
+    out = &light->unk40;
+    *out++ = D_801DE434->unk8C.vx * 16;
+    *out++ = D_801DE434->unk8C.vy * 16;
+    *out = D_801DE434->unk8C.vz * 16;
+    D_801DE438 += 5;
+}
 
 void func_801B2890(void) {
     s32 value = D_801DE438[1];

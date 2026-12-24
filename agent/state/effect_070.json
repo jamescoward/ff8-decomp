@@ -7,5 +7,45 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_070/nonmatchings/effect_070_5440/func_801A6A68": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task that shrinks a target's movement over 30 frames: it draws a model at the target, spins two angles, throws 16 particles on frame 5 and moves the target back to the ground."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_070/nonmatchings/effect_070_5440/func_801A6D08": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task that lifts a target while two angles spin faster and faster, starts a dust model on the first frame, and drops the target's height after that."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_070/nonmatchings/effect_070_5440/func_801A6F64": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Blends two camera positions and two look-at points by a weight and writes them to D_800E3D78 and D_800E3D70."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_070/nonmatchings/effect_070_5440/func_801A7DB8": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The effect's main task: swaps the primitive buffers, on the first frame sets up the task lists, records each target's position and the middle of all targets, then runs the lists, fades the scene and ends when the main task is done."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

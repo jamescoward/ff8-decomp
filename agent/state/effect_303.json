@@ -8,6 +8,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_303/nonmatchings/effect_303_30B0/func_801A3810": {
+  "attempts": 0,
+  "best_diff": 11,
+  "model": "opus",
+  "notes": [
+   "Everything matches but the prologue: the original copies arg0->unk0 to a second register before reading the vertex count through it."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_303/nonmatchings/effect_303_30B0/func_801A3AB8": {
   "attempts": 1,
   "model": "opus",

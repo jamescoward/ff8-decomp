@@ -8,6 +8,94 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A2FF8": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws the shaded textured quads of a mesh with a texture window around each one, scrolls the texture by an offset and dims the colours with depth."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A3600": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Finds the quad list of a model file and draws it with func_801A2FF8."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A36EC": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task that draws a model at a target, throws sparks from random bones, starts the damage number and grows five vines on it; it ends after 24 frames."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A38CC": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes a free point from a pool of trail points and fills it in."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A3B30": {
+  "attempts": 0,
+  "model": "opus",
+  "notes": [
+   "Only the zero translation differs: the original loads it from $zero, the SDK macro from three registers."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A3EF0": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task of a branching trail: adds up to four points a frame, starts side branches, shrinks the points, draws the trail and frees points that have shrunk to nothing."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A4140": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Starts a branching trail with a random width at a given vertex."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A422C": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Starts a trail from an entry of an offset table."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A4474": {
+  "attempts": 0,
+  "model": "opus",
+  "notes": [
+   "The original stores the depth as a halfword after a shift; the SDK macro stores a word."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A46BC": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
@@ -22,11 +110,101 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A4D10": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task that draws a curved, tapering ribbon between a mesh triangle and a target point, with random sway."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A5328": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Starts func_801A4D10 for a mesh, a triangle and a target, with a sine profile for the ribbon's width."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A5440": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Averages three or four vertices and appends the middle and the first three indices to a list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A5930": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Turns all vertices of a mesh by their bones, records the bounds of the result and counts the faces."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A5C30": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A5DC8": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Copies the three vertices of a chosen face to the output list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A5E98": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Fills a list with pairs of far-apart faces picked at random from a mesh."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A5FC0": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Turns a list of vertices and makes them sway with a sine that depends on each vertex and the frame."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A682C": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Builds a rotation around the Y axis with a separate height scale."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A6930": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The effect's main task: swaps the primitive buffers, sets up the task lists, tables and targets on the first frame, runs the lists and ends when all are empty."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

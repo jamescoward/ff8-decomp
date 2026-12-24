@@ -6,6 +6,17 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_262/nonmatchings/effect_262/func_801A430C": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Copy of func_801A5AD8 in effect_261.",
+   "for a person: the C matches (a smooth curve through the last positions of two points, drawn as 30 fading quads in two layers; it follows func_801A37FC in effect_141). It calls func_800C7134, and arg_check.py reports that call the way it does in effect_076 and effect_141, where config/portability/arg_check.txt lists it as a false positive. New code may not add a line there."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_262/nonmatchings/effect_262/func_801A4F80": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"

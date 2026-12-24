@@ -33,5 +33,15 @@
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_204/nonmatchings/effect_204/func_801A191C": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Same as func_801A2638 in effect_202, with another number."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

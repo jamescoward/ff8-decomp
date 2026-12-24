@@ -327,6 +327,7 @@ typedef union {
     D_801C742C_Struct_UnkB8_Struct *structPtr;
     D_801C742C_Struct_UnkBC_Struct *unkBCPtr;
     D_801C742C_Struct_UnkC0_Struct *unkC0Ptr;
+    DR_ENV (*drEnvPtr)[2];
 } D_801C742C_Struct_UnkB8;
 
 typedef union {
@@ -434,6 +435,15 @@ typedef struct {
     /** 0x200 */ s8 unk200[1];
 } func_801A9280_unk74;
 
+#define D_801C7418_STRUCT_UNK74_ENV_WORDS_COUNT 7
+
+// The original writes dtd and dfe as one halfword, and isbg and the background colour as one word.
+typedef union {
+    DRAWENV env;
+    s32 words[D_801C7418_STRUCT_UNK74_ENV_WORDS_COUNT];
+    s16 halves[D_801C7418_STRUCT_UNK74_ENV_WORDS_COUNT * 2];
+} D_801C7418_Struct_Unk74_Env;
+
 typedef union {
     s32 word;
     s32 *wordPtr;
@@ -441,6 +451,7 @@ typedef union {
     func_800BB368_out *structPtr;
     SVECTOR *svPtr;
     func_801A9280_unk74 *unk200Ptr;
+    D_801C7418_Struct_Unk74_Env *envPtr;
 } D_801C7418_Struct_Unk74;
 
 typedef union {

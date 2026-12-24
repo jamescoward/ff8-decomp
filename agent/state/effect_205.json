@@ -54,6 +54,26 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_205/nonmatchings/effect_205/func_8019A950": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Script command that jumps when the battle scene number equals the script's."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_205/nonmatchings/effect_205/func_8019A988": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Script command that jumps when the first entry of D_800EF738 has the script's number."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_205/nonmatchings/effect_205/func_8019A9C0": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
@@ -61,12 +81,62 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_205/nonmatchings/effect_205/func_8019AECC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Does its work only when g_battleConfig.battleSceneId is 63; otherwise it just moves the script pointer D_801B552C on by two halfwords. When the top four bits of D_801B5510->unk4A are 0, it clears D_801B647C if the first entry of D_801B551C->unk48 is 3; otherwise it sets D_801B647C, sets the count at 0x41 to 4, puts 3 in the fourth entry of unk48, and copies the position, flags and address of battle slot 3 into D_801B551C's data. When those bits are 1, it moves the script pointer by the byte offset in the script if D_801B647C is set and byte 0x1B of D_801B5528 is 3, and by two halfwords otherwise. For any other value it returns without moving the script pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_205/nonmatchings/effect_205/func_8019E234": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Copy of func_8019FFC4 in effect_202."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_205/nonmatchings/effect_205/func_8019E340": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A script command with two forms, chosen by bit 0x1000 of D_801B5510->unk4A. With the bit set, it computes a low byte from the first byte of D_800EF7E8, stores it in D_801B5528->unkCC with 0x808000 and the kept 0x2000000 bit, and advances the script by one halfword. Otherwise, if D_801B5520->unk30 is 0, it copies four script halfwords to D_801B550C->unkD0, reserves a 0x5BEC-byte block at D_801B5514->unk74, fills in its pointers and passes it to func_801919C4 with D_801B5528->unk94 and unk8C; the script advances five halfwords whether or not that ran."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_205/nonmatchings/effect_205/func_8019F858": {
   "attempts": 1,
   "best_diff": 0,
   "model": "opus",
   "notes": [
    "Looks up the entry named by the script at D_801B552C and works out a position from one of its vectors, then stores it in unk50[3] to unk50[5] of the entry that was current at the start, makes that entry current again and calls the D_801A12CC handler picked by its unk18 byte. When bit 0x8000 of D_801B5510->unk4A is clear, it blends the same vector from two files using another entry's unk94 as weights out of 256, scales it by unk8C and adds the unk94 of the entry given by unk9C (the script advances 3 halfwords); when the bit is set, it transforms one vector from the looked-up entry's unkD8 file by a matrix built from both entries' unk8C and unk94 (the script advances 4 halfwords)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_205/nonmatchings/effect_205/func_8019FCD4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Looks up a data block using the script's second halfword and finds the minimum and maximum x, y and z of its vertices. It works out the midpoint on each axis, scales it by three script values over 256 and adds it, shifted left 16, to the words at 0x5C, 0x60 and 0x64 of the current D_801B5528 entry. It then calls the D_801A12CC handler chosen by the entry's byte at 0x18, subtracts the unscaled midpoint from every vertex, and advances the script by five halfwords."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_205/nonmatchings/effect_205/func_801A1000": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Same as func_801A2638 in effect_202, with another number."
   ],
   "status": "matched",
   "updated": "2026-12-24"

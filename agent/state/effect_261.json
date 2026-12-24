@@ -6,6 +6,17 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_261/nonmatchings/effect_261/func_801A5AD8": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws the ribbon a moving weapon point leaves: keeps the last positions of two points, runs a smooth curve through both rows and draws 30 fading quads, each in two layers.",
+   "for a person: the C matches (a smooth curve through the last positions of two points, drawn as 30 fading quads in two layers; it follows func_801A37FC in effect_141). It calls func_800C7134, and arg_check.py reports that call the way it does in effect_076 and effect_141, where config/portability/arg_check.txt lists it as a false positive. New code may not add a line there."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_261/nonmatchings/effect_261/func_801A674C": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
@@ -40,5 +51,25 @@
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_261/nonmatchings/effect_261/func_801AFA60": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Script command that stores the position of a random bone of the current slot as the record's position."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_261/nonmatchings/effect_261/func_801B0F88": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Same as func_801B4600 in effect_077, with another number."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

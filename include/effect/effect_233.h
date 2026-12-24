@@ -377,10 +377,27 @@ typedef struct {
 #define D_801B3654_COUNT 4
 #define D_801B3654_WORDS_COUNT 8
 
+#define FUNC_801A1750_ARG0_UNKEC_COUNT 1024
+#define FUNC_801A1750_ARG0_UNK10EC_COUNT 19200
+
+typedef struct {
+    /** 0x0000 */ u32 *unk0;
+    /** 0x0004 */ s32 unk4;
+    /** 0x0008 */ u8 *unk8;
+    /** 0x000C */ s32 unkC;
+    /** 0x0010 */ func_800BB1B4_arg1 unk10;
+    /** 0x003C */ u8 pad3C[0x14];
+    /** 0x0050 */ DRAWENV unk50;
+    /** 0x00AC */ DR_ENV unkAC;
+    /** 0x00EC */ u32 unkEC[FUNC_801A1750_ARG0_UNKEC_COUNT];
+    /** 0x10EC */ u8 unk10EC[FUNC_801A1750_ARG0_UNK10EC_COUNT];
+} func_801A1750_arg0;
+
 typedef union {
     s32 word;
     u8 *ptr;
     func_800BB368_out *structPtr;
+    func_801A1750_arg0 *blockPtr;
 } D_801B3530_Struct_Unk74;
 
 typedef union {
@@ -570,6 +587,7 @@ typedef struct {
     /** 0x24 */ s16 unk24;
     /** 0x26 */ u8 pad26[0x6];
     /** 0x2C */ u32 *unk2C;
+    /** 0x30 */ s16 unk30;
 } D_801B353C_Struct;
 
 typedef struct {

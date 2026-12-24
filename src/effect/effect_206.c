@@ -84,6 +84,11 @@ typedef struct {
 #define FUNC_801935A0_COUNT 6
 #define FUNC_80194EC8_MASK_FFF 0xFFF
 #define FUNC_80195C04_COUNT 0xFFF
+#define FUNC_8019C050_COUNT 2
+#define FUNC_8019C050_HEIGHT 224
+#define FUNC_8019C050_INDEX 4080
+#define FUNC_8019C050_MASK_FFF 0xFFF
+#define FUNC_8019C050_VALUE_101 0x101
 #define FUNC_8019EE30_SIZE 20
 #define FUNC_801A0128_COUNT 4
 #define FUNC_801A01EC_COUNT 4
@@ -422,6 +427,8 @@ void func_801A83A4(void);
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
+void func_801A5C4C(void);
+void func_80195718(void);
 
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
     D_801C55BC_Struct *data; // the match needs one local for both addresses
@@ -709,7 +716,20 @@ void func_80190A20(void) {
 void func_80190A64(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80190A6C);
+void func_80190A6C(void) {
+    s32 value;
+
+    switch (D_801C5B24->unk4A >> 12) {
+    case 1:
+        value = D_801C5B40[1];
+        sndCmdE5(value, D_801C5B40[2]);
+        D_801C5B40 += 3;
+        break;
+    case 2:
+        value = D_801C5B40[1]; // never used, but the compiled code only matches with it
+        break;
+    }
+}
 
 void func_80190AD4(void) {
     s32 value = D_801C5B40[1];
@@ -2659,7 +2679,35 @@ INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80195370);
 void func_80195710(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80195718);
+void func_80195718(void) {
+    D_801C5B3C_Struct *entry = D_801C5B3C;
+    BattleEffectSlot *slot;
+    SVECTOR *sv;
+    s32 value;
+
+    sv = (SVECTOR *)entry->unkB8[0].ptr; // the match needs sv to hold this pointer too
+    D_801C5B20->unkF0.vec.vx = sv->vx;
+    slot = D_801C5B30->unk60[entry->unk18.bytes[3]];
+    slot->flags |= BATTLE_SLOT_FLAG_UNK1000;
+    slot->pos.vx = entry->unk94.vx;
+    slot->pos.vy = entry->unk94.vy;
+    slot->pos.vz = entry->unk94.vz;
+    sv = (SVECTOR *)D_801C5B30->unk120;
+    sv += entry->unk18.bytes[3];
+    value = sv->vx * D_801C5B20->unkF0.vec.vx / 256;
+    slot->unk094 = value;
+    value = sv->vy * D_801C5B20->unkF0.vec.vx / 256;
+    slot->unk096 = value;
+    value = sv->vz * entry->unk8C.vx / 256;
+    slot->unk098 = value;
+    sv = (SVECTOR *)D_801C5B30->unkD8;
+    sv += entry->unk18.bytes[3];
+    slot->unkC = 0;
+    value = sv->vy;
+    slot->facing = value + (entry->unk8C.vy << 4);
+    value = sv->vz;
+    slot->unk10 = value + (entry->unk8C.vz << 4);
+}
 
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019584C);
 
@@ -3139,7 +3187,44 @@ void func_8019C040(void) {
 void func_8019C048(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019C050);
+void func_8019C050(void) {
+    D_801C5B3C_Struct_UnkB8_Struct *args;
+    D_801C5B28_Struct_Unk74_Env *env;
+    DRAWENV *source;
+    DR_ENV *prim;
+    s32 *dst;
+    s32 *src;
+
+    if (D_801C5B3C->unkB8[1].drEnvPtr == NULL) {
+        D_801C5B3C->unkB8[1].drEnvPtr = func_80191664(FUNC_8019C050_COUNT * sizeof(*D_801C5B3C->unkB8[1].drEnvPtr));
+    }
+    args = D_801C5B3C->unkB8[0].structPtr;
+    env = D_801C5B28->unk74.envPtr;
+    source = &D_800FA508[(D_800E3F78 + 1) & 1];
+    // Only the first seven words of the DRAWENV are copied. Indexing them breaks the match.
+    dst = env->words;
+    src = (s32 *)source;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    // source still has this value, but the match needs it set again from src.
+    source = (DRAWENV *)(src - D_801C5B28_STRUCT_UNK74_ENV_WORDS_COUNT);
+    prim = D_801C5B3C->unkB8[1].drEnvPtr[D_801C5B24->unk40.bytes[1]];
+    env->env.clip.x = env->env.ofs[0] = args->unk2;
+    env->env.clip.y = env->env.ofs[1] = args->unk4;
+    env->env.clip.w = args->unk6;
+    env->env.clip.h = FUNC_8019C050_HEIGHT;
+    env->halves[11] = FUNC_8019C050_VALUE_101;
+    env->words[6] = 1;
+    SetDrawEnv(&prim[0], &env->env);
+    SetDrawEnv(&prim[1], source);
+    AddPrim(&D_801C5B24->unk4C[(args->unk0 >> 2) & FUNC_8019C050_MASK_FFF], &prim[1]);
+    AddPrim(&D_801C5B24->unk4C[FUNC_8019C050_INDEX], &prim[0]);
+}
 
 #ifdef NON_MATCHING
 void func_8019C1EC(void) {
@@ -6702,7 +6787,13 @@ void func_801A5C3C(void) {
 void func_801A5C44(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_801A5C4C);
+void func_801A5C4C(void) {
+    // The script holds the byte offset of a rectangle and the position that follows it.
+    s16 *data = (s16 *)((u8 *)D_801C5B40 + D_801C5B40[1]);
+
+    func_800BB140((RECT *)data, data[4], data[5]);
+    D_801C5B40 += 2;
+}
 
 void func_801A5CA0(void) {
 }
@@ -7827,4 +7918,6 @@ run_script:
     goto script_done;
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_801A83A4);
+void func_801A83A4(void) {
+    D_801C5B28->unkA0 = 0x287;
+}

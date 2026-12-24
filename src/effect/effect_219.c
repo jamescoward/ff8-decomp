@@ -24,6 +24,25 @@
 #include "peripherals/vibration.h"
 #include "battle/bc_object14.h"
 
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ u8 pad6;
+    /** 0x07 */ u8 unk7;
+    /** 0x08 */ u8 pad8;
+    /** 0x09 */ u8 unk9;
+    /** 0x0A */ u8 padA[0x8];
+    /** 0x12 */ u8 unk12;
+    /** 0x13 */ u8 unk13;
+    /** 0x14 */ u8 pad14[0x6];
+    /** 0x1A */ u8 unk1A;
+    /** 0x1B */ u8 unk1B;
+    /** 0x1C */ u8 pad1C[0x6];
+    /** 0x22 */ u8 unk22;
+    /** 0x23 */ u8 unk23;
+} func_801A9088_arg0;
+
 #define D_801C9CBC_VALUE_7654 0x7654
 #define D_801C9CC8_FLAG_80 0x80
 #define D_801C9CC8_VALUE_FF 0xFF
@@ -100,8 +119,8 @@ typedef struct {
     /** 0xD0 */ VECTOR unkD0[3];
 } func_801A247C_view;
 
-// The match needs func_801A5734 to read D_801C9C9C as a struct member; gcc moves a plain read above the stores
-// before it.
+// The match needs func_801A299C and func_801A5734 to read D_801C9C9C as a struct member; gcc moves a plain read above
+// the stores before it.
 typedef struct {
     /** 0x00 */ D_801C9C9C_Struct *unk0;
 } func_801A5734_view;
@@ -314,6 +333,8 @@ D_801C9CB8_Struct_UnkD0 *func_801A1768(s32 arg0);
 MATRIX *func_801A21F8(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX *arg3);
 s32 func_801A247C(VECTOR *arg0, MATRIX *arg1);
 static s32 func_801A26E8(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2);
+static s32 func_801A299C(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+static s32 func_801A2B30(s32 arg0, s32 arg1, s32 arg2);
 static void func_801A2BC0(void);
 static void func_801A2C6C(void);
 static void func_801A2F0C(void);
@@ -1724,7 +1745,43 @@ void func_801A2910(RECT *arg0, s16 arg1, s16 arg2) {
 void func_801A2994(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A299C);
+static s32 func_801A299C(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+    s32 x0 = arg0->vx;
+    s32 y0 = arg0->vy;
+    s32 z0 = arg0->vz;
+    s32 x1 = arg1->vx;
+    s32 y1 = arg1->vy;
+    s32 z1 = arg1->vz;
+    D_801C9C9C_Struct *scratch;
+    SVECTOR *pos;
+    s32 angle;
+    s32 angleXZ;
+    func_801A5734_view *view = (func_801A5734_view *)&D_801C9C9C;
+    s32 dx;
+    s32 dy;
+    s32 dz;
+
+    D_801C9C9C->unkD0.words[4] = func_801A2B30(arg5, func_801A2194(x0, z0, x1, z1), arg3);
+    angle = func_801A2B30(arg6, func_801A2194(y0, z0, y1, z1), arg3);
+    scratch = D_801C9C9C;
+    pos = scratch->unkF0.svArray;
+    scratch->unkD0.words[5] = angle;
+    dy = (arg2 * rsin(angle)) >> 12;
+    pos[0].vy = dy + y0;
+    pos[1].vy = dy;
+    angleXZ = view->unk0->unkD0.words[4];
+    dz = (arg2 * rcos(angleXZ)) >> 12;
+    pos[0].vz = dz + z0;
+    pos[1].vz = dz;
+    dx = (arg2 * rsin(angleXZ)) >> 12;
+    pos[0].vx = dx + x0;
+    pos[1].vx = dx;
+    // The match needs the start position's locals reused here; with separate ones, the registers differ.
+    z0 = z1 - pos[0].vz;
+    y0 = y1 - pos[0].vy;
+    x0 = z0 * z0;
+    return arg4 >= SquareRoot0(x0 + y0 + z0);
+}
 
 static s32 func_801A2B30(s32 arg0, s32 arg1, s32 arg2) {
     s32 target;
@@ -2935,7 +2992,29 @@ INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A8190);
 
 INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A88E0);
 
-INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A9088);
+void func_801A9088(func_801A9088_arg0 *arg0) {
+    D_801C9C9C_Struct *work = D_801C9C9C;
+    MATRIX *mtx;
+
+    if (D_801C9CA0->unk45 == 0) {
+        arg0->unk7--;
+        arg0->unk2 += (s8)arg0->unk9 << 4;
+        arg0->unk12 += arg0->unk13;
+        arg0->unk1A += arg0->unk1B;
+        arg0->unk22 += arg0->unk23;
+    }
+    work->unkC0.sv.vx = (s8)arg0->unk12 << 4;
+    work->unkC0.sv.vy = (s8)arg0->unk1A << 4;
+    work->unkC0.sv.vz = (s8)arg0->unk22 << 4;
+    mtx = (MATRIX *)&work->unkD0.words[4]; // the matrix runs from here into unkF0
+    RotMatrix(&work->unkC0.sv, mtx);
+    mtx->t[0] = arg0->unk0;
+    mtx->t[1] = arg0->unk2;
+    mtx->t[2] = arg0->unk4;
+    CompMatrix((MATRIX *)work->unk84, mtx, mtx);
+    SetRotMatrix(mtx);
+    SetTransMatrix(mtx);
+}
 
 void func_801A91A8(void) {
 }
@@ -7200,4 +7279,6 @@ run_script:
     goto script_done;
 }
 
-INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801B2428);
+void func_801B2428(void) {
+    D_801C9CA4->unkA0 = 0x2C4;
+}

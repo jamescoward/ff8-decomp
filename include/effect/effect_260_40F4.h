@@ -16,6 +16,7 @@ typedef struct {
 } func_801A443C_arg2;
 
 extern void *D_801BA854;
+extern void *D_801BA858;
 extern MATRIX D_801BA900;
 
 void func_801A40F4(MATRIX *arg0, MATRIX *arg1);

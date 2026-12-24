@@ -13,6 +13,7 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
+#include "battle/bc_object14.h"
 #include "effect/effect_077.h"
 #include "cd.h"
 #include "snd_init.h"
@@ -86,6 +87,11 @@ typedef struct {
 #define FUNC_801A840C_CODE_FT3 0x26000000
 #define FUNC_801A840C_CODE_FT4 0x2E000000
 #define FUNC_801A5B30_COUNT 0xFFF
+#define FUNC_801A93FC_COUNT 2
+#define FUNC_801A93FC_HEIGHT 224
+#define FUNC_801A93FC_INDEX 4080
+#define FUNC_801A93FC_MASK_FFF 0xFFF
+#define FUNC_801A93FC_VALUE_101 0x101
 #define FUNC_801AB37C_SIZE 20
 #define FUNC_801AC674_COUNT 4
 #define FUNC_801AC738_COUNT 4
@@ -469,6 +475,10 @@ void RotTransSV(SVECTOR *v0, SVECTOR *v1, s32 *flag); // psxsdk/libgte.h has no 
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
+void func_800B56B8(struct BattleEffectSlot *a0); // bc_object10.h clashes here in the same way
+void func_800B5C10(struct BattleEffectSlot *a0, s32 a1); // bc_object10.h clashes here in the same way
+void func_801AED90(void);
+void func_801AEE10(void);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801C6EAC_Struct *data; // the match needs one local for both addresses
@@ -756,7 +766,20 @@ void func_801A0A20(void) {
 void func_801A0A64(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A0A6C);
+void func_801A0A6C(void) {
+    s32 value;
+
+    switch (D_801C7414->unk4A >> 12) {
+    case 1:
+        value = D_801C7430[1];
+        sndCmdE5(value, D_801C7430[2]);
+        D_801C7430 += 3;
+        break;
+    case 2:
+        value = D_801C7430[1]; // never used, but the compiled code only matches with it
+        break;
+    }
+}
 
 void func_801A0AD4(void) {
     s32 value = D_801C7430[1];
@@ -4056,7 +4079,44 @@ void func_801A93EC(void) {
 void func_801A93F4(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A93FC);
+void func_801A93FC(void) {
+    D_801C742C_Struct_UnkB8_Struct *args;
+    D_801C7418_Struct_Unk74_Env *env;
+    DRAWENV *source;
+    DR_ENV *prim;
+    s32 *dst;
+    s32 *src;
+
+    if (D_801C742C->unkB8[1].drEnvPtr == NULL) {
+        D_801C742C->unkB8[1].drEnvPtr = func_801A1664(FUNC_801A93FC_COUNT * sizeof(*D_801C742C->unkB8[1].drEnvPtr));
+    }
+    args = D_801C742C->unkB8[0].structPtr;
+    env = D_801C7418->unk74.envPtr;
+    source = &D_800FA508[(D_800E3F78 + 1) & 1];
+    // Only the first seven words of the DRAWENV are copied. Indexing them breaks the match.
+    dst = env->words;
+    src = (s32 *)source;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    // source still has this value, but the match needs it set again from src.
+    source = (DRAWENV *)(src - D_801C7418_STRUCT_UNK74_ENV_WORDS_COUNT);
+    prim = D_801C742C->unkB8[1].drEnvPtr[D_801C7414->unk40.bytes[1]];
+    env->env.clip.x = env->env.ofs[0] = args->unk2;
+    env->env.clip.y = env->env.ofs[1] = args->unk4;
+    env->env.clip.w = args->unk6;
+    env->env.clip.h = FUNC_801A93FC_HEIGHT;
+    env->halves[11] = FUNC_801A93FC_VALUE_101;
+    env->words[6] = 1;
+    SetDrawEnv(&prim[0], &env->env);
+    SetDrawEnv(&prim[1], source);
+    AddPrim(&D_801C7414->unk4C[(args->unk0 >> 2) & FUNC_801A93FC_MASK_FFF], &prim[1]);
+    AddPrim(&D_801C7414->unk4C[FUNC_801A93FC_INDEX], &prim[0]);
+}
 
 #ifdef NON_MATCHING
 void func_801A9598(void) {
@@ -6114,9 +6174,34 @@ void func_801AED30(void) {
     D_801C742C->unk4C |= mask;
 }
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801AED90);
+void func_801AED90(void) {
+    u16 flags = D_801C7420->unk60[D_801C742C->unk18.bytes[3]]->flags;
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801AEE10);
+    if (D_801C7414->unk4A >> 12 || !(flags & BATTLE_SLOT_FLAG_UNK02)) {
+        D_801C7430 = (s16 *)((u8 *)D_801C7430 + D_801C7430[1]); // the script holds a byte offset
+    } else {
+        D_801C7430 += 2;
+    }
+}
+
+void func_801AEE10(void) {
+    BattleEffectSlot *slot;
+
+    switch (D_801C7414->unk4A >> 12) {
+    case 0:
+        func_800D056C(0);
+        break;
+    case 1:
+        func_8009ACEC();
+        break;
+    case 2:
+        slot = D_801C7420->unk60[D_801C742C->unk18.bytes[3]];
+        func_800B5C10(slot, 0x8000);
+        func_800B56B8(slot);
+        break;
+    }
+    D_801C7430++;
+}
 
 void func_801AEEE0(void) {
     D_801C742C->unk18.bytes[0] = D_801C7430[1];
@@ -8640,4 +8725,6 @@ run_script:
     goto script_done;
 }
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801B4600);
+void func_801B4600(void) {
+    D_801C7418->unkA0 = 0x189;
+}

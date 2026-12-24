@@ -321,6 +321,7 @@ static void func_801AE0F8(void);
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
+void func_801A8578(void);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801C876C_Struct *data; // the match needs one local for both addresses
@@ -4195,7 +4196,19 @@ void func_801A84FC(void) {
     D_801C8CF0 += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A8578);
+void func_801A8578(void) {
+    s32 count = D_801C8CD4->unk4A >> 12;
+    s32 value;
+    s32 i;
+
+    D_801C8CE0->unk40.parts.unk1 = count;
+    D_801C8CF0++;
+    for (i = 0; i < count; i++) {
+        value = *D_801C8CF0;
+        D_801C8CE0->unk48[i] = value;
+        D_801C8CF0++;
+    }
+}
 
 void func_801A85E8(void) {
 }

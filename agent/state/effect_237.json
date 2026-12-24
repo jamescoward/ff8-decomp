@@ -27,11 +27,31 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_237/nonmatchings/effect_237/func_801A5FA4": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Copy of func_801A5DC0 in effect_236."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_237/nonmatchings/effect_237/func_801A9734": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_237/nonmatchings/effect_237/func_801ADB00": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Script command that stores the angle from one record to another in one of the record's values and updates its position."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

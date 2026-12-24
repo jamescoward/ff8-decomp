@@ -20,6 +20,16 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_331/nonmatchings/effect_331/func_801A7BB4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Compares the halfword after the current one at D_801D82AC with byte 0x1B of the struct D_801D82A8 points to. If they are equal it moves D_801D82AC by the byte offset stored in the next halfword, otherwise it moves it forward three halfwords. No direct caller was found in the overlay's asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_331/nonmatchings/effect_331/func_801A8FF8": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"

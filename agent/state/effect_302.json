@@ -7,5 +7,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_302/nonmatchings/effect_302_3008/func_801A346C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The function itself is matched and in src/; only the portability gate fails, on 8 decl_check findings and 1 narrow_args finding in four other overlays' files. A person needs to decide on a separate change that puts the missing prototypes in scope there: effectMatrixSetRotY in effect_129_2FF8.c; func_800C6DB4, func_800C6DEC and rand in effect_260_53B8.c; effectFillWords in effect_278_20E0.c; func_800B51F8, func_800C6D3C and func_800C6DEC in effect_279_2FF8.c. Each of those binaries must be re-verified, since a prototype can change the generated code. After that, this function can go in as it is.",
+   "Per-frame task of one beam from the sky: aims it at the ground point, draws it with a fading colour, and starts flashes and rings where it lands."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

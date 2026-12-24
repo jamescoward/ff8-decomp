@@ -6,6 +6,16 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_233/nonmatchings/effect_233/func_801A49D4": {
+  "attempts": 0,
+  "best_diff": 23,
+  "model": "opus",
+  "notes": [
+   "The original stores the saved pointer back to D_801B3544 at once and copies it to $a1; the C delays the store and uses the saved register."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_233/nonmatchings/effect_233/func_801A5708": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
@@ -19,5 +29,15 @@
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_233/nonmatchings/effect_233/func_801AD018": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "When D_801B353C->unk30 is 0, it copies two halfwords from the D_801B3548 stream into D_801B3528->unkD0, sets up a 0x5BEC-byte block at the current D_801B3530->unk74 position (pointers to 0xEC and 0x10EC inside it, and its size), advances unk74 past the block through func_801A1604, and passes the block with D_801B3544's unk94 and unk8C vectors to func_801A1750, which sets up drawing environments and an ordering table in it. In every case it then moves D_801B3548 on by three halfwords."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

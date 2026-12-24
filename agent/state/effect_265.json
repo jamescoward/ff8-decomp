@@ -6,6 +6,16 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_265/nonmatchings/effect_265/func_801A599C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "On its first run for the current D_801E681C entry, it allocates three blocks (a copy of a battle slot's mesh data, a small record of counts and a data pointer, and a buffer filled with -1) and sets flag 0x4 on that battle slot. On every run it copies those pointers and the entry's values into D_801E6800, fills a table with sine values scaled by a factor that changes at each step, then calls func_801A5C38 with the table and func_801A2994 with the copied mesh data and the slot's matrix."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_265/nonmatchings/effect_265/func_801A6984": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"

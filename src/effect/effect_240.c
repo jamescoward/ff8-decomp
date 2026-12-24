@@ -24,6 +24,19 @@
 #include "effect/gte_func_801934CC.h"
 
 typedef struct {
+    /** 0x00 */ u8 pad0[0x12];
+    /** 0x12 */ u16 unk12[3];
+    /** 0x18 */ u8 pad18[0x4];
+} func_801A7324_face;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ u8 pad6[0xA];
+} func_801A7324_out;
+
+typedef struct {
     /** 0x00 */ MATRIX unk0;
     /** 0x20 */ VECTOR unk20;
 } func_801A39E8_work;
@@ -2882,7 +2895,32 @@ INCLUDE_ASM("asm/ovl/effect_240/nonmatchings/effect_240", func_801A6B24);
 
 INCLUDE_ASM("asm/ovl/effect_240/nonmatchings/effect_240", func_801A6E70);
 
-INCLUDE_ASM("asm/ovl/effect_240/nonmatchings/effect_240", func_801A7324);
+void func_801A7324(void) {
+    func_801A7324_out *out = (func_801A7324_out *)D_801D7464->unkF0.pointers.unk8;
+    s32 vertices = D_801D7464->unkF0.pointers.unk4; // the word holds their address
+    func_801A7324_face *face;
+    s16 *first; // the match needs the header read through this one too
+    SVECTOR *second;
+    SVECTOR *third;
+    s32 count;
+
+    first = D_801D7464->unkF0.pointers.unk0;
+    count = first[1];
+    face = (func_801A7324_face *)(first + 2);
+    // The match needs the count to go down.
+    for (; count > 0; count--) {
+        first = (s16 *)(face->unk12[0] + vertices);
+        second = (SVECTOR *)(face->unk12[1] + vertices);
+        third = (SVECTOR *)(face->unk12[2] + vertices);
+        out->unk0 = (first[0] + second->vx + third->vx) / 3;
+        out->unk2 = (first[1] + second->vy + third->vy) / 3;
+        out->unk4 = (first[2] + second->vz + third->vz) / 3;
+        out++;
+        face++;
+    }
+    D_801D7464->unkF0.pointers.unk0 = (s16 *)face;
+    D_801D7464->unkF0.pointers.unk8 = (u16 *)out;
+}
 
 void func_801A741C(void) {
 }

@@ -465,6 +465,7 @@ typedef union {
     } pointers;
     VECTOR vec;
     SVECTOR sv;
+    SVECTOR svArray[sizeof(VECTOR) / sizeof(SVECTOR)];
 } D_801C9C9C_Struct_UnkF0;
 
 typedef union {

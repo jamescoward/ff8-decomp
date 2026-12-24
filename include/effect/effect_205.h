@@ -144,6 +144,7 @@ typedef union {
     /** 0x00 */ s32 words[2];
     /** 0x00 */ SVECTOR sv;
     /** 0x00 */ s8 bytes[sizeof(SVECTOR)];
+    /** 0x00 */ SVECTOR *svPtr;
 } D_801B551C_Struct_Unk84;
 
 #define D_801B551C_STRUCT_UNK168_COUNT 3
@@ -384,10 +385,28 @@ typedef struct {
 #define D_801B5638_COUNT 4
 #define D_801B5638_WORDS_COUNT 8
 
+#define FUNC_801919C4_ARG0_UNKEC_COUNT 1024
+#define FUNC_801919C4_ARG0_UNK10EC_COUNT 19200
+
+typedef struct {
+    /** 0x0000 */ u32 *unk0;
+    /** 0x0004 */ s32 unk4;
+    /** 0x0008 */ u8 *unk8;
+    /** 0x000C */ s32 unkC;
+    /** 0x0010 */ func_800BB1B4_arg1 unk10;
+    /** 0x003C */ u8 pad3C[0x14];
+    /** 0x0050 */ DRAWENV unk50;
+    /** 0x00AC */ DR_ENV unkAC;
+    /** 0x00EC */ u32 unkEC[FUNC_801919C4_ARG0_UNKEC_COUNT];
+    /** 0x10EC */ u8 unk10EC[FUNC_801919C4_ARG0_UNK10EC_COUNT];
+} func_801919C4_arg0;
+
 typedef union {
     s32 word;
+    s32 *wordPtr;
     u8 *ptr;
     func_800BB368_out *structPtr;
+    func_801919C4_arg0 *blockPtr;
 } D_801B5514_Struct_Unk74;
 
 typedef union {
@@ -581,6 +600,7 @@ typedef struct {
     /** 0x24 */ s16 unk24;
     /** 0x26 */ u8 pad26[0x6];
     /** 0x2C */ u32 *unk2C;
+    /** 0x30 */ s16 unk30;
 } D_801B5520_Struct;
 
 typedef struct {
@@ -639,6 +659,7 @@ typedef struct {
 #define D_801B61F8_COUNT 2
 #define D_801B62B8_COUNT 2
 #define D_801B63F8_COUNT 16
+
 extern u8 D_801A0000[];
 extern s32 D_801A1268[D_801A1268_COUNT];
 extern D_801A1294_Struct D_801A1294;
@@ -688,6 +709,7 @@ extern u8 D_801B63F5;
 extern u8 D_801B63F6;
 extern RECT D_801B63F8[D_801B63F8_COUNT];
 extern s32 D_801B6478[];
+extern s8 D_801B647C;
 
 extern D_801B4FA8_Struct D_801A1060;
 
@@ -697,5 +719,9 @@ void func_80193D84(void);
 void func_8019FBE4(void);
 
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0);
+void func_8019A950(void);
+void func_8019A988(void);
+void func_80191758(func_801919C4_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2);
+void func_8019E234(void);
 
 #endif

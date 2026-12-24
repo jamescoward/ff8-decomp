@@ -24,6 +24,22 @@
 #include "peripherals/vibration.h"
 #include "battle/bc_object12b.h"
 
+/**
+ * The match needs one local for the block read from unkD8, the compared value, the byte offset of the picked vector
+ * and the factors it is multiplied by; with separate ones, the registers differ.
+ */
+typedef union {
+    s32 word;
+    s32 *words;
+} func_801A5FA4_value;
+
+// The match needs one local for both the script arguments and the vectors; bytes adds an offset already in bytes.
+typedef union {
+    s16 *args;
+    SVECTOR *sv;
+    u8 *bytes;
+} func_801A5FA4_src;
+
 #define D_801F5784_VALUE_7654 0x7654
 #define D_801F5790_FLAG_80 0x80
 #define D_801F5790_VALUE_FF 0xFF
@@ -321,6 +337,7 @@ static void func_801AF51C(void);
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
+void func_801ADB00(void);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801F5200_Struct *data; // the match needs one local for both addresses
@@ -2584,7 +2601,86 @@ INCLUDE_ASM("asm/ovl/effect_237/nonmatchings/effect_237", func_801A5AA4);
 
 INCLUDE_ASM("asm/ovl/effect_237/nonmatchings/effect_237", func_801A5D54);
 
-INCLUDE_ASM("asm/ovl/effect_237/nonmatchings/effect_237", func_801A5FA4);
+void func_801A5FA4(void) {
+    D_801F5780_Struct *entry;
+    func_801A5FA4_src src;
+    func_801A5FA4_value value;
+    // The match needs i, min and max reused for the picked vector's x, y and z; with separate locals, the registers differ.
+    s32 max;
+    s32 min;
+    s32 top;
+    s32 nearest;
+    s32 i;
+
+    src.args = D_801F5780->unkA0;
+    entry = func_801A11DC(*src.args);
+    D_801F5764->unk58 = D_801F5780->unk50[5].half.unk2;
+    value.words = entry->unkD8;
+    D_801F5764->unk74 = GET_OFFSET(SVECTOR, value.words, value.words[5]);
+    D_801F5764->unk48 = value.words[6];
+    src.sv = D_801F5764->unk74;
+    min = 0x7FFF;
+    max = i = nearest = top = 0;
+    for (; i < D_801F5764->unk48; i++) {
+        value.word = src.sv->vz;
+        if (max < value.word) {
+            max = value.word;
+            top = i;
+        }
+        if (value.word < min) {
+            min = value.word;
+            nearest = i;
+        }
+        src.sv++;
+    }
+    D_801F5764->unk44.word = max;
+    D_801F5764->unk50 = top;
+    D_801F5764->unk54 = nearest;
+    max = D_801F5764->unk58;
+    src.sv = D_801F5764->unk74;
+    // The match needs the vector read in each branch; read once after them, the loads are reordered.
+    if (max <= 0) {
+        value.word = nearest * sizeof(SVECTOR);
+        src.bytes += value.word;
+        i = src.sv->vx;
+        min = src.sv->vy;
+        max = src.sv->vz;
+    } else if (max >= ONE) {
+        value.word = D_801F5764->unk50 * sizeof(SVECTOR);
+        src.bytes += value.word;
+        i = src.sv->vx;
+        min = src.sv->vy;
+        max = src.sv->vz;
+    } else {
+        max = D_801F5764->unk44.word * max / ONE;
+        min = 0x7FFF;
+        nearest = 0;
+        for (i = 0; i < D_801F5764->unk48; i++) {
+            value.word = src.sv->vz;
+            value.word = max - value.word; // the match needs this on its own line; merged, vz is loaded into another register
+            if (value.word < 0) {
+                value.word = ~value.word + 1;
+            }
+            if (value.word < min) {
+                min = value.word;
+                nearest = i;
+            }
+            src.sv++;
+        }
+        src.sv = D_801F5764->unk74;
+        value.word = nearest * sizeof(SVECTOR);
+        src.bytes += value.word;
+        i = src.sv->vx;
+        min = src.sv->vy;
+        max = src.sv->vz;
+    }
+    value.word = entry->unk8C.vx;
+    D_801F5780->unk94.vx = i * value.word / 256;
+    value.word = entry->unk8C.vy;
+    D_801F5780->unk94.vy = min * value.word / 256;
+    value.word = entry->unk8C.vz;
+    D_801F5780->unk94.vz = max * value.word / 256;
+}
 
 void func_801A61BC(void) {
 }
@@ -6125,7 +6221,25 @@ void func_801AD818(void) {
 
 INCLUDE_ASM("asm/ovl/effect_237/nonmatchings/effect_237", func_801AD8E4);
 
-INCLUDE_ASM("asm/ovl/effect_237/nonmatchings/effect_237", func_801ADB00);
+void func_801ADB00(void) {
+    D_801F5780_Struct *entry = func_801A11DC(D_801F5784[2]);
+    D_801F5780_Struct *other = func_801A11DC(D_801F5784[3]);
+    s32 angle = func_801A2194(entry->unk94.vx, entry->unk94.vz, other->unk94.vx, other->unk94.vz);
+    s32 index = D_801F5784[1] * sizeof(s32); // the match needs the byte offset
+    u8 *base;
+    s32 *out;
+
+    base = (u8 *)D_801F5780;
+    base += index;
+    out = &((D_801F5780_Struct *)base)->unk50[0].word;
+    *out = angle << 16;
+    if (index >= 3 * (s32)sizeof(s32)) {
+        D_801AF6D0[D_801F5780->unk18.bytes[0]]();
+    } else {
+        func_801A3410();
+    }
+    D_801F5784 += 4;
+}
 
 void func_801ADBDC(void) {
 }

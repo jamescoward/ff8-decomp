@@ -23,6 +23,30 @@
 #include "effect/gte_func_801934CC.h"
 #include "peripherals/vibration.h"
 
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 pad4[0x6];
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ s16 unk16;
+    /** 0x18 */ u8 unk18;
+    /** 0x19 */ u8 unk19;
+    /** 0x1A */ u8 unk1A;
+    /** 0x1B */ u8 unk1B;
+    /** 0x1C */ u8 unk1C;
+    /** 0x1D */ u8 unk1D;
+    /** 0x1E */ u8 pad1E[0x2];
+    /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
+} func_801A9CF0_arg0;
+
+#define FUNC_801A9CF0_ARG0_UNK0_FLAG_2 0x2
+
 #define D_801C5FC4_VALUE_7654 0x7654
 #define D_801C5FD0_FLAG_80 0x80
 #define D_801C5FD0_VALUE_FF 0xFF
@@ -355,6 +379,7 @@ void RotTransSV(SVECTOR *v0, SVECTOR *v1, s32 *flag); // psxsdk/libgte.h has no 
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
+void func_801A3758(void);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801C5A40_Struct *data; // the match needs one local for both addresses
@@ -2036,7 +2061,21 @@ void func_801A3688(void) {
     D_801C5FC0->unk94.vy = src->unk94.vy + val62;
 }
 
-INCLUDE_ASM("asm/ovl/effect_221/nonmatchings/effect_221", func_801A3758);
+void func_801A3758(void) {
+    D_801C5FC0_Struct *entry = func_801A11DC(D_801C5FC0->unkB0.parts.unk0);
+    s32 angle = D_801C5FC0->unk50[4].half.unk2;
+    s32 value;
+    s32 height;
+
+    value = rcos(angle) >> 4;
+    value *= D_801C5FC0->unk50[3].word >> 8;
+    D_801C5FC0->unk94.vx = entry->unk94.vx + (value >> 16);
+    value = rsin(angle) >> 4;
+    value *= D_801C5FC0->unk50[3].word >> 8;
+    D_801C5FC0->unk94.vy = entry->unk94.vy + (value >> 16);
+    height = D_801C5FC0->unk50[5].half.unk2;
+    D_801C5FC0->unk94.vz = entry->unk94.vz + height;
+}
 
 void func_801A3828(void) {
 }
@@ -2964,7 +3003,32 @@ INCLUDE_ASM("asm/ovl/effect_221/nonmatchings/effect_221", func_801A9640);
 
 INCLUDE_ASM("asm/ovl/effect_221/nonmatchings/effect_221", func_801A9818);
 
-INCLUDE_ASM("asm/ovl/effect_221/nonmatchings/effect_221", func_801A9CF0);
+void func_801A9CF0(func_801A9CF0_arg0 *arg0) {
+    D_801C5FA4_Struct *work = D_801C5FA4;
+
+    if (D_801C5FA8->unk45 == 0) {
+        arg0->unk2++;
+        if (arg0->unk0 & FUNC_801A9CF0_ARG0_UNK0_FLAG_2) {
+            if (arg0->unkA < work->unk80.vx) {
+                arg0->unkE += arg0->unk10;
+                arg0->unkC += arg0->unkE;
+                arg0->unk14 += arg0->unk16;
+                arg0->unkA++;
+            }
+        } else if (arg0->unk2 < work->unk7C) {
+            arg0->unkE += arg0->unk10;
+            arg0->unkC += arg0->unkE;
+            arg0->unk14 += arg0->unk16;
+            if (arg0->unk2 >= (s32)work->unk90.words.unk0) {
+                arg0->unk20 += arg0->unk22;
+            }
+        }
+        arg0->unk12 += arg0->unk14;
+        arg0->unk18 += arg0->unk1B;
+        arg0->unk19 += arg0->unk1C;
+        arg0->unk1A += arg0->unk1D;
+    }
+}
 
 void func_801A9E30(void) {
 }

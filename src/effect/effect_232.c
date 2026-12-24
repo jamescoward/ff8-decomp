@@ -2038,7 +2038,29 @@ void func_801A3768(void) {
     dst->unk94.vz = from->unk94.vz + delta + offset;
 }
 
-INCLUDE_ASM("asm/ovl/effect_232/nonmatchings/effect_232", func_801A3874);
+void func_801A3874(void) {
+    s16 *args = D_801D99F0->unkA0;
+    D_801D99F0_Struct *from = func_801A11DC(args[0]);
+    D_801D99F0_Struct *to = func_801A11DC(args[1]);
+    s32 distance = args[2];
+    s32 angle = func_801A2194(to->unk94.vx, to->unk94.vz, from->unk94.vx, from->unk94.vz);
+    s32 z;
+    s32 value;
+
+    z = (distance * rcos(angle) >> 12) + to->unk94.vz;
+    distance = (distance * rsin(angle) >> 12) + to->unk94.vx - from->unk94.vx;
+    distance = distance * D_801D99F0->unk50[0].half.unk2 / 256;
+    value = D_801D99F0->unk50[3].half.unk2;
+    D_801D99F0->unk94.vx = from->unk94.vx + distance + value;
+    distance = to->unk94.vy - from->unk94.vy;
+    distance = distance * D_801D99F0->unk50[1].half.unk2 / 256;
+    value = D_801D99F0->unk50[4].half.unk2;
+    D_801D99F0->unk94.vy = from->unk94.vy + distance + value;
+    distance = z - from->unk94.vz;
+    distance = distance * D_801D99F0->unk50[2].half.unk2 / 256;
+    value = D_801D99F0->unk50[5].half.unk2;
+    D_801D99F0->unk94.vz = from->unk94.vz + distance + value;
+}
 
 void func_801A39E8(void) {
     D_801D99F0_Struct *temp = D_801D99F0;

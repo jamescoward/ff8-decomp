@@ -6,6 +6,26 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_221/nonmatchings/effect_221/func_801A3758": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets the current record's position on a circle around another record, from an angle and a radius."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_221/nonmatchings/effect_221/func_801A4198": {
+  "attempts": 0,
+  "best_diff": 31,
+  "model": "opus",
+  "notes": [
+   "The loop index and the sign of the combined halfwords trade registers."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_221/nonmatchings/effect_221/func_801A6F7C": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
@@ -40,6 +60,16 @@
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_221/nonmatchings/effect_221/func_801A9CF0": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Updates the speed, size and colour of one particle while its timers run."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  },
  "asm/ovl/effect_221/nonmatchings/effect_221/func_801AD350": {
   "notes": [

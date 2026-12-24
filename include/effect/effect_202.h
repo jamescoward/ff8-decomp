@@ -383,10 +383,28 @@ typedef struct {
 #define D_801BBF2C_COUNT 4
 #define D_801BBF2C_WORDS_COUNT 8
 
+#define FUNC_80191758_ARG0_UNKEC_COUNT 1024
+#define FUNC_80191758_ARG0_UNK10EC_COUNT 19200
+
+typedef struct {
+    /** 0x0000 */ u32 *unk0;
+    /** 0x0004 */ s32 unk4;
+    /** 0x0008 */ u8 *unk8;
+    /** 0x000C */ s32 unkC;
+    /** 0x0010 */ func_800BB1B4_arg1 unk10;
+    /** 0x003C */ u8 pad3C[0x14];
+    /** 0x0050 */ DRAWENV unk50;
+    /** 0x00AC */ DR_ENV unkAC;
+    /** 0x00EC */ u32 unkEC[FUNC_80191758_ARG0_UNKEC_COUNT];
+    /** 0x10EC */ u8 unk10EC[FUNC_80191758_ARG0_UNK10EC_COUNT];
+} func_80191758_arg0;
+
 typedef union {
     s32 word;
+    s32 *wordPtr;
     u8 *ptr;
     func_800BB368_out *structPtr;
+    func_80191758_arg0 *blockPtr;
 } D_801BBE08_Struct_Unk74;
 
 typedef union {
@@ -477,6 +495,7 @@ typedef union {
 } D_801BBF2C_Struct;
 
 typedef union {
+    SVECTOR sv;
     MATRIX mtx;
     u8 bytes[sizeof(MATRIX)];
     s32 words[sizeof(MATRIX) / sizeof(s32)];
@@ -579,6 +598,7 @@ typedef struct {
     /** 0x24 */ s16 unk24;
     /** 0x26 */ u8 pad26[0x6];
     /** 0x2C */ u32 *unk2C;
+    /** 0x30 */ s16 unk30;
 } D_801BBE14_Struct;
 
 typedef struct {
@@ -637,6 +657,7 @@ typedef struct {
 #define D_801BCAEC_COUNT 2
 #define D_801BCBAC_COUNT 2
 #define D_801BCCEC_COUNT 16
+
 extern u8 D_801A0000[];
 extern s32 D_801A2BC8[D_801A2BC8_COUNT];
 extern D_801A2BF4_Struct D_801A2BF4;
@@ -696,5 +717,7 @@ void func_801A1460(void);
 
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0);
 s32 func_801971F4(s32 arg0, s32 arg1, s32 arg2);
+void func_80191758(func_80191758_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2);
+void func_8019FFC4(void);
 
 #endif

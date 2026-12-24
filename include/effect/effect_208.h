@@ -231,7 +231,7 @@ typedef struct {
     /** 0x10 */ D_801E93D8_Struct_Unk44 unk10[0];
 } D_801E93F4_Struct_UnkB8_Struct;
 
-// An EffectAttachment without its unk00C, which would overlap what follows at 0x20 in D_801E93F4_Struct_UnkBC_Struct.
+// An EffectAttachment without its unk00C, which overlaps unk20 in D_801E93F4_Struct_UnkBC_Struct.
 typedef struct {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
@@ -255,9 +255,14 @@ typedef struct {
     } unk8;
     /** 0x0A */ u8 padA[0x2];
     /** 0x0C */ BattleEffectSlot *unkC;
-    /** 0x10 */ D_801E93F4_Struct_UnkBC_Struct_Unk10 unk10;
-    /** 0x1C */ u8 pad1C[0x4];
-    /** 0x20 */ struct EffectAttachment_unk00C unk20;
+    /** 0x10 */ union {
+        struct EffectAttachment attachment;
+        struct {
+            /** 0x10 */ D_801E93F4_Struct_UnkBC_Struct_Unk10 unk10;
+            /** 0x1C */ u8 pad1C[0x4];
+            /** 0x20 */ struct EffectAttachment_unk00C unk20;
+        } fields;
+    } unk10;
     /** 0x28 */ u8 pad28[0x8];
     /** 0x30 */ EffectMesh unk30;
     /** 0x40 */ D_801E93F4_Struct_UnkBC_Struct_Unk40 unk40;
@@ -280,8 +285,16 @@ typedef struct {
     /** 0x6 */ s16 unk6;
 } func_801A3234_entry;
 
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 *unk4;
+    /** 0x08 */ u8 pad8[0x8];
+} D_801E93D8_Struct_Unk88_Struct;
+
 typedef union {
     s32 word;
+    s32 *wordPtr;
     s16 half[2];
     s16 *ptr;
     u16 *halfPtr;
@@ -289,6 +302,7 @@ typedef union {
     D_801E93F4_Struct_UnkBC_Struct *unkBCPtr;
     D_801E93F4_Struct_UnkC0_Struct *unkC0Ptr;
     func_801A3234_entry *entryPtr;
+    D_801E93D8_Struct_Unk88_Struct *unk88Ptr;
 } D_801E93F4_Struct_UnkB8;
 
 typedef union {
@@ -393,6 +407,7 @@ typedef struct {
 
 typedef union {
     s32 word;
+    s32 *wordPtr;
     u8 *ptr;
     func_800BB368_out *structPtr;
 } D_801E93E0_Struct_Unk74;
@@ -553,20 +568,34 @@ typedef struct {
     /** 0x48 */ s32 unk48;
     /** 0x4C */ s16 *unk4C;
     /** 0x50 */ u8 pad50[0x10];
-    /** 0x60 */ u16 *unk60;
+    /** 0x60 */ union {
+        s32 *wordPtr;
+        u16 *halfPtr;
+    } unk60;
     /** 0x64 */ union {
         s32 word;
         u16 *halfPtr;
+        func_800BB368_out *structPtr;
     } unk64;
     /** 0x68 */ RECT *unk68;
-    /** 0x6C */ s32 unk6C;
+    /** 0x6C */ union {
+        s32 word;
+        s16 *ptr;
+    } unk6C;
     /** 0x70 */ s32 unk70;
-    /** 0x74 */ u8 pad74[0x4];
+    /** 0x74 */ s32 unk74;
     /** 0x78 */ s32 unk78;
     /** 0x7C */ s32 unk7C;
-    /** 0x80 */ u16 *unk80;
-    /** 0x84 */ s32 unk84;
-    /** 0x88 */ u8 pad88[0x8];
+    /** 0x80 */ union {
+        s16 *ptr;
+        u16 *halfPtr;
+    } unk80;
+    /** 0x84 */ union {
+        s32 word;
+        D_801E93F4_Struct_UnkBC_Struct *structPtr;
+    } unk84;
+    /** 0x88 */ D_801E93D8_Struct_Unk88_Struct *unk88;
+    /** 0x8C */ s32 *unk8C;
     /** 0x90 */ D_801E93D8_Struct_Unk90 unk90;
     /** 0xA0 */ D_801E93D8_Struct_UnkA0 unkA0;
     /** 0xC0 */ D_801E93E8_Struct_Unk84 unkC0;
