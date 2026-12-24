@@ -351,7 +351,6 @@ s32 func_801A58B8(D_801E93F4_Struct_UnkBC_Struct *arg0);
 void func_801A599C(D_801E93F4_Struct_UnkBC_Struct *arg0);
 void func_801A59E8(D_801E93F4_Struct_UnkBC_Struct *arg0);
 void func_801A4D98(s16 *arg0, func_800BB368_out *arg1);
-void func_801A2994(struct EffectAttachment *arg0, MATRIX *arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_801A655C(s32 *arg0, func_800BB368_out *arg1);
 s32 func_801A4E20(func_800BB1B4_arg1 *arg0, u32 *arg1, s32 arg2, s32 arg3);
 void func_801A738C(s16 *arg0);

@@ -717,7 +717,6 @@ void func_801A1460(void);
 
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0);
 s32 func_801971F4(s32 arg0, s32 arg1, s32 arg2);
-void func_801A2638(void);
 void func_80191758(func_80191758_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2);
 void func_8019FFC4(void);
 

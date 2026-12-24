@@ -701,6 +701,5 @@ func_800B2A84_List *func_80190000(EffectAnimSet *arg0);
 void func_80195A8C(void);
 void func_80195BF4(void);
 void func_8019F0C8(void);
-void func_801A14B8(void);
 
 #endif
