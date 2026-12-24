@@ -90,6 +90,19 @@ typedef struct {
 } func_801A691C_arg0;
 
 typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ func_801A7084_target *unkC;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ s32 unk14[1];
+} func_801A6988_arg0;
+
+typedef struct {
+    /** 0x0 */ s16 unk0[3];
+    /** 0x6 */ s16 unk6[3];
+} func_801A6F8C_arg0;
+
+typedef struct {
     /** 0x0000 */ D_801BA920_Struct unk0;
     /** 0x0010 */ u8 pad10[0x12D0];
     /** 0x12E0 */ func_801A60B0_ret unk12E0[128];
@@ -115,11 +128,14 @@ typedef struct {
     /** 0x0F */ u8 unkF;
 } func_801A7E0C_arg0;
 
+extern BattleSpriteAnim D_801AA608;
 extern s32 D_801AA9C8[];
+extern EffectPoseModel D_801AAAE0;
 extern func_801A60B0_ret *D_801BA84C;
 extern func_801A6414_ret *D_801BA850;
 extern EffectAnimSet *D_801BA85C;
 extern BattleEffectSlot *D_801BA860;
+extern func_800B2A84_List D_801BA864;
 extern func_800B2A84_List D_801BA884;
 extern func_801A7E0C_arg0 D_801BA894;
 extern u8 D_801BA8D8[];
@@ -131,6 +147,9 @@ POLY_F4 *func_801A589C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4);
 s32 func_801A7E0C(func_801A7E0C_arg0 *arg0);
 
 void func_801A54F8(void);
+s32 func_801A6988(func_801A6988_arg0 *arg0);
+s32 func_801A6C28(func_801A6988_arg0 *arg0);
+void func_801A6F8C(func_801A6F8C_arg0 *arg0, func_801A6F8C_arg0 *arg1, s32 arg2);
 
 void func_801A53B8(D_801BA920_Struct *arg0) {
     D_801BA920 = arg0;
@@ -644,11 +663,150 @@ s32 func_801A691C(func_801A691C_arg0 *arg0) {
     return effectPoseWalk(arg0->unk14, func_801A443C, (EffectDrawRequest *)&req) == 0 ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_260/nonmatchings/effect_260_53B8", func_801A6988);
+s32 func_801A6988(func_801A6988_arg0 *arg0) {
+    func_801A443C_arg2 req;
+    func_801A7084_target *target = arg0->unkC;
+    BattleEffectSlot *slot = target->unk0;
+    func_801A60B0_ret *entry;
+    s32 time = arg0->unk10 * 4096 / 29;
+    s32 index = slot - D_800EF2D0;
+    s32 speed;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_260/nonmatchings/effect_260_53B8", func_801A6C28);
+    req.unk0.vx = slot->pos.vx;
+    req.unk0.vz = slot->pos.vz;
+    req.unk0.vy = slot->pos.vy + (target->unk20 + target->unk22) / 2;
+    req.unk10 = D_801BA8FC->unk1EE0;
+    req.unk8 = D_801BA8D8;
+    req.unkC = -0x400;
+    effectPoseWalk(arg0->unk14, func_801A443C, (EffectDrawRequest *)&req);
+    if (arg0->unk10 == 5) {
+        for (i = 16; i != 0; i--) {
+            entry = func_801A60B0();
+            if (entry == NULL) {
+                break;
+            }
+            speed = (rand() & 0xF) + 0x10;
+            entry->unk4 = slot->pos.vx;
+            entry->unk6 = slot->pos.vy;
+            entry->unk8 = slot->pos.vz;
+            entry->unkA = (rand() & 0x800) + 0x1770;
+            entry->unkC = (rsin(i << 8) * speed) >> 11;
+            entry->unkE = (rcos(i << 8) * speed) >> 11;
+            entry->unkD = 0;
+            entry->unk0 = &D_801AA608;
+            entry->unkF = 0x10;
+        }
+    }
+    time = 0x1000 - time;
+    if (index & 1) {
+        target->unkC.vx += time / 8;
+        target->unkC.vy += time / 8;
+    } else {
+        target->unkC.vx -= time / 8;
+        target->unkC.vy -= time / 8;
+    }
+    time = (time * time) >> 12;
+    slot->pos.vy = time - (target->unk20 + target->unk22) / 2;
+    arg0->unk10++;
+    if (arg0->unk10 >= 30) {
+        slot->flags &= ~BATTLE_SLOT_FLAG_UNK08;
+        return 2;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_260/nonmatchings/effect_260_53B8", func_801A6F8C);
+s32 func_801A6C28(func_801A6988_arg0 *arg0) {
+    func_801A443C_arg2 req;
+    SVECTOR origin;
+    func_801A7084_target *target = arg0->unkC;
+    BattleEffectSlot *slot = target->unk0;
+    BattleEffectSlot *other;
+    BattleEffectSlot *member;
+    func_801A691C_arg0 *task;
+    s32 size;
+    s32 index;
+    u32 time;
+
+    if (arg0->unk10 < 13) {
+        target->unk1C = 0x1000 - (0x1000 - target->unk18) * arg0->unk10 / 13;
+    } else {
+        target->unk1C = target->unk18;
+    }
+    req.unk0.vx = slot->pos.vx;
+    req.unk0.vz = slot->pos.vz;
+    req.unk0.vy = slot->pos.vy + (target->unk20 + target->unk22) / 2;
+    req.unk10 = D_801BA8FC->unk1EE0;
+    req.unk8 = D_801BA8D8;
+    req.unkC = -0x400;
+    effectPoseWalk(arg0->unk14, func_801A443C, (EffectDrawRequest *)&req);
+    time = arg0->unk10 - 13;
+    if (time < arg0->unk12) {
+        index = slot - D_800EF2D0;
+        size = (time << 12) / arg0->unk12;
+        if (time == 0) {
+            task = func_800B2A84(&D_801BA864, func_801A691C);
+            task->unkC.vx = slot->pos.vx;
+            task->unkC.vz = slot->pos.vz;
+            task->unkC.vy = 0;
+            effectPoseInit(&D_801AAAE0, task->unk14, sizeof(task->unk14));
+        }
+        if (index & 1) {
+            target->unkC.vx += size / 8;
+            target->unkC.vy += size / 8;
+        } else {
+            target->unkC.vx -= size / 8;
+            target->unkC.vy -= size / 8;
+        }
+        size = (size * size) >> 12;
+        slot->pos.vy = target->unk4.vy + size * -0x4000 / 0x2000 - (target->unk20 + target->unk22) * size / 0x2000;
+    } else if (time < 200) {
+        if (time == arg0->unk12) {
+            slot->pos.vy = -0x3000 - (target->unk20 + target->unk22) / 2;
+        }
+        slot->pos.vy -= 0x100;
+    }
+    origin.vx = origin.vz = 0;
+    origin.vy = (target->unk20 + target->unk22) >> 1;
+    if (target->unk14 != 0) {
+        other = slot;
+        do {
+            if (other->flags & BATTLE_SLOT_FLAG_UNK02) {
+                func_801A6724(other, &target->unkC, &origin, target->unk1C);
+            }
+            other = other->unk08C;
+        } while (other != slot && other != NULL);
+        member = slot;
+        do {
+            if (member->flags & BATTLE_SLOT_FLAG_UNK02) {
+                member->flags |= BATTLE_SLOT_FLAG_UNK04;
+            }
+            member = member->unk08C;
+        } while (member != slot && member != NULL);
+    } else {
+        func_801A6724(slot, &target->unkC, &origin, target->unk1C);
+        slot->flags |= BATTLE_SLOT_FLAG_UNK04;
+    }
+    arg0->unk10++;
+    return 0;
+}
+
+void func_801A6F8C(func_801A6F8C_arg0 *arg0, func_801A6F8C_arg0 *arg1, s32 arg2) {
+    gte_lddp(0x1000 - arg2);
+    gte_ldsv(arg0->unk0);
+    gte_gpf1();
+    gte_lddp(arg2);
+    gte_ldsv(arg1->unk0);
+    gte_gpl1();
+    gte_stsv(&D_800E3D78);
+    gte_lddp(0x1000 - arg2);
+    gte_ldsv(arg0->unk6);
+    gte_gpf1();
+    gte_lddp(arg2);
+    gte_ldsv(arg1->unk6);
+    gte_gpl1();
+    gte_stsv(&D_800E3D70);
+}
 
 INCLUDE_ASM("asm/ovl/effect_260/nonmatchings/effect_260_53B8", func_801A7084);
 
