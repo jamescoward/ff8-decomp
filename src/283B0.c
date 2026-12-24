@@ -113,7 +113,7 @@ void func_80037D40(void) {
         sndCmdC1(g_fieldVars->soundHandle1, 15, g_fieldVars->sfxVolume);
     }
     for (i = 0; i < 12; i++) {
-        if (D_80074F20[i].cmd < 0) {
+        if (PSX_IS_PTR(D_80074F20[i].cmd)) {
             sndPlayBankSfx(D_80074F20[i].cmd, D_80074F20[i].arg1, D_80074F20[i].fieldC, D_80074F20[i].field8);
         } else if (D_80074F20[i].cmd > 0) {
             sndPlaySfx(D_80074F20[i].cmd - 1, D_80074F20[i].arg1, D_80074F20[i].fieldC, D_80074F20[i].field8);

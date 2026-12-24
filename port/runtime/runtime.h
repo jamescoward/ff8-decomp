@@ -111,6 +111,13 @@ int port_disc_find(const char *path, uint32_t *lba, uint32_t *size);
  * header made up for them (sync, address, mode 2, a data subheader), and no EDC or ECC. */
 void port_disc_read_raw(uint32_t lba, void *dst);
 
+/* From now on the game's loader reads in the background, as on the PS1: port_disc_ready says whether `count`
+ * sectors from lba are in memory, and has the disc's worker read them, and up to `total` from there on, when they
+ * aren't. Without port_disc_background they always are, and reading them takes as long as it takes. speed: at most
+ * so many KB a second, for tests, or 0. */
+void port_disc_background(int speed);
+int port_disc_ready(uint32_t lba, uint32_t count, uint32_t total);
+
 /* What the disc has cost since the start: the blocks and bytes read, the time they took, and
  * how long the game waited for them; and the longest read since the last call. In plat_ticks. */
 typedef struct {
@@ -122,6 +129,9 @@ void port_disc_load(PortDiscLoad *load);
 uint64_t plat_ticks(void);
 
 /* --- relocation and loading (load.c) ------------------------------------------------------------- */
+
+/* The game has reached its next VSync, for port_cd_read_pending (port_mem.h). */
+void port_cd_vsync(void);
 
 /* Read psxrel.bin (port/tools/gen_relocs.py) and check it was made for this program. */
 void psx_relocs_load(const char *path);

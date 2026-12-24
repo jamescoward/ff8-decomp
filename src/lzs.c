@@ -42,6 +42,8 @@ enum {
 
 LzssState D_80039418;
 
+static s32 LzssWholeGroups(LzssRun *run, s32 budget);
+
 s32 func_80039444(u8 *src, u8 *dest) {
     LzssRun *run = (LzssRun *)&D_80039418;
 
@@ -52,6 +54,69 @@ s32 func_80039444(u8 *src, u8 *dest) {
     run->resume = LZSS_AT_START;
     /* The asm returns the resume address, which is never zero. */
     return 1;
+}
+
+/* The most bytes one flag byte and its eight literals or references take. */
+#define LZSS_GROUP_MAX 17
+
+/*
+ * Decompresses whole groups of a flag byte and what its eight flags stand for, as long as neither the
+ * data nor the budget can end in one, and returns what is left of the budget. It does what the steps
+ * of func_8003947C do, but with the state in locals, which takes about half the time.
+ */
+static s32 LzssWholeGroups(LzssRun *run, s32 budget) {
+    u8 *src = run->src;
+    u8 *dst = run->dst;
+    u8 *start = run->start;
+    u8 *from;
+    u8 *stop;
+    u8 *group;
+    s32 left = run->left;
+    s32 reference = run->offsetLow;
+    s32 length;
+    s32 flags;
+    s32 used;
+    s32 i;
+
+    while (left > LZSS_GROUP_MAX && budget > LZSS_GROUP_MAX) {
+        group = src;
+        flags = *src++;
+        for (i = 0; i < 8; i++) {
+            if (flags & 1) {
+                *dst++ = *src++;
+            } else {
+                length = src[1];
+                reference = src[0] | (length & 0xF0) << 4;
+                src += 2;
+                length = (length & 0xF) + 3;
+                from = dst - (((u32)(dst - start) - (reference - 0xFEE)) & 0xFFF);
+                if (from < start) {
+                    stop = dst + length;
+                    while (from < start) {
+                        *dst++ = 0;
+                        from++;
+                    }
+                    while (dst < stop) {
+                        *dst++ = *from++;
+                    }
+                } else {
+                    do {
+                        *dst++ = *from++;
+                    } while (--length != 0);
+                }
+            }
+            flags >>= 1;
+        }
+        used = src - group;
+        left -= used;
+        budget -= used;
+    }
+    run->src = src;
+    run->dst = dst;
+    run->left = left;
+    run->offsetLow = reference;
+    run->flags = 0;
+    return budget;
 }
 
 /* Returns 1 when the budget runs out (run->resume says where to carry on), 0 when the data is
@@ -73,6 +138,9 @@ s32 func_8003947C(void) {
     while (1) {
         switch (run->resume) {
         case LZSS_AT_NEXT_FLAG:
+            if (run->flagBits == 0 && run->left > LZSS_GROUP_MAX && budget > LZSS_GROUP_MAX) {
+                budget = LzssWholeGroups(run, budget);
+            }
             run->resume = LZSS_AT_TEST_FLAG;
             if (run->flagBits == 0) {
                 run->flagBits = 8;

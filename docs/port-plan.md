@@ -492,9 +492,11 @@ the ones the story needs in the summary.
    flushes the CPU's cache costs 35 µs there whatever its size (measured with 1 KB to 128 KB), which makes
    loading and fades look slower than they need be.
    The console's own numbers are in item 4: it keeps the full rate in everything tried. What is left from them:
-   the single long pictures at loads (up to 347 ms when the world map loads, 60 to 80 ms between rooms), and
-   `intro.ovl`, 73 to 99 ms a picture on the publisher's and Squaresoft's logos. That overlay also draws the staff
-   credits and the black and white pictures between them, which the console hasn't shown yet.
+   the single long pictures at loads (up to 347 ms when the world map loads, 60 to 80 ms between rooms). The
+   logos and the staff credits (`intro.ovl`) are fast enough: 8 to 11 ms of the 17 each vblank has, at 59 a second in
+   Azahar. The console's 73 to 99 ms were a quarter of a second's work added up, some 5 to 7 ms a vblank: the
+   intro never changes its display buffer, and the log took all of that for one picture. It now counts from VSync
+   to VSync there.
    Seventeen rooms of the other discs were timed too, those with the most models and the largest backgrounds
    among them. They take 4 to 18 ms, with one exception: room 976 on disc 4 takes 34 ms, 21 pictures a second. Its models draw each
    face twice, opaque and then as a glow on top, which makes some 530 draw calls. The renderer can't reorder
@@ -523,6 +525,11 @@ the ones the story needs in the summary.
    back, with its stack in it. The thread is stopped first now, and the log says when the HOME Menu opens and names
    each step of closing. HOME, resuming and closing from there still need a try on the console, since Azahar has no
    HOME Menu here.
+
+   Reads from the disc don't stop the game any more when a person plays. Whenever the nearest exit changed while the
+   player walked, the field read the room behind it ahead, and the port stood still for 45 to 60 ms until it had it.
+   The disc's worker reads now while the game goes on, as on the PS1, and a room's first picture takes 25 to 34 ms
+   where it took 69 to 89. What still waits is what waits on the PS1, with the screen black.
 5. **The story, from NEW GAME on.** Play on from where the committed routes of `port/tools/play.py` end,
    through disc 1 in the order of the story, with nothing preset: on the host first, then the same route in
    Azahar. Fix what breaks, compare it with the PS1 game in the emulator, and commit the longer route, so
@@ -532,9 +539,14 @@ the ones the story needs in the summary.
    `firecavern.route` after it through the Fire Cavern: Ifrit is beaten and named, and the route ends with a save
    on the world map outside the cave (player at 29839 29350). `exam.route` goes on through the Garden, with a save in
    the dormitory, to the landing at Dollet, and `dollet.route` through the town and up the hill to the save point on
-   the ground floor of the comm tower (field 309). Next is the lift there (`cross 0`), Biggs and Wedge, Elvoret
-   (battle 29), and the way back to the beach. By hand, on the host, the lift, the scenes at the top and those
-   fights have been seen to work, up to a party that was too weak to win.
+   the ground floor of the comm tower (field 309). `tower.route` is the rest of the exam: the lift, Biggs, Wedge and
+   Elvoret, the 30 minutes back to the beach with the robot behind, and the Garden. `seed.route` has the results and
+   the ball, `training.route` the training centre with Granaldo, `timber.route` the train, and `dream.route` Laguna's
+   first dream and the way to the Forest Owls' base in Timber, with a save there (field 894). Each ends with a save.
+   Next is Rinoa's room (through field 895), and the plan to take the president's train.
+
+   The train to Timber crashed the port: sounds given by their address were never stopped, so the next room was
+   loaded over the train's.
 
    What the next route needs to know:
 
@@ -543,12 +555,18 @@ the ones the story needs in the summary.
    - A `-` as the last route reads lines by hand, and `where` and `frame` say where the game is. That is the
      quickest way to find the next steps.
    - Fights go differently in each run. With attacks alone the party lost to Ifrit once in three tries. With
-     a GF and the GF command for each of them (`fight 900 down`) it won each time so far.
+     a GF and the GF command for each of them (`fight 900 down`) it won each time so far. Elvoret and the robot can
+     still win. Put `saved` after a save, and the tool loads it after a lost battle and tries again.
+   - The robot can't be beaten. It breaks down for a while, and only then can the party escape: `flee`, or
+     `battles down flee` for the fights on the way. It catches a party that stands still.
    - `scene N` presses Cross until the player can move again. Use it rather than guess how long a scene is.
-   - `to ACTOR` and `walk` don't go round people. When someone stands in the way, walk to a place beside them first.
+   - `walk`, `exit` and `cross` go round people where the floor's triangles let them. Someone in a narrow place can
+     still stop them, and `to ACTOR` too: walk to a place beside them first.
    - Heal and save at each save point (a Tent, in the menu there). The party of the exam is weak: in one try it
      died on the hill without that.
    - Don't look for battles on the beach. The fish there hide in the sand, and those fights cost much HP.
+   - In a talk with a question, `scene` and `talk` always pick the first answer, and near a person or a draw point
+     their last press can start the talk again.
    - When Azahar and the host differ, suspect the port: the exits that threw the player back (#390) showed in
      Azahar only.
 

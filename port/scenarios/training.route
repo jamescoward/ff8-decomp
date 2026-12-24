@@ -1,0 +1,186 @@
+# The night after the ball: the training centre, its secret area, and the morning after. It goes on from where
+# seed.route ends: play.py ... tower.route seed.route training.route
+# Squall's own clothes: "Get changed".
+exit 241
+wait 60
+cross 0
+wait 60
+tap cross
+wait 60
+tap down
+wait 20
+tap cross
+wait 200
+scene 100
+exit 243
+wait 100
+# By the east side of the hall to the training centre, where Quistis waits, and a tutorial.
+cross 0
+field 231
+wait 60
+exit 174
+wait 60
+hold down 60
+cross 9
+field 170
+wait 60
+cross 7
+field 226
+wait 60
+cross 0
+wait 60
+scene 200
+mode script-menu
+talk 400
+mode field
+wait 60
+scene 100
+party 0 3
+exit 214
+wait 60
+# Quistis gets Quezacotl back from Selphie. The party is too weak for the T-Rexaurs here, so it escapes from fights.
+tap circle
+mode menu
+wait 150
+tap down 6
+wait 20
+tap cross
+wait 100
+tap cross
+wait 60
+tap right 2
+wait 20
+tap cross
+wait 100
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 60
+battles down flee
+exit 215
+wait 60
+walk -6364 -1096
+walk -4700 2400
+cross 1
+field 218
+wait 60
+walk -993 4355
+wait 60
+talk 1
+wait 60
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-training
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+saved
+battles down flee
+# The secret area.
+cross 0
+field 247
+wait 100
+scene 400
+field 248
+scene 400
+frame secret-area
+talk 200
+field 218
+wait 60
+scene 200
+# On the way out somebody calls for help: Granaldo and three Raldos.
+cross 2
+field 217
+wait 60
+cross 0
+talk 10
+field 219 1500
+battles down
+scene 200
+mode battle 1500
+fight 900 down
+wait 100
+scene 200
+field 214
+wait 200
+scene 300
+battles down flee
+cross 1
+battles down
+field 226
+wait 60
+cross 1
+wait 100
+scene 100
+cross 1
+field 170
+wait 60
+exit 174
+wait 60
+cross 3
+field 231
+wait 60
+# Zell has news: Squall has a room of his own now. A save there in the morning.
+scene 200
+cross 2
+wait 60
+scene 200
+cross 1
+field 246
+wait 100
+scene 100
+field 245 1500
+wait 100
+scene 100
+wait 100
+scene 100
+walk 73 704
+wait 60
+talk 1
+wait 60
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-morning
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+where

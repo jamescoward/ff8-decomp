@@ -576,6 +576,34 @@ void port_cd_read_done(void *dest) {
     landed(o);
 }
 
+/* PSY-Z's CdRead returns when it has all the sectors, and the game stood still for it: 45 to 60 ms on the 3DS
+ * whenever the field read the room behind the nearest exit ahead, with the player walking. The game polls its
+ * loader as the PS1 needs it to, so the loader can wait instead, one step before CdRead, while the disc's worker
+ * reads. Where the game does nothing but poll until the read is done, waiting has no use: after a few polls
+ * without a VSync the loader reads as it always did. */
+#define MAX_POLLS 16
+static unsigned int polls;
+
+void port_cd_vsync(void) {
+    polls = 0;
+}
+
+int port_cd_read_pending(int status, int lba, unsigned int sectors) {
+    enum { START_READ = 3, START_PACKED = 7, PACKED_SECTORS = 10 }; /* CdReadStatus, and what it reads at a time */
+    unsigned int now = sectors;
+    if ((status != START_READ && status != START_PACKED) || polls >= MAX_POLLS) {
+        return 0;
+    }
+    if (status == START_PACKED && now > PACKED_SECTORS) {
+        now = PACKED_SECTORS;
+    }
+    if (port_disc_ready((uint32_t)lba, now, sectors)) {
+        return 0;
+    }
+    polls++;
+    return 1;
+}
+
 void port_file_ptrs(void *p, unsigned int count) {
     uint32_t *word = p;
     for (; count != 0; count--, word++) {

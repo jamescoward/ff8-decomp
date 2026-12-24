@@ -29,7 +29,12 @@ The lines:
     roam N              on the world map, walk about for up to N vblanks, until a battle starts
     fight N [BUTTON]    in a battle, tap Cross up to N times, until it is over and its result screens too. With a
                         button, tap that before every third Cross: "down" picks a character's second command
-    battles BUTTON      from here on, win the battles met on the way with that button, as fight does
+    flee N [BUTTON]     the same, but escape whenever the battle allows it
+    battles BUTTON [flee]
+                        from here on, win the battles met on the way with that button, as fight does, or escape
+    heal                use Phoenix Downs and Potions from the menu until the party's HP is full or none is left
+    saved               the game has just been saved: when the party loses a battle after this line, load that save
+                        and go on from here, up to 5 times
     field ID [N]        wait up to N vblanks (default 600) for that field, and fail without it
     mode NAME [N]       the same for the game's mode: field, world, battle, results, menu, script-menu
     party ID...         fail unless these characters, by number, are the battle party
@@ -65,13 +70,22 @@ MODES = {"field": 1, "world": 2, "battle": 3, "results": 5, "menu": 6, "script-m
 # include/field.h and include/field/field_data.h
 ACTOR_SIZE, ACTOR_POS, ACTOR_TRIANGLE = 0x264, 0x190, 0x1FA
 LINE_SIZE, LINE_POINTS = 0x1A0, 0x188
-CONTEXT_PLAYER = 0x12
+CONTEXT_PARTY = CONTEXT_PLAYER = 0x12
+TITLE_FIELD = 75  # the intro and Game Over
 BATTLE_PARTY = 0xD38  # in g_gameState (include/gamestate.h)
+ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
+CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
+POTION, PHOENIX_DOWN = 1, 7
+BATTLE_FLAGS, BATTLE_RESULT, GAME_OVER = 2, 7, 1  # in g_battleConfig (include/battle.h)
 WORLD_PLACE = 0x800C9748  # D_800C9748, x, height and y (include/world/we_object1.h)
 GATEWAYS, GATEWAY_SIZE, GATEWAY_COUNT, UNUSED = 0x64, 0x20, 12, (0x7FFF, 0xFFFF)
 
 
 class Stop(Exception):
+    pass
+
+
+class Lost(Stop):
     pass
 
 
@@ -90,12 +104,19 @@ def buttons(text):
         raise Stop("no button %s" % e)
 
 
+def holds(triangle, x, y):
+    ends = zip(triangle, triangle[1:] + triangle[:1])
+    sides = [(b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) for a, b in ends]
+    return min(sides) >= 0 or max(sides) <= 0
+
+
 class Game:
     def __init__(self, args):
         self.at = symbols()
         self.out = os.path.abspath(args.out)
         self.vblank = 0
         self.battles = "none"
+        self.flee = False
         self.turn = {}  # for the field, the angle between the pad's directions and the field's axes
         os.makedirs(self.out, exist_ok=True)
         if args.azahar:
@@ -205,6 +226,13 @@ class Game:
         x, y = self.read((actor or self.player()) + ACTOR_POS, "2i")
         return x / 4096, y / 4096
 
+    def others(self):
+        """Where the field's actors stand who aren't in the party, whose members follow the player."""
+        party = self.read(self.at["g_fieldContext"] + CONTEXT_PARTY, "3B")
+        actors = self.value("g_fieldActors", "I")
+        others = [i for i in range(self.value("g_fieldActorCount", "B")) if i not in party]
+        return [self.place(actors + i * ACTOR_SIZE) for i in others]
+
     def exits(self):
         info, out = self.value("g_curFieldInfo", "I"), []
         for i in range(GATEWAY_COUNT):
@@ -219,30 +247,32 @@ class Game:
         x0, y0, _, x1, y1, _ = self.read(self.value("g_fieldLines", "I") + i * LINE_SIZE + LINE_POINTS, "6h")
         return x0, y0, x1, y1
 
-    def path(self, x, y):
-        """Points on the way to the place, or to the nearest one that can be reached."""
+    def mesh(self):
+        """The corners of the walkmesh's triangles, and the triangle on each side of them."""
         corners, links = self.value("g_fieldWalkmeshVerts", "I"), self.value("g_fieldWalkmeshAdjacency", "I")
         count = self.triangles()
         if not count:
             raise Stop("no walkmesh")
         flat, near = self.read(corners, "%dh" % (count * 12)), self.read(links, "%dh" % (count * 3))
-        triangles = [[flat[i * 12 + c * 4:i * 12 + c * 4 + 2] for c in range(3)] for i in range(count)]
-        middle = [(sum(p[0] for p in t) / 3, sum(p[1] for p in t) / 3) for t in triangles]
+        return [[flat[i * 12 + c * 4:i * 12 + c * 4 + 2] for c in range(3)] for i in range(count)], near
 
-        def holds(t):
-            sides = [(b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) for a, b in zip(t, t[1:] + t[:1])]
-            return min(sides) >= 0 or max(sides) <= 0
+    def path(self, x, y):
+        """Points on the way to the place, or to the nearest one that can be reached."""
+        triangles, near = self.mesh()
+        count = len(triangles)
+        middle = [(sum(p[0] for p in t) / 3, sum(p[1] for p in t) / 3) for t in triangles]
 
         start = self.read(self.player() + ACTOR_TRIANGLE, "H")[0]
         if start >= count:
             raise Stop("the player isn't on the walkmesh")
+        others = self.others()
         queue, seen, best = [(0, start, self.place(), ())], set(), (math.inf, ())
         while queue:
             so_far, i, at, way = heapq.heappop(queue)
             if i in seen:
                 continue
             seen.add(i)
-            if holds(triangles[i]):
+            if holds(triangles[i], x, y):
                 return way + ((x, y),)
             best = min(best, (math.dist(middle[i], (x, y)), way + (middle[i],)))
             for side in range(3):
@@ -250,8 +280,9 @@ class Game:
                 if 0 <= j < count and j not in seen:
                     a, b = triangles[i][side], triangles[i][(side + 1) % 3]
                     door = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-                    narrow = 200 if math.dist(a, b) < 60 else 0
-                    heapq.heappush(queue, (so_far + math.dist(at, door) + narrow, j, door, way + (door,)))
+                    cost = 200 if math.dist(a, b) < 60 else 0
+                    cost += 600 if any(math.dist(door, other) < 110 for other in others) else 0
+                    heapq.heappush(queue, (so_far + math.dist(at, door) + cost, j, door, way + (door,)))
         return best[1]
 
     def way(self, dx, dy):
@@ -261,7 +292,7 @@ class Game:
             self.turn.clear()  # a field can turn its camera, so it's found again each time one is entered
             for name, angle in WAYS[::2] * 10:  # a scene can take a while to let go of the player
                 x, y = self.place()
-                self.hold(BUTTONS[name], 10)
+                self.hold(BUTTONS[name] | BUTTONS["triangle"], 8)  # walking, as the door may be just behind
                 self.hold(0, 4)
                 u, v = self.place()
                 if self.field() != field or self.fighting():
@@ -326,10 +357,21 @@ class Game:
         u, v = self.place()
         return (x1 - x0) * (v - y0) - (y1 - y0) * (u - x0) > 0
 
+    def gap(self, line):
+        """A place on a line where nobody stands: its middle, or else to one side of that."""
+        x0, y0, x1, y1 = line
+        others = self.others()
+        for share in (0.5, 0.35, 0.65, 0.2, 0.8):
+            at = x0 + (x1 - x0) * share, y0 + (y1 - y0) * share
+            if all(math.dist(at, other) > 120 for other in others):
+                if share == 0.5 or any(holds(t, *at) for t in self.mesh()[0]):
+                    return at
+        return (x0 + x1) / 2, (y0 + y1) / 2
+
     def over(self, line):
         """Walk up to a line and over it, to the side the player isn't on."""
         x0, y0, x1, y1 = line
-        x, y, field = (x0 + x1) / 2, (y0 + y1) / 2, self.field()
+        (x, y), field = self.gap(line), self.field()
         u, v = self.place()
         nx, ny = y0 - y1, x1 - x0
         length = math.hypot(nx, ny) or 1
@@ -349,6 +391,53 @@ class Game:
     def fighting(self):
         return self.mode() in (MODES["battle"], MODES["results"])
 
+    def can_flee(self):
+        """Whether the battle lets the party escape, which a script of the monsters' can change."""
+        return not self.read(self.at["g_battleConfig"] + BATTLE_FLAGS, "H")[0] & 1
+
+    def health(self, character):
+        return self.read(self.at["g_gameState"] + CHARACTERS + character * CHARACTER_SIZE, "H")[0]
+
+    def heal(self):
+        """In the menu, use Phoenix Downs and Potions on the party until everyone's HP is full or none is left."""
+        mode, state = self.mode(), self.at["g_gameState"]
+        exists = state + CHARACTERS + CHARACTER_EXISTS
+        present = [c for c in range(8) if self.read(exists + c * CHARACTER_SIZE, "H")[0] & 1]
+        party = [c for c in self.read(state + BATTLE_PARTY, "3B") if c in present]
+        tap(self, BUTTONS["circle"], 1)
+        self.await_("the mode", self.mode, MODES["menu"], 300)
+        self.hold(0, 150)
+        tap(self, BUTTONS["down"], 1)
+        tap(self, BUTTONS["cross"], 1)
+        self.hold(0, 100)
+        for item, wanted in ((PHOENIX_DOWN, lambda c: not self.health(c)), (POTION, self.health)):
+            for character in filter(wanted, party):
+                stock = self.read(state + ITEMS, "396B")
+                rows = [i for i in range(198) if stock[i * 2] == item and stock[i * 2 + 1]]
+                if not rows or rows[0] > 10:  # the first page of the list
+                    continue
+                tap(self, BUTTONS["down"], rows[0])
+                tap(self, BUTTONS["cross"], 1)
+                self.hold(0, 30)
+                tap(self, BUTTONS["down"], present.index(character))
+                before = -1
+                while self.health(character) != before:
+                    before = self.health(character)
+                    tap(self, BUTTONS["cross"], 1)
+                    self.hold(0, 40)
+                    if item == PHOENIX_DOWN:
+                        break
+                tap(self, BUTTONS["triangle"], 1)
+                self.hold(0, 30)
+                tap(self, BUTTONS["up"], rows[0])
+        for _ in range(4):
+            if self.mode() != MODES["menu"]:
+                break
+            tap(self, BUTTONS["triangle"], 1)
+            self.hold(0, 60)
+        self.await_("the mode", self.mode, mode, 300)
+        self.hold(0, 20)
+
     def loaded(self):
         """Whether the field's or the world map's data is there. The battle results use the same memory."""
         if self.mode() == MODES["world"]:
@@ -364,10 +453,10 @@ class Game:
         """If a battle has started, win it, and go through its results, which show in the next mode."""
         if not self.fighting():
             return False
-        fight(self, 900, self.battles)
+        fight(self, 900, self.battles, self.flee)
         if not tap(self, BUTTONS["cross"], 100, self.loaded):
             raise Stop("the results don't end")
-        self.hold(0, 150)
+        self.hold(0, 20 if self.flee else 150)  # what the party got away from comes after it
         return True
 
     def go(self, x, y, vblanks):
@@ -434,7 +523,7 @@ class Game:
             self.run(4)
         else:
             raise Stop("%s is %d, not %d" % (what, now(), want))
-        self.hold(0, 100 if what == "field" else 1)  # the field's data comes after its number
+        self.hold(0, 1 if what != "field" else 30 if self.flee else 100)  # the field's data comes after its number
 
 
 def tap(game, held, times, until=lambda: False):
@@ -446,14 +535,22 @@ def tap(game, held, times, until=lambda: False):
     return until()
 
 
-def fight(game, times, other="none"):
+def fight(game, times, other="none", flee=False):
+    begun = False  # until then, the last battle's result is still there
     for i in range(times):
+        over = game.read(game.at["g_battleConfig"] + BATTLE_RESULT, "B")[0] == GAME_OVER
+        if begun and over:
+            raise Lost("the party lost the battle")
+        if not game.fighting():
+            return
+        begun = begun or not over
+        while flee and game.mode() == MODES["battle"] and game.can_flee():
+            game.hold(BUTTONS["l2"] | BUTTONS["r2"], 20)
         if other != "none" and i % 3 == 0:
             game.hold(0, 60)  # so that a command window is usually open already
             tap(game, BUTTONS["triangle"], 2)  # out of a list left open, where Down would go to an empty row
             tap(game, buttons(other), 1)
-        if tap(game, BUTTONS["cross"], 1, lambda: not game.fighting()):
-            return
+        tap(game, BUTTONS["cross"], 1)
     raise Stop("the battle isn't over")
 
 
@@ -477,6 +574,8 @@ def do(game, line):
     name, *words = line.split()
     n = [int(w) for w in words if re.fullmatch(r"-?\d+", w)]
     field = game.field()
+    if name in ("walk", "exit", "cross"):
+        game.win()  # a fight that a scene has just started
     if name == "wait":
         game.hold(0, n[0])
     elif name == "hold":
@@ -508,8 +607,6 @@ def do(game, line):
     elif name == "to":
         actor = game.value("g_fieldActors", "I") + n[0] * ACTOR_SIZE
         game.walk(*game.place(actor))
-        while game.win():
-            game.walk(*game.place(actor))
         game.straight(*game.place(actor), 5)
         tap(game, BUTTONS["cross"], 1)
     elif name == "exit":
@@ -548,9 +645,13 @@ def do(game, line):
         game.hold(0, 1)
     elif name == "fight":
         fight(game, n[0], *words[1:])
+    elif name == "flee":
+        fight(game, n[0], *(words[1:] or ["none"]), flee=True)
+    elif name == "heal":
+        game.heal()
     elif name == "battles":
         buttons(words[0])
-        game.battles = words[0]
+        game.battles, game.flee = words[0], "flee" in words
     elif name == "field":
         game.await_("field", game.field, n[0], n[1] if len(n) > 1 else 600)
     elif name == "mode":
@@ -565,6 +666,49 @@ def do(game, line):
         game.frame(words[0])
     else:
         raise Stop("no such thing to do")
+
+
+def load_again(game):
+    """From a lost battle to the title, and load the save the hand is on, which is the last one made."""
+    game.await_("field", game.field, TITLE_FIELD, 6000)
+    game.hold(0, 400)
+    tap(game, BUTTONS["cross"], 1)
+    with open(os.path.join(ROOT, "port", "scenarios", "load.route")) as f:
+        for line in f:
+            if line.split("#")[0].strip():
+                do(game, line)
+
+
+def play(game, route, lines):
+    """Do a route's lines. "saved" marks where to go on from after a lost battle, with the save made before it."""
+    read, number, saved, tries = [], 0, 0, 0
+    while True:
+        if number == len(read):
+            line = lines.readline()
+            if not line:
+                return
+            read.append(line.split("#")[0].strip())
+        line = read[number]
+        number += 1
+        if not line:
+            continue
+        print("%6d %s" % (game.vblank, line), flush=True)
+        try:
+            if line == "saved":
+                saved, tries = number, 5
+            else:
+                do(game, line)
+        except Stop as e:
+            print("play: %s:%d: %s: %s" % (route, number, line, e), flush=True)
+            if isinstance(e, Lost) and tries:
+                tries -= 1
+                load_again(game)
+                number = saved
+            elif route != "-" or game.program.poll() is not None:
+                if game.program.poll() is None:
+                    game.frame("stopped")
+                    where(game)
+                sys.exit(1)
 
 
 def main():
@@ -584,20 +728,7 @@ def main():
     try:
         for route in args.route:
             with sys.stdin if route == "-" else open(route) as f:
-                for number, line in enumerate(iter(f.readline, ""), 1):
-                    line = line.split("#")[0].strip()
-                    if not line:
-                        continue
-                    print("%6d %s" % (game.vblank, line), flush=True)
-                    try:
-                        do(game, line)
-                    except Stop as e:
-                        print("play: %s:%d: %s: %s" % (route, number, line, e), flush=True)
-                        if route != "-" or game.program.poll() is not None:
-                            if game.program.poll() is None:
-                                game.frame("stopped")
-                                where(game)
-                            sys.exit(1)
+                play(game, route, f)
         print("play: reached the end at vblank %d" % game.vblank)
     finally:
         game.end()

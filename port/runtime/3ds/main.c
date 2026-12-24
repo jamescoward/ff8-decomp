@@ -149,6 +149,7 @@ static void on_vsync(void) {
     char frame[PSYZ_PAD_BUF_LEN];
     unsigned int pressed = 0;
     vblanks++;
+    port_cd_vsync();
     Psyz_PadsGet(0, frame, sizeof frame);
     if (frame[0] == 0x00) {
         /* The Circle Pad walks too: the game's pad is a digital one. */
@@ -243,6 +244,9 @@ int main(int argc, char **argv) {
     }
     if (file_exists(script)) {
         port_script_load(script);
+    }
+    if (port_remote_active() || !port_script_repeats()) {
+        port_disc_background(0);
     }
     psx_relocs_load("psxrel.bin");
     Psyz_CdSetReadCB(psyz_read_sector);

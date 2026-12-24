@@ -142,7 +142,9 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   presses the buttons. A route `-` is read from standard input, to play on from there by hand.
   `port/scenarios/firecavern.route` after it goes on to the Fire Cavern, beats Ifrit, comes back out and saves. It
   can also start from a save on the world map: `--card DIR port/scenarios/load.route port/scenarios/firecavern.route`.
-  `exam.route` and `dollet.route` follow, to the comm tower at Dollet (`docs/port-plan.md`, Phase E item 5).
+  `exam.route`, `dollet.route`, `tower.route`, `seed.route`, `training.route`, `timber.route` and `dream.route`
+  follow, to the Forest Owls' base in Timber (`docs/port-plan.md`, Phase E item 5). From `tower.route` on, each
+  starts from the save that the one before it ends with, so it can also start with `--card` and `load.route`.
   `--azahar` plays the 3DS program in the emulator instead (`port/tools/setup_3ds.sh` installs it), at about a
   third of the console's speed on four cores. The program connects to the tool because its data folder has a
   `remote.txt` with the tool's address. That would work on a console too, but nobody has tried it.
@@ -412,7 +414,7 @@ seconds or more each:
 
 | Start | What to do and look for | Pictures a second |
 |---|---|---|
-| 1 A field | Walk with the Circle Pad or the d-pad. B (the PS1's Cross) talks, A (Circle) opens the menu. Squall starts small, in the middle. Hold Up: the next rooms come up, the gate and then the ticket gates. Walk on into the Garden, and back through a room or two: does each room come up, and does he stay in it? Is the picture whole, and the music clean? | 30 |
+| 1 A field | Walk with the Circle Pad or the d-pad. B (the PS1's Cross) talks, A (Circle) opens the menu. Squall starts small, in the middle. Hold Up: the next rooms come up, the gate and then the ticket gates. Walk on into the Garden, and back through a room or two: does each room come up, and does he stay in it? Does he ever stop for a moment while you hold a direction? Is the picture whole, and the music clean? | 30 |
 | 2 A busy field | Only look: many people at once. | 30 |
 | 3 The world map | Walk until a battle starts: the change to it is the hardest thing for the picture. | 30 |
 | 4 A battle | Attack with B until it is won. It then goes to the world map, out at sea, where nothing more happens. | 15 |
@@ -457,6 +459,11 @@ some 18, most of that uploading the strips and drawing, out of the 66 it has.
 
 The disc is read in blocks of 32 sectors, and once the game reads on, the next one ahead of it on another
 thread (`port/runtime/disc.c`): one at a time, a movie's sectors cost the game's core 22 ms a frame.
+
+The files the game's own loader reads (`src/cdread.c`), rooms and music among them, come in the background when a
+person plays on the 3DS or `play.py` does, as they do on the PS1: the loader waits, and the game goes on. A scripted
+run waits for each read instead, to be the same each time. `--disc-speed N` puts the reads in the background there
+too, at N KB a second at most, also on the host and in `soak.py`.
 
 `movie=N` in a fixture plays another of the disc's movies in place of the opening one, and
 `port/tools/movie_check.py` does that for all 31 of disc 1 and compares each with the disc:

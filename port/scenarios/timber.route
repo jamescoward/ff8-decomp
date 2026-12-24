@@ -1,0 +1,112 @@
+# The first mission: from Squall's room to the train for Timber. It goes on from where training.route ends:
+# play.py ... seed.route training.route timber.route
+battles down
+cross 1
+field 228
+exit 174
+hold down 60
+cross 9
+field 170
+cross 5
+field 165
+exit 163
+cross 1
+field 162
+wait 60
+# Cid and a teacher wait at the gate. Zell is late, and the orders are read out.
+scene 400
+wait 60
+scene 300
+party 0 1 5
+# Cid stops Squall on the way out.
+cross 1
+wait 60
+scene 200
+exit 161
+exit 160
+exit 159
+hold down 40
+cross 2
+mode world
+wait 100
+go 24576 27000
+go 22000 26000
+go 19500 26000
+go 17000 26000
+go 13800 26900
+go 13000 26750
+go 12000 26500 600
+field 106
+exit 102
+# Through Balamb to the station, round Zell's neighbours, who stand in the way.
+walk -100 -400
+walk -450 -450
+walk -800 -330
+exit 127
+# A ticket is 3,000 gil.
+cross 0
+wait 60
+tap cross
+wait 60
+scene 40
+exit 104
+wait 60
+cross 1
+mode world
+# The train crosses the map. In the carriage, Selphie gets Quezacotl from Quistis again, and there is a save.
+field 265 1500
+wait 100
+scene 100
+tap circle
+mode menu
+wait 150
+tap down 6
+wait 20
+tap cross
+wait 100
+tap down 2
+wait 20
+tap cross
+wait 60
+tap right
+wait 20
+tap cross
+wait 100
+frame quezacotl-train
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+walk -109 -131
+wait 60
+talk 1
+wait 60
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-train
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+where
