@@ -24,6 +24,25 @@
 #include "peripherals/vibration.h"
 #include "battle/bc_object14.h"
 
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ u8 pad6;
+    /** 0x07 */ u8 unk7;
+    /** 0x08 */ u8 pad8;
+    /** 0x09 */ u8 unk9;
+    /** 0x0A */ u8 padA[0x8];
+    /** 0x12 */ u8 unk12;
+    /** 0x13 */ u8 unk13;
+    /** 0x14 */ u8 pad14[0x6];
+    /** 0x1A */ u8 unk1A;
+    /** 0x1B */ u8 unk1B;
+    /** 0x1C */ u8 pad1C[0x6];
+    /** 0x22 */ u8 unk22;
+    /** 0x23 */ u8 unk23;
+} func_801A9088_arg0;
+
 #define D_801C9CBC_VALUE_7654 0x7654
 #define D_801C9CC8_FLAG_80 0x80
 #define D_801C9CC8_VALUE_FF 0xFF
@@ -2935,7 +2954,29 @@ INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A8190);
 
 INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A88E0);
 
-INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A9088);
+void func_801A9088(func_801A9088_arg0 *arg0) {
+    D_801C9C9C_Struct *work = D_801C9C9C;
+    MATRIX *mtx;
+
+    if (D_801C9CA0->unk45 == 0) {
+        arg0->unk7--;
+        arg0->unk2 += ((s8)arg0->unk9 << 4);
+        arg0->unk12 += arg0->unk13;
+        arg0->unk1A += arg0->unk1B;
+        arg0->unk22 += arg0->unk23;
+    }
+    work->unkC0.sv.vx = (s8)arg0->unk12 << 4;
+    work->unkC0.sv.vy = (s8)arg0->unk1A << 4;
+    work->unkC0.sv.vz = (s8)arg0->unk22 << 4;
+    mtx = (MATRIX *)&work->unkD0.words[4];
+    RotMatrix(&work->unkC0.sv, mtx);
+    mtx->t[0] = arg0->unk0;
+    mtx->t[1] = arg0->unk2;
+    mtx->t[2] = arg0->unk4;
+    CompMatrix((MATRIX *)work->unk84, mtx, mtx);
+    SetRotMatrix(mtx);
+    SetTransMatrix(mtx);
+}
 
 void func_801A91A8(void) {
 }
