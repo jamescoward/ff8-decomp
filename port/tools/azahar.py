@@ -5,14 +5,14 @@
 
     azahar.py --disc DISC [--disc DISC]... [--build] [--scenario FIXTURE] [--frames N] [--frame VBLANK[:NAME]]...
               [--pad VBLANK:BUTTONS]... [--continue-missing] [--seconds N] [--out DIR]
-              [--wav FILE] [--data FILE]... [--program build/port/3ds/ff8.3dsx] [--renderer vulkan] [--verbose]
+              [--wav FILE] [--disc-speed N] [--data FILE]... [--program build/port/3ds/ff8.3dsx] [--renderer vulkan] [--verbose]
 
 Needs the 3DS build's tools and the emulator: bash port/tools/setup_3ds.sh.
 
 --build runs make port-3ds first, and psxrel.bin is made again whenever the program's link
 changed (make extract and make split first). The program and its data folder go on an SD card
 under --out (default build/port/azahar): the disc as a link, psxrel.bin, the fixture, and a
-run.txt with --frames, --frame, --pad, --wav and --continue-missing, which mean what they do for the
+run.txt with --frames, --frame, --pad, --wav, --disc-speed and --continue-missing, which mean what they do for the
 host program (port/runtime/script.c); --wav's file goes to FILE. --data puts another file in the data folder.
 
 For each --frame, --out gets NAME.ppm, the PS1 frame the program read back from the GPU (what the
@@ -111,6 +111,8 @@ def run_script(args, folder="", replay="frame.gpu"):
     lines += ["--frames %d" % args.frames] + ["--continue-missing"] * args.continue_missing
     if args.wav:
         lines.append("--wav %ssound.wav" % folder)
+    if args.disc_speed:
+        lines.append("--disc-speed %d" % args.disc_speed)
     if args.replay:
         lines.append("--replay " + replay)
     return "".join(line + "\n" for line in lines)
@@ -298,6 +300,7 @@ def add_run_options(ap):
     ap.add_argument("--pad", action="append", default=[])
     ap.add_argument("--wav", help="where to put the sound the program made")
     ap.add_argument("--continue-missing", action="store_true")
+    ap.add_argument("--disc-speed", type=int, help="read in the background, at so many KB a second at most")
     ap.add_argument("--program", default=os.path.join(ROOT, "build", "port", "3ds", "ff8.3dsx"))
 
 

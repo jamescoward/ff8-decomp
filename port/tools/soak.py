@@ -22,6 +22,9 @@ so the emulator can play the same (tools/emu/scenario.lua). A run passes when th
 and the game goes on for two more seconds. For each it prints how it ended and what the port left out. Give
 --frames enough: 30000 is about eight minutes.
 
+With --disc-speed N the game's files come in the background, at N KB a second, as they do on the 3DS.
+A run with the same seed then isn't the same again.
+
 With --continue-missing a function with no C yet returns 0, and the names of all that were called come
 at the end. The game may then hang or go wrong by itself.
 
@@ -126,6 +129,7 @@ def run(args, number):
                "--frames", str(args.frames)]
     command += ["--pad-random", str(args.seed + number)] if args.fight is None else ["--after-battle", "120"]
     command += ["--continue-missing"] * args.continue_missing
+    command += ["--disc-speed", str(args.disc_speed)] if args.disc_speed else []
     log = os.path.join(args.out, name + ".log")
     with open(log, "wb") as f:
         try:
@@ -159,6 +163,7 @@ def main():
     ap.add_argument("--fight", type=int, metavar="LEVEL")
     ap.add_argument("--disc-number", type=int)
     ap.add_argument("--continue-missing", action="store_true")
+    ap.add_argument("--disc-speed", type=int)
     ap.add_argument("--jobs", type=int, default=os.cpu_count())
     ap.add_argument("--seconds", type=int, default=300)
     ap.add_argument("--program", default=os.path.join(ROOT, "build", "port", "host", "ff8"))

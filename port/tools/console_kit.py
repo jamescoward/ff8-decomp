@@ -98,7 +98,8 @@ def check(args):
     with open(fixture, "w") as f:
         f.write(EXIT_FIXTURE)
     run = [sys.executable, os.path.join(ROOT, "port", "tools", "azahar.py"), "--disc", args.check, "--program", PROGRAM,
-           "--scenario", fixture, "--out", out]
+           "--scenario", fixture, "--out", out,
+           "--disc-speed", "100000"]  # in the background, as when a person plays, and faster than any card
     for number, (_, pads, vblank, _) in enumerate(EXIT_STEPS):
         run += [word for pad in pads for word in ("--pad", pad)] + ["--frame", "%d:step%d" % (vblank, number)]
     ran = subprocess.run(run).returncode == 0
