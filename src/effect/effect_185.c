@@ -33,6 +33,7 @@ typedef struct {
     /** 0x2C */ s32 *unk2C;
 } func_80196BB4_arg0;
 
+static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
 static s32 func_80193C74(s16 **arg0);
 static void func_80196BB4(func_80196BB4_arg0 *arg0);
 static void func_801975BC(func_80196BB4_arg0 *arg0);
@@ -73,7 +74,9 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191EFC);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191F90);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80192094);
+static void func_80192094(SVECTOR *arg0, SVECTOR *arg1) {
+    arg1->pad = -((arg1->vx * arg0->vx + arg1->vy * arg0->vy + arg1->vz * arg0->vz) >> 12);
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801920E8);
 
