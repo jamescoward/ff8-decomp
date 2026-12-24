@@ -156,6 +156,7 @@ static void func_80191DF4(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 static void func_80191EFC(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
 static void func_80191F90(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
+static void func_801923D4(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 static void func_801924E8(func_80193BD0_arg0 *arg0);
 static void func_80193BD0(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2);
 static s32 func_80193C74(s16 **arg0);
@@ -324,7 +325,26 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801920E8);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80192294);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801923D4);
+static void func_801923D4(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3) {
+    POLY_FT3 *prim = arg0->unk44;
+
+    gte_ldv3(arg1, arg2, arg3);
+    gte_rtpt();
+    setlen(prim, 7);
+    // The colour and code, and each corner's u, v and CLUT or texture page, are copied as one word.
+    *(u32 *)&prim->r0 = arg0->unk30 | EFFECT_PRIM_CODE(0x24);
+    *(u32 *)&prim->u0 = arg0->unk34;
+    *(u32 *)&prim->u1 = arg0->unk38;
+    gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
+    gte_avsz3();
+    // The pad of each vector holds the corner's u and v.
+    *(u16 *)&prim->u0 = arg1->pad;
+    *(u16 *)&prim->u1 = arg2->pad;
+    *(u16 *)&prim->u2 = arg3->pad;
+    gte_stotz(&arg0->unk50);
+    addPrim(&arg0->unk3C[arg0->unk50 >> arg0->unk40], prim);
+    arg0->unk44 = prim + 1;
+}
 
 static void func_801924E8(func_80193BD0_arg0 *arg0) {
     POLY_FT3 *prim = arg0->unk44;
