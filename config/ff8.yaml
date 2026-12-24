@@ -9037,6 +9037,8 @@ binaries:
     - [0x5C88, c, lib/pose]
     - [0x6684, c, effect_207_6684]
     - [0x8780, bin, effect_207]
+    - [0xFA54, data, effect_207_FA54]
+    - [0xFBD4, bin, effect_207_FBD4]
   - [0x33600]
 - name: effect_208
   sha1: ff60f9567bbb3e44b7ce5726507c505475304e0a

@@ -1,0 +1,244 @@
+# Timber city, the broadcast at the TV station, the hide-out and the last train, to East Academy. It goes on from where
+# president.route ends: play.py ... dream.route president.route broadcast.route
+saved
+battles down
+exit 892
+wait 60
+walk 420 -450
+wait 30
+to 3
+wait 60
+tap cross 3
+wait 60
+tap cross
+wait 60
+tap down
+wait 10
+tap cross
+wait 100
+talk 1500 918
+wait 60
+scene 100
+wait 60
+scene 200
+wait 60
+scene 100
+wait 60
+exit 920
+wait 100
+scene 60
+exit 921
+wait 100
+scene 60
+# Two soldiers in front of the pub. One of them has the card of the man who lies in the way inside.
+exit 922
+wait 100
+talk 200
+mode battle
+fight 900 down
+wait 100
+scene 100
+wait 60
+exit 912
+wait 100
+scene 60
+to 6
+wait 60
+tap cross
+wait 60
+tap cross
+wait 60
+tap down
+wait 10
+frame card
+tap cross
+wait 60
+scene 100
+wait 100
+exit 897
+wait 100
+scene 60
+exit 898
+wait 100
+scene 60
+exit 926
+wait 100
+scene 100
+# The broadcast, which Seifer interrupts, and the sorceress.
+cross 0
+wait 100
+talk 3000 927
+wait 100
+scene 300
+wait 60
+scene 100
+cross 0
+talk 600 913
+wait 100
+scene 300
+wait 60
+frame studio
+exit 914
+wait 100
+talk 3000 927
+wait 100
+scene 200
+wait 60
+exit 926
+wait 100
+scene 100
+cross 0
+wait 100
+scene 200
+wait 60
+exit 898
+wait 100
+scene 200
+to 4
+wait 60
+scene 200
+wait 60
+exit 897
+wait 100
+exit 912
+wait 100
+scene 200
+exit 922
+wait 100
+exit 921
+wait 60
+hold left 40
+exit 920
+wait 100
+scene 60
+# The hide-out: talk to everyone, and to Quistis twice.
+exit 910
+wait 100
+talk 600 911
+scene 200
+wait 60
+scene 200
+wait 60
+to 3
+wait 60
+tap cross
+wait 60
+to 1
+wait 60
+tap cross
+wait 60
+to 2
+wait 60
+tap cross
+wait 100
+to 4
+wait 60
+tap cross
+wait 60
+tap cross
+wait 60
+tap cross
+wait 60
+tap cross
+wait 60
+tap cross
+wait 60
+tap cross
+wait 60
+to 4
+wait 60
+scene 300
+wait 60
+exit 910
+wait 100
+scene 200
+wait 60
+# Who comes along: Rinoa instead of Selphie, as she has Quezacotl.
+cross 0
+wait 60
+talk 400
+mode script-menu
+wait 100
+tap down 2
+wait 20
+tap cross
+wait 60
+tap right 2
+wait 30
+tap cross
+wait 60
+frame party-academy
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 60
+scene 100
+wait 60
+exit 920
+wait 100
+scene 60
+# Watts, in a soldier's uniform. "to" would go round him, and out of the square.
+walk 81 -2290
+wait 10
+tap cross
+wait 60
+frame watts
+scene 300
+wait 60
+exit 921
+wait 60
+scene 300
+wait 60
+exit 923
+wait 100
+scene 60
+exit 924
+wait 100
+scene 60
+# The last train. After a look into the corridor, Zell wants to be left alone, and the train arrives.
+cross 0
+wait 100
+talk 600 265
+wait 100
+scene 200
+cross 0
+wait 100
+scene 60
+cross 0
+wait 100
+scene 60
+to 1
+wait 60
+frame zell
+tap cross
+mode world 1500
+wait 900
+tap cross
+wait 600
+frame academy
+heal
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-academy
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode world
+wait 100
+where

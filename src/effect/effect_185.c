@@ -3,13 +3,48 @@
  * @brief Shiva Summon (Diamond Dust)
  */
 #include "common.h"
+#include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object15.h"
+#include "battle/bc_object16.h"
+#include "effect/effect_185.h"
+#include "effect/gte_func_801A00DC.h"
+#include "effect/gte_func_801A0774.h"
 #include "effect/lib/emit_mode.h"
+#include "psxsdk/inline_c.h"
+#include "psxsdk/libc.h"
 #include "psxsdk/libcd.h"
 
 extern s32 D_801B1088;
 
 extern func_800B2A84_List D_801B0E14;
+
+extern u8 *D_801B0E24;
+
+extern u8 *D_801B0E28;
+
+#define D_801B0F5C_FLAG_1 0x1
+#define D_801B0F5C_FLAG_2 0x2
+
+extern s32 D_801B0F5C;
+
+extern MATRIX D_801B0E34;
+
+extern MATRIX D_801B0E54;
+
+extern BattleEffectSlot D_801B0E74;
+
+extern SVECTOR D_801B0F4C;
+
+extern SVECTOR D_801B0F54;
+
+extern MATRIX *D_801B0F7C;
+
+extern SVECTOR D_801B0F6C;
+
+extern SVECTOR D_801B0F74;
+
+extern s16 D_801B0F82[]; // indexed from 1
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -21,9 +56,461 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
     /** 0x1E */ s16 unk1E;
     /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
 } D_801B0E14_Node;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80190000);
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ u8 pad16[0x18 - 0x16];
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+} D_801AFD2C_Struct;
+
+extern SVECTOR D_8019E214[];
+
+extern BattleSpriteAnim D_8019DB00;
+
+extern s32 D_8019EDEC[];
+
+extern s32 D_801A2A1C[];
+
+extern s32 D_801A50BC[];
+
+extern s32 D_801A775C[];
+
+extern s32 D_801A8C8C[];
+
+extern s32 D_801AA850[];
+
+extern s32 D_801AC414[];
+
+extern s32 D_801AE5DC[];
+
+extern s32 D_801AECC4[];
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ u8 pad10[0x14 - 0x10];
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ s16 unk16;
+} D_801AFD24_Struct;
+
+#define D_801AFD24_UNK0_FLAG_1 0x1
+
+#define D_801AFD24_COUNT 150
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ SVECTOR unk10;
+} D_801AFD28_Struct;
+
+#define D_801AFD28_COUNT 100
+
+#define D_801AFD20_COUNT 74
+
+extern SVECTOR *D_801AFD20;
+
+extern D_801AFD24_Struct *D_801AFD24;
+
+extern D_801AFD28_Struct *D_801AFD28;
+
+extern D_801AFD2C_Struct *D_801AFD2C;
+
+extern u8 *D_801AFD30;
+
+extern func_800BB368_out *D_801AFD34;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} D_801AFD38_Entry;
+
+#define D_801AFD38_COUNT 4
+
+extern D_801AFD38_Entry D_801AFD38[D_801AFD38_COUNT];
+
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+} D_801AFD78_Entry;
+
+#define D_801AFD78_COUNT 4
+
+extern D_801AFD78_Entry D_801AFD78[D_801AFD78_COUNT];
+
+extern D_801B0E14_Node *D_801AFD88;
+
+#define D_801AFDA4_COUNT 56
+
+extern s32 D_801AFDA4[D_801AFDA4_COUNT];
+
+extern EffectAnimSet *D_801AFFC4;
+
+extern s32 D_801AFFC8;
+
+extern s32 D_801AFFCC;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[0x10 - 0xE];
+} D_801AFFF4_Node;
+
+#define D_801AFFD4_COUNT 2
+
+extern D_801AFFF4_Node D_801AFFD4[D_801AFFD4_COUNT];
+
+extern func_800B2A84_List D_801AFFF4;
+
+#define D_801B0004_COUNT 100
+
+extern D_801B0E14_Node D_801B0004[D_801B0004_COUNT];
+
+extern SVECTOR D_801B0E2C;
+
+extern u8 D_801BB09C[];
+
+typedef struct {
+    /** 0x00 */ s32 *unk0;
+    /** 0x04 */ s32 *unk4;
+    /** 0x08 */ u8 unk8;
+    /** 0x09 */ u8 unk9;
+    /** 0x0A */ u8 unkA;
+    /** 0x0B */ u8 padB[0x10 - 0xB];
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ s32 unk14;
+    /** 0x18 */ s32 unk18;
+    /** 0x1C */ s32 unk1C;
+    /** 0x20 */ s32 unk20;
+    /** 0x24 */ s32 unk24;
+    /** 0x28 */ D_801AFD2C_Struct *unk28;
+    /** 0x2C */ s32 *unk2C;
+    /** 0x30 */ s32 unk30;
+    /** 0x34 */ u8 pad34[0x38 - 0x34];
+    /** 0x38 */ s32 unk38;
+    /** 0x3C */ s32 unk3C;
+    /** 0x40 */ SVECTOR unk40;
+    /** 0x48 */ u8 pad48[0x7C - 0x48];
+    /** 0x7C */ MATRIX unk7C;
+    /** 0x9C */ u8 pad9C[0xBC - 0x9C];
+} func_80196BB4_arg0;
+
+// The packet is a POLY_FT3, but its colour and code, and each pair of texture coordinates, are
+// written as one word, which the SDK's separate fields can't express.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ u32 unk1C;
+} func_801956FC_packet;
+
+// The packet is a POLY_FT4, but its colour and code, and each pair of texture coordinates, are
+// written as one word, which the SDK's separate fields can't express.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ u16 unk18;
+    /** 0x1A */ u16 unk1A;
+    /** 0x1C */ u32 unk1C;
+    /** 0x20 */ u16 unk20;
+    /** 0x22 */ u16 unk22;
+    /** 0x24 */ u32 unk24;
+} func_80194D84_packet;
+
+#define FUNC_80194D84_COUNT 36
+
+// The packet is a POLY_GT3, but its colours and each pair of texture coordinates are written as one
+// word, which the SDK's separate fields can't express.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ s16 unk16;
+    /** 0x18 */ u32 unk18;
+    /** 0x1C */ u32 unk1C;
+    /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
+    /** 0x24 */ u32 unk24;
+} func_80195900_packet;
+
+typedef struct {
+    /** 0x00 */ s32 *unk0;
+    /** 0x04 */ s32 *unk4;
+    /** 0x08 */ u8 unk8;
+    /** 0x09 */ u8 unk9;
+    /** 0x0A */ u8 unkA;
+    /** 0x0B */ u8 padB[0xC - 0xB];
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ s32 unk14;
+    /** 0x18 */ RECT unk18;
+    /** 0x20 */ s32 unk20;
+    /** 0x24 */ s32 *unk24;
+    /** 0x28 */ u8 pad28[0x6C - 0x28];
+    /** 0x6C */ s32 unk6C;
+    /** 0x70 */ s32 unk70;
+    /** 0x74 */ u32 unk74;
+    /** 0x78 */ u32 unk78;
+} func_80191940_arg0;
+
+typedef struct {
+    /** 0x00 */ POLY_FT3 unk0;
+    /** 0x20 */ u32 unk20;
+    /** 0x24 */ u32 unk24;
+} func_80191940_prim;
+
+typedef struct {
+    /** 0x00 */ EffectPrimBuild unk0;
+    /** 0x34 */ u8 pad34[0x58 - 0x34];
+    /** 0x58 */ s32 unk58;
+    /** 0x5C */ s32 unk5C;
+    /** 0x60 */ s32 unk60;
+    /** 0x64 */ u8 pad64[0x68 - 0x64];
+} func_8019514C_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x4];
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ s32 unk10;
+} func_80191BD8_arg2;
+
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ func_800BB1B4_arg1 unk20;
+} func_80191D04_work;
+
+typedef struct {
+    /** 0x0 */ u8 unk0;
+    /** 0x1 */ u8 unk1;
+    /** 0x2 */ u8 unk2;
+    /** 0x3 */ u8 unk3;
+    /** 0x4 */ u8 unk4;
+    /** 0x5 */ u8 unk5[1][2]; // as many pairs as the record needs
+} func_80191DF4_record;
+
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+} func_80193BD0_arg0_unk58;
+
+#define FUNC_80193BD0_ARG0_UNK24_FLAG_2000 0x2000
+
+#define FUNC_80193BD0_ARG0_UNK2C_FLAG_1 0x1
+#define FUNC_80193BD0_ARG0_UNK2C_FLAG_2 0x2
+#define FUNC_80193BD0_ARG0_UNK2C_FLAG_4 0x4
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x4];
+    /** 0x04 */ SVECTOR *unk4;
+    /** 0x08 */ u8 pad8[0x10 - 0x8];
+    /** 0x10 */ CVECTOR unk10;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ u8 pad1A[0x1C - 0x1A];
+    /** 0x1C */ s32 *unk1C;
+    /** 0x20 */ s32 *unk20;
+    /** 0x24 */ s32 unk24;
+    /** 0x28 */ s32 *unk28;
+    /** 0x2C */ s32 unk2C;
+    /** 0x30 */ u32 unk30;
+    /** 0x34 */ u32 unk34;
+    /** 0x38 */ u32 unk38;
+    /** 0x3C */ u32 *unk3C;
+    /** 0x40 */ s32 unk40;
+    /** 0x44 */ POLY_FT3 *unk44;
+    /** 0x48 */ u8 pad48[0x50 - 0x48];
+    /** 0x50 */ s32 unk50;
+    /** 0x54 */ s32 unk54;
+    /** 0x58 */ func_80193BD0_arg0_unk58 unk58[6];
+    /** 0xB8 */ SVECTOR unkB8;
+    /** 0xC0 */ u8 padC0[0xC8 - 0xC0];
+    /** 0xC8 */ union {
+        func_80193BD0_arg0_unk58 *ptrs[D_801AFDA4_COUNT];
+        MATRIX mtx;
+    } unkC8;
+} func_80193BD0_arg0;
+
+// The attachment at a slot's unk078 has a matrix after it, which the shared struct ends before.
+typedef struct {
+    /** 0x00 */ struct EffectAttachment unk0;
+    /** 0x14 */ u8 pad14[0x24 - 0x14];
+    /** 0x24 */ MATRIX unk24;
+} func_80193A20_unk078;
+
+// The task func_80193DF0 runs keeps pointers where D_801B0E14_Node has a vector and halfwords.
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ u8 pad10[0x14 - 0x10];
+    /** 0x14 */ s16 *unk14;
+    /** 0x18 */ MATRIX *unk18;
+    /** 0x1C */ BattleEffectSlot *unk1C;
+} func_80193DF0_arg0;
+
+static func_80191940_prim *func_80191940(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
+static void func_80191BD8(BattleEffectSlot *arg0, D_800F05F0_Entry *arg1, func_80191BD8_arg2 *arg2, u16 arg3);
+static void func_80191C90(BattleEffectSlot *arg0);
+static void func_80191D04(BattleEffectSlot *arg0, MATRIX *arg1);
+static void func_80191DF4(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
+static void func_80191EFC(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
+static void func_80191F90(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
+static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
+static void func_801920E8(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
+static void func_80192294(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, SVECTOR *arg4);
+static void func_801923D4(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
+static void func_801924E8(func_80193BD0_arg0 *arg0);
+static void func_801925D8(func_80193BD0_arg0 *arg0);
+static void func_80192724(func_80193BD0_arg0 *arg0);
+static POLY_FT3 *func_80192EAC(func_80193BD0_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+static void func_80193A20(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1);
+static void func_80193BD0(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2);
+static s32 func_80193C74(s16 **arg0);
+static void func_80194CD0(s16 *arg0, MATRIX *arg1, BattleEffectSlot *arg2);
+static POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
+static POLY_FT4 *func_8019514C(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
+static void func_801951CC(func_80196BB4_arg0 *arg0, s32 *arg1);
+static void func_80195424(func_80196BB4_arg0 *arg0, s32 *arg1);
+static void func_80195694(func_80196BB4_arg0 *arg0);
+static POLY_FT3 *func_801956FC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+static POLY_GT3 *func_80195900(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_GT3 *arg3);
+static POLY_GT3 *func_80195B1C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+static POLY_GT3 *func_80196868(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+static void func_80196928(func_80196BB4_arg0 *arg0, s32 *arg1);
+static void func_80196BB4(func_80196BB4_arg0 *arg0);
+static POLY_FT3 *func_801972CC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+static void func_80197354(func_80196BB4_arg0 *arg0, s32 *arg1);
+static void func_801975BC(func_80196BB4_arg0 *arg0);
+static POLY_FT3 *func_80197600(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+static POLY_FT3 *func_8019788C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+static void func_80197984(MATRIX *arg0);
+static void func_801979A8(s32 arg0);
+static s32 func_801983BC(D_801B0E14_Node *arg0);
+static s32 func_801984FC(D_801B0E14_Node *arg0);
+static void func_80198698(void);
+static s32 func_80198714(D_801B0E14_Node *arg0);
+static s32 func_80198A28(D_801B0E14_Node *arg0);
+static s32 func_80198BE4(D_801B0E14_Node *arg0);
+static s32 func_801995FC(D_801B0E14_Node *arg0);
+static void func_80199824(void);
+static s32 func_80199A34(D_801B0E14_Node *arg0);
+static s32 func_80199E58(D_801B0E14_Node *arg0);
+static void func_8019A0C8(void);
+static s32 func_8019BE18(D_801B0E14_Node *arg0);
+static void func_8019C024(void);
+static void func_8019C6E0(void);
+static s32 func_8019C71C(D_801B0E14_Node *arg0);
+static void func_8019CA98(void);
+static s32 func_8019D000(D_801B0E14_Node *arg0);
+static s32 func_8019DA0C(D_801AFFF4_Node *arg0);
+
+func_80191940_prim *func_80190288(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
+func_80191940_prim *func_80190790(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
+func_80191940_prim *func_80190D90(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
+func_80191940_prim *func_801912D8(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
+void func_801929E4(func_80193BD0_arg0 *arg0);
+s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
+s32 func_80193DF0(func_80193DF0_arg0 *arg0);
+POLY_FT3 *func_80195C20(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+POLY_GT3 *func_80196234(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_GT3 *arg3);
+POLY_FT3 *func_80196BF8(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+s32 func_80197D30(D_801B0E14_Node *arg0);
+s32 func_8019AFD4(D_801B0E14_Node *arg0);
+s32 func_8019B1AC(D_801B0E14_Node *arg0);
+s32 func_8019B42C(D_801B0E14_Node *arg0);
+s32 func_8019BAD0(D_801B0E14_Node *arg0);
+s32 func_8019C078(D_801B0E14_Node *arg0);
+s32 func_8019D4BC(D_801B0E14_Node *arg0);
+
+func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
+    SVECTOR vec;
+    D_801AFFF4_Node *task0;
+    D_801B0E14_Node *task1;
+    s32 i;
+
+    D_801B0E24 = D_801BB09C;
+    // D_801B0E24 is a byte buffer that holds several kinds of data, so the records in it need casts.
+    D_801AFD20 = (SVECTOR *)(D_801B0E24 + 0x33000);
+    D_801AFD24 = (D_801AFD24_Struct *)(D_801B0E24 + 0x2C000);
+    D_801AFD28 = (D_801AFD28_Struct *)(D_801B0E24 + 0x2D000);
+    D_801AFD2C = (D_801AFD2C_Struct *)(D_801B0E24 + 0x2E000);
+    D_801AFD30 = D_801B0E24 + 0x30800;
+    D_801AFD34 = (func_800BB368_out *)(D_801B0E24 + 0x33000);
+    D_801AFFC4 = arg0;
+    D_801AFFC8 = arg0->anims->parts->half[0].unk0;
+    D_801AFFCC = arg0->slot;
+    func_800B2A00(&D_801AFFF4, D_801AFFD4, sizeof(D_801AFFD4[0]), D_801AFFD4_COUNT);
+    task0 = func_800B2A84(&D_801AFFF4, func_8019DA0C);
+    task0->unkC = 0;
+    func_800B2A00(&D_801B0E14, D_801B0004, sizeof(D_801B0004[0]), D_801B0004_COUNT);
+    task1 = func_800B2A84(&D_801B0E14, func_8019D4BC);
+    task1->unkC = 0;
+    for (i = 0; i < D_801AFD24_COUNT; i++) {
+        D_801AFD24[i].unk0 = 0;
+    }
+    for (i = 0; i < D_801AFD28_COUNT; i++) {
+        D_801AFD28[i].unk0 = 0;
+    }
+    func_800BB084(D_801BB09C);
+    vec.vx = 0;
+    vec.vy = D_800EF2D0[D_801AFFC8].facing + 2048;
+    vec.vz = 0;
+    RotMatrix(&vec, &D_801B0E34);
+    func_800B37E0(D_801AFFC4->unk002, &D_801B0E2C);
+    D_801B0E34.t[0] = 0;
+    D_801B0E34.t[1] = 0;
+    D_801B0E34.t[2] = D_801B0E2C.vz;
+    vec.vx = 0;
+    vec.vy = 0;
+    vec.vz = -4000;
+    ApplyMatrixSV(&D_800EF2D0[D_801AFFC8].mtx, &vec, &vec);
+    D_801B0E34.t[0] += vec.vx;
+    D_801B0E34.t[1] += vec.vy;
+    D_801B0E34.t[2] += vec.vz;
+    D_801B0F5C = 0;
+    return &D_801AFFF4;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80190288);
 
@@ -33,51 +520,424 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80190D90);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801912D8);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191940);
+static func_80191940_prim *func_80191940(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3) {
+    RECT rect;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191BD8);
+    arg0->unk4 = arg0->unk0 + 2;
+    arg0->unk24 = (s32 *)((u8 *)arg0->unk0 + arg0->unk0[0]); // the first word is an offset in bytes
+    rect.x = rect.y = 0;
+    rect.w = rect.h = 0;
+    arg0->unk74 = _get_tw(&arg0->unk18);
+    arg0->unk78 = _get_tw(&rect);
+    arg0->unk6C = arg0->unk10 % arg0->unk18.w;
+    arg0->unk70 = arg0->unk14 % arg0->unk18.h;
+    gte_SetFarColor(arg0->unk8, arg0->unk9, arg0->unkA);
+    arg0->unk24 += 2;
+    if (*arg0->unk24 != 0) {
+        arg3 = func_80190288(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk24++;
+    }
+    if (*arg0->unk24 != 0) {
+        arg3 = func_80190790(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk24++;
+    }
+    arg0->unk24 += 2;
+    if (*arg0->unk24 != 0) {
+        arg3 = func_80190D90(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk24++;
+    }
+    if (*arg0->unk24 != 0) {
+        arg3 = func_801912D8(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk24++;
+    }
+    return arg3;
+}
+
+static void func_80191BD8(BattleEffectSlot *arg0, D_800F05F0_Entry *arg1, func_80191BD8_arg2 *arg2, u16 arg3) {
+    EffectMesh *mesh = &arg1->unkC.mesh;
+
+    arg0->flags = BATTLE_SLOT_FLAG_UNK02;
+    arg0->unk028.word = 0x808080;
+    arg0->unk7 = 0;
+    arg0->unk060.unk001 = 0;
+    arg0->unk060.unk000 = 0;
+    arg0->unk060.mesh = arg0->unk060.unk008 = mesh;
+    arg0->unk078 = NULL;
+    arg0->unk07C = -1;
+    arg0->unk084 = (u8 *)arg1; // unk084 is a byte pointer in the shared slot struct
+    arg0->unk08C = NULL;
+    mesh->skeleton = (EffectSkeleton *)((u8 *)arg2 + arg2->unk4);
+    mesh->parts = (u32 *)((u8 *)arg2 + arg2->unk8);
+    mesh->unk008 = (u8 *)arg2 + arg2->unkC;
+    arg1->unk2 = arg3;
+    arg1->unk30 = (u8 *)arg2 + arg2->unk10;
+}
 
 static void func_80191C60(BattleEffectSlot *arg0, s16 arg1) {
     func_800BCF6C(&arg0->unk060, &arg0->unk060.unk00C, arg1);
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191C90);
+static void func_80191C90(BattleEffectSlot *arg0) {
+    if (func_800BCA3C(&arg0->unk060, &arg0->unk060.unk00C) == 1 && !(arg0->flags & BATTLE_SLOT_FLAG_UNK01)) {
+        func_800BCF6C(&arg0->unk060, &arg0->unk060.unk00C, arg0->unk060.unk00C.unk0.b);
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191D04);
+static void func_80191D04(BattleEffectSlot *arg0, MATRIX *arg1) {
+    struct EffectAttachment *attach;
+    func_80191D04_work *work = func_800B3698(sizeof(func_80191D04_work));
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191DF4);
+    attach = &arg0->unk060;
+    CompMatrix(arg1, &arg0->mtx, &work->unk0);
+    func_800BD1B4(attach, &work->unk0);
+    work->unk20.unk04 = D_801AFD34;
+    work->unk20.unk18 = 320;
+    work->unk20.unk14 = 0;
+    work->unk20.unk16 = 0;
+    work->unk20.unk1A = 216;
+    work->unk20.unk10 = D_800FA4FC;
+    work->unk20.unk1C.word = arg0->unk028.word;
+    *(s32 *)&work->unk20.unk28 = 0; // unk28 to unk2B are cleared as one word
+    work->unk20.unk24 = 0;
+    work->unk20.unk20 = arg0->unk07C;
+    D_800FA5F0 = func_800BB1B4(attach->mesh, &work->unk20, D_800FA5E8->ot, 4, D_800FA5F0);
+    func_800BC420(attach);
+    func_800B36B8(sizeof(func_80191D04_work));
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191EFC);
+static void func_80191DF4(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
+    RECT rect;
+    D_800F05F0_Entry *entry = (D_800F05F0_Entry *)arg0->unk084; // unk084 is a byte pointer in the shared slot struct
+    func_80191DF4_record *record;
+    u8 *offsets;
+    u8 *pair;
+    s32 page;
+    s32 x;
+    s32 y;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191F90);
+    offsets = entry->unk30;
+    if (offsets != NULL && offsets[arg1] != 0) {
+        record = (func_80191DF4_record *)(offsets + offsets[arg1]);
+        pair = record->unk5[arg2];
+        page = record->unk0;
+        for (i = 0; i < 12; i++) {
+            if ((entry->unk2 >> i) & 1) {
+                page--;
+                if (page == -1) {
+                    page = i;
+                    break;
+                }
+            }
+        }
+        x = 832 - page / 2 * 64;
+        y = (page & 1) * 128;
+        rect.x = pair[0] + x;
+        rect.y = pair[1] + y + 256;
+        rect.w = record->unk3;
+        rect.h = record->unk4;
+        func_800BB140(&rect, record->unk1 + x, record->unk2 + y + 256);
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80192094);
+static void func_80191EFC(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2) {
+    arg2->vx = arg0->vy * arg1->vz - arg1->vy * arg0->vz;
+    arg2->vy = arg1->vx * arg0->vz - arg0->vx * arg1->vz;
+    arg2->vz = arg0->vx * arg1->vy - arg1->vx * arg0->vy;
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801920E8);
+static void func_80191F90(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3) {
+    SVECTOR edge1;
+    SVECTOR edge2;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80192294);
+    edge1.vx = arg1->vx - arg0->vx;
+    edge1.vy = arg1->vy - arg0->vy;
+    edge1.vz = arg1->vz - arg0->vz;
+    edge2.vx = arg2->vx - arg0->vx;
+    edge2.vy = arg2->vy - arg0->vy;
+    edge2.vz = arg2->vz - arg0->vz;
+    func_80191EFC(&edge1, &edge2, arg3);
+    VectorNormalSS(arg3, arg3);
+    arg3->pad = -((arg3->vx * arg0->vx + arg3->vy * arg0->vy + arg3->vz * arg0->vz) >> 12);
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801923D4);
+static void func_80192094(SVECTOR *arg0, SVECTOR *arg1) {
+    arg1->pad = -((arg1->vx * arg0->vx + arg1->vy * arg0->vy + arg1->vz * arg0->vz) >> 12);
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801924E8);
+static void func_801920E8(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3) {
+    s32 dx; // dx and dy also hold the u and v differences, which the match needs
+    s32 dy;
+    s32 dz;
+    s32 value; // the divisor, then arg0's u and v: the match needs one variable for all of them
+    s32 t;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801925D8);
+    dx = arg1->vx - arg0->vx;
+    dy = arg1->vy - arg0->vy;
+    dz = arg1->vz - arg0->vz;
+    value = (arg2->vx * dx + arg2->vy * dy + arg2->vz * dz) >> 12;
+    if (value == 0) {
+        value = 1;
+    }
+    t = -(arg2->vx * arg0->vx + arg2->vy * arg0->vy + arg2->vz * arg0->vz + (arg2->pad << 12)) / value;
+    arg3->vx = arg0->vx + (t * dx >> 12);
+    arg3->vy = arg0->vy + (t * dy >> 12);
+    arg3->vz = arg0->vz + (t * dz >> 12);
+    // The pads of arg0, arg1 and arg3 hold u in the low byte and v in the high byte.
+    value = arg0->pad & 0xFF;
+    dx = (arg1->pad & 0xFF) - value;
+    arg3->pad = value + (t * dx >> 12);
+    value = arg0->pad & 0xFF00;
+    dy = (arg1->pad & 0xFF00) - value;
+    arg3->pad |= (value + (t * dy >> 12)) & 0xFF00;
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80192724);
+static void func_80192294(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, SVECTOR *arg4) {
+    POLY_FT4 *prim = (POLY_FT4 *)arg0->unk44; // the packet buffer holds both POLY_FT3 and POLY_FT4
+
+    gte_ldv3(arg1, arg2, arg3);
+    gte_rtpt();
+    setlen(prim, 9);
+    // The colour and code, and each corner's u, v and CLUT or texture page, are copied as one word.
+    *(u32 *)&prim->r0 = arg0->unk30 | EFFECT_PRIM_CODE(0x2C);
+    *(u32 *)&prim->u0 = arg0->unk34;
+    *(u32 *)&prim->u1 = arg0->unk38;
+    gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
+    gte_ldv0(arg4);
+    gte_rtps();
+    // The pad of each vector holds the corner's u and v.
+    *(u16 *)&prim->u0 = arg1->pad;
+    *(u16 *)&prim->u1 = arg2->pad;
+    *(u16 *)&prim->u2 = arg3->pad;
+    *(u16 *)&prim->u3 = arg4->pad;
+    gte_stsxy(&prim->x3);
+    gte_avsz4();
+    gte_stotz(&arg0->unk50);
+    addPrim(&arg0->unk3C[arg0->unk50 >> arg0->unk40], prim);
+    prim++;
+    arg0->unk44 = (POLY_FT3 *)prim;
+}
+
+static void func_801923D4(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3) {
+    POLY_FT3 *prim = arg0->unk44;
+
+    gte_ldv3(arg1, arg2, arg3);
+    gte_rtpt();
+    setlen(prim, 7);
+    // The colour and code, and each corner's u, v and CLUT or texture page, are copied as one word.
+    *(u32 *)&prim->r0 = arg0->unk30 | EFFECT_PRIM_CODE(0x24);
+    *(u32 *)&prim->u0 = arg0->unk34;
+    *(u32 *)&prim->u1 = arg0->unk38;
+    gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
+    gte_avsz3();
+    // The pad of each vector holds the corner's u and v.
+    *(u16 *)&prim->u0 = arg1->pad;
+    *(u16 *)&prim->u1 = arg2->pad;
+    *(u16 *)&prim->u2 = arg3->pad;
+    gte_stotz(&arg0->unk50);
+    addPrim(&arg0->unk3C[arg0->unk50 >> arg0->unk40], prim);
+    arg0->unk44 = prim + 1;
+}
+
+static void func_801924E8(func_80193BD0_arg0 *arg0) {
+    POLY_FT3 *prim = arg0->unk44;
+
+    setlen(prim, 7);
+    // The colour and code, and each corner's u, v and CLUT or texture page, are copied as one word.
+    *(u32 *)&prim->r0 = arg0->unk30 | EFFECT_PRIM_CODE(0x24);
+    *(u32 *)&prim->u0 = arg0->unk34;
+    *(u32 *)&prim->u1 = arg0->unk38;
+    gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
+    gte_avsz3();
+    // The pad of each vector holds the corner's u and v.
+    *(u16 *)&prim->u0 = arg0->unk58[0].unk0.pad;
+    *(u16 *)&prim->u1 = arg0->unk58[1].unk0.pad;
+    *(u16 *)&prim->u2 = arg0->unk58[2].unk0.pad;
+    gte_stotz(&arg0->unk50);
+    addPrim(&arg0->unk3C[arg0->unk50 >> arg0->unk40], prim);
+    arg0->unk44 = prim + 1;
+}
+
+static void func_801925D8(func_80193BD0_arg0 *arg0) {
+    s32 base;
+
+    if (arg0->unk58[3].unk8 != 0) {
+        func_801920E8(&arg0->unk58[0].unk0, &arg0->unk58[1].unk0, &arg0->unkB8, &arg0->unk58[3].unk0);
+    }
+    if (arg0->unk58[4].unk8 != 0) {
+        func_801920E8(&arg0->unk58[1].unk0, &arg0->unk58[2].unk0, &arg0->unkB8, &arg0->unk58[4].unk0);
+    }
+    if (arg0->unk58[5].unk8 != 0) {
+        func_801920E8(&arg0->unk58[2].unk0, &arg0->unk58[0].unk0, &arg0->unkB8, &arg0->unk58[5].unk0);
+    }
+    base = arg0->unk2C * 8;
+    switch (arg0->unk2C) {
+    case 1:
+    case 2:
+    case 4:
+        if (arg0->unkC8.ptrs[base + 3]->unkC > 0) {
+            func_801923D4(arg0, &arg0->unkC8.ptrs[base]->unk0, &arg0->unkC8.ptrs[base + 1]->unk0, &arg0->unkC8.ptrs[base + 2]->unk0);
+        } else {
+            func_801923D4(arg0, &arg0->unkC8.ptrs[base + 4]->unk0, &arg0->unkC8.ptrs[base + 5]->unk0, &arg0->unkC8.ptrs[base + 6]->unk0);
+        }
+        break;
+    case 3:
+    case 5:
+    case 6:
+        if (arg0->unkC8.ptrs[base + 3]->unkC > 0) {
+            func_801923D4(arg0, &arg0->unkC8.ptrs[base]->unk0, &arg0->unkC8.ptrs[base + 1]->unk0, &arg0->unkC8.ptrs[base + 2]->unk0);
+        } else {
+            func_80192294(arg0, &arg0->unkC8.ptrs[base + 4]->unk0, &arg0->unkC8.ptrs[base + 5]->unk0, &arg0->unkC8.ptrs[base + 6]->unk0, &arg0->unkC8.ptrs[base + 7]->unk0);
+        }
+        break;
+    }
+}
+
+static void func_80192724(func_80193BD0_arg0 *arg0) {
+    EffectEmitTexTri *rec;
+    s32 *data;
+    s32 count;
+    s32 i;
+
+    data = arg0->unk28;
+    count = *data;
+    arg0->unk28 = data + 1;
+    // after the count, the list at unk28 holds EffectEmitTexTri records
+    rec = (EffectEmitTexTri *)(data + 1);
+    for (i = 0; i < count; i++, rec++) {
+        // each index counts words, and an SVECTOR starts there
+        arg0->unk58[0].unk0 = *(SVECTOR *)&arg0->unk20[rec->idx0];
+        arg0->unk58[1].unk0 = *(SVECTOR *)&arg0->unk20[rec->idx1];
+        arg0->unk58[2].unk0 = *(SVECTOR *)&arg0->unk20[(u16)rec->idx2uv2];
+        gte_ldv3(&arg0->unk58[0].unk0, &arg0->unk58[1].unk0, &arg0->unk58[2].unk0);
+        gte_rtpt();
+        arg0->unk30 = rec->colour & (EFFECT_PRIM_CODE(0x02) | EFFECT_PRIM_RGB);
+        arg0->unk34 = rec->uv0;
+        arg0->unk38 = rec->uv1;
+        arg0->unk58[0].unk0.pad = arg0->unk34;
+        arg0->unk58[1].unk0.pad = arg0->unk38;
+        arg0->unk58[2].unk0.pad = rec->idx2uv2 >> 16;
+        gte_stflg(&arg0->unk54);
+        if (!(arg0->unk54 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+            gte_mvmva(1, 1, 0, 1, 0);
+            arg0->unk58[3].unk8 = 0;
+            gte_func_801A00DC(&arg0->unk58[3].unkC);
+            gte_mvmva(1, 1, 1, 1, 0);
+            arg0->unk58[4].unk8 = 0;
+            gte_func_801A00DC(&arg0->unk58[4].unkC);
+            gte_mvmva(1, 1, 2, 1, 0);
+            arg0->unk58[5].unk8 = 0;
+            gte_func_801A00DC(&arg0->unk58[5].unkC);
+            if (arg0->unk58[3].unkC != 0 && (arg0->unk58[3].unkC ^ arg0->unk58[4].unkC) < 0) {
+                arg0->unk58[3].unk8 = FUNC_80193BD0_ARG0_UNK2C_FLAG_1;
+            }
+            if (arg0->unk58[4].unkC != 0 && (arg0->unk58[4].unkC ^ arg0->unk58[5].unkC) < 0) {
+                arg0->unk58[4].unk8 = FUNC_80193BD0_ARG0_UNK2C_FLAG_2;
+            }
+            if (arg0->unk58[5].unkC != 0 && (arg0->unk58[5].unkC ^ arg0->unk58[3].unkC) < 0) {
+                arg0->unk58[5].unk8 = FUNC_80193BD0_ARG0_UNK2C_FLAG_4;
+            }
+            arg0->unk2C = arg0->unk58[3].unk8 | arg0->unk58[4].unk8 | arg0->unk58[5].unk8;
+            if (arg0->unk2C != 0) {
+                func_801925D8(arg0);
+            } else if ((arg0->unk58[3].unkC | arg0->unk58[4].unkC | arg0->unk58[5].unkC) > 0) {
+                func_801923D4(arg0, &arg0->unk58[0].unk0, &arg0->unk58[1].unk0, &arg0->unk58[2].unk0);
+            }
+        }
+    }
+    arg0->unk28 = (s32 *)rec;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801929E4);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80192EAC);
+static POLY_FT3 *func_80192EAC(func_80193BD0_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    func_80193BD0_arg0_unk58 *base;
+    s32 i;
+
+    if (!(arg0->unk24 & FUNC_80193BD0_ARG0_UNK24_FLAG_2000)) {
+        arg0->unk20 = arg0->unk1C + 2;
+    }
+    arg0->unk28 = (s32 *)((u8 *)arg0->unk1C + arg0->unk1C[0]); // unk1C[0] is an offset in bytes
+    gte_func_801A0774(&arg0->unkB8);
+    base = arg0->unk58;
+    for (i = 0; i < D_801AFDA4_COUNT; i++) {
+        arg0->unkC8.ptrs[i] = &base[D_801AFDA4[i]];
+    }
+    arg0->unk3C = arg1;
+    arg0->unk40 = arg2;
+    arg0->unk44 = arg3;
+    arg0->unk28 += 2;
+    if (*arg0->unk28 != 0) {
+        func_80192724(arg0);
+    } else {
+        arg0->unk28++;
+    }
+    if (*arg0->unk28 != 0) {
+        func_801929E4(arg0);
+    } else {
+        arg0->unk28++;
+    }
+    return arg0->unk44;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80192FCC);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193764);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193A20);
+static void func_80193A20(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1) {
+    struct EffectAttachment *attach = &arg1->unk060;
+    MATRIX *mtx = &arg0->unkC8.mtx;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193BD0);
+    if (!(arg1->flags & BATTLE_SLOT_FLAG_UNK20)) {
+        D_800FA5F0 = func_800BC060(arg1, D_800FA5E8->unk4064, 16, D_800FA5F0);
+    }
+    *mtx = arg1->mtx;
+    D_801B0F7C = &D_800F02C8;
+    func_800BD1B4(attach, mtx);
+    // D_800F085C is a byte cursor reused here as this pointer type.
+    arg0->unk4 = (SVECTOR *)D_800F085C;
+    // Written as one word: the match needs the cast, or gcc loads D_800FA5F0 too early.
+    *(s32 *)&arg0->unk10 = arg1->unk028.word;
+    arg0->unk14 = arg1->unk07C;
+    D_800FA5F0 = func_80193764(attach->mesh, arg0, D_800FA5E8->ot, 2, D_800FA5F0);
+    func_800BC420(attach);
+    if (arg1->unk078 != NULL && !(arg1->flags & BATTLE_SLOT_FLAG_UNK200)) {
+        attach = arg1->unk078;
+        arg0->unk14 = -1;
+        // A bug in the original: func_80193764 has already overwritten this matrix with pointers.
+        CompMatrix(mtx, &((func_80193A20_unk078 *)arg1->unk078)->unk24, mtx);
+        func_800BD1B4(attach, mtx);
+        D_800FA5F0 = func_80193764(attach->mesh, arg0, D_800FA5E8->ot, 2, D_800FA5F0);
+        func_800BC420(attach);
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193C74);
+static void func_80193BD0(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2) {
+    struct EffectAttachment *attach = &arg1->unk060;
+
+    func_800BD1B4(attach, &arg1->mtx);
+    // Written as one word: the match needs the cast, or gcc loads D_800FA5F0 too early.
+    *(s32 *)&arg0->unk10 = arg1->unk028.word;
+    arg0->unk18 = 0;
+    D_801B0F7C = arg2;
+    arg0->unk14 = arg1->unk07C;
+    D_800FA5F0 = func_80193764(attach->mesh, arg0, D_800FA5E8->ot, 2, D_800FA5F0);
+    func_800BC420(attach);
+}
+
+static s32 func_80193C74(s16 **arg0) {
+    s32 value;
+
+    value = *(*arg0)++;
+    if (value < 0) {
+        value = D_801B0F82[-value];
+    }
+    return value;
+}
 
 void func_80193CA8(s16 **arg0, SVECTOR *arg1) {
     arg1->vx = *(*arg0)++ * D_801B1088;
@@ -114,45 +974,672 @@ s32 func_80193CF8(s32 arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193DF0);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80194CD0);
+static void func_80194CD0(s16 *arg0, MATRIX *arg1, BattleEffectSlot *arg2) {
+    func_80193DF0_arg0 *task;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80194D84);
+    task = func_800B2A84(&D_801B0E14, func_80193DF0);
+    task->unkC = 0;
+    task->unkE = 0;
+    task->unk14 = arg0;
+    task->unk18 = arg1;
+    task->unk1C = arg2;
+    if (rand() % 48 == 1) {
+        D_801B1088 = -1;
+    } else {
+        D_801B1088 = 1;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019514C);
+static POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3) {
+    func_80194D84_packet *prim;
+    EffectEmitTexQuad *uvRec;
+    EffectEmitTexQuad *rec;
+    u32 *verts;
+    u32 colour;
+    s32 count;
+    s32 step;
+    s32 clip;
+    s32 i;
+    u32 uv;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801951CC);
+    colour = EFFECT_PRIM_CODE(0x2E) | 0x909090;
+    count = arg0->unk60;
+    verts = arg0->unk0.verts;
+    arg0->unk0.cursor++;
+    uvRec = (EffectEmitTexQuad *)arg0->unk0.cursor;
+    rec = uvRec + (FUNC_80194D84_COUNT - arg0->unk5C);
+    step = 128 / (count == FUNC_80194D84_COUNT ? arg0->unk5C + 5 : count + 2);
+    step |= (step << 16) | (step << 8);
+    prim = (func_80194D84_packet *)arg3;
+    for (i = 0; i < count; i++, uvRec++, rec++) {
+        if (arg0->unk58 >= arg0->unk5C) {
+            break;
+        }
+        arg0->unk58++;
+        gte_ldv3(&verts[rec->idx0], &verts[rec->idx1], &verts[rec->idx2]);
+        gte_rtpt();
+        setlen(prim, 9);
+        prim->unk4 = colour;
+        colour -= step;
+        prim->unkC = uvRec->uv0;
+        prim->unk14 = uvRec->uv1;
+        uv = uvRec->uv23;
+        prim->unk1C = uv;
+        prim->unk24 = uv >> 16;
+        gte_stflg(&arg0->unk0.gteFlag);
+        if (!(arg0->unk0.gteFlag & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+            gte_nclip();
+            clip = 0;
+            gte_stopz(&arg0->unk0.nclip);
+            if (arg0->unk0.nclip != 0 && (arg0->unk0.nclip >= 0 || (arg0->unk0.flags & EFFECT_EMIT_TWO_SIDED))) {
+                gte_stsxy3(&prim->unk8, &prim->unk10, &prim->unk18);
+                gte_ldv0(&verts[rec->idx3]);
+                gte_rtps();
+                if (prim->unk8 >= EFFECT_EMIT_CLIP_X) {
+                    clip = EFFECT_CLIP_X0;
+                }
+                if (prim->unk10 >= EFFECT_EMIT_CLIP_X) {
+                    clip |= EFFECT_CLIP_X1;
+                }
+                if (prim->unk18 >= EFFECT_EMIT_CLIP_X) {
+                    clip |= EFFECT_CLIP_X2;
+                }
+                if (prim->unkA >= EFFECT_EMIT_CLIP_Y) {
+                    clip |= EFFECT_CLIP_Y0;
+                }
+                if (prim->unk12 >= EFFECT_EMIT_CLIP_Y) {
+                    clip |= EFFECT_CLIP_Y1;
+                }
+                if (prim->unk1A >= EFFECT_EMIT_CLIP_Y) {
+                    clip |= EFFECT_CLIP_Y2;
+                }
+                gte_stsxy(&prim->unk20);
+                gte_avsz4();
+                if (prim->unk20 >= EFFECT_EMIT_CLIP_X) {
+                    clip |= EFFECT_CLIP_X3;
+                }
+                if (prim->unk22 >= EFFECT_EMIT_CLIP_Y) {
+                    clip |= EFFECT_CLIP_Y3;
+                }
+                if ((clip & EFFECT_CLIP_QUAD_X) != EFFECT_CLIP_QUAD_X && (clip & EFFECT_CLIP_QUAD_Y) != EFFECT_CLIP_QUAD_Y) {
+                    gte_stotz(&arg0->unk0.otz);
+                    if (arg0->unk0.flags & EFFECT_EMIT_DEPTH_CUE) {
+                        gte_ldrgb(&prim->unk4);
+                        gte_lddp(arg0->unk0.depth);
+                        gte_dpcs();
+                        gte_strgb(&prim->unk4);
+                    }
+                    addPrim(&arg1[arg0->unk0.otz >> arg2], prim);
+                    prim++;
+                }
+            }
+        }
+    }
+    arg0->unk0.cursor = (s32 *)uvRec;
+    return (POLY_FT4 *)prim;
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80195424);
+static POLY_FT4 *func_8019514C(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3) {
+    if (!(arg0->unk0.flags & EFFECT_EMIT_UNK2000)) {
+        arg0->unk0.verts = (u32 *)(arg0->unk0.stream + 2);
+    }
+    arg0->unk0.cursor = (s32 *)((u8 *)arg0->unk0.stream + arg0->unk0.stream[0]); // stream[0] is an offset in bytes
+    gte_SetFarColor(arg0->unk0.r, arg0->unk0.g, arg0->unk0.b);
+    arg0->unk58 = 0;
+    arg0->unk0.cursor += 3;
+    return func_80194D84(arg0, arg1, arg2, arg3);
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80195694);
+static void func_801951CC(func_80196BB4_arg0 *arg0, s32 *arg1) {
+    s32 count; // declared before rec, which the match needs
+    EffectEmitTexTri *rec;
+    s32 i;
+    D_801AFD2C_Struct *entry;
+    SVECTOR *vert;
+    s32 *data;
+    s32 random;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 scaled;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801956FC);
+    data = arg0->unk2C;
+    entry = arg0->unk28;
+    count = *data;
+    arg0->unk2C = data + 1;
+    // after the count, the list at unk2C holds EffectEmitTexTri records
+    rec = (EffectEmitTexTri *)(data + 1);
+    for (i = 0; i < count; i++, rec++, entry++) {
+        // the indices count words, but each one points at an SVECTOR
+        vert = (SVECTOR *)&arg1[rec->idx0];
+        x = vert->vx;
+        y = vert->vy;
+        z = vert->vz;
+        vert = (SVECTOR *)&arg1[rec->idx1];
+        x += vert->vx;
+        y += vert->vy;
+        z += vert->vz;
+        vert = (SVECTOR *)&arg1[(u16)rec->idx2uv2];
+        x += vert->vx;
+        y += vert->vy;
+        z += vert->vz;
+        random = rand();
+        x /= 3;
+        y /= 3;
+        z /= 3;
+        scaled = SquareRoot0(x * x + y * y + z * z) * 6 / 2000;
+        entry->unk0.vx = x;
+        entry->unk0.vy = y;
+        entry->unk0.vz = z;
+        entry->unk0.pad = scaled;
+        entry->unkE = 0;
+        entry->unkA = 0;
+        entry->unk18 = 0;
+        entry->unk1C = 0;
+        // reusing x for this value is needed for the match
+        x = random % 50 * (6 - scaled) + 20;
+        entry->unk12 = -x;
+        entry->unk1A = (random & 7) * 16;
+        entry->unk1E = random & 0x38;
+    }
+    arg0->unk2C = (s32 *)rec;
+    arg0->unk28 = entry;
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80195900);
+static void func_80195424(func_80196BB4_arg0 *arg0, s32 *arg1) {
+    s32 count; // declared before rec, which the match needs
+    EffectEmitGouraudTexTri *rec;
+    s32 i;
+    D_801AFD2C_Struct *entry;
+    SVECTOR *vert;
+    s32 *data;
+    s32 random;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 scaled;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80195B1C);
+    data = arg0->unk2C;
+    entry = arg0->unk28;
+    count = *data;
+    arg0->unk2C = data + 1;
+    // after the count, the list at unk2C holds EffectEmitGouraudTexTri records
+    rec = (EffectEmitGouraudTexTri *)(data + 1);
+    for (i = 0; i < count; i++, rec++, entry++) {
+        // the indices count words, but each one points at an SVECTOR
+        vert = (SVECTOR *)&arg1[rec->idx0];
+        x = vert->vx;
+        y = vert->vy;
+        z = vert->vz;
+        vert = (SVECTOR *)&arg1[rec->idx1];
+        x += vert->vx;
+        y += vert->vy;
+        z += vert->vz;
+        vert = (SVECTOR *)&arg1[(u16)rec->idx2uv2];
+        x += vert->vx;
+        y += vert->vy;
+        z += vert->vz;
+        random = rand();
+        x /= 3;
+        y /= 3;
+        z /= 3;
+        scaled = SquareRoot0(x * x + y * y + z * z) * 6 / 2000;
+        entry->unk0.vx = x;
+        entry->unk0.vy = y;
+        entry->unk0.vz = z;
+        entry->unk0.pad = scaled;
+        entry->unkE = 0;
+        entry->unkA = 0;
+        entry->unk18 = 0;
+        entry->unk1A = (random & 7) * 16;
+        // reusing x for this value is needed for the match
+        x = random % 50 * (6 - scaled) + 20;
+        entry->unk12 = -x;
+        if (random & 1) {
+            entry->unk1A = -((random & 7) * 16);
+        }
+        entry->unk1C = 0;
+        entry->unk1E = random & 0x38;
+        if (!(random & 1)) {
+            entry->unk1E = -(random & 0x38);
+        }
+    }
+    arg0->unk2C = (s32 *)rec;
+    arg0->unk28 = entry;
+}
+
+static void func_80195694(func_80196BB4_arg0 *arg0) {
+    s32 *data;
+    s32 *cursor;
+
+    // advancing a copy of the pointer, instead of data + 2, is needed for the match
+    cursor = arg0->unk0;
+    data = cursor;
+    cursor += 2;
+    arg0->unk4 = cursor;
+    arg0->unk2C = (s32 *)((u8 *)data + data[0]) + 2; // data[0] is an offset in bytes
+    func_801951CC(arg0, arg0->unk4);
+    arg0->unk2C += 3;
+    func_80195424(arg0, arg0->unk4);
+}
+
+static POLY_FT3 *func_801956FC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    func_801956FC_packet *prim;
+    EffectEmitTexTri *rec;
+    s32 i; // declared before entry, which the match needs
+    D_801AFD2C_Struct *entry;
+    s32 *data;
+    s32 *verts;
+    s32 count;
+    s32 limit;
+    s32 idx0;
+    s32 idx1;
+    s32 idx2;
+
+    data = arg0->unk2C;
+    entry = arg0->unk28;
+    limit = arg0->unk20;
+    verts = arg0->unk4;
+    count = *data;
+    arg0->unk2C = data + 1;
+    // after the count, the list at unk2C holds EffectEmitTexTri records
+    rec = (EffectEmitTexTri *)(data + 1);
+    prim = (func_801956FC_packet *)arg3;
+    for (i = 0; i < count; i++, rec++, entry++) {
+        if (entry->unk0.pad < limit || limit >= 6) {
+            idx0 = rec->idx0;
+            idx1 = rec->idx1;
+            idx2 = (u16)rec->idx2uv2;
+            // The do/while (0) does nothing, but the compiled code only matches the original with it.
+            do {
+                gte_ldv3(&verts[idx0], &verts[idx1], &verts[idx2]);
+            } while (0);
+            gte_rtpt();
+            setlen(prim, 7);
+            prim->unk4 = rec->colour;
+            prim->unkC = rec->uv0;
+            prim->unk14 = rec->uv1;
+            prim->unk1C = rec->idx2uv2 >> 16;
+            gte_stflg(&arg0->unk3C);
+            if (!(arg0->unk3C & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+                gte_nclip();
+                gte_stopz(&arg0->unk30);
+                if (arg0->unk30 != 0 && (arg0->unk30 >= 0 || (arg0->unk1C & EFFECT_EMIT_TWO_SIDED))) {
+                    gte_stsxy3(&prim->unk8, &prim->unk10, &prim->unk18);
+                    gte_avsz3();
+                    gte_stotz(&arg0->unk38);
+                    addPrim(&arg1[arg0->unk38 >> arg2], prim);
+                    prim++;
+                }
+            }
+        }
+    }
+    arg0->unk2C = (s32 *)rec;
+    arg0->unk28 = entry;
+    return (POLY_FT3 *)prim;
+}
+
+static POLY_GT3 *func_80195900(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_GT3 *arg3) {
+    func_80195900_packet *prim;
+    EffectEmitGouraudTexTri *rec;
+    s32 i; // declared before entry, which the match needs
+    D_801AFD2C_Struct *entry;
+    s32 *data;
+    s32 *verts;
+    s32 count;
+    s32 limit;
+    s32 idx0;
+    s32 idx1;
+    s32 idx2;
+
+    data = arg0->unk2C;
+    entry = arg0->unk28;
+    limit = arg0->unk20;
+    verts = arg0->unk4;
+    count = *data;
+    arg0->unk2C = data + 1;
+    // after the count, the list at unk2C holds EffectEmitGouraudTexTri records
+    rec = (EffectEmitGouraudTexTri *)(data + 1);
+    prim = (func_80195900_packet *)arg3;
+    for (i = 0; i < count; i++, rec++, entry++) {
+        if (entry->unk0.pad < limit || limit >= 6) {
+            idx0 = rec->idx0;
+            idx1 = rec->idx1;
+            idx2 = (u16)rec->idx2uv2;
+            // The do/while (0) makes gcc count these uses of verts as one loop deeper, so
+            // verts gets the register it has in the original.
+            do {
+                gte_ldv3(&verts[idx0], &verts[idx1], &verts[idx2]);
+            } while (0);
+            gte_rtpt();
+            setlen(prim, 9);
+            prim->unk4 = rec->colour0;
+            prim->unk10 = rec->colour1;
+            prim->unk1C = rec->colour2;
+            prim->unkC = rec->uv0;
+            prim->unk18 = rec->uv1;
+            prim->unk24 = rec->idx2uv2 >> 16;
+            gte_stflg(&arg0->unk3C);
+            if (!(arg0->unk3C & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+                gte_nclip();
+                gte_stopz(&arg0->unk30);
+                if (arg0->unk30 != 0 && (arg0->unk30 >= 0 || (arg0->unk1C & EFFECT_EMIT_G_TWO_SIDED))) {
+                    gte_stsxy3(&prim->unk8, &prim->unk14, &prim->unk20);
+                    gte_avsz3();
+                    gte_stotz(&arg0->unk38);
+                    addPrim(&arg1[arg0->unk38 >> arg2], prim);
+                    prim++;
+                }
+            }
+        }
+    }
+    arg0->unk2C = (s32 *)rec;
+    arg0->unk28 = entry;
+    return (POLY_GT3 *)prim;
+}
+
+static POLY_GT3 *func_80195B1C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    s32 *data;
+    s32 *cursor;
+    POLY_GT3 *gt3;
+
+    // advancing a copy of the pointer, instead of data + 2, is needed for the match
+    cursor = arg0->unk0;
+    data = cursor;
+    cursor += 2;
+    arg0->unk4 = cursor;
+    arg0->unk2C = (s32 *)((u8 *)data + data[0]); // data[0] is an offset in bytes
+    gte_SetFarColor(arg0->unk8, arg0->unk9, arg0->unkA);
+    gte_SetRotMatrix(&arg0->unk7C);
+    gte_SetTransMatrix(&arg0->unk7C);
+    arg0->unk2C += 2;
+    // The POLY_GT3s go into the same buffer, right behind the POLY_FT3s.
+    gt3 = (POLY_GT3 *)func_801956FC(arg0, arg1, arg2, arg3);
+    arg0->unk2C += 3;
+    gt3 = func_80195900(arg0, arg1, arg2, gt3);
+    arg0->unk24 = (POLY_GT3 *)arg3 != gt3;
+    return gt3;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80195C20);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196234);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196868);
+static POLY_GT3 *func_80196868(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    s32 *data;
+    s32 *cursor;
+    POLY_GT3 *gt3;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196928);
+    // advancing a copy of the pointer, instead of data + 2, is needed for the match
+    cursor = arg0->unk0;
+    data = cursor;
+    cursor += 2;
+    arg0->unk4 = cursor;
+    arg0->unk2C = (s32 *)((u8 *)data + data[0]); // data[0] is an offset in bytes
+    gte_SetFarColor(arg0->unk8, arg0->unk9, arg0->unkA);
+    arg0->unk2C += 2;
+    // The POLY_GT3s go into the same buffer, right behind the POLY_FT3s.
+    gt3 = (POLY_GT3 *)func_80195C20(arg0, arg1, arg2, arg3);
+    arg0->unk2C += 3;
+    gt3 = func_80196234(arg0, arg1, arg2, gt3);
+    arg0->unk24 = (POLY_GT3 *)arg3 != gt3;
+    return gt3;
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196BB4);
+static void func_80196928(func_80196BB4_arg0 *arg0, s32 *arg1) {
+    s32 count;
+    EffectEmitTexTri *rec;
+    s32 i;
+    D_801AFD2C_Struct *entry;
+    SVECTOR *vert;
+    s32 *data;
+    s32 random;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 scaled;
+
+    data = arg0->unk2C;
+    entry = arg0->unk28;
+    count = *data;
+    arg0->unk2C = data + 1;
+    // after the count, the list at unk2C holds EffectEmitTexTri records
+    rec = (EffectEmitTexTri *)(data + 1);
+    for (i = 0; i < count; i++, rec++, entry++) {
+        // the indices count words, but each one points at an SVECTOR
+        vert = (SVECTOR *)&arg1[rec->idx0];
+        x = vert->vx;
+        y = vert->vy;
+        z = vert->vz;
+        vert = (SVECTOR *)&arg1[rec->idx1];
+        x += vert->vx;
+        y += vert->vy;
+        z += vert->vz;
+        vert = (SVECTOR *)&arg1[(u16)rec->idx2uv2];
+        x += vert->vx;
+        y += vert->vy;
+        z += vert->vz;
+        random = rand();
+        x /= 3;
+        y /= 3;
+        z /= 3;
+        scaled = SquareRoot0(x * x + y * y + z * z) / 190;
+        entry->unk0.vx = x;
+        entry->unk0.vy = y;
+        entry->unk0.vz = z;
+        VectorNormalSS(&entry->unk0, &arg0->unk40);
+        entry->unk0.pad = scaled;
+        entry->unkE = 0;
+        entry->unkA = 0;
+        // reusing x for this value is needed for the match
+        x = random % 135 + 95;
+        entry->unk10 = (x * arg0->unk40.vx) >> 12;
+        entry->unk12 = (x * arg0->unk40.vy) >> 12;
+        entry->unk14 = (x * arg0->unk40.vz) >> 12;
+        entry->unk18 = 0;
+        entry->unk1A = (random & 7) * 32;
+        entry->unk1C = 0;
+        entry->unk1E = random & 0x38;
+    }
+    arg0->unk2C = (s32 *)rec;
+    arg0->unk28 = entry;
+}
+
+static void func_80196BB4(func_80196BB4_arg0 *arg0) {
+    s32 *data;
+    s32 *cursor;
+
+    // advancing a copy of the pointer, instead of data + 2, is needed for the match
+    cursor = arg0->unk0;
+    data = cursor;
+    cursor += 2;
+    arg0->unk4 = cursor;
+    arg0->unk2C = (s32 *)((u8 *)data + data[0]) + 2; // data[0] is an offset in bytes
+    func_80196928(arg0, arg0->unk4);
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196BF8);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801972CC);
+static POLY_FT3 *func_801972CC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    s32 *data;
+    s32 *cursor;
+    POLY_FT3 *end;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80197354);
+    // advancing a copy of the pointer, instead of data + 2, is needed for the match
+    cursor = arg0->unk0;
+    data = cursor;
+    cursor += 2;
+    arg0->unk4 = cursor;
+    arg0->unk2C = (s32 *)((u8 *)data + data[0]); // data[0] is an offset in bytes
+    gte_SetFarColor(arg0->unk8, arg0->unk9, arg0->unkA);
+    arg0->unk2C += 2;
+    end = func_80196BF8(arg0, arg1, arg2, arg3);
+    arg0->unk24 = arg3 != end;
+    return end;
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801975BC);
+static void func_80197354(func_80196BB4_arg0 *arg0, s32 *arg1) {
+    s32 count;
+    EffectEmitTexTri *rec;
+    s32 i;
+    D_801AFD2C_Struct *entry;
+    SVECTOR *vert;
+    s32 *data;
+    s32 random;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 scaled;
+    s32 value;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80197600);
+    data = arg0->unk2C;
+    entry = arg0->unk28;
+    count = *data;
+    arg0->unk2C = data + 1;
+    // after the count, the list at unk2C holds EffectEmitTexTri records
+    rec = (EffectEmitTexTri *)(data + 1);
+    for (i = 0; i < count; i++, rec++, entry++) {
+        // the indices count words, but each one points at an SVECTOR
+        vert = (SVECTOR *)&arg1[rec->idx0];
+        x = vert->vx;
+        y = vert->vy;
+        z = vert->vz;
+        vert = (SVECTOR *)&arg1[rec->idx1];
+        x += vert->vx;
+        y += vert->vy;
+        z += vert->vz;
+        vert = (SVECTOR *)&arg1[(u16)rec->idx2uv2];
+        x += vert->vx;
+        y += vert->vy;
+        z += vert->vz;
+        random = rand();
+        x /= 3;
+        y /= 3;
+        z /= 3;
+        entry->unk0.vx = x;
+        entry->unk0.vy = y;
+        entry->unk0.vz = z;
+        z += 5050;
+        scaled = SquareRoot0(x * x + y * y + z * z) / 675;
+        entry->unk0.pad = scaled;
+        entry->unk8 = entry->unkA = entry->unkC = entry->unkE = 0;
+        entry->unk10 = 0;
+        entry->unk14 = 0;
+        entry->unk18 = 0;
+        value = (random & 7) * 24;
+        entry->unk1A = value;
+        // reusing x for this value is needed for the match
+        x = random % 190 + 10;
+        entry->unk12 = -x;
+        if (random & 1) {
+            entry->unk1A = -value;
+        }
+        entry->unk1C = 0;
+        entry->unk1E = (random * 2) & 0x70;
+    }
+    arg0->unk2C = (s32 *)rec;
+    arg0->unk28 = entry;
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019788C);
+static void func_801975BC(func_80196BB4_arg0 *arg0) {
+    s32 *data;
+    s32 *cursor;
+
+    // advancing a copy of the pointer, instead of data + 2, is needed for the match
+    cursor = arg0->unk0;
+    data = cursor;
+    cursor += 2;
+    arg0->unk4 = cursor;
+    arg0->unk2C = (s32 *)((u8 *)data + data[0]) + 2; // data[0] is an offset in bytes
+    func_80197354(arg0, arg0->unk4);
+}
+
+static POLY_FT3 *func_80197600(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    func_801956FC_packet *prim;
+    EffectEmitTexTri *rec;
+    D_801AFD2C_Struct *entry;
+    s32 i;
+    s32 *data;
+    s32 *verts;
+    s32 count;
+    s32 limit;
+    s32 idx0;
+    s32 idx1;
+    s32 idx2;
+
+    data = arg0->unk2C;
+    entry = arg0->unk28;
+    limit = arg0->unk20;
+    verts = arg0->unk4;
+    count = *data;
+    arg0->unk2C = data + 1;
+    // after the count, the list at unk2C holds EffectEmitTexTri records
+    rec = (EffectEmitTexTri *)(data + 1);
+    prim = (func_801956FC_packet *)arg3;
+    for (i = 0; i < count; i++, rec++, entry++) {
+        if (entry->unk0.pad < limit || limit >= 16) {
+            idx0 = rec->idx0;
+            idx1 = rec->idx1;
+            idx2 = (u16)rec->idx2uv2;
+            // The do/while (0) makes gcc count these uses of verts as one loop deeper, so
+            // verts gets the register it has in the original.
+            do {
+                gte_ldv3(&verts[idx0], &verts[idx1], &verts[idx2]);
+            } while (0);
+            gte_rtpt();
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                entry->unk8 += 48;
+            }
+            if (entry->unk8 <= 96) {
+                prim->unk4 = entry->unk8 | (entry->unk8 << 8) | (entry->unk8 << 16) | EFFECT_PRIM_CODE(0x26);
+            } else {
+                prim->unk4 = EFFECT_PRIM_CODE(0x24) | 0x808080;
+            }
+            setlen(prim, 7);
+            if (arg0->unk1C & EFFECT_EMIT_SEMITRANS) {
+                prim->unk4 |= EFFECT_PRIM_CODE(2);
+            }
+            prim->unkC = rec->uv0;
+            prim->unk14 = rec->uv1;
+            prim->unk1C = rec->idx2uv2 >> 16;
+            gte_stflg(&arg0->unk3C);
+            if (!(arg0->unk3C & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+                gte_nclip();
+                gte_stopz(&arg0->unk30);
+                if (arg0->unk30 != 0 && (arg0->unk30 >= 0 || (arg0->unk1C & EFFECT_EMIT_TWO_SIDED))) {
+                    gte_stsxy3(&prim->unk8, &prim->unk10, &prim->unk18);
+                    gte_avsz3();
+                    gte_stotz(&arg0->unk38);
+                    addPrim(&arg1[arg0->unk38 >> arg2], prim);
+                    prim++;
+                }
+            }
+        }
+    }
+    arg0->unk2C = (s32 *)rec;
+    arg0->unk28 = entry;
+    return (POLY_FT3 *)prim;
+}
+
+static POLY_FT3 *func_8019788C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    s32 *data;
+    s32 *cursor;
+    POLY_FT3 *end;
+
+    // advancing a copy of the pointer, instead of data + 2, is needed for the match
+    cursor = arg0->unk0;
+    data = cursor;
+    cursor += 2;
+    arg0->unk4 = cursor;
+    arg0->unk2C = (s32 *)((u8 *)data + data[0]); // data[0] is an offset in bytes
+    gte_SetFarColor(arg0->unk8, arg0->unk9, arg0->unkA);
+    gte_SetRotMatrix(&arg0->unk7C);
+    gte_SetTransMatrix(&arg0->unk7C);
+    arg0->unk2C += 2;
+    end = func_80197600(arg0, arg1, arg2, arg3);
+    arg0->unk24 = arg3 != end;
+    return end;
+}
 
 static void func_80197958(s32 (*arg0)(D_801B0E14_Node *)) {
     D_801B0E14_Node *task;
@@ -162,37 +1649,507 @@ static void func_80197958(s32 (*arg0)(D_801B0E14_Node *)) {
     task->unkE = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80197984);
+static void func_80197984(MATRIX *arg0) {
+    // The first eight elements are cleared as four packed words.
+    *(s32 *)&arg0->m[0][0] = *(s32 *)&arg0->m[0][2] = *(s32 *)&arg0->m[1][1] = *(s32 *)&arg0->m[2][0] = 0;
+    arg0->m[0][0] = arg0->m[1][1] = arg0->m[2][2] = ONE;
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801979A8);
+static void func_801979A8(s32 arg0) {
+    VECTOR delta;
+    SVECTOR *src;
+    SVECTOR *dst;
+    SVECTOR *edge;
+    s32 start;
+    s32 length;
+    s32 i;
+
+    for (i = 0; i < D_801AFD20_COUNT; i++) {
+        D_801AFD20[i].pad = 0;
+    }
+    start = (36 - arg0) * 2;
+    edge = D_8019E214;
+    src = &D_8019E214[start];
+    // advancing dst separately, instead of using &D_801AFD20[start], is needed for the match
+    dst = D_801AFD20;
+    dst += start;
+    arg0++;
+    for (i = 0; i < arg0; i++) {
+        delta.vx = edge[1].vx - edge[0].vx;
+        delta.vy = edge[1].vy - edge[0].vy;
+        delta.vz = edge[1].vz - edge[0].vz;
+        // reusing length for the sum, instead of passing it directly, is needed for the match
+        length = delta.vx * delta.vx + delta.vy * delta.vy + delta.vz * delta.vz;
+        length = SquareRoot0(length) >> 1;
+        dst[0].vx = dst[1].vx = (src[1].vx + src[0].vx) >> 1;
+        dst[0].vy = dst[1].vy = (src[1].vy + src[0].vy) >> 1;
+        dst[0].vz = dst[1].vz = (src[1].vz + src[0].vz) >> 1;
+        if (i == 0) {
+            D_801B0F74 = D_801B0F6C;
+            D_801B0F6C = dst[0];
+            if (D_801B0F6C.vy < D_801B0F74.vy) {
+                D_801B0F6C.vy ^= D_801B0F74.vy;
+                D_801B0F74.vy ^= D_801B0F6C.vy;
+                D_801B0F6C.vy ^= D_801B0F74.vy;
+            }
+        }
+        delta.vx = src[1].vx - src[0].vx;
+        delta.vy = src[1].vy - src[0].vy;
+        delta.vz = src[1].vz - src[0].vz;
+        VectorNormal(&delta, &delta);
+        dst[0].vx += (length * delta.vx) >> 12;
+        dst[0].vy += (length * delta.vy) >> 12;
+        dst[0].vz += (length * delta.vz) >> 12;
+        dst[0].pad = dst[1].pad = 1;
+        dst[1].vx += (length * -delta.vx) >> 12;
+        dst[1].vy += (length * -delta.vy) >> 12;
+        dst[1].vz += (length * -delta.vz) >> 12;
+        edge += 2;
+        src += 2;
+        dst += 2;
+    }
+    D_801B0F6C.pad = start;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80197D30);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801983BC);
+static s32 func_801983BC(D_801B0E14_Node *arg0) {
+    D_801B0E14_Node *task;
+    s32 value;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801984FC);
+    value = arg0->unkE < 36 ? arg0->unkE : 36;
+    func_801979A8(value);
+    if (arg0->unkC == 0) {
+        value = rand() % ONE;
+        for (i = 0; i < 4; i++) {
+            task = func_800B2A84(&D_801B0E14, func_80197D30);
+            task->unkC = 0;
+            task->unkE = 1 << i;
+            task->unk10.vx = task->unk10.vy = 0;
+            task->unk10.vz = 0;
+            task->unk18 = value + i * 1024;
+            task->unk1A = 60;
+            task->unk1C = 4096;
+            task->unk20 = 6144;
+            task->unk22 = 0;
+        }
+        D_801B0F6C.vy = -9999;
+    }
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkE += 2;
+    arg0->unkC++;
+    return (arg0->unkC > 59) * 2;
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80198698);
+static s32 func_801984FC(D_801B0E14_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    func_80196BB4_arg0 *work;
+    POLY_GT3 *next;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80198714);
+    rot.vx = 0;
+    rot.vy = 0;
+    rot.vz = 0;
+    RotMatrixYXZ(&rot, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vz = arg0->unk1C;
+    scale.vy = arg0->unk20;
+    ScaleMatrix(&mtx, &scale);
+    work = func_800B3698(sizeof(func_80196BB4_arg0));
+    work->unk0 = D_801AC414;
+    work->unk1C = 0x33;
+    *(s32 *)&work->unk8 = 0; // unk8 to unkA and the byte after them are cleared as one word
+    work->unk20 = arg0->unkC;
+    work->unk28 = D_801AFD2C;
+    CompMatrix(&D_801B0E54, &mtx, &work->unk7C);
+    // storing the result through next, instead of directly in D_800FA5F0, is needed for the match
+    if (arg0->unkC >= 18) {
+        work->unk20 -= 18;
+        next = func_80196868(work, D_800FA5E8->ot, 2, (POLY_FT3 *)D_800FA5F0);
+        D_800FA5F0 = (s32)next;
+    } else {
+        next = func_80195B1C(work, D_800FA5E8->ot, 2, (POLY_FT3 *)D_800FA5F0);
+        D_800FA5F0 = (s32)next;
+    }
+    func_800B36B8(sizeof(func_80196BB4_arg0));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkC++;
+    if (arg0->unkC < 18 || work->unk24 != 0) {
+        return 0;
+    }
+    return 2;
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80198A28);
+static void func_80198698(void) {
+    D_801B0E14_Node *task;
+    func_80196BB4_arg0 *work;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80198BE4);
+    task = func_800B2A84(&D_801B0E14, func_801984FC);
+    task->unkC = 0;
+    task->unk10.vx = task->unk10.vy = task->unk10.vz = 0;
+    task->unk1C = 5120;
+    task->unk20 = 8704;
+    work = func_800B3698(sizeof(func_80196BB4_arg0));
+    work->unk0 = D_801AC414;
+    work->unk28 = D_801AFD2C;
+    func_80195694(work);
+    func_800B36B8(sizeof(func_80196BB4_arg0));
+}
+
+static s32 func_80198714(D_801B0E14_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    POLY_FT3 *next;
+    s32 active;
+
+    rot.vx = 0;
+    rot.vy = 64;
+    rot.vz = 0;
+    RotMatrixYXZ(&rot, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    if (arg0->unkC >= 52 && arg0->unkC < 62) {
+        mtx.t[2] += 70;
+    }
+    scale.vx = scale.vz = arg0->unk1C;
+    scale.vy = arg0->unk20;
+    ScaleMatrix(&mtx, &scale);
+    active = 0;
+    if (arg0->unkC < 64) {
+        CompMatrix(&D_801B0E54, &mtx, &mtx);
+        SetRotMatrix(&mtx);
+        SetTransMatrix(&mtx);
+    }
+    // storing the result through next, instead of directly in D_800FA5F0, is needed for the match
+    if (arg0->unkC < 5) {
+        func_80193BD0_arg0 *work = func_800B3698(sizeof(func_80193BD0_arg0));
+
+        work->unk1C = D_801A8C8C;
+        work->unk24 = 0;
+        // setting vy before vx is needed for the match
+        work->unk58[0].unk0.vy = arg0->unkC * 532 - 2660;
+        work->unk58[0].unk0.vx = 0;
+        work->unk58[0].unk0.vz = 0;
+        work->unkB8.vx = 0;
+        work->unkB8.vy = -ONE;
+        work->unkB8.vz = 0;
+        func_80192094(&work->unk58[0].unk0, &work->unkB8);
+        next = func_80192EAC(work, D_800FA5E8->ot, 2, (POLY_FT3 *)D_800FA5F0);
+        D_800FA5F0 = (s32)next;
+        func_800B36B8(sizeof(func_80193BD0_arg0));
+    } else if (arg0->unkC < 64) {
+        BattleEffectPrim *prim = func_800B3698(sizeof(BattleEffectPrim));
+
+        prim->dispatch = D_801A8C8C;
+        // Written through a cast: the match needs it, or gcc loads D_800FA5F0 too early.
+        *(s32 *)&prim->unk08 = 0;
+        prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+        D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+        func_800B36B8(sizeof(BattleEffectPrim));
+    } else {
+        func_80196BB4_arg0 *work = func_800B3698(sizeof(func_80196BB4_arg0));
+
+        if (arg0->unkC == 64) {
+            work->unk0 = D_801A8C8C;
+            work->unk28 = D_801AFD2C;
+            func_80196BB4(work);
+        }
+        work->unk0 = D_801A8C8C;
+        work->unk1C = EFFECT_EMIT_SEMITRANS | EFFECT_EMIT_G_SEMITRANS | EFFECT_EMIT_TWO_SIDED | EFFECT_EMIT_G_TWO_SIDED;
+        *(s32 *)&work->unk8 = 0; // unk8 to unkA and the byte after them are cleared as one word
+        work->unk10 = 3;
+        work->unk14 = 51;
+        work->unk18 = 6;
+        work->unk20 = arg0->unkC + 14;
+        work->unk28 = D_801AFD2C;
+        CompMatrix(&D_801B0E54, &mtx, &work->unk7C);
+        next = func_801972CC(work, D_800FA5E8->ot, 2, (POLY_FT3 *)D_800FA5F0);
+        D_800FA5F0 = (s32)next;
+        active = work->unk24;
+        func_800B36B8(sizeof(func_80196BB4_arg0));
+    }
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC < 5) {
+        arg0->unk10.vy -= arg0->unk22;
+    } else {
+        arg0->unk10.vy = 0;
+    }
+    arg0->unkC++;
+    if (arg0->unkC < 89 || active != 0) {
+        return 0;
+    }
+    return 2;
+}
+
+static s32 func_80198A28(D_801B0E14_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    func_80191940_arg0 *work;
+    func_80191940_prim *next;
+
+    rot.vx = 0;
+    rot.vy = 64;
+    rot.vz = 0;
+    RotMatrixYXZ(&rot, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vz = arg0->unk1C;
+    scale.vy = arg0->unk20;
+    ScaleMatrix(&mtx, &scale);
+    CompMatrix(&D_801B0E54, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    work = func_800B3698(sizeof(func_80191940_arg0));
+    work->unk0 = D_801AA850;
+    work->unk20 = EFFECT_EMIT_TWO_SIDED | EFFECT_EMIT_G_TWO_SIDED;
+    *(s32 *)&work->unk8 = 0; // unk8 to unkA and the byte after them are cleared as one word
+    work->unk18.x = 0;
+    work->unk18.y = 0;
+    work->unk18.w = 64;
+    work->unk18.h = 128;
+    work->unk10 = 0;
+    work->unk14 = arg0->unkC * 8;
+    if (arg0->unkC < 4) {
+        work->unkC = ONE - arg0->unkC * 1024;
+        work->unk20 |= EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
+    } else if (arg0->unkC >= 8) {
+        work->unkC = (arg0->unkC - 8) * 1024;
+        work->unk20 |= EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
+    }
+    // storing the result through next, instead of directly in D_800FA5F0, is needed for the match
+    next = func_80191940(work, D_800FA5E8->ot, 3, (func_80191940_prim *)D_800FA5F0);
+    D_800FA5F0 = (s32)next;
+    func_800B36B8(sizeof(func_80191940_arg0));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 12) * 2;
+}
+
+static s32 func_80198BE4(D_801B0E14_Node *arg0) {
+    D_801B0E14_Node *task;
+
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        task = func_800B2A84(&D_801B0E14, func_80198714);
+        task->unkC = 0;
+        task->unk10.vx = 0;
+        task->unk10.vy = 1828;
+        task->unk10.vz = 40;
+        task->unk1C = 2304;
+        task->unk20 = 2816;
+        task->unk22 = task->unk10.vy / 5;
+    }
+    if (arg0->unkC == 14 || arg0->unkC == 31) {
+        task = func_800B2A84(&D_801B0E14, func_80198A28);
+        task->unkC = 0;
+        task->unk10.vx = task->unk10.vy = 0;
+        task->unk10.vz = 40;
+        task->unk1C = 2304;
+        task->unk20 = 2816;
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 88) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80198D08);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80199184);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801995FC);
+static s32 func_801995FC(D_801B0E14_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    BattleEffectPrim *prim;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80199824);
+    if (arg0->unkE > 0) {
+        if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+            return 0;
+        }
+        arg0->unkE--;
+    } else {
+        rot.vx = 0;
+        rot.vy = arg0->unk18;
+        rot.vz = 0;
+        RotMatrixYXZ(&rot, &mtx);
+        mtx.t[0] = arg0->unk10.vx;
+        mtx.t[1] = arg0->unk10.vy;
+        mtx.t[2] = arg0->unk10.vz;
+        scale.vx = scale.vz = arg0->unk1C;
+        scale.vy = arg0->unk20;
+        ScaleMatrix(&mtx, &scale);
+        CompMatrix(&D_801B0E54, &mtx, &mtx);
+        SetRotMatrix(&mtx);
+        SetTransMatrix(&mtx);
+        prim = func_800B3698(sizeof(BattleEffectPrim));
+        prim->dispatch = D_801AE5DC;
+        prim->unk08.word = 0;
+        prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+        if (arg0->unkC >= 8) {
+            prim->depth = (arg0->unkC - 8) * 682;
+            prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+        }
+        D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+        func_800B36B8(sizeof(BattleEffectPrim));
+        if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+            return 0;
+        }
+        arg0->unk18 += arg0->unk1A;
+        arg0->unk1A -= arg0->unk1A >> 3;
+        arg0->unk1C += arg0->unk1E;
+        arg0->unk1E -= arg0->unk1E / arg0->unk22;
+        arg0->unkC++;
+        return (arg0->unkC > 13) * 2;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80199A34);
+static void func_80199824(void) {
+    D_801B0E14_Node *task;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80199E58);
+    for (i = 0; i < D_801AFD38_COUNT; i++) {
+        task = func_800B2A84(&D_801B0E14, func_801995FC);
+        task->unkC = 0;
+        task->unkE = i * 2 + rand() % 4;
+        task->unk10.vx = task->unk10.vz = 0;
+        task->unk10.vy = -(D_801AFD38[i].unkC + rand() % D_801AFD38[i].unkE);
+        task->unk18 = rand() % 4096;
+        task->unk1A = rand() % 120 + 90;
+        task->unk1C = task->unk1E = (D_801AFD38[i].unk0 + rand() % D_801AFD38[i].unk2) / D_801AFD38[i].unk8;
+        task->unk20 = D_801AFD38[i].unk4 + rand() % D_801AFD38[i].unk6;
+        task->unk22 = D_801AFD38[i].unkA;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019A0C8);
+static s32 func_80199A34(D_801B0E14_Node *arg0) {
+    BattleSpritePrim *prim;
+    s32 active;
+    s32 jointCount;
+    s32 joint;
+    s32 i;
+    s32 j;
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    active = 0;
+    prim->anim = &D_8019DB00;
+    prim->flags = 0;
+    prim->scale.vz = ONE;
+    for (i = 0; i < D_801AFD24_COUNT; i++) {
+        if (D_801AFD24[i].unk0 & D_801AFD24_UNK0_FLAG_1) {
+            prim->frame = D_801AFD24[i].unk4;
+            func_800C96E4(&D_801AFD24[i].unk8, D_801AFD24[i].unk6, -(D_801AFD24[i].unk6 >> 4));
+            D_800FA5F0 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801AFD24[i].unk4++;
+                if ((s16)prim->nextOffset < 0) {
+                    D_801AFD24[i].unk0 = 0;
+                } else {
+                    D_801AFD24[i].unk6 -= D_801AFD24[i].unk6 >> 5;
+                    active++;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC >= 0 && arg0->unkC < 42) {
+        jointCount = D_801B0E74.unk060.mesh->skeleton->count;
+        for (i = 0; i < 4; i++) {
+            for (j = 0; j < D_801AFD24_COUNT; j++) {
+                if (D_801AFD24[j].unk0 == 0) {
+                    break;
+                }
+            }
+            if (j >= D_801AFD24_COUNT) {
+                break;
+            }
+            D_801AFD24[j].unk0 = D_801AFD24_UNK0_FLAG_1;
+            D_801AFD24[j].unk4 = 0;
+            D_801AFD24[j].unk6 = rand() % 1536 + 384;
+            joint = rand() % jointCount;
+            func_800B3960(&D_801B0E74, joint, rand() % 4096, &D_801AFD24[j].unk8);
+            ApplyMatrixSV(&D_801B0E34, &D_801AFD24[j].unk8, &D_801AFD24[j].unk8);
+            D_801AFD24[j].unk8.vx += D_801B0E34.t[0] + (rand() % 1900 - 950);
+            D_801AFD24[j].unk8.vy += D_801B0E34.t[1] + (rand() % 1900 - 950);
+            D_801AFD24[j].unk8.vz += D_801B0E34.t[2] + (rand() % 1900 - 950);
+        }
+    }
+    arg0->unkC++;
+    if (arg0->unkC < 4 || active != 0) {
+        return 0;
+    }
+    return 2;
+}
+
+static s32 func_80199E58(D_801B0E14_Node *arg0) {
+    SVECTOR pos0;
+    SVECTOR pos1;
+    BattleEffectPrim *prim;
+
+    if (arg0->unkC < 47) {
+        func_800B3960(&D_801B0E74, 26, FUNC_800B3960_ARG2_UNK800 | FUNC_800B3960_ARG2_UNK1000, &pos0);
+        func_800B3960(&D_801B0E74, 32, FUNC_800B3960_ARG2_UNK800 | FUNC_800B3960_ARG2_UNK1000, &pos1);
+        D_801B0F4C.vx = (pos0.vx + pos1.vx) / 2;
+        D_801B0F4C.vy = (pos0.vy + pos1.vy) / 2;
+        D_801B0F4C.vz = (pos0.vz + pos1.vz) / 2;
+        ApplyMatrixSV(&D_801B0E34, &D_801B0F4C, &D_801B0F54);
+        D_801B0F54.vx += D_801B0E34.t[0];
+        D_801B0F54.vy += D_801B0E34.t[1];
+        D_801B0F54.vz += D_801B0E34.t[2];
+    }
+    func_800C96E4(&D_801B0F54, arg0->unk1C, -(arg0->unk1C >> 3));
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_801AECC4;
+    prim->unk08.word = 0;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+    if (arg0->unkC >= 50) {
+        prim->depth = (arg0->unkC - 50) * 682;
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+    D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC < 36) {
+        arg0->unk1C += arg0->unk1E;
+    }
+    if (arg0->unkC >= 46) {
+        arg0->unk1C += arg0->unk22;
+        arg0->unk22 -= arg0->unk22 / 8;
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 55) * 2;
+}
+
+static void func_8019A0C8(void) {
+    D_801B0E14_Node *task;
+
+    task = func_800B2A84(&D_801B0E14, func_80199E58);
+    task->unkC = 0;
+    task->unk1C = task->unk1E = 35;
+    task->unk22 = 1228;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019A108);
 
@@ -200,32 +2157,358 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019A54C);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019A970);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019AFD4);
+s32 func_8019AFD4(D_801B0E14_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    BattleEffectPrim *prim;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019B1AC);
+    rot.vx = 0;
+    rot.vy = 0;
+    rot.vz = arg0->unk18;
+    RotMatrixYXZ(&rot, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vy = arg0->unk1C;
+    scale.vz = arg0->unk20;
+    ScaleMatrix(&mtx, &scale);
+    CompMatrix(&D_801B0E54, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_8019EDEC;
+    prim->unk08.word = 0;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+    if (arg0->unkC >= 22) {
+        prim->depth = (arg0->unkC - 22) * 409;
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+    D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk18 += arg0->unk1A;
+    arg0->unk1C += arg0->unk1E;
+    if (arg0->unk1C >= 28672) {
+        arg0->unk1C = 28672;
+    }
+    arg0->unk20 += arg0->unk22;
+    if (arg0->unk20 >= 28672) {
+        arg0->unk20 = 28672;
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 31) * 2;
+}
+
+s32 func_8019B1AC(D_801B0E14_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+
+    if (arg0->unkE > 0) {
+        if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+            return 0;
+        }
+        arg0->unkE--;
+    } else {
+        if (arg0->unkC == 0) {
+            arg0->unk1C = arg0->unk1E = (D_801AFD88->unk1C + rand() % 2048) / 5;
+        }
+        rot.vx = 1024;
+        rot.vy = arg0->unk18;
+        rot.vz = 0;
+        RotMatrix(&rot, &mtx);
+        mtx.t[0] = arg0->unk10.vx;
+        mtx.t[1] = arg0->unk10.vy;
+        mtx.t[2] = arg0->unk10.vz;
+        scale.vx = scale.vz = arg0->unk1C;
+        scale.vy = arg0->unk20;
+        ScaleMatrix(&mtx, &scale);
+        CompMatrix(&D_801B0E54, &mtx, &mtx);
+        SetRotMatrix(&mtx);
+        SetTransMatrix(&mtx);
+        prim = func_800B3698(sizeof(BattleEffectPrim));
+        prim->dispatch = D_801AE5DC;
+        prim->unk08.word = 0;
+        prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+        if (arg0->unkC >= 12) {
+            prim->depth = (arg0->unkC - 12) * 682;
+            prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+        }
+        D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+        func_800B36B8(sizeof(BattleEffectPrim));
+        if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+            return 0;
+        }
+        arg0->unk18 += arg0->unk1A;
+        arg0->unk1A -= arg0->unk1A >> 3;
+        arg0->unk1C += arg0->unk1E;
+        arg0->unk1E -= arg0->unk1E / 3;
+        arg0->unkC++;
+        return (arg0->unkC > 17) * 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019B42C);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019BAD0);
+s32 func_8019BAD0(D_801B0E14_Node *arg0) {
+    D_801B0E14_Node *task;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019BE18);
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        arg0->unk10.vx = D_801B0F4C.vx;
+        arg0->unk10.vy = D_801B0F4C.vy - 150;
+        arg0->unk10.vz = D_801B0F4C.vz;
+        arg0->unk1C = 4096;
+        arg0->unk1E = 341;
+        arg0->unk20 = 0;
+        arg0->unk22 = 2048;
+        task = func_800B2A84(&D_801B0E14, func_8019AFD4);
+        task->unkC = 0;
+        task->unk10 = arg0->unk10;
+        task->unk18 = rand() % 4096;
+        task->unk1A = -(rand() % 30 + 80);
+        task->unk1C = arg0->unk1C;
+        task->unk1E = arg0->unk1E;
+        task->unk20 = arg0->unk20;
+        task->unk22 = arg0->unk22;
+        D_801AFD88 = task;
+        task = func_800B2A84(&D_801B0E14, func_8019B42C);
+        task->unkC = 0;
+        task->unk10 = arg0->unk10;
+        task->unk18 = rand() % 4096;
+        task->unk1A = rand() % 50 + 60;
+    }
+    if (arg0->unkC == 1) {
+        for (i = 0; i < D_801AFD78_COUNT; i++) {
+            task = func_800B2A84(&D_801B0E14, func_8019B1AC);
+            task->unkC = 0;
+            task->unkE = D_801AFD78[i].unk0;
+            task->unk10.vx = arg0->unk10.vx;
+            task->unk10.vy = arg0->unk10.vy;
+            task->unk10.vz = arg0->unk10.vz + D_801AFD78[i].unk2;
+            task->unk18 = rand() % 4096;
+            task->unk1A = rand() % 190 + 120;
+            task->unk20 = rand() % 4608 + 7680;
+        }
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 31) * 2;
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019C024);
+static s32 func_8019BE18(D_801B0E14_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    func_80191940_arg0 *work;
+    func_80191940_prim *next;
+
+    rot.vx = 0;
+    rot.vy = 2048;
+    rot.vz = 0;
+    RotMatrixYXZ(&rot, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vz = arg0->unk1C;
+    scale.vy = arg0->unk20;
+    ScaleMatrix(&mtx, &scale);
+    CompMatrix(&D_801B0E54, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    work = func_800B3698(sizeof(func_80191940_arg0));
+    work->unk0 = D_801A775C;
+    work->unk20 = EFFECT_EMIT_SEMITRANS | EFFECT_EMIT_G_SEMITRANS | EFFECT_EMIT_TWO_SIDED | EFFECT_EMIT_G_TWO_SIDED;
+    *(s32 *)&work->unk8 = 0; // unk8 to unkA and the byte after them are cleared as one word
+    work->unk18.x = 64;
+    work->unk18.y = 0;
+    work->unk18.w = 64;
+    work->unk18.h = 128;
+    work->unk10 = 0;
+    work->unk14 = arg0->unkC * 16;
+    if (arg0->unkC >= 22) {
+        work->unkC = (arg0->unkC - 22) * 512;
+        work->unk20 |= EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
+    }
+    // storing the result through next, instead of directly in D_800FA5F0, is needed for the match
+    next = func_80191940(work, D_800FA5E8->ot, 2, (func_80191940_prim *)D_800FA5F0);
+    D_800FA5F0 = (s32)next;
+    func_800B36B8(sizeof(func_80191940_arg0));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC < 6) {
+        arg0->unk1C += arg0->unk1E;
+        arg0->unk1E -= arg0->unk1E / 3;
+        arg0->unk20 += arg0->unk22;
+        arg0->unk22 -= arg0->unk22 / 3;
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 29) * 2;
+}
+
+static void func_8019C024(void) {
+    D_801B0E14_Node *task;
+
+    task = func_800B2A84(&D_801B0E14, func_8019BE18);
+    task->unkC = 0;
+    task->unk10.vx = 0;
+    task->unk10.vy = 0;
+    task->unk10.vz = -2500;
+    task->unk1C = task->unk1E = 2730;
+    task->unk20 = task->unk22 = 1877;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019C078);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019C6E0);
+static void func_8019C6E0(void) {
+    D_801B0E14_Node *task;
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019C71C);
+    task = func_800B2A84(&D_801B0E14, func_8019C078);
+    task->unkC = 0;
+    task->unk10.vx = 0;
+    task->unk10.vy = 0;
+    task->unk10.vz = -2500;
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019CA98);
+static s32 func_8019C71C(D_801B0E14_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    func_80196BB4_arg0 *work;
+    POLY_FT3 *next;
+
+    rot.vx = 0;
+    rot.vy = 2048;
+    rot.vz = 0;
+    RotMatrixYXZ(&rot, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    scale.vx = 5888;
+    scale.vy = 6144;
+    scale.vz = 6144;
+    ScaleMatrix(&mtx, &scale);
+    if (arg0->unkC < 16) {
+        work = func_800B3698(sizeof(func_80196BB4_arg0));
+        work->unk0 = D_801A2A1C;
+        *(s32 *)&work->unk8 = 0; // unk8 to unkA and the byte after them are cleared as one word
+        work->unk1C = 0;
+        work->unk20 = arg0->unkC;
+        // D_801B0E24 is a byte buffer that holds several kinds of data, so the records in it need a cast.
+        work->unk28 = (D_801AFD2C_Struct *)(D_801B0E24 + 0x20000);
+        CompMatrix(&D_801B0E54, &mtx, &work->unk7C);
+        D_801B0E28 = (u8 *)func_8019788C(work, D_800FA5E8->ot, 2, (POLY_FT3 *)D_801B0E28);
+        work->unk0 = D_801A50BC;
+        work->unk1C = EFFECT_EMIT_SEMITRANS | EFFECT_EMIT_G_SEMITRANS;
+        work->unk28 = (D_801AFD2C_Struct *)(D_801B0E24 + 0x24000);
+        D_801B0E28 = (u8 *)func_8019788C(work, D_800FA5E8->ot, 3, (POLY_FT3 *)D_801B0E28);
+        func_800B36B8(sizeof(func_80196BB4_arg0));
+    } else if (arg0->unkC < 32) {
+        BattleEffectPrim *prim;
+
+        CompMatrix(&D_801B0E54, &mtx, &mtx);
+        SetRotMatrix(&mtx);
+        SetTransMatrix(&mtx);
+        prim = func_800B3698(sizeof(BattleEffectPrim));
+        prim->dispatch = D_801A2A1C;
+        // Written through a cast: the match needs it, or gcc loads D_801B0E28 too early.
+        *(s32 *)&prim->unk08 = 0;
+        prim->flags = 0;
+        D_801B0E28 = (u8 *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801B0E28);
+        func_800B36B8(sizeof(BattleEffectPrim));
+        if (arg0->unkC < 27) {
+            func_80191940_arg0 *scroll = func_800B3698(sizeof(func_80191940_arg0));
+
+            scroll->unk0 = D_801A50BC;
+            *(s32 *)&scroll->unk8 = 0; // unk8 to unkA and the byte after them are cleared as one word
+            scroll->unk20 = EFFECT_EMIT_SEMITRANS | EFFECT_EMIT_G_SEMITRANS;
+            if (arg0->unkC >= 18) {
+                scroll->unkC = (arg0->unkC - 18) * 512;
+                scroll->unk20 |= EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
+            }
+            scroll->unk18.x = 64;
+            scroll->unk18.y = 0;
+            scroll->unk18.w = 64;
+            scroll->unk18.h = 128;
+            scroll->unk10 = 0;
+            scroll->unk14 = (arg0->unkC - 18) * 12;
+            D_801B0E28 = (u8 *)func_80191940(scroll, D_800FA5E8->ot, 3, (func_80191940_prim *)D_801B0E28);
+            func_800B36B8(sizeof(func_80191940_arg0));
+        }
+    } else {
+        D_801B0F5C |= D_801B0F5C_FLAG_2;
+        work = func_800B3698(sizeof(func_80196BB4_arg0));
+        work->unk0 = D_801A2A1C;
+        work->unk1C = EFFECT_EMIT_SEMITRANS | EFFECT_EMIT_G_SEMITRANS | EFFECT_EMIT_TWO_SIDED | EFFECT_EMIT_G_TWO_SIDED;
+        *(s32 *)&work->unk8 = 0; // unk8 to unkA and the byte after them are cleared as one word
+        work->unk10 = 5;
+        work->unk14 = 24;
+        work->unk18 = 8;
+        work->unk20 = arg0->unkC - 32;
+        work->unk28 = (D_801AFD2C_Struct *)(D_801B0E24 + 0x20000);
+        CompMatrix(&D_801B0E54, &mtx, &work->unk7C);
+        // storing the result through next, instead of directly in D_800FA5F0, is needed for the match
+        next = func_801972CC(work, D_800FA5E8->ot, 2, (POLY_FT3 *)D_800FA5F0);
+        D_800FA5F0 = (s32)next;
+        work->unk24 = 0;
+        func_800B36B8(sizeof(func_80196BB4_arg0));
+    }
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 63) * 2;
+}
+
+static void func_8019CA98(void) {
+    D_801B0E14_Node *task;
+    func_80196BB4_arg0 *work;
+
+    task = func_800B2A84(&D_801B0E14, func_8019C71C);
+    task->unkC = 0;
+    task->unk10.vx = 0;
+    task->unk10.vy = 700;
+    task->unk10.vz = -7000;
+    work = func_800B3698(sizeof(func_80196BB4_arg0));
+    work->unk0 = D_801A2A1C;
+    // D_801B0E24 is a byte buffer that holds several kinds of data, so the records in it need a cast.
+    work->unk28 = (D_801AFD2C_Struct *)(D_801B0E24 + 0x20000);
+    func_801975BC(work);
+    work->unk0 = D_801A50BC;
+    work->unk28 = (D_801AFD2C_Struct *)(D_801B0E24 + 0x24000);
+    func_801975BC(work);
+    func_800B36B8(sizeof(func_80196BB4_arg0));
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019CB50);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019D000);
+static s32 func_8019D000(D_801B0E14_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801B0E24, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    if (D_801B0F5C == (D_801B0F5C_FLAG_1 | D_801B0F5C_FLAG_2)) {
+        arg0->unkC++;
+    }
+    return (arg0->unkE != 0) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019D078);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019D4BC);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019DA0C);
+static s32 func_8019DA0C(D_801AFFF4_Node *arg0) {
+    s32 done;
+
+    D_801B0E28 = (arg0->unkC & 1) ? D_801B0E24 + 0x10000 : D_801B0E24 + 0x18000;
+    done = (func_800B2B68(&D_801B0E14) == 0) * 2;
+    arg0->unkC++;
+    return done;
+}

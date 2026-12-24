@@ -102,17 +102,21 @@ def without_migrated_rodata(text):
     return "\n".join(out) + "\n"
 
 
-def built_sections(built):
-    """Symbol -> section of the built object, from nm."""
+def built_symbols(built):
+    """Symbol -> section of the built object, from nm, and the functions that
+    are static in it."""
     if not built.exists():
-        return {}
+        return {}, []
     out = subprocess.run(["mipsel-linux-gnu-nm", str(built)], capture_output=True, text=True, check=True).stdout
     sections = {}
+    static = []
     for line in out.split("\n"):
         parts = line.split()
         if len(parts) == 3 and parts[1] in SECTION_OF:
             sections[parts[2]] = SECTION_OF[parts[1]]
-    return sections
+            if parts[1] == "t" and not parts[2].startswith("."):
+                static.append(parts[2])
+    return sections, static
 
 
 def data_blob(text, section):
@@ -182,7 +186,7 @@ def build_unit(config, unit):
     out = EXPECTED / build_path / src_path / f"{unit}.o"
     out.parent.mkdir(parents=True, exist_ok=True)
     built = ROOT / build_path / src_path / f"{unit}.o"
-    sections = built_sections(built)
+    sections, static = built_symbols(built)
     # Symbols the unit's data files already carry, in their original order.
     in_data_files = set()
     for s_file in data:
@@ -212,7 +216,10 @@ def build_unit(config, unit):
     subprocess.run(AS + ["-o", str(out), str(wrapper)], cwd=ROOT, check=True)
     # The .NON_MATCHING aliases mark unmatched functions in the *base*; the
     # target is the original code and carries none.
-    subprocess.run([OBJCOPY, "--wildcard", "--strip-symbol=*.NON_MATCHING", str(out)], cwd=ROOT, check=True)
+    # A static function stays local: a library unit's can have the name of one
+    # of the overlay's own.
+    subprocess.run([OBJCOPY, "--wildcard", "--strip-symbol=*.NON_MATCHING"] +
+                   [f"--localize-symbol={name}" for name in static] + [str(out)], cwd=ROOT, check=True)
     wrapper.unlink()
     return out
 

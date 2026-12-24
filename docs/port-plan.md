@@ -488,7 +488,9 @@ the ones the story needs in the summary.
    and 14 to 27 of a battle's 67 (six encounters, four fights among them, with magic and summons called). In
    25 of these scenes, two frames each, at most 0.6% of the pixels are more than one colour step from the
    software renderer's. A readback, which stops the CPU and the GPU for each other on a console and costs
-   next to nothing in Azahar, happens in none of them. When reading Azahar's times, know that a call that
+   next to nothing in Azahar, happened in none of them but the battles' openings, where nobody had looked: each picture
+   there blends with the last in ten strips, and each strip was read back, some 160 in one opening. The renderer copies
+   the picture on the GPU now. When reading Azahar's times, know that a call that
    flushes the CPU's cache costs 35 µs there whatever its size (measured with 1 KB to 128 KB), which makes
    loading and fades look slower than they need be.
    The console's own numbers are in item 4: it keeps the full rate in everything tried. What is left from them:
@@ -497,11 +499,24 @@ the ones the story needs in the summary.
    Azahar. The console's 73 to 99 ms were a quarter of a second's work added up, some 5 to 7 ms a vblank: the
    intro never changes its display buffer, and the log took all of that for one picture. It now counts from VSync
    to VSync there.
+   All 296 rooms of disc 1 that start were timed in Azahar on 24 December, from a new game with nobody walking. They keep
+   30 pictures a second (15 where a movie or a battle starts), and take 2 to 27 ms of 33 with a middle of 10. Only 77, a
+   test room, reads back: it uses the picture itself as a texture, as on the PS1. The junction menu read back every other
+   picture, since a portrait's palette lies right below the menu's 216 lines. jamescoward/psyz#49 ends that: move
+   the submodule to `ff8` once it is merged. Triple Triad, the shops and the other discs' rooms haven't been searched for
+   readbacks: PSY-Z's line in the log every ten seconds counts them.
    Seventeen rooms of the other discs were timed too, those with the most models and the largest backgrounds
    among them. They take 4 to 18 ms, with one exception: room 976 on disc 4 takes 34 ms, 21 pictures a second. Its models draw each
-   face twice, opaque and then as a glow on top, which makes some 530 draw calls. The renderer can't reorder
-   those, since faces next to each other overlap. It would have to draw both kinds with the same GPU state.
-   Holding back the second pass of textures that need two doesn't help there (tried).
+   face twice, opaque and then as a glow on top, which makes some 530 draw calls. The renderer now keeps a batch open for
+   each of the two kinds and puts faces together that share no pixel. The monsters that appear when a battle starts are
+   drawn the same way: 270 draw calls where there were 2100, and 32 ms a picture where it was 59. Time room 976 again
+   when disc 4 is at hand: this was made with disc 1 only.
+   Battle effects: the 189 that had C on 24 December, whole or in part, were timed in Azahar in one battle, each until its
+   end or its first function with no C. No picture takes more than 63 ms of its 67, and all but eleven effects stay under
+   50. Only 146 reads back, seven times in one picture. Not timed: 76, which needs its own stage, 101, 301, and those that
+   load at `0x80190000` (6, 116, 140, 201 to 206, 291 and 325, Guardian Forces among them). To do it again, make
+   `port_effect_load`'s place in the battle load the effect you want in a scratch build, and time each picture until the
+   next effect loads.
 3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
 
    So far: done. All 163 stages are split and have C.
@@ -542,8 +557,12 @@ the ones the story needs in the summary.
    the ground floor of the comm tower (field 309). `tower.route` is the rest of the exam: the lift, Biggs, Wedge and
    Elvoret, the 30 minutes back to the beach with the robot behind, and the Garden. `seed.route` has the results and
    the ball, `training.route` the training centre with Granaldo, `timber.route` the train, and `dream.route` Laguna's
-   first dream and the way to the Forest Owls' base in Timber, with a save there (field 894). Each ends with a save.
-   Next is Rinoa's room (through field 895), and the plan to take the president's train.
+   first dream and the way to the Forest Owls' base in Timber, with a save there (field 894). `president.route` has the
+   plan and the two train locks, the president, who is Gerogero, and the contract. `broadcast.route` goes through
+   Timber to the TV station, hides after the broadcast, and takes the last train to East Academy. Each ends with a
+   save, the last one on the world map at -28338 23747.
+   Next is Laguna's second dream. It starts in the forest (field 822) on the way to Galbadia Garden: over the
+   road bridge at -29650 25200, then west by -31000 25500. The Garden is at -38746 22319.
 
    The train to Timber crashed the port: sounds given by their address were never stopped, so the next room was
    loaded over the train's.
@@ -564,6 +583,9 @@ the ones the story needs in the summary.
      still stop them, and `to ACTOR` too: walk to a place beside them first.
    - Heal and save at each save point (a Tent, in the menu there). The party of the exam is weak: in one try it
      died on the hill without that.
+   - A GF who is knocked out stays so, and a Tent doesn't wake it. With Shiva at 0 HP the party lost to Elvoret
+     five times in a row. `heal` uses a G-Returner for that.
+   - A dream takes the GFs and commands from whoever leaves the party for it. Junction them again afterwards.
    - Don't look for battles on the beach. The fish there hide in the sand, and those fights cost much HP.
    - In a talk with a question, `scene` and `talk` always pick the first answer, and near a person or a draw point
      their last press can start the talk again.

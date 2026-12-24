@@ -17,6 +17,32 @@ typedef struct func_800B9BF8_block {
     /** 0x00 */ u8 unk0[0x10000];
 } func_800B9BF8_block;
 
+typedef struct D_800F05F0_Entry {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ union {
+        /** 0x08 */ s32 word;
+        /** 0x08 */ u8 *ptr;
+    } unk8;
+    /** 0x0C */ union {
+        struct {
+            /** 0x0C */ u8 *unkC;
+            /** 0x10 */ u8 *unk10;
+            /** 0x14 */ u8 *unk14;
+            /** 0x18 */ u8 *unk18;
+        } ptr;
+        /** 0x0C */ EffectMesh mesh;
+    } unkC;
+    /** 0x1C */ u8 *unk1C[2];
+    /** 0x24 */ u8 unk24;
+    /** 0x25 */ u8 pad25[0x3];
+    /** 0x28 */ u8 *unk28;
+    /** 0x2C */ u8 *unk2C;
+    /** 0x30 */ u8 *unk30;
+} D_800F05F0_Entry;
+
 #define FUNC_800B4BAC_ENTRY_COUNT 6
 #define FUNC_800B4BAC_SLOT_COUNT 3
 

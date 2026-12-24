@@ -6,6 +6,20 @@
 #include "battle.h"
 #include "effect.h"
 #include "snd_init.h"
+#include "battle/bc_object10.h"
+
+typedef struct {
+    /** 0x0 */ u8 unk0;
+    /** 0x1 */ u8 unk1;
+    /** 0x2 */ u8 unk2;
+    /** 0x3 */ u8 unk3;
+    /** 0x4 */ u8 unk4;
+    /** 0x5 */ u8 unk5[1][2];
+} func_801936F0_record;
+
+s32 func_80192DEC(struct EffectAttachment *anim, struct EffectAttachment_unk00C *state);
+
+extern s16 D_801A8DF6[];
 
 void func_8019331C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C *arg1, s16 arg2);
 
@@ -83,7 +97,15 @@ INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80190FB4);
 
 INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_801915C4);
 
-INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80191748);
+static s32 func_80191748(s16 **arg0) {
+    s32 value;
+
+    value = *(*arg0)++;
+    if (value < 0) {
+        value = D_801A8DF6[-value];
+    }
+    return value;
+}
 
 void func_8019177C(s16 **arg0, SVECTOR *arg1) {
     arg1->vx = *(*arg0)++ * D_801A8EFC;
@@ -241,11 +263,48 @@ static void func_80193564(BattleEffectSlot *arg0, s16 arg1) {
     func_8019331C(&arg0->unk060, &arg0->unk060.unk00C, arg1);
 }
 
-INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80193594);
+static void func_80193594(BattleEffectSlot *arg0) {
+    if (func_80192DEC(&arg0->unk060, &arg0->unk060.unk00C) == 1 && !(arg0->flags & BATTLE_SLOT_FLAG_UNK01)) {
+        func_8019331C(&arg0->unk060, &arg0->unk060.unk00C, arg0->unk060.unk00C.unk0.b);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80193608);
 
-INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_801936F0);
+static void func_801936F0(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
+    RECT rect;
+    D_800F05F0_Entry *entry = (D_800F05F0_Entry *)arg0->unk084;
+    func_801936F0_record *record;
+    u8 *offsets;
+    u8 *pair;
+    s32 page;
+    s32 x;
+    s32 y;
+    s32 i;
+
+    offsets = entry->unk30;
+    if (offsets != NULL && offsets[arg1] != 0) {
+        record = (func_801936F0_record *)(offsets + offsets[arg1]);
+        pair = record->unk5[arg2];
+        page = record->unk0;
+        for (i = 0; i < 12; i++) {
+            if ((entry->unk2 >> i) & 1) {
+                page--;
+                if (page == -1) {
+                    page = i;
+                    break;
+                }
+            }
+        }
+        x = 832 - page / 2 * 64;
+        y = (page & 1) * 128;
+        rect.x = pair[0] + x;
+        rect.y = pair[1] + y + 256;
+        rect.w = record->unk3;
+        rect.h = record->unk4;
+        func_800BB140(&rect, record->unk1 + x, record->unk2 + y + 256);
+    }
+}
 
 static void func_801937F8(s32 (*arg0)(D_801A8668_Node *)) {
     D_801A8668_Node *task;
@@ -255,7 +314,11 @@ static void func_801937F8(s32 (*arg0)(D_801A8668_Node *)) {
     task->unkE = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80193824);
+static void func_80193824(MATRIX *arg0) {
+    // The first eight elements are cleared as four packed words.
+    *(s32 *)&arg0->m[0][0] = *(s32 *)&arg0->m[0][2] = *(s32 *)&arg0->m[1][1] = *(s32 *)&arg0->m[2][0] = 0;
+    arg0->m[0][0] = arg0->m[1][1] = arg0->m[2][2] = ONE;
+}
 
 INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80193848);
 
