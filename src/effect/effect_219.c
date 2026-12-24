@@ -28,8 +28,10 @@ typedef struct {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ s16 unk2;
     /** 0x04 */ s16 unk4;
-    /** 0x06 */ u8 pad6;
-    /** 0x07 */ u8 unk7;
+    /** 0x06 */ union {
+        s16 half;
+        u8 bytes[2];
+    } unk6;
     /** 0x08 */ u8 pad8;
     /** 0x09 */ u8 unk9;
     /** 0x0A */ u8 padA[0x8];
@@ -41,7 +43,10 @@ typedef struct {
     /** 0x1C */ u8 pad1C[0x6];
     /** 0x22 */ u8 unk22;
     /** 0x23 */ u8 unk23;
+    /** 0x24 */ u8 pad24[0x8];
 } func_801A9088_arg0;
+
+#define FUNC_801A7FB0_COUNT 1024
 
 #define D_801C9CBC_VALUE_7654 0x7654
 #define D_801C9CC8_FLAG_80 0x80
@@ -334,6 +339,8 @@ MATRIX *func_801A21F8(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX 
 s32 func_801A247C(VECTOR *arg0, MATRIX *arg1);
 static s32 func_801A26E8(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2);
 static s32 func_801A299C(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void func_801A8190(BattleTint *arg0, func_801A9088_arg0 *arg1);
+func_801A9088_arg0 *func_801A88E0(BattleTint *arg0, func_801A9088_arg0 *arg1);
 static s32 func_801A2B30(s32 arg0, s32 arg1, s32 arg2);
 static void func_801A2BC0(void);
 static void func_801A2C6C(void);
@@ -2053,7 +2060,7 @@ void func_801A365C(void) {
 }
 
 void func_801A3684(void) {
-    D_801C9CB8_Struct *src = func_801A11DC(*D_801C9CB8->unkA0);
+    D_801C9CB8_Struct *src = func_801A11DC(*D_801C9CB8->unkA0.ptr);
     D_801C9CB8_Struct *dst = D_801C9CB8;
 
     dst->unk94.vx = src->unk94.vx;
@@ -2062,7 +2069,7 @@ void func_801A3684(void) {
 }
 
 void func_801A36E8(void) {
-    D_801C9CB8_Struct *src = func_801A11DC(*D_801C9CB8->unkA0);
+    D_801C9CB8_Struct *src = func_801A11DC(*D_801C9CB8->unkA0.ptr);
     D_801C9CB8_Struct *dst = D_801C9CB8;
     s32 val5E = dst->unk50[3].half.unk2;
     s32 val62 = dst->unk50[4].half.unk2;
@@ -2129,7 +2136,7 @@ void func_801A3984(void) {
 }
 
 void func_801A398C(void) {
-    s16 *args = D_801C9CB8->unkA0;
+    s16 *args = D_801C9CB8->unkA0.ptr;
     D_801C9CB8_Struct *from = func_801A11DC(args[0]);
     D_801C9CB8_Struct *to = func_801A11DC(args[1]);
     D_801C9CB8_Struct *dst;
@@ -2159,7 +2166,7 @@ void func_801A3A98(void) {
 void func_801A3AA0(void) {
     D_801C9CB8_Struct *temp = D_801C9CB8;
     EffectSkeleton *skeleton = D_801C9CAC->unk60[temp->unk18.bytes[3]]->unk060.mesh->skeleton;
-    s32 flags = *temp->unkA0;
+    s32 flags = *temp->unkA0.ptr;
     s32 scale = skeleton->unk002;
     s32 value;
 
@@ -2212,10 +2219,10 @@ void func_801A3BCC(void) {
         count = src.entry->unk4;
         D_801C9CB8->unkB8[1].halfPtr = func_801A1604(count * src.entry->unk6 * sizeof(u16));
     }
-    D_801C9C9C->unk80 = D_801C9C9C->unk60 = D_801C9CB8->unkB8[1].halfPtr;
+    D_801C9C9C->unk80.halfPtr = D_801C9C9C->unk60.halfPtr = D_801C9CB8->unkB8[1].halfPtr;
 
-    D_801C9C9C->unk68 = func_801A18C4();
-    rect = &D_801C9C9C->unk68->x;
+    D_801C9C9C->unk68.rectPtr = func_801A18C4();
+    rect = &D_801C9C9C->unk68.rectPtr->x;
     *rect++ = dst.ptr[1];
     *rect++ = dst.ptr[2];
     count = D_801C9C9C->unk78 = *rect++ = src.entry->unk4;
@@ -2225,7 +2232,7 @@ void func_801A3BCC(void) {
     D_801C9C9C->unk84 = count * sizeof(u16);
 
     while (D_801C9C9C->unk7C > 0) {
-        dst.halfPtr = D_801C9C9C->unk60;
+        dst.halfPtr = D_801C9C9C->unk60.halfPtr;
         src.halfPtr = D_801C9C9C->unk64.halfPtr;
         offset = D_801C9C9C->unk70 * sizeof(u16);
         // The match needs the pointer added first in these three; GET_OFFSET swaps the operands.
@@ -2234,16 +2241,16 @@ void func_801A3BCC(void) {
         for (count = D_801C9C9C->unk78 - D_801C9C9C->unk70; count > 0; count--) {
             *dst.halfPtr++ = *src.halfPtr++;
         }
-        dst.halfPtr = D_801C9C9C->unk60;
+        dst.halfPtr = D_801C9C9C->unk60.halfPtr;
         for (count = D_801C9C9C->unk70; count > 0; count--) {
             *dst.halfPtr++ = *src.halfPtr++;
         }
         offset = D_801C9C9C->unk84;
-        D_801C9C9C->unk60 = (u16 *)((u8 *)D_801C9C9C->unk60 + offset);
+        D_801C9C9C->unk60.halfPtr = (u16 *)((u8 *)D_801C9C9C->unk60.halfPtr + offset);
         D_801C9C9C->unk7C--;
         D_801C9C9C->unk64.halfPtr = (u16 *)((u8 *)D_801C9C9C->unk64.halfPtr + offset);
     }
-    func_800BB024(D_801C9C9C->unk68, D_801C9C9C->unk80);
+    func_800BB024(D_801C9C9C->unk68.rectPtr, D_801C9C9C->unk80.halfPtr);
 }
 
 void func_801A3DC8(void) {
@@ -2986,7 +2993,57 @@ void func_801A7FA0(void) {
 void func_801A7FA8(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A7FB0);
+void func_801A7FB0(void) {
+    s16 *args;
+    func_801A9088_arg0 *record;
+    BattleTint *tint;
+    D_801C9CB8_Struct *target;
+    s32 value;
+    s32 i;
+
+    if (D_801C9CB8->unkB8[1].word == 0) {
+        args = D_801C9CB8->unkB8[0].ptr;
+        record = func_801A1604(FUNC_801A7FB0_COUNT * sizeof(func_801A9088_arg0));
+        D_801C9CB8->unkB8[1].word = (s32)record;
+        value = args[1] << 8;
+        for (i = 0; i < FUNC_801A7FB0_COUNT; i++) {
+            record->unk6.half = value;
+            tint = D_800EF738;
+            tint->unk001_1 = 0;
+            tint++;
+            tint->unk001_1 = 0;
+            tint++;
+            tint->unk001_1 = 0;
+            tint++;
+            tint->unk001_1 = 1;
+            record++;
+        }
+    }
+    args = D_801C9CB8->unkB8[0].ptr;
+    target = func_801A11DC(args[2]);
+    D_801C9C9C->unk90.words.unk8 = (s32)GET_OFFSET(u8, args, args[0]);
+    D_801C9C9C->unk90.words.unkC = args[1];
+    D_801C9C9C->unk60.word = D_801C9CB8->unk94.vx;
+    D_801C9C9C->unk64.word = D_801C9CB8->unk94.vy;
+    D_801C9C9C->unk68.word = D_801C9CB8->unk94.vz;
+    value = D_801C9CB8->unk8C.vx;
+    D_801C9C9C->unk6C = value;
+    D_801C9C9C->unk80.word = value * value;
+    D_801C9C9C->unk70 = target->unk94.vy;
+    D_801C9C9C->unk74 = target->unk8C.vy;
+    D_801C9C9C->unk90.wordArray[0] = target->unk94.vz;
+    D_801C9C9C->unk90.words.unk4 = target->unk8C.vz;
+    tint = D_800EF738;
+    record = (func_801A9088_arg0 *)D_801C9CB8->unkB8[1].word;
+    func_801A8190(tint, record);
+    record = func_801A88E0(tint, record);
+    tint++;
+    func_801A8190(tint, record);
+    record = func_801A88E0(tint, record);
+    tint++;
+    func_801A8190(tint, record);
+    func_801A88E0(tint, record);
+}
 
 INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A8190);
 
@@ -2997,7 +3054,7 @@ void func_801A9088(func_801A9088_arg0 *arg0) {
     MATRIX *mtx;
 
     if (D_801C9CA0->unk45 == 0) {
-        arg0->unk7--;
+        arg0->unk6.bytes[1]--;
         arg0->unk2 += (s8)arg0->unk9 << 4;
         arg0->unk12 += arg0->unk13;
         arg0->unk1A += arg0->unk1B;
@@ -5330,7 +5387,7 @@ void func_801AE080(void) {
     s32 value = D_801C9CBC[1];
 
     D_801C9CB8->unk18.bytes[0] = value >> 8;
-    D_801C9CB8->unkA0 = D_801C9CBC + 2;
+    D_801C9CB8->unkA0.ptr = D_801C9CBC + 2;
     D_801C9CBC += (value & 0xF) + 2;
 }
 
@@ -5708,7 +5765,48 @@ void func_801AECE4(void) {
     D_801C9CBC += 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801AEDEC);
+void func_801AEDEC(void) {
+    D_801C9CB8_Struct *target = func_801A11DC(D_801C9CBC[1]);
+    s16 *half = D_801C9CB8->unkA0.half;
+    s16 *cell;
+    SVECTOR *pos;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 targetX;
+    s32 targetY;
+    s32 targetZ;
+
+    if (D_801C9CA0->unk4A & D_801C9CA0_STRUCT_UNK4A_FLAG_8000) {
+        x = D_801C9CB8->unk94.vx;
+        y = D_801C9CB8->unk94.vy;
+        z = D_801C9CB8->unk94.vz;
+        half[0] = x;
+        half[1] = y;
+        half[2] = z;
+        targetX = target->unk94.vx;
+        targetY = target->unk94.vy;
+        targetZ = target->unk94.vz;
+        half[3] = func_801A2194(x, z, targetX, targetZ);
+        half[4] = func_801A2194(y, z, targetY, targetZ);
+    } else {
+        if (func_801A299C((SVECTOR *)half, &target->unk94, D_801C9CB8->unk94.vx, D_801C9CB8->unk94.vy,
+                          D_801C9CB8->unk94.vz, half[3], half[4]) == 0) {
+            D_801C9CB8->unk4A &= ~D_801C9CB8_STRUCT_UNK4A_FLAG_1;
+        } else {
+            D_801C9CB8->unk4A |= D_801C9CB8_STRUCT_UNK4A_FLAG_1;
+        }
+        pos = &D_801C9C9C->unkF0.sv;
+        D_801C9CB8->unk94.vx = half[0] = pos->vx;
+        D_801C9CB8->unk94.vy = half[1] = pos->vy;
+        // The match needs this store made through a pointer of its own.
+        cell = &half[2];
+        D_801C9CB8->unk94.vz = *cell = pos->vz;
+        half[3] = D_801C9C9C->unkD0.words[4];
+        half[4] = D_801C9C9C->unkD0.words[5];
+    }
+    D_801C9CBC += 2;
+}
 
 void func_801AEF84(void) {
     func_801A17B8(D_801C9CBC[1]);
