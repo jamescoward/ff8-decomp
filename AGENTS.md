@@ -94,6 +94,19 @@ ff9-3ds (their `tools/` directories) may be adapted anywhere.
   thinks a function does into the notes in `agent/state/`, without suggesting names, for a person
   to verify in the running game.
 
+**Merging.** A GitHub job (`.github/workflows/merge.yml`, rules in `tools/agent/merge_prs.py`)
+squash-merges `claude/*` and `agent-*` pull requests by itself once all four checks have passed and
+the newest commit is 20 minutes old. It can't read what a description asks for, so:
+
+- When a pull request needs another one first, say so in its description on a line of its own:
+  `Depends on #123`. The job waits until that one is merged. Don't use the label for this.
+- Put the label `hold` on a pull request that must wait for anything else, such as the owner's
+  decision, a test or a sync with upstream, when you open it. Take it off when that's done.
+- For a stack, base every branch on `main`, not on the branch below it. After the lower one is
+  merged, merge `main` into the next: the squash leaves the same change on both sides, and the job
+  doesn't resolve conflicts.
+- Pull requests that change `.github/` or the job's script are the owner's to merge.
+
 ## Commands
 
 | Command | What it does |

@@ -1,0 +1,42 @@
+name: Merge
+
+# Squash-merges the agents' pull requests once their checks have passed. The rules are in
+# tools/agent/merge_prs.py. It always runs main's copy of this file and of the script, never a pull
+# request's, and it leaves pull requests that change either of them to the owner.
+
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+  # For what wasn't ready when its build ended.
+  schedule:
+    - cron: '9,29,49 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write # merge
+  pull-requests: write
+  checks: read
+  actions: write # start Build on main: a merge made with this token doesn't
+
+concurrency:
+  group: merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    name: Merge what is ready
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: tools/agent
+          persist-credentials: false
+
+      - name: Merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/agent/merge_prs.py --merge
