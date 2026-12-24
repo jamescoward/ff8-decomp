@@ -3,9 +3,22 @@
 #include "effect/lib/entity.h"
 #include "effect/lib/step.h"
 #include "effect/effect_020_5704.h"
+#include "psxsdk/libc.h"
 
 #define EFFECT_TINT_MAX 0x400
 #define EFFECT_TINT_STEP 0x100
+
+// EffectEntity has SVECTORs at 0x30 and 0x38 and a sprite animation at 0x4C, where this entity
+// keeps a VECTOR scale and model data.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x29];
+    /** 0x29 */ u8 pc;
+    /** 0x2A */ u8 pad2A[0x30 - 0x2A];
+    /** 0x30 */ VECTOR unk30;
+    /** 0x40 */ CVECTOR unk40;
+    /** 0x44 */ SVECTOR unk44;
+    /** 0x4C */ s32 *unk4C;
+} func_801A5AD4_arg0;
 
 static void func_801A585C(EffectEntity *entity);
 void func_801A58A8(EffectEntity *entity);
@@ -14,6 +27,7 @@ void func_801A59B8(EffectEntity *entity);
 void func_801A59D0(EffectEntity *entity);
 void func_801A5A2C(EffectEntity *entity);
 s32 func_801A5A34(EffectEntity *entity);
+static void func_801A5AD4(func_801A5AD4_arg0 *arg0);
 static void func_801A5E40(EffectEntity *entity);
 static void func_801A5E6C(EffectEntity *entity);
 s32 func_801A66D0(EffectEntity *entity);
@@ -113,7 +127,12 @@ s32 func_801A5A34(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A5AD4);
+static void func_801A5AD4(func_801A5AD4_arg0 *arg0) {
+    arg0->unk4C = D_801A7148;
+    arg0->unk30.vx = arg0->unk30.vy = arg0->unk30.vz = 0x300;
+    arg0->unk44.vz = rand() & 0xFFF;
+    arg0->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A5B2C);
 
