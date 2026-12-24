@@ -5,6 +5,7 @@
 #include "common.h"
 #include "psxsdk/libc.h"
 #include "effect.h"
+#include "effect/lib/bankclear.h"
 #include "effect/lib/step.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_015_9778.h"
@@ -129,7 +130,17 @@ static void func_801AA8F0(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_015/nonmatchings/effect_015_9778", func_801AA904);
+static void func_801AA904(EffectEntity *entity) {
+    if (entity->wait == 0) {
+        // both banks are carved out of the same byte arena
+        g_effectEmitterBank = (EffectEmitter *)D_801DA7FC;
+        D_801DA7FC += EFFECT_EMITTER_BANK_BYTES;
+        g_effectParticleBank = (EffectParticle *)D_801DA7FC;
+        D_801DA7FC += EFFECT_PARTICLE_BANK_BYTES;
+        effectBanksClear();
+        entity->pc++;
+    }
+}
 
 static void func_801AA970(EffectEntity *entity) {
     entity->unk063 = 1;
