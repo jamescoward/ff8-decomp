@@ -61,7 +61,11 @@ extern D_801AFD2C_Struct *D_801AFD2C;
 typedef struct {
     /** 0x00 */ s32 *unk0;
     /** 0x04 */ s32 *unk4;
-    /** 0x08 */ u8 pad8[0x28 - 0x8];
+    /** 0x08 */ u8 unk8;
+    /** 0x09 */ u8 unk9;
+    /** 0x0A */ u8 unkA;
+    /** 0x0B */ u8 padB[0x24 - 0xB];
+    /** 0x24 */ s32 unk24;
     /** 0x28 */ D_801AFD2C_Struct *unk28;
     /** 0x2C */ s32 *unk2C;
     /** 0x30 */ u8 pad30[0xBC - 0x30];
@@ -91,6 +95,7 @@ static s32 func_80193C74(s16 **arg0);
 static POLY_FT4 *func_8019514C(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 static void func_80195694(func_80196BB4_arg0 *arg0);
 static void func_80196BB4(func_80196BB4_arg0 *arg0);
+static POLY_FT3 *func_801972CC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_801975BC(func_80196BB4_arg0 *arg0);
 static void func_80197984(MATRIX *arg0);
 static void func_80198698(void);
@@ -104,6 +109,7 @@ POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 
 void func_801951CC(func_80196BB4_arg0 *arg0, s32 *arg1);
 void func_80195424(func_80196BB4_arg0 *arg0, s32 *arg1);
 void func_80196928(func_80196BB4_arg0 *arg0, s32 *arg1);
+POLY_FT3 *func_80196BF8(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 void func_80197354(func_80196BB4_arg0 *arg0, s32 *arg1);
 s32 func_801984FC(D_801B0E14_Node *arg0);
 s32 func_80199E58(D_801B0E14_Node *arg0);
@@ -296,7 +302,23 @@ static void func_80196BB4(func_80196BB4_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196BF8);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801972CC);
+static POLY_FT3 *func_801972CC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    s32 *data;
+    s32 *cursor;
+    POLY_FT3 *end;
+
+    // advancing a copy of the pointer, instead of data + 2, is needed for the match
+    cursor = arg0->unk0;
+    data = cursor;
+    cursor += 2;
+    arg0->unk4 = cursor;
+    arg0->unk2C = (s32 *)((u8 *)data + data[0]); // data[0] is an offset in bytes
+    gte_SetFarColor(arg0->unk8, arg0->unk9, arg0->unkA);
+    arg0->unk2C += 2;
+    end = func_80196BF8(arg0, arg1, arg2, arg3);
+    arg0->unk24 = arg3 != end;
+    return end;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80197354);
 
