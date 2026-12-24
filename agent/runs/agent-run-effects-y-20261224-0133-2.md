@@ -24,3 +24,38 @@
 | 2026-12-24 | asm/ovl/effect_185/nonmatchings/effect_185/func_80192FCC | 9 effect | 0x798 | opus | 3 | no | 0 | matched | 0 | 0 | Walks a list of textured triangle records and then a list of textured quad records, copying the three corner vectors of each triangle into arg0 and projecting them with the GTE. Records are skipped if GTE FLAG bit 17 or 18 is set or the triangle's screen area is not positive; a quad is handled as two triangles, with these tests made only on the first. Each corner gets a value from the GTE matrix that func_80193764 loads from arg0's unkB8. If neighbouring corners' values differ in sign the triangle goes to func_801925D8, which splits it; otherwise it goes to func_801923D4, which draws it, when the three values OR'd together are above zero. It returns the next free packet address, and its only caller is func_80193764. commit e1357a9. review: The casts are genuine packed-word reads. The odd one, reading `uv2` through `idx2`, has a comment saying the match needs it. The new struct fields keep offset placeholders, and GTE access goes only through SDK macros and the allowed `gte_func_801A00DC`.. cost: pi $1.1840, review $0.1296 |
 | 2026-12-24 | asm/ovl/effect_185/nonmatchings/effect_185/func_80193DF0 | 9 effect | 0xee0 | opus | 4 | no | 0 | blocked | 0 | 0 | for a person: blocked in round 1: The matching C is in src/effect/effect_185.c, with 0 compiler warnings from the file, but tools/portability/run.py --bin effect_185 fails on one new arg_check finding: "func_800C7134() gets 3 args, reads 4". This is the false positive already baselined for effect_076.c (the callee's $a3 only holds a local that the first loop pass sets before any read), so a person needs to add this line to config/portability/arg_check.txt: "CALL effect func_800C7134 src/effect/effect_185.c # false positive: coef lives in $a3 and the first loop pass sets it before any read". cost: pi $1.8944, review $0.0000 |
 | 2026-12-24 | asm/ovl/effect_185/nonmatchings/effect_185/func_80193DF0 | 9 effect | 0xee0 | opus | 3 | yes | 0 | matched | 1 | 0 | A task function that func_80194CD0 starts, which runs a script of 16-bit commands to move two points (D_801B0FA4 and D_801B1014) by fixed steps, by eased steps, along a curve through several points, or at a changing distance from the other point. Each run it transforms both points by the matrix at the task's unk18 and stores them in D_800E3D70 and D_800E3D78, after copying the old values to D_801B108C and D_801B1094; other commands set or gradually change D_800FA500 and D_800F02A0. The script and the movement pause while BATTLE_STATE_UNK001 or BATTLE_STATE_UNK200 is set, and an unknown command ends the task by returning 2. commit 91c4c0a. Opus fixed review findings before review accepted it (permuter/_pi/func_80193DF0-round1-fix.log). cost: pi $0.5950, review $0.8221 |
+
+## Run summary
+
+Effects lane, track y, second part of the run that started at 01:33 UTC, built on the first part's merge (1f211b4). All workers
+were Opus, as asked. 21 functions of effect_185 tried: 18 matched and 3 blocked. No NON_MATCHING blocks.
+
+By size: all 21 are over 0x300 bytes, and 18 of them matched. No flash or Fable runs, so no fallbacks.
+
+Two of the 18 needed the orchestrator. func_8019D078's C matched but indexed from 48 entries before the table it reads, so the
+table got its own data segment and symbol (D_801AFD8C). func_80193DF0 matched but tripped arg_check on its call to
+func_800C7134. That finding is false (the callee's fourth argument register holds a local that the first loop pass sets before
+any read), the same line is already in the baseline for three other files, and no change to the caller avoids it. The line for
+effect_185.c went into config/portability/arg_check.txt, and a second round of the function was committed.
+
+Blocked, for a person: func_8019A970, func_8019B42C and func_8019C078 each hold the same four instructions, which set only the
+diagonal of the GTE rotation matrix. No SDK macro and none of the twelve allowed ones gives them. Each function's full C, with
+a stand-in macro, was written, so one decision covers all three. effect_185's last function, func_80193764, was already recorded as
+handwritten assembly.
+
+Review refused the first version of 2 functions: the table above, and in func_80193DF0 a cast without a reason and a loop
+counter that also held a script word.
+
+Copies: 114 functions in 18 overlays. 56 of them are the family of eight that part 1 couldn't copy. A script outside the
+repository did them: it pairs the symbols of each identical function in both overlays, brings along the structs, prototypes and
+comments, and updates the ones the overlay already had. Every overlay had to match with no new warning. The other track's
+overlays have no copies of these functions.
+
+A lead for later: func_80193DF0's worker says two of its changes should also match its NON_MATCHING twin func_801A1A30 in effect_076
+(track x), and probably func_801918C4 in effect_191. Keep the sum passed to SquareRoot0 in `value`, and the quotient in cases 7
+and 9 in `count`. Neither was tried.
+
+Cost: workers $22.89 and review $3.32, about $1.46 per match.
+
+Port: `pick.py stats` counts 0 functions on the port's path with no C in this lane, and none of these was on it. The host
+program wasn't built or traced, because port/psyz isn't checked out in this container.
