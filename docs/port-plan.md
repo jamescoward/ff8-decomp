@@ -545,6 +545,22 @@ the ones the story needs in the summary.
    player walked, the field read the room behind it ahead, and the port stood still for 45 to 60 ms until it had it.
    The disc's worker reads now while the game goes on, as on the PS1, and a room's first picture takes 25 to 34 ms
    where it took 69 to 89. What still waits is what waits on the PS1, with the screen black.
+   **First job for track speed: the 3DS's buttons** (the owner, on 24 December 2026: going back "felt backwards").
+   The port maps them by position now. For the whole game, make them:
+
+   | 3DS | PS1 | In FF8, with its standard controls |
+   |---|---|---|
+   | A | Cross | confirm, talk |
+   | B | Triangle | go back |
+   | X | Circle | open the menu |
+   | Y | Square | challenge to cards |
+
+   Check the last column in the game first, and ask the owner if one is wrong. PSY-Z's `3ds_input.c` holds the
+   mapping: let the port hand it a table, since other programs use that library. Scripts and routes name PS1
+   buttons, so they must work as before. Look at Zell's Duel, Squall's trigger (R1) and the settings screen for
+   buttons, and at the pictures of PS1 buttons in the game's help and tutorials: report what no longer fits, and
+   don't change those yet. Update `port/README.md` and the kit's READ ME.
+
 5. **The story, from NEW GAME on.** Play on from where the committed routes of `port/tools/play.py` end,
    through disc 1 in the order of the story, with nothing preset: on the host first, then the same route in
    Azahar. Fix what breaks, compare it with the PS1 game in the emulator, and commit the longer route, so
