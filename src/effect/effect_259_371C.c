@@ -52,7 +52,9 @@ static void func_801A417C(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTO
 
 extern s32 D_801D3914;
 
-extern u8 *D_801D3908;
+#define D_801A62BC_UNK_SIZE 0xC000
+
+extern u8 (*D_801D3908)[D_801A62BC_UNK_SIZE];
 
 extern func_800B2A84_List D_801D38F8;
 
@@ -84,11 +86,11 @@ extern s32 D_801D2ABC;
 
 extern EffectAnimSet *D_801D2AB8;
 
-extern u8 D_801A62BC[];
+extern u8 D_801A62BC[][D_801A62BC_UNK_SIZE];
 
 extern u8 D_801A04C8[];
 
-s32 func_801A6240(func_801A6240_arg0 *arg0);
+static s32 func_801A6240(func_801A6240_arg0 *arg0);
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -145,7 +147,7 @@ typedef struct {
 
 extern D_801D4508_entry D_801D4508[D_801D4508_COUNT];
 
-extern s32 D_801D390C;
+extern void *D_801D390C;
 
 extern VECTOR D_801D2A68;
 
@@ -499,7 +501,7 @@ static s32 func_801A4368(func_801A2BB0_arg0 *arg0) {
         SetRotMatrix(&D_800F02C8);
         SetTransMatrix(&D_800F02C8);
         SetFarColor(0, 0, 0);
-        front = (POLY_G4 *)D_801D390C; // D_801D390C holds the address as a word
+        front = D_801D390C;
         work->unk1C = work->unk14 = 0x3A903030;
         back = front + 1;
         for (j = 0; j < D_801D3A28_COUNT - 2; j++) {
@@ -540,7 +542,7 @@ static s32 func_801A4368(func_801A2BB0_arg0 *arg0) {
                 back += 2;
             }
         }
-        D_801D390C = (s32)back;
+        D_801D390C = back;
     }
     func_800B36B8(sizeof(func_801A4368_work));
     if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
@@ -623,8 +625,8 @@ static s32 func_801A4CB4(func_801A4CB4_arg0 *arg0) {
         prim->depth = (arg0->unkC - 2) * (ONE / 6);
         prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
     }
-    head = D_801D390C;
-    D_801D390C = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+    head = (s32)D_801D390C; // func_800CBC68 takes and returns the address as a word
+    D_801D390C = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, head);
     prim->dispatch = D_801D124C;
     prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02;
     for (i = 0; i < entry->unk18; i++) {
@@ -643,8 +645,8 @@ static s32 func_801A4CB4(func_801A4CB4_arg0 *arg0) {
         CompMatrix(&base, &mtx, &mtx);
         SetRotMatrix(&mtx);
         SetTransMatrix(&mtx);
-        head = D_801D390C;
-        D_801D390C = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+        head = (s32)D_801D390C;
+        D_801D390C = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, head);
         if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
             entry->unk5C[i] += entry->unk7C[i];
             entry->unk7C[i] -= entry->unk7C[i] >> 4;
@@ -681,7 +683,7 @@ static void func_801A5EBC(void) {
             prim->frame = D_801D3C28[i].unk0;
             scale = D_801D3C28[i].unk2;
             func_800C96E4(&D_801D3C28[i].unk4, scale, -(scale >> 4));
-            D_801D390C = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_801D390C);
+            D_801D390C = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801D390C);
             if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
                 D_801D3C28[i].unk0++;
                 if ((s16)prim->nextOffset < 0) {
@@ -696,7 +698,7 @@ static void func_801A5EBC(void) {
             prim->frame = D_801D3E08[i].unk0;
             scale = D_801D3E08[i].unk2;
             func_800C96E4(&D_801D3E08[i].unk4, scale, -(scale >> 4));
-            D_801D390C = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_801D390C);
+            D_801D390C = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801D390C);
             if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
                 D_801D3E08[i].unk0++;
                 if ((s16)prim->nextOffset < 0) {
@@ -722,7 +724,7 @@ static void func_801A5EBC(void) {
             *(u32 *)&prim->colour = D_801D2A08[D_801D4128[i].unkC];
             scale = D_801D4128[i].unk2;
             func_800C96E4(&D_801D4128[i].unk4, scale, -(scale >> 4));
-            D_801D390C = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_801D390C);
+            D_801D390C = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801D390C);
             if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
                 D_801D4128[i].unk0++;
                 if ((s16)prim->nextOffset < 0) {
@@ -740,4 +742,13 @@ static void func_801A5EBC(void) {
     func_800B36B8(sizeof(BattleSpritePrim));
 }
 
-INCLUDE_ASM("asm/ovl/effect_259/nonmatchings/effect_259_371C", func_801A6240);
+static s32 func_801A6240(func_801A6240_arg0 *arg0) {
+    s32 running;
+
+    // Indexing with arg0->unkC & 1 directly doesn't match: the original branches here.
+    D_801D390C = (arg0->unkC & 1) ? D_801D3908[1] : D_801D3908[0];
+    running = func_800B2B68(&D_801D38F8);
+    func_801A5EBC();
+    arg0->unkC++;
+    return running ? 0 : 2;
+}
