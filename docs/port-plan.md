@@ -415,6 +415,23 @@ per pull request, and add a "So far:" note under the item. By that evening items
 done, and the owner agreed to widen both tracks. This goes before a narrower list in a session's own
 instructions:
 
+**The January demo comes first** (the owner, on 24 December 2026). By late January the owner wants to show the
+game on a New 2DS XL doing what an emulator can't. Until then this goes before the two tracks' lists below:
+
+1. **Touch menus**, as `docs/touch-ui-research.md` and its decisions say: the main menu first, then every other
+   menu, then the room map. Triple Triad by touch comes after that if there is time. These have sessions of
+   their own, so the two tracks leave them alone.
+2. **From NEW GAME to the end of the Dollet mission, at full speed and without a fault.** Track battles compares
+   this stretch with the PS1, and also plays it in ways the routes don't: other doors, optional talks and card games,
+   losing, saving and loading. Track speed keeps every room, battle and load in it inside its frame time,
+   and makes the console kits for it.
+3. **Only the effects this stretch shows:** the magic, items, Guardian Forces, limit breaks and monster attacks up to
+   Dollet. Track battles lists the ones that still stop early in `docs/port-requests.md`, for the effects runs to do first.
+
+Later parts of the story, the other discs and the last battle stages wait, unless a fault there also hits this stretch.
+Nothing needs a new name for this: keep the placeholders. Say in the pull request, by address, what each function
+that a touch menu hooks into does, so that the owner can check those in the running game later.
+
 - **Track battles, the story:** item 3, then what is left of item 1, then item 5. It fixes what stops
   the game or makes it play wrongly.
 - **Track speed, the console:** what the owner's console tests found (item 4) and nobody has fixed, then
