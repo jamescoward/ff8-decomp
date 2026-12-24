@@ -355,6 +355,7 @@ void RotTransSV(SVECTOR *v0, SVECTOR *v1, s32 *flag); // psxsdk/libgte.h has no 
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
+void func_801A3758(void);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801C5A40_Struct *data; // the match needs one local for both addresses
@@ -2036,7 +2037,21 @@ void func_801A3688(void) {
     D_801C5FC0->unk94.vy = src->unk94.vy + val62;
 }
 
-INCLUDE_ASM("asm/ovl/effect_221/nonmatchings/effect_221", func_801A3758);
+void func_801A3758(void) {
+    D_801C5FC0_Struct *entry = func_801A11DC(D_801C5FC0->unkB0.parts.unk0);
+    s32 angle = D_801C5FC0->unk50[4].half.unk2;
+    s32 value;
+    s32 height;
+
+    value = rcos(angle) >> 4;
+    value *= D_801C5FC0->unk50[3].word >> 8;
+    D_801C5FC0->unk94.vx = entry->unk94.vx + (value >> 16);
+    value = rsin(angle) >> 4;
+    value *= D_801C5FC0->unk50[3].word >> 8;
+    D_801C5FC0->unk94.vy = entry->unk94.vy + (value >> 16);
+    height = D_801C5FC0->unk50[5].half.unk2;
+    D_801C5FC0->unk94.vz = entry->unk94.vz + height;
+}
 
 void func_801A3828(void) {
 }

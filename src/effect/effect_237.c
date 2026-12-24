@@ -337,6 +337,7 @@ static void func_801AF51C(void);
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
+void func_801ADB00(void);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801F5200_Struct *data; // the match needs one local for both addresses
@@ -6220,7 +6221,25 @@ void func_801AD818(void) {
 
 INCLUDE_ASM("asm/ovl/effect_237/nonmatchings/effect_237", func_801AD8E4);
 
-INCLUDE_ASM("asm/ovl/effect_237/nonmatchings/effect_237", func_801ADB00);
+void func_801ADB00(void) {
+    D_801F5780_Struct *entry = func_801A11DC(D_801F5784[2]);
+    D_801F5780_Struct *other = func_801A11DC(D_801F5784[3]);
+    s32 angle = func_801A2194(entry->unk94.vx, entry->unk94.vz, other->unk94.vx, other->unk94.vz);
+    s32 index = D_801F5784[1] * sizeof(s32); // the match needs the byte offset
+    u8 *base;
+    s32 *out;
+
+    base = (u8 *)D_801F5780;
+    base += index;
+    out = &((D_801F5780_Struct *)base)->unk50[0].word;
+    *out = angle << 16;
+    if (index >= 3 * (s32)sizeof(s32)) {
+        D_801AF6D0[D_801F5780->unk18.bytes[0]]();
+    } else {
+        func_801A3410();
+    }
+    D_801F5784 += 4;
+}
 
 void func_801ADBDC(void) {
 }

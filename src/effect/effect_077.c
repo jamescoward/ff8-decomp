@@ -475,6 +475,8 @@ void RotTransSV(SVECTOR *v0, SVECTOR *v1, s32 *flag); // psxsdk/libgte.h has no 
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
+void func_801AED90(void);
+void func_801AEE10(void);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801C6EAC_Struct *data; // the match needs one local for both addresses
@@ -6170,9 +6172,34 @@ void func_801AED30(void) {
     D_801C742C->unk4C |= mask;
 }
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801AED90);
+void func_801AED90(void) {
+    u16 flags = D_801C7420->unk60[D_801C742C->unk18.bytes[3]]->flags;
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801AEE10);
+    if (D_801C7414->unk4A >> 12 || !(flags & BATTLE_SLOT_FLAG_UNK02)) {
+        D_801C7430 = (s16 *)((u8 *)D_801C7430 + D_801C7430[1]); // the script holds a byte offset
+    } else {
+        D_801C7430 += 2;
+    }
+}
+
+void func_801AEE10(void) {
+    BattleEffectSlot *slot;
+
+    switch (D_801C7414->unk4A >> 12) {
+    case 0:
+        func_800D056C(0);
+        break;
+    case 1:
+        func_8009ACEC();
+        break;
+    case 2:
+        slot = D_801C7420->unk60[D_801C742C->unk18.bytes[3]];
+        func_800B5C10(slot, 0x8000);
+        func_800B56B8(slot);
+        break;
+    }
+    D_801C7430++;
+}
 
 void func_801AEEE0(void) {
     D_801C742C->unk18.bytes[0] = D_801C7430[1];
