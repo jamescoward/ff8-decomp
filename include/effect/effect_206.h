@@ -282,6 +282,7 @@ typedef union {
     D_801C5B3C_Struct_UnkB8_Struct *structPtr;
     D_801C5B3C_Struct_UnkBC_Struct *unkBCPtr;
     D_801C5B3C_Struct_UnkC0_Struct *unkC0Ptr;
+    DR_ENV (*drEnvPtr)[2];
 } D_801C5B3C_Struct_UnkB8;
 
 typedef union {

@@ -84,6 +84,11 @@ typedef struct {
 #define FUNC_801935A0_COUNT 6
 #define FUNC_80194EC8_MASK_FFF 0xFFF
 #define FUNC_80195C04_COUNT 0xFFF
+#define FUNC_8019C050_COUNT 2
+#define FUNC_8019C050_HEIGHT 224
+#define FUNC_8019C050_INDEX 4080
+#define FUNC_8019C050_MASK_FFF 0xFFF
+#define FUNC_8019C050_VALUE_101 0x101
 #define FUNC_8019EE30_SIZE 20
 #define FUNC_801A0128_COUNT 4
 #define FUNC_801A01EC_COUNT 4
@@ -3139,7 +3144,44 @@ void func_8019C040(void) {
 void func_8019C048(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019C050);
+void func_8019C050(void) {
+    D_801C5B3C_Struct_UnkB8_Struct *args;
+    D_801C5B28_Struct_Unk74_Env *env;
+    DRAWENV *source;
+    DR_ENV *prim;
+    s32 *dst;
+    s32 *src;
+
+    if (D_801C5B3C->unkB8[1].drEnvPtr == NULL) {
+        D_801C5B3C->unkB8[1].drEnvPtr = func_80191664(FUNC_8019C050_COUNT * sizeof(*D_801C5B3C->unkB8[1].drEnvPtr));
+    }
+    args = D_801C5B3C->unkB8[0].structPtr;
+    env = D_801C5B28->unk74.envPtr;
+    source = &D_800FA508[(D_800E3F78 + 1) & 1];
+    // Only the first seven words of the DRAWENV are copied. Indexing them breaks the match.
+    dst = env->words;
+    src = (s32 *)source;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    // source still has this value, but the match needs it set again from src.
+    source = (DRAWENV *)(src - D_801C5B28_STRUCT_UNK74_ENV_WORDS_COUNT);
+    prim = D_801C5B3C->unkB8[1].drEnvPtr[D_801C5B24->unk40.bytes[1]];
+    env->env.clip.x = env->env.ofs[0] = args->unk2;
+    env->env.clip.y = env->env.ofs[1] = args->unk4;
+    env->env.clip.w = args->unk6;
+    env->env.clip.h = FUNC_8019C050_HEIGHT;
+    env->halves[11] = FUNC_8019C050_VALUE_101;
+    env->words[6] = 1;
+    SetDrawEnv(&prim[0], &env->env);
+    SetDrawEnv(&prim[1], source);
+    AddPrim(&D_801C5B24->unk4C[(args->unk0 >> 2) & FUNC_8019C050_MASK_FFF], &prim[1]);
+    AddPrim(&D_801C5B24->unk4C[FUNC_8019C050_INDEX], &prim[0]);
+}
 
 #ifdef NON_MATCHING
 void func_8019C1EC(void) {
