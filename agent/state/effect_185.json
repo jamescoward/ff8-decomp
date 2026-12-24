@@ -259,9 +259,10 @@
   "best_diff": 0,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The matching C is in src/effect/effect_185.c, with 0 compiler warnings from the file, but tools/portability/run.py --bin effect_185 fails on one new arg_check finding: \"func_800C7134() gets 3 args, reads 4\". This is the false positive already baselined for effect_076.c (the callee's $a3 only holds a local that the first loop pass sets before any read), so a person needs to add this line to config/portability/arg_check.txt: \"CALL effect func_800C7134 src/effect/effect_185.c # false positive: coef lives in $a3 and the first loop pass sets it before any read\"."
+   "for a person: blocked in round 1: The matching C is in src/effect/effect_185.c, with 0 compiler warnings from the file, but tools/portability/run.py --bin effect_185 fails on one new arg_check finding: \"func_800C7134() gets 3 args, reads 4\". This is the false positive already baselined for effect_076.c (the callee's $a3 only holds a local that the first loop pass sets before any read), so a person needs to add this line to config/portability/arg_check.txt: \"CALL effect func_800C7134 src/effect/effect_185.c # false positive: coef lives in $a3 and the first loop pass sets it before any read\".",
+   "The arg_check finding is in the baseline now, so the matching C can go in."
   ],
-  "status": "skipped",
+  "status": "stuck",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_80194CD0": {
