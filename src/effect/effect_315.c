@@ -179,6 +179,7 @@ static func_801A36C4_prim *func_801A305C(func_801A36C4_arg0 *arg0, u32 *arg1, s3
 s32 func_801A41C0(EffectMesh *arg0, func_801A4570_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 static void func_801A4570(func_801A4570_arg0 *arg0, BattleEffectSlot *arg1);
 static s32 func_801A55E8(D_801DC058_Node *arg0);
+static s32 func_801A5784(D_801DC058_Node *arg0);
 static s32 func_801A6498(D_801DC058_Node *arg0);
 s32 func_801A6A44(D_801DC058_Node *arg0);
 static s32 func_801A73F4(D_801DB238_Node *arg0);
@@ -865,7 +866,44 @@ static s32 func_801A55E8(D_801DC058_Node *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A5784);
+static s32 func_801A5784(D_801DC058_Node *arg0) {
+    // never used, but the compiled code only matches the original with their stack space
+    MATRIX unusedMtx;
+    VECTOR unusedVec;
+    func_801A4570_arg0 *work;
+    s32 slot = arg0->unkE;
+
+    if (arg0->unkC < 110) {
+        D_800EF2D0[slot].pos.vx = arg0->unk10.vx;
+        D_800EF2D0[slot].pos.vz = arg0->unk10.vz;
+        work = func_800B3698(sizeof(func_801A4570_arg0));
+        if (arg0->unkC < 30) {
+            work->unk2C = 4096;
+        } else {
+            work->unk2C = 4096 - (arg0->unkC - 30) * 4096 / 80;
+        }
+        work->unk30 = arg0->unk20;
+        work->unk34 = 900;
+        work->unk38 = 11;
+        work->unk3C = arg0->unk22;
+        work->unk74 = arg0->unk10;
+        D_800EF2D0[slot].flags |= BATTLE_SLOT_FLAG_UNK04;
+        func_801A4570(work, &D_800EF2D0[slot]);
+        func_800B36B8(sizeof(func_801A4570_arg0));
+    }
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC >= 30) {
+        arg0->unk10.vy += arg0->unk22;
+    }
+    arg0->unkC++;
+    if (arg0->unkC > 110) {
+        D_800EF2D0[slot].flags &= ~BATTLE_SLOT_FLAG_UNK04;
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A5950);
 
