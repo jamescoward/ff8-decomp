@@ -3,6 +3,7 @@
  * @brief Shiva Summon (Diamond Dust)
  */
 #include "common.h"
+#include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/libcd.h"
@@ -75,6 +76,15 @@ typedef struct {
     /** 0x64 */ u8 pad64[0x68 - 0x64];
 } func_8019514C_arg0;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x4];
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ s32 unk10;
+} func_80191BD8_arg2;
+
+static void func_80191BD8(BattleEffectSlot *arg0, D_800F05F0_Entry *arg1, func_80191BD8_arg2 *arg2, u16 arg3);
 static void func_80191C90(BattleEffectSlot *arg0);
 static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
 static s32 func_80193C74(s16 **arg0);
@@ -112,7 +122,25 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801912D8);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191940);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191BD8);
+static void func_80191BD8(BattleEffectSlot *arg0, D_800F05F0_Entry *arg1, func_80191BD8_arg2 *arg2, u16 arg3) {
+    EffectMesh *mesh = &arg1->unkC.mesh;
+
+    arg0->flags = BATTLE_SLOT_FLAG_UNK02;
+    arg0->unk028.word = 0x808080;
+    arg0->unk7 = 0;
+    arg0->unk060.unk001 = 0;
+    arg0->unk060.unk000 = 0;
+    arg0->unk060.mesh = arg0->unk060.unk008 = mesh;
+    arg0->unk078 = NULL;
+    arg0->unk07C = -1;
+    arg0->unk084 = (u8 *)arg1; // unk084 is a byte pointer in the shared slot struct
+    arg0->unk08C = NULL;
+    mesh->skeleton = (EffectSkeleton *)((u8 *)arg2 + arg2->unk4);
+    mesh->parts = (u32 *)((u8 *)arg2 + arg2->unk8);
+    mesh->unk008 = (u8 *)arg2 + arg2->unkC;
+    arg1->unk2 = arg3;
+    arg1->unk30 = (u8 *)arg2 + arg2->unk10;
+}
 
 static void func_80191C60(BattleEffectSlot *arg0, s16 arg1) {
     func_800BCF6C(&arg0->unk060, &arg0->unk060.unk00C, arg1);
