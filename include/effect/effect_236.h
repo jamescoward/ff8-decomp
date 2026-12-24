@@ -383,6 +383,11 @@ typedef struct {
 } D_801F4D2C_Struct_Unk6C;
 
 typedef struct {
+    /** 0x00 */ CVECTOR unk0[4];
+    /** 0x10 */ u16 unk10[4];
+} func_801A5B70_quad;
+
+typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s16 unk4;
     /** 0x06 */ u8 pad6[0x2];
@@ -517,6 +522,7 @@ typedef union {
     } words;
     /** 0x00 */ VECTOR vec;
     /** 0x00 */ MATRIX mtx;
+    /** 0x00 */ SVECTOR sv;
     /** 0x00 */ s32 wordArray[sizeof(MATRIX) / sizeof(s32)];
 } D_801F4D2C_Struct_Unk20;
 
@@ -569,6 +575,7 @@ typedef struct {
     /** 0x6C */ union {
         s32 word;
         D_801F4D2C_Struct_Unk6C *ptr;
+        func_801A5B70_quad *quadPtr;
     } unk6C;
     /** 0x70 */ s32 unk70;
     /** 0x74 */ SVECTOR *unk74;

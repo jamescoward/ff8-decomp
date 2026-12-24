@@ -72,6 +72,8 @@ typedef union {
 #define FUNC_801A3540_COUNT 6
 #define FUNC_801A3C3C_MASK_FFF 0xFFF
 #define FUNC_801A410C_COUNT 0xFFF
+#define FUNC_801A5B70_CODE_38 0x38
+#define FUNC_801A5B70_MASK_60 0x60
 #define FUNC_801A6074_SIZE 20
 #define FUNC_801A736C_COUNT 4
 #define FUNC_801A7430_COUNT 4
@@ -104,6 +106,12 @@ typedef struct {
     /** 0x100 */ D_801F4D30_Struct unk100;
     /** 0x150 */ u8 pad150[0x30];
 } func_801A0184_scratch;
+
+// The match needs one local for both the depth and the entry of the ordering table worked out from it.
+typedef union {
+    s32 word;
+    u32 *ot;
+} func_801A5B70_depth;
 
 /**
  * func_801A1440, func_801A2F20, func_801A5800, func_801A6134 and func_801A62A4 lay the end of
@@ -326,6 +334,7 @@ void func_801A7C78(void);
 void func_801A4730(s16 *arg0);
 void func_801A5800(u32 arg0);
 void func_801A5B70(void);
+void NormalColorCol(SVECTOR *v0, CVECTOR *v1, CVECTOR *v2); // psxsdk/libgte.h has no prototype for it
 void func_801A6538(void);
 static void func_801A8EA0(s32 arg0);
 static s32 func_801ACBF0(void);
@@ -2694,7 +2703,79 @@ next_group:
     D_801F4D34->unk7C = D_801F4D2C->unk60;
 }
 
+#ifdef NON_MATCHING
+void func_801A5B70(void) {
+    POLY_G4 *poly;
+    DR_MODE *mode;
+    func_801A5B70_quad *quad;
+    D_801F4D2C_Struct_Unk7C *vertex;
+    D_801F4D2C_Struct_Unk7C *vertices;
+    s8 *hidden;
+    s32 tpage;
+    s32 code;
+    s32 value;
+    u32 first;
+    s32 offset;
+    func_801A5B70_depth depth;
+    s32 i;
+
+    func_801A5800(D_801F4D48->unkCC);
+    poly = (POLY_G4 *)D_801F4D2C->unk60;
+    quad = D_801F4D2C->unk6C.quadPtr;
+    value = ((s8 *)&D_801F4D48->unkCC)[3];
+    value |= FUNC_801A5B70_CODE_38;
+    code = value;
+    tpage = D_801F4D48->unk8C.pad & FUNC_801A5B70_MASK_60;
+    hidden = D_801F4D2C->unk40.ptr;
+    vertices = D_801F4D2C->unk7C;
+    for (i = D_801F4D2C->unk70; i > 0; i--) {
+        first = quad->unk10[0];
+        offset = first >> 3;
+        value = hidden[offset];
+        offset = quad->unk10[1] >> 3;
+        value |= hidden[offset];
+        offset = quad->unk10[2] >> 3;
+        value |= hidden[offset];
+        offset = quad->unk10[3] >> 3;
+        value |= hidden[offset];
+        if (value == 0) {
+            setlen(poly, 8);
+            vertex = (D_801F4D2C_Struct_Unk7C *)((u8 *)vertices + first);
+            *(s32 *)&poly->x0 = vertex->unk0;
+            depth.word = vertex->unk4;
+            offset = quad->unk10[1];
+            vertex = (D_801F4D2C_Struct_Unk7C *)((u8 *)vertices + offset);
+            *(s32 *)&poly->x1 = vertex->unk0;
+            depth.word += vertex->unk4;
+            offset = quad->unk10[2];
+            vertex = (D_801F4D2C_Struct_Unk7C *)((u8 *)vertices + offset);
+            *(s32 *)&poly->x2 = vertex->unk0;
+            depth.word += vertex->unk4;
+            offset = quad->unk10[3];
+            vertex = (D_801F4D2C_Struct_Unk7C *)((u8 *)vertices + offset);
+            *(s32 *)&poly->x3 = vertex->unk0;
+            depth.word += vertex->unk4;
+            NormalColorCol(&((func_801A62A4_view *)D_801F4D2C)->unkC0[1].sv, &quad->unk0[0], (CVECTOR *)&poly->r0);
+            NormalColorCol(&((func_801A62A4_view *)D_801F4D2C)->unkC0[1].sv, &quad->unk0[1], (CVECTOR *)&poly->r1);
+            NormalColorCol(&((func_801A62A4_view *)D_801F4D2C)->unkC0[1].sv, &quad->unk0[2], (CVECTOR *)&poly->r2);
+            NormalColorCol(&((func_801A62A4_view *)D_801F4D2C)->unkC0[1].sv, &quad->unk0[3], (CVECTOR *)&poly->r3);
+            poly->code = code;
+            depth.word = (depth.word / 4 >> 2) * sizeof(*depth.ot);
+            depth.ot = (u32 *)(depth.word + (u8 *)D_801F4D30->unk4C);
+            AddPrim(depth.ot, poly);
+            poly++;
+            mode = (DR_MODE *)poly;
+            SetDrawMode(mode, 0, 0, tpage, NULL);
+            AddPrim(depth.ot, mode);
+            poly = (POLY_G4 *)(mode + 1);
+        }
+        quad++;
+    }
+    D_801F4D2C->unk60 = (s32)poly;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_236/nonmatchings/effect_236", func_801A5B70);
+#endif
 
 void func_801A5DC0(void) {
     D_801F4D48_Struct *entry;
