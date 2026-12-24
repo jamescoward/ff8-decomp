@@ -23,7 +23,7 @@ typedef struct {
     /** 0x1C */ SVECTOR unk1C;
     /** 0x24 */ s16 unk24;
     /** 0x26 */ u16 flags;
-    /** 0x28 */ u8 pad28[0x29 - 0x28];
+    /** 0x28 */ u8 wait;
     /** 0x29 */ u8 pc;
     /** 0x2A */ u8 pad2A[0x30 - 0x2A];
     /** 0x30 */ VECTOR unk30;
@@ -64,7 +64,8 @@ void func_801A5A2C(EffectEntity *entity);
 s32 func_801A5A34(EffectEntity *entity);
 static void func_801A5AD4(func_801A5AD4_arg0 *arg0);
 static void func_801A5B2C(func_801A5AD4_arg0 *arg0);
-s32 func_801A5B98(func_801A5AD4_arg0 *arg0);
+static void func_801A5B90(func_801A5AD4_arg0 *arg0);
+static s32 func_801A5B98(func_801A5AD4_arg0 *arg0);
 static void func_801A5D50(EffectEntity *entity, s16 arg1);
 static void func_801A5E40(EffectEntity *entity);
 static void func_801A5E6C(EffectEntity *entity);
@@ -230,10 +231,37 @@ static void func_801A5B2C(func_801A5AD4_arg0 *arg0) {
     }
 }
 
-void func_801A5B90(void) {
+static void func_801A5B90(func_801A5AD4_arg0 *arg0) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A5B98);
+static s32 func_801A5B98(func_801A5AD4_arg0 *arg0) {
+    void (*handlers[3])(func_801A5AD4_arg0 *) = { func_801A5AD4, func_801A5B2C, func_801A5B90 };
+    s32 i;
+
+    handlers[arg0->pc](arg0);
+    for (i = 0; i < 2; i++) {
+        arg0->unk74[i].vy += 0x100;
+        arg0->unk74[i].vx -= arg0->unk74[i].vx / 8;
+        arg0->unk74[i].vy -= arg0->unk74[i].vy / 8;
+        arg0->unk74[i].vz -= arg0->unk74[i].vz / 8;
+        arg0->unk54[i].vx += arg0->unk74[i].vx / 16;
+        arg0->unk54[i].vy += arg0->unk74[i].vy / 16;
+        arg0->unk54[i].vz += arg0->unk74[i].vz / 16;
+    }
+    for (i = 0; i < 2; i++) {
+        arg0->unk1C = arg0->unk54[i];
+        func_801A5704(arg0);
+    }
+    arg0->unk24++;
+    if (arg0->flags & EFFECT_FLAG_STOP) {
+        if (arg0->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait((EffectEntity *)arg0);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801A5D50(EffectEntity *entity, s16 arg1) {
     func_801A5AD4_arg0 *task;
