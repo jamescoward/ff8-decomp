@@ -117,6 +117,7 @@ extern func_800B2A84_List D_801AF9E0;
 extern func_800B2A84_List D_801AF9F0;
 extern func_800B2A84_List D_801AFA00;
 extern MATRIX D_801AFA10;
+extern u16 D_801AFA54[]; // square roots of 64 to 255
 extern D_801B1BD4_data D_801B1BD4;
 extern EffectAnimSet *D_801D3600;
 extern BattleEffectSlot *D_801D3604;
@@ -136,7 +137,7 @@ static s32 func_801A7918(func_801A7918_arg0 *arg0);
 static void func_801A7E60(func_801A839C_scratch *arg0);
 static void func_801A8008(func_801A839C_scratch *arg0);
 static void func_801A8274(func_801A839C_scratch *arg0);
-void func_801A82CC(D_801A8E20_Struct *arg0);
+static void func_801A82CC(D_801A8E20_Struct *arg0);
 static void func_801A839C(D_801A8E20_Struct *arg0);
 static s32 func_801A83E0(func_801A83E0_arg0 *arg0);
 
@@ -664,7 +665,39 @@ static void func_801A8274(func_801A839C_scratch *arg0) {
     func_801A8008(arg0);
 }
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A82CC);
+static void func_801A82CC(D_801A8E20_Struct *arg0) {
+    SVECTOR *vert = arg0->unk8;
+    s32 count = arg0->unk4;
+    s32 zeros;
+    s32 dist; // the match needs dist declared before shift
+    s32 shift;
+    s32 half;
+
+    do {
+        dist = vert->vx * vert->vx + vert->vy * vert->vy;
+        if (dist == 0) {
+            *(s32 *)&vert->vz = 0; // clears vz and pad in one store
+        } else {
+            gte_ldlzc(dist);
+            gte_nop();
+            gte_nop();
+            gte_stlzc(&zeros);
+            zeros &= ~1;
+            shift = zeros - 24;
+            half = (31 - zeros) >> 1;
+            // the match needs shift reused for the scaled value
+            if (shift <= 0) {
+                shift = dist >> (24 - zeros);
+            } else {
+                shift = dist << shift;
+            }
+            dist = D_801AFA54[shift - 64] << half; // the scaled value is always 64 to 255
+            dist >>= 12;
+            vert->pad = dist >> 5;
+        }
+        vert++;
+    } while (--count != 0); // the match needs the countdown
+}
 
 static void func_801A839C(D_801A8E20_Struct *arg0) {
     func_801A839C_scratch *scratch;

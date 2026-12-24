@@ -306,6 +306,8 @@ extern MATRIX D_801B3650;
 
 extern u8 D_801B3670[D_801B3670_SIZE][D_801B3670_SIZE];
 
+extern u16 D_801B75F0[];
+
 extern u16 D_801B77F0[];
 
 extern D_801B3648_Struct D_801B87F4;
@@ -385,6 +387,10 @@ static s32 func_801977B4(func_801977B4_arg0 *arg0);
 static D_801B3648_Unk3C9FC *func_80197FD0(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9);
 
 static void func_80198184(func_80198184_arg0 *arg0, func_80198184_arg0 *arg1, DVECTOR *arg2, DVECTOR *arg3);
+
+void func_80198398(func_80198184_arg0 *arg0);
+
+void func_80198988(EffectJoint *arg0, func_80198C34_Unk18 *arg1, s32 arg2, s32 arg3, SVECTOR *arg4, SVECTOR *arg5);
 
 s32 func_80198C34(func_80198C34_arg0 *arg0);
 
@@ -2107,7 +2113,133 @@ INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801985E0);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80198988);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80198C34);
+s32 func_80198C34(func_80198C34_arg0 *arg0) {
+    VECTOR unused; // never used, but the stack frame only matches the original with it
+    SVECTOR startPos;
+    SVECTOR endPos;
+    SVECTOR startCtrl;
+    SVECTOR endCtrl;
+    VECTOR delta;
+    s32 zeros;
+    func_80198184_arg0 *points;
+    func_80198184_arg0 *point;
+    func_80198C34_Unk20 *entry;
+    func_80198C34_Unk14 *ends;
+    EffectJoint *joints;
+    s32 dist;
+    s32 shift;
+    s32 half;
+    s32 length;
+    s32 weight;
+    s32 amount;
+    s32 i;
+
+    ends = arg0->unk14;
+    joints = arg0->unk1C->skeleton->joints;
+    func_80198988(joints, &arg0->unk18[ends->unk0], ends->unk2, arg0->unkE, &startPos, &startCtrl);
+    func_80198988(joints, &arg0->unk18[ends->unk4], ends->unk6, arg0->unkE, &endPos, &endCtrl);
+    delta.vx = endPos.vx - startPos.vx;
+    delta.vy = endPos.vy - startPos.vy;
+    delta.vz = endPos.vz - startPos.vz;
+    gte_ldlvl(&delta);
+    gte_SQR(0);
+    gte_stlvnl(&delta);
+    dist = delta.vx + delta.vy + delta.vz;
+    gte_ldlzc(dist);
+    gte_nop();
+    gte_nop();
+    gte_stlzc(&zeros);
+    zeros &= ~1;
+    shift = zeros - 24;
+    half = (31 - zeros) >> 1;
+    // the match needs shift reused for the table index
+    if (shift <= 0) {
+        shift = dist >> (24 - zeros);
+    } else {
+        shift = dist << shift;
+    }
+    dist = D_801B75F0[shift] << half;
+    length = dist >> 12;
+    dist >>= arg0->unk12;
+    gte_lddp(dist);
+    gte_ldsv(&startCtrl);
+    gte_gpf1();
+    gte_stsv(&startCtrl);
+    gte_ldsv(&endCtrl);
+    gte_gpf1();
+    gte_stsv(&endCtrl);
+    startCtrl.vx += startPos.vx;
+    startCtrl.vy += startPos.vy;
+    startCtrl.vz += startPos.vz;
+    endCtrl.vx += endPos.vx;
+    endCtrl.vy += endPos.vy;
+    endCtrl.vz += endPos.vz;
+    points = func_800B3698(sizeof(*points) * FUNC_80198C34_UNK20_COUNT);
+    points[0].unk0 = startPos;
+    points[0].unk0.pad = arg0->unk20[0].unk0;
+    points[0].unkE = arg0->unk20[0].unk2;
+    points[FUNC_80198C34_UNK20_COUNT - 1].unk0 = endPos;
+    points[FUNC_80198C34_UNK20_COUNT - 1].unk0.pad = arg0->unk20[FUNC_80198C34_UNK20_COUNT - 1].unk0;
+    points[FUNC_80198C34_UNK20_COUNT - 1].unkE = arg0->unk20[FUNC_80198C34_UNK20_COUNT - 1].unk2;
+    point = &points[1];
+    entry = &arg0->unk20[1];
+    for (i = 1; i < FUNC_80198C34_UNK20_COUNT - 1; point++, i++, entry++) {
+        SVECTOR fromStart;
+        SVECTOR fromEnd;
+
+        weight = i * ONE / (FUNC_80198C34_UNK20_COUNT - 1);
+        gte_lddp(ONE - weight);
+        gte_ldsv(&startPos);
+        gte_gpf1();
+        gte_lddp(weight);
+        gte_ldsv(&startCtrl);
+        gte_gpl1();
+        gte_stsv(&fromStart);
+        gte_lddp(weight);
+        gte_ldsv(&endPos);
+        gte_gpf1();
+        gte_lddp(ONE - weight);
+        gte_ldsv(&endCtrl);
+        gte_gpl1();
+        gte_stsv(&fromEnd);
+        gte_lddp(ONE - weight);
+        gte_ldsv(&fromStart);
+        gte_gpf1();
+        gte_lddp(weight);
+        gte_ldsv(&fromEnd);
+        gte_gpl1();
+        gte_stsv(&point->unk0);
+        point->unk0.pad = entry->unk0;
+        point->unkE = entry->unk2;
+    }
+    point = &points[1];
+    for (i = 1; i < FUNC_80198C34_UNK20_COUNT - 1; i++, point++) {
+        amount = (D_801B3648->unk3C25C[i] * length) >> 12;
+        point->unk0.vx += ((func_80197788() - 0x4000) * amount) >> 18;
+        point->unk0.vy += ((func_80197788() - 0x4000) * amount) >> 18;
+        point->unk0.vz += ((func_80197788() - 0x4000) * amount) >> 18;
+    }
+    func_80198398(points);
+    func_800B36B8(sizeof(*points) * FUNC_80198C34_UNK20_COUNT);
+    if (D_8019B3C8 == 0) {
+        arg0->unkE += arg0->unk10;
+        if (arg0->unkE > ONE) {
+            arg0->unkE = ONE;
+            entry = arg0->unk20;
+            for (i = 0; i < FUNC_80198C34_UNK20_COUNT; i++, entry++) {
+                entry->unk2 -= (5120 - D_801B3648->unk3C25C[i]) >> arg0->unk13;
+                if (entry->unk2 < 0) {
+                    entry->unk2 = 0;
+                }
+            }
+            arg0->unkC++;
+            if (arg0->unkC >= 10) {
+                return 2;
+            }
+        }
+    }
+    return 0;
+}
 
 static void func_80199278(EffectMesh *arg0, func_80198C34_Unk14 *arg1, func_80198C34_Unk18 *arg2, s32 arg3, s32 arg4, s32 arg5) {
     func_80198C34_arg0 *task;

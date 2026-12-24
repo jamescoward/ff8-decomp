@@ -6,6 +6,7 @@
 #include "effect/effect_116.h"
 
 #define D_801B3648_UNK2E50_SIZE 0x13000
+#define D_801B3648_UNK3C25C_COUNT 16
 #define D_801B3648_UNK3C9FC_COUNT 256
 #define D_801B3648_UNK40200_COUNT 512
 
@@ -54,7 +55,9 @@ typedef struct {
     /** 0x28E9C */ u8 pad28E9C[0x2C6A4 - 0x28E9C];
     /** 0x2C6A4 */ u8 unk2C6A4[0x8220];
     /** 0x348C4 */ u8 unk348C4[0x4220];
-    /** 0x38AE4 */ u8 unk38AE4[0x3F18];
+    /** 0x38AE4 */ u8 unk38AE4[0x3778];
+    /** 0x3C25C */ s16 unk3C25C[D_801B3648_UNK3C25C_COUNT];
+    /** 0x3C27C */ u8 pad3C27C[0x3C9FC - 0x3C27C];
     /** 0x3C9FC */ D_801B3648_Unk3C9FC unk3C9FC[D_801B3648_UNK3C9FC_COUNT];
     /** 0x3F1FC */ D_801B3648_Unk3C9FC *unk3F1FC;
     /** 0x3F200 */ u8 pad3F200[0x1000];

@@ -45,7 +45,11 @@ INCLUDE_ASM("asm/ovl/effect_198/nonmatchings/effect_198", func_801A34DC);
 
 INCLUDE_ASM("asm/ovl/effect_198/nonmatchings/effect_198", func_801A3834);
 
-INCLUDE_ASM("asm/ovl/effect_198/nonmatchings/effect_198", func_801A3864);
+static void func_801A3864(MATRIX *arg0) {
+    // The first eight elements are cleared as four packed words.
+    *(s32 *)&arg0->m[0][0] = *(s32 *)&arg0->m[0][2] = *(s32 *)&arg0->m[1][1] = *(s32 *)&arg0->m[2][0] = 0;
+    arg0->m[0][0] = arg0->m[1][1] = arg0->m[2][2] = ONE;
+}
 
 static void func_801A3888(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3) {
     EffectSkeleton *skeleton = arg0->mesh->skeleton;

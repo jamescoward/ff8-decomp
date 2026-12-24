@@ -3,6 +3,7 @@
  * @brief Holy
  */
 #include "common.h"
+#include "battle/bc_object10.h"
 
 INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A0000);
 
@@ -26,7 +27,11 @@ INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A20E4);
 
 INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A2620);
 
-INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A2844);
+static void func_801A2844(MATRIX *arg0) {
+    // The first eight elements are cleared as four packed words.
+    *(s32 *)&arg0->m[0][0] = *(s32 *)&arg0->m[0][2] = *(s32 *)&arg0->m[1][1] = *(s32 *)&arg0->m[2][0] = 0;
+    arg0->m[0][0] = arg0->m[1][1] = arg0->m[2][2] = ONE;
+}
 
 INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A2868);
 
