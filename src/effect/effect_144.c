@@ -4,6 +4,8 @@
  */
 #include "common.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object13.h"
+#include "effect/effect_144.h"
 #include "effect/lib/emit_mode.h"
 
 extern void *D_801CE000;
@@ -27,6 +29,30 @@ typedef struct {
 } D_801CDFEC_Node;
 
 typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+} D_801CCABC_Node;
+
+#define D_801CCAAC_COUNT 1
+#define D_801CCACC_COUNT 150
+
+extern EffectAnimSet *D_801CCA9C;
+
+extern s32 D_801CCAA0;
+
+extern s32 D_801CCAA4;
+
+extern D_801CCABC_Node D_801CCAAC[];
+
+extern func_800B2A84_List D_801CCABC;
+
+extern D_801CDFEC_Node D_801CCACC[];
+
+extern u8 D_801A1FEC[];
+
+extern u8 D_801A29C4[];
+
+typedef struct {
     /** 0x00 */ s32 *unk0;
     /** 0x04 */ s32 *unk4;
     /** 0x08 */ u8 pad8[0x1C - 0x8];
@@ -48,11 +74,36 @@ static s32 func_801A10C4(D_801CDFEC_Node *arg0);
 
 static s32 func_801A11D0(D_801CDFEC_Node *arg0);
 
+static s32 func_801A1F80(D_801CCABC_Node *arg0);
+
 u8 *func_801A012C(func_801A0EDC_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 
 void func_801A0B40(func_801A0EDC_arg0 *arg0, s32 *arg1);
 
-INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A0000);
+s32 func_801A1698(D_801CDFEC_Node *arg0);
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    D_801CCABC_Node *root;
+    D_801CDFEC_Node *task;
+
+    D_801CDFFC = D_801A29C4;
+    D_801CCA9C = arg0;
+    D_801CCAA0 = arg0->anims->parts->half[0].unk0;
+    D_801CCAA4 = arg0->slot;
+    func_800B2A00(&D_801CCABC, D_801CCAAC, sizeof(D_801CCAAC[0]), D_801CCAAC_COUNT);
+    root = func_800B2A84(&D_801CCABC, func_801A1F80);
+    root->unkC = 0;
+    func_800B2A00(&D_801CDFEC, D_801CCACC, sizeof(D_801CCACC[0]), D_801CCACC_COUNT);
+    task = func_800B2A84(&D_801CDFEC, func_801A1698);
+    task->unkC = 0;
+    task->unkE = 0;
+    task->unk20 = D_801CCA9C->anims->parts->half[0].unk0;
+    if (!(D_801CCA9C->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
+        func_800C3BE0(D_801A1FEC);
+        func_800BB084(D_801A29C4);
+    }
+    return &D_801CCABC;
+}
 
 INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A012C);
 
@@ -148,7 +199,7 @@ INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A1410);
 
 INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A1698);
 
-static s32 func_801A1F80(D_801CDFEC_Node *arg0) {
+static s32 func_801A1F80(D_801CCABC_Node *arg0) {
     s32 done;
 
     D_801CE000 = (arg0->unkC & 1) ? D_801CDFFC + 0xC000 : D_801CDFFC;
