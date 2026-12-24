@@ -266,7 +266,7 @@ void func_801A6AE8(u32 arg0);
 void func_801A7120(void);
 static void func_801A9A88(s32 arg0);
 static s32 func_801AD7D8(void);
-static s32 func_801AD864(void);
+static s32 func_801AD864(s32 arg0);
 void func_801A9338(s32 arg0, s32 arg1);
 static void func_801AC074(void);
 void func_801AC2CC(void);
@@ -5434,19 +5434,11 @@ void func_801AD4AC(void) {
     }
 }
 
-static void func_801AD5F8(void) {
-    func_801AD864();
+static void func_801AD5F8(s32 arg0) {
+    func_801AD864(arg0);
 }
 
-void func_801AD618(void) {
-    if (D_801DB280 == 0 && func_801AD7D8() == 0) {
-        D_801DA3B8 -= 2;
-        if (func_801AD864() == 0) {
-            return;
-        }
-    }
-    D_801DA39C->unk3E = D_801DA3B4->unkC8;
-}
+INCLUDE_ASM("asm/ovl/effect_229/nonmatchings/effect_229", func_801AD618);
 
 void func_801AD688(void) {
     D_801DA3B8 += 4;
@@ -5513,13 +5505,11 @@ static s32 func_801AD7D8(void) {
     return result;
 }
 
-static s32 func_801AD864(void) {
-    s32 result;
-
+static s32 func_801AD864(s32 arg0) {
     if (D_801DB280 == 0) {
         func_801A1AA8(D_801DA3B8[1]);
-        result = func_801A18F0(D_801DA398->unkF0.fields.unk0.rectPtr, D_801DA398->unkF0.fields.unkC.halfPtr);
-        if (result == 0) {
+        arg0 = func_801A18F0(D_801DA398->unkF0.fields.unk0.rectPtr, D_801DA398->unkF0.fields.unkC.halfPtr);
+        if (arg0 == 0) {
             D_801DA3B8 += 2;
         } else {
             D_801DA39C->unk3E = D_801DA3B4->unkC8;
@@ -5527,7 +5517,7 @@ static s32 func_801AD864(void) {
     } else {
         D_801DA39C->unk3E = D_801DA3B4->unkC8;
     }
-    return result;
+    return arg0;
 }
 
 void func_801AD904(void) {

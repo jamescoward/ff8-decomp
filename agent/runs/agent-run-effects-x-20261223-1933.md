@@ -41,10 +41,11 @@
 
 ## Run summary (second part)
 
-- Matched: 543 functions. The orchestrator (opus) wrote about 150 of them by hand in 14 overlays that share code, and 10 of effect_264. The driver's worker (opus) wrote `func_801A4D94`, `func_801A4E3C` and `func_801A4E80` of effect_264. The rest are copies of effect_264's functions in its relatives.
+- Matched: 485 functions. The orchestrator (opus) wrote about 150 of them by hand in 14 overlays that share code, and 9 of effect_264. The driver's worker (opus) wrote `func_801A4D94`, `func_801A4E3C` and `func_801A4E80` of effect_264. The rest are copies of effect_264's functions in its relatives.
 - The driver recorded those three, and `func_801A4A54`, as stuck or blocked only because of portability findings in other files that its branch didn't have fixed yet. The orchestrator checked and committed the three itself, and wrote its own version of `func_801A4A54`.
 - NON_MATCHING: 17, all with `equiv.py` agreeing. None is `port_c`.
 - The driver tried 5 functions, all under 0x100: 0 committed by itself, 3 taken over as above. One more (`func_801A4BBC`) was stopped because the orchestrator had matched it meanwhile.
+- `func_801B0DBC` of effect_264 (58 copies) matched, but only with a callee that `arg_check.py` reports, so it went back to assembly. The C is in `agent/attempts/`.
 - Hint rounds: none. No Fable run.
 - Review rejections: 2, by the driver's review. Reasons: unrelated files in the diff, and a `volatile` that only forced the match (`func_801A4B2C`, saved in `agent/attempts/`).
 - Cost of the driver: pi $7.82, review $1.70.
