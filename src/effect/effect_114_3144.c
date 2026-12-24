@@ -20,6 +20,7 @@
 #include "effect.h"
 #include "effect/lib/fill.h"
 #include "effect/effect_114_3144.h"
+#include "effect/gte_func_801A459C.h"
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -394,27 +395,22 @@ void *func_801A3BB4(EffectMesh *arg0, func_801A3BB4_arg1 *arg1, u32 *arg2, s32 a
     return arg4;
 }
 
-#ifdef NON_MATCHING
 void func_801A3D74(s16 **arg0, func_801A3D74_vertex **arg1, func_801A3BB4_arg1 *arg2) {
     func_801A3D74_vertex *out = *arg1;
     s16 *stream = *arg0;
-    SVECTOR pos;
     s32 count;
     s32 wave;
 
     count = *stream++;
     while (--count != -1) {
-        pos.vx = stream[0];
-        pos.vy = stream[1];
-        pos.vz = stream[2];
-        gte_ldv0(&pos);
+        gte_func_801A459C(stream);
         gte_rtps();
         stream += 3;
         gte_stsxy(&arg2->unk24[0].unk0);
         gte_stszotz(&arg2->unk24[0].unk4);
         if (arg2->unk24[0].unk4 == 0) {
-            out->unk6[0] = 0x10;
-            out->unk6[1] = 0;
+            // Both bytes of unk6 are stored as one halfword.
+            *(s16 *)out->unk6 = 0x10;
         } else {
             gte_stsv(&arg2->unk24[1]);
             wave = (D_801D9CF8[(((s16)arg2->unk24[1].unk0.vy * 4) + arg2->unk64) & 0xFFF] * arg2->unk66) >> 12;
@@ -436,9 +432,6 @@ void func_801A3D74(s16 **arg0, func_801A3D74_vertex **arg1, func_801A3BB4_arg1 *
     *arg0 = stream;
     *arg1 = out;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_114/nonmatchings/effect_114_3144", func_801A3D74);
-#endif
 
 void func_801A3F48(s32 *arg0, s32 *arg1, s32 arg2) {
     s32 i = arg2 - 1;

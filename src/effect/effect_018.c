@@ -8521,4 +8521,6 @@ run_script:
     goto script_done;
 }
 
-INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_018", func_801B36C8);
+void func_801B36C8(void) {
+    D_801DE420->unkA0 = 0x16D;
+}
