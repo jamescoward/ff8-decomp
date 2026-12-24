@@ -136,6 +136,24 @@ typedef struct {
     /** 0x1C */ u32 unk1C;
 } func_801956FC_packet;
 
+// The packet is a POLY_GT3, but its colours and each pair of texture coordinates are written as one
+// word, which the SDK's separate fields can't express.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ s16 unk16;
+    /** 0x18 */ u32 unk18;
+    /** 0x1C */ u32 unk1C;
+    /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
+    /** 0x24 */ u32 unk24;
+} func_80195900_packet;
+
 typedef struct {
     /** 0x00 */ s32 *unk0;
     /** 0x04 */ s32 *unk4;
@@ -266,8 +284,9 @@ static void func_80194CD0(s16 *arg0, MATRIX *arg1, BattleEffectSlot *arg2);
 static POLY_FT4 *func_8019514C(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 static void func_80195694(func_80196BB4_arg0 *arg0);
 static POLY_FT3 *func_801956FC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
-static POLY_FT4 *func_80195B1C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
-static POLY_FT4 *func_80196868(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+static POLY_GT3 *func_80195900(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_GT3 *arg3);
+static POLY_GT3 *func_80195B1C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+static POLY_GT3 *func_80196868(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80196BB4(func_80196BB4_arg0 *arg0);
 static POLY_FT3 *func_801972CC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_801975BC(func_80196BB4_arg0 *arg0);
@@ -295,9 +314,8 @@ s32 func_80193DF0(func_80193DF0_arg0 *arg0);
 POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 void func_801951CC(func_80196BB4_arg0 *arg0, s32 *arg1);
 void func_80195424(func_80196BB4_arg0 *arg0, s32 *arg1);
-POLY_FT4 *func_80195900(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 POLY_FT3 *func_80195C20(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
-POLY_FT4 *func_80196234(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
+POLY_GT3 *func_80196234(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_GT3 *arg3);
 void func_80196928(func_80196BB4_arg0 *arg0, s32 *arg1);
 POLY_FT3 *func_80196BF8(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 void func_80197354(func_80196BB4_arg0 *arg0, s32 *arg1);
@@ -791,12 +809,69 @@ static POLY_FT3 *func_801956FC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, PO
     return (POLY_FT3 *)prim;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80195900);
+static POLY_GT3 *func_80195900(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_GT3 *arg3) {
+    func_80195900_packet *prim;
+    EffectEmitGouraudTexTri *rec;
+    s32 i; // declared before entry, which the match needs
+    D_801AFD2C_Struct *entry;
+    s32 *data;
+    s32 *verts;
+    s32 count;
+    s32 limit;
+    s32 idx0;
+    s32 idx1;
+    s32 idx2;
 
-static POLY_FT4 *func_80195B1C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    data = arg0->unk2C;
+    entry = arg0->unk28;
+    limit = arg0->unk20;
+    verts = arg0->unk4;
+    count = *data;
+    arg0->unk2C = data + 1;
+    // after the count, the list at unk2C holds EffectEmitGouraudTexTri records
+    rec = (EffectEmitGouraudTexTri *)(data + 1);
+    prim = (func_80195900_packet *)arg3;
+    for (i = 0; i < count; i++, rec++, entry++) {
+        if (entry->unk6 < limit || limit >= 6) {
+            idx0 = rec->idx0;
+            idx1 = rec->idx1;
+            idx2 = (u16)rec->idx2uv2;
+            // The do/while (0) makes gcc count these uses of verts as one loop deeper, so
+            // verts gets the register it has in the original.
+            do {
+                gte_ldv3(&verts[idx0], &verts[idx1], &verts[idx2]);
+            } while (0);
+            gte_rtpt();
+            setlen(prim, 9);
+            prim->unk4 = rec->colour0;
+            prim->unk10 = rec->colour1;
+            prim->unk1C = rec->colour2;
+            prim->unkC = rec->uv0;
+            prim->unk18 = rec->uv1;
+            prim->unk24 = rec->idx2uv2 >> 16;
+            gte_stflg(&arg0->unk3C);
+            if (!(arg0->unk3C & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+                gte_nclip();
+                gte_stopz(&arg0->unk30);
+                if (arg0->unk30 != 0 && (arg0->unk30 >= 0 || (arg0->unk1C & EFFECT_EMIT_G_TWO_SIDED))) {
+                    gte_stsxy3(&prim->unk8, &prim->unk14, &prim->unk20);
+                    gte_avsz3();
+                    gte_stotz(&arg0->unk38);
+                    addPrim(&arg1[arg0->unk38 >> arg2], prim);
+                    prim++;
+                }
+            }
+        }
+    }
+    arg0->unk2C = (s32 *)rec;
+    arg0->unk28 = entry;
+    return (POLY_GT3 *)prim;
+}
+
+static POLY_GT3 *func_80195B1C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
     s32 *data;
     s32 *cursor;
-    POLY_FT4 *ft4;
+    POLY_GT3 *gt3;
 
     // advancing a copy of the pointer, instead of data + 2, is needed for the match
     cursor = arg0->unk0;
@@ -808,22 +883,22 @@ static POLY_FT4 *func_80195B1C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, PO
     gte_SetRotMatrix(&arg0->unk7C);
     gte_SetTransMatrix(&arg0->unk7C);
     arg0->unk2C += 2;
-    // The POLY_FT4s go into the same buffer, right behind the POLY_FT3s.
-    ft4 = (POLY_FT4 *)func_801956FC(arg0, arg1, arg2, arg3);
+    // The POLY_GT3s go into the same buffer, right behind the POLY_FT3s.
+    gt3 = (POLY_GT3 *)func_801956FC(arg0, arg1, arg2, arg3);
     arg0->unk2C += 3;
-    ft4 = func_80195900(arg0, arg1, arg2, ft4);
-    arg0->unk24 = (POLY_FT4 *)arg3 != ft4;
-    return ft4;
+    gt3 = func_80195900(arg0, arg1, arg2, gt3);
+    arg0->unk24 = (POLY_GT3 *)arg3 != gt3;
+    return gt3;
 }
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80195C20);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196234);
 
-static POLY_FT4 *func_80196868(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+static POLY_GT3 *func_80196868(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
     s32 *data;
     s32 *cursor;
-    POLY_FT4 *ft4;
+    POLY_GT3 *gt3;
 
     // advancing a copy of the pointer, instead of data + 2, is needed for the match
     cursor = arg0->unk0;
@@ -833,12 +908,12 @@ static POLY_FT4 *func_80196868(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, PO
     arg0->unk2C = (s32 *)((u8 *)data + data[0]); // data[0] is an offset in bytes
     gte_SetFarColor(arg0->unk8, arg0->unk9, arg0->unkA);
     arg0->unk2C += 2;
-    // The POLY_FT4s go into the same buffer, right behind the POLY_FT3s.
-    ft4 = (POLY_FT4 *)func_80195C20(arg0, arg1, arg2, arg3);
+    // The POLY_GT3s go into the same buffer, right behind the POLY_FT3s.
+    gt3 = (POLY_GT3 *)func_80195C20(arg0, arg1, arg2, arg3);
     arg0->unk2C += 3;
-    ft4 = func_80196234(arg0, arg1, arg2, ft4);
-    arg0->unk24 = (POLY_FT4 *)arg3 != ft4;
-    return ft4;
+    gt3 = func_80196234(arg0, arg1, arg2, gt3);
+    arg0->unk24 = (POLY_GT3 *)arg3 != gt3;
+    return gt3;
 }
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196928);
@@ -967,7 +1042,7 @@ static s32 func_801984FC(D_801B0E14_Node *arg0) {
     MATRIX mtx;
     VECTOR scale;
     func_80196BB4_arg0 *work;
-    POLY_FT4 *next;
+    POLY_GT3 *next;
 
     rot.vx = 0;
     rot.vy = 0;
