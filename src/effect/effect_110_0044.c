@@ -6,6 +6,7 @@
 #include "battle.h"
 #include "effect.h"
 #include "effect/effect_110_0044.h"
+#include "effect/lib/fill.h"
 
 extern void *D_801CE434;
 
@@ -41,6 +42,34 @@ typedef struct {
     /** 0x24 */ u8 pad24[0x38 - 0x24];
 } func_801A0EDC_scratch;
 
+typedef struct {
+    /** 0x0000 */ u8 unk0[2][0x2C];
+    /** 0x0058 */ u8 unk58[16][0x30];
+    /** 0x0358 */ u8 unk358[16][0x14];
+    /** 0x0498 */ u8 unk498[128][0x20];
+    /** 0x1498 */ u8 unk1498[0x64];
+    /** 0x14FC */ SVECTOR unk14FC[308];
+    /** 0x1E9C */ u8 unk1E9C[2][0x10000];
+} D_801A53D8_data;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ s32 unk10;
+} func_801A2128_arg0;
+
+extern D_801A53D8_data D_801A53D8;
+
+extern D_801A53D8_data *D_801CE438;
+
+extern func_800B2A84_List D_801A53C8;
+
+extern func_801A2128_arg0 D_801CE420;
+
+extern EffectAnimSet *D_801CE410;
+
 static void func_801A0044(s16 arg0, MATRIX *arg1);
 static void func_801A00B8(s16 arg0, MATRIX *arg1);
 void *func_801A012C(func_801A0B44_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
@@ -48,6 +77,7 @@ void *func_801A0604(func_801A0B44_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 static void *func_801A0B44(func_801A0B44_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 static s32 func_801A0E44(EffectMesh *arg0, u32 *arg1);
 static s32 func_801A0EDC(BattleEffectSlot *arg0);
+s32 func_801A2128(func_801A2128_arg0 *arg0);
 
 static void func_801A0044(s16 arg0, MATRIX *arg1) {
     s16 sin;
@@ -181,4 +211,15 @@ INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A18CC);
 
 INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A2128);
 
-INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A24BC);
+func_800B2A84_List *func_801A24BC(EffectAnimSet *arg0) {
+    func_801A2128_arg0 *task;
+
+    func_800BB084(&D_801A53D8);
+    // the image is in VRAM now, so its memory is reused
+    D_801CE438 = &D_801A53D8;
+    D_801CE410 = arg0;
+    func_800B2A00(&D_801A53C8, &D_801CE420, sizeof(D_801CE420), 1);
+    task = func_800B2A84(&D_801A53C8, func_801A2128);
+    effectFillWords((s32 *)&task->unkC, 0, 2); // clears unkC to unk10 as two words
+    return &D_801A53C8;
+}
