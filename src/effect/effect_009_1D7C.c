@@ -306,15 +306,3 @@ void func_801A52DC(func_801A52DC_arg0 *arg0) {
     D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
     func_800B36B8(sizeof(BattleEffectPrim));
 }
-
-INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_1D7C", func_801A53FC);
-
-INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_1D7C", func_801A5A60);
-
-INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_1D7C", func_801A5CC8);
-
-INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_1D7C", func_801A5F14);
-
-INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_1D7C", func_801A616C);
-
-INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_1D7C", func_801A63F4);
