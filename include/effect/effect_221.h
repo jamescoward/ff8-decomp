@@ -383,13 +383,27 @@ typedef struct {
 #define D_801C5FC0_STRUCT_UNKCC_MASK_FFFFFF 0xFFFFFF
 #define D_801C5FC0_STRUCT_UNKCC_MASK_FF000000 0xFF000000
 #define D_801C5FC0_STRUCT_UNKDE_MASK_3 0x3
+#define D_801C5FC0_STRUCT_UNKDE_FLAG_20 0x20
 
 #define D_801C60D0_COUNT 4
 #define D_801C60D0_WORDS_COUNT 8
 
 typedef union {
     s32 word;
+    CVECTOR color;
+} D_801C5FA4_Struct_Color;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ u8 pad6[0x2];
+    /** 0x08 */ D_801C5FA4_Struct_Color unk8;
+} D_801C5FAC_Struct_Unk74_Vertex;
+
+typedef union {
+    s32 word;
     u8 *ptr;
+    D_801C5FAC_Struct_Unk74_Vertex *vertexPtr;
     func_800BB368_out *structPtr;
 } D_801C5FAC_Struct_Unk74;
 
@@ -484,6 +498,10 @@ typedef union {
     MATRIX mtx;
     u8 bytes[sizeof(MATRIX)];
     s32 words[sizeof(MATRIX) / sizeof(s32)];
+    struct {
+        /** 0x00 */ u8 pad0[0x10];
+        /** 0x10 */ D_801C5FA4_Struct_Color unk10;
+    } color;
 } D_801C6B10_Struct;
 
 typedef union {
@@ -557,22 +575,25 @@ typedef struct {
     /** 0x48 */ s32 unk48;
     /** 0x4C */ s16 *unk4C;
     /** 0x50 */ u8 pad50[0x10];
-    /** 0x60 */ D_801C5FC0_Struct *unk60;
+    /** 0x60 */ union {
+        s32 word;
+        D_801C5FC0_Struct *structPtr;
+    } unk60;
     /** 0x64 */ union {
         s32 word;
         u16 *halfPtr;
     } unk64;
-    /** 0x68 */ u8 pad68[0x4];
+    /** 0x68 */ s32 unk68;
     /** 0x6C */ s32 unk6C;
     /** 0x70 */ s32 unk70;
-    /** 0x74 */ u8 pad74[0x4];
+    /** 0x74 */ s32 unk74;
     /** 0x78 */ s32 unk78;
     /** 0x7C */ s32 unk7C;
     /** 0x80 */ D_801C5FA4_Struct_Unk80 unk80;
     /** 0x90 */ D_801C5FA4_Struct_Unk90 unk90;
     /** 0xA0 */ D_801C5FA4_Struct_UnkA0 unkA0;
     /** 0xC0 */ D_801C5FB4_Struct_Unk84 unkC0;
-    /** 0xC8 */ u8 padC8[0x8];
+    /** 0xC8 */ SVECTOR unkC8;
     /** 0xD0 */ D_801C6B10_Struct unkD0;
     /** 0xF0 */ D_801C5FA4_Struct_UnkF0 unkF0;
 } D_801C5FA4_Struct;
@@ -629,6 +650,7 @@ typedef struct {
 } D_801B36CC_Struct;
 
 #define D_801B3280_COUNT 8
+#define D_801B3434_COUNT 17
 #define D_801B32DC_COUNT 12
 #define D_801B34A8_COUNT 11
 #define D_801B34D4_COUNT 5
@@ -692,6 +714,7 @@ typedef struct {
 
 extern s32 D_801B3280[D_801B3280_COUNT];
 extern D_801B32AC_Struct D_801B32AC;
+extern u8 D_801B3434[D_801B3434_COUNT];
 extern u8 D_801B36DC[D_801C5FC0_STRUCT_UNK50_COUNT];
 extern u8 D_801B36E4[D_801C5FC0_STRUCT_UNK50_COUNT];
 extern void (*D_801B36EC[D_801B36EC_COUNT])(void);

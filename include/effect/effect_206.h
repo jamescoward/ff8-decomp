@@ -395,6 +395,22 @@ typedef struct {
     /** 0x1A */ s16 unk1A[4];
 } D_801C5B3C_Struct_UnkB8_Struct2;
 
+typedef struct {
+    /** 0x0 */ SVECTOR unk0;
+    /** 0x8 */ s32 unk8;
+    /** 0xC */ union {
+        s16 half;
+        u8 bytes[2];
+    } unkC;
+    /** 0xE */ u8 padE[0x2];
+} func_8019E2B8_entry;
+
+typedef struct {
+    /** 0x0 */ u16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ func_8019E2B8_entry unk4[0];
+} func_8019E2B8_block;
+
 typedef union {
     s32 word;
     s16 half[2];
@@ -410,6 +426,7 @@ typedef union {
     func_80195C70_unkBC *unk8Ptr;
     D_801C5B3C_Struct_UnkB8_Struct2 *unkB8Ptr2;
     D_801C5B3C_Struct_UnkBC_Struct3 *unkBCPtr3;
+    func_8019E2B8_block *blockPtr3;
 } D_801C5B3C_Struct_UnkB8;
 
 typedef union {
@@ -513,21 +530,6 @@ typedef struct {
 
 #define D_801C5C4C_COUNT 4
 #define D_801C5C4C_WORDS_COUNT 8
-
-typedef struct {
-    /** 0x00 */ s32 unk0;
-    /** 0x04 */ s32 unk4;
-    /** 0x08 */ s32 unk8;
-    /** 0x0C */ u16 unkC;
-    /** 0x0E */ u16 unkE;
-    /** 0x10 */ u16 unk10;
-    /** 0x12 */ u16 unk12;
-    /** 0x14 */ u16 unk14;
-    /** 0x16 */ u16 unk16;
-    /** 0x18 */ s8 unk18;
-    /** 0x19 */ s8 unk19;
-    /** 0x1A */ u8 pad1A[0x2];
-} D_801C5B20_Struct_Unk8C;
 
 typedef struct {
     /** 0x000 */ s16 unk0[256];
@@ -669,10 +671,19 @@ typedef union {
 } D_801C5C4C_Struct;
 
 typedef union {
+    s32 word;
+    CVECTOR color;
+} D_801C5B20_Struct_Color;
+
+typedef union {
+    SVECTOR sv;
     MATRIX mtx;
     u8 bytes[sizeof(MATRIX)];
     s32 words[sizeof(MATRIX) / sizeof(s32)];
-    SVECTOR sv;
+    struct {
+        /** 0x00 */ u8 pad0[0x10];
+        /** 0x10 */ D_801C5B20_Struct_Color unk10;
+    } color;
 } D_801C668C_Struct;
 
 typedef union {
@@ -757,6 +768,7 @@ typedef struct {
     /** 0x60 */ union {
         D_801C5B3C_Struct *ptr;
         s32 word;
+        SVECTOR *svPtr;
     } unk60;
     /** 0x64 */ union {
         s32 word;
@@ -789,6 +801,7 @@ typedef struct {
     /** 0x24 */ s16 unk24;
     /** 0x26 */ u8 pad26[0x6];
     /** 0x2C */ u32 *unk2C;
+    /** 0x30 */ s16 unk30;
 } D_801C5B34_Struct;
 
 typedef struct {

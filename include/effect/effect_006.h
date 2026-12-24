@@ -574,6 +574,11 @@ typedef union {
         /** 0x08 */ s32 unk8;
         /** 0x0C */ s32 unkC;
     } fields;
+    struct {
+        /** 0x00 */ s32 unk0;
+        /** 0x04 */ D_801A75A0_Struct_UnkBC_Struct *unk4;
+        /** 0x08 */ s32 unk8;
+    } parts;
     VECTOR vec;
 } D_801A7584_Struct_Unk80;
 
@@ -594,7 +599,10 @@ typedef struct {
         RECT *rectPtr;
         func_800BB368_out *structPtr;
     } unk68;
-    /** 0x6C */ s32 unk6C;
+    /** 0x6C */ union {
+        s32 word;
+        func_800BB368_out *structPtr;
+    } unk6C;
     /** 0x70 */ s32 unk70;
     /** 0x74 */ s32 unk74;
     /** 0x78 */ s32 unk78;

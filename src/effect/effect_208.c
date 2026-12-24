@@ -39,6 +39,25 @@
 #define FUNC_801A690C_FLAG_80 0x80
 
 typedef struct {
+    /** 0x0 */ u16 unk0[3];
+    /** 0x6 */ u16 unk6;
+    /** 0x8 */ u16 unk8;
+    /** 0xA */ u16 unkA;
+    /** 0xC */ u16 unkC;
+    /** 0xE */ u16 unkE;
+} func_801A5418_triangle;
+
+typedef struct {
+    /** 0x00 */ u16 unk0[4];
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+} func_801A5418_quad;
+
+typedef struct {
     /** 0x0 */ s32 unk0;
     /** 0x4 */ u16 unk4;
     /** 0x6 */ u8 unk6;
@@ -355,6 +374,7 @@ typedef union {
     D_801E93E0_Struct_Unk9C *entry;
 } func_801A46A4_ptr;
 
+void func_801A690C(func_801A5418_triangle *arg0, s32 arg1, s32 arg2);
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
 static void func_801A00F0(void);
@@ -3319,26 +3339,100 @@ void func_801A62C0(void) {
     func_801A2994(&block->unk10.attachment, &slot->mtx, -1, 0, D_801E93F4->unk8C.vx);
 }
 
+#ifdef NON_MATCHING
+void func_801A655C(s32 *arg0, func_800BB368_out *arg1) {
+    D_801E93F4_Struct_UnkBC_Struct *block = D_801E93D8->unk84.structPtr;
+    struct EffectAttachment *attach = &block->unk10.attachment;
+    BattleEffectSlot *slot;
+    EffectMesh *mesh;
+    EffectJoint *joints;
+    MATRIX *matrix;
+    VECTOR moved;
+    SVECTOR *point;
+    s16 *stream;
+    u32 *parts;
+    s32 *wave;
+    s32 partCount;
+    s32 jointCount;
+    s32 count;
+    s32 height;
+    s32 limit;
+    s32 angle;
+    s32 amplitude;
+    s32 depth;
+    s32 i;
+    s32 j;
+
+    func_800BC420(attach);
+    matrix = (MATRIX *)&D_801E93D8->unkD0.words[4];
+    slot = D_801E93E8->unk60[D_801E93F4->unk18.bytes[3]];
+    func_801A15C0(matrix, &slot->mtx);
+    matrix->t[2] = 0;
+    matrix->t[0] = 0;
+    matrix->t[1] = D_801E93D8->unk74;
+    func_800BD1B4(attach, (MATRIX *)&D_801E93D8->unkD0.words[4]);
+    block->unk40.arg.unk04 = arg1;
+    mesh = &block->unk30;
+    joints = mesh->skeleton->joints;
+    parts = mesh->parts;
+    partCount = *parts++;
+    for (i = 0; i < partCount; i++) {
+        stream = GET_OFFSET(s16, mesh->parts, *parts++);
+        point = (SVECTOR *)arg1;
+        jointCount = *stream++;
+        for (j = 0; j < jointCount; j++) {
+            matrix = &joints[*stream].mtx;
+            SetRotMatrix(matrix);
+            SetTransMatrix(matrix);
+            count = stream[1];
+            stream += 2;
+            D_801E93D8->unkF0.vec.vx = count;
+            for (; count > 0; count--) {
+                gte_func_801A459C(stream);
+                gte_rt();
+                gte_stlvnl(&moved);
+                point->vx = moved.vx;
+                point->vy = moved.vy;
+                point->vz = moved.vz;
+                stream += 3;
+                point++;
+            }
+            point -= D_801E93D8->unkF0.vec.vx;
+            SetRotMatrix(&D_801E9584[0].mtx);
+            SetTransMatrix(&D_801E9584[0].mtx);
+            RotTrans(&slot->pos, (VECTOR *)((MATRIX *)&D_801E93D8->unkD0.words[4])->t, &D_801E93D8->unkD0.words[4]);
+            SetTransMatrix((MATRIX *)&D_801E93D8->unkD0.words[4]);
+            limit = D_801E93D8->unk70;
+            wave = D_801E93D8->unk60.wordPtr;
+            for (count = D_801E93D8->unkF0.vec.vx; count > 0; count--) {
+                height = point->vy;
+                *(u8 *)&point->pad = D_801E93D8->unk78 < height;
+                if (height > 0 || limit < height) {
+                    if (height > 0) {
+                        point->vy = 0;
+                        height = 0;
+                    }
+                    angle = func_801A2194(0, 0, point->vx, point->vz);
+                    amplitude = wave[height - limit] >> 4;
+                    point->vx += (amplitude * (rsin(angle) >> 4)) >> 16;
+                    point->vz += (amplitude * (rcos(angle) >> 4)) >> 16;
+                }
+                gte_func_801A459C(point);
+                gte_rtps();
+                gte_stsxy(&point->vx);
+                gte_stsz(&depth);
+                point->vz = depth;
+                point++;
+            }
+        }
+        stream = (s16 *)(((intrptr_t)stream + 3) & ~3);
+        func_801A690C((func_801A5418_triangle *)(stream + 6), stream[0], stream[1]);
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_208/nonmatchings/effect_208", func_801A655C);
+#endif
 
-typedef struct {
-    /** 0x0 */ u16 unk0[3];
-    /** 0x6 */ u16 unk6;
-    /** 0x8 */ u16 unk8;
-    /** 0xA */ u16 unkA;
-    /** 0xC */ u16 unkC;
-    /** 0xE */ u16 unkE;
-} func_801A5418_triangle;
-
-typedef struct {
-    /** 0x00 */ u16 unk0[4];
-    /** 0x08 */ u16 unk8;
-    /** 0x0A */ u16 unkA;
-    /** 0x0C */ u16 unkC;
-    /** 0x0E */ u16 unkE;
-    /** 0x10 */ u16 unk10;
-    /** 0x12 */ u16 unk12;
-} func_801A5418_quad;
 
 #ifdef NON_MATCHING
 void func_801A690C(func_801A5418_triangle *arg0, s32 arg1, s32 arg2) {

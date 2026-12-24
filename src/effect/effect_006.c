@@ -27,8 +27,28 @@
 #include "effect/gte_func_801A459C.h"
 
 #define FUNC_80195A18_MASK_FFF 0xFFF
+#define FUNC_80197350_MASK_2FFFFFF 0x2FFFFFF
+#define FUNC_80197350_VALUE_24000000 0x24000000
+#define FUNC_80197350_VALUE_2C000000 0x2C000000
+#define FUNC_80197350_VALUE_E2000000 0xE2000000
 
 s32 func_80195950(EffectMesh *arg0);
+
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ POLY_FT3 unk8;
+    /** 0x28 */ s32 unk28[2];
+    /** 0x30 */ POLY_FT3 unk30;
+} func_80197350_triangle;
+
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ POLY_FT4 unk8;
+    /** 0x30 */ s32 unk30[2];
+    /** 0x38 */ POLY_FT4 unk38;
+} func_80197350_quad;
 
 typedef union {
     DRAWENV env;
@@ -2029,7 +2049,7 @@ void func_801933E8(void) {
     D_801A7730_Struct *entry;
 
     D_801A75A8 = D_801A75A0->unkD8;
-    D_801A7584->unk6C = *D_801A75A8++;
+    D_801A7584->unk6C.word = *D_801A75A8++;
     D_801A7584->unk64.word = D_801A758C->unk7C;
     entry = func_801913B4(D_801A75A0->unk9C);
     gte_SetRotMatrix(&entry->mtx);
@@ -2288,8 +2308,8 @@ void func_80193CF0(void) {
     *rect++ = dst.ptr[2];
     count = D_801A7584->unk78 = *rect++ = src.entry->unk4;
     D_801A7584->unk7C = *rect = src.entry->unk6;
-    D_801A7584->unk6C = count - 1;
-    D_801A7584->unk70 = D_801A75A0->unk94.vx & D_801A7584->unk6C;
+    D_801A7584->unk6C.word = count - 1;
+    D_801A7584->unk70 = D_801A75A0->unk94.vx & D_801A7584->unk6C.word;
     D_801A7584->unk80.fields.unk4 = count * sizeof(u16);
 
     while (D_801A7584->unk7C > 0) {
@@ -2337,8 +2357,8 @@ void func_80193EEC(void) {
     *rect++ = dst.ptr[2];
     count = D_801A7584->unk78 = *rect++ = src.entry->unk4;
     D_801A7584->unk7C = *rect = src.entry->unk6;
-    D_801A7584->unk6C = count - 1;
-    D_801A7584->unk70 = D_801A75A0->unk94.vx & D_801A7584->unk6C;
+    D_801A7584->unk6C.word = count - 1;
+    D_801A7584->unk70 = D_801A75A0->unk94.vx & D_801A7584->unk6C.word;
     D_801A7584->unk80.fields.unk4 = count * sizeof(u16);
     D_801A7584->unk74 = D_801A75A0->unk8C.vx;
     D_801A7584->unk80.fields.unk8 = D_801A75A0->unk8C.vy;
@@ -2349,7 +2369,7 @@ void func_80193EEC(void) {
         src.halfPtr = D_801A7584->unk64.halfPtr;
         offset = (rcos(D_801A7584->unk80.fields.unk8) * D_801A7584->unk74) >> 20;
         offset += D_801A7584->unk70;
-        offset &= D_801A7584->unk6C;
+        offset &= D_801A7584->unk6C.word;
         dst.halfPtr += offset;
         // The match needs both copy loops to count down.
         for (count = D_801A7584->unk78 - offset; count > 0; count--) {
@@ -3251,7 +3271,7 @@ void func_80197014(void) {
             data.ptr = (s16 *)D_801A7584->unkF0.fields.unk8;
             points = (func_800BB368_out *)D_801A7584->unkF0.fields.unkC.word;
         }
-        D_801A7584->unk6C = D_801A7584->unkF0.fields.unkC.word;
+        D_801A7584->unk6C.word = D_801A7584->unkF0.fields.unkC.word;
         data.saved = D_801A75A0;
         D_801A75A0 = entry;
         func_80192D90();
@@ -3259,7 +3279,7 @@ void func_80197014(void) {
         func_800BC420(attach);
         func_800BD1B4(attach, (MATRIX *)&D_801A7584->unkD0.words[4]);
         data.ptr = (s16 *)D_801A7584->unk80.vec.pad;
-        points = (func_800BB368_out *)D_801A7584->unk6C;
+        points = (func_800BB368_out *)D_801A7584->unk6C.word;
         parts = *data.ptr++;
         for (j = 0; j < parts; j++) {
             mtx = &joints[*data.ptr++].mtx;
@@ -3280,7 +3300,161 @@ void func_80197014(void) {
     }
 }
 
+#ifdef NON_MATCHING
+void func_80197350(void) {
+    func_800BB1B4_arg1 *mesh;
+    func_8019688C_triangle *triangle;
+    func_8019688C_quad *quad;
+    func_80197350_triangle *packet3;
+    func_80197350_quad *packet4;
+    POLY_FT3 *poly3;
+    POLY_FT4 *poly4;
+    func_800BB368_out *vertices;
+    func_800BB368_out *vertex0;
+    func_800BB368_out *vertex1;
+    func_800BB368_out *vertex2;
+    func_800BB368_out *vertex3;
+    DVECTOR *uv;
+    s32 index0;
+    s32 index1;
+    s32 index2;
+    s32 index3;
+    s32 xy0;
+    s32 xy1;
+    s32 xy2;
+    s32 xy3;
+    s32 depth;
+    s32 i;
+
+    D_801A7584->unkF0.fields.unk4 = D_801A758C->unk7C;
+    D_801A7584->unkF0.fields.unkC.word = D_801A75A0->unkDE;
+    D_801A7584->unkD0.words[4] = (s32)D_801A7588->unk38;
+    D_801A7584->unkD0.words[6] = (D_801A75A0->unkCC & FUNC_80197350_MASK_2FFFFFF) | FUNC_80197350_VALUE_24000000;
+    mesh = &D_801A7584->unk80.parts.unk4->unk40.arg;
+    D_801A7584->unkD0.halves[0] = mesh->unk08;
+    i = D_801A7584->unkD0.halves[0];
+    D_801A7584->unkD0.halves[1] = mesh->unk0A;
+    triangle = (func_8019688C_triangle *)mesh->unk00;
+    packet3 = (func_80197350_triangle *)D_801A758C->unk7C;
+    for (; i > 0; i--) {
+        index0 = triangle->unk0[0] & FUNC_8019688C_MASK_FFF;
+        index1 = triangle->unk0[1] & FUNC_8019688C_MASK_FFF;
+        index2 = triangle->unk0[2] & FUNC_8019688C_MASK_FFF;
+        vertices = D_801A7584->unk68.structPtr;
+        vertex0 = &vertices[index0];
+        vertex1 = &vertices[index1];
+        vertex2 = &vertices[index2];
+        xy0 = vertex0->unk0;
+        xy1 = vertex1->unk0;
+        xy2 = vertex2->unk0;
+        if (NormalClip(xy0, xy1, xy2) >= 0) {
+            poly3 = &packet3->unk30;
+            setlen(poly3, 7);
+            setlen(packet3, 11);
+            packet3->unk8.tag = 0;
+            packet3->unk28[0] = FUNC_80197350_VALUE_E2000000;
+            packet3->unk28[1] = 0;
+            *(s32 *)&packet3->unk8.x0 = xy0;
+            *(s32 *)&packet3->unk30.x0 = xy0;
+            *(s32 *)&packet3->unk8.x1 = xy1;
+            *(s32 *)&packet3->unk30.x1 = xy1;
+            *(s32 *)&packet3->unk8.x2 = xy2;
+            *(s32 *)&packet3->unk30.x2 = xy2;
+            depth = (s16)vertex0->unk4 + (s16)vertex1->unk4 + (s16)vertex2->unk4;
+            depth = depth / 3 >> 4;
+            uv = (DVECTOR *)&D_801A7584->unk6C.structPtr[index0];
+            packet3->unk8.u0 = uv->vx;
+            packet3->unk8.v0 = uv->vy;
+            uv = (DVECTOR *)&D_801A7584->unk6C.structPtr[index1];
+            packet3->unk8.u1 = uv->vx;
+            packet3->unk8.v1 = uv->vy;
+            uv = (DVECTOR *)&D_801A7584->unk6C.structPtr[index2];
+            packet3->unk8.u2 = uv->vx;
+            packet3->unk8.v2 = uv->vy;
+            *(u16 *)&packet3->unk30.u0 = triangle->unk8;
+            *(u16 *)&packet3->unk30.u1 = triangle->unkC;
+            *(u16 *)&packet3->unk30.u2 = triangle->unk6;
+            packet3->unk30.tpage = triangle->unkE;
+            packet3->unk30.clut = triangle->unkA;
+            *(s32 *)&packet3->unk30.r0 = D_801A7584->unkD0.words[6];
+            packet3->unk8.tpage = D_801A7584->unk78;
+            packet3->unk8.clut = D_801A7584->unk7C;
+            *(s32 *)&packet3->unk8.r0 = D_801A7584->unk80.parts.unk0 | FUNC_80197350_VALUE_24000000;
+            packet3->unk4 = D_801A7584->unk80.parts.unk8;
+            AddPrim(&D_801A7588->unk4C[depth], packet3);
+            packet3++;
+            AddPrim(&D_801A7588->unk4C[depth], poly3);
+        }
+        triangle++;
+    }
+    quad = (func_8019688C_quad *)triangle;
+    packet4 = (func_80197350_quad *)packet3;
+    D_801A7584->unkD0.words[6] = (D_801A7584->unkD0.words[6] & FUNC_80197350_MASK_2FFFFFF) | FUNC_80197350_VALUE_2C000000;
+    for (i = D_801A7584->unkD0.halves[1]; i > 0; i--) {
+        index0 = quad->unk0[0] & FUNC_8019688C_MASK_FFF;
+        index1 = quad->unk0[1] & FUNC_8019688C_MASK_FFF;
+        index2 = quad->unk0[2] & FUNC_8019688C_MASK_FFF;
+        vertices = D_801A7584->unk68.structPtr;
+        vertex0 = &vertices[index0];
+        vertex1 = &vertices[index1];
+        vertex2 = &vertices[index2];
+        xy0 = vertex0->unk0;
+        xy1 = vertex1->unk0;
+        xy2 = vertex2->unk0;
+        if (NormalClip(xy0, xy1, xy2) >= 0) {
+            poly4 = &packet4->unk38;
+            setlen(poly4, 9);
+            setlen(packet4, 13);
+            packet4->unk8.tag = 0;
+            packet4->unk30[0] = FUNC_80197350_VALUE_E2000000;
+            packet4->unk30[1] = 0;
+            index3 = quad->unk0[3] & FUNC_8019688C_MASK_FFF;
+            vertex3 = &vertices[index3];
+            xy3 = vertex3->unk0;
+            *(s32 *)&packet4->unk8.x0 = xy0;
+            *(s32 *)&packet4->unk38.x0 = xy0;
+            *(s32 *)&packet4->unk8.x1 = xy1;
+            *(s32 *)&packet4->unk38.x1 = xy1;
+            *(s32 *)&packet4->unk8.x2 = xy2;
+            *(s32 *)&packet4->unk38.x2 = xy2;
+            *(s32 *)&packet4->unk8.x3 = xy3;
+            *(s32 *)&packet4->unk38.x3 = xy3;
+            depth = (s16)vertex0->unk4 + (s16)vertex1->unk4 + (s16)vertex2->unk4 + (s16)vertex3->unk4;
+            depth = depth / 4 >> 4;
+            uv = (DVECTOR *)&D_801A7584->unk6C.structPtr[index0];
+            packet4->unk8.u0 = uv->vx;
+            packet4->unk8.v0 = uv->vy;
+            uv = (DVECTOR *)&D_801A7584->unk6C.structPtr[index1];
+            packet4->unk8.u1 = uv->vx;
+            packet4->unk8.v1 = uv->vy;
+            uv = (DVECTOR *)&D_801A7584->unk6C.structPtr[index2];
+            packet4->unk8.u2 = uv->vx;
+            packet4->unk8.v2 = uv->vy;
+            uv = (DVECTOR *)&D_801A7584->unk6C.structPtr[index3];
+            packet4->unk8.u3 = uv->vx;
+            packet4->unk8.v3 = uv->vy;
+            *(u16 *)&poly4->u0 = quad->unk8;
+            *(u16 *)&poly4->u1 = quad->unkC;
+            *(u16 *)&poly4->u2 = quad->unk10;
+            *(u16 *)&poly4->u3 = quad->unk12;
+            poly4->tpage = quad->unkE;
+            poly4->clut = quad->unkA;
+            *(s32 *)&poly4->r0 = D_801A7584->unkD0.words[6];
+            packet4->unk8.tpage = D_801A7584->unk78;
+            packet4->unk8.clut = D_801A7584->unk7C;
+            *(s32 *)&packet4->unk8.r0 = D_801A7584->unk80.parts.unk0 | FUNC_80197350_VALUE_2C000000;
+            packet4->unk4 = D_801A7584->unk80.parts.unk8;
+            AddPrim(&D_801A7588->unk4C[depth], packet4);
+            packet4++;
+            AddPrim(&D_801A7588->unk4C[depth], poly4);
+        }
+        quad++;
+    }
+    D_801A758C->unk7C = (s32)packet4;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80197350);
+#endif
 
 void func_80197938(void) {
 }

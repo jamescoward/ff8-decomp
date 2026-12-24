@@ -29,6 +29,47 @@
 #define FUNC_801A58F0_MASK_2FFFFFF 0x2FFFFFF
 
 #define FUNC_801A58F0_CODE_G4 0x3A
+#define FUNC_801A7A9C_CODE_GT4 0x3C000000
+#define FUNC_801A7A9C_COLOR 0x3C808080
+#define D_801C9CB8_STRUCT_UNKDE_FLAG_20 0x20
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x60];
+    /** 0x60 */ s32 unk60;
+    /** 0x64 */ s32 unk64;
+    /** 0x68 */ s32 unk68;
+    /** 0x6C */ s32 unk6C;
+    /** 0x70 */ s32 unk70;
+    /** 0x74 */ s32 unk74;
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ s32 unk7C;
+    /** 0x80 */ u8 pad80[0x40];
+    /** 0xC0 */ SVECTOR unkC0;
+    /** 0xC8 */ SVECTOR unkC8;
+    /** 0xD0 */ u8 padD0[0x10];
+    /** 0xE0 */ union {
+        s32 word;
+        CVECTOR color;
+    } unkE0;
+    /** 0xE4 */ u8 padE4[0x18];
+    /** 0xFC */ s32 unkFC;
+} func_801A7A9C_scratch;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ u8 pad6[0x2];
+    /** 0x08 */ union {
+        s32 word;
+        CVECTOR color;
+    } unk8;
+} func_801A7A9C_vertex;
+
+// The match needs one local for both the data read and the vertices built after it.
+typedef union {
+    s16 *ptr;
+    func_801A7A9C_vertex *vertex;
+} func_801A7A9C_data;
 
 typedef struct {
     /** 0x00 */ s16 unk0;
@@ -3081,7 +3122,123 @@ void func_801A7A8C(void) {
 void func_801A7A94(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801A7A9C(void) {
+    func_801A7A9C_data data;
+    D_801C9CB8_Struct *entry;
+    func_801A7A9C_vertex *next;
+    POLY_GT4 *poly;
+    s32 i;
+    s32 j;
+    s32 value;
+    s32 u;
+    s32 v;
+    s32 code;
+
+    data.ptr = D_801C9CB8->unkB8[0].ptr;
+    ((func_801A7A9C_scratch *)D_801C9C9C)->unk60 = data.ptr[2];
+    ((func_801A7A9C_scratch *)D_801C9C9C)->unk64 = data.ptr[3];
+    value = data.ptr[1];
+    func_801A1B14(value);
+    ((func_801A7A9C_scratch *)D_801C9C9C)->unk68 = ((func_801A7A9C_scratch *)D_801C9C9C)->unkFC;
+    ((func_801A7A9C_scratch *)D_801C9C9C)->unk6C = func_801A1B8C(value);
+    value = ~((((func_801A7A9C_scratch *)D_801C9C9C)->unk60 / 2) << 5) + 1;
+    ((func_801A7A9C_scratch *)D_801C9C9C)->unk70 = value - ((D_801C9CB8->unk94.vz >> 4) & 0xE0);
+    value = ~((((func_801A7A9C_scratch *)D_801C9C9C)->unk64 / 2) << 5) + 1;
+    ((func_801A7A9C_scratch *)D_801C9C9C)->unk78 = (((func_801A7A9C_scratch *)D_801C9C9C)->unk60 + 1) * sizeof(func_801A7A9C_vertex);
+    ((func_801A7A9C_scratch *)D_801C9C9C)->unk74 = value - ((D_801C9CB8->unk94.vx >> 4) & 0x1E0);
+    entry = func_801A11DC(data.ptr[0]);
+    if (D_801C9CB8->unkDE & D_801C9CB8_STRUCT_UNKDE_FLAG_20) {
+        ((func_801A7A9C_scratch *)D_801C9C9C)->unk7C = D_801C9CB8->unkB8[2].word;
+    } else {
+        ((func_801A7A9C_scratch *)D_801C9C9C)->unk7C = -1;
+    }
+    value = D_801C9CB8->unk8C.vy;
+    D_801C9CB8->unk8C.vy = ONE;
+    func_801A2F0C();
+    D_801C9CB8->unk8C.vy = value;
+    func_801A799C(D_801C9CB8->unkCC);
+    SetFogNearFar(data.ptr[4], data.ptr[5], 0x200);
+    j = entry->unkCC;
+    value = j & 0xFF;
+    SetFarColor(value, (j & 0xFF00) >> 8, (j >> 16) & 0xFF);
+    data.vertex = (func_801A7A9C_vertex *)D_801C9CA4->unk74.ptr;
+    i = ((func_801A7A9C_scratch *)D_801C9C9C)->unk64;
+    v = D_801C9CB8->unk94.vx & 0x1FF;
+    value = (i / 2) << 9;
+    v -= value;
+    ((func_801A7A9C_scratch *)D_801C9C9C)->unkC0.vx = v;
+    ((func_801A7A9C_scratch *)D_801C9C9C)->unkC0.vy = 0;
+    u = D_801C9CB8->unk94.vz & 0x1FF;
+    value = (((func_801A7A9C_scratch *)D_801C9C9C)->unk60 / 2) << 9;
+    u -= value;
+    ((func_801A7A9C_scratch *)D_801C9C9C)->unkC8.vx = D_801C9CB8->unk94.vy << 4;
+    ((func_801A7A9C_scratch *)D_801C9C9C)->unkC8.vy = 0;
+    ((func_801A7A9C_scratch *)D_801C9C9C)->unkC8.vz = 0;
+    ((func_801A7A9C_scratch *)D_801C9C9C)->unkE0.word = FUNC_801A7A9C_COLOR;
+    code = (D_801C9CB8->unkCC & D_801C9CB8_STRUCT_UNKCC_FLAG_2000000) | FUNC_801A7A9C_CODE_GT4;
+    for (; i >= 0; i--) {
+        ((func_801A7A9C_scratch *)D_801C9C9C)->unkC0.vz = u;
+        for (j = ((func_801A7A9C_scratch *)D_801C9C9C)->unk60; j >= 0; j--) {
+            data.vertex->unk4 = RotColorDpq(&((func_801A7A9C_scratch *)D_801C9C9C)->unkC0, &((func_801A7A9C_scratch *)D_801C9C9C)->unkC8, &((func_801A7A9C_scratch *)D_801C9C9C)->unkE0.color, &data.vertex->unk0, &data.vertex->unk8.color, &((func_801A7A9C_scratch *)D_801C9C9C)->unkFC);
+            data.vertex->unk8.word |= code;
+            data.vertex++;
+            ((func_801A7A9C_scratch *)D_801C9C9C)->unkC0.vz += 0x200;
+        }
+        ((func_801A7A9C_scratch *)D_801C9C9C)->unkC0.vx += 0x200;
+    }
+    poly = (POLY_GT4 *)D_801C9CA4->unk7C;
+    data.vertex = (func_801A7A9C_vertex *)D_801C9CA4->unk74.ptr;
+    v = ((func_801A7A9C_scratch *)D_801C9C9C)->unk74;
+    next = GET_OFFSET(func_801A7A9C_vertex, data.vertex, ((func_801A7A9C_scratch *)D_801C9C9C)->unk78);
+    for (i = ((func_801A7A9C_scratch *)D_801C9C9C)->unk64; i > 0; i--) {
+        u = ((func_801A7A9C_scratch *)D_801C9C9C)->unk70;
+        for (j = ((func_801A7A9C_scratch *)D_801C9C9C)->unk60; j > 0; j--) {
+            setlen(poly, 12);
+            *(s32 *)&poly->r0 = data.vertex[0].unk8.word;
+            *(s32 *)&poly->r1 = data.vertex[1].unk8.word;
+            *(s32 *)&poly->r2 = next[0].unk8.word;
+            *(s32 *)&poly->r3 = next[1].unk8.word;
+            poly->tpage = ((func_801A7A9C_scratch *)D_801C9C9C)->unk68;
+            poly->clut = ((func_801A7A9C_scratch *)D_801C9C9C)->unk6C;
+            u &= 0x60;
+            value = u + 0x20;
+            poly->u0 = poly->u2 = u;
+            u = value;
+            if (!(value & 0x70)) {
+                value = 0x7F;
+            }
+            poly->u1 = poly->u3 = value;
+            value = v + 0x20;
+            poly->v0 = poly->v1 = v;
+            if (!(value & 0xF0)) {
+                value = 0xFF;
+            }
+            poly->v2 = poly->v3 = value;
+            *(s32 *)&poly->x0 = data.vertex[0].unk0;
+            *(s32 *)&poly->x1 = data.vertex[1].unk0;
+            *(s32 *)&poly->x2 = next[0].unk0;
+            *(s32 *)&poly->x3 = next[1].unk0;
+            value = ((func_801A7A9C_scratch *)D_801C9C9C)->unk7C;
+            if (((func_801A7A9C_scratch *)D_801C9C9C)->unk7C < 0) {
+                value = data.vertex[0].unk4 + data.vertex[1].unk4 + next[0].unk4 + next[1].unk4;
+                value /= 4;
+            }
+            value = (value >> 2) * sizeof(u32); // indexing unk4C puts the byte offset in another register
+            AddPrim(GET_OFFSET(u32, D_801C9CA0->unk4C, value), poly);
+            poly++;
+            data.vertex++;
+            next++;
+        }
+        v += 0x20;
+        data.vertex++;
+        next++;
+    }
+    D_801C9CA4->unk7C = (s32)poly;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A7A9C);
+#endif
 
 void func_801A7F98(void) {
 }

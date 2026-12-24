@@ -26,6 +26,12 @@
 #include "battle/bc_object14.h"
 #include "effect/gte_func_801A459C.h"
 
+#define FUNC_8019E2B8_MASK_3FFC 0x3FFC
+
+#define FUNC_8019E2B8_FLAG_1 0x1
+
+#define FUNC_8019E2B8_CODE_68000000 0x68000000
+
 #define FUNC_8019E67C_MASK_3FFC 0x3FFC
 
 #define FUNC_8019E67C_VALUE_6A000000 0x6A000000
@@ -5191,7 +5197,121 @@ void func_8019E2A8(void) {
 void func_8019E2B0(void) {
 }
 
+#ifdef NON_MATCHING
+void func_8019E2B8(void) {
+    func_8019E2B8_block *block;
+    func_8019E2B8_entry *entry;
+    func_800BB368_out *point;
+    TILE_1 *tile;
+    u32 *ot;
+    s16 *args;
+    s32 count;
+    s32 value;
+    s32 color;
+    s32 red;
+    s32 green;
+    s32 blue;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 spread;
+
+    if (D_801C5B3C->unkB8[1].blockPtr3 == NULL) {
+        args = D_801C5B3C->unkB8[0].ptr;
+        count = args[0];
+        block = func_80191664(count * sizeof(func_8019E2B8_entry) | sizeof(func_8019E2B8_block));
+        D_801C5B3C->unkB8[1].blockPtr3 = block;
+        block->unk2 = count;
+        color = D_801C5B3C->unkCC;
+        red = color & 0xFF;
+        green = (color & 0xFF00) >> 8;
+        blue = ((u32)color >> 16) & 0xFF;
+        entry = block->unk4;
+        x = args[1];
+        y = args[2];
+        z = args[3];
+        spread = args[4];
+        D_801C5B20->unkF0.vec.vx = args[5];
+        for (; count > 0; count--) {
+            entry->unk0.pad = 0;
+            entry->unkC.half = 0;
+            entry->unk0.vx = func_801916D4(x);
+            entry->unk0.vy = func_801916D4(y);
+            entry->unk0.vz = func_801916D4(z);
+            value = func_801916D4(spread) + red;
+            value |= (func_801916D4(spread) + green) << 8;
+            value |= (func_801916D4(spread) + blue) << 16;
+            entry->unk8 = value | FUNC_8019E2B8_CODE_68000000;
+            if (func_8019172C(256) < D_801C5B20->unkF0.vec.vx) {
+                entry->unk0.pad |= FUNC_8019E2B8_FLAG_1;
+                value = func_801916D4(64);
+                if (value > 0) {
+                    entry->unkC.bytes[0] = value;
+                } else {
+                    entry->unkC.bytes[1] = ~value;
+                }
+            }
+            entry++;
+        }
+    }
+    block = D_801C5B3C->unkB8[1].blockPtr3;
+    entry = block->unk4;
+    D_801C5B20->unk60.svPtr = &entry->unk0;
+    block->unk0++;
+    value = (u16)D_801C5B3C->unkB8[2].half[0];
+    if (value == 0) {
+        D_801C5B20->unk64.word = 0;
+    } else {
+        D_801C5B20->unk64.word = (s32)GET_OFFSET(u32, D_801C5B24->unk4C, (value & FUNC_8019E2B8_MASK_3FFC));
+    }
+    func_801929FC();
+    point = D_801C5B28->unk74.structPtr;
+    for (count = block->unk2; count > 0; count--) {
+        gte_ldv0(&entry->unk0);
+        gte_rtps();
+        gte_stsxy(&point->unk0);
+        gte_stszotz(&point->unk4);
+        entry++;
+        point++;
+    }
+    count = block->unk2;
+    entry = (func_8019E2B8_entry *)D_801C5B20->unk60.svPtr;
+    tile = (TILE_1 *)D_801C5B28->unk7C;
+    point = D_801C5B28->unk74.structPtr;
+    for (; count > 0; count--) {
+        if (entry->unk0.pad & FUNC_8019E2B8_FLAG_1) {
+            if (entry->unkC.bytes[0] == 0) {
+                value = --entry->unkC.bytes[1];
+                if (value <= 0) {
+                    entry->unkC.bytes[0] = func_8019172C(64);
+                    entry->unkC.bytes[1] = 0;
+                }
+                goto next;
+            }
+            value = --entry->unkC.bytes[0];
+            if (value <= 0) {
+                entry->unkC.bytes[1] = func_8019172C(64);
+                entry->unkC.bytes[0] = 0;
+            }
+        }
+        setlen(tile, 2);
+        *(s32 *)&tile->r0 = entry->unk8;
+        *(s32 *)&tile->x0 = point->unk0;
+        ot = (u32 *)D_801C5B20->unk64.word;
+        if (ot == NULL) {
+            ot = &D_801C5B24->unk4C[(s16)point->unk4 >> 2];
+        }
+        AddPrim(ot, tile);
+        tile++;
+    next:
+        entry++;
+        point++;
+    }
+    D_801C5B28->unk7C = (s32)tile;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019E2B8);
+#endif
 
 void func_8019E654(void) {
 }
