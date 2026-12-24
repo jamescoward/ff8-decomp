@@ -22,14 +22,6 @@ typedef struct {
     /** 0x0 */ func_801A0350_model *unk0;
 } func_801A0350_arg0;
 
-typedef struct {
-    /** 0x0 */ SVECTOR unk0;
-    /** 0x8 */ u32 *unk8;
-    /** 0xC */ SVECTOR *unkC;
-} func_801A0350_arg2;
-
-#define FUNC_801A0350_ARG2_UNK8_FLAG_10000000 0x10000000
-
 void func_801A024C(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
     func_801A0370_1(anim, frameA, frameB, t, out);
 }
