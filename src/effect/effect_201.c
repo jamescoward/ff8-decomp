@@ -275,7 +275,7 @@ void func_80193E10(D_801B1874_Struct_UnkBC_Struct *arg0);
 void func_80194B68(s16 *arg0);
 void func_8019627C(u32 arg0);
 void func_801968B4(void);
-void func_80197FF4(void);
+static void func_80197FF4(void);
 static void func_8019935C(s32 arg0);
 static s32 func_8019D0B4(void);
 static s32 func_8019D140(s32 arg0);
@@ -3312,7 +3312,65 @@ void func_80197F58(void) {
 void func_80197FEC(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_201/nonmatchings/effect_201", func_80197FF4);
+static void func_80197FF4(void) {
+    D_801B2284_Struct *light;
+    D_801B1858_Struct_Unk20 *matrix;
+    MATRIX *parent;
+    u8 *list;
+    s32 flags;
+
+    D_801B1858->unk0 = 0;
+    D_801B1858->unk4 = D_801B1860->unk7C;
+    list = D_801B1904; // the match needs the list in a local; indexing D_801B1904 reloads its address
+    while (list[D_801B1858->unk0] != D_801B1904_VALUE_FF) {
+        D_801B185C->unk42 = list[D_801B1858->unk0];
+        // The match needs the offsets added first; indexing the arrays swaps the operands.
+        D_801B1874 = GET_OFFSET(D_801B1874_Struct, D_801B1860->unk90,
+                                D_801B185C->unk42 * sizeof(D_801B1874_Struct));
+        D_801B185C->unk4C = GET_OFFSET(u32, D_801B185C->unk38,
+                                         (D_801B1874->unk48 & D_801B1874_STRUCT_UNK48_MASK_FFF) * sizeof(u32));
+        flags = D_801B1874->unkE1;
+        if (flags != 0) {
+            // The match needs the address in light first; indexing the array uses other registers.
+            light = D_801B2284;
+            light = GET_OFFSET(D_801B2284_Struct, light,
+                               (flags & D_801B1874_STRUCT_UNKE1_MASK_F) * sizeof(D_801B2284_Struct));
+            SetColorMatrix(&light->unk20);
+            SetBackColor(light->unk40.vx, light->unk40.vy, light->unk40.vz);
+            D_801B1858->unk80.vx = (D_801B1874->unkCC & D_801B1874_STRUCT_UNKCC_MASK_FF) << 5;
+            D_801B1858->unk80.vy = (D_801B1874->unkCC & D_801B1874_STRUCT_UNKCC_MASK_FF00) >> 3;
+            D_801B1858->unk80.vz = (D_801B1874->unkCC & D_801B1874_STRUCT_UNKCC_MASK_FF0000) >> 11;
+            matrix = &D_801B1858->unk20.fields.unk0;
+            // The match needs the last two calls in both branches; after the if, two registers swap.
+            if (flags & D_801B1874_STRUCT_UNKE1_FLAG_80) {
+                parent = &func_801913B4(D_801B1874->unk9C)->mtx;
+                D_801B1858->unkF0.fields.unkC.mtxPtr = parent;
+                MulMatrix0(&light->unk0.mtx, parent, &matrix->mtx);
+                ScaleMatrix(&matrix->mtx, &D_801B1858->unk80);
+                SetLightMatrix(&matrix->mtx);
+            } else {
+                matrix->wordArray[0] = light->unk0.words[0];
+                matrix->wordArray[1] = light->unk0.words[1];
+                matrix->wordArray[2] = light->unk0.words[2];
+                matrix->wordArray[3] = light->unk0.words[3];
+                matrix->wordArray[4] = light->unk0.words[4];
+                ScaleMatrix(&matrix->mtx, &D_801B1858->unk80);
+                SetLightMatrix(&matrix->mtx);
+            }
+        }
+        if (D_801B1874->unk4C & D_801B1874_STRUCT_UNK4C_FLAG_1) {
+            D_801B1858->unk4 = D_801B1860->unk7C;
+            D_801B1860->unk7C = D_801B1860->unkD8.word | D_800FA5F0_FLAG_80000000;
+            D_8019FC28[D_801B1874->unk1C]();
+            D_801B1860->unkD8.word = D_801B1860->unk7C;
+            D_801B1860->unk7C = D_801B1858->unk4;
+        } else {
+            D_801B1860->unk7C |= D_800FA5F0_FLAG_80000000;
+            D_8019FC28[D_801B1874->unk1C]();
+        }
+        D_801B1858->unk0++;
+    }
+}
 
 void func_801982EC(void) {
     D_801B1878++;
@@ -6296,8 +6354,8 @@ void func_8019E5EC(void) {
     parts->unk30.vx = (D_801B1874->unk94.vx & FUNC_8019E5EC_MASK_FF) << 4;
     parts->unk30.vy = (D_801B1874->unk94.vy & FUNC_8019E5EC_MASK_FF) << 4;
     parts->unk30.vz = (D_801B1874->unk94.vz & FUNC_8019E5EC_MASK_FF) << 4;
-    RotMatrix(&parts->unk30, &dest->unk0);
-    MulMatrix2(&parts->unk0, &dest->unk0);
+    RotMatrix(&parts->unk30, &dest->unk0.mtx);
+    MulMatrix2(&parts->unk0, &dest->unk0.mtx);
     dest->unk40.vx = D_801B1874->unk8C.vx << 4;
     dest->unk40.vy = D_801B1874->unk8C.vy << 4;
     // The match needs the store made through a pointer; assigning the field directly lets gcc load
