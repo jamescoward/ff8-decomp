@@ -187,6 +187,11 @@ typedef struct {
     /** 0x98 */ DR_TWIN *unk98;
 } func_801A4FDC_arg1;
 
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ func_801A4FDC_arg1 unk20;
+} func_801A530C_work;
+
 extern BattleSpriteAnim D_801A630C;
 extern BattleSpriteAnim D_801A641C;
 extern s32 D_801A6560[];
@@ -222,7 +227,7 @@ void func_801A3AB8(func_801A5B68_arg0 *arg0);
 void func_801A4420(func_801A4FDC_arg1 *arg0, u32 *arg1, s32 arg2);
 void func_801A4FDC(EffectMesh *arg0, func_801A4FDC_arg1 *arg1, u32 *arg2, s32 arg3);
 void func_801A518C(func_801A4FDC_arg1 *arg0);
-void func_801A530C(BattleEffectSlot *arg0, RECT *arg1, s16 arg2, s32 arg3, s32 arg4, CVECTOR *arg5);
+static void func_801A530C(BattleEffectSlot *arg0, RECT *arg1, s16 arg2, s32 arg3, s32 arg4, CVECTOR *arg5);
 s32 func_801A5690(func_801A5690_arg0 *arg0);
 s32 func_801A5738(func_801A5738_arg0 *arg0);
 s32 func_801A5850(func_801A5850_arg0 *arg0);
@@ -540,7 +545,45 @@ void func_801A4FDC(EffectMesh *arg0, func_801A4FDC_arg1 *arg1, u32 *arg2, s32 ar
 
 INCLUDE_ASM("asm/ovl/effect_303/nonmatchings/effect_303_30B0", func_801A518C);
 
-INCLUDE_ASM("asm/ovl/effect_303/nonmatchings/effect_303_30B0", func_801A530C);
+static void func_801A530C(BattleEffectSlot *arg0, RECT *arg1, s16 arg2, s32 arg3, s32 arg4, CVECTOR *arg5) {
+    struct EffectAttachment *attachment;
+    RECT window;
+    RECT window2;
+    func_801A530C_work *work = func_800B3698(sizeof(func_801A530C_work));
+
+    D_800FA5F0 = func_800BC060(arg0, D_800FA5E8->unk4040, 16, D_800FA5F0);
+    attachment = &arg0->unk060;
+    CompMatrix(&D_800F02C8, &arg0->mtx, &work->unk0);
+    func_800BD1B4(attachment, &work->unk0);
+    // The vertex buffer is reused here for records of another type.
+    work->unk20.unk4 = (func_801A4FDC_Unk4 *)D_801A92A0->unk3688;
+    work->unk20.unkC = 0;
+    work->unk20.unkE = 0;
+    work->unk20.unk10 = 320;
+    work->unk20.unk12 = 216;
+    work->unk20.unk14 = arg0->unk028.word;
+    work->unk20.unk18 = arg0->unk07C;
+    window.x = window.y = 0;
+    window.w = window.h = 256;
+    setTexWindow(&work->unk20.unk74, &window);
+    window2.y = window2.x = 0;
+    window2.w = window2.h = 128;
+    setTexWindow(&work->unk20.unk80, &window2);
+    work->unk20.unk68 = arg3 & 0x7F;
+    work->unk20.unk64 = arg4 & 0x7F;
+    work->unk20.unk6C = work->unk20.unk70 = 128;
+    work->unk20.unk62 = getTPage(1, 1, arg1->x, arg1->y);
+    work->unk20.unk60 = arg2;
+    work->unk20.unk5C = *arg5;
+    // D_800FA5F0 holds an address as a word; pointers are 32 bits wide here.
+    work->unk20.unk94 = (POLY_FT3 *)D_800FA5F0;
+    work->unk20.unk98 = D_801A9260;
+    func_801A4FDC(attachment->mesh, &work->unk20, D_800FA5E8->ot, 0);
+    D_800FA5F0 = (s32)work->unk20.unk94;
+    D_801A9260 = work->unk20.unk98;
+    func_800BC420(attachment);
+    func_800B36B8(sizeof(func_801A530C_work));
+}
 
 void func_801A559C(SVECTOR *arg0, SVECTOR *arg1) {
     MATRIX m;
