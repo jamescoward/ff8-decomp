@@ -6,7 +6,9 @@
 #include "battle/bc_object11.h"
 #include "effect/lib/emit_mode.h"
 
-extern s32 D_801CE000;
+extern void *D_801CE000;
+
+extern BattleSpriteAnim D_801CB2D8;
 
 extern u8 *D_801CDFFC;
 
@@ -41,6 +43,8 @@ typedef struct {
 static u8 *func_801A0A90(func_801A0EDC_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 
 static void func_801A0EDC(func_801A0EDC_arg0 *arg0);
+
+static s32 func_801A11D0(D_801CDFEC_Node *arg0);
 
 u8 *func_801A012C(func_801A0EDC_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 
@@ -94,7 +98,26 @@ INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A0F20);
 
 INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A10C4);
 
-INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A11D0);
+static s32 func_801A11D0(D_801CDFEC_Node *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
+
+    func_800C96E4(&arg0->unk10, arg0->unk1C, -(arg0->unk1C >> 3));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    head = &D_801CE000; // going through a pointer is needed for the match
+    prim->anim = &D_801CB2D8;
+    prim->frame = arg0->unkC;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk10.vy += arg0->unk10.pad;
+    arg0->unk10.pad += arg0->unk10.pad >> 6;
+    arg0->unkC++;
+    return (arg0->unkC > 15) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A12BC);
 
@@ -105,7 +128,7 @@ INCLUDE_ASM("asm/ovl/effect_144/nonmatchings/effect_144", func_801A1698);
 static s32 func_801A1F80(D_801CDFEC_Node *arg0) {
     s32 done;
 
-    D_801CE000 = (s32)((arg0->unkC & 1) ? D_801CDFFC + 0xC000 : D_801CDFFC);
+    D_801CE000 = (arg0->unkC & 1) ? D_801CDFFC + 0xC000 : D_801CDFFC;
     done = (func_800B2B68(&D_801CDFEC) == 0) * 2;
     arg0->unkC++;
     return done;
