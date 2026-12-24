@@ -216,9 +216,26 @@ typedef struct {
     /** 0x10 */ D_801C7A9C_Struct_Unk44 unk10[0];
 } D_801C7AB8_Struct_UnkB8_Struct;
 
+// An EffectAttachment without its unk00C, which would overlap what follows at 0x20 in D_801C7AB8_Struct_UnkBC_Struct.
 typedef struct {
-    /** 0x00 */ u8 pad0[0x10];
-    /** 0x10 */ struct EffectAttachment unk10;
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 pad2[0x2];
+    /** 0x04 */ EffectMesh *unk4;
+    /** 0x08 */ EffectMesh *unk8;
+} D_801C7AB8_Struct_UnkBC_Struct_Unk10;
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u8 pad4[0x8];
+    /** 0x0C */ BattleEffectSlot *unkC;
+    /** 0x10 */ D_801C7AB8_Struct_UnkBC_Struct_Unk10 unk10;
+    /** 0x1C */ u8 pad1C[0x14];
+    /** 0x30 */ EffectMesh unk30;
+    /** 0x40 */ func_800BB1B4_arg1 unk40;
+    /** 0x6C */ u8 pad6C[0x10];
+    /** 0x7C */ s16 *unk7C;
 } D_801C7AB8_Struct_UnkBC_Struct;
 
 typedef union {
@@ -332,6 +349,7 @@ typedef struct {
 typedef union {
     s32 word;
     u8 *ptr;
+    func_800BB368_out *structPtr;
 } D_801C7AA4_Struct_Unk74;
 
 typedef union {

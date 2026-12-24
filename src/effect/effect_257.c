@@ -5848,7 +5848,7 @@ void func_801AD5A0(void) {
         if (parent.block == NULL) {
             goto skip; // Putting the code at skip here and returning breaks the match.
         }
-        attach = &parent.block->unk10;
+        attach = (struct EffectAttachment *)&parent.block->unk10; // the block ends before unk00C, which isn't read here
         parent.mtx = NULL;
     }
     if (D_801EDAD0->unk4A & D_801EDAD0_STRUCT_UNK4A_FLAG_800) {
