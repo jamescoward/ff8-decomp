@@ -251,6 +251,8 @@ typedef struct {
     /** 0x04 */ BattleSprite unk4[1];
 } func_801A5498_frame;
 
+#define FUNC_801A2A58_RAMP_MAX 0x10000000
+
 extern s32 D_801A8004;
 extern BattleSpriteAnim D_801ADF0C;
 extern BattleSpritePrim *D_801B8B68;
@@ -305,6 +307,7 @@ static s32 func_801A4E14(func_801A4E14_arg0 *arg0);
 void *func_801A4FE0(BattleSpritePrim *arg0, u32 *arg1, s32 arg2, void *arg3);
 static s32 func_801A5498(func_801A4E14_arg0 *arg0);
 static s32 func_801A57F4(func_801A4E14_arg0 *arg0);
+s32 func_801A2A58(s32 *arg0, EffectPartFn arg1, EffectDrawRequest *arg2);
 
 void func_801A20E0(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX ry;
@@ -584,7 +587,217 @@ s32 *func_801A284C(s32 arg0, u8 *arg1, s32 **arg2, s32 *arg3, s32 arg4, s16 *arg
     return arg3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A2A58);
+s32 func_801A2A58(s32 *arg0, EffectPartFn arg1, EffectDrawRequest *arg2) {
+    EffectPartPose part;
+    s32 *cursor;
+    s32 *script;
+    s32 *offsets;
+    s32 *depthTab;
+    u8 *entry;
+    s32 *slot;
+    u16 *vel;
+    u16 *rgb;
+    u16 frame;
+    u16 *acc;
+    s32 count;
+    s32 frames;
+    u32 flags;
+    s32 depthKey;
+    s32 i;
+    s32 v;
+    s32 *animTab;
+    s32 animKey;
+    s32 value;
+    s32 limit;
+
+    // The match needs the jumps between the colour branches and the two key lookups, as in effectPoseWalk.
+    script = (s32 *)((u8 *)arg0[0] + ((s32 *)arg0[0])[1]);
+    frames = script[1];
+    if (arg0[1] >= frames) {
+        return 0;
+    }
+    offsets = script + 2;
+    slot = arg0 + 2;
+    count = script[0];
+    for (i = 0; i < count; i++) {
+        effectFillWords((s32 *)&part, 0, sizeof(part) / sizeof(s32));
+        entry = (u8 *)script + *offsets++;
+        part.index = i;
+        part.scale[2] = ONE;
+        part.scale[1] = ONE;
+        part.scale[0] = ONE;
+        cursor = (s32 *)entry;
+        part.unk004 = *cursor++;
+        part.mesh = (u8)part.unk004;
+        flags = *cursor++;
+        slot = func_801A284C(flags, entry, &cursor, slot, arg0[1], part.pos);
+        slot = func_801A284C(flags >> 3, entry, &cursor, slot, arg0[1], part.rot);
+        slot = func_801A284C(flags >> 6, entry, &cursor, slot, arg0[1], part.scale);
+        if (D_801A8004 != 0) {
+            if (flags & (EFFECT_POSE_KEY3 | EFFECT_POSE_VEL3 | EFFECT_POSE_ACC3)) {
+                rgb = (u16 *)slot;
+                goto emit;
+            }
+        } else {
+            if (flags & EFFECT_POSE_ACC3) {
+                vel = (u16 *)slot + 4;
+                acc = (u16 *)slot + 8;
+                vel[0] += acc[0];
+                vel[1] += acc[1];
+                vel[2] += acc[2];
+                goto ramp;
+            }
+            if (flags & EFFECT_POSE_VEL3) {
+                vel = (u16 *)slot + 4;
+            ramp:
+                rgb = (u16 *)slot;
+                v = rgb[0] + (s16)vel[0];
+                if (v < 0) {
+                    v = 0;
+                } else if (v > 0xFFFF) {
+                    v = 0xFFFF;
+                }
+                rgb[0] = v;
+                v = rgb[1] + (s16)vel[1];
+                if (v < 0) {
+                    v = 0;
+                } else if (v > 0xFFFF) {
+                    v = 0xFFFF;
+                }
+                rgb[1] = v;
+                v = rgb[2] + (s16)vel[2];
+                if (v < 0) {
+                    v = 0;
+                } else if (v > 0xFFFF) {
+                    v = 0xFFFF;
+                }
+                rgb[2] = v;
+                goto emit;
+            }
+            if (flags & EFFECT_POSE_KEY3) {
+                rgb = (u16 *)slot;
+            emit:
+                part.colour.r = rgb[0] >> 8;
+                part.colour.g = rgb[1] >> 8;
+                part.colour.b = rgb[2] >> 8;
+                part.colour.cd = 0;
+            }
+        }
+        if (flags & EFFECT_POSE_KEY3) {
+            func_801A277C(arg0[1], (s32 *)(entry + *cursor++), (s16 *)slot);
+            part.colour.r = *(u16 *)slot >> 8;
+            slot = (s32 *)((u16 *)slot + 1);
+            part.colour.g = *(u16 *)slot >> 8;
+            slot = (s32 *)((u16 *)slot + 1);
+            part.colour.b = *(u16 *)slot >> 8;
+            part.colour.cd = 0;
+            slot++;
+        } else if (flags & (EFFECT_POSE_VEL3 | EFFECT_POSE_ACC3)) {
+            slot += 2;
+        }
+        if (flags & EFFECT_POSE_VEL3) {
+            func_801A277C(arg0[1], (s32 *)(entry + *cursor++), (s16 *)slot);
+            slot += 2;
+        } else if (flags & EFFECT_POSE_ACC3) {
+            slot += 2;
+        }
+        if (flags & EFFECT_POSE_ACC3) {
+            func_801A277C(arg0[1], (s32 *)(entry + *cursor++), (s16 *)slot);
+            slot += 2;
+        }
+        if (flags & EFFECT_POSE_DEPTH) {
+            if (D_801A8004 == 0) {
+                slot[1] += slot[2];
+                slot[0] += slot[1];
+                if (slot[0] < 0) {
+                    slot[0] = 0;
+                } else {
+                    limit = FUNC_801A2A58_RAMP_MAX;
+                    if (slot[0] > limit) {
+                        slot[0] = limit;
+                    }
+                }
+            }
+            depthTab = (s32 *)(entry + *cursor++);
+            depthKey = *depthTab;
+            while (depthKey < arg0[1]) {
+                if (depthKey == -1) {
+                    goto noDepthKey;
+                }
+                depthTab += 4;
+                depthKey = *depthTab;
+            }
+            if (depthKey == arg0[1]) {
+                depthTab++;
+                value = *depthTab++;
+                *slot++ = value;
+                part.depth = value >> 16;
+                *slot++ = *depthTab;
+                *slot++ = depthTab[1];
+            } else {
+            noDepthKey:
+                value = ((s16 *)slot)[1];
+                part.depth = value;
+                slot += 3;
+            }
+        }
+        if (flags & EFFECT_POSE_ANIM) {
+            if (D_801A8004 == 0) {
+                slot[2] += slot[3];
+                slot[1] += slot[2];
+                if (slot[1] < 0) {
+                    slot[1] = 0;
+                } else {
+                    limit = FUNC_801A2A58_RAMP_MAX;
+                    if (slot[1] > limit) {
+                        slot[1] = limit;
+                    }
+                }
+            }
+            animTab = (s32 *)(entry + *cursor++);
+            animKey = *animTab;
+            while (animKey < arg0[1]) {
+                if (animKey == -1) {
+                    goto noAnimKey;
+                }
+                animTab += 5;
+                animKey = *animTab;
+            }
+            if (animKey == arg0[1]) {
+                animTab++;
+                frame = *(u16 *)animTab;
+                *(u16 *)slot = frame;
+                part.frameA = frame;
+                slot = (s32 *)((u16 *)slot + 1);
+                animTab = (s32 *)((u16 *)animTab + 1);
+                frame = *(u16 *)animTab;
+                *(u16 *)slot = frame;
+                part.frameB = frame;
+                slot = (s32 *)((u16 *)slot + 1);
+                animTab = (s32 *)((u16 *)animTab + 1);
+                value = *animTab++;
+                *slot++ = value;
+                part.weight = value >> 16;
+                *slot++ = *animTab;
+                *slot++ = animTab[1];
+            } else {
+            noAnimKey:
+                part.frameA = *(u16 *)slot;
+                slot = (s32 *)((u16 *)slot + 1);
+                part.frameB = *(u16 *)slot;
+                slot = (s32 *)((u16 *)slot + 1);
+                value = ((s16 *)slot)[1];
+                part.weight = value;
+                slot += 3;
+            }
+        }
+        arg1(arg0, &part, arg2);
+    }
+    if (D_801A8004 == 0) {
+        arg0[1]++;
+    }
+    return frames - arg0[1];
+}
 
 void func_801A3078(BattleEffectSlot *arg0, EffectMesh *arg1, func_801A3078_arg2 *arg2) {
     arg0->flags = 2;
