@@ -2,6 +2,7 @@
 #define EFFECT_EFFECT_020_5704_H
 
 #include "common.h"
+#include "battle/bc_object15.h"
 #include "battle/bc_object9.h"
 
 extern func_800B2A84_List D_801D0810;
@@ -11,5 +12,7 @@ extern func_800B2A84_List D_801D05A0;
 extern func_800B2A84_List D_801D1AE0;
 
 extern u8 D_801A6E1C[];
+
+extern BattleSpriteAnim D_801A6F9C;
 
 #endif /* EFFECT_EFFECT_020_5704_H */
