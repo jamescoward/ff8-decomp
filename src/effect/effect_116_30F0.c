@@ -65,6 +65,55 @@ typedef struct {
     /** 0x04 */ s32 unk4[3];
 } func_80193FF0_arg1;
 
+typedef struct {
+    /** 0x00 */ u16 unk0[4];
+    /** 0x08 */ s16 unk8[4];
+    /** 0x10 */ s16 unk10[4];
+} func_80194264_colour; /* 0x18 */
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+} func_80194264_depth; /* 0x0C */
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+} func_80194264_anim; /* 0x10 */
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4[3];
+} func_80194264_depthKey; /* 0x10 */
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u16 unk4[2];
+    /** 0x08 */ s32 unk8[3];
+} func_80194264_animKey; /* 0x14 */
+
+// The pose state after its first two words is a run of channels of different types.
+typedef union {
+    s32 *word;
+    u16 *half;
+    s16 *shalf;
+    func_80194264_colour *colour;
+    func_80194264_depth *depth;
+    func_80194264_anim *anim;
+} func_80194264_slot;
+
+// Both kinds of key start with the frame, followed by the values to copy into the channel.
+typedef union {
+    s32 *word;
+    u16 *half;
+    func_80194264_depthKey *depth;
+    func_80194264_animKey *anim;
+} func_80194264_table;
+
 // The fields are byte offsets, measured from the start of the struct.
 typedef struct {
     /** 0x00 */ u8 pad0[0x4];
@@ -270,6 +319,8 @@ static void func_80193F88(s32 arg0, func_80193F88_arg1 *arg1, s16 *arg2);
 static void func_80193FF0(s32 arg0, func_80193FF0_arg1 *arg1, s32 *arg2);
 
 static s32 *func_80194058(s32 arg0, u8 *arg1, s32 **arg2, s32 *arg3, s32 arg4, s16 *arg5);
+
+static s32 func_80194264(s32 *arg0, EffectPartFn arg1, EffectDrawRequest *arg2);
 
 static void func_80194884(BattleEffectSlot *arg0, EffectMesh *arg1, func_80194884_arg2 *arg2);
 
@@ -816,7 +867,212 @@ emit:
     return arg3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194264);
+static s32 func_80194264(s32 *arg0, EffectPartFn arg1, EffectDrawRequest *arg2) {
+    EffectPartPose part;
+    s32 *cursor;
+    EffectPoseParts *parts;
+    s32 *offset;
+    func_80194264_table depthTab;
+    func_80194264_table animTab;
+    u8 *entry;
+    func_80194264_slot slot;
+    s16 *vel;
+    s16 *acc;
+    u16 *rgb;
+    u16 frame;
+    s32 count;
+    s32 frames;
+    u32 flags;
+    s32 depthKey;
+    s32 animKey;
+    s32 level;
+    s32 value;
+    s32 limit;
+    s32 i;
+
+    // the pose state is an s32 array, so the model's address in its first word is a number
+    parts = (EffectPoseParts *)((u8 *)arg0[0] + ((EffectPoseModel *)arg0[0])->partsOffset);
+    frames = parts->unk004;
+    if (arg0[1] >= frames) {
+        return 0;
+    }
+    offset = parts->offsets;
+    slot.word = arg0 + 2;
+    count = parts->count;
+    for (i = 0; i < count; i++) {
+        effectFillWords((s32 *)&part, 0, sizeof(part) / sizeof(s32));
+        entry = (u8 *)parts + *offset++;
+        part.index = i;
+        part.scale[2] = ONE;
+        part.scale[1] = ONE;
+        part.scale[0] = ONE;
+        cursor = (s32 *)entry;
+        part.unk004 = *cursor++;
+        part.mesh = (u8)part.unk004;
+        flags = *cursor++;
+        slot.word = func_80194058(flags, entry, &cursor, slot.word, arg0[1], part.pos);
+        slot.word = func_80194058(flags >> 3, entry, &cursor, slot.word, arg0[1], part.rot);
+        slot.word = func_80194058(flags >> 6, entry, &cursor, slot.word, arg0[1], part.scale);
+        // the gotos let the arms share one body, as in func_80194058
+        if (D_8019B3C8 != 0) {
+            if (flags & (EFFECT_POSE_KEY3 | EFFECT_POSE_VEL3 | EFFECT_POSE_ACC3)) {
+                rgb = slot.colour->unk0;
+                goto emit;
+            }
+        } else {
+            if (flags & EFFECT_POSE_ACC3) {
+                vel = slot.colour->unk8;
+                acc = slot.colour->unk10;
+                vel[0] += acc[0];
+                vel[1] += acc[1];
+                vel[2] += acc[2];
+                goto ramp;
+            }
+            if (flags & EFFECT_POSE_VEL3) {
+                vel = slot.colour->unk8;
+ramp:
+                rgb = slot.colour->unk0;
+                level = rgb[0] + vel[0];
+                if (level < 0) {
+                    level = 0;
+                } else if (level > 0xFFFF) {
+                    level = 0xFFFF;
+                }
+                rgb[0] = level;
+                level = rgb[1] + vel[1];
+                if (level < 0) {
+                    level = 0;
+                } else if (level > 0xFFFF) {
+                    level = 0xFFFF;
+                }
+                rgb[1] = level;
+                level = rgb[2] + vel[2];
+                if (level < 0) {
+                    level = 0;
+                } else if (level > 0xFFFF) {
+                    level = 0xFFFF;
+                }
+                rgb[2] = level;
+                goto emit;
+            }
+            if (flags & EFFECT_POSE_KEY3) {
+                rgb = slot.colour->unk0;
+emit:
+                part.colour.r = rgb[0] >> 8;
+                part.colour.g = rgb[1] >> 8;
+                part.colour.b = rgb[2] >> 8;
+                part.colour.cd = 0;
+            }
+        }
+        if (flags & EFFECT_POSE_KEY3) {
+            func_80193F88(arg0[1], (func_80193F88_arg1 *)(entry + *cursor++), slot.shalf);
+            // the match needs slot walked here and in the arms below, indexing it gives other code
+            part.colour.r = *slot.half++ >> 8;
+            part.colour.g = *slot.half++ >> 8;
+            part.colour.b = *slot.half >> 8;
+            part.colour.cd = 0;
+            slot.word++;
+        } else if (flags & (EFFECT_POSE_VEL3 | EFFECT_POSE_ACC3)) {
+            slot.word += 2;
+        }
+        if (flags & EFFECT_POSE_VEL3) {
+            func_80193F88(arg0[1], (func_80193F88_arg1 *)(entry + *cursor++), slot.shalf);
+            slot.word += 2;
+        } else if (flags & EFFECT_POSE_ACC3) {
+            slot.word += 2;
+        }
+        if (flags & EFFECT_POSE_ACC3) {
+            func_80193F88(arg0[1], (func_80193F88_arg1 *)(entry + *cursor++), slot.shalf);
+            slot.word += 2;
+        }
+        if (flags & EFFECT_POSE_DEPTH) {
+            if (D_8019B3C8 == 0) {
+                slot.depth->unk4 += slot.depth->unk8;
+                slot.depth->unk0 += slot.depth->unk4;
+                if (slot.depth->unk0 < 0) {
+                    slot.depth->unk0 = 0;
+                } else {
+                    // without limit the compiler loads the constant once, before the loop
+                    limit = ONE << 16;
+                    if (slot.depth->unk0 > limit) {
+                        slot.depth->unk0 = limit;
+                    }
+                }
+            }
+            depthTab.word = (s32 *)(entry + *cursor++);
+            // read through the struct, the first key would be loaded too early for the match
+            depthKey = *depthTab.word;
+            while (depthKey < arg0[1]) {
+                if (depthKey == FUNC_80193F88_END) {
+                    // a break would test depthKey against the frame once more, which the original doesn't
+                    goto noDepthKey;
+                }
+                depthTab.depth++;
+                depthKey = depthTab.depth->unk0;
+            }
+            if (depthKey == arg0[1]) {
+                depthTab.word = depthTab.depth->unk4;
+                value = *depthTab.word++;
+                *slot.word++ = value;
+                part.depth = value >> 16;
+                *slot.word++ = depthTab.word[0];
+                *slot.word++ = depthTab.word[1];
+            } else {
+noDepthKey:
+                part.depth = slot.depth->unk0 >> 16;
+                slot.depth++;
+            }
+        }
+        if (flags & EFFECT_POSE_ANIM) {
+            if (D_8019B3C8 == 0) {
+                slot.anim->unk8 += slot.anim->unkC;
+                slot.anim->unk4 += slot.anim->unk8;
+                if (slot.anim->unk4 < 0) {
+                    slot.anim->unk4 = 0;
+                } else {
+                    limit = ONE << 16;
+                    if (slot.anim->unk4 > limit) {
+                        slot.anim->unk4 = limit;
+                    }
+                }
+            }
+            animTab.word = (s32 *)(entry + *cursor++);
+            animKey = *animTab.word; // not through the struct, as for depthKey
+            while (animKey < arg0[1]) {
+                if (animKey == FUNC_80193F88_END) {
+                    goto noAnimKey;
+                }
+                animTab.anim++;
+                animKey = animTab.anim->unk0;
+            }
+            if (animKey == arg0[1]) {
+                animTab.half = animTab.anim->unk4;
+                frame = *animTab.half++;
+                *slot.half++ = frame;
+                part.frameA = frame;
+                frame = *animTab.half++;
+                *slot.half++ = frame;
+                part.frameB = frame;
+                value = *animTab.word++;
+                *slot.word++ = value;
+                part.weight = value >> 16;
+                *slot.word++ = animTab.word[0];
+                *slot.word++ = animTab.word[1];
+            } else {
+noAnimKey:
+                part.frameA = *slot.half++;
+                part.frameB = *slot.half++;
+                part.weight = *slot.word >> 16;
+                slot.word += 3;
+            }
+        }
+        arg1(arg0, &part, arg2);
+    }
+    if (D_8019B3C8 == 0) {
+        arg0[1]++;
+    }
+    return frames - arg0[1];
+}
 
 static void func_80194884(BattleEffectSlot *arg0, EffectMesh *arg1, func_80194884_arg2 *arg2) {
     arg0->flags = BATTLE_SLOT_FLAG_UNK02;
