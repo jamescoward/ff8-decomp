@@ -7,6 +7,7 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object15.h"
+#include "battle/bc_object16.h"
 #include "effect.h"
 #include "effect/lib/func_801A0020.h"
 #include "effect/lib/interpolate.h"
@@ -42,6 +43,24 @@ typedef struct {
     /** 0x18 */ s16 unk18;
     /** 0x1A */ s16 unk1A;
 } func_801A6BA4_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[0x34 - 0xE];
+    /** 0x34 */ MATRIX unk34;
+} func_801A4E14_arg0_unk18;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ u8 pad16[0x18 - 0x16];
+    /** 0x18 */ func_801A4E14_arg0_unk18 *unk18;
+} func_801A4E14_arg0;
 
 typedef struct {
     /** 0x00 */ MATRIX unk0;
@@ -118,6 +137,7 @@ extern BattleSpriteAnim D_801AE0B8;
 extern BattleSpriteAnim D_801AE1E4;
 extern BattleSpriteAnim D_801AE370;
 extern EffectAnimSet *D_801B8B70;
+extern s32 D_801B04F4[];
 
 extern s32 D_801B8B6C;
 
@@ -156,6 +176,7 @@ s32 func_801A4CD8(func_801A4CD8_arg0 *arg0, s32 arg1, s32 arg2);
 void func_801A6144(s32 *arg0, func_801A6144_arg1 *arg1);
 void func_801A25FC(s32 *arg0, s32 *arg1, s32 arg2);
 s32 *func_801A284C(s32 arg0, u8 *arg1, s32 **arg2, s32 *arg3, s32 arg4, s16 *arg5);
+static s32 func_801A4E14(func_801A4E14_arg0 *arg0);
 
 void func_801A20E0(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX ry;
@@ -678,7 +699,49 @@ void func_801A4D74(s16 arg0, MATRIX *arg1, s16 arg2) {
     arg1->m[2][2] = cosine;
 }
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A4E14);
+static s32 func_801A4E14(func_801A4E14_arg0 *arg0) {
+    SVECTOR pos;
+    VECTOR trans;
+    MATRIX mtx;
+    BattleEffectPrim *prim;
+    s16 scale;
+
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    pos.vx = pos.vy = 0;
+    pos.vz = arg0->unkE;
+    SetRotMatrix(&arg0->unk18->unk34);
+    SetTransMatrix(&arg0->unk18->unk34);
+    gte_ldv0(&pos);
+    gte_rt();
+    gte_stlvnl(&trans);
+    // SetTransMatrix only reads t, the last member, so this points it at a matrix whose t is trans.
+    SetTransMatrix((MATRIX *)((u8 *)&trans - (sizeof(MATRIX) - sizeof(mtx.t))));
+    scale = arg0->unk10;
+    mtx.m[0][1] = mtx.m[0][2] = mtx.m[1][0] = mtx.m[1][2] = mtx.m[2][0] = mtx.m[2][1] = 0;
+    mtx.m[0][0] = mtx.m[1][1] = mtx.m[2][2] = scale;
+    MulMatrix(&mtx, &arg0->unk18->unk34);
+    SetRotMatrix(&mtx);
+    prim->dispatch = D_801B04F4;
+    prim->depth = rsin(arg0->unkC * 1024 / 20);
+    prim->unk08.cv.r = prim->unk08.cv.g = prim->unk08.cv.b = 0;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20 |
+                  BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    D_801B8C0C = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801B8C0C);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_801A8004 != 0) {
+        return 0;
+    }
+    if (arg0->unkC >= 20) {
+        return 2;
+    }
+    arg0->unk12 += arg0->unk14;
+    if (arg0->unk12 < 16) {
+        arg0->unk12 = 16;
+    }
+    arg0->unk10 += arg0->unk12;
+    arg0->unkC++;
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A4FE0);
 
