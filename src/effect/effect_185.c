@@ -84,7 +84,13 @@ extern SVECTOR D_8019E214[];
 
 extern BattleSpriteAnim D_8019DB00;
 
+extern BattleSpriteAnim D_8019DC44;
+
 extern BattleSpriteAnim D_8019DD20;
+
+extern BattleSpriteAnim D_8019DECC;
+
+extern s32 D_8019E814[];
 
 extern s32 D_8019EDEC[];
 
@@ -569,6 +575,7 @@ static POLY_FT3 *func_80197600(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, PO
 static POLY_FT3 *func_8019788C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80197984(MATRIX *arg0);
 static void func_801979A8(s32 arg0);
+static s32 func_80197D30(D_801B0E14_Node *arg0);
 static s32 func_801983BC(D_801B0E14_Node *arg0);
 static s32 func_801984FC(D_801B0E14_Node *arg0);
 static void func_80198698(void);
@@ -597,7 +604,6 @@ static s32 func_8019DA0C(D_801AFFF4_Node *arg0);
 s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 s32 func_80193DF0(func_80193DF0_arg0 *arg0);
 POLY_FT3 *func_80196BF8(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
-s32 func_80197D30(D_801B0E14_Node *arg0);
 s32 func_8019AFD4(D_801B0E14_Node *arg0);
 s32 func_8019B1AC(D_801B0E14_Node *arg0);
 s32 func_8019B42C(D_801B0E14_Node *arg0);
@@ -2655,7 +2661,132 @@ static void func_801979A8(s32 arg0) {
     D_801B0F6C.pad = start;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80197D30);
+static s32 func_80197D30(D_801B0E14_Node *arg0) {
+    SVECTOR pos; // holds the rotation first, then a position
+    MATRIX mtx;
+    MATRIX world;
+    VECTOR vec; // holds the scale first, then a direction
+    func_8019514C_arg0 *work;
+    BattleSpritePrim *prim;
+    void *next;
+    s32 active;
+    s32 start;
+    s32 value; // used for both the vertex index and the speed, which the match needs
+    s32 i;
+    s32 j;
+
+    pos.vx = 0;
+    pos.vy = arg0->unk18;
+    pos.vz = 0;
+    RotMatrixYXZ(&pos, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    vec.vx = vec.vz = arg0->unk1C;
+    vec.vy = arg0->unk20;
+    ScaleMatrix(&mtx, &vec);
+    CompMatrix(&D_801B0E54, &mtx, &world);
+    SetRotMatrix(&world);
+    SetTransMatrix(&world);
+    active = 0;
+    if (arg0->unkC < 60) {
+        work = func_800B3698(sizeof(func_8019514C_arg0));
+        work->unk0.stream = D_8019E814;
+        work->unk0.verts = (u32 *)D_801AFD20;
+        *(s32 *)&work->unk0.r = 0; // r, g, b and the byte after them are cleared as one word
+        work->unk0.flags = EFFECT_EMIT_TWO_SIDED | EFFECT_EMIT_G_TWO_SIDED | EFFECT_EMIT_UNK2000;
+        work->unk5C = arg0->unk22 < FUNC_80194D84_COUNT ? arg0->unk22 : FUNC_80194D84_COUNT;
+        work->unk60 = FUNC_80194D84_COUNT;
+        if (arg0->unkC >= 18) {
+            work->unk60 = FUNC_80194D84_COUNT - (arg0->unkC - 18) * 2;
+            if (work->unk60 < 0) {
+                work->unk60 = 0;
+            }
+            work->unk0.flags |= EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
+            work->unk0.depth = ONE - work->unk60 * ONE / FUNC_80194D84_COUNT;
+        }
+        // storing the results of the next two draw calls through next, instead of directly in
+        // D_800FA5F0, is needed for the match
+        next = func_8019514C(work, D_800FA5E8->ot, 2, (POLY_FT4 *)D_800FA5F0);
+        D_800FA5F0 = (s32)next;
+        active++;
+        func_800B36B8(sizeof(func_8019514C_arg0));
+    }
+    CompMatrix(&D_801B0E34, &mtx, &world);
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = &D_8019DC44;
+    prim->flags = 0;
+    if (arg0->unkC < 29) {
+        ApplyMatrixSV(&world, &D_801B0F6C, &pos);
+        pos.vx += world.t[0];
+        pos.vy += world.t[1];
+        pos.vz += world.t[2];
+        prim->frame = arg0->unkC & 7;
+        func_800C96E4(&pos, 2304, -144);
+        next = func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+        D_800FA5F0 = (s32)next;
+        active++;
+    }
+    prim->anim = &D_8019DECC;
+    for (i = 0; i < D_801AFD24_COUNT; i++) {
+        if (D_801AFD24[i].unk0 & arg0->unkE) {
+            prim->frame = D_801AFD24[i].unk4;
+            func_800C96E4(&D_801AFD24[i].unk8, D_801AFD24[i].unk6, -(D_801AFD24[i].unk6 >> 4));
+            D_800FA5F0 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801AFD24[i].unk4++;
+                if ((s16)prim->nextOffset < 0) {
+                    D_801AFD24[i].unk0 = 0;
+                } else {
+                    D_801AFD24[i].unk8.vx += D_801AFD24[i].unk10;
+                    D_801AFD24[i].unk8.vy += D_801AFD24[i].unk12;
+                    D_801AFD24[i].unk8.vz += D_801AFD24[i].unk14;
+                    active++;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk18 += arg0->unk1A;
+    arg0->unk22 += 2;
+    if (arg0->unkC >= 0 && arg0->unkC < 31) {
+        start = D_801B0F6C.pad;
+        for (i = 0; i < 3; i++) {
+            for (j = 0; j < D_801AFD24_COUNT; j++) {
+                if (D_801AFD24[j].unk0 == 0) {
+                    break;
+                }
+            }
+            if (j >= D_801AFD24_COUNT) {
+                break;
+            }
+            D_801AFD24[j].unk0 = arg0->unkE;
+            D_801AFD24[j].unk4 = 0;
+            D_801AFD24[j].unk6 = rand() % 768 + 1024;
+            value = start + rand() % (D_801AFD20_COUNT - start);
+            ApplyMatrixSV(&world, &D_801AFD20[value], &D_801AFD24[j].unk8);
+            D_801AFD24[j].unk8.vx += world.t[0];
+            D_801AFD24[j].unk8.vy += world.t[1];
+            D_801AFD24[j].unk8.vz += world.t[2];
+            vec.vx = rand() % 4096 - 2048;
+            vec.vy = rand() % 4096 - 2048;
+            vec.vz = rand() % 4096 - 2048;
+            VectorNormal(&vec, &vec);
+            value = rand() % 40 + 30;
+            D_801AFD24[j].unk10 = value * vec.vx >> 12;
+            D_801AFD24[j].unk12 = value * vec.vy >> 12;
+            D_801AFD24[j].unk14 = value * vec.vz >> 12;
+        }
+    }
+    arg0->unkC++;
+    if (arg0->unkC < 60 || active != 0) {
+        return 0;
+    }
+    return 2;
+}
 
 static s32 func_801983BC(D_801B0E14_Node *arg0) {
     D_801B0E14_Node *task;
