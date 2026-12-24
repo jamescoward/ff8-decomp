@@ -261,6 +261,17 @@ typedef union {
     MATRIX *mtx;
 } func_8019F858_from;
 
+// func_801947C0 builds a matrix at 0x80 from the one at 0xE0 and scales it by the vector at 0x60. D_801B550C_Struct
+// has a pointer at 0x60, and its unk80, unk90, unkD0 and unkF0 each cover only part of a matrix.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x60];
+    /** 0x60 */ VECTOR unk60;
+    /** 0x70 */ u8 pad70[0x10];
+    /** 0x80 */ MATRIX unk80;
+    /** 0xA0 */ u8 padA0[0x40];
+    /** 0xE0 */ MATRIX unkE0;
+} func_801947C0_view;
+
 static void func_8019008C(EffectAnimSet *arg0);
 static void func_801900DC(void);
 static void func_801900F0(void);
@@ -304,6 +315,7 @@ D_801B5528_Struct_UnkD0 *func_80191D04(s32 arg0);
 MATRIX *func_80192794(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX *arg3);
 s32 func_80192A18(VECTOR *arg0, MATRIX *arg1);
 static s32 func_80192C84(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2);
+void func_80192F30(struct EffectAttachment *arg0, MATRIX *arg1, s32 arg2, s32 arg3, s32 arg4);
 static void func_80193310(void);
 static void func_801933BC(void);
 static void func_8019365C(void);
@@ -2267,7 +2279,45 @@ void func_8019477C(void) {
 void func_801947B8(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_801947C0);
+void func_801947C0(void) {
+    D_801B5528_Struct_UnkBC_Struct *entry;
+    struct EffectAttachment *attach;
+    func_800BB1B4_arg1 *arg;
+    D_801B5528_Struct *parent;
+    func_801947C0_view *view;
+    func_801947C0_view *scaleView; // using view for the scaling too swaps registers and breaks the match
+    // The match needs these two locals shared by both calls, so value holds a pointer first and a number later.
+    s32 value;
+    s32 last;
+
+    func_801933BC();
+    func_801944FC(D_801B5528->unkB8[1].unkBCPtr);
+    entry = D_801B5528->unkB8[1].unkBCPtr;
+    arg = &entry->unk40.arg;
+    arg->unk04 = D_801B5514->unk74.structPtr;
+    value = (s32)D_801B5510->unk4C;
+    last = D_801B5514->unk7C;
+    D_801B5514->unk7C = func_800BB1B4(&entry->unk30, arg, (u32 *)value, 4, last);
+    attach = (struct EffectAttachment *)&entry->unk10;
+    if (entry->unk2 & D_801B5528_STRUCT_UNKBC_UNK2_FLAG_4) {
+        parent = func_801911DC(D_801B5528->unk9C);
+        func_80191440(&parent->unk8C, 0);
+        view = (func_801947C0_view *)D_801B550C;
+        func_801915C0(&view->unk80, &view->unkE0);
+        scaleView = (func_801947C0_view *)D_801B550C;
+        scaleView->unk60.vx = D_801B5528->unk8C.vx << 4;
+        scaleView->unk60.vy = D_801B5528->unk8C.vy << 4;
+        scaleView->unk60.vz = D_801B5528->unk8C.vz << 4;
+        ScaleMatrix(&scaleView->unk80, &scaleView->unk60);
+        view = (func_801947C0_view *)D_801B550C;
+        view->unk80.t[0] = parent->unk94.vx;
+        view->unk80.t[1] = parent->unk94.vy;
+        view->unk80.t[2] = parent->unk94.vz;
+        value = entry->unk7C[0];
+        last = entry->unk7C[1];
+        func_80192F30(attach, &view->unk80, value, last, 128);
+    }
+}
 
 void func_80194938(void) {
 }
