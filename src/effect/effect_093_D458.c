@@ -130,7 +130,10 @@ INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_D458", func_801ADE50);
 
 INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_D458", func_801ADED8);
 
-INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_D458", func_801ADF98);
+void func_801ADF98(EffectEntity *entity, s16 arg1) {
+    entity->unk136 = 0;
+    func_800BCF6C(&entity->unk090, &entity->unk090.unk00C, arg1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_D458", func_801ADFCC);
 

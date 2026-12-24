@@ -308,7 +308,9 @@ typedef struct EffectEntity {
     /** 0x80 */ s16 unk080;
     /** 0x82 */ u8 pad082[0x8C - 0x82];
     /** 0x8C */ s16 unk08C;
-    /** 0x8E */ u8 pad08E[0xC4 - 0x8E];
+    /** 0x8E */ u8 pad08E[2];
+    /** 0x90 */ struct EffectAttachment unk090;
+    /** 0xA4 */ u8 pad0A4[0xC4 - 0xA4];
     /* 0xC4 */ s16 unk0C4;
     /* 0xC6 */ u8 pad0C6[0x110 - 0xC6];
     /** 0x110 */ EffectEntityUnk110 *unk110;
@@ -323,7 +325,9 @@ typedef struct EffectEntity {
     /** 0x12E */ u16 unk12E;
     /** 0x130 */ u16 unk130;
     /** 0x132 */ s16 unk132;
-} EffectEntity; /* >= 0x134 */
+    /** 0x134 */ u8 pad134[2];
+    /** 0x136 */ s16 unk136;
+} EffectEntity; /* >= 0x138 */
 
 /** @brief One step of an effect script: the handler for a single @c pc value. */
 typedef void (*EffectHandler)(EffectEntity *);
