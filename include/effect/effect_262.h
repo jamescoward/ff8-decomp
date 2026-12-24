@@ -631,8 +631,7 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ s32 unk0;
-    /** 0x04 */ SVECTOR unk4;
-    /** 0x0C */ SVECTOR unkC;
+    /** 0x04 */ u8 pad4[0x10];
 } D_801E2354_Struct;
 
 extern s32 D_801AF228[D_801AF228_COUNT];
@@ -696,6 +695,6 @@ void func_801A3A60(void);
 void func_801A87F8(void);
 void func_801A4258(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
 void func_801A40B8(void);
-void func_801A430C(u16 *arg0, u16 *arg1);
+void func_801A430C(s16 *arg0, s16 *arg1);
 
 #endif

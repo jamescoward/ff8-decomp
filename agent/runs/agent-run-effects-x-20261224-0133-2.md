@@ -27,15 +27,16 @@ Effects lane, track x, Opus only. This is the second part of the run that starte
   effect_077 func_801A0A6C, effect_236 func_801A5DC0) matched too, but the portability gate stopped them because of
   findings in the orchestrator's own commits, which lacked includes. Those were fixed and the four functions went in.
   No flash or Fable run to compare, no hint rounds.
-- In all, 115 functions went from asm to C and 6 to NON_MATCHING. The orchestrator wrote 99 of the 115 by hand, copies included.
+- In all, 113 functions went from asm to C and 5 to NON_MATCHING. The orchestrator wrote 97 of the 113 by hand, copies included.
 - func_801A86F0 (effect_228) is stuck one instruction off; its last try was stopped when the run ended.
 - Match rate by size, driver only: under 0x100, 3 of 3; 0x100 to 0x300, 12 of 12; larger, 1 of 1 (0x790). The four above count as matched.
 - Review rejections: Opus fixed the findings of 5 driver matches before review accepted them. The orchestrator's functions had
   three Opus subagent reviews against agent/review.md. The most common findings were countdown loops and gotos with no
   comment, private types that a shared header already has, second prototypes, and calls with no prototype in scope.
   All were fixed.
-- func_801A32F8 (effect_118) compiles to the original without a return at its end. It is NON_MATCHING with `return 0`, because a
-  native port would return garbage.
+- Three functions match but were left as asm for a person, because the final checks need a line only a person may add:
+  func_801A5AD8 (effect_261) and func_801A430C (effect_262), an arg_check.txt line for their call of func_800C7134, and
+  func_801A32F8 (effect_118), which never sets its return value, an undefined-return line in equiv.txt.
 - Cost of this part: workers $27.69, review $6.83, $34.52 in all; $2.16 per function a worker matched. The orchestrator's own
   work isn't in it.
 - Port: 0 functions on the port's path have no C, and none of this part's functions is on it. The port's host build was

@@ -22,9 +22,10 @@
   "attempts": 0,
   "model": "opus",
   "notes": [
-   "The C compiles to the original byte for byte without its last line. The original never sets a return value and func_800B36B8 leaves an aligned address in $v0, which the caller reads as 0. The C returns 0, because a native port would return garbage, and that adds an instruction."
+   "The C compiles to the original byte for byte without its last line. The original never sets a return value and func_800B36B8 leaves an aligned address in $v0, which the caller reads as 0. The C returns 0, because a native port would return garbage, and that adds an instruction.",
+   "for a person: the C matches, but the original never sets a return value. func_800B36B8 leaves an aligned address in $v0, which the caller reads as 0. Without a return a native port gets garbage, and with return 0 equiv.py differs, so it needs an undefined-return line in config/portability/equiv.txt."
   ],
-  "status": "nonmatching",
+  "status": "skipped",
   "updated": "2026-12-24"
  }
 }
