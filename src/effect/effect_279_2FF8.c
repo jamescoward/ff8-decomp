@@ -11,6 +11,7 @@
 #include "psxsdk/inline_c.h"
 #include "effect/effect_279_20E0.h"
 #include "effect/lib/rot.h"
+#include "effect/lib/pose.h"
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -54,10 +55,7 @@ typedef struct {
 
 typedef struct func_801A3108_entry {
     /** 0x00 */ SVECTOR unk0;
-    /** 0x08 */ s16 unk8;
-    /** 0x0A */ s16 unkA;
-    /** 0x0C */ s16 unkC;
-    /** 0x0E */ s16 unkE;
+    /** 0x08 */ SVECTOR unk8;
     /** 0x10 */ DVECTOR unk10;
     /** 0x14 */ s16 unk14;
     /** 0x16 */ u8 pad16[0x2];
@@ -129,6 +127,9 @@ extern SVECTOR D_801B1744[8][3];
 extern SVECTOR D_801B1804[8][3];
 extern SVECTOR D_801B18C4[8][3];
 extern SVECTOR D_801B1984;
+extern EffectPoseModel D_801AA6A0;
+extern EffectPoseModel D_801AB3C8;
+extern u16 D_801B0728[];
 
 s32 func_801A46F0(func_801A46F0_arg0 *arg0);
 s32 func_801A4EE8(func_801A4EE8_arg0 *arg0);
@@ -312,7 +313,7 @@ func_801A3108_entry *func_801A3548(SVECTOR *arg0) {
 
 found:
     entry->unk0 = *arg0;
-    entry->unkE = 2;
+    entry->unk8.pad = 2;
     entry->unk20 = 0x200;
     entry->unk22 = 0x300;
     entry->unk24 = NULL;
@@ -324,7 +325,154 @@ s32 func_801A35E4(void) {
     return D_801AC5A0 = (D_801AC5A0 * 128 - D_801AC5A0 - D_801AC5A0 - D_801AC5A0 + 14) & 0x7FFF;
 }
 
-INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A3610);
+s32 func_801A3610(func_801A3610_arg0 *arg0) {
+    SVECTOR pos;
+    SVECTOR unused; // the original stack frame has room for it
+    VECTOR scale;
+    SVECTOR target;
+    SVECTOR speed;
+    func_801A3108_entry *entry;
+    func_801A3108_entry *branch;
+    func_801A309C_arg0 *task;
+    func_801A2FF8_arg0 *sprite;
+    s16 size;
+    s32 i;
+
+    for (i = 8; i != 0; i--) {
+        if (arg0->unk18.pad < 0x1000) {
+            arg0->unk18.pad += arg0->unk20.pad;
+            arg0->unk18.vx += arg0->unk28.vx;
+            arg0->unk18.vy += arg0->unk28.vy;
+            arg0->unk18.vz += arg0->unk28.vz;
+            arg0->unk28.vx += (func_801A35E4() & 0x7F) - 0x40;
+            arg0->unk28.vy += (func_801A35E4() & 0x7F) - 0x40;
+            arg0->unk28.vz += (func_801A35E4() & 0x7F) - 0x40;
+            if (func_801A35E4() < 0x1000) {
+                arg0->unk18.vx += (func_801A35E4() & 0x1FF) - 0x100;
+                arg0->unk18.vy += (func_801A35E4() & 0x1FF) - 0x100;
+                arg0->unk18.vz += (func_801A35E4() & 0x1FF) - 0x100;
+            }
+            if (arg0->unk18.pad >= 0x1000) {
+                if (arg0->unk28.pad < 0) {
+                    if (arg0->unk20.vy >= 0) {
+                        task = func_800B2A84(&D_801AC538, func_801A309C);
+                        if (task != NULL) {
+                            effectPoseInit(&D_801AB3C8, task->unk2C, 0x88);
+                            size = (rand() & 0xFFF) + 0x800;
+                        place:
+                            scale.vx = arg0->unk20.vx - D_801AC514->pos.vx;
+                            scale.vz = arg0->unk20.vz - D_801AC514->pos.vz;
+                            scale.vy = 0;
+                            func_800B51F8(&scale, &task->unkC);
+                            task->unkC.t[0] = arg0->unk20.vx;
+                            task->unkC.t[1] = arg0->unk20.vy;
+                            task->unkC.t[2] = arg0->unk20.vz;
+                            if (size != 0x1000) {
+                                scale.vx = scale.vy = scale.vz = size;
+                                ScaleMatrix(&task->unkC, &scale);
+                            }
+                        }
+                    } else {
+                        sprite = func_800B2A84(&D_801AC518, func_801A2FF8);
+                        if (sprite != NULL) {
+                            sprite->unkC = arg0->unk20;
+                            sprite->unkC.pad = 0;
+                        }
+                    }
+                } else if (arg0->unkE != 0) {
+                    task = func_800B2A84(&D_801AC528, func_801A309C);
+                    if (task != NULL) {
+                        effectPoseInit(&D_801AA6A0, task->unk2C, sizeof(task->unk2C));
+                        size = 0x1000;
+                        goto place;
+                    }
+                }
+                arg0->unk18.pad = 0x1000;
+                pos = arg0->unk20;
+            } else {
+                gte_lddp(0x1000 - arg0->unk18.pad);
+                gte_ldsv(&arg0->unk18);
+                gte_gpf1();
+                gte_lddp(arg0->unk18.pad);
+                gte_ldsv(&arg0->unk20);
+                gte_gpl1();
+                gte_stsv(&pos);
+            }
+            entry = func_801A3548(&pos);
+            if (entry == NULL) {
+                arg0->unk18.pad = 0x1000;
+            } else {
+                arg0->unk14->unk24 = entry;
+                arg0->unk14 = entry;
+                gte_lddp(D_801B0728[(arg0->unk18.pad >> 1) & 0xFFF]);
+                gte_ldsv(&arg0->unk30);
+                gte_gpf1();
+                arg0->unkC++;
+                gte_stsv(&entry->unk8);
+                if (arg0->unk18.pad < 0xC00 && func_801A35E4() < arg0->unk28.pad << 13) {
+                    target.vx = arg0->unk20.vx + (func_801A35E4() & 0xFFF) - 0x800;
+                    target.vy = arg0->unk20.vy + (func_801A35E4() & 0x7FF) - 0x400;
+                    target.vz = arg0->unk20.vz + (func_801A35E4() & 0x1FF) + 0x100;
+                    speed.vx = arg0->unk28.vx + (func_801A35E4() & 0x1FF) - 0x100;
+                    speed.vy = arg0->unk28.vy + (func_801A35E4() & 0x1FF) - 0x100;
+                    speed.vz = arg0->unk28.vz + (func_801A35E4() & 0x1FF) - 0x100;
+                    branch = func_801A3D24(&speed, &pos, &target, &arg0->unk30, -1, arg0->unk18.pad, 0x200, 0, -1);
+                    if (branch != NULL) {
+                        branch->unk8 = entry->unk8;
+                    }
+                    arg0->unk28.pad--;
+                }
+            }
+        }
+    }
+    entry = arg0->unk10;
+    do {
+        if (entry->unk20 > 0) {
+            entry->unk20 += entry->unk22;
+            if (entry->unk20 <= 0) {
+                entry->unk20 = 0;
+            } else if (entry->unk8.pad == 0 || entry->unk22 > 0) {
+                if (entry->unk22 >= -0x17F) {
+                    entry->unk22 -= 0x140;
+                }
+            } else {
+                entry->unk8.pad--;
+            }
+        }
+        entry = entry->unk24;
+    } while (entry != NULL);
+    entry = arg0->unk10;
+    do {
+        gte_ldv0(&entry->unk0);
+        gte_rtps();
+        gte_stsxy(&entry->unk10);
+        gte_stszotz(&entry->unk14);
+        entry = entry->unk24;
+    } while (entry != NULL);
+    if (arg0->unkC >= 2) {
+        func_801A334C(arg0->unk10, arg0->unkC);
+    }
+    entry = arg0->unk10;
+    do {
+        entry->unk0.vx += entry->unk8.vx;
+        entry->unk0.vy += entry->unk8.vy;
+        entry->unk0.vz += entry->unk8.vz;
+        entry = entry->unk24;
+    } while (entry != NULL);
+next:
+    entry = arg0->unk10;
+    if (entry->unk20 == 0 && entry->unk24->unk20 == 0) {
+        D_801AC5A4->unk7A68 = entry;
+        entry->unk0.pad = -1;
+        arg0->unk10 = entry->unk24;
+        arg0->unkC--;
+        if (arg0->unkC >= 2) {
+            goto next;
+        }
+        return 2;
+    }
+    return 0;
+}
 
 func_801A3108_entry *func_801A3D24(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8) {
     func_801A3108_entry *entry = func_801A3548(arg1);
@@ -344,7 +492,7 @@ func_801A3108_entry *func_801A3D24(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, 
             task->unkC = 1;
             task->unkE = arg7;
             if (arg3 == NULL) {
-                entry->unk8 = entry->unkA = entry->unkC = 0;
+                entry->unk8.vx = entry->unk8.vy = entry->unk8.vz = 0;
                 task->unk30.vx = (func_801A35E4() & 0xFF) - 0x80;
                 task->unk30.vy = (func_801A35E4() & 0xFF) - 0x80;
                 task->unk30.vz = (func_801A35E4() & 0xFF) - 0x80;
