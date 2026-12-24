@@ -28,7 +28,7 @@ Effects lane, track x, Opus only. This is the second part of the run that starte
   findings in the orchestrator's own commits, which lacked includes. Those were fixed and the four functions went in.
   No flash or Fable run to compare, no hint rounds.
 - In all, 115 functions went from asm to C and 6 to NON_MATCHING. The orchestrator wrote 99 of the 115 by hand, copies included.
-- effect_227 to effect_228: the driver was still working on func_801A86F0 (effect_228) when the run ended.
+- func_801A86F0 (effect_228) is stuck one instruction off; its last try was stopped when the run ended.
 - Match rate by size, driver only: under 0x100, 3 of 3; 0x100 to 0x300, 12 of 12; larger, 1 of 1 (0x790). The four above count as matched.
 - Review rejections: Opus fixed the findings of 5 driver matches before review accepted them. The orchestrator's functions had
   three Opus subagent reviews against agent/review.md. The most common findings were countdown loops and gotos with no
