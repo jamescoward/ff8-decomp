@@ -25,6 +25,8 @@ extern s32 D_801B0F5C;
 
 extern MATRIX *D_801B0F7C;
 
+extern SVECTOR D_801B0F6C;
+
 extern s16 D_801B0F82[]; // indexed from 1
 
 typedef struct {
@@ -186,6 +188,7 @@ static POLY_FT3 *func_801972CC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, PO
 static void func_801975BC(func_80196BB4_arg0 *arg0);
 static POLY_FT3 *func_8019788C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80197984(MATRIX *arg0);
+static s32 func_801983BC(D_801B0E14_Node *arg0);
 static void func_80198698(void);
 static s32 func_80198BE4(D_801B0E14_Node *arg0);
 static void func_8019A0C8(void);
@@ -210,6 +213,8 @@ void func_80196928(func_80196BB4_arg0 *arg0, s32 *arg1);
 POLY_FT3 *func_80196BF8(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 void func_80197354(func_80196BB4_arg0 *arg0, s32 *arg1);
 POLY_FT3 *func_80197600(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+void func_801979A8(s32 arg0);
+s32 func_80197D30(D_801B0E14_Node *arg0);
 s32 func_801984FC(D_801B0E14_Node *arg0);
 s32 func_80198714(D_801B0E14_Node *arg0);
 s32 func_80198A28(D_801B0E14_Node *arg0);
@@ -700,7 +705,36 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801979A8);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80197D30);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801983BC);
+static s32 func_801983BC(D_801B0E14_Node *arg0) {
+    D_801B0E14_Node *task;
+    s32 value;
+    s32 i;
+
+    value = arg0->unkE < 36 ? arg0->unkE : 36;
+    func_801979A8(value);
+    if (arg0->unkC == 0) {
+        value = rand() % ONE;
+        for (i = 0; i < 4; i++) {
+            task = func_800B2A84(&D_801B0E14, func_80197D30);
+            task->unkC = 0;
+            task->unkE = 1 << i;
+            task->unk10.vx = task->unk10.vy = 0;
+            task->unk10.vz = 0;
+            task->unk18 = value + i * 1024;
+            task->unk1A = 60;
+            task->unk1C = 4096;
+            task->unk20 = 6144;
+            task->unk22 = 0;
+        }
+        D_801B0F6C.vy = -9999;
+    }
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkE += 2;
+    arg0->unkC++;
+    return (arg0->unkC > 59) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801984FC);
 
