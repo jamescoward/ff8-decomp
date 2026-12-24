@@ -29,6 +29,8 @@
 #define FUNC_801A4DBC_VALUE_3C000000 0x3C000000
 #define FUNC_801A4DBC_MASK_3FFC 0x3FFC
 #define FUNC_801A4DBC_FLAG_10 0x10
+#define FUNC_801A7384_VALUE_24000000 0x24000000
+#define FUNC_801A7720_VALUE_2C000000 0x2C000000
 
 typedef union {
     func_801A4B20_arg0 *list;
@@ -172,11 +174,9 @@ typedef struct {
     /** 0x1E */ s16 unk1E;
     /** 0x20 */ s16 unk20;
     /** 0x22 */ s16 unk22;
-    /** 0x24 */ s16 unk24;
-    /** 0x26 */ s16 unk26;
-    /** 0x28 */ s16 unk28;
-    /** 0x2A */ s16 unk2A;
-    /** 0x2C */ u8 pad2C[0x4];
+    /** 0x24 */ SVECTOR unk24;
+    /** 0x2C */ s8 unk2C;
+    /** 0x2D */ u8 pad2D[0x3];
 } func_801A7004_arg0;
 
 typedef struct {
@@ -393,6 +393,7 @@ func_801A47FC_quad *func_801A47FC(func_801A47FC_arg0 *arg0, func_800BB368_out *a
 func_801A4B20_triangle *func_801A4B20(func_801A4B20_arg0 *arg0, func_800BB368_out *arg1, s32 *arg2);
 func_801A4DBC_quad *func_801A4DBC(func_801A4DBC_arg0 *arg0, func_800BB368_out *arg1, u8 *arg2);
 static void func_801A1AA8(s32 arg0);
+void func_801A7B44(func_801A7004_arg0 *arg0);
 void func_801A1BC4(s32 arg0);
 static void func_801A1C64(s32 arg0, s32 arg1, s32 arg2);
 static void func_801A15C0(MATRIX *arg0, MATRIX *arg1);
@@ -3225,9 +3226,9 @@ next:
             x /= 3;
             y /= 3;
             z /= 3;
-            arg0->unk24 = x;
-            arg0->unk26 = y;
-            arg0->unk28 = z;
+            arg0->unk24.vx = x;
+            arg0->unk24.vy = y;
+            arg0->unk24.vz = z;
             arg0->unk0 = x << 8;
             arg0->unk4 = y << 8;
             arg0->unk8 = z << 8;
@@ -3235,7 +3236,7 @@ next:
             y -= D_801D7510->unkF0.vec.vy;
             z -= D_801D7510->unkF0.vec.vz;
             distance = SquareRoot0(x * x + y * y);
-            arg0->unk2A = SquareRoot0(distance * distance + z * z);
+            arg0->unk24.pad = SquareRoot0(distance * distance + z * z);
             triangle++;
             arg0++;
         }
@@ -3266,9 +3267,9 @@ next:
             x /= 4;
             y /= 4;
             z /= 4;
-            arg0->unk24 = x;
-            arg0->unk26 = y;
-            arg0->unk28 = z;
+            arg0->unk24.vx = x;
+            arg0->unk24.vy = y;
+            arg0->unk24.vz = z;
             arg0->unk0 = x << 8;
             arg0->unk4 = y << 8;
             arg0->unk8 = z << 8;
@@ -3276,7 +3277,7 @@ next:
             y -= D_801D7510->unkF0.vec.vy;
             z -= D_801D7510->unkF0.vec.vz;
             distance = SquareRoot0(x * x + y * y);
-            arg0->unk2A = SquareRoot0(distance * distance + z * z);
+            arg0->unk24.pad = SquareRoot0(distance * distance + z * z);
             arg0->unk18 = arg0->unk1A = arg0->unk1C = 0;
             quad++;
             arg0++;
@@ -3287,9 +3288,176 @@ next:
     return total;
 }
 
-INCLUDE_ASM("asm/ovl/effect_075/nonmatchings/effect_075", func_801A7384);
+#ifdef NON_MATCHING
+func_801A7004_arg0 *func_801A7384(func_801A7004_arg0 *arg0, func_800BB368_out *arg1, D_801D6FAC_Struct *arg2) {
+    func_801A4B20_data data;
+    func_801A4B20_arg0 *list;
+    func_801A4B20_triangle *triangle;
+    POLY_FT3 *poly;
+    SVECTOR *vertex; // The match needs one pointer for both the vertices and the colour, which is why it is cast.
+    u8 *depths;
+    s32 value;
+    s32 offset; // The match needs one variable for all the byte offsets.
 
+    list = D_801D7510->unkF0.fields.unk0.listPtr;
+    poly = (POLY_FT3 *)D_801D7518->unk7C;
+    triangle = list->unk4;
+    data.vertices = arg1;
+    depths = (u8 *)&data.vertices->unk4;
+    D_801D7510->unkF0.fields.unk0.word = list->unk2;
+    D_801D7510->unkF0.fields.unk4 =
+        (D_801D752C->unkCC & D_801D752C_STRUCT_UNKCC_FLAG_2000000) | FUNC_801A7384_VALUE_24000000;
+    D_801D7510->unkF0.fields.unk8 =
+        D_801D752C->unk8C.pad & (D_801D752C_STRUCT_UNK92_FLAG_20 | D_801D752C_STRUCT_UNK92_FLAG_40);
+    D_801D7510->unkD0.parts.unk1C = GET_OFFSET(u8, arg2, arg2->unk14);
+    while (D_801D7510->unkF0.fields.unk0.word > 0) {
+        if (arg0->unk2C != 0) {
+            if (arg0->unk2C > 0) {
+                func_801A7B44(arg0);
+                // The match needs the pointer added first; GET_OFFSET adds the offset first.
+                offset = triangle->unkA;
+                vertex = (SVECTOR *)(D_801D7510->unkD0.parts.unk1C + offset);
+                D_801D7510->unkC0.sv.vx = vertex->vx - arg0->unk24.vx;
+                D_801D7510->unkC0.sv.vy = vertex->vy - arg0->unk24.vy;
+                D_801D7510->unkC0.sv.vz = vertex->vz - arg0->unk24.vz;
+                offset = triangle->unkC;
+                vertex = (SVECTOR *)(D_801D7510->unkD0.parts.unk1C + offset);
+                D_801D7510->unkC8.vx = vertex->vx - arg0->unk24.vx;
+                D_801D7510->unkC8.vy = vertex->vy - arg0->unk24.vy;
+                D_801D7510->unkC8.vz = vertex->vz - arg0->unk24.vz;
+                offset = triangle->unkE;
+                vertex = (SVECTOR *)(D_801D7510->unkD0.parts.unk1C + offset);
+                D_801D7510->unkD0.parts.unk0.vx = vertex->vx - arg0->unk24.vx;
+                D_801D7510->unkD0.parts.unk0.vy = vertex->vy - arg0->unk24.vy;
+                D_801D7510->unkD0.parts.unk0.vz = vertex->vz - arg0->unk24.vz;
+                value = RotTransPers3(&D_801D7510->unkC0.sv, &D_801D7510->unkC8, &D_801D7510->unkD0.parts.unk0,
+                                      (s32 *)&poly->x0, (s32 *)&poly->x1, (s32 *)&poly->x2,
+                                      &D_801D7510->unkF0.fields.unkC.word, &D_801D7510->unkF0.fields.unkC.word);
+                value = value * 3 * 4;
+                vertex = (SVECTOR *)&D_801D7510->unk64.wordPtr[arg0->unk2C];
+                *(s32 *)&poly->r0 = *(s32 *)vertex | D_801D7510->unkF0.fields.unk4;
+                arg0->unk2C--;
+            } else {
+                *(s32 *)&poly->x0 = *(s32 *)&data.bytes[triangle->unkA];
+                *(s32 *)&poly->x1 = *(s32 *)&data.bytes[triangle->unkC];
+                *(s32 *)&poly->x2 = *(s32 *)&data.bytes[triangle->unkE];
+                value = *(u16 *)(depths + triangle->unkA);
+                value += *(u16 *)(depths + triangle->unkC);
+                value += *(u16 *)(depths + triangle->unkE);
+                *(s32 *)&poly->r0 = triangle->unk0 | D_801D7510->unkF0.fields.unk4;
+            }
+            setlen(poly, 7);
+            poly->tpage = triangle->unk12 | D_801D7510->unkF0.fields.unk8;
+            poly->clut = triangle->unk10;
+            *(u16 *)&poly->u0 = triangle->unk4;
+            *(u16 *)&poly->u1 = triangle->unk6;
+            *(u16 *)&poly->u2 = triangle->unk8;
+            offset = value / 3;
+            offset = (offset >> 4) * sizeof(u32);
+            AddPrim(GET_OFFSET(u32, D_801D7514->unk4C, offset), poly);
+            poly++;
+        }
+        triangle++;
+        arg0++;
+        D_801D7510->unkF0.fields.unk0.word--;
+    }
+    D_801D7518->unk7C = (s32)poly;
+    D_801D7510->unkF0.fields.unk0.listPtr = (func_801A4B20_arg0 *)triangle;
+    return arg0;
+}
+#else
+INCLUDE_ASM("asm/ovl/effect_075/nonmatchings/effect_075", func_801A7384);
+#endif
+
+#ifdef NON_MATCHING
+func_801A7004_arg0 *func_801A7720(func_801A7004_arg0 *arg0, func_800BB368_out *arg1, D_801D6FAC_Struct *arg2) {
+    func_801A4B20_data data;
+    func_801A7720_list *list;
+    func_801A7720_quad *quad;
+    POLY_FT4 *poly;
+    SVECTOR *vertex; // The match needs one pointer for both the vertices and the colour, which is why it is cast.
+    u8 *depths;
+    s32 value;
+    s32 offset; // The match needs one variable for all the byte offsets.
+
+    list = D_801D7510->unkF0.fields.unk0.quadListPtr;
+    poly = (POLY_FT4 *)D_801D7518->unk7C;
+    quad = list->unk4;
+    data.vertices = arg1;
+    depths = (u8 *)&data.vertices->unk4;
+    D_801D7510->unkF0.fields.unk0.word = list->unk2;
+    D_801D7510->unkF0.fields.unk4 =
+        (D_801D752C->unkCC & D_801D752C_STRUCT_UNKCC_FLAG_2000000) | FUNC_801A7720_VALUE_2C000000;
+    D_801D7510->unkF0.fields.unk8 =
+        D_801D752C->unk8C.pad & (D_801D752C_STRUCT_UNK92_FLAG_20 | D_801D752C_STRUCT_UNK92_FLAG_40);
+    D_801D7510->unkD0.parts.unk1C = GET_OFFSET(u8, arg2, arg2->unk14);
+    while (D_801D7510->unkF0.fields.unk0.word > 0) {
+        if (arg0->unk2C != 0) {
+            if (arg0->unk2C > 0) {
+                func_801A7B44(arg0);
+                // The match needs the pointer added first; GET_OFFSET adds the offset first.
+                offset = quad->unkC;
+                vertex = (SVECTOR *)(D_801D7510->unkD0.parts.unk1C + offset);
+                D_801D7510->unkC0.sv.vx = vertex->vx - arg0->unk24.vx;
+                D_801D7510->unkC0.sv.vy = vertex->vy - arg0->unk24.vy;
+                D_801D7510->unkC0.sv.vz = vertex->vz - arg0->unk24.vz;
+                offset = quad->unkE;
+                vertex = (SVECTOR *)(D_801D7510->unkD0.parts.unk1C + offset);
+                D_801D7510->unkC8.vx = vertex->vx - arg0->unk24.vx;
+                D_801D7510->unkC8.vy = vertex->vy - arg0->unk24.vy;
+                D_801D7510->unkC8.vz = vertex->vz - arg0->unk24.vz;
+                offset = quad->unk10;
+                vertex = (SVECTOR *)(D_801D7510->unkD0.parts.unk1C + offset);
+                D_801D7510->unkD0.parts.unk0.vx = vertex->vx - arg0->unk24.vx;
+                D_801D7510->unkD0.parts.unk0.vy = vertex->vy - arg0->unk24.vy;
+                D_801D7510->unkD0.parts.unk0.vz = vertex->vz - arg0->unk24.vz;
+                offset = quad->unk12;
+                vertex = (SVECTOR *)(D_801D7510->unkD0.parts.unk1C + offset);
+                D_801D7510->unkD0.parts.unk8.vx = vertex->vx - arg0->unk24.vx;
+                D_801D7510->unkD0.parts.unk8.vy = vertex->vy - arg0->unk24.vy;
+                D_801D7510->unkD0.parts.unk8.vz = vertex->vz - arg0->unk24.vz;
+                value = RotTransPers4(&D_801D7510->unkC0.sv, &D_801D7510->unkC8, &D_801D7510->unkD0.parts.unk0,
+                                      &D_801D7510->unkD0.parts.unk8, (s32 *)&poly->x0, (s32 *)&poly->x1,
+                                      (s32 *)&poly->x2, (s32 *)&poly->x3, &D_801D7510->unkF0.fields.unkC.word,
+                                      &D_801D7510->unkF0.fields.unkC.word);
+                value = value * 4 * 4;
+                vertex = (SVECTOR *)&D_801D7510->unk64.wordPtr[arg0->unk2C];
+                *(s32 *)&poly->r0 = *(s32 *)vertex | D_801D7510->unkF0.fields.unk4;
+                arg0->unk2C--;
+            } else {
+                *(s32 *)&poly->x0 = *(s32 *)&data.bytes[quad->unkC];
+                *(s32 *)&poly->x1 = *(s32 *)&data.bytes[quad->unkE];
+                *(s32 *)&poly->x2 = *(s32 *)&data.bytes[quad->unk10];
+                *(s32 *)&poly->x3 = *(s32 *)&data.bytes[quad->unk12];
+                value = *(u16 *)(depths + quad->unkC);
+                value += *(u16 *)(depths + quad->unkE);
+                value += *(u16 *)(depths + quad->unk10);
+                value += *(u16 *)(depths + quad->unk12);
+                *(s32 *)&poly->r0 = quad->unk0 | D_801D7510->unkF0.fields.unk4;
+            }
+            setlen(poly, 9);
+            poly->tpage = quad->unk16 | D_801D7510->unkF0.fields.unk8;
+            poly->clut = quad->unk14;
+            *(u16 *)&poly->u0 = quad->unk4;
+            *(u16 *)&poly->u1 = quad->unk6;
+            *(u16 *)&poly->u2 = quad->unk8;
+            *(u16 *)&poly->u3 = quad->unkA;
+            offset = value / 4;
+            offset = (offset >> 4) * sizeof(u32);
+            AddPrim(GET_OFFSET(u32, D_801D7514->unk4C, offset), poly);
+            poly++;
+        }
+        quad++;
+        arg0++;
+        D_801D7510->unkF0.fields.unk0.word--;
+    }
+    D_801D7518->unk7C = (s32)poly;
+    D_801D7510->unkF0.fields.unk0.quadListPtr = (func_801A7720_list *)quad;
+    return arg0;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_075/nonmatchings/effect_075", func_801A7720);
+#endif
 
 void func_801A7B44(func_801A7004_arg0 *arg0) {
     s32 x;

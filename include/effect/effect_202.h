@@ -276,6 +276,7 @@ typedef struct {
 typedef union {
     s32 word;
     s16 half[2];
+    s32 *wordPtr;
     s16 *ptr;
     u16 *halfPtr;
     D_801BBE1C_Struct_UnkB8_Struct *structPtr;
@@ -379,6 +380,7 @@ typedef struct {
 #define D_801BBE1C_STRUCT_UNKCC_MASK_FFFFFF 0xFFFFFF
 #define D_801BBE1C_STRUCT_UNKCC_MASK_FF000000 0xFF000000
 #define D_801BBE1C_STRUCT_UNKDE_MASK_3 0x3
+#define D_801BBE1C_STRUCT_UNKDE_FLAG_20 0x20
 
 #define D_801BBF2C_COUNT 4
 #define D_801BBF2C_WORDS_COUNT 8
@@ -575,7 +577,10 @@ typedef struct {
         s32 word;
         u16 *halfPtr;
     } unk64;
-    /** 0x68 */ RECT *unk68;
+    /** 0x68 */ union {
+        s32 word;
+        RECT *rectPtr;
+    } unk68;
     /** 0x6C */ s32 unk6C;
     /** 0x70 */ s32 unk70;
     /** 0x74 */ u8 pad74[0x4];

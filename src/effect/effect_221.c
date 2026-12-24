@@ -32,7 +32,9 @@ typedef struct {
             /** 0x02 */ s16 unk2;
         } halves;
     } unk0;
-    /** 0x04 */ u8 pad4[0x6];
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ s16 unk8;
     /** 0x0A */ s16 unkA;
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
@@ -57,6 +59,55 @@ typedef struct {
     /** 0x0C */ u8 padC[0x8];
     /** 0x14 */ func_801A9CF0_arg0 unk14[0];
 } func_801A9640_arg0;
+
+// Each entry's first word and its last six bytes are cleared as words before the fields are filled in.
+typedef union {
+    func_801A9CF0_arg0 fields;
+    s32 words[sizeof(func_801A9CF0_arg0) / sizeof(s32)];
+} func_801A9130_entry;
+
+// func_801A9130 allocates this block and keeps it in unkB8[1], where other functions keep a
+// D_801C5FC0_Struct_UnkBC_Struct with other fields at the same offsets.
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ u8 pad8[0x2];
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s32 *unkC;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ func_801A9130_entry unk14[0];
+} func_801A9130_block;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x70];
+    /** 0x70 */ s32 unk70;
+    /** 0x74 */ s32 unk74;
+    /** 0x78 */ u8 pad78[0x4];
+    /** 0x7C */ s32 unk7C;
+    /** 0x80 */ s32 unk80;
+    /** 0x84 */ u8 pad84[0x4];
+    /** 0x88 */ D_801C5FC0_Struct *unk88;
+    /** 0x8C */ u8 pad8C[0x4];
+    /** 0x90 */ s32 unk90;
+    /** 0x94 */ u8 pad94[0x2C];
+    /** 0xC0 */ MATRIX unkC0;
+    /** 0xE0 */ VECTOR unkE0;
+    /** 0xF0 */ s32 unkF0;
+    /** 0xF4 */ SVECTOR *unkF4;
+    /** 0xF8 */ s32 unkF8;
+    /** 0xFC */ s32 unkFC;
+} func_801A9130_view;
+
+// Sharing one local for the triangle count, the matrix and the vertices read brings the registers closer to the
+// original.
+typedef union {
+    s32 word;
+    MATRIX *mtx;
+    SVECTOR *sv;
+} func_801A9130_from;
 
 #define FUNC_801A9640_MASK_FFF 0xFFF
 
@@ -352,6 +403,7 @@ static D_801C6150_Struct *func_801A13B4(s32 arg0);
 MATRIX *func_801A1440(SVECTOR *arg0, s32 arg1);
 s32 func_801A1674(s32 arg0);
 void func_801A9640(func_801A9640_arg0 *arg0, s32 arg1);
+void func_801A9818(func_801A9130_block *arg0, SVECTOR *arg1);
 s32 func_801A16CC(s32 arg0);
 static s32 *func_801A16FC(s32 arg0);
 D_801C5FC0_Struct_UnkD0 *func_801A1768(s32 arg0);
@@ -3057,7 +3109,125 @@ void func_801A9120(void) {
 void func_801A9128(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801A9130(void) {
+    func_801A9130_view *view = (func_801A9130_view *)D_801C5FA4;
+    func_801A9130_block *block;
+    func_801A9130_entry *entry;
+    func_801A4E94_arg0 *list;
+    func_801A4E94_triangle *triangle;
+    D_801C5FC0_Struct *source;
+    D_801C5FC0_Struct *target;
+    s16 *args;
+    s32 *file;
+    func_801A9130_from from;
+    SVECTOR *dst;
+    SVECTOR *third;
+    SVECTOR *vertices;
+    s32 count;
+    s32 i;
+    s32 transX;
+    s32 transY;
+    s32 transZ;
+    s32 y;
+    s32 z;
+    s32 value;
+    s32 sum;
+    s32 rest;
+
+    if (D_801C5FC0->unkB8[1].ptr == NULL) {
+        args = D_801C5FC0->unkB8[0].ptr;
+        source = func_801A11DC(args[0]);
+        file = func_801A16FC(args[1]);
+        from.word = GET_OFFSET(func_801A4E94_arg0, file, file[2])->unk2;
+        count = from.word;
+        block = func_801A1604(from.word * sizeof(func_801A9130_entry) + sizeof(func_801A9130_block));
+        D_801C5FC0->unkB8[1].ptr = (s16 *)block;
+        block->unkC = file;
+        block->unkA = count;
+        block->unk6 = args[0];
+        block->unk2 = 0;
+        block->unk0 = args[3];
+        block->unk4 = args[2];
+        block->unk10 = source->unk94.vy;
+        block->unk12 = source->unk8C.vy;
+        from.mtx = &view->unkC0;
+        func_801A15C0(from.mtx, &D_801C6B10[0].mtx);
+        view->unkE0.vx = D_801C5FC0->unk8C.vx << 4;
+        view->unkE0.vy = D_801C5FC0->unk8C.vy << 4;
+        view->unkE0.vz = D_801C5FC0->unk8C.vz << 4;
+        ScaleMatrix(from.mtx, &view->unkE0);
+        SetRotMatrix(from.mtx);
+        // gte_ldtr copies whole registers, so the halfwords are widened here first.
+        transX = D_801C5FC0->unk94.vx;
+        transY = D_801C5FC0->unk94.vy;
+        transZ = D_801C5FC0->unk94.vz;
+        gte_ldtr(transX, transY, transZ);
+        i = count;
+        from.sv = GET_OFFSET(SVECTOR, file, file[5]);
+        dst = func_801A1604(count * sizeof(SVECTOR));
+        D_801C5FC0->unkB8[2].ptr = (s16 *)dst;
+        for (; i > 0; i--) {
+            RotTransSV(from.sv++, dst++, &view->unkFC);
+        }
+        value = args[4];
+        view->unkF0 = value * (value + 1) * 8;
+        view->unkF4 = (SVECTOR *)D_801C5FC0->unkB8[2].ptr;
+        view->unkF8 = (source->unk94.vy - ONE) / (args[4] - source->unk8C.vy);
+        view->unk70 = source->unk94.vx;
+        view->unk74 = source->unk8C.vx;
+        entry = block->unk14;
+        list = GET_OFFSET(func_801A4E94_arg0, file, file[2]);
+        triangle = list->unk4;
+        i = block->unk0;
+        y = block->unk4;
+        for (; count > 0; count--) {
+            entry->words[0] = 0;
+            entry->words[6] = 0;
+            entry->words[7] = 0;
+            vertices = view->unkF4;
+            from.sv = GET_OFFSET(SVECTOR, vertices, triangle->unkA);
+            dst = GET_OFFSET(SVECTOR, vertices, triangle->unkC);
+            third = GET_OFFSET(SVECTOR, vertices, triangle->unkE);
+            value = from.sv->vx + dst->vx + third->vx;
+            value = entry->fields.unk4 = value / 3;
+            sum = from.sv->vy + dst->vy + third->vy;
+            entry->fields.unk6 = sum / 3;
+            z = from.sv->vz + dst->vz + third->vz;
+            z = entry->fields.unk8 = z / 3;
+            entry->fields.unk14 = 0;
+            entry->fields.unk16 = args[7] + func_801A1674(args[8]);
+            entry->fields.unk12 = func_801A2194(i, y, value, z);
+            value = entry->fields.unkC = view->unkFC;
+            sum = func_801A1674(view->unk74) + view->unk70;
+            z = sum - value;
+            sum = entry->fields.unkE = z / args[4] * 2;
+            sum *= args[4];
+            rest = z - sum;
+            sum = rest * 16;
+            entry->fields.unk10 = sum / view->unkF0;
+            value = args[6];
+            entry->fields.unk1B = func_801A1674(value);
+            entry->fields.unk1C = func_801A1674(value);
+            entry->fields.unk1D = func_801A1674(value);
+            entry->fields.unk20 = ONE;
+            entry->fields.unk22 = view->unkF8;
+            entry++;
+            triangle++;
+        }
+    }
+    block = (func_801A9130_block *)D_801C5FC0->unkB8[1].ptr;
+    args = D_801C5FC0->unkB8[0].ptr;
+    view->unk88 = target = func_801A11DC(block->unk6);
+    view->unk7C = args[4];
+    view->unk80 = args[5];
+    view->unk90 = block->unk12;
+    func_801A9640((func_801A9640_arg0 *)block, target->unk94.vz);
+    func_801A9818(block, (SVECTOR *)D_801C5FC0->unkB8[2].ptr);
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_221/nonmatchings/effect_221", func_801A9130);
+#endif
 
 void func_801A9640(func_801A9640_arg0 *arg0, s32 arg1) {
     D_801C5FA4_Struct *work = D_801C5FA4;

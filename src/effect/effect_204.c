@@ -14,6 +14,7 @@
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
+#include "battle/bc_object14.h"
 #include "effect/effect_204.h"
 #include "cd.h"
 #include "snd_init.h"
@@ -70,6 +71,20 @@
 #define FUNC_8019DEBC_COUNT 4
 #define FUNC_8019E494_VALUE_3 3
 #define FUNC_8019F20C_COUNT 128
+#define FUNC_80195BF4_COUNT 2
+#define FUNC_80195BF4_WORDS_COUNT 7
+#define FUNC_80195BF4_CLIP_SIZE ((224 << 16) | 320)
+#define FUNC_80195BF4_BACKGROUND 0x1000000
+#define FUNC_80195BF4_MASK_3C0 0x3C0
+#define FUNC_80195BF4_FLAG_100 0x100
+#define FUNC_80195BF4_CODE_FT4 0x2C000000
+#define FUNC_80195BF4_POLY_COUNT 5
+
+// The match needs func_80195BF4 to read D_800E3F78 as a struct member; gcc moves a plain read above the store
+// before it.
+typedef struct {
+    /** 0x0 */ u8 unk0;
+} func_80195BF4_view;
 
 typedef struct {
     /** 0x000 */ D_801B4960_Struct unk0;
@@ -2653,7 +2668,83 @@ void func_80195BE4(void) {
 void func_80195BEC(void) {
 }
 
+#ifdef NON_MATCHING
+void func_80195BF4(void) {
+    s16 *args;
+    s16 *half;
+    s32 value;
+    DRAWENV *source;
+    DR_ENV *prim;
+    u32 *ot;
+    s32 *dst;
+    s32 *src;
+    POLY_FT4 *poly;
+    s32 x;
+    s32 y;
+    s32 i;
+
+    if (D_801B497C->unkB8[1].drEnvPtr == NULL) {
+        D_801B497C->unkB8[1].drEnvPtr = func_80191604(FUNC_80195BF4_COUNT * sizeof(*D_801B497C->unkB8[1].drEnvPtr));
+    }
+    args = D_801B497C->unkB8[0].ptr;
+    D_801B4960->unk60 = args[0];
+    value = (((func_80195BF4_view *)&D_800E3F78)->unk0 + 1) & 1;
+    D_801B4960->unk64.word = args[1];
+    source = &D_800FA508[value];
+    // The match needs one local for both the values read and the DRAWENV copied to.
+    args = D_801B4968->unk74.halfPtr;
+    dst = (s32 *)args;
+    src = (s32 *)source;
+    // Only the first seven words of the DRAWENV are copied. Indexing them breaks the match.
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    half = (s16 *)(dst - FUNC_80195BF4_WORDS_COUNT);
+    source = (DRAWENV *)(src - FUNC_80195BF4_WORDS_COUNT);
+    prim = D_801B497C->unkB8[1].drEnvPtr[D_801B4964->unk40.bytes[1]];
+    half[0] = half[4] = D_801B4960->unk60;
+    half[1] = half[5] = D_801B4960->unk64.word;
+    ((s32 *)half)[1] = FUNC_80195BF4_CLIP_SIZE;
+    ((s32 *)half)[6] = FUNC_80195BF4_BACKGROUND;
+    SetDrawEnv(&prim[0], (DRAWENV *)half);
+    SetDrawEnv(&prim[1], source);
+    ot = D_801B4964->unk4C;
+    AddPrim(&ot[4], &prim[1]);
+    AddPrim(&ot[4368], &prim[0]);
+    value = ((D_801B4960->unk60 & FUNC_80195BF4_MASK_3C0) >> 6) | ((D_801B4960->unk64.word & FUNC_80195BF4_FLAG_100) >> 4);
+    D_801B4960->unk80 = value | D_801B497C->unk8C.pad | FUNC_80195BF4_FLAG_100;
+    poly = (POLY_FT4 *)D_801B4968->unk7C;
+    x = D_801B497C->unk94.vx;
+    y = D_801B497C->unk94.vy;
+    D_801B4960->unk68 = D_801B497C->unk8C.vx;
+    D_801B4960->unk6C = D_801B497C->unk8C.vy;
+    if (D_801B4960->unk68 != D_801B4980_VALUE_7654) {
+        for (i = 0; i < FUNC_80195BF4_POLY_COUNT; i++) {
+            setlen(poly, 9);
+            *(s32 *)&poly->r0 = D_801B497C->unkCC | FUNC_80195BF4_CODE_FT4;
+            poly->tpage = D_801B4960->unk80;
+            poly->x0 = poly->x2 = (D_801B4960->unk68 * i * 64 >> 8) + x;
+            poly->x1 = poly->x3 = (D_801B4960->unk68 * (i + 1) * 64 >> 8) + x;
+            poly->y0 = poly->y1 = y;
+            poly->y2 = poly->y3 = (D_801B4960->unk6C * 224 >> 8) + y;
+            *(s16 *)&poly->u0 = 0;
+            *(s16 *)&poly->u1 = 64;
+            *(s16 *)&poly->u2 = 224 << 8;
+            *(s16 *)&poly->u3 = (224 << 8) | 64;
+            AddPrim(&D_801B4964->unk4C[2], poly);
+            poly++;
+            D_801B4960->unk80++;
+        }
+        D_801B4968->unk7C = (s32)poly;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80195BF4);
+#endif
 
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80195F20);
 

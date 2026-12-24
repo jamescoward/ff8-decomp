@@ -74,6 +74,11 @@
 #define FUNC_8019EFD4_VALUE_3 3
 #define FUNC_8019FD4C_COUNT 128
 
+typedef union {
+    s32 word;
+    u32 *ot;
+} func_801962C0_depth;
+
 // The mesh and the attachment of a D_800EF738 entry, which BattleTint has as bytes.
 typedef struct {
     /** 0x00 */ u8 pad0[0x4];
@@ -2186,8 +2191,8 @@ void func_80193C04(void) {
     }
     D_801BBE00->unk80 = D_801BBE00->unk60 = D_801BBE1C->unkB8[1].halfPtr;
 
-    D_801BBE00->unk68 = func_80191B20();
-    rect = &D_801BBE00->unk68->x;
+    D_801BBE00->unk68.rectPtr = func_80191B20();
+    rect = &D_801BBE00->unk68.rectPtr->x;
     *rect++ = dst.ptr[1];
     *rect++ = dst.ptr[2];
     count = D_801BBE00->unk78 = *rect++ = src.entry->unk4;
@@ -2215,7 +2220,7 @@ void func_80193C04(void) {
         D_801BBE00->unk7C--;
         D_801BBE00->unk64.halfPtr = (u16 *)((u8 *)D_801BBE00->unk64.halfPtr + offset);
     }
-    func_800BB024(D_801BBE00->unk68, D_801BBE00->unk80);
+    func_800BB024(D_801BBE00->unk68.rectPtr, D_801BBE00->unk80);
 }
 
 void func_80193E00(void) {
@@ -2803,7 +2808,94 @@ void func_80196074(void) {
 
 INCLUDE_ASM("asm/ovl/effect_202/nonmatchings/effect_202", func_801960B8);
 
+#ifdef NON_MATCHING
+void func_801962C0(void) {
+    s32 *xy;
+    func_801962C0_depth depth;
+    POLY_FT4 *poly;
+    POLY_FT4 *poly2;
+    s32 radius;
+    s32 step;
+    s32 angle;
+    s32 color;
+    s32 v;
+    s32 i;
+
+    xy = D_801BBE1C->unkB8[0].wordPtr;
+    depth.word = *(s16 *)xy;
+    func_80191D70(depth.word);
+    D_801BBE00->unk68.word = D_801BBE00->unkF0.fields.unkC.word;
+    D_801BBE00->unk6C = func_80191DE8(depth.word);
+    if (D_801BBE1C->unkDE & D_801BBE1C_STRUCT_UNKDE_FLAG_20) {
+        D_801BBE00->unk64.word = D_801BBE1C->unkB8[2].word;
+    } else {
+        D_801BBE00->unk64.word = -1;
+    }
+    func_80192F44();
+    xy = D_801BBE08->unk74.wordPtr;
+    D_801BBE00->unkC0.sv.vz = 2048;
+    step = D_801BBE1C->unk94.vz;
+    angle = D_801BBE1C->unk94.vy << 4;
+    radius = D_801BBE1C->unk94.vx;
+    for (i = 0; i < 127; i++) {
+        D_801BBE00->unkC0.sv.vy = (rsin(angle) * radius) >> 12;
+        D_801BBE00->unkC0.sv.vx = -2032;
+        *(s16 *)&xy[1] = RotTransPers(&D_801BBE00->unkC0.sv, &xy[0], &D_801BBE00->unkF0.fields.unk8, &D_801BBE00->unkF0.fields.unkC.word);
+        D_801BBE00->unkC0.sv.vx = 0;
+        *(s16 *)&xy[3] = RotTransPers(&D_801BBE00->unkC0.sv, &xy[2], &D_801BBE00->unkF0.fields.unk8, &D_801BBE00->unkF0.fields.unkC.word);
+        D_801BBE00->unkC0.sv.vx = 2032;
+        *(s16 *)&xy[5] = RotTransPers(&D_801BBE00->unkC0.sv, &xy[4], &D_801BBE00->unkF0.fields.unk8, &D_801BBE00->unkF0.fields.unkC.word);
+        xy += 6;
+        D_801BBE00->unkC0.sv.vz -= 32;
+        angle += step;
+    }
+    v = 1;
+    poly = (POLY_FT4 *)D_801BBE08->unk7C;
+    xy = D_801BBE08->unk74.wordPtr;
+    color = D_801BBE1C->unkCC | FUNC_80191A14_VALUE_2C000000;
+    for (i = 0; i < 126; i++) {
+        setlen(poly, 9);
+        poly2 = poly + 1;
+        setlen(poly2, 9);
+        *(s32 *)&poly->r0 = *(s32 *)&poly2->r0 = color;
+        poly->tpage = poly2->tpage = D_801BBE00->unk68.word;
+        poly->clut = poly2->clut = D_801BBE00->unk6C;
+        poly->u0 = poly->u2 = 0;
+        poly->u1 = poly->u3 = 127;
+        poly2->u0 = poly2->u2 = 0;
+        poly2->u1 = poly2->u3 = 127;
+        poly->v0 = poly->v1 = poly2->v0 = poly2->v1 = v;
+        poly->v2 = poly->v3 = poly2->v2 = poly2->v3 = v + 2;
+        *(s32 *)&poly->x0 = xy[0];
+        *(s32 *)&poly->x1 = xy[2];
+        *(s32 *)&poly->x2 = xy[6];
+        *(s32 *)&poly->x3 = xy[8];
+        *(s32 *)&poly2->x0 = xy[4];
+        *(s32 *)&poly2->x1 = xy[2];
+        *(s32 *)&poly2->x2 = xy[10];
+        *(s32 *)&poly2->x3 = xy[8];
+        if (D_801BBE00->unk64.word < 0) {
+            depth.word = *(s16 *)&xy[1] + *(s16 *)&xy[3] + *(s16 *)&xy[7] + *(s16 *)&xy[9];
+            depth.word = (depth.word / 4 >> 2) * sizeof(u32);
+            AddPrim(GET_OFFSET(u32, D_801BBE04->unk4C, depth.word), poly);
+            depth.word = *(s16 *)&xy[3] + *(s16 *)&xy[5] + *(s16 *)&xy[9] + *(s16 *)&xy[11];
+            depth.word = (depth.word / 4 >> 2) * sizeof(u32);
+            AddPrim(GET_OFFSET(u32, D_801BBE04->unk4C, depth.word), poly2);
+        } else {
+            depth.word = (D_801BBE00->unk64.word >> 2) * sizeof(u32);
+            depth.ot = GET_OFFSET(u32, D_801BBE04->unk4C, depth.word);
+            AddPrim(depth.ot, poly);
+            AddPrim(depth.ot, poly2);
+        }
+        poly += 2;
+        xy += 6;
+        v += 2;
+    }
+    D_801BBE08->unk7C = (s32)poly;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_202/nonmatchings/effect_202", func_801962C0);
+#endif
 
 void func_801966A8(void) {
 }

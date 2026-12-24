@@ -444,10 +444,50 @@ typedef struct {
     /** 0xDC */ s32 unkDC;
 } D_801D7518_Struct;
 
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+} func_801A4B20_triangle;
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ func_801A4B20_triangle unk4[0];
+} func_801A4B20_arg0;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u16 unk16;
+} func_801A7720_quad;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ func_801A7720_quad unk4[0];
+} func_801A7720_list;
+
 typedef union {
     s32 word;
     D_801D7518_Struct_Unk9C *structPtr;
     RECT *rectPtr;
+    func_801A4B20_arg0 *listPtr;
+    func_801A7720_list *quadListPtr;
 } D_801D7510_Struct_UnkF0_Unk0;
 
 typedef union {
@@ -483,6 +523,12 @@ typedef union {
     MATRIX mtx;
     u8 bytes[sizeof(MATRIX)];
     s32 words[sizeof(MATRIX) / sizeof(s32)];
+    struct {
+        /** 0x00 */ SVECTOR unk0;
+        /** 0x08 */ SVECTOR unk8;
+        /** 0x10 */ u8 pad10[0xC];
+        /** 0x1C */ u8 *unk1C;
+    } parts;
 } D_801D807C_Struct;
 
 typedef union {
@@ -551,6 +597,7 @@ typedef struct {
     /** 0x60 */ MATRIX *unk60;
     /** 0x64 */ union {
         s32 word;
+        s32 *wordPtr;
         u16 *halfPtr;
     } unk64;
     /** 0x68 */ u8 pad68[0x4];
@@ -565,7 +612,7 @@ typedef struct {
     /** 0x90 */ D_801D7510_Struct_Unk90 unk90;
     /** 0xA0 */ D_801D7510_Struct_UnkA0 unkA0;
     /** 0xC0 */ D_801D7520_Struct_Unk84 unkC0;
-    /** 0xC8 */ u8 padC8[0x8];
+    /** 0xC8 */ SVECTOR unkC8;
     /** 0xD0 */ D_801D807C_Struct unkD0;
     /** 0xF0 */ D_801D7510_Struct_UnkF0 unkF0;
 } D_801D7510_Struct;
@@ -640,25 +687,6 @@ typedef struct {
 #define D_801D81FC_COUNT 2
 #define D_801D82BC_COUNT 2
 #define D_801D83FC_COUNT 16
-
-typedef struct {
-    /** 0x00 */ u16 unk0;
-    /** 0x02 */ u16 unk2;
-    /** 0x04 */ u16 unk4;
-    /** 0x06 */ u16 unk6;
-    /** 0x08 */ u16 unk8;
-    /** 0x0A */ u16 unkA;
-    /** 0x0C */ u16 unkC;
-    /** 0x0E */ u16 unkE;
-    /** 0x10 */ u16 unk10;
-    /** 0x12 */ u16 unk12;
-} func_801A4B20_triangle;
-
-typedef struct {
-    /** 0x00 */ u16 unk0;
-    /** 0x02 */ s16 unk2;
-    /** 0x04 */ func_801A4B20_triangle unk4[0];
-} func_801A4B20_arg0;
 
 typedef struct {
     /** 0x00 */ u8 unk0;
