@@ -26,11 +26,20 @@ typedef struct {
     /** 0x22 */ s16 unk22;
 } D_801B0E14_Node;
 
+typedef struct {
+    /** 0x00 */ s32 *unk0;
+    /** 0x04 */ s32 *unk4;
+    /** 0x08 */ u8 pad8[0x2C - 0x8];
+    /** 0x2C */ s32 *unk2C;
+} func_80196BB4_arg0;
+
 static s32 func_80193C74(s16 **arg0);
+static void func_80196BB4(func_80196BB4_arg0 *arg0);
 static void func_80197984(MATRIX *arg0);
 static void func_8019A0C8(void);
 static void func_8019C6E0(void);
 
+void func_80196928(func_80196BB4_arg0 *arg0, s32 *arg1);
 s32 func_80199E58(D_801B0E14_Node *arg0);
 s32 func_8019C078(D_801B0E14_Node *arg0);
 
@@ -159,7 +168,18 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196868);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196928);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196BB4);
+static void func_80196BB4(func_80196BB4_arg0 *arg0) {
+    s32 *data;
+    s32 *cursor;
+
+    // advancing a copy of the pointer, instead of data + 2, is needed for the match
+    cursor = arg0->unk0;
+    data = cursor;
+    cursor += 2;
+    arg0->unk4 = cursor;
+    arg0->unk2C = (s32 *)((u8 *)data + data[0]) + 2; // data[0] is an offset in bytes
+    func_80196928(arg0, arg0->unk4);
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196BF8);
 
