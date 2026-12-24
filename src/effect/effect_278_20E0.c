@@ -49,6 +49,7 @@ typedef struct {
     /** 0x0C */ s16 unkC;
     /** 0x0E */ u8 padE[0x34 - 0xE];
     /** 0x34 */ MATRIX unk34;
+    /** 0x54 */ SVECTOR unk54;
 } func_801A4E14_arg0_unk18;
 
 typedef struct {
@@ -127,6 +128,11 @@ typedef struct {
 #define FUNC_801A284C_FLAG_2 0x2
 #define FUNC_801A284C_FLAG_4 0x4
 
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ BattleSprite unk4[1];
+} func_801A5498_frame;
+
 extern s32 D_801A8004;
 extern BattleSpriteAnim D_801ADF0C;
 extern BattleSpritePrim *D_801B8B68;
@@ -177,6 +183,8 @@ void func_801A6144(s32 *arg0, func_801A6144_arg1 *arg1);
 void func_801A25FC(s32 *arg0, s32 *arg1, s32 arg2);
 s32 *func_801A284C(s32 arg0, u8 *arg1, s32 **arg2, s32 *arg3, s32 arg4, s16 *arg5);
 static s32 func_801A4E14(func_801A4E14_arg0 *arg0);
+void *func_801A4FE0(BattleSpritePrim *arg0, u32 *arg1, s32 arg2, void *arg3);
+static s32 func_801A5498(func_801A4E14_arg0 *arg0);
 
 void func_801A20E0(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX ry;
@@ -760,7 +768,56 @@ s32 func_801A546C(void) {
     return D_801B8B6C = (D_801B8B6C * 128 - D_801B8B6C - D_801B8B6C - D_801B8B6C + 14) & 0x7FFF;
 }
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A5498);
+static s32 func_801A5498(func_801A4E14_arg0 *arg0) {
+    SVECTOR out;
+    SVECTOR pos;
+    BattleSpritePrim *prim = D_801B8B68;
+    BattleSpriteAnim *anim;
+    u16 *offsets;
+    func_801A5498_frame *frame;
+
+    if (arg0->unk18->unkC >= 35) {
+        if (arg0->unk14 == 0) {
+            arg0->unk14 = (func_801A546C() & 0x3F) + 128;
+        } else {
+            arg0->unk14 -= 16;
+            if (arg0->unk14 <= 0) {
+                arg0->unk14 = 1;
+            }
+        }
+        pos = arg0->unk18->unk54;
+        arg0->unk12 += arg0->unk14;
+        pos.vz = arg0->unk12;
+        func_801A53EC(&pos, &out, arg0->unkE);
+    } else {
+        func_801A53EC(&arg0->unk18->unk54, &out, arg0->unkE);
+        arg0->unk12 = arg0->unk18->unk54.vz;
+    }
+    gte_SetRotMatrix(&arg0->unk18->unk34);
+    gte_SetTransMatrix(&arg0->unk18->unk34);
+    gte_ldv0(&out);
+    gte_rt();
+    gte_stlvnl(prim->mtx.t);
+    prim->mtx.m[0][0] = prim->mtx.m[1][1] = prim->mtx.m[2][2] = arg0->unk10;
+    anim = prim->anim;
+    offsets = anim->offsets; // the code only matches with this local
+    // Frames are stored as byte offsets from the start of the animation.
+    frame = (func_801A5498_frame *)((u8 *)anim + offsets[arg0->unkC]);
+    // The code only matches when sprites first holds the frame itself, and the
+    // address of the first sprite is then taken from it with a cast.
+    prim->sprites = (BattleSprite *)frame;
+    prim->spriteCount = frame->unk0;
+    prim->sprites = ((func_801A5498_frame *)prim->sprites)->unk4;
+    D_801B8C0C = func_801A4FE0(prim, D_800FA5E8->ot, 2, D_801B8C0C);
+    if (D_801A8004 != 0) {
+        return 0;
+    }
+    if (arg0->unkC >= 15) {
+        return 2;
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 s32 func_801A56A4(void) {
     func_801A56A4_node *node = D_801B8B78;
