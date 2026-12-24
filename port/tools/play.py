@@ -508,8 +508,6 @@ def do(game, line):
     elif name == "to":
         actor = game.value("g_fieldActors", "I") + n[0] * ACTOR_SIZE
         game.walk(*game.place(actor))
-        while game.win():
-            game.walk(*game.place(actor))
         game.straight(*game.place(actor), 5)
         tap(game, BUTTONS["cross"], 1)
     elif name == "exit":
