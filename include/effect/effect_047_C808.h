@@ -25,6 +25,8 @@ extern D_801D955C_Struct *D_801D955C;
 
 extern D_801D9560_Struct *D_801D9560;
 
+void func_801AE044(void);
+
 void func_801AF4C0(void);
 
 extern func_800B2A84_List D_801D9F00;
