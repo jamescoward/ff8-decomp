@@ -1,6 +1,7 @@
 # The top of the comm tower, the way back to the beach with the robot behind, and the Garden. It goes on from where
 # dollet.route ends: play.py ... exam.route dollet.route tower.route
 saved
+heal
 # Quistis has stayed behind with Quezacotl. Selphie takes it, which the robot is weak to, and the GF command.
 tap circle
 wait 150

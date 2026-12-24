@@ -142,8 +142,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   presses the buttons. A route `-` is read from standard input, to play on from there by hand.
   `port/scenarios/firecavern.route` after it goes on to the Fire Cavern, beats Ifrit, comes back out and saves. It
   can also start from a save on the world map: `--card DIR port/scenarios/load.route port/scenarios/firecavern.route`.
-  `exam.route`, `dollet.route`, `tower.route`, `seed.route`, `training.route`, `timber.route` and `dream.route`
-  follow, to the Forest Owls' base in Timber (`docs/port-plan.md`, Phase E item 5). From `tower.route` on, each
+  `exam.route`, `dollet.route`, `tower.route`, `seed.route`, `training.route`, `timber.route`, `dream.route`,
+  `president.route` and `broadcast.route` follow, to East Academy (`docs/port-plan.md`, Phase E item 5). From `tower.route` on, each
   starts from the save that the one before it ends with, so it can also start with `--card` and `load.route`.
   `--azahar` plays the 3DS program in the emulator instead (`port/tools/setup_3ds.sh` installs it), at about a
   third of the console's speed on four cores. The program connects to the tool because its data folder has a

@@ -14,11 +14,14 @@ The lines:
     hold BUTTONS N      hold them for N vblanks: up down left right cross circle square triangle start select
                         l1 l2 r1 r2, several joined by +
     tap BUTTONS [N]     press and let go, N times
-    talk N              tap Cross up to N times, but stop when the field or the mode changes
+    talk N [FIELD]      tap Cross up to N times, but stop when the field or the mode changes, or only once that
+                        field is there
     scene N             tap Cross up to N times, until the player can move, a battle starts, or the field or the
                         mode changes. It tries a step now and then to find out
     choose ROW N        pick that row of a menu in the talk, counted from 0, and go through talk before and after it:
                         ROW times Down and then Cross, N times over, or until the field changes
+    lock N GUARD GUARD  on the president's train, open a lock with N codes, and climb up when one of those two actors
+                        is about to come by
     walk X Y            walk there, the way the field's walkmesh allows, and win the battles on the way
     to ACTOR            walk up to that actor of the field and tap Cross
     exit FIELD          walk out through the exit to that field, and win the battles on the way
@@ -32,7 +35,8 @@ The lines:
     flee N [BUTTON]     the same, but escape whenever the battle allows it
     battles BUTTON [flee]
                         from here on, win the battles met on the way with that button, as fight does, or escape
-    heal                use Phoenix Downs and Potions from the menu until the party's HP is full or none is left
+    heal                use G-Returners, Phoenix Downs and Potions from the menu until the GFs are awake and the
+                        party's HP is full, or none is left
     saved               the game has just been saved: when the party loses a battle after this line, load that save
                         and go on from here, up to 5 times
     field ID [N]        wait up to N vblanks (default 600) for that field, and fail without it
@@ -65,6 +69,7 @@ BUTTONS = {"l2": 0x1, "r2": 0x2, "l1": 0x4, "r1": 0x8, "triangle": 0x10, "circle
            "left": 0x8000, "none": 0}
 WAYS = [("up", 90), ("up+right", 45), ("right", 0), ("down+right", -45), ("down", -90), ("down+left", -135),
         ("left", 180), ("up+left", 135)]
+CODE_BUTTONS = [0x20, 0x40, 0x80, 0x10, 0x30, 0x50]  # for 1 to 6
 MODES = {"field": 1, "world": 2, "battle": 3, "results": 5, "menu": 6, "script-menu": 10}
 
 # include/field.h and include/field/field_data.h
@@ -72,10 +77,13 @@ ACTOR_SIZE, ACTOR_POS, ACTOR_TRIANGLE = 0x264, 0x190, 0x1FA
 LINE_SIZE, LINE_POINTS = 0x1A0, 0x188
 CONTEXT_PARTY = CONTEXT_PLAYER = 0x12
 TITLE_FIELD = 75  # the intro and Game Over
-BATTLE_PARTY = 0xD38  # in g_gameState (include/gamestate.h)
+PARTY, PARTY_LOCK, BATTLE_PARTY = 0xAF4, 0xD22, 0xD38  # in g_gameState (include/gamestate.h)
 ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
 CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
-POTION, PHOENIX_DOWN = 1, 7
+POTION, PHOENIX_DOWN, G_RETURNER = 1, 7, 39
+GFS, GF_SIZE, GF_EXISTS, GF_HP = 0x50, 0x44, 0x11, 0x12  # in g_gameState
+SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
+LOCK_DIGIT, LOCK_PRESSED, LOCK_CODES, LOCK_DOWN = 1033, 1036, 1038, 1041  # those of the locks in fields 902 and 903
 BATTLE_FLAGS, BATTLE_RESULT, GAME_OVER = 2, 7, 1  # in g_battleConfig (include/battle.h)
 WORLD_PLACE = 0x800C9748  # D_800C9748, x, height and y (include/world/we_object1.h)
 GATEWAYS, GATEWAY_SIZE, GATEWAY_COUNT, UNUSED = 0x64, 0x20, 12, (0x7FFF, 0xFFFF)
@@ -395,31 +403,88 @@ class Game:
         """Whether the battle lets the party escape, which a script of the monsters' can change."""
         return not self.read(self.at["g_battleConfig"] + BATTLE_FLAGS, "H")[0] & 1
 
+    def variable(self, number):
+        """A byte variable of the field's script."""
+        return self.read(self.at["g_gameState"] + SCRIPT_VARIABLES + number, "B")[0]
+
+    def lock(self, codes, guards):
+        """The script asks for one digit after the other, 5 and 6 with two buttons. Nobody can climb up while a code
+        is entered. A guard looks at the end of his walk whether somebody hangs there."""
+        def distances():
+            actors = self.value("g_fieldActors", "I")
+            return [math.dist(self.place(), self.place(actors + g * ACTOR_SIZE)) for g in guards]
+
+        field, last, idle = self.field(), distances(), 0
+        for _ in range(3000):
+            if self.field() != field or self.variable(LOCK_CODES) >= codes:
+                return
+            digit = self.variable(LOCK_DIGIT)
+            if not self.variable(LOCK_PRESSED) and 1 <= digit <= 6:
+                self.hold(CODE_BUTTONS[digit - 1], 2)
+                self.hold(0, 2)
+                last = distances()
+                continue
+            self.hold(0, 4)
+            now = distances()
+            near = any(0 < was - left and left / (was - left) * 4 < 260 for was, left in zip(last, now))
+            idle += 1
+            if self.variable(LOCK_DOWN) and near:
+                self.hold(BUTTONS["up"], 4)
+            elif not self.variable(LOCK_DOWN) and not near:
+                self.hold(BUTTONS["cross" if idle % 8 == 0 else "down"], 4)
+            last = distances()
+        raise Stop("the lock isn't open")
+
     def health(self, character):
         return self.read(self.at["g_gameState"] + CHARACTERS + character * CHARACTER_SIZE, "H")[0]
 
+    def item_row(self, item):
+        """The row of an item in the menu's list, or None when there is none or it isn't on the first page."""
+        stock = self.read(self.at["g_gameState"] + ITEMS, "396B")
+        rows = [i for i in range(198) if stock[i * 2] == item and stock[i * 2 + 1]]
+        return rows[0] if rows and rows[0] <= 10 else None
+
+    def knocked_out_gfs(self):
+        gfs = [self.read(self.at["g_gameState"] + GFS + i * GF_SIZE, "%dB" % GF_SIZE) for i in range(16)]
+        return sum(1 for gf in gfs if gf[GF_EXISTS] & 1 and not gf[GF_HP] | gf[GF_HP + 1] << 8)
+
     def heal(self):
-        """In the menu, use Phoenix Downs and Potions on the party until everyone's HP is full or none is left."""
+        """In the menu, wake the GFs with G-Returners, which a Tent doesn't do, then use Phoenix Downs and Potions on
+        the party until everyone's HP is full or none is left."""
         mode, state = self.mode(), self.at["g_gameState"]
         exists = state + CHARACTERS + CHARACTER_EXISTS
         present = [c for c in range(8) if self.read(exists + c * CHARACTER_SIZE, "H")[0] & 1]
-        party = [c for c in self.read(state + BATTLE_PARTY, "3B") if c in present]
+        party = [c for c in self.read(state + PARTY, "3B") if c in present]  # Laguna's take the places of others
+        if self.read(state + PARTY_LOCK, "B")[0] & 1:
+            present = sorted(party)
         tap(self, BUTTONS["circle"], 1)
         self.await_("the mode", self.mode, MODES["menu"], 300)
         self.hold(0, 150)
         tap(self, BUTTONS["down"], 1)
         tap(self, BUTTONS["cross"], 1)
         self.hold(0, 100)
+        for _ in range(self.knocked_out_gfs()):
+            row = self.item_row(G_RETURNER)
+            if row is None:
+                break
+            tap(self, BUTTONS["down"], row)
+            tap(self, BUTTONS["cross"], 1)  # the cursor starts on a GF who is knocked out
+            self.hold(0, 30)
+            tap(self, BUTTONS["cross"], 1)
+            self.hold(0, 40)
+            tap(self, BUTTONS["triangle"], 1)
+            self.hold(0, 30)
+            tap(self, BUTTONS["up"], row)
         for item, wanted in ((PHOENIX_DOWN, lambda c: not self.health(c)), (POTION, self.health)):
             for character in filter(wanted, party):
-                stock = self.read(state + ITEMS, "396B")
-                rows = [i for i in range(198) if stock[i * 2] == item and stock[i * 2 + 1]]
-                if not rows or rows[0] > 10:  # the first page of the list
+                row = self.item_row(item)
+                if row is None:
                     continue
-                tap(self, BUTTONS["down"], rows[0])
+                tap(self, BUTTONS["down"], row)
                 tap(self, BUTTONS["cross"], 1)
                 self.hold(0, 30)
-                tap(self, BUTTONS["down"], present.index(character))
+                if item == POTION:  # the cursor starts on somebody who is knocked out for the other
+                    tap(self, BUTTONS["down"], present.index(character))
                 before = -1
                 while self.health(character) != before:
                     before = self.health(character)
@@ -429,7 +494,7 @@ class Game:
                         break
                 tap(self, BUTTONS["triangle"], 1)
                 self.hold(0, 30)
-                tap(self, BUTTONS["up"], rows[0])
+                tap(self, BUTTONS["up"], row)
         for _ in range(4):
             if self.mode() != MODES["menu"]:
                 break
@@ -465,7 +530,9 @@ class Game:
         side, then to the other, further each time."""
         end, turn, best, stuck, aside, tries = self.vblank + vblanks, 0, math.inf, 0, 0, 0
         while self.vblank < end:
-            self.win()
+            before = self.vblank
+            if self.win():
+                end += self.vblank - before  # a battle doesn't count
             if self.mode() != MODES["world"]:
                 return
             u, v = self.world_place()
@@ -585,7 +652,8 @@ def do(game, line):
         tap(game, buttons(words[0]), n[0] if n else 1)
     elif name == "talk":
         before = game.mode(), field
-        tap(game, BUTTONS["cross"], n[0], lambda: (game.mode(), game.field()) != before)
+        there = lambda: game.field() == n[1] if len(n) > 1 else (game.mode(), game.field()) != before
+        tap(game, BUTTONS["cross"], n[0], there)
     elif name == "scene":
         before = game.mode(), field
         for i in range(0, n[0], 8):
@@ -600,6 +668,8 @@ def do(game, line):
             game.hold(0, 40)
             if game.field() != field:
                 break
+    elif name == "lock":
+        game.lock(n[0], n[1:])
     elif name == "walk":
         game.walk(*n)
         while game.win():
