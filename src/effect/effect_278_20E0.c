@@ -23,6 +23,9 @@
 #include "psxsdk/libc.h"
 #include "peripherals/vibration.h"
 
+// psxsdk/libgte.h has no prototype for it.
+void ReadGeomOffset(s32 *ofx, s32 *ofy);
+
 typedef struct {
     /** 0x00 */ u8 pad0[0x4];
     /** 0x04 */ s16 *unk4;
@@ -113,6 +116,19 @@ typedef struct {
     /** 0x5C */ s16 unk5C;
     /** 0x5E */ s16 unk5E;
 } func_801A4CD8_arg0;
+
+#define FUNC_801A623C_ENTRY_FLAG_100 0x100
+
+// How func_801A623C sees an entry of D_800EF738 (BattleTint).
+typedef struct {
+    /** 0x00 */ union {
+        s32 word;
+        u16 halves[2];
+    } unk0;
+    /** 0x04 */ EffectMesh unk4;
+    /** 0x14 */ struct EffectAttachment unk14;
+    /** 0x28 */ s32 unk28;
+} func_801A623C_entry;
 
 typedef struct {
     /** 0x00 */ u32 tag;
@@ -2015,7 +2031,102 @@ void func_801A6144(s32 *arg0, func_801A6144_arg1 *arg1) {
     } while (count != 0);
 }
 
+#ifdef NON_MATCHING
+void func_801A623C(SVECTOR *arg0, func_801A6144_arg1 *arg1) {
+    u16 offset[2];
+    MATRIX mtx;
+    MATRIX unused; // the original stack frame has room for it
+    VECTOR scale;
+    RECT rect;
+    s32 offsetX;
+    s32 offsetY;
+    void *prim;
+    POLY_F4 *poly;
+    func_800BB1B4_arg1 *work;
+    func_801A623C_entry *entry;
+    s32 left = -arg1->unk0;
+    s32 right = arg1->unk6;
+    s32 top = -arg1->unk4;
+    s32 bottom = arg1->unkA;
+    s32 width;
+    s32 height;
+    s32 columns;
+    s32 rows;
+    s32 x;
+    s32 z;
+
+    func_800C6DB4(0, 0);
+    width = left + right;
+    height = top + bottom;
+    rect.x = 0x2C0;
+    rect.y = 0x100;
+    rect.w = 0x80;
+    rect.h = 0x100;
+    columns = width / rect.w;
+    rows = height / rect.h;
+    if (columns % rect.w != 0) {
+        columns++;
+    }
+    if (rows % rect.h != 0) {
+        rows++;
+    }
+    x = (left - right) / 2 / columns;
+    z = (top - bottom) / 2 / rows;
+    mtx.t[0] = x - arg0->vx / columns;
+    mtx.t[1] = arg0->vz / rows - z;
+    mtx.t[2] = D_800FA500;
+    effectMatrixSetRotX(-0x400, &mtx);
+    scale.vx = 0x1000000 / ((width << 12) / rect.w);
+    scale.vy = 0;
+    scale.vz = 0x1000000 / ((height << 12) / rect.h);
+    ScaleMatrix(&mtx, &scale);
+    prim = D_801B8C0C;
+    D_801B8C0C = (DR_ENV *)prim + 1;
+    SetDrawEnv(prim, &D_800FA508[D_800E3F78 ^ 1]);
+    AddPrim(D_800FA5E8->ot, prim);
+    ReadGeomOffset(&offsetX, &offsetY);
+    SetGeomOffset(rect.w / 2, rect.h / 2);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    entry = (func_801A623C_entry *)D_800EF738;
+    if (entry[1].unk0.word & FUNC_801A623C_ENTRY_FLAG_100) {
+        work = func_800B3698(sizeof(func_800BB1B4_arg1));
+        work->unk18 = 320;
+        work->unk14 = 0;
+        work->unk16 = 0;
+        work->unk1A = 216;
+        work->unk24 = D_800EF738[1].level;
+        *(s32 *)&work->unk1C = *(s32 *)&D_800EF738[1].r;
+        work->unk20 = -1;
+        work->unk04 = (func_800BB368_out *)D_800F085C;
+        *(s32 *)&work->unk28 = 0; // the original clears all four bytes at once
+        work->unk10 = (s32)D_801B8C10;
+        func_800BC420(&entry[1].unk14);
+        func_800BD1B4(&entry[1].unk14, &mtx);
+        D_801B8C0C = (void *)func_800BB1B4(&entry[1].unk4, work, D_800FA5E8->ot, 16, (s32)D_801B8C0C);
+        func_800B36B8(sizeof(func_800BB1B4_arg1));
+    }
+    poly = D_801B8C0C;
+    D_801B8C0C = poly + 1;
+    setRGB0(poly, 0, 0, 0);
+    setPolyF4(poly);
+    setXY4(poly, 0, 0, 0x80, 0, 0, 0x100, 0x80, 0x100);
+    AddPrim(D_800FA5E8->ot, poly);
+    SetGeomOffset(offsetX, offsetY);
+    prim = D_801B8C0C;
+    D_801B8C0C = (DR_AREA *)prim + 1;
+    SetDrawArea(prim, &rect);
+    AddPrim(D_800FA5E8->ot, prim);
+    prim = D_801B8C0C;
+    offset[0] = rect.x;
+    offset[1] = rect.y;
+    D_801B8C0C = (DR_OFFSET *)prim + 1;
+    SetDrawOffset(prim, offset);
+    AddPrim(D_800FA5E8->ot, prim);
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A623C);
+#endif
 
 s32 func_801A663C(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     EffectEmitTexQuad *rec;
