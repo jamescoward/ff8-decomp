@@ -19,11 +19,9 @@
 #include "battle/bc_object1.h"
 #include "effect/gte_func_801A459C.h"
 #include "effect/lib/fill.h"
+#include "effect/lib/emit_common.h"
 #include "psxsdk/libc.h"
 #include "peripherals/vibration.h"
-
-// psxsdk/libgte.h has no prototype for it.
-void ReadGeomOffset(s32 *ofx, s32 *ofy);
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x4];
@@ -85,19 +83,6 @@ typedef struct func_801A56A4_node {
     /** 0x08 */ s32 (*unk8)(struct func_801A56A4_node *);
 } func_801A56A4_node;
 
-#define FUNC_801A623C_ENTRY_FLAG_100 0x100
-
-// How func_801A623C sees an entry of D_800EF738 (BattleTint).
-typedef struct {
-    /** 0x00 */ union {
-        s32 word;
-        u16 halves[2];
-    } unk0;
-    /** 0x04 */ EffectMesh unk4;
-    /** 0x14 */ struct EffectAttachment unk14;
-    /** 0x28 */ s32 unk28;
-} func_801A623C_entry;
-
 // A list like func_800B2A84_List, with the pool its nodes come from.
 typedef struct {
     /** 0x00 */ func_801A56A4_node *unk0;
@@ -130,17 +115,6 @@ typedef struct {
 } func_801A4CD8_arg0;
 
 typedef struct {
-    /** 0x00 */ u32 unk0;
-    /** 0x04 */ u16 unk4;
-    /** 0x06 */ u16 unk6;
-    /** 0x08 */ u16 unk8;
-    /** 0x0A */ u16 unkA;
-    /** 0x0C */ u32 unkC;
-    /** 0x10 */ u32 unk10;
-    /** 0x14 */ u32 unk14;
-} func_801A388C_rec;
-
-typedef struct {
     /** 0x00 */ u32 tag;
     /** 0x04 */ u32 unk4;
     /** 0x08 */ u16 unk8;
@@ -156,34 +130,6 @@ typedef struct {
     /** 0x22 */ u16 unk22;
     /** 0x24 */ u32 unk24;
 } func_801A388C_packet;
-
-typedef struct {
-    /** 0x00 */ u32 unk0;
-    /** 0x04 */ u16 unk4;
-    /** 0x06 */ u16 unk6;
-    /** 0x08 */ u16 unk8;
-    /** 0x0A */ u16 unkA;
-    /** 0x0C */ u32 unkC;
-    /** 0x10 */ u32 unk10;
-    /** 0x14 */ u32 unk14;
-} func_801A663C_rec;
-
-typedef struct {
-    /** 0x00 */ u32 tag;
-    /** 0x04 */ u32 unk4;
-    /** 0x08 */ u16 unk8;
-    /** 0x0A */ u16 unkA;
-    /** 0x0C */ u32 unkC;
-    /** 0x10 */ u16 unk10;
-    /** 0x12 */ u16 unk12;
-    /** 0x14 */ u32 unk14;
-    /** 0x18 */ u16 unk18;
-    /** 0x1A */ u16 unk1A;
-    /** 0x1C */ u32 unk1C;
-    /** 0x20 */ u16 unk20;
-    /** 0x22 */ u16 unk22;
-    /** 0x24 */ u32 unk24;
-} func_801A663C_packet;
 
 typedef struct {
     /** 0x00 */ u32 unk0;
@@ -249,16 +195,6 @@ typedef struct {
 
 #define FUNC_801A4CD8_SCREEN_WIDTH 320
 #define FUNC_801A4CD8_SCREEN_HEIGHT 216
-#define FUNC_801A4CD8_GTE_FLAG_20000 0x20000
-#define FUNC_801A4CD8_GTE_FLAG_40000 0x40000
-#define FUNC_801A4CD8_FLAG_1 0x1
-#define FUNC_801A4CD8_FLAG_2 0x2
-#define FUNC_801A4CD8_FLAG_4 0x4
-#define FUNC_801A4CD8_FLAG_8 0x8
-#define FUNC_801A4CD8_FLAG_10 0x10
-#define FUNC_801A4CD8_FLAG_20 0x20
-#define FUNC_801A4CD8_FLAG_40 0x40
-#define FUNC_801A4CD8_FLAG_80 0x80
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -275,30 +211,11 @@ typedef struct {
     /** 0xA */ s16 unkA;
 } func_801A6144_arg1;
 
-#define FUNC_801A25FC_FLAG_1 0x1
-#define FUNC_801A25FC_FLAG_2 0x2
-#define FUNC_801A25FC_FLAG_4 0x4
-#define FUNC_801A25FC_FLAG_8 0x8
-#define FUNC_801A25FC_FLAG_10 0x10
-#define FUNC_801A25FC_FLAG_20 0x20
-#define FUNC_801A25FC_FLAG_40 0x40
-#define FUNC_801A25FC_FLAG_80 0x80
-#define FUNC_801A25FC_FLAG_100 0x100
-#define FUNC_801A25FC_FLAG_200 0x200
-#define FUNC_801A25FC_FLAG_400 0x400
-#define FUNC_801A25FC_FLAG_800 0x800
-#define FUNC_801A25FC_FLAG_1000 0x1000
-#define FUNC_801A25FC_FLAG_2000 0x2000
-
 typedef struct {
     /** 0x0 */ s32 unk0;
     /** 0x4 */ s32 unk4;
     /** 0x8 */ s32 unk8;
 } func_801A284C_arg3;
-
-#define FUNC_801A284C_FLAG_1 0x1
-#define FUNC_801A284C_FLAG_2 0x2
-#define FUNC_801A284C_FLAG_4 0x4
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -358,6 +275,7 @@ typedef struct {
     /** 0x2E84 */ SVECTOR unk2E84[512];
     /** 0x3E84 */ D_801B8C44_Struct unk3E84;
     /** 0x3ECC */ u8 unk3ECC[2][0x10000];
+    /** 0x23ECC */ u8 unk23ECC[0];
 } D_801B8C40_Struct;
 
 #define FUNC_801A2A58_RAMP_MAX 0x10000000
@@ -441,7 +359,6 @@ static s32 func_801A57F4(func_801A4E14_arg0 *arg0);
 s32 func_801A2A58(s32 *arg0, EffectPartFn arg1, EffectDrawRequest *arg2);
 static s32 func_801A5AF8(func_801A4E14_arg0_unk18 *arg0);
 void func_801A69B4(s32 arg0);
-func_800B2A84_List *func_801A7DB8(EffectAnimSet *arg0);
 
 void func_801A20E0(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX ry;
@@ -583,43 +500,43 @@ void func_801A25FC(s32 *arg0, s32 *arg1, s32 arg2) {
     for (i = 0; i < count; i++) {
         flags = ((s32 *)((u8 *)model + *offset))[1];
         offset++;
-        if (flags & FUNC_801A25FC_FLAG_4) {
+        if (flags & EFFECT_POSE_ACC0) {
             out += 9;
-        } else if (flags & FUNC_801A25FC_FLAG_2) {
+        } else if (flags & EFFECT_POSE_VEL0) {
             out += 6;
-        } else if (flags & FUNC_801A25FC_FLAG_1) {
+        } else if (flags & EFFECT_POSE_KEY0) {
             out += 3;
         }
-        if (flags & FUNC_801A25FC_FLAG_20) {
+        if (flags & EFFECT_POSE_ACC1) {
             out += 9;
-        } else if (flags & FUNC_801A25FC_FLAG_10) {
+        } else if (flags & EFFECT_POSE_VEL1) {
             out += 6;
-        } else if (flags & FUNC_801A25FC_FLAG_8) {
+        } else if (flags & EFFECT_POSE_KEY1) {
             out += 3;
         }
-        if (flags & (FUNC_801A25FC_FLAG_40 | FUNC_801A25FC_FLAG_80 | FUNC_801A25FC_FLAG_100)) {
-            out[2] = 0x10000000;
-            out[1] = 0x10000000;
-            out[0] = 0x10000000;
+        if (flags & (EFFECT_POSE_SCALE_KEY | EFFECT_POSE_SCALE_VEL | EFFECT_POSE_SCALE_ACC)) {
+            out[2] = ONE << 16;
+            out[1] = ONE << 16;
+            out[0] = ONE << 16;
         }
-        if (flags & FUNC_801A25FC_FLAG_100) {
+        if (flags & EFFECT_POSE_SCALE_ACC) {
             out += 9;
-        } else if (flags & FUNC_801A25FC_FLAG_80) {
+        } else if (flags & EFFECT_POSE_SCALE_VEL) {
             out += 6;
-        } else if (flags & FUNC_801A25FC_FLAG_40) {
+        } else if (flags & EFFECT_POSE_SCALE_KEY) {
             out += 3;
         }
-        if (flags & FUNC_801A25FC_FLAG_800) {
+        if (flags & EFFECT_POSE_ACC3) {
             out += 6;
-        } else if (flags & FUNC_801A25FC_FLAG_400) {
+        } else if (flags & EFFECT_POSE_VEL3) {
             out += 4;
-        } else if (flags & FUNC_801A25FC_FLAG_200) {
+        } else if (flags & EFFECT_POSE_KEY3) {
             out += 2;
         }
-        if (flags & FUNC_801A25FC_FLAG_1000) {
+        if (flags & EFFECT_POSE_DEPTH) {
             out += 3;
         }
-        if (flags & FUNC_801A25FC_FLAG_2000) {
+        if (flags & EFFECT_POSE_ANIM) {
             out += 4;
         }
     }
@@ -669,12 +586,12 @@ s32 *func_801A284C(s32 arg0, u8 *arg1, s32 **arg2, s32 *arg3, s32 arg4, s16 *arg
 
     // The match needs the jumps between the branches, which share the second sum and the stores.
     if (D_801A8004 != 0) {
-        if (arg0 & (FUNC_801A284C_FLAG_1 | FUNC_801A284C_FLAG_2 | FUNC_801A284C_FLAG_4)) {
+        if (arg0 & (EFFECT_POSE_KEY0 | EFFECT_POSE_VEL0 | EFFECT_POSE_ACC0)) {
             first = (func_801A284C_arg3 *)arg3;
             goto store;
         }
     } else {
-        if (arg0 & FUNC_801A284C_FLAG_4) {
+        if (arg0 & EFFECT_POSE_ACC0) {
             second = (func_801A284C_arg3 *)(arg3 + 3);
             third = (func_801A284C_arg3 *)(arg3 + 6);
             second->unk0 += third->unk0;
@@ -682,7 +599,7 @@ s32 *func_801A284C(s32 arg0, u8 *arg1, s32 **arg2, s32 *arg3, s32 arg4, s16 *arg
             second->unk8 += third->unk8;
             goto add;
         }
-        if (arg0 & FUNC_801A284C_FLAG_2) {
+        if (arg0 & EFFECT_POSE_VEL0) {
             second = (func_801A284C_arg3 *)(arg3 + 3);
         add:
             ((func_801A284C_arg3 *)arg3)->unk0 += second->unk0;
@@ -691,7 +608,7 @@ s32 *func_801A284C(s32 arg0, u8 *arg1, s32 **arg2, s32 *arg3, s32 arg4, s16 *arg
             first = (func_801A284C_arg3 *)arg3;
             goto store;
         }
-        if (arg0 & FUNC_801A284C_FLAG_1) {
+        if (arg0 & EFFECT_POSE_KEY0) {
             first = (func_801A284C_arg3 *)arg3;
         store:
             arg5[0] = first->unk0 >> 16;
@@ -699,21 +616,21 @@ s32 *func_801A284C(s32 arg0, u8 *arg1, s32 **arg2, s32 *arg3, s32 arg4, s16 *arg
             arg5[2] = first->unk8 >> 16;
         }
     }
-    if (arg0 & FUNC_801A284C_FLAG_1) {
+    if (arg0 & EFFECT_POSE_KEY0) {
         func_801A27E4(arg4, (s32 *)(arg1 + *offset++), arg3);
         arg5[0] = *arg3++ >> 16;
         arg5[1] = *arg3++ >> 16;
         arg5[2] = *arg3++ >> 16;
-    } else if (arg0 & (FUNC_801A284C_FLAG_2 | FUNC_801A284C_FLAG_4)) {
+    } else if (arg0 & (EFFECT_POSE_VEL0 | EFFECT_POSE_ACC0)) {
         arg3 += 3;
     }
-    if (arg0 & FUNC_801A284C_FLAG_2) {
+    if (arg0 & EFFECT_POSE_VEL0) {
         func_801A27E4(arg4, (s32 *)(arg1 + *offset++), arg3);
         arg3 += 3;
-    } else if (arg0 & FUNC_801A284C_FLAG_4) {
+    } else if (arg0 & EFFECT_POSE_ACC0) {
         arg3 += 3;
     }
-    if (arg0 & FUNC_801A284C_FLAG_4) {
+    if (arg0 & EFFECT_POSE_ACC0) {
         func_801A27E4(arg4, (s32 *)(arg1 + *offset++), arg3);
         arg3 += 3;
     }
@@ -1139,7 +1056,7 @@ void func_801A3798(BattleEffectSlot *arg0, s16 arg1, s16 arg2, SVECTOR *arg3) {
 }
 
 void *func_801A388C(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
-    func_801A388C_rec *rec;
+    EffectEmitTexQuad *rec;
     func_801A388C_packet *p;
     func_801A388C_packet *poly;
     DR_TWIN *window;
@@ -1163,36 +1080,36 @@ void *func_801A388C(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     count = *data;
     verts = arg0->unk20;
     arg0->unk24 = data + 1;
-    rec = (func_801A388C_rec *)(data + 1);
+    rec = (EffectEmitTexQuad *)(data + 1);
     p = arg3;
     for (i = 0; i < count; i++, rec++) {
-        arg0->unk38 = *(SVECTOR *)&verts[rec->unk4];
+        arg0->unk38 = *(SVECTOR *)&verts[rec->idx0];
         if (arg0->unk38.vz < arg0->unk5C || arg0->unk38.vz > arg0->unk5E) {
             continue;
         }
-        arg0->unk40 = *(SVECTOR *)&verts[rec->unk6];
+        arg0->unk40 = *(SVECTOR *)&verts[rec->idx1];
         if (arg0->unk40.vz < arg0->unk5C || arg0->unk40.vz > arg0->unk5E) {
             continue;
         }
-        arg0->unk48 = *(SVECTOR *)&verts[rec->unk8];
+        arg0->unk48 = *(SVECTOR *)&verts[rec->idx2];
         if (arg0->unk48.vz < arg0->unk5C || arg0->unk48.vz > arg0->unk5E) {
             continue;
         }
-        arg0->unk50 = *(SVECTOR *)&verts[rec->unkA];
+        arg0->unk50 = *(SVECTOR *)&verts[rec->idx3];
         if (arg0->unk50.vz < arg0->unk5C || arg0->unk50.vz > arg0->unk5E) {
             continue;
         }
         gte_ldv3(&arg0->unk38, &arg0->unk40, &arg0->unk48);
         gte_rtpt();
         setlen(p, 9);
-        p->unk4 = rec->unk0;
-        p->unkC = rec->unkC;
-        p->unk14 = rec->unk10;
-        uv = rec->unk14;
+        p->unk4 = rec->colour;
+        p->unkC = rec->uv0;
+        p->unk14 = rec->uv1;
+        uv = rec->uv23;
         p->unk1C = uv;
         p->unk24 = uv >> 16;
         gte_stflg(&arg0->unk34);
-        if (arg0->unk34 & (FUNC_801A4CD8_GTE_FLAG_20000 | FUNC_801A4CD8_GTE_FLAG_40000)) {
+        if (arg0->unk34 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000)) {
             continue;
         }
         clip = 0;
@@ -1200,33 +1117,33 @@ void *func_801A388C(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
         gte_ldv0(&arg0->unk50);
         gte_rtps();
         if (p->unk8 > FUNC_801A4CD8_SCREEN_WIDTH) {
-            clip = FUNC_801A4CD8_FLAG_1;
+            clip = EFFECT_CLIP_X0;
         }
         if (p->unk10 > FUNC_801A4CD8_SCREEN_WIDTH) {
-            clip |= FUNC_801A4CD8_FLAG_2;
+            clip |= EFFECT_CLIP_X1;
         }
         if (p->unk18 > FUNC_801A4CD8_SCREEN_WIDTH) {
-            clip |= FUNC_801A4CD8_FLAG_4;
+            clip |= EFFECT_CLIP_X2;
         }
         if (p->unkA > FUNC_801A4CD8_SCREEN_HEIGHT) {
-            clip |= FUNC_801A4CD8_FLAG_10;
+            clip |= EFFECT_CLIP_Y0;
         }
         if (p->unk12 > FUNC_801A4CD8_SCREEN_HEIGHT) {
-            clip |= FUNC_801A4CD8_FLAG_20;
+            clip |= EFFECT_CLIP_Y1;
         }
         if (p->unk1A > FUNC_801A4CD8_SCREEN_HEIGHT) {
-            clip |= FUNC_801A4CD8_FLAG_40;
+            clip |= EFFECT_CLIP_Y2;
         }
         gte_stsxy(&p->unk20);
         gte_avsz4();
         if (p->unk20 > FUNC_801A4CD8_SCREEN_WIDTH) {
-            clip |= FUNC_801A4CD8_FLAG_8;
+            clip |= EFFECT_CLIP_X3;
         }
         if (p->unk22 > FUNC_801A4CD8_SCREEN_HEIGHT) {
-            clip |= FUNC_801A4CD8_FLAG_80;
+            clip |= EFFECT_CLIP_Y3;
         }
-        if ((clip & (FUNC_801A4CD8_FLAG_1 | FUNC_801A4CD8_FLAG_2 | FUNC_801A4CD8_FLAG_4 | FUNC_801A4CD8_FLAG_8)) == (FUNC_801A4CD8_FLAG_1 | FUNC_801A4CD8_FLAG_2 | FUNC_801A4CD8_FLAG_4 | FUNC_801A4CD8_FLAG_8) ||
-            (clip & (FUNC_801A4CD8_FLAG_10 | FUNC_801A4CD8_FLAG_20 | FUNC_801A4CD8_FLAG_40 | FUNC_801A4CD8_FLAG_80)) == (FUNC_801A4CD8_FLAG_10 | FUNC_801A4CD8_FLAG_20 | FUNC_801A4CD8_FLAG_40 | FUNC_801A4CD8_FLAG_80)) {
+        if ((clip & EFFECT_CLIP_QUAD_X) == EFFECT_CLIP_QUAD_X ||
+            (clip & EFFECT_CLIP_QUAD_Y) == EFFECT_CLIP_QUAD_Y) {
             continue;
         }
         gte_stotz(&arg0->unk30);
@@ -1330,32 +1247,32 @@ void *func_801A3F6C(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
         p->unk18 = rec->unk10;
         p->unk24 = rec->unkA;
         gte_stflg(&arg0->unk34);
-        if (arg0->unk34 & (FUNC_801A4CD8_GTE_FLAG_20000 | FUNC_801A4CD8_GTE_FLAG_40000)) {
+        if (arg0->unk34 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000)) {
             continue;
         }
         clip = 0;
         gte_stsxy3(&p->unk8, &p->unk14, &p->unk20);
         gte_avsz3();
         if (p->unk8 > FUNC_801A4CD8_SCREEN_WIDTH) {
-            clip = FUNC_801A4CD8_FLAG_1;
+            clip = EFFECT_CLIP_X0;
         }
         if (p->unk14 > FUNC_801A4CD8_SCREEN_WIDTH) {
-            clip |= FUNC_801A4CD8_FLAG_2;
+            clip |= EFFECT_CLIP_X1;
         }
         if (p->unk20 > FUNC_801A4CD8_SCREEN_WIDTH) {
-            clip |= FUNC_801A4CD8_FLAG_4;
+            clip |= EFFECT_CLIP_X2;
         }
         if (p->unkA > FUNC_801A4CD8_SCREEN_HEIGHT) {
-            clip |= FUNC_801A4CD8_FLAG_10;
+            clip |= EFFECT_CLIP_Y0;
         }
         if (p->unk16 > FUNC_801A4CD8_SCREEN_HEIGHT) {
-            clip |= FUNC_801A4CD8_FLAG_20;
+            clip |= EFFECT_CLIP_Y1;
         }
         if (p->unk22 > FUNC_801A4CD8_SCREEN_HEIGHT) {
-            clip |= FUNC_801A4CD8_FLAG_40;
+            clip |= EFFECT_CLIP_Y2;
         }
-        if ((clip & (FUNC_801A4CD8_FLAG_1 | FUNC_801A4CD8_FLAG_2 | FUNC_801A4CD8_FLAG_4)) == (FUNC_801A4CD8_FLAG_1 | FUNC_801A4CD8_FLAG_2 | FUNC_801A4CD8_FLAG_4) ||
-            (clip & (FUNC_801A4CD8_FLAG_10 | FUNC_801A4CD8_FLAG_20 | FUNC_801A4CD8_FLAG_40)) == (FUNC_801A4CD8_FLAG_10 | FUNC_801A4CD8_FLAG_20 | FUNC_801A4CD8_FLAG_40)) {
+        if ((clip & EFFECT_CLIP_TRI_X) == EFFECT_CLIP_TRI_X ||
+            (clip & EFFECT_CLIP_TRI_Y) == EFFECT_CLIP_TRI_Y) {
             continue;
         }
         gte_stotz(&arg0->unk30);
@@ -1467,7 +1384,7 @@ void *func_801A4590(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
         p->unk24 = uv;
         p->unk30 = uv >> 16;
         gte_stflg(&arg0->unk34);
-        if (arg0->unk34 & (FUNC_801A4CD8_GTE_FLAG_20000 | FUNC_801A4CD8_GTE_FLAG_40000)) {
+        if (arg0->unk34 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000)) {
             continue;
         }
         clip = 0;
@@ -1475,33 +1392,33 @@ void *func_801A4590(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
         gte_ldv0(&arg0->unk50);
         gte_rtps();
         if (p->unk8 > FUNC_801A4CD8_SCREEN_WIDTH) {
-            clip = FUNC_801A4CD8_FLAG_1;
+            clip = EFFECT_CLIP_X0;
         }
         if (p->unk14 > FUNC_801A4CD8_SCREEN_WIDTH) {
-            clip |= FUNC_801A4CD8_FLAG_2;
+            clip |= EFFECT_CLIP_X1;
         }
         if (p->unk20 > FUNC_801A4CD8_SCREEN_WIDTH) {
-            clip |= FUNC_801A4CD8_FLAG_4;
+            clip |= EFFECT_CLIP_X2;
         }
         if (p->unkA > FUNC_801A4CD8_SCREEN_HEIGHT) {
-            clip |= FUNC_801A4CD8_FLAG_10;
+            clip |= EFFECT_CLIP_Y0;
         }
         if (p->unk16 > FUNC_801A4CD8_SCREEN_HEIGHT) {
-            clip |= FUNC_801A4CD8_FLAG_20;
+            clip |= EFFECT_CLIP_Y1;
         }
         if (p->unk22 > FUNC_801A4CD8_SCREEN_HEIGHT) {
-            clip |= FUNC_801A4CD8_FLAG_40;
+            clip |= EFFECT_CLIP_Y2;
         }
         gte_stsxy(&p->unk2C);
         gte_avsz4();
         if (p->unk2C > FUNC_801A4CD8_SCREEN_WIDTH) {
-            clip |= FUNC_801A4CD8_FLAG_8;
+            clip |= EFFECT_CLIP_X3;
         }
         if (p->unk2E > FUNC_801A4CD8_SCREEN_HEIGHT) {
-            clip |= FUNC_801A4CD8_FLAG_80;
+            clip |= EFFECT_CLIP_Y3;
         }
-        if ((clip & (FUNC_801A4CD8_FLAG_1 | FUNC_801A4CD8_FLAG_2 | FUNC_801A4CD8_FLAG_4 | FUNC_801A4CD8_FLAG_8)) == (FUNC_801A4CD8_FLAG_1 | FUNC_801A4CD8_FLAG_2 | FUNC_801A4CD8_FLAG_4 | FUNC_801A4CD8_FLAG_8) ||
-            (clip & (FUNC_801A4CD8_FLAG_10 | FUNC_801A4CD8_FLAG_20 | FUNC_801A4CD8_FLAG_40 | FUNC_801A4CD8_FLAG_80)) == (FUNC_801A4CD8_FLAG_10 | FUNC_801A4CD8_FLAG_20 | FUNC_801A4CD8_FLAG_40 | FUNC_801A4CD8_FLAG_80)) {
+        if ((clip & EFFECT_CLIP_QUAD_X) == EFFECT_CLIP_QUAD_X ||
+            (clip & EFFECT_CLIP_QUAD_Y) == EFFECT_CLIP_QUAD_Y) {
             continue;
         }
         gte_stotz(&arg0->unk30);
@@ -1707,7 +1624,7 @@ void *func_801A4FE0(BattleSpritePrim *arg0, u32 *arg1, s32 arg2, void *arg3) {
         p->u1 = uv;
         p->clut += arg0->clutRow[(u16)flags >> BATTLE_SPRITE_CLUT_ROW_SHIFT] << 6;
         gte_stflg(&arg0->gteFlag);
-        if (!(arg0->gteFlag & (FUNC_801A4CD8_GTE_FLAG_20000 | FUNC_801A4CD8_GTE_FLAG_40000))) {
+        if (!(arg0->gteFlag & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
             p->tpage = flags & BATTLE_SPRITE_TPAGE_MASK;
             gte_stsxy3(&p->x0, &p->x1, &p->x2);
             gte_ldv0(&arg0->corners[3]);
@@ -1963,11 +1880,11 @@ static s32 func_801A5AF8(func_801A4E14_arg0_unk18 *arg0) {
         step = func_801A546C();
         if (D_801A8004 == 0) {
             for (i = 8; i != 0; i--) {
-                // func_800B2A84 written out, for the list that has its own pool.
+                // func_800B2A84 written out, for the list that has its own pool; the match needs the jump out of the search.
                 node = D_801B8B78.unk8;
                 for (j = 0; j < D_801B8B78.unkE; j++) {
-                    if (!(node->unk0 & 1)) {
-                        node->unk0 |= 1;
+                    if (!(node->unk0 & FUNC_800B2A38_FLAG_1)) {
+                        node->unk0 |= FUNC_800B2A38_FLAG_1;
                         node->unk2 = 0;
                         node->unk4 = NULL;
                         node->unk8 = (s32 (*)(func_801A56A4_node *))func_801A5498;
@@ -2098,9 +2015,9 @@ void func_801A6144(s32 *arg0, func_801A6144_arg1 *arg1) {
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A623C);
 
 s32 func_801A663C(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
-    func_801A663C_rec *rec;
-    func_801A663C_packet *p;
-    func_801A663C_packet *poly;
+    EffectEmitTexQuad *rec;
+    func_801A388C_packet *p;
+    func_801A388C_packet *poly;
     DR_TPAGE *mode;
     u32 *ot;
     s32 count;
@@ -2114,55 +2031,55 @@ s32 func_801A663C(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     count = *data;
     verts = arg0->unk04;
     arg0->unk20 = data + 1;
-    rec = (func_801A663C_rec *)(data + 1);
-    p = (func_801A663C_packet *)arg3;
-    arg0->unk08.bytes.pad0B = 0x2C; // the code byte of every quad's colour word
+    rec = (EffectEmitTexQuad *)(data + 1);
+    p = (func_801A388C_packet *)arg3;
+    arg0->unk08.cv.cd = 0x2C; // the code byte of every quad's colour word
     for (i = 0; i < count; i++, rec++) {
-        gte_ldv3(&verts[rec->unk4], &verts[rec->unk6], &verts[rec->unk8]);
+        gte_ldv3(&verts[rec->idx0], &verts[rec->idx1], &verts[rec->idx2]);
         gte_rtpt();
         setlen(p, 9);
         p->unk4 = arg0->unk08.word;
-        p->unkC = rec->unkC;
-        p->unk14 = rec->unk10;
-        uv = rec->unk14;
+        p->unkC = rec->uv0;
+        p->unk14 = rec->uv1;
+        uv = rec->uv23;
         p->unk1C = uv;
         p->unk24 = uv >> 16;
         gte_stflg(&arg0->unk30);
-        if (arg0->unk30 & (FUNC_801A4CD8_GTE_FLAG_20000 | FUNC_801A4CD8_GTE_FLAG_40000)) {
+        if (arg0->unk30 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000)) {
             continue;
         }
         clip = 0;
         gte_stsxy3(&p->unk8, &p->unk10, &p->unk18);
-        gte_ldv0(&verts[rec->unkA]);
+        gte_ldv0(&verts[rec->idx3]);
         gte_rtps();
         if (p->unk8 > FUNC_801A4CD8_SCREEN_WIDTH) {
-            clip = FUNC_801A4CD8_FLAG_1;
+            clip = EFFECT_CLIP_X0;
         }
         if (p->unk10 > FUNC_801A4CD8_SCREEN_WIDTH) {
-            clip |= FUNC_801A4CD8_FLAG_2;
+            clip |= EFFECT_CLIP_X1;
         }
         if (p->unk18 > FUNC_801A4CD8_SCREEN_WIDTH) {
-            clip |= FUNC_801A4CD8_FLAG_4;
+            clip |= EFFECT_CLIP_X2;
         }
         if (p->unkA > FUNC_801A4CD8_SCREEN_HEIGHT) {
-            clip |= FUNC_801A4CD8_FLAG_10;
+            clip |= EFFECT_CLIP_Y0;
         }
         if (p->unk12 > FUNC_801A4CD8_SCREEN_HEIGHT) {
-            clip |= FUNC_801A4CD8_FLAG_20;
+            clip |= EFFECT_CLIP_Y1;
         }
         if (p->unk1A > FUNC_801A4CD8_SCREEN_HEIGHT) {
-            clip |= FUNC_801A4CD8_FLAG_40;
+            clip |= EFFECT_CLIP_Y2;
         }
         gte_stsxy(&p->unk20);
         gte_avsz4();
         if (p->unk20 > FUNC_801A4CD8_SCREEN_WIDTH) {
-            clip |= FUNC_801A4CD8_FLAG_8;
+            clip |= EFFECT_CLIP_X3;
         }
         if (p->unk22 > FUNC_801A4CD8_SCREEN_HEIGHT) {
-            clip |= FUNC_801A4CD8_FLAG_80;
+            clip |= EFFECT_CLIP_Y3;
         }
-        if ((clip & (FUNC_801A4CD8_FLAG_1 | FUNC_801A4CD8_FLAG_2 | FUNC_801A4CD8_FLAG_4 | FUNC_801A4CD8_FLAG_8)) == (FUNC_801A4CD8_FLAG_1 | FUNC_801A4CD8_FLAG_2 | FUNC_801A4CD8_FLAG_4 | FUNC_801A4CD8_FLAG_8) ||
-            (clip & (FUNC_801A4CD8_FLAG_10 | FUNC_801A4CD8_FLAG_20 | FUNC_801A4CD8_FLAG_40 | FUNC_801A4CD8_FLAG_80)) == (FUNC_801A4CD8_FLAG_10 | FUNC_801A4CD8_FLAG_20 | FUNC_801A4CD8_FLAG_40 | FUNC_801A4CD8_FLAG_80)) {
+        if ((clip & EFFECT_CLIP_QUAD_X) == EFFECT_CLIP_QUAD_X ||
+            (clip & EFFECT_CLIP_QUAD_Y) == EFFECT_CLIP_QUAD_Y) {
             continue;
         }
         gte_stotz(&arg0->unk2C);
@@ -2173,13 +2090,13 @@ s32 func_801A663C(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
         poly = p;
         p++;
         mode = (DR_TPAGE *)p;
-        p = (func_801A663C_packet *)(mode + 1);
+        p = (func_801A388C_packet *)(mode + 1);
         ot = &arg1[arg0->unk2C >> arg2];
         setDrawTPage(mode, 1, 1, 0x20);
         addPrim(ot, mode);
         addPrim(ot, poly);
         mode = (DR_TPAGE *)p;
-        p = (func_801A663C_packet *)(mode + 1);
+        p = (func_801A388C_packet *)(mode + 1);
         setDrawTPage(mode, 1, 0, 0x20);
         addPrim(ot, mode);
     }
@@ -2396,8 +2313,8 @@ s32 func_801A6D64(func_801A6D64_arg0 *arg0) {
         if (func_801A34B0() != 0) {
             return 0;
         }
-        func_801A33CC(0x2CD, D_801B8C40->unk3ECC[2], 1);
-        func_801A33CC(0x2CE, D_801B8C40->unk3ECC[2], 0);
+        func_801A33CC(0x2CD, D_801B8C40->unk23ECC, 1);
+        func_801A33CC(0x2CE, D_801B8C40->unk23ECC, 0);
     }
     func_801A3404();
     if (arg0->unkC == 1) {
@@ -2569,7 +2486,7 @@ s32 func_801A78F4(func_801A78F4_arg0 *arg0) {
     } else {
         arg0->unk10 = 1;
         D_801B8C0C = D_801B8C40->unk3ECC[1];
-        D_801B8C10 = D_801B8C40->unk3ECC[2];
+        D_801B8C10 = D_801B8C40->unk23ECC;
     }
     D_801B8C24 = 0;
     if (arg0->unkC == 2 && D_801A8004 == 0) {
