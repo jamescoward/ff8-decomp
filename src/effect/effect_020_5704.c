@@ -9,8 +9,10 @@
 #include "effect/effect_020_2830.h"
 #include "effect/effect_020_5704.h"
 #include "battle/bc_object5.h"
+#include "battle/bc_object11.h"
 #include "battle/bc_object12b.h"
 #include "peripherals/vibration.h"
+#include "psxsdk/inline_c.h"
 #include "psxsdk/libc.h"
 #include "psxsdk/libetc.h"
 
@@ -57,6 +59,13 @@ typedef struct {
     /** 0x38 */ s16 unk38;
 } func_801A6558_task;
 
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ MATRIX unk20;
+    /** 0x40 */ MATRIX unk40;
+    /** 0x60 */ func_800BB1B4_arg1 unk60;
+} func_801A6130_work;
+
 static void func_801A5704(func_801A5AD4_arg0 *arg0);
 static void func_801A585C(EffectEntity *entity);
 void func_801A58A8(EffectEntity *entity);
@@ -75,7 +84,7 @@ static void func_801A5E6C(EffectEntity *entity);
 void func_801A5EB4(EffectEntity *entity);
 static s32 func_801A5EBC(EffectEntity *entity);
 static void func_801A5F88(EffectEntity *entity);
-void func_801A6130(EffectEntity *entity);
+static void func_801A6130(EffectEntity *entity);
 static void func_801A6498(EffectEntity *entity);
 static void func_801A6558(EffectEntity *entity);
 static void func_801A6600(EffectEntity *entity);
@@ -360,7 +369,52 @@ static void func_801A5F88(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A6130);
+static void func_801A6130(EffectEntity *entity) {
+    BattleEffectSlot *slot = &D_800EF2D0[entity->unk02C];
+    struct EffectAttachment *attach = &slot->unk060;
+    EffectSkeleton *skeleton = attach->mesh->skeleton;
+    func_801A6130_work *work = func_800B3698(sizeof(func_801A6130_work));
+    EffectJoint *joint;
+    u32 parts = slot->unk07C;
+
+    slot->unk07C = BATTLE_SLOT_UNK7C_FLAG_UNK02;
+    func_800BC420(attach);
+    effectMatrixIdentity(&work->unk40);
+    work->unk40.t[0] = entity->unk058;
+    work->unk40.t[1] = entity->unk05A;
+    work->unk40.t[2] = entity->unk05C;
+    work->unk40.t[1] -= 4416;
+    work->unk40.t[2] += 0; // changes nothing, but the original loads the value here and drops it
+    joint = &skeleton->joints[1];
+    joint->mtx.t[1] += 4416;
+    joint->mtx.t[2] += 0; // the same dropped load
+    effectMatrixRotY(&work->unk40, entity->unk06A);
+    effectMatrixRotX(&work->unk40, entity->unk068);
+    effectMatrixRotZ(&work->unk40, entity->unk06C);
+    CompMatrix(&work->unk40, &skeleton->joints[1].mtx, &skeleton->joints[1].mtx);
+    work->unk0 = slot->mtx;
+    gte_MulMatrix0(&D_800F02C8, &work->unk0, &work->unk20);
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_ldlv0(work->unk0.t);
+    gte_rt();
+    gte_stlvnl(work->unk20.t);
+    CompMatrix(&work->unk20, &skeleton->joints[1].mtx, &skeleton->joints[1].mtx);
+    // D_800F085C is a byte cursor reused here as this pointer type.
+    work->unk60.unk04 = (func_800BB368_out *)D_800F085C;
+    work->unk60.unk18 = 320;
+    work->unk60.unk14 = 0;
+    work->unk60.unk16 = 0;
+    work->unk60.unk1A = 216;
+    work->unk60.unk1C.word = slot->unk028.word;
+    work->unk60.unk28 = work->unk60.unk29 = work->unk60.unk2A = slot->unk7;
+    work->unk60.unk24 = 0;
+    work->unk60.unk20 = slot->unk07C;
+    work->unk60.unk10 = D_800FA4FC;
+    D_800FA5F0 = func_800BB1B4(slot->unk060.mesh, &work->unk60, D_800FA5E8->ot, 4, D_800FA5F0);
+    func_800BC420(attach);
+    slot->unk07C = parts;
+    func_800B36B8(sizeof(func_801A6130_work));
+}
 
 static void func_801A6498(EffectEntity *entity) {
     BattleEffectSlot *slot = &D_800EF2D0[entity->unk02C];
