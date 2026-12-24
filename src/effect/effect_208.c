@@ -2032,7 +2032,102 @@ void func_801A2D74(s16 *arg0, func_801A3234_entry *arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_208/nonmatchings/effect_208", func_801A2F60);
+void func_801A2F60(func_801A3234_entry *arg0, s16 *arg1, s32 arg2) {
+    func_801A3234_entry *entry = arg0;
+    s16 *out = arg1;
+    s32 start = D_801E93D8->unkF0.fields.unk0.word;
+    s32 ratio = D_801E93D8->unkF0.fields.unk4;
+    s32 lightnessOffset = D_801E93D8->unkF0.fields.unk8;
+    s32 saturationOffset = D_801E93D8->unkF0.fields.unkC.word;
+    s32 target = start % 0x300;
+    s32 hue;
+    s32 lightness; // also holds the smallest colour value, which the match needs
+    s32 saturation;
+    s32 range;
+    s32 max; // also holds the entry's flag bit, which the match needs
+    s32 angle;
+    s32 red;
+    s32 green;
+    s32 blue;
+
+    if (ratio > 0x100) {
+        ratio = 0x100;
+    } else if (hue < 0) { // nothing calls this function, and the original tests hue before it is ever set
+        ratio = 0;
+    }
+    // The match needs the loop to count down.
+    for (; arg2 > 0; arg2--) {
+        hue = entry->unk0;
+        hue += (target - hue) * ratio / 256;
+        if (hue >= 0x300) {
+            hue -= 0x300;
+        } else if (hue < 0) {
+            hue += 0x300;
+        }
+        lightness = entry->unk2 + lightnessOffset;
+        if (lightness > 32) {
+            lightness = 32;
+        } else if (lightness < 0) {
+            lightness = 0;
+        }
+        saturation = entry->unk4 + saturationOffset;
+        if (saturation > 0x100) {
+            saturation = 0x100;
+        } else if (saturation < 0) {
+            saturation = 0;
+        }
+        // This value is overwritten before it is used, but the compiled code only matches the original with it.
+        if (lightness <= 16) {
+            max = lightness * (0x100 - saturation) / 256;
+        }
+        range = (32 - lightness) * saturation / 256;
+        max = range + lightness;
+        angle = hue + 0x100;
+        lightness -= range;
+        if (angle > 0x300) {
+            angle -= 0x300;
+        }
+        if (angle < 128) {
+            red = lightness + (max - lightness) * angle / 256;
+        } else if (angle < 384) {
+            red = max;
+        } else if (angle < 640) {
+            red = lightness + (max - lightness) * (640 - angle) / 256;
+        } else {
+            red = lightness;
+        }
+        angle = hue;
+        if (angle < 128) {
+            green = lightness + (max - lightness) * angle / 256;
+        } else if (angle < 384) {
+            green = max;
+        } else if (angle < 640) {
+            green = lightness + (max - lightness) * (640 - angle) / 256;
+        } else {
+            green = lightness;
+        }
+        angle = hue - 0x100;
+        if (angle < 0) {
+            angle += 0x300;
+        }
+        if (angle < 128) {
+            blue = lightness + (max - lightness) * angle / 256;
+        } else if (angle < 384) {
+            blue = max;
+        } else if (angle < 640) {
+            blue = lightness + (max - lightness) * (640 - angle) / 256;
+        } else {
+            blue = lightness;
+        }
+        red &= 0x1F;
+        green = (green & 0x1F) << 5;
+        blue = (blue & 0x1F) << 10;
+        max = (u16)entry->unk6;
+        *out = red | green | blue | max;
+        entry++;
+        out++;
+    }
+}
 
 void func_801A3234(s16 *arg0, func_801A3234_entry *arg1, s32 arg2) {
     func_801A3234_entry *entry = arg1;
