@@ -15,6 +15,7 @@ CALL debug RunMenu src/debug/debug_menu.c # the call passes fewer arguments than
 CALL debug func_8009A60C src/debug/debug.c # reads $a2 only through its RunMenu call, which passes two of four arguments (see RunMenu)
 CALL effect func_800C7134 src/effect/effect_076.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
 CALL effect func_800C7134 src/effect/effect_141_2BB0.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
+CALL effect func_800C7134 src/effect/effect_185.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
 DECL effect func_801ACAC8 src/effect/effect_243.c # target sits in $a2 and is only read when parent.mtx is NULL, which the path that leaves it unset never makes it; giving it a value there changes the code
 DECL effect func_8019DD80 src/effect/effect_201.c # target sits in $a2 and is only read when parent.mtx is NULL, which the path that leaves it unset never makes it; giving it a value there changes the code
 DECL effect func_8019F2A4 src/effect/effect_205.c # target sits in $a2 and is only read when parent.mtx is NULL, which the path that leaves it unset never makes it; giving it a value there changes the code
