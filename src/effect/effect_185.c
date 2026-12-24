@@ -170,6 +170,7 @@ static void func_80191DF4(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 static void func_80191EFC(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
 static void func_80191F90(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
+static void func_80192294(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, SVECTOR *arg4);
 static void func_801923D4(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 static void func_801924E8(func_80193BD0_arg0 *arg0);
 static POLY_FT3 *func_80192EAC(func_80193BD0_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
@@ -343,7 +344,31 @@ static void func_80192094(SVECTOR *arg0, SVECTOR *arg1) {
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801920E8);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80192294);
+static void func_80192294(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, SVECTOR *arg4) {
+    POLY_FT4 *prim = (POLY_FT4 *)arg0->unk44; // the packet buffer holds both POLY_FT3 and POLY_FT4
+
+    gte_ldv3(arg1, arg2, arg3);
+    gte_rtpt();
+    setlen(prim, 9);
+    // The colour and code, and each corner's u, v and CLUT or texture page, are copied as one word.
+    *(u32 *)&prim->r0 = arg0->unk30 | EFFECT_PRIM_CODE(0x2C);
+    *(u32 *)&prim->u0 = arg0->unk34;
+    *(u32 *)&prim->u1 = arg0->unk38;
+    gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
+    gte_ldv0(arg4);
+    gte_rtps();
+    // The pad of each vector holds the corner's u and v.
+    *(u16 *)&prim->u0 = arg1->pad;
+    *(u16 *)&prim->u1 = arg2->pad;
+    *(u16 *)&prim->u2 = arg3->pad;
+    *(u16 *)&prim->u3 = arg4->pad;
+    gte_stsxy(&prim->x3);
+    gte_avsz4();
+    gte_stotz(&arg0->unk50);
+    addPrim(&arg0->unk3C[arg0->unk50 >> arg0->unk40], prim);
+    prim++;
+    arg0->unk44 = (POLY_FT3 *)prim;
+}
 
 static void func_801923D4(func_80193BD0_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3) {
     POLY_FT3 *prim = arg0->unk44;
