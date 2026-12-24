@@ -648,6 +648,9 @@ typedef struct {
     /** 0x08 */ s32 unk8;
     /** 0x0C */ s32 unkC;
     /** 0x10 */ func_800BB1B4_arg1 unk10;
+    /** 0x3C */ u8 pad3C[0x14];
+    /** 0x50 */ DRAWENV unk50;
+    /** 0xAC */ DR_ENV unkAC;
 } func_80191758_arg0;
 
 extern u8 D_801A0000[];

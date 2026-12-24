@@ -48,7 +48,7 @@ typedef struct {
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ MATRIX unkC;
-    /** 0x2C */ s32 unk2C[1];
+    /** 0x2C */ s32 unk2C[68];
 } func_801A309C_arg0;
 
 typedef struct func_801A3108_entry {
@@ -68,13 +68,6 @@ typedef struct func_801A3108_entry {
 } func_801A3108_entry;
 
 typedef struct {
-    /** 0x0000 */ u8 pad0[0x3E68];
-    /** 0x3E68 */ func_801A3108_entry unk3E68[384];
-    /** 0x7A68 */ func_801A3108_entry *unk7A68;
-    /** 0x7A6C */ SVECTOR unk7A6C[1];
-} D_801B198C_Struct;
-
-typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s8 unkC;
     /** 0x0D */ s8 unkD;
@@ -85,6 +78,31 @@ typedef struct {
     /** 0x1C */ s32 unk1C;
     /** 0x20 */ DVECTOR unk20[8];
 } func_801A46F0_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ u8 pad12[0x2];
+    /** 0x14 */ BattleEffectSlot *unk14[3];
+    /** 0x20 */ SVECTOR unk20;
+    /** 0x28 */ u8 pad28[0xB0C];
+} func_801A4EE8_arg0;
+
+typedef struct {
+    /** 0x0000 */ func_801A2FF8_arg0 unk0[16];
+    /** 0x0140 */ func_801A309C_arg0 unk140[3];
+    /** 0x04F4 */ func_801A309C_arg0 unk4F4[16];
+    /** 0x18B4 */ func_801A3610_arg0 unk18B4[48];
+    /** 0x2334 */ func_801A46F0_arg0 unk2334[64];
+    /** 0x3334 */ func_801A4EE8_arg0 unk3334[1];
+    /** 0x3E68 */ func_801A3108_entry unk3E68[384];
+    /** 0x7A68 */ func_801A3108_entry *unk7A68;
+    /** 0x7A6C */ SVECTOR unk7A6C[64];
+    /** 0x7C6C */ s16 unk7C6C[8];
+    /** 0x7C7C */ u8 unk7C7C[2][0x10000];
+} D_801B198C_Struct;
 
 extern func_800B2A84_List D_801AC558;
 extern u8 D_801AC1EC[];
@@ -97,8 +115,13 @@ extern D_801B198C_Struct *D_801AC5A4;
 extern D_801B198C_Struct D_801B198C;
 extern u8 D_801AC5A8[][128];
 extern func_800B2A84_List D_801AC548;
+extern func_800B2A84_List D_801AC518;
+extern func_800B2A84_List D_801AC528;
+extern func_800B2A84_List D_801AC538;
+extern func_800B2A84_List D_801AC568;
 
 s32 func_801A46F0(func_801A46F0_arg0 *arg0);
+s32 func_801A4EE8(func_801A4EE8_arg0 *arg0);
 s32 func_801A54C0(func_801A54C0_arg0 *arg0);
 func_801A3108_entry *func_801A3548(SVECTOR *arg0);
 void func_801A313C(func_801A3108_entry *arg0, func_801A3108_entry *arg1, DVECTOR *arg2, DVECTOR *arg3);
@@ -443,7 +466,61 @@ void func_801A4E58(SVECTOR *arg0, VECTOR *arg1) {
 
 INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A4EE8);
 
-INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A54C0);
+s32 func_801A54C0(func_801A54C0_arg0 *arg0) {
+    func_801A4EE8_arg0 *task;
+    s32 count;
+    s32 tasks;
+    s32 i;
+    s32 j;
+
+    if (arg0->unk10) {
+        arg0->unk10 = 0;
+        D_801AC59C = D_801AC5A4->unk7C7C[0];
+    } else {
+        arg0->unk10 = 1;
+        D_801AC59C = D_801AC5A4->unk7C7C[1];
+    }
+    if (arg0->unkC == 1) {
+        if (arg0->unkF == 0) {
+            arg0->unkF = 1;
+            func_800B2A00(&D_801AC568, D_801AC5A4->unk3334, sizeof(D_801AC5A4->unk3334[0]), 1);
+            func_800B2A00(&D_801AC558, D_801AC5A4->unk2334, sizeof(D_801AC5A4->unk2334[0]), 64);
+            func_800B2A00(&D_801AC548, D_801AC5A4->unk18B4, sizeof(D_801AC5A4->unk18B4[0]), 48);
+            func_800B2A00(&D_801AC528, D_801AC5A4->unk140, sizeof(D_801AC5A4->unk140[0]), 3);
+            func_800B2A00(&D_801AC538, D_801AC5A4->unk4F4, sizeof(D_801AC5A4->unk4F4[0]), 16);
+            func_800B2A00(&D_801AC518, D_801AC5A4->unk0, sizeof(D_801AC5A4->unk0[0]), 16);
+            task = func_800B2A84(&D_801AC568, func_801A4EE8);
+            effectFillWords((s32 *)&task->unkC, 0, 0x2CA);
+            for (i = 0; i < 8; i++) {
+                D_801AC5A4->unk7C6C[i] = rsin(i * 2048 / 7);
+            }
+            func_801A3108();
+            task->unkE = D_801AC510->anims->unk010;
+            task->unk10 = 0;
+            for (j = 0; j < task->unkE; j++) {
+                task->unk14[j] = &D_800EF2D0[D_801AC510->anims->parts[j].half[0].unk0];
+                task->unk10 += task->unk14[j]->pos.vz;
+            }
+            task->unk10 /= task->unkE;
+            task->unk20 = D_801AC514->pos;
+        }
+    }
+    if (arg0->unkF) {
+        func_800B2B68(&D_801AC548);
+        func_800BD1B4(&D_801AC514->unk060, &D_801AC514->mtx);
+        tasks = func_800B2B68(&D_801AC568);
+        count = func_800B2B68(&D_801AC558);
+        func_800BC420(&D_801AC514->unk060);
+        func_800B2B68(&D_801AC528);
+        func_800B2B68(&D_801AC538);
+        func_800B2B68(&D_801AC518);
+        if (arg0->unkF && tasks == 0 && count == 0) {
+            return 2;
+        }
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 func_800B2A84_List *func_801A5824(EffectAnimSet *arg0) {
     func_801A54C0_arg0 *task;
