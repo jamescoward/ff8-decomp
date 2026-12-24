@@ -330,6 +330,7 @@ static void func_801AFBF8(void);
 void RotTransSV(SVECTOR *v0, SVECTOR *v1, s32 *flag); // psxsdk/libgte.h has no prototype for it
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
+void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801D3C18_Struct *data; // the match needs one local for both addresses
@@ -3955,7 +3956,69 @@ void func_801A9330(void) {
 void func_801A94E4(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801A94EC(void) {
+    D_801D3C18_Struct *file;
+    s32 i;
+    D_801D4198_Struct *entry;
+    s32 id;
+    D_801D4198_Struct *target;
+
+    switch (D_801D4180->unk4A >> 12) {
+    case 8:
+        func_800BD594();
+        break;
+    case 1:
+        file = D_801D3C18[0];
+        func_800C3BE0((u8 *)file + file->unk20);
+        break;
+    case 2:
+        file = D_801D3C18[0];
+        id = ((u8 *)D_801D419C)[2];
+        D_801D418C->unk168[id] =
+            startVibration((u8 *)file + file->unk24, ((u8 *)D_801D419C)[3] + 1, 0x80);
+        break;
+    case 3:
+        for (i = 0; i < D_801D418C_STRUCT_UNK168_COUNT; i++) {
+            id = D_801D418C->unk168[i];
+            if (id != 0) {
+                stopVibration(id);
+            }
+        }
+        break;
+    case 4:
+        D_800E3D80 = D_800E3D70;
+        D_800E3D88 = D_800E3D78;
+        D_800F02EA = D_800FA500;
+        D_800F02B8 = D_800F02A0;
+        break;
+    case 5:
+    case 6:
+        func_800B7D20(1);
+        break;
+    case 7:
+        func_800B7D20(0);
+        break;
+    default:
+        if (!(D_801D4194->unk8.half[0] & D_801D4194_STRUCT_UNK8_FLAG_2000)) {
+            entry = D_801D4198;
+            D_800E3D70.vx = entry->unk94.vx;
+            D_800E3D70.vy = entry->unk94.vy;
+            D_800E3D70.vz = entry->unk94.vz;
+            D_800FA500 = entry->unk8C.vx;
+            D_800F02A0 = entry->unk8C.vy;
+            target = func_801A11DC(D_801D419C[1]);
+            D_800E3D78.vx = target->unk94.vx;
+            D_800E3D78.vy = target->unk94.vy;
+            D_800E3D78.vz = target->unk94.vz;
+        }
+        break;
+    }
+    D_801D419C += 2;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_253/nonmatchings/effect_253", func_801A94EC);
+#endif
 
 void func_801A9750(void) {
     // The match needs a pointer to the field, stepped separately; indexing drops the D_801D419C reload.

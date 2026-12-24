@@ -1124,6 +1124,7 @@ extern s16 D_800F02A0;
 
 extern s16 D_800F02C2;
 
+extern s16 D_800F02B8;
 extern s16 D_800F02EA;
 
 extern s16 D_800FA500;
