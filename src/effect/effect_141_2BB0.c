@@ -130,6 +130,7 @@ extern BattleSpriteAnim D_801CF8CC;
 extern BattleSpriteAnim D_801CF9F0;
 extern s32 D_801CFCA8[];
 extern s32 D_801D0690[];
+extern s32 D_801D0910[];
 extern u32 D_801D1904[D_801D1904_COUNT];
 extern VECTOR D_801D1964;
 extern EffectAnimSet *D_801D19A4;
@@ -154,6 +155,8 @@ extern D_801D3014_entry D_801D3014[D_801D3014_COUNT];
 extern SVECTOR D_801D33D4;
 extern VECTOR D_801D33E4;
 extern D_801D33F4_entry D_801D33F4[D_801D33F4_COUNT];
+extern SVECTOR D_801D3B44;
+extern VECTOR D_801D3B54;
 
 s32 func_801A4D1C(func_801A4D1C_arg0 *arg0);
 
@@ -165,6 +168,7 @@ static void func_801A36DC(SVECTOR *arg0, SVECTOR *arg1, u32 arg2);
 static s32 func_801A37FC(func_801A2BB0_arg0 *arg0);
 static s32 func_801A3ED0(func_801A3ED0_arg0 *arg0);
 static s32 func_801A4148(func_801A4148_arg0 *arg0);
+static s32 func_801A4B54(func_801A4148_arg0 *arg0);
 static void func_801A5300(void);
 static s32 func_801A5684(func_801A5684_arg0 *arg0);
 
@@ -613,7 +617,49 @@ static s32 func_801A4148(func_801A4148_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A44CC);
 
-INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A4B54);
+static s32 func_801A4B54(func_801A4148_arg0 *arg0) {
+    SVECTOR offset;
+    MATRIX mtx;
+    VECTOR scale;
+    VECTOR unused; // never used, but the stack frame only matches the original with it
+    VECTOR axis;
+    BattleEffectPrim *prim;
+    s32 head;
+
+    func_800C6F88(func_800C6EAC(&D_801D1964, &D_801D3B54, &axis), &mtx, &axis);
+    offset.vx = -700;
+    offset.vy = 0;
+    offset.vz = -400;
+    ApplyMatrixSV(&mtx, &offset, &offset);
+    mtx.t[0] = D_801D3B44.vx + offset.vx;
+    mtx.t[1] = D_801D3B44.vy;
+    mtx.t[2] = D_801D3B44.vz + offset.vz;
+    scale.vx = scale.vy = scale.vz = arg0->unk1C;
+    ScaleMatrix(&mtx, &scale);
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_801D0910;
+    prim->unk08.word = 0;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 |
+                  BATTLE_EFFECT_PRIM_FLAG_UNK20;
+    if (arg0->unkC >= 6) {
+        prim->depth = (arg0->unkC - 6) * (ONE / 8);
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+    // func_800CBC68 takes and returns the address as a word.
+    head = (s32)D_801D27F8;
+    D_801D27F8 = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk1C += arg0->unk1E;
+    arg0->unk1E -= arg0->unk1E / 4;
+    arg0->unkC++;
+    return (arg0->unkC >= 14) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A4D1C);
 
