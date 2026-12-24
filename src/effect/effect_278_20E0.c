@@ -1576,6 +1576,7 @@ void *func_801A4FE0(BattleSpritePrim *arg0, u32 *arg1, s32 arg2, void *arg3) {
         arg0->m.m[2][2] = ONE;
         flags = sprite->flags;
         arg0->m.m[0][0] = sprite->scaleX;
+        // The match needs these two cleared again.
         arg0->m.m[1][0] = 0;
         arg0->m.m[0][1] = 0;
         arg0->m.m[1][1] = sprite->scaleY;
@@ -1855,10 +1856,11 @@ static s32 func_801A5AF8(func_801A4E14_arg0_unk18 *arg0) {
         index = step >> 12;
         if (time == 0) {
             angle = func_801A546C();
+            // The match needs the count to go down.
             for (i = 8; i != 0; i--) {
                 task = func_800B2A84(&D_801B8B88, func_801A57F4);
                 if (task != NULL) {
-                    effectFillWords((s32 *)&task->unkC, 0, 4);
+                    effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
                     task->unkE = 0x400;
                     task->unk18 = arg0;
                     task->unk10 = angle;
@@ -1879,6 +1881,7 @@ static s32 func_801A5AF8(func_801A4E14_arg0_unk18 *arg0) {
         arg0->unk54.vx = 0;
         step = func_801A546C();
         if (D_801A8004 == 0) {
+            // The match needs the count to go down.
             for (i = 8; i != 0; i--) {
                 // func_800B2A84 written out, for the list that has its own pool; the match needs the jump out of the search.
                 node = D_801B8B78.unk8;
@@ -1938,7 +1941,7 @@ static s32 func_801A5AF8(func_801A4E14_arg0_unk18 *arg0) {
         if (D_801A8004 == 0 && time < 18 && time % 6 == 0) {
             task = func_800B2A84(&D_801B8B98, func_801A4E14);
             if (task != NULL) {
-                effectFillWords((s32 *)&task->unkC, 0, 4);
+                effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
                 task->unk18 = arg0;
                 task->unkE = (work->unk5E * scale) >> 12;
                 task->unk10 = 0x800;
@@ -1984,7 +1987,7 @@ void func_801A6144(s32 *arg0, func_801A6144_arg1 *arg1) {
     arg0++;
     total = *arg0++;
     vertex = (SVECTOR *)arg0;
-    count = total - 1;
+    count = total - 1; // the match needs the count to go down
     arg1->unk0 = arg1->unk6 = vertex->vx;
     arg1->unk2 = arg1->unk8 = vertex->vy;
     arg1->unk4 = arg1->unkA = vertex->vz;
@@ -2119,6 +2122,7 @@ void func_801A69B4(s32 arg0) {
     s32 count = D_801B1D7C.unk4;
     s32 rest = 0x1000 - arg0;
 
+    // The match needs the count to go down.
     while (--count != -1) {
         gte_lddp(rest);
         gte_ldsv(source);
@@ -2250,7 +2254,7 @@ s32 func_801A6D64(func_801A6D64_arg0 *arg0) {
             D_800FA5F0 = func_801A697C(prim, D_800FA5E8->ot, 2, D_800FA5F0);
         } else if (time < 35) {
             weight = ((time - 15) << 12) / 20;
-        blend:
+        blend: // the match needs the second fade to jump here
             func_801A69B4(weight);
             prim->unk04 = (s32 *)D_801B8C40->unk2E84;
             D_800FA5F0 = func_801A697C(prim, D_800FA5E8->ot, 2, D_800FA5F0);
@@ -2328,6 +2332,7 @@ s32 func_801A6D64(func_801A6D64_arg0 *arg0) {
     }
     time = arg0->unkC - 86;
     if (time < 24 || (arg0->unkC >= 219 && arg0->unkC <= 230)) {
+        // The match needs the count to go down.
         for (i = 4; i != 0; i--) {
             smoke = func_800B2A84(&D_801B8BC8, func_801A6CA8);
             if (smoke != NULL) {
@@ -2343,7 +2348,7 @@ s32 func_801A6D64(func_801A6D64_arg0 *arg0) {
         if (index >= 0) {
             beam = func_800B2A84(&D_801B8BA8, func_801A5AF8);
             if (beam != NULL) {
-                effectFillWords((s32 *)&beam->unkC, 0, 0x40);
+                effectFillWords((s32 *)&beam->unkC, 0, (sizeof(*beam) - sizeof(beam->node)) / sizeof(s32));
                 beam->unk10 = arg0->unk14[index];
                 func_800C6DEC(beam->unk10, &beam->unk5C);
                 beam->unk14.t[0] = beam->unk5C.vx;
@@ -2506,7 +2511,7 @@ s32 func_801A78F4(func_801A78F4_arg0 *arg0) {
             func_801A6144((s32 *)&D_801B1D7C, &D_801B8C2C);
             func_801A623C(&D_801B8C38, &D_801B8C2C);
             task = func_800B2A84(&D_801B8BD8, func_801A6D64);
-            effectFillWords((s32 *)&task->unkC, 0, 0x175);
+            effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
             task->unk10 = startVibration(D_801B8A28, 1, 0x80);
             func_801A3078(&task->unk20, &task->unkBC, &D_801A8008);
             func_801A30F4(&task->unk20, 0);

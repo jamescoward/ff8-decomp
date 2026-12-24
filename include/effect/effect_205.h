@@ -659,17 +659,6 @@ typedef struct {
 #define D_801B62B8_COUNT 2
 #define D_801B63F8_COUNT 16
 
-typedef struct {
-    /** 0x00 */ s32 unk0;
-    /** 0x04 */ s32 unk4;
-    /** 0x08 */ s32 unk8;
-    /** 0x0C */ s32 unkC;
-    /** 0x10 */ func_800BB1B4_arg1 unk10;
-    /** 0x3C */ u8 pad3C[0x14];
-    /** 0x50 */ DRAWENV unk50;
-    /** 0xAC */ DR_ENV unkAC;
-} func_80191758_arg0;
-
 extern u8 D_801A0000[];
 extern s32 D_801A1268[D_801A1268_COUNT];
 extern D_801A1294_Struct D_801A1294;
@@ -731,7 +720,7 @@ func_800B2A84_List *func_80190000(EffectAnimSet *arg0);
 void func_801A1000(void);
 void func_8019A950(void);
 void func_8019A988(void);
-void func_80191758(func_80191758_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2);
+void func_80191758(func_801919C4_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2);
 void func_8019E234(void);
 
 #endif

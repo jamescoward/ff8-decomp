@@ -13,6 +13,7 @@
 #include "effect/effect_129_20E0.h"
 #include "effect.h"
 #include "effect/lib/fill.h"
+#include "effect/lib/emit.h"
 #include "effect/effect_129_2FF8.h"
 #include "battle/bc_object12.h"
 #include "psxsdk/inline_c.h"
@@ -81,54 +82,8 @@ typedef struct {
     /** 0x50 */ SVECTOR unk50;
 } func_801A3600_arg0;
 
-typedef struct {
-    /** 0x00 */ u32 unk0;
-    /** 0x04 */ u16 unk4;
-    /** 0x06 */ u16 unk6;
-    /** 0x08 */ u16 unk8;
-    /** 0x0A */ u16 unkA;
-    /** 0x0C */ u32 unkC;
-    /** 0x10 */ u32 unk10;
-    /** 0x14 */ u32 unk14;
-    /** 0x18 */ u32 unk18;
-    /** 0x1C */ u32 unk1C;
-    /** 0x20 */ u32 unk20;
-} func_801A2FF8_rec;
-
-typedef struct {
-    /** 0x00 */ u32 tag;
-    /** 0x04 */ u32 unk4;
-    /** 0x08 */ u16 unk8;
-    /** 0x0A */ u16 unkA;
-    /** 0x0C */ u32 unkC;
-    /** 0x10 */ u32 unk10;
-    /** 0x14 */ u16 unk14;
-    /** 0x16 */ u16 unk16;
-    /** 0x18 */ u32 unk18;
-    /** 0x1C */ u32 unk1C;
-    /** 0x20 */ u16 unk20;
-    /** 0x22 */ u16 unk22;
-    /** 0x24 */ u32 unk24;
-    /** 0x28 */ u32 unk28;
-    /** 0x2C */ u16 unk2C;
-    /** 0x2E */ u16 unk2E;
-    /** 0x30 */ u32 unk30;
-} func_801A2FF8_packet;
-
 #define FUNC_801A2FF8_SCREEN_WIDTH 320
 #define FUNC_801A2FF8_SCREEN_HEIGHT 216
-#define FUNC_801A2FF8_GTE_FLAG_20000 0x20000
-#define FUNC_801A2FF8_GTE_FLAG_40000 0x40000
-#define FUNC_801A2FF8_FLAG_1 0x1
-#define FUNC_801A2FF8_FLAG_2 0x2
-#define FUNC_801A2FF8_FLAG_4 0x4
-#define FUNC_801A2FF8_FLAG_8 0x8
-#define FUNC_801A2FF8_FLAG_10 0x10
-#define FUNC_801A2FF8_FLAG_20 0x20
-#define FUNC_801A2FF8_FLAG_40 0x40
-#define FUNC_801A2FF8_FLAG_80 0x80
-
-#define FUNC_801A5DC8_COUNT 0x4000
 
 typedef struct {
     /** 0x0 */ s16 unk0;
@@ -235,8 +190,6 @@ typedef struct {
     /** 0x30 */ SVECTOR *unk30;
 } func_801A5658_arg0;
 
-#define FUNC_801A3B30_GTE_FLAGS 0x60000
-
 extern BattleSpriteAnim D_801A6F78;
 extern EffectPoseModel D_801A7070;
 extern EffectPoseModel D_801A9750;
@@ -246,7 +199,7 @@ extern func_801A68B0_arg0 D_801AC5BC;
 extern u8 D_801AD7A8[][128];
 extern u8 D_801AC884[];
 extern func_800B2A84_List D_801ACB68;
-extern u8 D_801B5928[];
+extern D_801DE5B8_Struct D_801B5928;
 extern s32 D_801DE548;
 extern EffectAnimSet *D_801DE54C;
 extern BattleEffectSlot *D_801DE550;
@@ -288,9 +241,9 @@ s32 func_801A36EC(func_801A36EC_arg0 *arg0);
 void func_801A5FC0(s32 *arg0, s32 arg1);
 
 void *func_801A2FF8(func_801A3600_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
-    func_801A2FF8_rec *rec;
-    func_801A2FF8_packet *p;
-    func_801A2FF8_packet *poly;
+    EffectEmitGouraudTexQuad *rec;
+    EffectGouraudTexQuad *p;
+    EffectGouraudTexQuad *poly;
     DR_TWIN *window;
     u32 *ot;
     s32 count;
@@ -308,96 +261,96 @@ void *func_801A2FF8(func_801A3600_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     count = *data;
     verts = arg0->unk20;
     arg0->unk24 = data + 1;
-    rec = (func_801A2FF8_rec *)(data + 1);
+    rec = (EffectEmitGouraudTexQuad *)(data + 1);
     p = arg3;
     for (i = 0; i < count; i++, rec++) {
-        arg0->unk38 = *(SVECTOR *)&verts[rec->unk4];
-        arg0->unk40 = *(SVECTOR *)&verts[rec->unk6];
-        arg0->unk48 = *(SVECTOR *)&verts[rec->unk8];
-        arg0->unk50 = *(SVECTOR *)&verts[rec->unkA];
+        arg0->unk38 = *(SVECTOR *)&verts[rec->idx0];
+        arg0->unk40 = *(SVECTOR *)&verts[rec->idx1];
+        arg0->unk48 = *(SVECTOR *)&verts[rec->idx2];
+        arg0->unk50 = *(SVECTOR *)&verts[rec->idx3];
         gte_ldv3(&arg0->unk38, &arg0->unk40, &arg0->unk48);
         gte_rtpt();
         setlen(p, 12);
-        p->unk4 = rec->unk0;
-        p->unkC = rec->unkC;
-        p->unk18 = rec->unk10;
-        uv = rec->unk14;
-        p->unk24 = uv;
-        p->unk30 = uv >> 16;
+        p->rgb0 = rec->colour0;
+        p->uv0.word = rec->uv0;
+        p->uv1.word = rec->uv1;
+        uv = rec->uv23;
+        p->uv2.word = uv;
+        p->uv3.word = uv >> 16;
         gte_stflg(&arg0->unk34);
-        if (!(arg0->unk34 & (FUNC_801A2FF8_GTE_FLAG_20000 | FUNC_801A2FF8_GTE_FLAG_40000))) {
+        if (!(arg0->unk34 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
             clip = 0;
-            gte_stsxy3(&p->unk8, &p->unk14, &p->unk20);
+            gte_stsxy3(&p->x0, &p->x1, &p->x2);
             gte_ldv0(&arg0->unk50);
             gte_rtps();
-            if (p->unk8 > FUNC_801A2FF8_SCREEN_WIDTH) {
-                clip = FUNC_801A2FF8_FLAG_1;
+            if (p->x0 > FUNC_801A2FF8_SCREEN_WIDTH) {
+                clip = EFFECT_CLIP_X0;
             }
-            if (p->unk14 > FUNC_801A2FF8_SCREEN_WIDTH) {
-                clip |= FUNC_801A2FF8_FLAG_2;
+            if (p->x1 > FUNC_801A2FF8_SCREEN_WIDTH) {
+                clip |= EFFECT_CLIP_X1;
             }
-            if (p->unk20 > FUNC_801A2FF8_SCREEN_WIDTH) {
-                clip |= FUNC_801A2FF8_FLAG_4;
+            if (p->x2 > FUNC_801A2FF8_SCREEN_WIDTH) {
+                clip |= EFFECT_CLIP_X2;
             }
-            if (p->unkA > FUNC_801A2FF8_SCREEN_HEIGHT) {
-                clip |= FUNC_801A2FF8_FLAG_10;
+            if (p->y0 > FUNC_801A2FF8_SCREEN_HEIGHT) {
+                clip |= EFFECT_CLIP_Y0;
             }
-            if (p->unk16 > FUNC_801A2FF8_SCREEN_HEIGHT) {
-                clip |= FUNC_801A2FF8_FLAG_20;
+            if (p->y1 > FUNC_801A2FF8_SCREEN_HEIGHT) {
+                clip |= EFFECT_CLIP_Y1;
             }
-            if (p->unk22 > FUNC_801A2FF8_SCREEN_HEIGHT) {
-                clip |= FUNC_801A2FF8_FLAG_40;
+            if (p->y2 > FUNC_801A2FF8_SCREEN_HEIGHT) {
+                clip |= EFFECT_CLIP_Y2;
             }
-            gte_stsxy(&p->unk2C);
+            gte_stsxy(&p->x3);
             gte_avsz4();
-            if (p->unk2C > FUNC_801A2FF8_SCREEN_WIDTH) {
-                clip |= FUNC_801A2FF8_FLAG_8;
+            if (p->x3 > FUNC_801A2FF8_SCREEN_WIDTH) {
+                clip |= EFFECT_CLIP_X3;
             }
-            if (p->unk2E > FUNC_801A2FF8_SCREEN_HEIGHT) {
-                clip |= FUNC_801A2FF8_FLAG_80;
+            if (p->y3 > FUNC_801A2FF8_SCREEN_HEIGHT) {
+                clip |= EFFECT_CLIP_Y3;
             }
-            if ((clip & (FUNC_801A2FF8_FLAG_1 | FUNC_801A2FF8_FLAG_2 | FUNC_801A2FF8_FLAG_4 | FUNC_801A2FF8_FLAG_8)) != (FUNC_801A2FF8_FLAG_1 | FUNC_801A2FF8_FLAG_2 | FUNC_801A2FF8_FLAG_4 | FUNC_801A2FF8_FLAG_8) &&
-                (clip & (FUNC_801A2FF8_FLAG_10 | FUNC_801A2FF8_FLAG_20 | FUNC_801A2FF8_FLAG_40 | FUNC_801A2FF8_FLAG_80)) != (FUNC_801A2FF8_FLAG_10 | FUNC_801A2FF8_FLAG_20 | FUNC_801A2FF8_FLAG_40 | FUNC_801A2FF8_FLAG_80)) {
+            if ((clip & EFFECT_CLIP_QUAD_X) != EFFECT_CLIP_QUAD_X &&
+                (clip & EFFECT_CLIP_QUAD_Y) != EFFECT_CLIP_QUAD_Y) {
                 gte_stotz(&arg0->unk30);
                 if (arg0->unk8 != 0) {
                     gte_ldfcb(arg0->unk4.r, arg0->unk4.g, arg0->unk4.b);
-                    gte_ldrgb3(&rec->unk18, &rec->unk1C, &rec->unk20);
+                    gte_ldrgb3(&rec->colour1, &rec->colour2, &rec->colour3);
                     gte_lddp(arg0->unk8);
                     gte_dpct();
-                    gte_strgb3(&p->unk10, &p->unk1C, &p->unk28);
-                    gte_ldrgb(&p->unk4);
+                    gte_strgb3(&p->rgb1, &p->rgb2, &p->rgb3);
+                    gte_ldrgb(&p->rgb0);
                     gte_dpcs();
-                    gte_strgb(&p->unk4);
+                    gte_strgb(&p->rgb0);
                 } else {
-                    p->unk10 = rec->unk18;
-                    p->unk1C = rec->unk1C;
-                    p->unk28 = rec->unk20;
+                    p->rgb1 = rec->colour1;
+                    p->rgb2 = rec->colour2;
+                    p->rgb3 = rec->colour3;
                 }
-                u0 = ((u8 *)&p->unkC)[1] + arg0->unkE;
-                u1 = ((u8 *)&p->unk18)[1] + arg0->unkE;
-                u2 = ((u8 *)&p->unk24)[1] + arg0->unkE;
-                u3 = ((u8 *)&p->unk30)[1] + arg0->unkE;
+                u0 = p->uv0.byte[1] + arg0->unkE;
+                u1 = p->uv1.byte[1] + arg0->unkE;
+                u2 = p->uv2.byte[1] + arg0->unkE;
+                u3 = p->uv3.byte[1] + arg0->unkE;
                 if ((u0 | u1 | u2 | u3) >= 256) {
-                    ((u8 *)&p->unkC)[1] = u0 - arg0->unk18.w;
-                    ((u8 *)&p->unk18)[1] = u1 - arg0->unk18.w;
-                    ((u8 *)&p->unk24)[1] = u2 - arg0->unk18.w;
-                    ((u8 *)&p->unk30)[1] = u3 - arg0->unk18.w;
+                    p->uv0.byte[1] = u0 - arg0->unk18.w;
+                    p->uv1.byte[1] = u1 - arg0->unk18.w;
+                    p->uv2.byte[1] = u2 - arg0->unk18.w;
+                    p->uv3.byte[1] = u3 - arg0->unk18.w;
                 } else {
-                    ((u8 *)&p->unkC)[1] = u0;
-                    ((u8 *)&p->unk18)[1] = u1;
-                    ((u8 *)&p->unk24)[1] = u2;
-                    ((u8 *)&p->unk30)[1] = u3;
+                    p->uv0.byte[1] = u0;
+                    p->uv1.byte[1] = u1;
+                    p->uv2.byte[1] = u2;
+                    p->uv3.byte[1] = u3;
                 }
                 poly = p;
                 p++;
                 window = (DR_TWIN *)p;
-                p = (func_801A2FF8_packet *)(window + 1);
+                p = (EffectGouraudTexQuad *)(window + 1);
                 ot = &arg1[arg0->unk30 >> arg2];
                 setTexWindow(window, &arg0->unk10);
                 addPrim(ot, window);
                 addPrim(ot, poly);
                 window = (DR_TWIN *)p;
-                p = (func_801A2FF8_packet *)(window + 1);
+                p = (EffectGouraudTexQuad *)(window + 1);
                 setTexWindow(window, &arg0->unk18);
                 addPrim(ot, window);
             }
@@ -590,7 +543,7 @@ void func_801A3B30(func_801A38CC_ret *arg0, s16 arg1, s32 arg2) {
         gte_stsxy(&entry->unk4);
         gte_stszotz(&entry->unk8);
         gte_stflg(&flags);
-        if (flags & FUNC_801A3B30_GTE_FLAGS) {
+        if (flags & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000)) {
             entry->unk8 = 0;
         }
         entry = entry->unk18;
@@ -643,6 +596,7 @@ s32 func_801A3EF0(func_801A3EF0_arg0 *arg0) {
     s16 step;
     s32 i;
 
+    // The match needs the count to go down.
     for (i = 4; i != 0; i--) {
         if (arg0->unk14 == NULL) {
             continue;
@@ -662,7 +616,7 @@ s32 func_801A3EF0(func_801A3EF0_arg0 *arg0) {
         }
         if (step == 0x7FFF) {
             if (arg0->unkC < 4) {
-                goto stop;
+                goto stop; // the match needs this jump into the test below
             }
             arg0->unk14 = NULL;
         }
@@ -724,7 +678,7 @@ void func_801A4140(s16 *arg0, s32 arg1) {
     if (entry != NULL) {
         task = func_800B2A84(&D_801ACB48, func_801A3EF0);
         if (task != NULL) {
-            effectFillWords((s32 *)&task->unkC, 0, 5);
+            effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
             task->unk1C = entry;
             task->unk18 = entry;
             task->unk10 = depth;
@@ -1076,6 +1030,7 @@ void func_801A5930(func_801A5658_arg0 *arg0) {
             gte_SetRotMatrix(&joints[joint].mtx);
             gte_SetTransMatrix(&joints[joint].mtx);
             count = *stream++;
+            // The match needs the count to go down.
             while (--count != -1) {
                 point->unk0.vx = *stream++;
                 point->unk0.vy = *stream++;
@@ -1141,6 +1096,7 @@ void func_801A5E98(struct EffectAttachment *arg0, SVECTOR *arg1, s32 arg2) {
     func_800BC420(arg0);
     func_801A5930(work);
     work->unk30 = arg1;
+    // The match needs the count to go down.
     while (--arg2 != -1) {
         do {
             first = (rand() * work->unk2C) >> 15;
@@ -1173,7 +1129,7 @@ void func_801A5FC0(s32 *arg0, s32 arg1) {
         out->vx += (angle->vy * scale) >> 12;
         vertex++;
         out++;
-        count--;
+        count--; // the match needs the count to go down
     } while (count != 0);
 }
 
@@ -1261,7 +1217,7 @@ s32 func_801A6930(func_801A6930_arg0 *arg0) {
                 D_801DE5B8->unk35C0[i] = rsin(i * 2048 / 15);
             }
             task = func_800B2A84(&D_801ACB58, func_801A60A4);
-            effectFillWords((s32 *)&task->unkC, 0, 0xC9);
+            effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
             effectPoseInit(&D_801A7070, task->unk38, sizeof(task->unk38));
             effectPoseInit(&D_801A9750, task->unk140, sizeof(task->unk140));
             effectPoseInit(&D_801A9F44, task->unk1A8, sizeof(task->unk1A8));
@@ -1331,8 +1287,8 @@ s32 func_801A6930(func_801A6930_arg0 *arg0) {
 func_800B2A84_List *func_801A6EA8(EffectAnimSet *arg0) {
     func_801A6930_arg0 *task;
 
-    func_800BB084(D_801B5928);
-    D_801DE5B8 = (D_801DE5B8_Struct *)D_801B5928;
+    func_800BB084(&D_801B5928);
+    D_801DE5B8 = &D_801B5928;
     D_801DE54C = arg0;
     D_801DE550 = &D_800EF2D0[arg0->slot];
     func_800B2A00(&D_801ACB68, &D_801DE558, sizeof(D_801DE558), 1);

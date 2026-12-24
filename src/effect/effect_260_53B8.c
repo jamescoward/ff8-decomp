@@ -187,6 +187,8 @@ s32 func_801A7084(func_801A7084_arg0 *arg0);
 s32 func_801A7E0C(func_801A7E0C_arg0 *arg0);
 
 void func_801A54F8(void);
+void func_801A5870(s32 arg0, s32 arg1);
+void func_801A5958(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 s32 func_801A6988(func_801A6988_arg0 *arg0);
 s32 func_801A6C28(func_801A6988_arg0 *arg0);
 void func_801A6F8C(func_801A6F8C_arg0 *arg0, func_801A6F8C_arg0 *arg1, s32 arg2);
@@ -721,6 +723,7 @@ s32 func_801A6988(func_801A6988_arg0 *arg0) {
     req.unkC = -0x400;
     effectPoseWalk(arg0->unk14, func_801A443C, (EffectDrawRequest *)&req);
     if (arg0->unk10 == 5) {
+        // The match needs the count to go down.
         for (i = 16; i != 0; i--) {
             entry = func_801A60B0();
             if (entry == NULL) {
@@ -922,6 +925,7 @@ s32 func_801A7084(func_801A7084_arg0 *arg0) {
             s32 angle;
             s32 i;
 
+            // The match needs the count to go down.
             for (i = 4; i != 0; i--) {
                 entry = func_801A60B0();
                 if (entry == NULL) {
@@ -954,6 +958,7 @@ s32 func_801A7084(func_801A7084_arg0 *arg0) {
             for (i = 0; i < arg0->unkE; i++) {
                 target = &arg0->unk10[i];
                 speed = 0x800;
+                // The match needs the count to go down.
                 for (j = 2; j != 0; j--) {
                     spark = func_801A6414();
                     if (spark == NULL) {
@@ -1214,7 +1219,7 @@ s32 func_801A7E0C(func_801A7E0C_arg0 *arg0) {
             func_800B2A00(&D_801BA874, D_801BA8FC->unk48, sizeof(D_801BA8FC->unk48[0]), 1);
             func_800B2A00(&D_801BA864, D_801BA8FC->unk2160, sizeof(D_801BA8FC->unk2160[0]), 12);
             task = func_800B2A84(&D_801BA874, func_801A7084);
-            effectFillWords((s32 *)&task->unkC, 0, 0x4A3);
+            effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
             func_800B3B54(D_801BA860, &task->unk178, &D_801A853C);
             func_800C2AB0(D_801BA860, 1);
             bounds.unk0.unk0 = bounds.unk0.unk2 = bounds.unk0.unk4 = 0x7FFF;
@@ -1254,22 +1259,23 @@ s32 func_801A7E0C(func_801A7E0C_arg0 *arg0) {
                 other = holder->unk0;
                 holder->unk14 = 0;
                 other = other->unk08C;
-if (other != NULL) {
- while (other != holder->unk0) {
- if (other == NULL) {
- break;
- }
-if (other->flags & BATTLE_SLOT_FLAG_UNK02) {
-    for (j = 0; j < task->unkE; j++) {
-        member = &task->unk10[j];
-        if (member->unk0 == other) {
-            goto next;
-        }
-    }
-}
-other = other->unk08C;
-}
-}
+                // The match needs the end of the list tested inside the loop, and the jump out of both loops.
+                if (other != NULL) {
+                    while (other != holder->unk0) {
+                        if (other == NULL) {
+                            break;
+                        }
+                        if (other->flags & BATTLE_SLOT_FLAG_UNK02) {
+                            for (j = 0; j < task->unkE; j++) {
+                                member = &task->unk10[j];
+                                if (member->unk0 == other) {
+                                    goto next;
+                                }
+                            }
+                        }
+                        other = other->unk08C;
+                    }
+                }
                 holder->unk14 = 1;
             next:;
             }

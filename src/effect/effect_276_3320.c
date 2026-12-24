@@ -939,7 +939,7 @@ s32 func_801A54F8(func_801A54F8_arg0 *arg0) {
         // The match needs the loop to count down.
         i = script->unk1;
         while (--i != -1) {
-        pick:
+        pick: // the match needs this jump
             from = (func_801A4C64() * script->unk78) >> 15;
             do {
                 to = (func_801A4C64() * script->unk78) >> 15;
@@ -974,6 +974,7 @@ s32 func_801A54F8(func_801A54F8_arg0 *arg0) {
             i = (func_801A4C64() & 3) + 6;
             func_801A5420(script->unk14, 0, &pos);
             pos.pad = 0;
+            // The match needs the count to go down.
             do {
                 spark = func_800B2A84(&D_801A96DC, func_801A3D5C);
                 if (spark != NULL) {
@@ -1140,7 +1141,7 @@ void func_801A6618(BattleEffectSlot *arg0, func_801A5924_arg0_unk16 *arg1, s32 a
     work->unk18.unk18 = arg3;
     work->unk18.unk1C = arg4;
     work->unk18.unk20 = &D_801D6B50->unk1C30;
-    // The match needs these three loops to count down.
+    // The match needs the four loops below to count down.
     for (i = 7, from = D_801A975C, to = work->unk18.unk54; i != 0; i--) {
         *to++ = *from++;
     }
@@ -1223,7 +1224,7 @@ s32 func_801A70CC(func_801A70CC_arg0 *arg0) {
             func_800B2A00(&D_801A972C, D_801D6B50->unk1BCC, sizeof(D_801D6B50->unk1BCC[0]), 5);
             func_800B2A00(&D_801A971C, D_801D6B50->unk124C, sizeof(D_801D6B50->unk124C[0]), 32);
             task = func_800B2A84(&D_801A973C, func_801A693C);
-            effectFillWords((s32 *)&task->unkC, 0, 0x912);
+            effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
             task->unk4C = startVibration(D_801A9598, 1, 0x80);
             task->unk50 = task->unk54;
             task->unk48 = task->unkE;
@@ -1246,6 +1247,7 @@ s32 func_801A70CC(func_801A70CC_arg0 *arg0) {
         func_800B2B68(&D_801A96EC);
         func_800B2B68(&D_801A96DC);
         steps = func_800B2B68(&D_801A973C);
+        // The match needs unkF tested again.
         if (arg0->unkF && steps == 0 && trails == 0) {
             return 2;
         }

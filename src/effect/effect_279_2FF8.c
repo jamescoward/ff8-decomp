@@ -305,7 +305,7 @@ func_801A3108_entry *func_801A3548(SVECTOR *arg0) {
     if (D_801AC5A4->unk7A68 != NULL) {
         entry = D_801AC5A4->unk7A68;
         D_801AC5A4->unk7A68 = NULL;
-        goto found;
+        goto found; // the match needs both searches to share the code below
     }
     entry = D_801AC5A4->unk3E68;
     // The match needs the count to go down.
@@ -343,6 +343,7 @@ s32 func_801A3610(func_801A3610_arg0 *arg0) {
     s16 size;
     s32 i;
 
+    // The match needs the count to go down.
     for (i = 8; i != 0; i--) {
         if (arg0->unk18.pad < 0x1000) {
             arg0->unk18.pad += arg0->unk20.pad;
@@ -389,7 +390,7 @@ s32 func_801A3610(func_801A3610_arg0 *arg0) {
                     if (task != NULL) {
                         effectPoseInit(&D_801AA6A0, task->unk2C, sizeof(task->unk2C));
                         size = 0x1000;
-                        goto place;
+                        goto place; // the match needs both models to be placed by the same code
                     }
                 }
                 arg0->unk18.pad = 0x1000;
@@ -464,9 +465,10 @@ s32 func_801A3610(func_801A3610_arg0 *arg0) {
         entry->unk0.vz += entry->unk8.vz;
         entry = entry->unk24;
     } while (entry != NULL);
+    // The match needs the jump back here.
 next:
     entry = arg0->unk10;
-    if (entry->unk20 == 0 && entry->unk24->unk20 == 0) {
+    if (entry->unk20 == 0 && PSX_NULLABLE(entry->unk24)->unk20 == 0) {
         D_801AC5A4->unk7A68 = entry;
         entry->unk0.pad = -1;
         arg0->unk10 = entry->unk24;
@@ -824,12 +826,14 @@ s32 func_801A4EE8(func_801A4EE8_arg0 *arg0) {
         D_801AC514->unkC = time * 4;
         if (time - 15 < 16) {
             if (time == 15) {
+                // The match needs the count to go down.
                 for (i = 2; i != -1; i--) {
                     effectPoseInit(&D_801A9424, arg0->unk75C[i], sizeof(arg0->unk75C[i]));
                 }
             }
             req.unk20 = -128;
             req.unk24 = D_801AC5A4->unk7A6C;
+            // The match needs the count to go down.
             for (i = 2; i != -1; i--) {
                 func_801A4E58(&D_801B172C[i], (VECTOR *)req.unk0.t);
                 effectMatrixSetRotX(D_801AC514->unkC, &req.unk0);
@@ -936,7 +940,7 @@ s32 func_801A54C0(func_801A54C0_arg0 *arg0) {
             func_800B2A00(&D_801AC538, D_801AC5A4->unk4F4, sizeof(D_801AC5A4->unk4F4[0]), 16);
             func_800B2A00(&D_801AC518, D_801AC5A4->unk0, sizeof(D_801AC5A4->unk0[0]), 16);
             task = func_800B2A84(&D_801AC568, func_801A4EE8);
-            effectFillWords((s32 *)&task->unkC, 0, 0x2CA);
+            effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
             for (i = 0; i < 8; i++) {
                 D_801AC5A4->unk7C6C[i] = rsin(i * 2048 / 7);
             }
@@ -960,6 +964,7 @@ s32 func_801A54C0(func_801A54C0_arg0 *arg0) {
         func_800B2B68(&D_801AC528);
         func_800B2B68(&D_801AC538);
         func_800B2B68(&D_801AC518);
+        // The match needs unkF tested again.
         if (arg0->unkF && tasks == 0 && count == 0) {
             return 2;
         }
