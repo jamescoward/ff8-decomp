@@ -39,6 +39,8 @@ extern MATRIX D_801B0E54;
 
 extern BattleEffectSlot D_801B0E74;
 
+extern D_800F05F0_Entry D_801B0F14;
+
 extern SVECTOR D_801B0F4C;
 
 extern SVECTOR D_801B0F54;
@@ -183,6 +185,8 @@ typedef struct {
 extern D_801AFD78_Entry D_801AFD78[D_801AFD78_COUNT];
 
 extern D_801B0E14_Node *D_801AFD88;
+
+extern s32 D_801AFD8C[]; // one entry for each frame from 48 to 53
 
 #define D_801AFDA4_COUNT 56
 
@@ -598,18 +602,19 @@ static s32 func_8019C71C(D_801B0E14_Node *arg0);
 static void func_8019CA98(void);
 static s32 func_8019CB50(D_801B0E14_Node *arg0);
 static s32 func_8019D000(D_801B0E14_Node *arg0);
+static s32 func_8019D078(D_801B0E14_Node *arg0);
 static s32 func_8019D4BC(D_801B0E14_Node *arg0);
 static s32 func_8019DA0C(D_801AFFF4_Node *arg0);
 
 s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 s32 func_80193DF0(func_80193DF0_arg0 *arg0);
 POLY_FT3 *func_80196BF8(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
+s32 func_8019A970(D_801B0E14_Node *arg0);
 s32 func_8019AFD4(D_801B0E14_Node *arg0);
 s32 func_8019B1AC(D_801B0E14_Node *arg0);
 s32 func_8019B42C(D_801B0E14_Node *arg0);
 s32 func_8019BAD0(D_801B0E14_Node *arg0);
 s32 func_8019C078(D_801B0E14_Node *arg0);
-s32 func_8019D078(D_801B0E14_Node *arg0);
 
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
     SVECTOR vec;
@@ -3939,7 +3944,144 @@ static s32 func_8019D000(D_801B0E14_Node *arg0) {
     return (arg0->unkE != 0) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019D078);
+static s32 func_8019D078(D_801B0E14_Node *arg0) {
+    func_80193BD0_arg0 *work;
+    s32 frame;
+
+    if (arg0->unkC == 0) {
+        func_80197984(&D_801B0E74.mtx);
+        D_801B0E74.mtx.m[0][0] = D_801B0E74.mtx.m[1][1] = D_801B0E74.mtx.m[2][2] = ONE;
+        D_801B0E74.mtx.t[0] = D_801B0E74.mtx.t[1] = 0;
+        D_801B0E74.mtx.t[2] = 0;
+        // D_801B0E24 is a byte buffer that holds several kinds of data, so the records in it need a cast.
+        func_80191BD8(&D_801B0E74, &D_801B0F14, (func_80191BD8_arg2 *)D_801B0E24, 3);
+        arg0->unk20 = 1250;
+        arg0->unk22 = -250;
+    }
+    frame = arg0->unkC;
+    if (frame < 5) {
+        if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) && frame == 0) {
+            func_80191C60(&D_801B0E74, 0);
+        }
+        D_801B0E74.mtx.t[1] = arg0->unk20;
+        work = func_800B3698(sizeof(func_80193BD0_arg0));
+        work->unk58[0].unk0.vx = 0;
+        work->unk58[0].unk0.vy = 0;
+        work->unk58[0].unk0.vz = 0;
+        work->unkB8.vx = 0;
+        work->unkB8.vy = -ONE;
+        work->unkB8.vz = 0;
+        func_80192094(&work->unk58[0].unk0, &work->unkB8);
+        // The buffer D_801AFD34 points at holds plain vectors here, so it needs a cast.
+        work->unk4 = (SVECTOR *)D_801AFD34;
+        func_80191DF4(&D_801B0E74, 1, 0);
+        func_80193BD0(work, &D_801B0E74, &D_801B0E54);
+        func_800B36B8(sizeof(func_80193BD0_arg0));
+        if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+            return 0;
+        }
+        arg0->unk20 += arg0->unk22;
+    } else {
+        frame -= 5;
+        if (frame < 54) {
+            D_801B0E74.mtx.t[1] = 0;
+            if (frame >= 48 && frame < 54) {
+                func_80191DF4(&D_801B0E74, 1, D_801AFD8C[frame - 48]);
+            }
+            func_80191D04(&D_801B0E74, &D_801B0E54);
+        } else {
+            frame -= 54;
+            if (frame < 80) {
+                if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                    if (frame == 0) {
+                        func_80191C60(&D_801B0E74, 1);
+                    }
+                    if (frame == 1) {
+                        func_800C6D3C(0, 1, 8, 255);
+                    }
+                    if (frame == 44) {
+                        func_80191DF4(&D_801B0E74, 0, 1);
+                    }
+                    if (frame == 46) {
+                        func_80191DF4(&D_801B0E74, 0, 0);
+                    }
+                    if (frame == 0) {
+                        func_80197958(func_80199A34);
+                    }
+                    if (frame == 43) {
+                        func_8019A0C8();
+                    }
+                    if (frame == 49) {
+                        func_80197958(func_8019A108);
+                    }
+                    if (frame == 58) {
+                        func_80197958(func_8019A54C);
+                    }
+                    if (frame == 50) {
+                        func_80197958(func_8019A970);
+                    }
+                }
+                func_80191D04(&D_801B0E74, &D_801B0E54);
+                if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+                    return 0;
+                }
+                func_80191C90(&D_801B0E74);
+            } else {
+                frame -= 80;
+                if (frame < 6) {
+                    func_80191D04(&D_801B0E74, &D_801B0E54);
+                } else {
+                    frame -= 6;
+                    if (frame < 5) {
+                        func_80191D04(&D_801B0E74, &D_801B0E54);
+                        if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+                            return 0;
+                        }
+                        func_80191C90(&D_801B0E74);
+                    } else {
+                        frame -= 5;
+                        if (frame < 49) {
+                            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                                if (frame == 0) {
+                                    func_80191C60(&D_801B0E74, 2);
+                                }
+                                if (frame == 1) {
+                                    func_80197958(func_8019BAD0);
+                                }
+                                if (frame == 14) {
+                                    func_8019C024();
+                                }
+                                if (frame == 13) {
+                                    func_8019C6E0();
+                                }
+                                if (frame == 18) {
+                                    func_8019CA98();
+                                }
+                                if (frame == 46) {
+                                    func_80197958(func_8019CB50);
+                                }
+                            }
+                            func_80191D04(&D_801B0E74, &D_801B0E54);
+                            if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+                                return 0;
+                            }
+                            func_80191C90(&D_801B0E74);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkC++;
+    if (arg0->unkC > 198) {
+        D_801B0F5C |= D_801B0F5C_FLAG_1;
+        return 2;
+    }
+    return 0;
+}
 
 static s32 func_8019D4BC(D_801B0E14_Node *arg0) {
     s32 frame;

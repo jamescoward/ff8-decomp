@@ -1,0 +1,1 @@
+D_801AFD8C = 0x801AFD8C; // size:0x18
