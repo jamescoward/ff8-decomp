@@ -208,6 +208,16 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80192FCC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks a list of textured triangle records and then a list of textured quad records, copying the three corner vectors of each triangle into arg0 and projecting them with the GTE. Records are skipped if GTE FLAG bit 17 or 18 is set or the triangle's screen area is not positive; a quad is handled as two triangles, with these tests made only on the first. Each corner gets a value from the GTE matrix that func_80193764 loads from arg0's unkB8. If neighbouring corners' values differ in sign the triangle goes to func_801925D8, which splits it; otherwise it goes to func_801923D4, which draws it, when the three values OR'd together are above zero. It returns the next free packet address, and its only caller is func_80193764."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_80193764": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `addi`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
@@ -242,6 +252,16 @@
    "Reads one s16 from the stream arg0 points at and advances the stream pointer past it. A value of zero or more is returned as it is; a negative value is negated and used as an index into the s16 table at D_801B0F82, and that entry is returned. It is called from func_80193DF0, and func_801A18B4 in effect_076 has the same code shape."
   ],
   "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80193DF0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The matching C is in src/effect/effect_185.c, with 0 compiler warnings from the file, but tools/portability/run.py --bin effect_185 fails on one new arg_check finding: \"func_800C7134() gets 3 args, reads 4\". This is the false positive already baselined for effect_076.c (the callee's $a3 only holds a local that the first loop pass sets before any read), so a person needs to add this line to config/portability/arg_check.txt: \"CALL effect func_800C7134 src/effect/effect_185.c # false positive: coef lives in $a3 and the first loop pass sets it before any read\"."
+  ],
+  "status": "skipped",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_80194CD0": {
@@ -379,6 +399,16 @@
   "model": "opus",
   "notes": [
    "Takes the data block that the first field of arg0 points at, stores a pointer to the data 8 bytes into it at offset 0x04, and stores a second pointer at offset 0x2C, found by adding the byte offset in the block's first word plus 8. It then calls func_80196928 with arg0 and the pointer from offset 0x04. Its only caller in the overlay's asm is func_80198714, which calls it on a newly allocated 0xBC-byte block when a counter at offset 0x0C of its own data equals 0x40."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80196BF8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks a counted list of textured triangle records alongside 0x20-byte per-triangle entries, skipping entries whose unkE is negative. When an entry's unk0.pad is below arg0's unk20, it makes the triangle's corners relative to the entry's unk0 position, rotates, scales and offsets the triangle by the entry's values, and sets the semi-transparency bit in its colour word. While neither of the bits 0x1 and 0x200 of D_800EEC5C is set, it also advances those values, slowing the three offset speeds by a shift of arg0's unk10 and setting unkE to -1 once it reaches arg0's unk14. Other triangles are drawn with the matrix at arg0's unk7C unchanged. Each triangle is projected with the GTE and dropped if FLAG bit 17 or 18 is set, it has zero area, or it faces away without flag 0x20 in unk1C. The rest are depth-cued using arg0's unkC and linked into the ordering table. It returns the next free packet address, and its only caller found is func_801972CC."
   ],
   "status": "matched",
   "updated": "2026-12-24"
@@ -638,6 +668,15 @@
    "A task callback that func_8019BAD0 starts four times. It counts down the delay in unkE, and on its first active frame sets unk1C and unk1E from the unk1C of the task D_801AFD88 points at plus a random amount, divided by 5. Each active frame it draws the model data D_801AE5DC with a rotation, position and scale taken from the task, sets a rising depth value with two extra flags from count 12, and advances the angle and scale by steps that shrink each frame. It returns 2 once the count passes 17, otherwise 0, and nothing advances while either tested bit of D_800EEC5C is set."
   ],
   "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_8019B42C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The owner has to decide whether to allow one more inline asm macro. It covers the four instructions at 0x8019B5A0-0x8019B5AC: andi $t4,$t0,0xFFFF / ctc2 $t4,$0 / ctc2 $t4,$2 / ctc2 $t4,$4. gcc never emits ctc2, and neither the SDK headers nor the allowed macros have this sequence: gte_func_801ABBD8_ldrot adds ctc2 $0,$1 and ctc2 $0,$3. func_8019A970 and func_8019C078 are already blocked on the same four instructions, so one decision covers all three. permuter/func_8019B42C/base.c has the full C with the same stand-in macro as those two, PROBE_ldrotdiag, marked as scratch only. With it, the only 4 lines that still differ are one address written as D_801AFD10 in the asm and D_801AFCFC + 0x14 in the C. If the macro is allowed, put it in a header under include/effect/, use it in place of the probe, and move the function and the externs for D_8019E060 and D_801AFCFC into src/effect/effect_185.c. Not checked with make verify-effect_185, because nothing went into src/."
+  ],
+  "status": "skipped",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_8019BAD0": {
