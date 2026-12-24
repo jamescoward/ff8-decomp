@@ -419,8 +419,10 @@ instructions:
 game on a New 2DS XL doing what an emulator can't. Until then this goes before the two tracks' lists below:
 
 1. **Touch menus**, as `docs/touch-ui-research.md` and its decisions say: the main menu first, then every other
-   menu, then the room map. Triple Triad by touch comes after that if there is time. These have sessions of
-   their own, so the two tracks leave them alone.
+   menu, then the room map. Triple Triad by touch comes after that if there is time. Start with the game's own
+   menus as they are, and get them all working. New layouts come after that, from what the owner finds when
+   using them: don't redesign a screen before then. These have sessions of their own, so the two tracks leave
+   them alone.
 2. **From NEW GAME to the end of the Dollet mission, at full speed and without a fault.** Track battles compares
    this stretch with the PS1, and also plays it in ways the routes don't: other doors, optional talks and card games,
    losing, saving and loading. Track speed keeps every room, battle and load in it inside its frame time,
