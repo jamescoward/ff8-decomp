@@ -572,6 +572,7 @@ static POLY_GT3 *func_80196234(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, PO
 static POLY_GT3 *func_80196868(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80196928(func_80196BB4_arg0 *arg0, s32 *arg1);
 static void func_80196BB4(func_80196BB4_arg0 *arg0);
+static POLY_FT3 *func_80196BF8(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static POLY_FT3 *func_801972CC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80197354(func_80196BB4_arg0 *arg0, s32 *arg1);
 static void func_801975BC(func_80196BB4_arg0 *arg0);
@@ -608,7 +609,6 @@ static s32 func_8019DA0C(D_801AFFF4_Node *arg0);
 
 s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 s32 func_80193DF0(func_80193DF0_arg0 *arg0);
-POLY_FT3 *func_80196BF8(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 s32 func_8019A970(D_801B0E14_Node *arg0);
 s32 func_8019AFD4(D_801B0E14_Node *arg0);
 s32 func_8019B1AC(D_801B0E14_Node *arg0);
@@ -2413,7 +2413,113 @@ static void func_80196BB4(func_80196BB4_arg0 *arg0) {
     func_80196928(arg0, arg0->unk4);
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80196BF8);
+static POLY_FT3 *func_80196BF8(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    func_801956FC_packet *prim;
+    EffectEmitTexTri *rec;
+    s32 count; // declared before i, which the match needs
+    s32 i;
+    D_801AFD2C_Struct *entry;
+    s32 *data;
+    s32 *verts;
+    s32 limit;
+    u32 code;
+
+    data = arg0->unk2C;
+    entry = arg0->unk28;
+    count = *data;
+    arg0->unk2C = data + 1;
+    // after the count, the list at unk2C holds EffectEmitTexTri records
+    rec = (EffectEmitTexTri *)(data + 1);
+    limit = arg0->unk20;
+    // the indices into verts count words, but each one points at an SVECTOR
+    verts = arg0->unk4;
+    prim = (func_801956FC_packet *)arg3;
+    for (i = 0; i < count; i++, rec++, entry++) {
+        if (entry->unkE >= 0) {
+            if (entry->unk0.pad < limit) {
+                arg0->unk64 = entry->unk0;
+                arg0->unk40 = *(SVECTOR *)&verts[rec->idx0];
+                arg0->unk40.vx -= arg0->unk64.vx;
+                arg0->unk40.vy -= arg0->unk64.vy;
+                arg0->unk40.vz -= arg0->unk64.vz;
+                arg0->unk48 = *(SVECTOR *)&verts[rec->idx1];
+                arg0->unk48.vx -= arg0->unk64.vx;
+                arg0->unk48.vy -= arg0->unk64.vy;
+                arg0->unk48.vz -= arg0->unk64.vz;
+                arg0->unk50 = *(SVECTOR *)&verts[(u16)rec->idx2uv2];
+                arg0->unk50.vx -= arg0->unk64.vx;
+                arg0->unk50.vy -= arg0->unk64.vy;
+                arg0->unk50.vz -= arg0->unk64.vz;
+                arg0->unk9C.t[0] = arg0->unk64.vx + entry->unk8;
+                arg0->unk9C.t[1] = arg0->unk64.vy + entry->unkA;
+                arg0->unk9C.t[2] = arg0->unk64.vz + entry->unkC;
+                arg0->unkC = entry->unkE != 0 ? ONE / arg0->unk14 * entry->unkE : -ONE;
+                arg0->unk6C.vx = arg0->unk6C.vy = arg0->unk6C.vz = ONE - (entry->unkE << arg0->unk18);
+                if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                    entry->unk8 += entry->unk10;
+                    entry->unkA += entry->unk12;
+                    entry->unkC += entry->unk14;
+                    entry->unk10 -= entry->unk10 >> arg0->unk10;
+                    entry->unk12 -= entry->unk12 >> arg0->unk10;
+                    entry->unk14 -= entry->unk14 >> arg0->unk10;
+                    entry->unk18 += entry->unk1A;
+                    entry->unk1C += entry->unk1E;
+                    entry->unkE++;
+                    if (entry->unkE >= arg0->unk14) {
+                        entry->unkE = -1;
+                    }
+                }
+                arg0->unk64.vx = entry->unk18;
+                arg0->unk64.vy = 0;
+                arg0->unk64.vz = entry->unk1C;
+                RotMatrix(&arg0->unk64, &arg0->unk9C);
+                ScaleMatrix(&arg0->unk9C, &arg0->unk6C);
+                CompMatrix(&arg0->unk7C, &arg0->unk9C, &arg0->unk9C);
+                gte_SetRotMatrix(&arg0->unk9C);
+                gte_SetTransMatrix(&arg0->unk9C);
+                code = EFFECT_PRIM_CODE(2);
+            } else {
+                // The do/while (0) makes gcc count these uses of verts as one loop deeper, so
+                // verts gets the register it has in the original.
+                do {
+                    arg0->unk40 = *(SVECTOR *)&verts[rec->idx0];
+                    arg0->unk48 = *(SVECTOR *)&verts[rec->idx1];
+                    arg0->unk50 = *(SVECTOR *)&verts[(u16)rec->idx2uv2];
+                } while (0);
+                gte_SetRotMatrix(&arg0->unk7C);
+                gte_SetTransMatrix(&arg0->unk7C);
+                code = 0;
+                arg0->unkC = 0;
+            }
+            gte_ldv3(&arg0->unk40, &arg0->unk48, &arg0->unk50);
+            gte_rtpt();
+            setlen(prim, 7);
+            prim->unk4 = rec->colour | code;
+            prim->unkC = rec->uv0;
+            prim->unk14 = rec->uv1;
+            prim->unk1C = rec->idx2uv2 >> 16;
+            gte_stflg(&arg0->unk3C);
+            if (!(arg0->unk3C & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+                gte_nclip();
+                gte_stopz(&arg0->unk30);
+                if (arg0->unk30 != 0 && (arg0->unk30 >= 0 || (arg0->unk1C & EFFECT_EMIT_G_TWO_SIDED))) {
+                    gte_stsxy3(&prim->unk8, &prim->unk10, &prim->unk18);
+                    gte_avsz3();
+                    gte_stotz(&arg0->unk38);
+                    gte_ldrgb(&prim->unk4);
+                    gte_lddp(arg0->unkC);
+                    gte_dpcs();
+                    gte_strgb(&prim->unk4);
+                    addPrim(&arg1[arg0->unk38 >> arg2], prim);
+                    prim++;
+                }
+            }
+        }
+    }
+    arg0->unk2C = (s32 *)rec;
+    arg0->unk28 = entry;
+    return (POLY_FT3 *)prim;
+}
 
 static POLY_FT3 *func_801972CC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
     s32 *data;
