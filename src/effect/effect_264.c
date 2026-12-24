@@ -2034,14 +2034,52 @@ void func_801A4D3C(void) {
     D_801DBD3C += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A4D94);
+void func_801A4D94(void) {
+    s16 *args = D_801DBD3C;
+    s32 flags = args[1];
+    D_801DBD38_Struct_UnkBC_Struct *entry = D_801DBD38->unkB8[1].unkBCPtr;
 
-INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A4E3C);
+    switch (D_801DBD20->unk4A >> 12) {
+    case 1:
+        entry->unk7C = &args[1];
+        D_801DBD3C += 3;
+        entry->unk2 |= D_801DBD38_STRUCT_UNKBC_UNK2_FLAG_4;
+        break;
+    case 8:
+        D_801DBD3C += 2;
+        entry->unk2 |= flags;
+        break;
+    case 0:
+        D_801DBD3C += 2;
+        flags = ~flags; // The match needs this as its own statement; written inline, the registers differ.
+        entry->unk2 &= flags;
+        break;
+    }
+}
+
+void func_801A4E3C(void) {
+    func_801A4CA0(D_801DBD38->unkB8[1].unkBCPtr);
+    D_801DBD3C++;
+}
 
 void func_801A4E78(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A4E80);
+void func_801A4E80(void) {
+    D_801DBD38_Struct_UnkBC_Struct *entry;
+    func_800BB1B4_arg1 *arg;
+    EffectMesh *mesh;
+    u32 *ot;
+
+    func_801A2A48();
+    func_801A4BBC(D_801DBD38->unkB8[1].unkBCPtr);
+    entry = D_801DBD38->unkB8[1].unkBCPtr;
+    mesh = &entry->unk30;
+    arg = &entry->unk40;
+    arg->unk04 = D_801DBD24->unk74.structPtr;
+    ot = D_801DBD20->unk4C;
+    D_801DBD24->unk7C = func_800BB1B4(mesh, arg, ot, 4, D_801DBD24->unk7C);
+}
 
 void func_801A4F08(void) {
 }

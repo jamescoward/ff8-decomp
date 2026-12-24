@@ -5,6 +5,7 @@
 #include "psxsdk/libgte.h"
 #include "psxsdk/libgpu.h"
 #include "effect.h"
+#include "battle/bc_object11.h"
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -232,10 +233,13 @@ typedef struct {
     /** 0x10 */ D_801DBD38_Struct_UnkBC_Struct_Unk10 unk10;
     /** 0x1C */ u8 pad1C[0x14];
     /** 0x30 */ EffectMesh unk30;
-    /** 0x40 */ u8 pad40[0x40];
+    /** 0x40 */ func_800BB1B4_arg1 unk40;
+    /** 0x6C */ u8 pad6C[0x10];
+    /** 0x7C */ s16 *unk7C;
 } D_801DBD38_Struct_UnkBC_Struct;
 
 #define D_801DBD38_STRUCT_UNKBC_UNK2_FLAG_2 0x2
+#define D_801DBD38_STRUCT_UNKBC_UNK2_FLAG_4 0x4
 
 typedef union {
     s32 word;
@@ -346,6 +350,7 @@ typedef struct {
 typedef union {
     s32 word;
     u8 *ptr;
+    func_800BB368_out *structPtr;
 } D_801DBD24_Struct_Unk74;
 
 typedef union {
