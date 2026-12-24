@@ -61,6 +61,13 @@ typedef struct {
     /** 0x20 */ s32 *unk20;
 } func_801A697C_arg0;
 
+typedef struct {
+    /** 0x00 */ s32 *unk0;
+    /** 0x04 */ u8 pad4[0x1C];
+    /** 0x20 */ s32 *unk20;
+    /** 0x24 */ s32 *unk24;
+} func_801A4CD8_arg0;
+
 extern s32 D_801A8004;
 extern BattleSpriteAnim D_801ADF0C;
 extern BattleSpritePrim *D_801B8B68;
@@ -102,6 +109,10 @@ void func_801A663C(func_801A697C_arg0 *arg0);
 void func_801A697C(func_801A697C_arg0 *arg0);
 void func_801A277C(s32 arg0, s32 *arg1, s16 *arg2);
 void func_801A27E4(s32 arg0, s32 *arg1, s32 *arg2);
+s32 func_801A388C(func_801A4CD8_arg0 *arg0, s32 arg1, s32 arg2);
+s32 func_801A3F6C(func_801A4CD8_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 func_801A4590(func_801A4CD8_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 func_801A4CD8(func_801A4CD8_arg0 *arg0, s32 arg1, s32 arg2);
 
 void func_801A20E0(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX ry;
@@ -478,7 +489,20 @@ INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A3F6C);
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A4590);
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A4CD8);
+s32 func_801A4CD8(func_801A4CD8_arg0 *arg0, s32 arg1, s32 arg2) {
+    s32 *words = arg0->unk0; // the match needs this second pointer into the file
+    s32 *file = words;
+    s32 head;
+
+    words += 2;
+    arg0->unk20 = words;
+    file = (s32 *)((u8 *)file + file[0]);
+    arg0->unk24 = file + 3;
+    head = func_801A388C(arg0, arg1, arg2);
+    arg0->unk24 += 2;
+    head = func_801A3F6C(arg0, arg1, arg2, head);
+    return func_801A4590(arg0, arg1, arg2, head);
+}
 
 void func_801A4D74(s16 arg0, MATRIX *arg1, s16 arg2) {
     s32 sine = rsin(arg0) * arg2 >> 12;

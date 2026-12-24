@@ -6052,7 +6052,29 @@ void func_8019E21C(void) {
     D_801B552C += 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_8019E234);
+void func_8019E234(void) {
+    func_80191758_arg0 *work;
+    func_800BB368_out **vertices; // the match needs the store through a pointer
+
+    if (D_801B5520->unk30 == 0) {
+        D_801B550C->unkD0.sv.vx = D_801B552C[1];
+        D_801B550C->unkD0.sv.vy = D_801B552C[2];
+        D_801B550C->unkD0.sv.vz = D_801B552C[3];
+        D_801B550C->unkD0.sv.pad = D_801B552C[4];
+        work = (func_80191758_arg0 *)D_801B5514->unk74.ptr;
+        work->unk0 = 0;
+        work->unk4 = 0;
+        work->unk0 = D_801B5514->unk74.word + 0xEC;
+        work->unk8 = D_801B5514->unk74.word + 0x10EC;
+        work->unkC = 0x5BEC;
+        D_801B5528->unkB8[3].word = 0x5BEC;
+        func_80191604(work->unkC);
+        vertices = &work->unk10.unk04;
+        *vertices = D_801B5514->unk74.structPtr;
+        func_80191758(work, &D_801B5528->unk94, &D_801B5528->unk8C);
+    }
+    D_801B552C += 5;
+}
 
 INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_8019E340);
 

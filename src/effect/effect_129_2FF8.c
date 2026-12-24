@@ -75,6 +75,14 @@ typedef struct {
     /** 0x24 */ s32 *unk24;
 } func_801A3600_arg0;
 
+typedef struct {
+    /** 0x00 */ u8 *unk0;
+    /** 0x04 */ u8 pad4[0x2C];
+    /** 0x30 */ SVECTOR *unk30;
+} func_801A5DC8_arg0;
+
+#define FUNC_801A5DC8_COUNT 0x4000
+
 extern BattleSpriteAnim D_801A6F78;
 extern u8 D_801AD7A8[][128];
 extern u8 D_801AC884[];
@@ -92,6 +100,7 @@ void func_801A3600(func_801A3600_arg0 *arg0);
 void func_801A4140(s16 *arg0, s16 arg1);
 void func_801A422C(s16 *arg0, s32 arg1);
 void func_801A682C(s16 arg0, s16 arg1, MATRIX *arg2);
+void func_801A5DC8(func_801A5DC8_arg0 *arg0, s16 arg1);
 
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A2FF8);
 
@@ -314,7 +323,15 @@ INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A5930);
 
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A5C30);
 
-INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A5DC8);
+void func_801A5DC8(func_801A5DC8_arg0 *arg0, s16 arg1) {
+    u8 *data = arg0->unk0;
+    s16 *entry = (s16 *)(data + (((s16 *)(data + arg1 * 2 + 0x8000))[0] * 2 + 0x8000));
+
+    arg0->unk30[0] = *(SVECTOR *)(data + (entry[3] << 4));
+    arg0->unk30[1] = *(SVECTOR *)(data + (entry[4] << 4));
+    arg0->unk30[2] = *(SVECTOR *)(data + (entry[5] << 4));
+    arg0->unk30 += 3;
+}
 
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A5E98);
 
