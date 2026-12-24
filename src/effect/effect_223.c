@@ -5858,7 +5858,35 @@ void func_801AE0D0(void) {
 
 INCLUDE_ASM("asm/ovl/effect_223/nonmatchings/effect_223", func_801AE100);
 
-INCLUDE_ASM("asm/ovl/effect_223/nonmatchings/effect_223", func_801AE158);
+void func_801AE158(void) {
+    RECT *rect;
+    u16 *pixels;
+    s32 value; // The match needs one local for the byte offsets and the rectangle's width.
+
+    if (D_801BFD7C->unk4A & D_801BFD7C_STRUCT_UNK4A_FLAG_8000) {
+        s16 *operands = D_801BFD98;
+        s16 *next = &operands[1]; // The match needs the operands read by walking a pointer.
+        s32 block;
+
+        pixels = (u16 *)func_801A0000; // the start of this overlay, which the offset counts from
+        value = *next++;
+        block = *next++;
+        D_801BFD98 = next;
+        // The match needs the pointer added first; GET_OFFSET swaps the operands.
+        rect = (RECT *)((u8 *)operands + value);
+        value = block << 4;
+        pixels = GET_OFFSET(u16, pixels, value);
+    } else {
+        // The rectangle is stored in the script itself.
+        rect = (RECT *)&D_801BFD98[1];
+        // The match needs the size read through D_801BFD98; reading it through rect changes the loads.
+        value = D_801BFD98[3];
+        pixels = func_801A1604(value * D_801BFD98[4] * sizeof(u16));
+        D_801BFD94->unkB8[3].halfPtr = pixels;
+        D_801BFD98 += 5;
+    }
+    func_801A2894(rect, pixels);
+}
 
 INCLUDE_ASM("asm/ovl/effect_223/nonmatchings/effect_223", func_801AE21C);
 
