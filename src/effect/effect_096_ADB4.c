@@ -184,6 +184,10 @@ void func_8019C87C(EffectEntity *entity);
 
 void func_8019C644(EffectEntity *entity);
 
+void func_8019C0E0(EffectEntity *entity);
+
+s32 func_8019BDB0(EffectEntity *entity);
+
 #define EFFECT_TINT_STEP 0x100
 
 void func_8019ADB4(SVECTOR *arg0, MATRIX *arg1) {
@@ -583,7 +587,12 @@ INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019BFF4);
 
 INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019C058);
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019C0E0);
+void func_8019C0E0(EffectEntity *entity) {
+    if (func_8019BDB0(entity) == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_8019C128(void) {
 }
