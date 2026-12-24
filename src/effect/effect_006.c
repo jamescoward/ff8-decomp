@@ -71,6 +71,7 @@
 #define FUNC_8019ED70_COUNT 4
 #define FUNC_8019F348_VALUE_3 3
 #define FUNC_801A00C0_COUNT 128
+#define FUNC_801A1E64_MASK_FF 0xFF
 
 // The match needs one local for both the graphics buffer and the matrix copied from; with two, the registers differ.
 typedef union {
@@ -125,7 +126,7 @@ typedef struct {
     /** 0xB0 */ s32 unkB0[FUNC_80193888_COUNT];
 } func_80193888_entry;
 
-// func_80193888 keeps six words in a row from 0x30, where D_801A7584_Struct has the end of unk20, unk40 and unk44.
+// func_80193888 keeps six words in a row from 0x30, where D_801A7584_Struct has several separate fields of unk20.
 typedef struct {
     /** 0x00 */ u8 pad0[0x30];
     /** 0x30 */ s32 unk30[FUNC_80193888_COUNT];
@@ -1978,9 +1979,9 @@ void func_80193888(void) {
     s32 *saved;
     s32 i;
 
-    D_801A7584->unk20.words.unk0 = D_801A75A0->unk50[3].word;
-    D_801A7584->unk20.words.unk4 = D_801A75A0->unk50[4].word;
-    D_801A7584->unk20.words.unk8 = D_801A75A0->unk50[5].word;
+    D_801A7584->unk20.unk0.words.unk0 = D_801A75A0->unk50[3].word;
+    D_801A7584->unk20.unk0.words.unk4 = D_801A75A0->unk50[4].word;
+    D_801A7584->unk20.unk0.words.unk8 = D_801A75A0->unk50[5].word;
     // Indexing the arrays in the two loops swaps registers and breaks the match.
     cur = ((func_80193888_entry *)D_801A75A0)->unkB0;
     saved = ((func_80193888_scratch *)D_801A7584)->unk30;
@@ -1994,9 +1995,9 @@ void func_80193888(void) {
     D_801A75A0->unk50[4].word += entry->unk50[4].word;
     D_801A75A0->unk50[5].word += entry->unk50[5].word;
     D_801A3230[entry->unk18.bytes[0]]();
-    D_801A75A0->unk50[3].word = D_801A7584->unk20.words.unk0;
-    D_801A75A0->unk50[4].word = D_801A7584->unk20.words.unk4;
-    D_801A75A0->unk50[5].word = D_801A7584->unk20.words.unk8;
+    D_801A75A0->unk50[3].word = D_801A7584->unk20.unk0.words.unk0;
+    D_801A75A0->unk50[4].word = D_801A7584->unk20.unk0.words.unk4;
+    D_801A75A0->unk50[5].word = D_801A7584->unk20.unk0.words.unk8;
     cur = ((func_80193888_entry *)D_801A75A0)->unkB0;
     saved = ((func_80193888_scratch *)D_801A7584)->unk30;
     for (i = 0; i < FUNC_80193888_COUNT; i++) {
@@ -2668,19 +2669,19 @@ void func_80197BE4(void) {
 }
 
 void func_80197BEC(void) {
-    D_801A7584->unk48 = 0;
-    D_801A7584->unk44.word = 0;
-    D_801A7584->unk40 = 0;
-    D_801A7584->unk4C = D_801A75A0->unkB8[1].ptr;
+    D_801A7584->unk20.unk28 = 0;
+    D_801A7584->unk20.unk24.word = 0;
+    D_801A7584->unk20.unk20 = 0;
+    D_801A7584->unk20.unk2C = D_801A75A0->unkB8[1].ptr;
     func_80192CE4();
     func_80197E78(NULL);
 }
 
 void func_80197C34(void) {
-    D_801A7584->unk4C = D_801A75A0->unkB8[1].ptr;
-    D_801A7584->unk48 = 0;
-    D_801A7584->unk44.word = 0;
-    D_801A7584->unk40 = 0;
+    D_801A7584->unk20.unk2C = D_801A75A0->unkB8[1].ptr;
+    D_801A7584->unk20.unk28 = 0;
+    D_801A7584->unk20.unk24.word = 0;
+    D_801A7584->unk20.unk20 = 0;
     func_80192D90();
     func_80197E78(NULL);
 }
@@ -2688,12 +2689,12 @@ void func_80197C34(void) {
 void func_80197C7C(void) {
     s16 *dest;
 
-    D_801A7584->unk4C = D_801A75A0->unkB8[1].ptr;
-    D_801A7584->unk48 = 0;
-    D_801A7584->unk44.word = 0;
-    D_801A7584->unk40 = 0;
+    D_801A7584->unk20.unk2C = D_801A75A0->unkB8[1].ptr;
+    D_801A7584->unk20.unk28 = 0;
+    D_801A7584->unk20.unk24.word = 0;
+    D_801A7584->unk20.unk20 = 0;
     func_80193030();
-    dest = D_801A7584->unk20.half;
+    dest = D_801A7584->unk20.unk0.half;
     dest[0] = D_801A75A0->unk94.vx;
     dest[1] = D_801A75A0->unk94.vy;
     dest[2] = D_801A75A0->unk94.vz;
@@ -2710,13 +2711,13 @@ void func_80197D04(void) {
     gte_ldv0(&D_801A75A0->unk94);
     gte_rt();
     gte_mvlvtr();
-    matrix = &D_801A7584->unk20.mtx;
+    matrix = &D_801A7584->unk20.unk0.mtx;
     RotMatrix(&D_801A75A0->unk8C, matrix);
     MulMatrix2(&D_801A7730[0].mtx, matrix);
     SetRotMatrix(matrix);
     unk5C = D_801A7584;
-    unk5C->unk40 = unk5C->unk44.word = unk5C->unk48 = D_801A75A0->unkB8[0].word;
-    unk5C->unk4C = D_801A75A0->unkB8[1].ptr;
+    unk5C->unk20.unk20 = unk5C->unk20.unk24.word = unk5C->unk20.unk28 = D_801A75A0->unkB8[0].word;
+    unk5C->unk20.unk2C = D_801A75A0->unkB8[1].ptr;
     func_80197E78(NULL);
 }
 
@@ -2728,10 +2729,10 @@ void func_80197DE8(void) {
     rotation->vy = src->unk8C.vy;
     rotation->vz = 0;
     func_80193268(&src->unk94, rotation, src->unk8C.vz * 16, 0);
-    D_801A7584->unk48 = 0;
-    D_801A7584->unk44.word = 0;
-    D_801A7584->unk40 = 0;
-    D_801A7584->unk4C = D_801A75A0->unkB8[1].ptr;
+    D_801A7584->unk20.unk28 = 0;
+    D_801A7584->unk20.unk24.word = 0;
+    D_801A7584->unk20.unk20 = 0;
+    D_801A7584->unk20.unk2C = D_801A75A0->unkB8[1].ptr;
     func_80197E78(NULL);
 }
 
@@ -2938,7 +2939,7 @@ void func_8019985C(void) {
 void func_80199918(void) {
     D_801A7584_Struct *unk5C = D_801A7584;
     D_801A7730_Struct *entry = func_801913B4(D_801A75A0->unk9C);
-    D_801A7584_Struct_Unk20 *unk20 = &unk5C->unk20;
+    D_801A7584_Struct_Unk20 *unk20 = &unk5C->unk20.unk0;
     MATRIX *matrix;
 
     unk20->parts.unk10.vx = D_801A75A0->unk8C.vx << 4;
@@ -3082,8 +3083,8 @@ void func_8019A080(void) {
     record->unk2 = 0;
     value = D_801A75A4[1];
     record->unk4 = GET_OFFSET(s16, D_801A75A4, value);
-    D_801A7584->unk20.words.unk18 = 0;
-    D_801A7584->unk20.words.unk1C = 0;
+    D_801A7584->unk20.unk0.words.unk18 = 0;
+    D_801A7584->unk20.unk0.words.unk1C = 0;
     // The match needs index to count bytes; indexing the words makes gcc count down by one instead of four.
     words = &record->unk10.wordArrays.unk10;
     for (index = 0; index < (s32)sizeof(*words); index += sizeof(s32)) {
@@ -3113,18 +3114,18 @@ void func_8019A238(void) {
     s32 value;
 
     D_801A7588->unk3E = 0;
-    D_801A7584->unk20.words.unk18 = 0;
-    D_801A7584->unk20.words.unk1C = 0;
-    D_801A7584->unk20.words.unk4 = D_801A75A0->unkC8;
-    D_801A7584->unk20.words.unk8 = D_801A75A0->unkCA;
-    D_801A7584->unk20.words.unk10 = func_801913B4(D_801A75A0->unk9C);
+    D_801A7584->unk20.unk0.words.unk18 = 0;
+    D_801A7584->unk20.unk0.words.unk1C = 0;
+    D_801A7584->unk20.unk0.words.unk4 = D_801A75A0->unkC8;
+    D_801A7584->unk20.unk0.words.unk8 = D_801A75A0->unkCA;
+    D_801A7584->unk20.unk0.words.unk10 = func_801913B4(D_801A75A0->unk9C);
     block = D_801A75A0->unkB8[0].structPtr;
     record = block->unk10;
-    D_801A7584->unk44.ptr = record;
-    D_801A7584->unk20.words.unk0 = block->unk0;
-    D_801A7584->unk20.words.unk14 = block->unk8;
-    for (; D_801A7584->unk20.words.unk0 > 0; record++, D_801A7584->unk44.ptr = record, D_801A7584->unk20.words.unk0--) {
-        D_801A7584->unk40 = 0;
+    D_801A7584->unk20.unk24.ptr = record;
+    D_801A7584->unk20.unk0.words.unk0 = block->unk0;
+    D_801A7584->unk20.unk0.words.unk14 = block->unk8;
+    for (; D_801A7584->unk20.unk0.words.unk0 > 0; record++, D_801A7584->unk20.unk24.ptr = record, D_801A7584->unk20.unk0.words.unk0--) {
+        D_801A7584->unk20.unk20 = 0;
         value = (s32)record->unk4;
         if (value != 0) {
             D_801A75A4 = (s16 *)value;
@@ -3137,7 +3138,7 @@ void func_8019A238(void) {
             } else {
                 value = record->unk2;
                 if (value > 0) {
-                    value -= D_801A7584->unk20.words.unk4;
+                    value -= D_801A7584->unk20.unk0.words.unk4;
                     record->unk2 = value;
                 } else {
                 // The match needs the goto; with a do-while gcc loads the address of D_801A33BC before the loop.
@@ -3150,7 +3151,7 @@ void func_8019A238(void) {
                     if (D_801A7588->unk3E == 0) {
                         goto loop;
                     }
-                    value = D_801A7588->unk3E - D_801A7584->unk20.words.unk4;
+                    value = D_801A7588->unk3E - D_801A7584->unk20.unk0.words.unk4;
                     record->unk2 += value;
                     D_801A7588->unk3E = 0;
                     record->unk4 = D_801A75A4;
@@ -3199,7 +3200,7 @@ void func_8019A238(void) {
                 if (record->unk8 != NULL) {
                     value = record->unk34;
                     if (value > 0) {
-                        value -= D_801A7584->unk20.words.unk8;
+                        value -= D_801A7584->unk20.unk0.words.unk8;
                         record->unk34 = value;
                     }
                     if (value <= 0) {
@@ -3221,7 +3222,7 @@ void func_8019A238(void) {
                 }
             }
             if (record->unk30 != NULL) {
-                value = (s32)&D_801A7584->unk20.words.unk10->mtx;
+                value = (s32)&D_801A7584->unk20.unk0.words.unk10->mtx;
                 SetRotMatrix((MATRIX *)value);
                 SetTransMatrix((MATRIX *)value);
                 gte_ldv0(&D_801A7584->unkA0.sv);
@@ -3231,7 +3232,7 @@ void func_8019A238(void) {
                 D_801A7584->unkA0.words[1] = D_801A7584->unkA0.words[3] = D_801A7584->unkA0.words[4] = 0;
                 D_801A7584->unkA0.words[0] = D_801A7584->unkA0.words[2] = value;
                 SetRotMatrix(&D_801A7584->unkA0.mtx);
-                if (D_801A7584->unk40 != 0) {
+                if (D_801A7584->unk20.unk20 != 0) {
                     // The match needs this local; without it gcc adds the element's offset to the symbol.
                     matrices = D_801A80F0;
                     SetMulRotMatrix(&matrices[1].mtx);
@@ -3249,26 +3250,26 @@ void func_8019A238(void) {
 void func_8019A6E4(void) {
     D_801A7584_Struct_Unk44 *unk44;
 
-    unk44 = D_801A7584->unk44.ptr;
-    D_801A7584->unkA0.sv.vx = (unk44->unk10.words.unk4.words[0] >> 8) - D_801A7584->unk20.words.unk18;
+    unk44 = D_801A7584->unk20.unk24.ptr;
+    D_801A7584->unkA0.sv.vx = (unk44->unk10.words.unk4.words[0] >> 8) - D_801A7584->unk20.unk0.words.unk18;
     D_801A7584->unkA0.sv.vy = unk44->unk10.words.unk4.words[1] >> 8;
-    D_801A7584->unkA0.sv.vz = (unk44->unk10.words.unk4.words[2] >> 8) - D_801A7584->unk20.words.unk1C;
+    D_801A7584->unkA0.sv.vz = (unk44->unk10.words.unk4.words[2] >> 8) - D_801A7584->unk20.unk0.words.unk1C;
 }
 
 void func_8019A734(void) {
-    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk44.ptr;
+    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk20.unk24.ptr;
     s32 angle = (unk44->unk10.words.unk4.words[2] >> 4) & 0xFFF;
     s32 radius = unk44->unk10.words.unk4.words[0] >> 4;
     s32 z = (rcos(angle) * radius) >> 16;
     s32 x = (rsin(angle) * radius) >> 16;
 
-    D_801A7584->unkA0.sv.vx = unk44->unk42[0] + x - D_801A7584->unk20.words.unk18;
+    D_801A7584->unkA0.sv.vx = unk44->unk42[0] + x - D_801A7584->unk20.unk0.words.unk18;
     D_801A7584->unkA0.sv.vy = unk44->unk42[1] + (unk44->unk10.words.unk4.words[1] >> 8);
-    D_801A7584->unkA0.sv.vz = unk44->unk42[2] + z - D_801A7584->unk20.words.unk1C;
+    D_801A7584->unkA0.sv.vz = unk44->unk42[2] + z - D_801A7584->unk20.unk0.words.unk1C;
 }
 
 void func_8019A7F8(void) {
-    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk44.ptr;
+    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk20.unk24.ptr;
     D_801A75A0_Struct *entry = func_801911DC(D_801A75A0->unkB0.parts.unk6);
     s32 angle = (unk44->unk10.words.unk4.words[1] >> 4) & 0xFFF;
     // Holds the z offset first and the radius later: the match needs one variable for both.
@@ -3281,19 +3282,19 @@ void func_8019A7F8(void) {
     angle = (unk44->unk10.words.unk4.words[2] >> 4) & 0xFFF;
     x = (value * entry->unk94.vx / entry->unk94.vz) >> 4;
     x = (rcos(angle) * x) >> 20;
-    D_801A7584->unkA0.sv.vx = unk44->unk42[0] + x - D_801A7584->unk20.words.unk18;
+    D_801A7584->unkA0.sv.vx = unk44->unk42[0] + x - D_801A7584->unk20.unk0.words.unk18;
     y = (value * entry->unk94.vy / entry->unk94.vz) >> 4;
     y = (rsin(angle) * y) >> 20;
-    D_801A7584->unkA0.sv.vy = unk44->unk42[1] + y - D_801A7584->unk20.words.unk1C;
+    D_801A7584->unkA0.sv.vy = unk44->unk42[1] + y - D_801A7584->unk20.unk0.words.unk1C;
 }
 
 void func_8019A9AC(void) {
     D_801A7584_Struct_Unk44 *unk44;
 
-    unk44 = D_801A7584->unk44.ptr;
+    unk44 = D_801A7584->unk20.unk24.ptr;
     unk44->unk0 = 0;
     D_801A75A4 = NULL;
-    D_801A7588->unk3E = D_801A7584->unk20.half[2];
+    D_801A7588->unk3E = D_801A7584->unk20.unk0.half[2];
     unk44->unk30 = NULL;
     unk44->unk8 = NULL;
 }
@@ -3310,7 +3311,7 @@ void func_8019AA10(void) {
 
 void func_8019AA30(void) {
     s32 value = D_801A7588->unk4A >> 8;
-    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk44.ptr;
+    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk20.unk24.ptr;
 
     unk44->unk2 += func_80191674(value) << 7;
     D_801A75A4++;
@@ -3318,7 +3319,7 @@ void func_8019AA30(void) {
 
 void func_8019AA94(void) {
     s16 flags = D_801A7588->unk4A;
-    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk44.ptr;
+    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk20.unk24.ptr;
     // Holds the flag bits first and each source value later: the match needs one variable for both.
     s32 value = flags & (D_801A7588_STRUCT_UNK4A_FLAG_100 | D_801A7588_STRUCT_UNK4A_FLAG_200);
     u8 *dst;
@@ -3364,7 +3365,7 @@ void func_8019AA94(void) {
 
 void func_8019AB58(void) {
     s16 flags = D_801A7588->unk4A;
-    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk44.ptr;
+    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk20.unk24.ptr;
     s32 bits = flags & (D_801A7588_STRUCT_UNK4A_FLAG_100 | D_801A7588_STRUCT_UNK4A_FLAG_200);
     u8 *dst;
     s16 *src;
@@ -3412,7 +3413,7 @@ void func_8019AB58(void) {
 void func_8019AC90(void) {
     s32 i;
     s16 *src = &D_801A75A4[1];
-    u8 *dst = D_801A7584->unk44.ptr->unk10.unk0.bytes;
+    u8 *dst = D_801A7584->unk20.unk24.ptr->unk10.unk0.bytes;
     s16 flags = D_801A7588->unk4A;
     s32 value;
 
@@ -3430,32 +3431,32 @@ void func_8019AC90(void) {
 }
 
 void func_8019AD0C(void) {
-    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk44.ptr;
+    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk20.unk24.ptr;
 
     unk44->unk42[0] = 0;
     unk44->unk42[1] = 0;
     unk44->unk42[2] = 0;
     D_801A33A8[unk44->unk37]();
-    unk44->unk42[0] = D_801A7584->unkA0.sv.vx + D_801A7584->unk20.words.unk18;
+    unk44->unk42[0] = D_801A7584->unkA0.sv.vx + D_801A7584->unk20.unk0.words.unk18;
     unk44->unk42[1] = D_801A7584->unkA0.sv.vy;
-    unk44->unk42[2] = D_801A7584->unkA0.sv.vz + D_801A7584->unk20.words.unk1C;
+    unk44->unk42[2] = D_801A7584->unkA0.sv.vz + D_801A7584->unk20.unk0.words.unk1C;
     D_801A75A4++;
 }
 
 void func_8019ADB4(void) {
-    D_801A7584->unk44.ptr->unk37 = 2;
+    D_801A7584->unk20.unk24.ptr->unk37 = 2;
     D_801A75A4++;
 }
 
 void func_8019ADE4(void) {
-    D_801A7584->unk44.ptr->unk37 = 3;
+    D_801A7584->unk20.unk24.ptr->unk37 = 3;
     D_801A75A0->unkB0.parts.unk6 = D_801A75A4[1];
     D_801A75A4 += 2;
 }
 
 void func_8019AE1C(void) {
     s32 value = D_801A7588->unk4A;
-    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk44.ptr;
+    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk20.unk24.ptr;
     D_801A75A0_Struct_UnkD0 *record;
     s32 *table;
     // The match needs this local; without it gcc drops the mask.
@@ -3477,7 +3478,7 @@ void func_8019AE1C(void) {
 }
 
 void func_8019AEBC(void) {
-    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk44.ptr;
+    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk20.unk24.ptr;
     s32 value;
 
     unk44->unk38.bytes[0] = D_801A7588->unk4A >> 8;
@@ -3490,7 +3491,7 @@ void func_8019AEBC(void) {
 }
 
 void func_8019AF10(void) {
-    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk44.ptr;
+    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk20.unk24.ptr;
     s32 value;
 
     unk44->unk3C.bytes[0] = D_801A7588->unk4A >> 8;
@@ -3503,7 +3504,7 @@ void func_8019AF10(void) {
 }
 
 void func_8019AF64(void) {
-    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk44.ptr;
+    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk20.unk24.ptr;
     // The match needs the cast; without it gcc loads the value sign-extended.
     D_801A75A0_Struct *target = func_801911DC((u16)D_801A75A4[1]);
 
@@ -3532,7 +3533,7 @@ void func_8019AFDC(void) {
 
 void func_8019B038(void) {
     s32 value = D_801A7588->unk4A >> 8;
-    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk44.ptr;
+    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk20.unk24.ptr;
     D_801A75A0_Struct_UnkD0 *record;
 
     if (value & (D_801A7588_STRUCT_UNK4A_FLAG_8000 >> 8)) {
@@ -3548,13 +3549,13 @@ void func_8019B038(void) {
 }
 
 void func_8019B0CC(void) {
-    D_801A7584->unk44.ptr->unk34 = 0x7F80;
+    D_801A7584->unk20.unk24.ptr->unk34 = 0x7F80;
     D_801A75A4++;
 }
 
 void func_8019B0F4(void) {
     s16 *src = &func_801911DC(D_801A75A4[1])->unk94.vx;
-    s32 *dst = D_801A7584->unk44.ptr->unk10.words.unk4.words;
+    s32 *dst = D_801A7584->unk20.unk24.ptr->unk10.words.unk4.words;
     s16 flags = D_801A7588->unk4A << 1;
     s32 i;
 
@@ -3569,7 +3570,7 @@ void func_8019B0F4(void) {
 
 void func_8019B1C4(void) {
     s32 value = D_801A7588->unk4A >> 8;
-    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk44.ptr;
+    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk20.unk24.ptr;
 
     func_80191E5C(value);
     unk44->unk40 = D_801A7584->unkF0.fields.unkC.word;
@@ -3578,7 +3579,7 @@ void func_8019B1C4(void) {
 }
 
 void func_8019B244(void) {
-    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk44.ptr;
+    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk20.unk24.ptr;
     D_801A75A0_Struct *target = func_801911DC(D_801A75A4[1]);
     s16 flags = D_801A7588->unk4A;
     s16 *src = &target->unk94.vx;
@@ -3604,7 +3605,7 @@ void func_8019B244(void) {
 }
 
 void func_8019B304(void) {
-    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk44.ptr;
+    D_801A7584_Struct_Unk44 *unk44 = D_801A7584->unk20.unk24.ptr;
     D_801A75A0_Struct *target = func_801911DC(D_801A75A4[1]);
     s16 *dst = unk44->unk10.halves.unk12;
     s16 flags = D_801A7588->unk4A << 1;
@@ -6320,7 +6321,7 @@ void func_801A0DCC(void) {
 #ifdef NON_MATCHING
 void func_801A0F10(void) {
     MATRIX *base = &D_801A76F0.mtx;
-    MATRIX *local = &D_801A7584->unk20.mtx;
+    MATRIX *local = &D_801A7584->unk20.unk0.mtx;
     D_801A7730_Struct *result = &D_801A8170[D_801A75A4[1]];
 
     RotMatrix(&D_801A75A0->unk8C, local);
@@ -6640,7 +6641,86 @@ void func_801A1D98(void) {
     D_801A75A4 += 8;
 }
 
-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_801A1E64);
+void func_801A1E64(void) {
+    D_801A7FB0_Struct *dest = D_801A7FB0;
+    D_801A7584_Struct_Unk20_Fields *scratch;
+    D_801A75A0_Struct *source;
+    s32 index;
+    s32 value; // the match needs each scaled value in an s32 first; without it gcc loads the fields unsigned
+    s32 *cell;
+
+    // The match needs the index scaled in the local itself; indexing the array uses another register.
+    index = D_801A75A4[1];
+    index *= sizeof(D_801A7FB0_Struct);
+    dest = GET_OFFSET(D_801A7FB0_Struct, dest, index);
+    scratch = &D_801A7584->unk20;
+    index = D_801A75A4[2];
+    if (index != -1) {
+        source = func_801911DC(index);
+        value = source->unk94.vx << 4;
+        scratch->unk0.mtx.m[0][0] = value;
+        value = source->unk94.vy << 4;
+        scratch->unk0.mtx.m[0][1] = value;
+        value = source->unk94.vz << 4;
+        scratch->unk0.mtx.m[0][2] = value;
+        value = source->unk8C.vx << 4;
+        dest->unk20.m[0][0] = value;
+        value = source->unk8C.vy << 4;
+        dest->unk20.m[1][0] = value;
+        value = source->unk8C.vz << 4;
+        dest->unk20.m[2][0] = value;
+    } else {
+        scratch->unk0.mtx.m[0][0] = scratch->unk0.mtx.m[0][1] = scratch->unk0.mtx.m[0][2] = 0;
+    }
+    index = D_801A75A4[3];
+    if (index != -1) {
+        source = func_801911DC(index);
+        value = source->unk94.vx << 4;
+        scratch->unk0.mtx.m[1][0] = value;
+        value = source->unk94.vy << 4;
+        scratch->unk0.mtx.m[1][1] = value;
+        value = source->unk94.vz << 4;
+        scratch->unk0.mtx.m[1][2] = value;
+        value = source->unk8C.vx << 4;
+        dest->unk20.m[0][1] = value;
+        value = source->unk8C.vy << 4;
+        dest->unk20.m[1][1] = value;
+        value = source->unk8C.vz << 4;
+        dest->unk20.m[2][1] = value;
+    } else {
+        scratch->unk0.mtx.m[1][0] = scratch->unk0.mtx.m[1][1] = scratch->unk0.mtx.m[1][2] = 0;
+    }
+    index = D_801A75A4[4];
+    if (index != -1) {
+        source = func_801911DC(index);
+        value = source->unk94.vx << 4;
+        scratch->unk0.mtx.m[2][0] = value;
+        value = source->unk94.vy << 4;
+        scratch->unk0.mtx.m[2][1] = value;
+        value = source->unk94.vz << 4;
+        scratch->unk0.mtx.m[2][2] = value;
+        value = source->unk8C.vx << 4;
+        dest->unk20.m[0][2] = value;
+        value = source->unk8C.vy << 4;
+        dest->unk20.m[1][2] = value;
+        value = source->unk8C.vz << 4;
+        dest->unk20.m[2][2] = value;
+    } else {
+        scratch->unk0.mtx.m[2][0] = scratch->unk0.mtx.m[2][1] = scratch->unk0.mtx.m[2][2] = 0;
+    }
+    scratch->unk30.vx = (D_801A75A0->unk94.vx & FUNC_801A1E64_MASK_FF) << 4;
+    scratch->unk30.vy = (D_801A75A0->unk94.vy & FUNC_801A1E64_MASK_FF) << 4;
+    scratch->unk30.vz = (D_801A75A0->unk94.vz & FUNC_801A1E64_MASK_FF) << 4;
+    RotMatrix(&scratch->unk30, &dest->unk0.mtx);
+    MulMatrix2(&scratch->unk0.mtx, &dest->unk0.mtx);
+    dest->unk40.vx = D_801A75A0->unk8C.vx << 4;
+    dest->unk40.vy = D_801A75A0->unk8C.vy << 4;
+    // The match needs the store made through a pointer; assigning the field directly lets gcc load
+    // D_801A75A4 before the store.
+    cell = &dest->unk40.vz;
+    *cell = D_801A75A0->unk8C.vz << 4;
+    D_801A75A4 += 5;
+}
 
 void func_801A2110(void) {
     s32 value = D_801A75A4[1];
