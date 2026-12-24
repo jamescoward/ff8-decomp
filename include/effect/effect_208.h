@@ -637,6 +637,13 @@ typedef struct {
 #define D_801EA0C4_COUNT 2
 #define D_801EA184_COUNT 2
 #define D_801EA2C4_COUNT 16
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ s16 unk4;
+    /** 0x6 */ s16 unk6;
+} func_801A3234_entry;
+
 extern s32 D_801B1CD0[D_801B1CD0_COUNT];
 extern D_801B1CFC_Struct D_801B1CFC;
 extern u8 D_801B20AC[D_801E93F4_STRUCT_UNK50_COUNT];
@@ -692,5 +699,9 @@ extern D_801E8E74_Struct D_801B1B80;
 void func_801A10EC(s32 arg0);
 void func_801A1188(s32 arg0);
 void func_801A410C(void);
+void func_801A3234(s16 *arg0, func_801A3234_entry *arg1, s32 arg2);
+void func_801A2D74(s16 *arg0, func_801A3234_entry *arg1, s32 arg2);
+void func_801A33D4(func_801A3234_entry *arg0, s16 *arg1, s32 arg2);
+void func_801A6DA0(void);
 
 #endif

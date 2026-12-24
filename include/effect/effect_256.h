@@ -461,6 +461,13 @@ typedef union {
         /** 0x08 */ u16 *unk8;
         /** 0x0C */ s32 unkC;
     } pointers;
+    struct {
+        /** 0x00 */ u8 pad0[0x8];
+        /** 0x08 */ union {
+            RECT rect;
+            s32 words[sizeof(RECT) / sizeof(s32)];
+        } unk8;
+    } rects;
     VECTOR vec;
     SVECTOR sv;
 } D_801C07A4_Struct_UnkF0;
@@ -628,6 +635,18 @@ typedef struct {
 #define D_801C1490_COUNT 2
 #define D_801C1550_COUNT 2
 #define D_801C1690_COUNT 16
+typedef struct {
+    /** 0x00 */ u8 pad0[0x60];
+    /** 0x60 */ s32 unk60;
+    /** 0x64 */ s32 unk64;
+    /** 0x68 */ u8 pad68[0x18];
+    /** 0x80 */ s32 unk80;
+    /** 0x84 */ s32 unk84;
+    /** 0x88 */ u8 pad88[0x8];
+    /** 0x90 */ s32 unk90;
+    /** 0x94 */ s32 unk94;
+} func_801A41DC_scratch;
+
 extern s32 D_801AE410[D_801AE410_COUNT];
 extern D_801AE43C_Struct D_801AE43C;
 extern u8 D_801AE7EC[D_801C07C0_STRUCT_UNK50_COUNT];
@@ -683,5 +702,8 @@ extern D_801C0240_Struct D_801AE3A0;
 void func_801A10EC(s32 arg0);
 void func_801A1188(s32 arg0);
 void func_801A3410(void);
+void func_801A4074(void);
+void func_801A41DC(void);
+void func_801ABF50(void);
 
 #endif

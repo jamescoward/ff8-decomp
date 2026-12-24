@@ -2182,7 +2182,13 @@ void func_801A3BA8(void) {
 void func_801A3BB0(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_230/nonmatchings/effect_230", func_801A3BB8);
+void func_801A3BB8(void) {
+    BattleEffectSlot *slot = D_801E91E0->unk60[D_801E91EC->unk18.bytes[3]];
+
+    func_800B3B54(slot, func_801A1604(32), &D_801AF580);
+    func_800C2AB0(slot, D_801E91F0[1]);
+    D_801E91F0 += 2;
+}
 
 void func_801A3C44(void) {
 }

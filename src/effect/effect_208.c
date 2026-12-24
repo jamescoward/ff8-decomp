@@ -1712,13 +1712,223 @@ void func_801A2910(RECT *arg0, s16 arg1, s16 arg2) {
 
 INCLUDE_ASM("asm/ovl/effect_208/nonmatchings/effect_208", func_801A2994);
 
-INCLUDE_ASM("asm/ovl/effect_208/nonmatchings/effect_208", func_801A2D74);
+void func_801A2D74(s16 *arg0, func_801A3234_entry *arg1, s32 arg2) {
+    func_801A3234_entry *entry = arg1;
+    s32 red;
+    s32 green;
+    s32 blue;
+    s32 max; // the match needs this to hold the colour first
+    s32 min;
+    s32 range;
+    s32 value;
+    s32 sum;
+    s32 saturation;
+    s32 hue;
+
+    for (; arg2 > 0; arg2--) {
+        max = *arg0;
+        red = max & 0x1F;
+        green = (max & 0x3E0) >> 5;
+        blue = (max & 0x7C00) >> 10;
+        entry->unk6 = max & 0x8000;
+        max = green;
+        if (red >= green) {
+            max = red;
+        }
+        if (max < blue) {
+            max = blue;
+        }
+        min = green;
+        if (green >= red) {
+            min = red;
+        }
+        if (blue < min) {
+            min = blue;
+        }
+        sum = max + min;
+        value = sum / 2;
+        range = max - min;
+        if (range == 0) {
+            saturation = 0;
+            hue = saturation;
+        } else {
+            if (value <= 16) {
+                saturation = (range << 8) / sum;
+            } else {
+                saturation = (range << 8) / (64 - sum);
+            }
+            if (red == max) {
+                hue = (green - blue) * 128 / range;
+            } else if (green == max) {
+                hue = (blue - red) * 128 / range + 0x100;
+            } else {
+                hue = (red - green) * 128 / range + 0x200;
+            }
+        }
+        arg0++;
+        entry->unk0 = hue;
+        entry->unk2 = value;
+        entry->unk4 = saturation;
+        entry++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_208/nonmatchings/effect_208", func_801A2F60);
 
-INCLUDE_ASM("asm/ovl/effect_208/nonmatchings/effect_208", func_801A3234);
+void func_801A3234(s16 *arg0, func_801A3234_entry *arg1, s32 arg2) {
+    func_801A3234_entry *entry = arg1;
+    s32 red;
+    s32 green;
+    s32 blue;
+    s32 max; // the match needs this to hold the colour first
+    s32 min;
+    s32 range;
+    s32 value;
+    s32 saturation;
+    s32 hue;
 
-INCLUDE_ASM("asm/ovl/effect_208/nonmatchings/effect_208", func_801A33D4);
+    for (; arg2 > 0; arg2--) {
+        max = *arg0;
+        red = max & 0x1F;
+        green = (max & 0x3E0) >> 5;
+        blue = (max & 0x7C00) >> 10;
+        entry->unk6 = max & 0x8000;
+        max = green;
+        if (red >= green) {
+            max = red;
+        }
+        if (max < blue) {
+            max = blue;
+        }
+        min = green;
+        if (green >= red) {
+            min = red;
+        }
+        if (blue < min) {
+            min = blue;
+        }
+        value = max;
+        range = value - min;
+        if (range == 0) {
+            saturation = 0;
+            hue = saturation;
+        } else {
+            if (value == 0) {
+                saturation = 0;
+            } else {
+                saturation = (range << 8) / value;
+            }
+            if (red == max) {
+                hue = (green - blue) * 128 / range;
+            } else if (green == max) {
+                hue = (blue - red) * 128 / range + 0x100;
+            } else {
+                hue = (red - green) * 128 / range + 0x200;
+            }
+        }
+        arg0++;
+        entry->unk0 = hue;
+        entry->unk2 = saturation;
+        entry->unk4 = value;
+        entry++;
+    }
+}
+
+void func_801A33D4(func_801A3234_entry *arg0, s16 *arg1, s32 arg2) {
+    func_801A3234_entry *entry = arg0;
+    s16 *out = arg1;
+    s32 ratio = D_801E93D8->unkF0.fields.unk4;
+    s32 saturationOffset = D_801E93D8->unkF0.fields.unk8;
+    s32 valueOffset = D_801E93D8->unkF0.fields.unkC.word;
+    s32 hue;
+    s32 start = D_801E93D8->unkF0.fields.unk0.word;
+    s32 target = start % 0x300;
+    s32 saturation;
+    s32 value;
+    s32 low;
+    s32 sector;
+    s32 fraction;
+    s32 falling;
+    s32 rising;
+    s32 red;
+    s32 green;
+    s32 blue;
+
+    if (ratio > 0x100) {
+        ratio = 0x100;
+    } else if (ratio < 0) {
+        ratio = 0;
+    }
+    for (; arg2 > 0; arg2--) {
+        hue = entry->unk0;
+        if (hue < target) {
+            low = target - hue;
+            if (low >= 0x180) {
+                hue += 0x300;
+            }
+        } else {
+            low = hue - target;
+            if (low >= 0x180) {
+                target += 0x300;
+            }
+        }
+        hue += (target - hue) * ratio / 256;
+        if (hue >= 0x300) {
+            hue -= 0x300;
+        } else if (hue < 0) {
+            hue += 0x300;
+        }
+        saturation = entry->unk2 + saturationOffset;
+        if (saturation > 0x100) {
+            saturation = 0x100;
+        } else if (saturation < 0) {
+            saturation = 0;
+        }
+        value = entry->unk4 + valueOffset;
+        if (value > 32) {
+            value = 32;
+        } else if (value < 0) {
+            value = 0;
+        }
+        sector = hue / 128;
+        fraction = hue - sector * 128;
+        low = value * (0x100 - saturation) / 0x100;
+        falling = value * (0x8000 - saturation * fraction) / 0x8000;
+        rising = value * (0x8000 - saturation * (128 - fraction)) / 0x8000;
+        if (sector == 0) {
+            red = value;
+            green = rising;
+            blue = low;
+        } else if (sector == 1) {
+            red = falling;
+            green = value;
+            blue = low;
+        } else if (sector == 2) {
+            red = low;
+            green = value;
+            blue = rising;
+        } else if (sector == 3) {
+            red = low;
+            green = falling;
+            blue = value;
+        } else if (sector == 4) {
+            red = rising;
+            green = low;
+            blue = value;
+        } else if (sector == 5) {
+            red = value;
+            green = low;
+            blue = falling;
+        }
+        red &= 0x1F;
+        green = (green & 0x1F) << 5;
+        blue = (blue & 0x1F) << 10;
+        low = (u16)entry->unk6;
+        *out = red | green | blue | low;
+        entry++;
+        out++;
+    }
+}
 
 static void func_801A3698(void) {
     D_801E9584_Struct *entry = func_801A13B4(D_801E93F4->unk9C);
@@ -2645,7 +2855,27 @@ void func_801A6D90(void) {
 void func_801A6D98(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_208/nonmatchings/effect_208", func_801A6DA0);
+void func_801A6DA0(void) {
+    s16 *rect;
+    func_801A3234_entry *entries;
+    s32 count;
+
+    if (D_801E93F4->unkB8[1].word == 0) {
+        rect = D_801E93F4->unkB8[0].ptr;
+        count = rect[2] * rect[3];
+        entries = func_801A1604(count * sizeof(func_801A3234_entry));
+        D_801E93F4->unkB8[1].word = (s32)entries;
+        func_801A3234(D_801E93F4->unkB8[3].ptr, entries, count);
+    }
+    rect = D_801E93F4->unkB8[0].ptr;
+    count = rect[2] * rect[3];
+    D_801E93D8->unkF0.fields.unk0.word = D_801E93F4->unk94.vx;
+    D_801E93D8->unkF0.fields.unk8 = D_801E93F4->unk94.vy;
+    D_801E93D8->unkF0.fields.unkC.word = D_801E93F4->unk94.vz;
+    D_801E93D8->unkF0.fields.unk4 = D_801E93F4->unk8C.vx;
+    func_801A33D4((func_801A3234_entry *)D_801E93F4->unkB8[1].word, D_801E93F4->unkB8[3].ptr, count);
+    func_801A2818((RECT *)rect, (u16 *)D_801E93F4->unkB8[3].ptr);
+}
 
 void func_801A6E8C(void) {
 }
