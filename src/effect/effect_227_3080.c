@@ -13,6 +13,7 @@
 #include "effect/effect_227_20E0.h"
 #include "effect.h"
 #include "effect/lib/fill.h"
+#include "peripherals/vibration.h"
 #include "effect/effect_227_3080.h"
 
 #define FUNC_801A30B8_GTE_FLAGS 0x60000
