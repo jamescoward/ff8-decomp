@@ -144,7 +144,13 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ func_800BB1B4_arg1 unk0;
-    /** 0x2C */ u8 pad2C[0x7C - 0x2C];
+    /** 0x2C */ s32 unk2C;
+    /** 0x30 */ s32 unk30;
+    /** 0x34 */ s32 unk34;
+    /** 0x38 */ s32 unk38;
+    /** 0x3C */ s32 unk3C;
+    /** 0x40 */ u8 pad40[0x74 - 0x40];
+    /** 0x74 */ SVECTOR unk74;
     /** 0x7C */ MATRIX unk7C;
 } func_801A4570_arg0;
 
@@ -172,6 +178,7 @@ static func_801A36C4_prim *func_801A2B14(func_801A36C4_arg0 *arg0, u32 *arg1, s3
 static func_801A36C4_prim *func_801A305C(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 s32 func_801A41C0(EffectMesh *arg0, func_801A4570_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 static void func_801A4570(func_801A4570_arg0 *arg0, BattleEffectSlot *arg1);
+static s32 func_801A55E8(D_801DC058_Node *arg0);
 static s32 func_801A6498(D_801DC058_Node *arg0);
 s32 func_801A6A44(D_801DC058_Node *arg0);
 static s32 func_801A73F4(D_801DB238_Node *arg0);
@@ -821,7 +828,42 @@ INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A4DC0);
 
 INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A51D0);
 
-INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A55E8);
+static s32 func_801A55E8(D_801DC058_Node *arg0) {
+    // never used, but the compiled code only matches the original with their stack space
+    MATRIX unusedMtx;
+    VECTOR unusedVec;
+    func_801A4570_arg0 *work;
+    s32 slot = arg0->unkE;
+
+    if (arg0->unkC <= 64) {
+        work = func_800B3698(sizeof(func_801A4570_arg0));
+        if (arg0->unkC < 70) {
+            work->unk2C = arg0->unkC * 4096 / 70;
+        } else {
+            work->unk2C = 4096;
+        }
+        work->unk30 = arg0->unk20;
+        work->unk34 = 700;
+        work->unk38 = 10;
+        work->unk3C = arg0->unk22;
+        work->unk74 = arg0->unk10;
+        D_800EF2D0[slot].flags |= BATTLE_SLOT_FLAG_UNK04;
+        func_801A4570(work, &D_800EF2D0[slot]);
+        func_800B36B8(sizeof(func_801A4570_arg0));
+    }
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC < 70) {
+        arg0->unk10.vy += arg0->unk22;
+    }
+    arg0->unkC++;
+    if (arg0->unkC > 65) {
+        D_800EF2D0[slot].flags |= BATTLE_SLOT_FLAG_UNK04;
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A5784);
 
