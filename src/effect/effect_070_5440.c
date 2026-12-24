@@ -331,27 +331,22 @@ POLY_F4 *func_801A58A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
     return arg4 + 1;
 }
 
-#ifdef NON_MATCHING
 void func_801A5964(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    // The match needs one local for the end of the hold and the weight.
-    s32 weight;
+    s32 end;
+    s32 last; // the match needs this worked out in its own statement
 
     if (arg0 < arg4) {
-        weight = ((arg0 + 1) << 12) / arg4;
-        D_801B8C14 = func_801A58A8(arg1, arg2, arg3, weight, D_801B8C14);
+        D_801B8C14 = func_801A58A8(arg1, arg2, arg3, ((arg0 + 1) << 12) / arg4, D_801B8C14);
     } else {
-        weight = arg5 + arg4;
-        if (arg0 < weight) {
+        end = arg5 + arg4;
+        if (arg0 < end) {
             D_801B8C14 = func_801A58A8(arg1, arg2, arg3, ONE, D_801B8C14);
         } else {
-            weight = ONE - ((arg0 - (weight - 1)) << 12) / arg6;
-            D_801B8C14 = func_801A58A8(arg1, arg2, arg3, weight, D_801B8C14);
+            last = end - 1;
+            D_801B8C14 = func_801A58A8(arg1, arg2, arg3, ONE - ((arg0 - last) << 12) / arg6, D_801B8C14);
         }
     }
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_070/nonmatchings/effect_070_5440", func_801A5964);
-#endif
 
 void func_801A5A34(void) {
     func_801A60BC_ret *entry;
