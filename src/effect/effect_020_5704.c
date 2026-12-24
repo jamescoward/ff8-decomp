@@ -1,6 +1,7 @@
 #include "common.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/step.h"
 #include "effect/effect_020_5704.h"
 
 #define EFFECT_TINT_MAX 0x400
@@ -14,6 +15,7 @@ void func_801A59D0(EffectEntity *entity);
 void func_801A5A2C(EffectEntity *entity);
 s32 func_801A5A34(EffectEntity *entity);
 static void func_801A5E40(EffectEntity *entity);
+static void func_801A5E6C(EffectEntity *entity);
 s32 func_801A66D0(EffectEntity *entity);
 static void func_801A6784(EffectEntity *entity);
 static void func_801A67D4(EffectEntity *entity);
@@ -129,7 +131,12 @@ static void func_801A5E40(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A5E6C);
+static void func_801A5E6C(EffectEntity *entity) {
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+}
 
 void func_801A5EB4(void) {
 }
