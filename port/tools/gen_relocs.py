@@ -100,6 +100,23 @@ def past_file(bi):
     return lo, hi
 
 
+def in_run(bi, vram, lo, hi, area):
+    """Whether this word and the ones beside it, three or more in a row, all point into the area."""
+    def points(at):
+        off = bi.off_of(at)
+        value = int.from_bytes(bi.bytes[off:off + 4], "little")
+        return value % 4 == 0 and area[0] <= value < area[1]
+
+    if not points(vram):
+        return False
+    first = last = vram
+    while first - 4 >= lo and points(first - 4):
+        first -= 4
+    while last + 8 <= hi and points(last + 4):
+        last += 4
+    return last - first >= 8
+
+
 def relocs_of(b, bins, res, report, func_names):
     """vram -> target for binary b: "psx_ram + 0x..", "psx_scratchpad + 0x..", or a native symbol
     (with " + addend")."""
@@ -166,6 +183,8 @@ def relocs_of(b, bins, res, report, func_names):
         return relocs
     known_data = data_ranges(b)
     after = past_file(bi) if b.startswith("effect_") else (0, 0)
+    # Effect 186 reaches a part of it only through a table, so no line of its code names those addresses.
+    further = (after[0], after[0] + 0x2000) if b.startswith("effect_") else (0, 0)
     # A menu screen's tables also point at menumain's functions. A battle effect's data has too many
     # words that only look like the battle's.
     callable_in = [b, "main"] + (["menumain"] if "menumain" in bi.under else [])
@@ -184,7 +203,8 @@ def relocs_of(b, bins, res, report, func_names):
                     report.append("untyped pointer: %s 0x%08X -> function %s" % (b, vram, t))
             # Pixels are often round numbers, and pointers into this small area hardly ever.
             elif value % 4 == 0 and (any(rl <= value < rh for rl, rh in known_data) or
-                                     after[0] <= value < after[1] and value % 0x8000):
+                                     after[0] <= value < after[1] and value % 0x8000 or
+                                     in_run(bi, vram, lo, hi, further)):
                 relocs[vram] = "psx_ram + 0x%X" % (value & 0x1FFFFF)
                 report.append("untyped pointer: %s 0x%08X -> data 0x%08X" % (b, vram, value))
     # An asm subsegment can hold tables among its data, as the card game's does. In code, a word that is a

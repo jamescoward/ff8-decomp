@@ -17,6 +17,8 @@
  *                          A fixture then does the same as with the waiting
  *   --wav FILE             write the sound to FILE from the sound driver's start on (wav.c)
  *   --continue-missing     log a call to a function with no C and return 0 from it
+ *   --disc-speed N         read the game's files in the background, as the 3DS program does when a person plays,
+ *                          at N KB a second at most. Two runs then differ. Without it the game waits for each read
  *   --replay FILE          draw a frame captured in the PS1 emulator instead (replay.c)
  *
  * Vblanks count from the game's start, or from the scenario's when there is one.
@@ -159,6 +161,7 @@ int port_script_active(void) {
 }
 
 void port_script_vsync(void) {
+    port_cd_vsync();
     if (no_wait) {
         Psyz_VideoSetVsyncMode(PSYZ_VSYNC_LIMITLESS);
         no_wait = 0;
@@ -229,6 +232,14 @@ int port_script_option(const char *name, const char *value) {
     }
     if (port_strcmp(name, "--pad-random") == 0) {
         random_state = (unsigned int)strtoul(value, NULL, 0) * 2 + 1;
+        return 2;
+    }
+    if (port_strcmp(name, "--disc-speed") == 0) {
+        int speed = (int)strtoul(value, NULL, 0);
+        if (speed < 100) {
+            return -1;
+        }
+        port_disc_background(speed);
         return 2;
     }
     if (port_strcmp(name, "--pad") == 0) {
