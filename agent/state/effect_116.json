@@ -532,9 +532,10 @@
   "attempts": 1,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: For a person: the function uses the GTE leading-zero registers inline (mtc2 $a0,$30 / nop / nop / swc2 $31,0($v0)). From memory these are Psy-Q's gte_ldlzc, gte_nop and gte_stlzc, but include/psxsdk/ has none of them, I may not edit that directory, and the inline asm exceptions in AGENTS.md don't cover them. Someone has to check them against the real SDK and add them. effect_207's func_801A82CC is blocked on the same three, and func_80198988 and func_801985E0 in this file read the same D_801B75F0 table, with the same register sequence in func_80198988."
+   "for a person: blocked in round 1: For a person: the function uses the GTE leading-zero registers inline (mtc2 $a0,$30 / nop / nop / swc2 $31,0($v0)). From memory these are Psy-Q's gte_ldlzc, gte_nop and gte_stlzc, but include/psxsdk/ has none of them, I may not edit that directory, and the inline asm exceptions in AGENTS.md don't cover them. Someone has to check them against the real SDK and add them. effect_207's func_801A82CC is blocked on the same three, and func_80198988 and func_801985E0 in this file read the same D_801B75F0 table, with the same register sequence in func_80198988.",
+   "gte_ldlzc, gte_stlzc and gte_nop are in include/psxsdk/inline_c.h now. With the same macros defined locally, the worker's C matched all 401 instructions."
   ],
-  "status": "skipped",
+  "status": "stuck",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80199278": {

@@ -38,7 +38,9 @@ Effects lane, track y, Opus only. This is the second part of the run that starte
 agent-run-effects-y-20261223-1933.md). It went on with effect_116, in the order of agent/effects-order.md.
 
 - Matches per model: opus 25 of 29, all on the first driver run. func_80198398, func_801964F4, func_80198C34 and
-  func_801951BC are for a person: they use GTE instructions that no allowed macro has. No flash or Fable run to compare,
+  func_801951BC are for a person: they use GTE instructions that no allowed macro had. Main has since gained the
+  leading zero count macros, so func_80198C34 and effect_207's func_801A82CC are recorded as stuck, to be tried again.
+  No flash or Fable run to compare,
   no hint rounds.
 - Match rate by size: under 0x100, 2 of 2; 0x100 to 0x300, 17 of 19; larger, 6 of 8 (up to 0x81c).
 - Copies: 143 functions. 64 are copies of effect_116's new matches, 20 of them func_80194264, the walk over a pose
@@ -46,8 +48,9 @@ agent-run-effects-y-20261223-1933.md). It went on with effect_116, in the order 
 - Review rejections: Opus fixed the findings of 3 matches (func_801933A8, func_80194264, func_801977B4) before review
   accepted them. func_80193E08 moved the pose flags and two part structs from lib/pose.c to lib/pose.h unchanged.
 - Tools: propagate.py brings the source's own types that a copied view's fields name.
-- propagate.py refuses copies of effect_070's func_801A5478 and func_801A5440 in most overlays: they match, but these
-  overlays already declare the global with another type, and the copy would add compiler warnings.
+- propagate.py refuses copies of effect_070's func_801A5478 and func_801A5440 in most overlays. The three of func_801A5478
+  that I tried by hand match but add a compiler warning, because the overlay has another type for the same data. The one
+  of func_801A5440 (effect_044) gives a syntax error in its header.
 - Merging main after a squash repeated definitions in 15 files. A three-way merge from the last commit of part 1
   gave the right files.
 - Cost: workers $31.00, review $5.08, $36.09 in all; $1.44 per matched function.
