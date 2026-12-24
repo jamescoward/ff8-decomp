@@ -99,6 +99,11 @@ typedef union {
     } matrix;
 } func_80192EB4_view;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x4];
+    /** 0x04 */ s32 *unk4;
+} func_8019447C_arg0;
+
 // func_801935A0 copies six words in a row from 0xB0, where D_801C5B3C_Struct has both unkB0 and unkB8.
 typedef struct {
     /** 0x00 */ u8 pad0[0xB0];
@@ -2005,7 +2010,37 @@ INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80193F90);
 
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_801942C4);
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019447C);
+s32 func_8019447C(func_8019447C_arg0 *arg0) {
+    s32 total = 0;
+    s32 *list;
+    s16 *data;
+    s32 count;
+    s32 parts;
+    s32 size;
+    s32 i;
+    s32 j;
+
+    D_801C5B20->unkF0.fields.unkC.word = 0;
+    D_801C5B20->unkF0.fields.unk8 = 0;
+    list = arg0->unk4;
+    count = *list++;
+    for (i = 0; i < count; i++) {
+        data = (s16 *)((u8 *)arg0->unk4 + *list++);
+        parts = *data++;
+        for (j = 0; j < parts; j++) {
+            data++;
+            size = *data++;
+            total += size;
+            size *= 3 * sizeof(s16);
+            data = GET_OFFSET(s16, data, size);
+        }
+        data = (s16 *)(((intrptr_t)data + 3) & ~3);
+        size = *data++;
+        D_801C5B20->unkF0.fields.unkC.word += size;
+        D_801C5B20->unkF0.fields.unk8 += *data;
+    }
+    return total;
+}
 
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80194544);
 

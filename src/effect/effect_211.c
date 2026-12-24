@@ -100,6 +100,11 @@ typedef union {
 } func_801A3778_view;
 
 typedef struct {
+    /** 0x00 */ u8 pad0[0x4];
+    /** 0x04 */ s32 *unk4;
+} func_801A4F34_arg0;
+
+typedef struct {
     /** 0x00 */ u8 pad0[0x12];
     /** 0x12 */ u16 unk12;
     /** 0x14 */ s16 unk14;
@@ -2054,7 +2059,37 @@ INCLUDE_ASM("asm/ovl/effect_211/nonmatchings/effect_211", func_801A4A48);
 
 INCLUDE_ASM("asm/ovl/effect_211/nonmatchings/effect_211", func_801A4D7C);
 
-INCLUDE_ASM("asm/ovl/effect_211/nonmatchings/effect_211", func_801A4F34);
+s32 func_801A4F34(func_801A4F34_arg0 *arg0) {
+    s32 total = 0;
+    s32 *list;
+    s16 *data;
+    s32 count;
+    s32 parts;
+    s32 size;
+    s32 i;
+    s32 j;
+
+    D_801E847C->unkF0.fields.unkC.word = 0;
+    D_801E847C->unkF0.fields.unk8 = 0;
+    list = arg0->unk4;
+    count = *list++;
+    for (i = 0; i < count; i++) {
+        data = (s16 *)((u8 *)arg0->unk4 + *list++);
+        parts = *data++;
+        for (j = 0; j < parts; j++) {
+            data++;
+            size = *data++;
+            total += size;
+            size *= 3 * sizeof(s16);
+            data = GET_OFFSET(s16, data, size);
+        }
+        data = (s16 *)(((intrptr_t)data + 3) & ~3);
+        size = *data++;
+        D_801E847C->unkF0.fields.unkC.word += size;
+        D_801E847C->unkF0.fields.unk8 += *data;
+    }
+    return total;
+}
 
 INCLUDE_ASM("asm/ovl/effect_211/nonmatchings/effect_211", func_801A4FFC);
 
