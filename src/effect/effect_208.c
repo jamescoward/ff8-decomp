@@ -2982,16 +2982,19 @@ D_801E93F4_Struct_UnkBC_Struct *func_801A5750(s32 arg0) {
     return block;
 }
 
-#ifdef NON_MATCHING
 D_801E93F4_Struct_UnkBC_Struct *func_801A5828(BattleEffectSlot *arg0) {
     D_801E93F4_Struct_UnkBC_Struct *block = func_801A1604(sizeof(D_801E93F4_Struct_UnkBC_Struct));
     D_801E93F4_Struct_UnkBC_Struct_Unk40 *entry;
+    struct EffectAttachment_unk00C *state;
 
     block->unkC = arg0;
+    // The match needs this address taken before the call.
+    state = &block->unk10.fields.unk20;
     func_801A59E8(block);
     entry = &block->unk40;
-    entry->words[5] = 0;
-    entry->words[6] = (208 << 16) | 320;
+    // The match needs these two stores made through block.
+    block->unk40.words[5] = 0;
+    block->unk40.words[6] = (208 << 16) | 320;
     block->unk78 = arg0->unk028.word;
     entry->arg.unk1C.word = block->unk78;
     entry->arg.unk20 = arg0->unk07C;
@@ -3000,12 +3003,9 @@ D_801E93F4_Struct_UnkBC_Struct *func_801A5828(BattleEffectSlot *arg0) {
     entry->arg.unk10 = -1;
     block->unk0 = 0;
     block->unk2 = 0;
-    block->unk10.fields.unk20.unk0.bytes[1] = 0;
+    state->unk0.bytes[1] = 0;
     return block;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_208/nonmatchings/effect_208", func_801A5828);
-#endif
 
 // The match needs a return type here, but the original returns no value and no caller uses one.
 s32 func_801A58B8(D_801E93F4_Struct_UnkBC_Struct *arg0) {
