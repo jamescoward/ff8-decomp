@@ -3986,7 +3986,16 @@ end:
     D_801C9CBC++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801AB8C8);
+void func_801AB8C8(void) {
+    EffectAnim *anim = D_801C9CA4->unkCC;
+    SubEntry *parts = anim->parts;
+
+    if (D_801C9CAC->unk3A < (s8)anim->unk010) {
+        func_800BFE1C(&parts[D_801C9CAC->unk3A]);
+        D_801C9CAC->unk3A++;
+    }
+    D_801C9CBC += 1;
+}
 
 void func_801AB954(s32 arg0, s32 arg1) {
     BattleEffectSlot *slot = &D_800EF2D0[arg0];

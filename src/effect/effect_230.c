@@ -5044,7 +5044,19 @@ void func_801AAD00(void) {
     D_801E91F0 += 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_230/nonmatchings/effect_230", func_801AADB4);
+void func_801AADB4(void) {
+    D_801E91EC_Struct *other = func_801A11DC(D_801E91F0[1]);
+    s16 *args = D_801E91F0;
+    s32 x = other->unk94.vx;
+    s32 rangeX = args[2];
+    s32 rangeZ = args[3];
+
+    if (x >= D_801E91EC->unk94.vx - rangeX && x <= D_801E91EC->unk94.vx + rangeX && other->unk94.vz >= D_801E91EC->unk94.vz - rangeZ && other->unk94.vz <= D_801E91EC->unk94.vz + rangeZ) {
+        D_801E91F0 = (s16 *)((u8 *)args + args[4]);
+    } else {
+        D_801E91F0 += 5;
+    }
+}
 
 void func_801AAE70(void) {
     u16 bits = D_801E91D4->unk4A & D_801E91D4_STRUCT_UNK4A_FLAG_200; // the match needs the bit in a u16 first

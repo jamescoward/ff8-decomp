@@ -674,6 +674,17 @@ typedef struct {
 
 #define FUNC_801A39E8_UNK_100 0x100
 
+// What BattleEffectSlot's unk078 points at here: a matrix at 0x24.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x24];
+    /** 0x24 */ MATRIX unk24;
+} func_801A5A24_unk78;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad4[0x10];
+} D_801F98A4_Struct;
+
 extern s32 D_801B11E0[D_801B11E0_COUNT];
 extern D_801B120C_Struct D_801B120C;
 extern u8 D_801B15BC[D_801F8944_STRUCT_UNK50_COUNT];
@@ -726,6 +737,7 @@ extern s32 D_801F9894[];
 
 extern D_801F83C4_Struct D_801B0FE8;
 extern func_800B3B54_arg2 D_801B1AEC;
+extern D_801F98A4_Struct D_801F98A4[];
 
 void func_801A10EC(s32 arg0);
 void func_801A1188(s32 arg0);
@@ -734,5 +746,8 @@ void func_801A4B2C(void);
 void func_801AF92C(void);
 void func_801AFDB0(void);
 void func_801A39E8(struct EffectAttachment *arg0);
+void func_801A5A24(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
+void func_801A5AD8(s16 *arg0, s16 *arg1);
+void func_801A5884(void);
 
 #endif

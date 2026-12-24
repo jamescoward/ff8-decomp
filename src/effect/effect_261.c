@@ -2589,7 +2589,30 @@ void func_801A5874(void) {
 void func_801A587C(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_261/nonmatchings/effect_261", func_801A5884);
+void func_801A5884(void) {
+    s16 *source;
+    s16 *state;
+    BattleEffectSlot *slot;
+    s32 i;
+
+    if (D_801F8944->unkB8[1].ptr == NULL) {
+        source = D_801F8944->unkB8[0].ptr;
+        state = func_801A1604(16);
+        D_801F8944->unkB8[1].ptr = state;
+        state[0] = 0;
+        for (i = 0; i < (u16)source[1]; i++) {
+            D_801F98A4[i].unk0 = 0;
+        }
+    }
+    source = D_801F8944->unkB8[0].ptr;
+    state = D_801F8944->unkB8[1].ptr;
+    slot = D_801F8938->unk60[D_801F8944->unk18.bytes[3]];
+    if (D_801F8944->unk94.vy == 0) {
+        func_800BD1B4(&slot->unk060, &slot->mtx);
+        func_801A5AD8(source, state);
+        func_800BC420(&slot->unk060);
+    }
+}
 
 static void func_801A596C(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3) {
     EffectSkeleton *skeleton = arg0->mesh->skeleton;
@@ -2609,7 +2632,19 @@ static void func_801A596C(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2,
     arg3->vz = joint->mtx.t[2];
 }
 
-INCLUDE_ASM("asm/ovl/effect_261/nonmatchings/effect_261", func_801A5A24);
+void func_801A5A24(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3) {
+    MATRIX matrix;
+
+    if (arg0->unk078 != NULL) {
+        CompMatrix(&arg0->mtx, &((func_801A5A24_unk78 *)arg0->unk078)->unk24, &matrix);
+        ApplyMatrixLV(&matrix, arg2, arg2);
+        VectorNormal(arg2, arg2);
+        ApplyMatrixSV(&matrix, arg3, arg3);
+        arg3->vx += matrix.t[0];
+        arg3->vy += matrix.t[1];
+        arg3->vz += matrix.t[2];
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_261/nonmatchings/effect_261", func_801A5AD8);
 

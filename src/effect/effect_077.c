@@ -3928,7 +3928,34 @@ INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A885C);
 
 INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A8BE8);
 
+#ifdef NON_MATCHING
+void func_801A9280(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    POLY_FT4 *poly;
+    s32 left;
+    s32 right;
+
+    if ((s8)D_801C7418->unk74.ptr[0x200 + arg0] >= 0) {
+        poly = (POLY_FT4 *)D_801C7418->unk7C;
+        setlen(poly, 9);
+        *(s32 *)&poly->r0 = arg3;
+        left = arg2 - 16;
+        poly->x0 = poly->x2 = left;
+        poly->tpage = D_801C7410->unk64.word;
+        right = D_801C7410->unk60 + left;
+        poly->u0 = poly->u2 = 0;
+        poly->u1 = poly->u3 = 255;
+        poly->v0 = poly->v1 = arg0;
+        poly->v2 = poly->v3 = arg0 + arg1;
+        poly->y0 = poly->y1 = arg0;
+        poly->y2 = poly->y3 = arg0 + arg1;
+        poly->x1 = poly->x3 = right;
+        AddPrim(D_801C7414->unk4C, poly);
+        D_801C7418->unk7C = (s32)(poly + 1);
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A9280);
+#endif
 
 void func_801A9364(void) {
 }
@@ -4086,7 +4113,20 @@ void func_801A9C78(void) {
     func_801A9D88(NULL);
 }
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A9D00);
+void func_801A9D00(void) {
+    D_801C742C_Struct *src = D_801C742C;
+    SVECTOR *rotation = &D_801C7410->unk90.sv;
+
+    rotation->vx = src->unk8C.vx;
+    rotation->vy = src->unk8C.vy;
+    rotation->vz = 0;
+    func_801A2F80(&src->unk94, rotation, src->unk8C.vz * 16, 3);
+    D_801C7410->unk48 = 0;
+    D_801C7410->unk44.word = 0;
+    D_801C7410->unk40 = 0;
+    D_801C7410->unk4C = D_801C742C->unkB8[1].ptr;
+    func_801A9D88(NULL);
+}
 
 INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A9D88);
 

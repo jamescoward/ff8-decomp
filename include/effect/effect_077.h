@@ -803,5 +803,7 @@ void func_801A3470(void);
 void func_801B30B0(void);
 void func_801B3428(void);
 void func_801A3BA0(struct EffectAttachment *arg0);
+void func_801A9D00(void);
+void func_801A9280(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 #endif

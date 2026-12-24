@@ -2743,7 +2743,41 @@ INCLUDE_ASM("asm/ovl/effect_202/nonmatchings/effect_202", func_801966B0);
 
 INCLUDE_ASM("asm/ovl/effect_202/nonmatchings/effect_202", func_80196D4C);
 
-INCLUDE_ASM("asm/ovl/effect_202/nonmatchings/effect_202", func_801971F4);
+s32 func_801971F4(s32 arg0, s32 arg1, s32 arg2) {
+    s32 range; // the match needs this to hold the value being swapped too
+    s32 middle;
+    s32 angle;
+
+    arg0 &= 0xFFF;
+    arg1 &= 0xFFF;
+    if (arg1 < arg0) {
+        range = arg1;
+        arg1 = arg0;
+        arg0 = range;
+    }
+    range = arg1 - arg0;
+    if (range < 0x800) {
+        range /= 2;
+        middle = range + arg0;
+    } else {
+        range = 0x1000 - range;
+        range /= 2;
+        middle = range + arg1;
+    }
+    angle = middle & 0xFFF;
+    if (arg2 < angle) {
+        range = arg2;
+        arg2 = angle;
+        angle = range;
+    }
+    range = arg2 - angle;
+    if (range >= 0x400) {
+        if (range < 0xC00) {
+            middle += 0x800;
+        }
+    }
+    return middle & 0xFFF;
+}
 
 void func_80197288(void) {
 }
