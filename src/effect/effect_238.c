@@ -6131,24 +6131,26 @@ void func_801ACF2C(void) {
     D_801E7514 += 3;
 }
 
-#ifdef NON_MATCHING
 void func_801AD070(void) {
     MATRIX *base = &D_801E7660.mtx;
     MATRIX *local = &D_801E74F4->unk20.mtx;
-    D_801E76A0_Struct *result = &D_801E80E0[D_801E7514[1]];
+    D_801E76A0_Struct *result = D_801E80E0;
+    VECTOR *vec;
 
+    result += D_801E7514[1];
     RotMatrix(&D_801E7510->unk8C, local);
-    MulMatrix0(base, local, &result->mtx);
-    SetRotMatrix(base);
-    SetTransMatrix(base);
-    // The translation words of the matrix are the first three words of a VECTOR.
-    RotTrans(&D_801E7510->unk94, (VECTOR *)result->mtx.t, &D_801E74F4->unkF0.vec.vx);
-    result->parts.unk12 = 0;
+    // The match needs these three calls wrapped in a do { } while (0).
+    do {
+        MulMatrix0(base, local, &result->mtx);
+        SetRotMatrix(base);
+        SetTransMatrix(base);
+    } while (0);
+    vec = (VECTOR *)result->mtx.t;
+    RotTrans(&D_801E7510->unk94, vec, &D_801E74F4->unkF0.vec.vx);
+    // The match needs unk12 reached through vec, so the distance between the two is taken from the struct.
+    *(s16 *)((u8 *)vec + (u32)&((D_801E76A0_Struct *)0)->parts.unk12 - (u32)((D_801E76A0_Struct *)0)->mtx.t) = 0;
     D_801E7514 += 2;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_238/nonmatchings/effect_238", func_801AD070);
-#endif
 
 void func_801AD14C(void) {
     D_801E76A0_Struct *matrix = func_801A1324();

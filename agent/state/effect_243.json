@@ -2722,9 +2722,10 @@
   "notes": [
    "out of time before round 2",
    "for a person: blocked in round 3: permuter/func_801AC764/base.c reports MATCH, but only with a bare \"do { MulMatrix0(result, local, &base->mtx); } while (0);\". Without the wrapper, the same C swaps s1 and s2 (13 instructions differ). It doesn't hold any instruction in place: gcc 2.7.2 counts register uses inside a loop twice, and that makes it give s1 to local before base. Six rewrites without the wrapper didn't match: the symbol used directly, the address assigned twice, local stepped in place, base as an s16 pointer, a separate translation pointer, and a view pointer. A person has to decide whether to allow the wrapper with a comment, or keep the function as INCLUDE_ASM.",
-   "for a person: the C that matches is in agent/attempts/effect_006_func_801A0F10.c, for the identical func_801A0F10. It needs a do { } while (0) around the three matrix calls, for the register choice only. Allowing it would match 58 functions."
+   "for a person: the C that matches is in agent/attempts/effect_006_func_801A0F10.c, for the identical func_801A0F10. It needs a do { } while (0) around the three matrix calls, for the register choice only. Allowing it would match 58 functions.",
+   "Multiplies the matrix in the overlay's base matrix by one made from the entry's rotation, writes the result to the matrix the script's next halfword picks, sets that matrix's translation from the entry's position, clears the halfword before it, and moves the script on by two. The match needs a do { } while (0) around the three matrix calls, which the owner allowed for this family on 24 December 2026."
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AC840": {
