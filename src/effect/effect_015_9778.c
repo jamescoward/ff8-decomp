@@ -5,7 +5,9 @@
 #include "common.h"
 #include "psxsdk/libc.h"
 #include "effect.h"
+#include "effect/lib/aim.h"
 #include "effect/lib/bankclear.h"
+#include "effect/lib/rotz.h"
 #include "effect/lib/step.h"
 #include "effect/lib/entity.h"
 #include "effect/lib/tables.h"
@@ -31,6 +33,14 @@ static s32 func_801A9858(EffectEntity *entity);
 s32 func_801AA24C(EffectEntity *entity);
 
 static void func_801AA6AC(EffectEntity *entity);
+
+// EffectEntity reads the bytes from 0x60 to 0x8F as separate fields, but this task keeps a matrix and two vectors there.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x60];
+    /** 0x60 */ MATRIX unk60;
+    /** 0x80 */ SVECTOR unk80;
+    /** 0x88 */ SVECTOR unk88;
+} func_801AA080_arg0;
 
 static void func_801A9778(EffectEntity *entity) {
     entity->unk050++;
@@ -79,7 +89,33 @@ INCLUDE_ASM("asm/ovl/effect_015/nonmatchings/effect_015_9778", func_801A9928);
 
 INCLUDE_ASM("asm/ovl/effect_015/nonmatchings/effect_015_9778", func_801A9ADC);
 
-INCLUDE_ASM("asm/ovl/effect_015/nonmatchings/effect_015_9778", func_801AA080);
+static void func_801AA080(EffectEntity *entity) {
+    SVECTOR dir;
+    SVECTOR up;
+    BattleEffectSlot *slot;
+    func_801AA080_arg0 *view = (func_801AA080_arg0 *)entity;
+
+    slot = &D_800EF2D0[entity->animSet->slot];
+    entity->unk04C = &D_801D4B78;
+    entity->unk052 = 5;
+    entity->unk054 = 0;
+    entity->unk126 = rand() & 0xFFF;
+    view->unk88 = entity->pos;
+    func_800B3960(slot, FUNC_800B3960_UNK_F1, 0, &view->unk80);
+    up.vx = 0;
+    up.vy = 0x1000;
+    up.vz = 0;
+    dir.vx = view->unk80.vx - view->unk88.vx;
+    dir.vy = view->unk80.vy - view->unk88.vy;
+    dir.vz = view->unk80.vz - view->unk88.vz;
+    effectMatrixAim(&view->unk60, &dir, &up);
+    if (entity->unk120 & 1) {
+        effectMatrixRotZ(&view->unk60, (rand() & 0x3FF) + 0x300);
+    } else {
+        effectMatrixRotZ(&view->unk60, (rand() & 0x3FF) + 0x900);
+    }
+    entity->pc++;
+}
 
 static void func_801AA1D8(EffectEntity *entity) {
     if (entity->unk124 < 10) {
