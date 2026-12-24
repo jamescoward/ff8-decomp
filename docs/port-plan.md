@@ -559,10 +559,12 @@ the ones the story needs in the summary.
    the ball, `training.route` the training centre with Granaldo, `timber.route` the train, and `dream.route` Laguna's
    first dream and the way to the Forest Owls' base in Timber, with a save there (field 894). `president.route` has the
    plan and the two train locks, the president, who is Gerogero, and the contract. `broadcast.route` goes through
-   Timber to the TV station, hides after the broadcast, and takes the last train to East Academy. Each ends with a
-   save, the last one on the world map at -28338 23747.
-   Next is Laguna's second dream. It starts in the forest (field 822) on the way to Galbadia Garden: over the
-   road bridge at -29650 25200, then west by -31000 25500. The Garden is at -38746 22319.
+   Timber to the TV station, hides after the broadcast, and takes the last train to East Academy. `mine.route` is
+   Laguna's second dream, in the mine at Centra, `galbadia.route` Galbadia Garden with Irvine, and `deling.route` the
+   train to Deling City and General Caraway's guard. `caraway.route` gets the student's number from the
+   Tomb of the Unknown King and hears the general's plan. Each ends with a save, the last one in front of his
+   mansion (field 726), with Selphie in the party, as Rinoa stays behind.
+   Next is the parade: the plan starts from here.
 
    The train to Timber crashed the port: sounds given by their address were never stopped, so the next room was
    loaded over the train's.
@@ -585,10 +587,13 @@ the ones the story needs in the summary.
      died on the hill without that.
    - A GF who is knocked out stays so, and a Tent doesn't wake it. With Shiva at 0 HP the party lost to Elvoret
      five times in a row. `heal` uses a G-Returner for that.
+   - On the world map, `go` walks straight on and round what is in the way only a little. Where cliffs or a river
+     are between, give it places on the way. The triangles of `wmx.obj` with the on-foot flag (0x80, `WorldBlockPolygon`
+     in `include/world.h`) show where one can walk.
    - A dream takes the GFs and commands from whoever leaves the party for it. Junction them again afterwards.
    - Don't look for battles on the beach. The fish there hide in the sand, and those fights cost much HP.
    - In a talk with a question, `scene` and `talk` always pick the first answer, and near a person or a draw point
-     their last press can start the talk again.
+     their last press can start the talk again. `hear N` stops in time, and `choose` picks another answer.
    - When Azahar and the host differ, suspect the port: the exits that threw the player back (#390) showed in
      Azahar only.
 

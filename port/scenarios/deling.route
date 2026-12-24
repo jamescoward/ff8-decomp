@@ -1,0 +1,109 @@
+# The train to Deling City, General Caraway's guard and his test, and out of town. It goes on from where galbadia.route
+# ends: play.py ... mine.route galbadia.route deling.route
+saved
+battles down flee
+# The station. An army truck on the bridge keeps everyone from walking to the city.
+go -38568 24487
+go -38900 24600 400
+field 708
+wait 60
+scene 60
+to 3
+wait 60
+frame ticket
+talk 200 265
+wait 100
+scene 300
+wait 60
+# Selphie wants to go in first, but she isn't on the train yet: Squall looks outside.
+to 3
+hear 100
+wait 30
+to 1
+hear 100
+wait 30
+cross 0
+wait 60
+tap cross 2
+wait 60
+cross 1
+wait 100
+scene 200
+wait 60
+cross 0
+wait 100
+scene 200
+wait 60
+to 2
+hear 100
+wait 60
+cross 0
+wait 100
+talk 1500
+mode world 1500
+wait 900
+tap cross
+field 720 1500
+wait 100
+scene 100
+exit 752
+wait 100
+scene 60
+exit 753
+wait 100
+scene 200
+wait 60
+to 1
+hear 60
+wait 60
+to 2
+hear 60
+wait 60
+exit 756
+wait 100
+scene 60
+# Bus 08 comes round every minute, and the man at the stop only lets the party in while it is there.
+walk 300 20250
+wait 60
+to 9
+talk 1500 761
+wait 100
+scene 100
+wait 60
+to 12
+wait 60
+# The guard has a lot to say. Then the last row is "Have him escort us out of town".
+choose 4 60
+talk 100 750
+wait 200
+scene 60
+wait 60
+to 5
+hold left+down 90
+mode world
+wait 300
+heal
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-deling
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode world
+wait 100
+where
