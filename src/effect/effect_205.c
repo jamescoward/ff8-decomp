@@ -14,6 +14,7 @@
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
+#include "battle/bc_object14.h"
 #include "effect/effect_205.h"
 #include "cd.h"
 #include "snd_init.h"
@@ -29,6 +30,7 @@
 #define D_801B5538_VALUE_FF 0xFF
 #define D_801B55B8_VALUE_FF 0xFF
 #define D_801B55B8_FLAG_80 0x80
+#define FUNC_801919C4_CODE_F4 0x2A000000
 #define FUNC_801911DC_VALUE_FFF0 0xFFF0
 #define FUNC_801911DC_FLAG_4000 0x4000
 #define FUNC_801911DC_MASK_3FFF 0x3FFF
@@ -73,6 +75,14 @@
 #define FUNC_8019D244_VALUE_3 3
 #define FUNC_8019DFBC_COUNT 128
 #define FUNC_8019E340_VALUE_808000 0x808000
+
+// The mesh and the attachment of a D_800EF738 entry, which BattleTint has as bytes.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x4];
+    /** 0x04 */ EffectMesh unk4;
+    /** 0x14 */ struct EffectAttachment unk14;
+    /** 0x28 */ u8 pad28[0x4];
+} func_80191758_tint;
 
 typedef struct {
     /** 0x000 */ D_801B550C_Struct unk0;
@@ -1215,9 +1225,154 @@ void func_80191748(void) {
 void func_80191750(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_80191758);
+void func_80191758(func_801919C4_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2) {
+    func_800BB1B4_arg1 *mesh;
+    func_80191758_tint *tint;
+    EffectMesh *tintMesh;
+    u32 *ot;
+    DRAWENV *source;
+    DR_ENV *prim;
+    DR_ENV *prim2;
+    func_801919C4_arg0_Unk50 *env;
+    struct EffectAttachment *attach;
 
+    SetGeomScreen(256);
+    RotMatrix(arg2, (MATRIX *)&D_801B550C->unkA0.words[4]);
+    ((MATRIX *)&D_801B550C->unkA0.words[4])->t[0] = ~arg1->vx + 1;
+    ((MATRIX *)&D_801B550C->unkA0.words[4])->t[1] = ~arg1->vz + 1;
+    ((MATRIX *)&D_801B550C->unkA0.words[4])->t[2] = arg1->vy;
+    D_801B550C->unkD0.words[5] = (s32)arg0->unk8;
+    mesh = &arg0->unk10;
+    // The match needs the casts on these four; plain stores let gcc read D_800E3F78 before them.
+    *(u32 *)&mesh->unk18 = (256 << 16) | 320;
+    *(u32 *)&mesh->unk1C = 0x808080;
+    *(u32 *)&mesh->unk28 = 0;
+    *(u32 *)&mesh->unk10 = -1;
+    mesh->unk14 = 0;
+    mesh->unk16 = 0;
+    mesh->unk24 = 0;
+    mesh->unk20 = -1;
+    source = &D_800FA508[(D_800E3F78 + 1) & 1];
+    // Only the first seven words of the DRAWENV are copied.
+    env = &arg0->unk50;
+    env->words[0] = ((s32 *)source)[0];
+    env->words[1] = ((s32 *)source)[1];
+    env->words[2] = ((s32 *)source)[2];
+    env->words[3] = ((s32 *)source)[3];
+    env->words[4] = ((s32 *)source)[4];
+    env->words[5] = ((s32 *)source)[5];
+    env->words[6] = ((s32 *)source)[6];
+    env->words[0] = D_801B550C->unkD0.words[0];
+    env->words[1] = D_801B550C->unkD0.words[1];
+    arg0->unk50.env.ofs[0] = D_801B550C->unkD0.sv.vx - 32;
+    arg0->unk50.env.ofs[1] = D_801B550C->unkD0.sv.vy;
+    env->env.isbg = 1;
+    env->env.b0 = 8;
+    prim = &arg0->unk50.env.dr_env;
+    SetDrawEnv(prim, &env->env);
+    prim2 = &arg0->unkAC;
+    SetDrawEnv(prim2, source);
+    ot = arg0->unk0;
+    D_801B550C->unkD0.words[4] = (s32)ot;
+    ClearOTagR(ot, 1024);
+    AddPrim((u32 *)D_801B550C->unkD0.words[4] + 16, prim2);
+    tint = (func_80191758_tint *)&D_800EF738[1];
+    attach = &tint->unk14;
+    tintMesh = &tint->unk4;
+    func_800BC420(attach);
+    func_800BD1B4(attach, (MATRIX *)&D_801B550C->unkA0.words[4]);
+    D_801B550C->unkD0.words[5] =
+        func_800BB1B4(tintMesh, mesh, (u32 *)D_801B550C->unkD0.words[4], 6, D_801B550C->unkD0.words[5]);
+    AddPrim((u32 *)D_801B550C->unkD0.words[4] + 1008, prim);
+    AddPrims(D_801B5510->unk38 + 960, prim, prim2);
+}
+
+#ifdef NON_MATCHING
+void func_801919C4(func_801919C4_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2) {
+    func_800BB1B4_arg1 *mesh;
+    func_80191758_tint *tint;
+    EffectMesh *tintMesh;
+    u32 *ot;
+    DRAWENV *source;
+    DR_ENV *prim;
+    DR_ENV *prim2;
+    func_801919C4_arg0_Unk50 *env;
+    struct EffectAttachment *attach;
+    DR_AREA *area;
+    DR_OFFSET *offset;
+    POLY_F4 *poly;
+    s32 red;
+
+    SetGeomScreen(256);
+    RotMatrix(arg2, (MATRIX *)&D_801B550C->unkA0.words[4]);
+    ((MATRIX *)&D_801B550C->unkA0.words[4])->t[0] = ~arg1->vx + 1;
+    ((MATRIX *)&D_801B550C->unkA0.words[4])->t[1] = ~arg1->vz + 1;
+    ((MATRIX *)&D_801B550C->unkA0.words[4])->t[2] = arg1->vy;
+    D_801B550C->unkD0.words[5] = (s32)arg0->unk8;
+    mesh = &arg0->unk10;
+    // The match needs the casts on these four; plain stores let gcc read D_800E3F78 before them.
+    *(u32 *)&mesh->unk18 = (256 << 16) | 320;
+    *(u32 *)&mesh->unk1C = 0x808080;
+    *(u32 *)&mesh->unk28 = 0;
+    *(u32 *)&mesh->unk10 = -1;
+    mesh->unk14 = 0;
+    mesh->unk16 = 0;
+    mesh->unk24 = 0;
+    mesh->unk20 = -1;
+    source = &D_800FA508[(D_800E3F78 + 1) & 1];
+    // Only the first seven words of the DRAWENV are copied.
+    env = &arg0->unk50;
+    env->words[0] = ((s32 *)source)[0];
+    env->words[1] = ((s32 *)source)[1];
+    env->words[2] = ((s32 *)source)[2];
+    env->words[3] = ((s32 *)source)[3];
+    env->words[4] = ((s32 *)source)[4];
+    env->words[5] = ((s32 *)source)[5];
+    env->words[6] = ((s32 *)source)[6];
+    env->words[0] = D_801B550C->unkD0.words[0];
+    env->words[1] = D_801B550C->unkD0.words[1];
+    arg0->unk50.env.ofs[0] = D_801B550C->unkD0.sv.vx - 32;
+    arg0->unk50.env.ofs[1] = D_801B550C->unkD0.sv.vy;
+    env->env.isbg = 1;
+    prim = &arg0->unk50.env.dr_env;
+    SetDrawEnv(prim, &env->env);
+    prim2 = &arg0->unkAC;
+    SetDrawEnv(prim2, source);
+    ot = arg0->unk0;
+    D_801B550C->unkD0.words[4] = (s32)ot;
+    ClearOTagR(ot, 1024);
+    AddPrim((u32 *)D_801B550C->unkD0.words[4] + 4, prim2);
+    tint = (func_80191758_tint *)&D_800EF738[1];
+    attach = &tint->unk14;
+    tintMesh = &tint->unk4;
+    func_800BC420(attach);
+    func_800BD1B4(attach, (MATRIX *)&D_801B550C->unkA0.words[4]);
+    D_801B550C->unkD0.words[5] =
+        func_800BB1B4(tintMesh, mesh, (u32 *)D_801B550C->unkD0.words[4], 6, D_801B550C->unkD0.words[5]);
+    AddPrim((u32 *)D_801B550C->unkD0.words[4] + 1008, prim);
+    D_801B550C->unkA0.words[0] = 240 << 16;
+    D_801B550C->unkA0.words[1] = (16 << 16) | 256;
+    area = (DR_AREA *)D_801B5514->unk7C;
+    SetDrawArea(area, (RECT *)&D_801B550C->unkA0);
+    AddPrim((u32 *)D_801B550C->unkD0.words[4] + 1019, area);
+    offset = (DR_OFFSET *)(area + 1);
+    SetDrawOffset(offset, (u16 *)&D_801B550C->unkA0);
+    AddPrim((u32 *)D_801B550C->unkD0.words[4] + 1018, offset);
+    red = 80 - ((CVECTOR *)&D_800EF7E8)->r;
+    if (red < 0) {
+        red = 0;
+    }
+    poly = (POLY_F4 *)(offset + 1);
+    setlen(poly, 5);
+    *(s32 *)&poly->r0 = red | FUNC_801919C4_CODE_F4;
+    setXYWH(poly, 1, 0, 255, 16);
+    AddPrim((u32 *)D_801B550C->unkD0.words[4] + 1017, poly);
+    D_801B5514->unk7C = (s32)(poly + 1);
+    AddPrims(D_801B5510->unk38 + 4, area, prim2);
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_801919C4);
+#endif
 
 D_801B5528_Struct_UnkD0 *func_80191D04(s32 arg0) {
     u8 *ptr; // The match needs one pointer for all three steps, which is why it is cast.
