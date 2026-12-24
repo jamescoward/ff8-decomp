@@ -5,7 +5,7 @@
 #include "common.h"
 #include "effect/effect_011_0D38.h"
 #include "battle/bc_object16.h"
-#include "effect/lib/emit_common.h"
+#include "effect/lib/emit.h"
 #include "effect/lib/fill.h"
 #include "psxsdk/inline_c.h"
 
@@ -98,7 +98,7 @@ typedef struct {
 static void func_801A0F8C(s16 arg0, MATRIX *arg1);
 static void func_801A1000(s16 arg0, MATRIX *arg1);
 static void *func_801A1074(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
-void *func_801A154C(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+static void *func_801A154C(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 static void *func_801A1A8C(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 static s32 func_801A1B14(EffectMesh *arg0, func_801A1B14_arg1 *arg1);
 static void func_801A1C8C(BattleEffectSlot *arg0, s32 arg1, SVECTOR *arg2);
@@ -295,7 +295,120 @@ static void *func_801A1074(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *
     return quad;
 }
 
-INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A154C);
+static void *func_801A154C(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    EffectEmitGouraudTexQuad *entry;
+    EffectGouraudTexQuad *quad;
+    EffectGouraudTexQuad *prim;
+    DR_TWIN *twin;
+    u32 *ot;
+    s32 *cursor;
+    s32 *next;
+    s32 *verts;
+    s32 count;
+    s32 reject;
+    s32 i;
+    s32 u0;
+    s32 u1;
+    s32 u2;
+    s32 u3;
+
+    cursor = arg0->unk24;
+    verts = arg0->unk20;
+    count = cursor[0];
+    next = cursor + 1;
+    arg0->unk24 = next;
+    entry = (EffectEmitGouraudTexQuad *)next;
+    for (i = 0, quad = arg3; i < count; i++, entry++) {
+        gte_ldv3(&verts[entry->idx0], &verts[entry->idx1], &verts[entry->idx2]);
+        gte_rtpt();
+        setlen(quad, 12);
+        quad->rgb0 = entry->colour0;
+        quad->uv0.word = entry->uv0;
+        quad->uv1.word = entry->uv1;
+        quad->uv2.word = entry->uv23;
+        quad->uv3.word = quad->uv2.word >> 16;
+        gte_stflg(&arg0->unk34);
+        if (!(arg0->unk34 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+            reject = 0;
+            gte_stsxy3(&quad->x0, &quad->x1, &quad->x2);
+            gte_ldv0(&verts[entry->idx3]);
+            gte_rtps();
+            if (quad->x0 >= EFFECT_EMIT_CLIP_X) {
+                reject = EFFECT_CLIP_X0;
+            }
+            if (quad->x1 >= EFFECT_EMIT_CLIP_X) {
+                reject |= EFFECT_CLIP_X1;
+            }
+            if (quad->x2 >= EFFECT_EMIT_CLIP_X) {
+                reject |= EFFECT_CLIP_X2;
+            }
+            if (quad->y0 >= EFFECT_EMIT_CLIP_Y) {
+                reject |= EFFECT_CLIP_Y0;
+            }
+            if (quad->y1 >= EFFECT_EMIT_CLIP_Y) {
+                reject |= EFFECT_CLIP_Y1;
+            }
+            if (quad->y2 >= EFFECT_EMIT_CLIP_Y) {
+                reject |= EFFECT_CLIP_Y2;
+            }
+            gte_stsxy(&quad->x3);
+            gte_avsz4();
+            if (quad->x3 >= EFFECT_EMIT_CLIP_X) {
+                reject |= EFFECT_CLIP_X3;
+            }
+            if (quad->y3 >= EFFECT_EMIT_CLIP_Y) {
+                reject |= EFFECT_CLIP_Y3;
+            }
+            if ((reject & EFFECT_CLIP_QUAD_X) != EFFECT_CLIP_QUAD_X &&
+                (reject & EFFECT_CLIP_QUAD_Y) != EFFECT_CLIP_QUAD_Y) {
+                gte_stotz(&arg0->unk30);
+                if (arg0->unk8 != 0) {
+                    gte_ldfcb(arg0->unk4.r, arg0->unk4.g, arg0->unk4.b);
+                    gte_ldrgb3(&entry->colour1, &entry->colour2, &entry->colour3);
+                    gte_lddp(arg0->unk8);
+                    gte_dpct();
+                    gte_strgb3(&quad->rgb1, &quad->rgb2, &quad->rgb3);
+                    gte_ldrgb(&quad->rgb0);
+                    gte_dpcs();
+                    gte_strgb(&quad->rgb0);
+                } else {
+                    quad->rgb1 = entry->colour1;
+                    quad->rgb2 = entry->colour2;
+                    quad->rgb3 = entry->colour3;
+                }
+                u0 = quad->uv0.byte[0] + arg0->unkC;
+                u1 = quad->uv1.byte[0] + arg0->unkC;
+                u2 = quad->uv2.byte[0] + arg0->unkC;
+                u3 = quad->uv3.byte[0] + arg0->unkC;
+                if ((u0 | u1 | u2 | u3) > 0xFF) {
+                    quad->uv0.byte[0] = u0 - arg0->unk18.w;
+                    quad->uv1.byte[0] = u1 - arg0->unk18.w;
+                    quad->uv2.byte[0] = u2 - arg0->unk18.w;
+                    quad->uv3.byte[0] = u3 - arg0->unk18.w;
+                } else {
+                    quad->uv0.byte[0] = u0;
+                    quad->uv1.byte[0] = u1;
+                    quad->uv2.byte[0] = u2;
+                    quad->uv3.byte[0] = u3;
+                }
+                ot = &arg1[arg0->unk30 >> arg2];
+                prim = quad;
+                quad++;
+                twin = (DR_TWIN *)quad;
+                quad = (EffectGouraudTexQuad *)(twin + 1);
+                setTexWindow(twin, &arg0->unk10);
+                addPrim(ot, twin);
+                addPrim(ot, prim);
+                twin = (DR_TWIN *)quad;
+                quad = (EffectGouraudTexQuad *)(twin + 1);
+                setTexWindow(twin, &arg0->unk18);
+                addPrim(ot, twin);
+            }
+        }
+    }
+    arg0->unk24 = (s32 *)entry;
+    return quad;
+}
 
 static void *func_801A1A8C(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     s32 *words = arg0->unk0; // the match needs this second pointer into the file
