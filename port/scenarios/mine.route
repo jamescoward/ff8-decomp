@@ -1,0 +1,198 @@
+# The forest behind East Academy, and Laguna's second dream in the mine at Centra. It goes on from where
+# broadcast.route ends: play.py ... president.route broadcast.route mine.route
+saved
+battles down flee
+# Over the road bridge, and into the forest.
+go -29650 24700
+go -29650 25800
+go -31000 25500
+go -32700 26800
+field 822 3000
+talk 3000 268
+wait 100
+scene 300
+wait 100
+exit 269
+wait 100
+# Two groups of soldiers.
+cross 1
+talk 200
+mode battle
+fight 900 down
+wait 100
+talk 200
+mode battle
+fight 900 down
+wait 100
+scene 100
+heal
+exit 271
+wait 60
+# Down the ladder.
+walk 7 2560
+hold up 3
+tap cross
+hold down 460
+field 354
+wait 60
+exit 381
+wait 60
+exit 384
+wait 60
+exit 355
+wait 60
+exit 356
+wait 60
+exit 387
+wait 60
+exit 393
+wait 60
+exit 390
+wait 60
+exit 357
+wait 100
+walk 153 340
+wait 60
+talk 1
+wait 60
+heal
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-mine
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+saved
+exit 358
+wait 60
+# The soldiers have them at the cliff. Five fights, and a jump.
+cross 0
+talk 600
+mode battle
+fight 900 down
+wait 100
+talk 600
+mode battle
+fight 900 down
+wait 100
+talk 600
+mode battle
+fight 900 down
+wait 100
+talk 600
+mode battle
+fight 900 down
+wait 100
+talk 600
+mode battle
+fight 900 down
+wait 100
+talk 3000 822
+wait 100
+talk 3000
+mode world
+wait 300
+# Zell and Rinoa need their GFs again, and a save before the animals of the forest come.
+heal
+tap circle
+mode menu
+wait 150
+tap cross
+wait 60
+tap cross
+wait 100
+tap cross
+wait 60
+tap cross
+wait 60
+tap down 2
+wait 20
+tap cross
+wait 60
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap right 3
+wait 20
+tap cross
+wait 60
+tap down
+tap cross
+wait 60
+frame ifrit-academy
+tap triangle
+wait 60
+tap triangle
+wait 100
+tap cross
+wait 60
+tap down 2
+tap cross
+wait 100
+tap cross
+wait 60
+tap cross
+wait 60
+tap cross
+wait 60
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap right 3
+wait 20
+tap cross
+wait 60
+tap down
+tap cross
+wait 60
+frame quezacotl-academy
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode world
+wait 100
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-forest
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode world
+wait 100
+where
