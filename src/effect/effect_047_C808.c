@@ -599,7 +599,10 @@ INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ADEEC);
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ADF58);
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ADFA0);
+void func_801ADFA0(void) {
+    func_800BB084(D_801D9560->unkC);
+    D_801D955C->unk164 = 0;
+}
 
 void func_801ADFD4(void) {
     D_801D955C->unk100 += D_801D9560->unk8;
