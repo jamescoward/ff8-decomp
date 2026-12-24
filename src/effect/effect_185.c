@@ -11,6 +11,13 @@ extern s32 D_801B1088;
 
 extern func_800B2A84_List D_801B0E14;
 
+extern u8 *D_801B0E24;
+
+#define D_801B0F5C_FLAG_1 0x1
+#define D_801B0F5C_FLAG_2 0x2
+
+extern s32 D_801B0F5C;
+
 extern s16 D_801B0F82[]; // indexed from 1
 
 typedef struct {
@@ -43,6 +50,7 @@ static void func_80197984(MATRIX *arg0);
 static void func_8019A0C8(void);
 static void func_8019C024(void);
 static void func_8019C6E0(void);
+static s32 func_8019D000(D_801B0E14_Node *arg0);
 
 void func_801951CC(func_80196BB4_arg0 *arg0, s32 *arg1);
 void func_80195424(func_80196BB4_arg0 *arg0, s32 *arg1);
@@ -329,7 +337,15 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019CA98);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019CB50);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019D000);
+static s32 func_8019D000(D_801B0E14_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801B0E24, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    if (D_801B0F5C == (D_801B0F5C_FLAG_1 | D_801B0F5C_FLAG_2)) {
+        arg0->unkC++;
+    }
+    return (arg0->unkE != 0) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019D078);
 
