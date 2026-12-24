@@ -238,7 +238,11 @@ typedef struct {
     /** 0x18 */ RECT unk18;
     /** 0x20 */ s32 unk20;
     /** 0x24 */ s32 *unk24;
-    /** 0x28 */ u8 pad28[0x7C - 0x28];
+    /** 0x28 */ u8 pad28[0x6C - 0x28];
+    /** 0x6C */ s32 unk6C;
+    /** 0x70 */ s32 unk70;
+    /** 0x74 */ u32 unk74;
+    /** 0x78 */ u32 unk78;
 } func_80191940_arg0;
 
 typedef struct {
@@ -335,6 +339,7 @@ typedef struct {
     /** 0x1C */ BattleEffectSlot *unk1C;
 } func_80193DF0_arg0;
 
+static func_80191940_prim *func_80191940(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
 static void func_80191BD8(BattleEffectSlot *arg0, D_800F05F0_Entry *arg1, func_80191BD8_arg2 *arg2, u16 arg3);
 static void func_80191C90(BattleEffectSlot *arg0);
 static void func_80191D04(BattleEffectSlot *arg0, MATRIX *arg1);
@@ -384,7 +389,10 @@ static void func_8019CA98(void);
 static s32 func_8019D000(D_801B0E14_Node *arg0);
 static s32 func_8019DA0C(D_801AFFF4_Node *arg0);
 
-func_80191940_prim *func_80191940(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
+func_80191940_prim *func_80190288(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
+func_80191940_prim *func_80190790(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
+func_80191940_prim *func_80190D90(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
+func_80191940_prim *func_801912D8(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
 void func_80192724(func_80193BD0_arg0 *arg0);
 void func_801929E4(func_80193BD0_arg0 *arg0);
 s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
@@ -459,7 +467,42 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80190D90);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801912D8);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191940);
+static func_80191940_prim *func_80191940(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3) {
+    RECT rect;
+
+    arg0->unk4 = arg0->unk0 + 2;
+    arg0->unk24 = (s32 *)((u8 *)arg0->unk0 + arg0->unk0[0]); // the first word is an offset in bytes
+    rect.x = rect.y = 0;
+    rect.w = rect.h = 0;
+    arg0->unk74 = _get_tw(&arg0->unk18);
+    arg0->unk78 = _get_tw(&rect);
+    arg0->unk6C = arg0->unk10 % arg0->unk18.w;
+    arg0->unk70 = arg0->unk14 % arg0->unk18.h;
+    gte_SetFarColor(arg0->unk8, arg0->unk9, arg0->unkA);
+    arg0->unk24 += 2;
+    if (*arg0->unk24 != 0) {
+        arg3 = func_80190288(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk24++;
+    }
+    if (*arg0->unk24 != 0) {
+        arg3 = func_80190790(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk24++;
+    }
+    arg0->unk24 += 2;
+    if (*arg0->unk24 != 0) {
+        arg3 = func_80190D90(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk24++;
+    }
+    if (*arg0->unk24 != 0) {
+        arg3 = func_801912D8(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk24++;
+    }
+    return arg3;
+}
 
 static void func_80191BD8(BattleEffectSlot *arg0, D_800F05F0_Entry *arg1, func_80191BD8_arg2 *arg2, u16 arg3) {
     EffectMesh *mesh = &arg1->unkC.mesh;
