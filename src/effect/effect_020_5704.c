@@ -14,7 +14,7 @@
 #define EFFECT_TINT_STEP 0x100
 
 // EffectEntity has SVECTORs at 0x30 and 0x38 and a sprite animation at 0x4C, where this entity
-// keeps a VECTOR scale and model data.
+// keeps a VECTOR scale and model data. From 0x54 and 0x74 it keeps two arrays of SVECTORs.
 typedef struct {
     /** 0x00 */ u8 pad0[0x24];
     /** 0x24 */ s16 unk24;
@@ -26,6 +26,10 @@ typedef struct {
     /** 0x40 */ CVECTOR unk40;
     /** 0x44 */ SVECTOR unk44;
     /** 0x4C */ s32 *unk4C;
+    /** 0x50 */ u8 pad50[0x54 - 0x50];
+    /** 0x54 */ SVECTOR unk54[2];
+    /** 0x64 */ u8 pad64[0x74 - 0x64];
+    /** 0x74 */ SVECTOR unk74[2];
 } func_801A5AD4_arg0;
 
 // EffectEntity has bytes at 0x60 and a pointer at 0x70, where this entity keeps a vector and a
@@ -53,7 +57,8 @@ void func_801A5A2C(EffectEntity *entity);
 s32 func_801A5A34(EffectEntity *entity);
 static void func_801A5AD4(func_801A5AD4_arg0 *arg0);
 static void func_801A5B2C(func_801A5AD4_arg0 *arg0);
-void func_801A5D50(EffectEntity *entity, s16 arg1);
+s32 func_801A5B98(func_801A5AD4_arg0 *arg0);
+static void func_801A5D50(EffectEntity *entity, s16 arg1);
 static void func_801A5E40(EffectEntity *entity);
 static void func_801A5E6C(EffectEntity *entity);
 void func_801A5EB4(EffectEntity *entity);
@@ -186,7 +191,21 @@ void func_801A5B90(void) {
 
 INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A5B98);
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A5D50);
+static void func_801A5D50(EffectEntity *entity, s16 arg1) {
+    func_801A5AD4_arg0 *task;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < arg1; i++) {
+        task = effectSpawnTask(&D_801D5650, func_801A5B98, 0x98, entity);
+        for (j = 0; j < 2; j++) {
+            task->unk54[j] = entity->pos;
+            task->unk74[j].vx = (rand() & 0x3FFF) - 0x2000;
+            task->unk74[j].vz = (rand() & 0x3FFF) - 0x2000;
+            task->unk74[j].vy = -(rand() & 0xFFF) - 0x100;
+        }
+    }
+}
 
 static void func_801A5E40(EffectEntity *entity) {
     entity->unk04C = &D_801A6F9C;
