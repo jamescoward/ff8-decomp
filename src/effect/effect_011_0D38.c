@@ -49,8 +49,27 @@ extern func_800B2A84_List D_801A9F34;
 
 extern u8 D_801A9D6C[];
 
+typedef struct {
+    /** 0x00 */ s32 *unk0;
+    /** 0x04 */ CVECTOR unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u8 padE[0x2];
+    /** 0x10 */ RECT unk10;
+    /** 0x18 */ RECT unk18;
+    /** 0x20 */ s32 *unk20;
+    /** 0x24 */ s32 *unk24;
+    /** 0x28 */ u8 pad28[0x8];
+    /** 0x30 */ s32 unk30;
+    /** 0x34 */ s32 unk34;
+    /** 0x38 */ u8 pad38[0x5C - 0x38];
+} func_801A1A8C_arg0;
+
 static void func_801A0F8C(s16 arg0, MATRIX *arg1);
 static void func_801A1000(s16 arg0, MATRIX *arg1);
+void *func_801A1074(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+void *func_801A154C(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+static void *func_801A1A8C(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 s32 func_801A3510(func_801A3510_arg0 *arg0);
 
 extern void *D_801D2FCC;
@@ -118,7 +137,18 @@ INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A1074);
 
 INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A154C);
 
-INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A1A8C);
+static void *func_801A1A8C(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    s32 *words = arg0->unk0; // the match needs this second pointer into the file
+    s32 *file = words;
+
+    words += 2;
+    arg0->unk20 = words;
+    file = (s32 *)((u8 *)file + file[0]); // the first word is an offset in bytes
+    arg0->unk24 = file + 3;
+    arg3 = func_801A1074(arg0, arg1, arg2, arg3);
+    arg0->unk24 += 3;
+    return func_801A154C(arg0, arg1, arg2, arg3);
+}
 
 INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A1B14);
 
