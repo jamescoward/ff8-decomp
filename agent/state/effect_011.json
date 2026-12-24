@@ -1,0 +1,32 @@
+{
+ "asm/ovl/effect_011/nonmatchings/effect_011_0D38/func_801A2090": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Task callback, started by func_801A2688, that draws the primitive list D_801A5F90 at a point on a spiral around the parent task's position. The angle is the task's 0xE counter plus the parent's 0x2A value, the radius comes from the sine of half the counter, and the depth is the counter times the parent's 0x30 value; the result is turned by the parent's matrix at 0x44 and offset by its position at 0x34, and the x and y scale grows with the counter. It then adds 0x80 to the counter and returns 2 once the counter reaches 0x1000, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_011/nonmatchings/effect_011_0D38/func_801A2360": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Task callback, started by func_801A2688, that draws the sprite animation D_801A6868 at a frame equal to the task's counter. Its position is blended from the task's own vector (0x10) towards the vector at 0x34 of the pool entry at 0x1614, by counter/12, and the task's 0x16 value is passed on to func_800C96E4 as the scale. It then adds one to the counter and returns 2 once the counter is above 11, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_011/nonmatchings/effect_011_0D38/func_801A24C0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws one frame of the sprite animation D_801A6724 at the position held in its argument, using the position vector's pad value (and minus a quarter of it) as arguments to func_800C96E4. It then adds the vector at 0x18 to the position, advances the frame counter, and returns 2 once the counter goes above 11, otherwise 0. Its address is loaded as a function pointer in two places in func_801A2688."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ }
+}
