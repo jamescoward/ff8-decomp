@@ -129,6 +129,8 @@ typedef struct {
     /** 0x10 */ SVECTOR unk10;
 } D_801AFD28_Struct;
 
+#define D_801AFD28_UNK0_FLAG_100 0x100
+
 #define D_801AFD28_COUNT 100
 
 #define D_801AFD20_COUNT 74
@@ -448,6 +450,7 @@ static void func_80198698(void);
 static s32 func_80198714(D_801B0E14_Node *arg0);
 static s32 func_80198A28(D_801B0E14_Node *arg0);
 static s32 func_80198BE4(D_801B0E14_Node *arg0);
+static s32 func_80198D08(D_801B0E14_Node *arg0);
 static s32 func_80199184(D_801B0E14_Node *arg0);
 static s32 func_801995FC(D_801B0E14_Node *arg0);
 static void func_80199824(void);
@@ -1988,7 +1991,75 @@ static s32 func_80198BE4(D_801B0E14_Node *arg0) {
     return (arg0->unkC > 88) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80198D08);
+static s32 func_80198D08(D_801B0E14_Node *arg0) {
+    BattleSpritePrim *prim;
+    s32 active;
+    s32 angle;
+    s32 speed;
+    s32 i;
+    s32 j;
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    active = 0;
+    prim->anim = &D_8019DD20;
+    prim->flags = BATTLE_SPRITE_FLAG_UV_INSET;
+    for (i = 0; i < D_801AFD28_COUNT; i++) {
+        if (D_801AFD28[i].unk0 & D_801AFD28_UNK0_FLAG_100) {
+            prim->frame = D_801AFD28[i].unk4;
+            func_800C96E4(&D_801AFD28[i].unk8, D_801AFD28[i].unk6, -(D_801AFD28[i].unk6 >> 4));
+            D_800FA5F0 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801AFD28[i].unk4++;
+                if ((s16)prim->nextOffset < 0) {
+                    D_801AFD28[i].unk0 = 0;
+                } else {
+                    D_801AFD28[i].unk8.vx += D_801AFD28[i].unk10.vx;
+                    D_801AFD28[i].unk8.vz += D_801AFD28[i].unk10.vz;
+                    D_801AFD28[i].unk10.vx -= D_801AFD28[i].unk10.vx >> 2;
+                    D_801AFD28[i].unk10.vz -= D_801AFD28[i].unk10.vz >> 2;
+                    active++;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC >= 0 && arg0->unkC < 9) {
+        for (i = 0; i < 12; i++) {
+            // the original searches with the count of D_801AFD24, not the smaller D_801AFD28_COUNT
+            for (j = 0; j < D_801AFD24_COUNT; j++) {
+                if (D_801AFD28[j].unk0 == 0) {
+                    break;
+                }
+            }
+            if (j >= D_801AFD24_COUNT) {
+                break;
+            }
+            D_801AFD28[j].unk0 = D_801AFD28_UNK0_FLAG_100;
+            D_801AFD28[j].unk4 = 0;
+            D_801AFD28[j].unk6 = rand() % 1536 + 2048;
+            D_801AFD28[j].unk8.vx = rand() % 400 - 200;
+            D_801AFD28[j].unk8.vy = -(rand() % 100);
+            D_801AFD28[j].unk8.vz = rand() % 400 - 200;
+            // the original transforms the D_801AFD24 record with the same index, not the new one
+            ApplyMatrixSV(&D_801B0E34, &D_801AFD24[j].unk8, &D_801AFD24[j].unk8);
+            D_801AFD28[j].unk8.vx += D_801B0E34.t[0];
+            D_801AFD28[j].unk8.vy += D_801B0E34.t[1];
+            D_801AFD28[j].unk8.vz += D_801B0E34.t[2];
+            angle = rand() % 4096;
+            speed = rand() % 350 + 270;
+            D_801AFD28[j].unk10.vx = speed * rcos(angle) >> 12;
+            D_801AFD28[j].unk10.vz = speed * rsin(angle) >> 12;
+        }
+    }
+    arg0->unkC++;
+    if (arg0->unkC < 4 || active != 0) {
+        return 0;
+    }
+    return 2;
+}
 
 static s32 func_80199184(D_801B0E14_Node *arg0) {
     BattleSpritePrim *prim;
