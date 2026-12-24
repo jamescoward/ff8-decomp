@@ -714,6 +714,28 @@ typedef struct {
 #define D_801E8408_COUNT 2
 #define D_801E84C8_COUNT 2
 #define D_801E8608_COUNT 16
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ VECTOR unk20;
+} func_801A3D34_work;
+
+// EffectSkeleton's count is a byte, and func_801A3D34 also reads it with the byte after it as one halfword.
+typedef struct {
+    /** 0x00 */ union {
+        /** 0x00 */ u16 hw;
+        /** 0x00 */ u8 b;
+    } unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 pad4[4];
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ EffectJoint entries[0];
+} func_801A3D34_skeleton;
+
+#define FUNC_801A3D34_UNK_100 0x100
+
 extern s32 D_801B33AC[D_801B33AC_COUNT];
 extern D_801B33D8_Struct D_801B33D8;
 extern u8 D_801B3788[D_801E7738_STRUCT_UNK50_COUNT];
@@ -769,6 +791,7 @@ extern D_801E71B8_Struct D_801B3274;
 void func_801A10EC(s32 arg0);
 void func_801A1188(s32 arg0);
 void func_801A3410(void);
+void func_801A3D34(struct EffectAttachment *arg0);
 
 void func_801B0000(void);
 

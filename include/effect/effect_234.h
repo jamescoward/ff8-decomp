@@ -637,6 +637,7 @@ typedef struct {
     /** 0x00 */ MATRIX unk0;
     /** 0x20 */ VECTOR unk20;
 } func_801A39E8_work;
+
 // EffectSkeleton's count is a byte, and func_801A39E8 also reads it with the byte after it as one halfword.
 typedef struct {
     /** 0x00 */ union {

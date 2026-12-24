@@ -2198,7 +2198,73 @@ void func_801A40FC(void) {
 void func_801A4104(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_265/nonmatchings/effect_265", func_801A410C);
+void func_801A410C(struct EffectAttachment *arg0) {
+    func_801A410C_skeleton *skeleton;
+    EffectJoint *joint;
+    EffectJoint *parent;
+    EffectJoint *entries;
+    func_801A410C_work *work;
+    s16 scale;
+    s32 i;
+
+    work = func_800B3698(sizeof(func_801A410C_work));
+    skeleton = (func_801A410C_skeleton *)arg0->mesh->skeleton;
+    entries = skeleton->entries;
+    if (!(skeleton->unk0.hw & FUNC_801A410C_UNK_100)) {
+        for (i = 0; i < skeleton->unk0.b; i++) {
+            joint = &entries[i];
+            if (joint->unk000 == -1) {
+                RotMatrixYXZ(&joint->unk004, &joint->mtx);
+                scale = skeleton->unk2;
+                work->unk20.vz = scale;
+                work->unk20.vy = scale;
+                work->unk20.vx = scale;
+                ScaleMatrix(&joint->mtx, &work->unk20);
+                joint->mtx.t[0] = (skeleton->unk8 * skeleton->unk2) >> 8;
+                joint->mtx.t[1] = (skeleton->unkA * skeleton->unk2) >> 8;
+                joint->mtx.t[2] = (skeleton->unkC * skeleton->unk2) >> 8;
+            } else {
+                RotMatrixYXZ(&joint->unk004, &work->unk0);
+                parent = &entries[joint->unk000];
+                work->unk0.t[0] = 0;
+                work->unk0.t[1] = 0;
+                work->unk0.t[2] = parent->unk002;
+                CompMatrix(&parent->mtx, &work->unk0, &joint->mtx);
+            }
+        }
+    } else {
+        for (i = 0; i < skeleton->unk0.b; i++) {
+            joint = &entries[i];
+            RotMatrixYXZ(&joint->unk004, &work->unk0);
+            work->unk20.vx = joint->unk004.pad;
+            work->unk20.vy = joint->unk00C;
+            work->unk20.vz = joint->unk00E;
+            ScaleMatrixL(&work->unk0, &work->unk20);
+            if (joint->unk000 == -1) {
+                scale = skeleton->unk2;
+                work->unk20.vz = scale;
+                work->unk20.vy = scale;
+                work->unk20.vx = scale;
+                ScaleMatrix(&work->unk0, &work->unk20);
+                work->unk0.t[0] = (skeleton->unk8 * skeleton->unk2) >> 8;
+                work->unk0.t[1] = (skeleton->unkA * skeleton->unk2) >> 8;
+                work->unk0.t[2] = (skeleton->unkC * skeleton->unk2) >> 8;
+                joint->mtx = work->unk0;
+            } else {
+                parent = &entries[joint->unk000];
+                work->unk0.t[0] = 0;
+                work->unk0.t[1] = 0;
+                work->unk0.t[2] = parent->unk002;
+                CompMatrix(&parent->mtx, &work->unk0, &joint->mtx);
+            }
+            work->unk20.vz = 0x4000;
+            work->unk20.vy = 0x4000;
+            work->unk20.vx = 0x4000;
+            ScaleMatrix(&joint->mtx, &work->unk20);
+        }
+    }
+    func_800B36B8(sizeof(func_801A410C_work));
+}
 
 void func_801A43F8(struct EffectAttachment *arg0, MATRIX *arg1) {
     EffectSkeleton *skeleton = arg0->mesh->skeleton;
