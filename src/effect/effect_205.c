@@ -6778,7 +6778,65 @@ void func_8019FBE4(void) {
 INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_8019FBE4);
 #endif
 
-INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_8019FCD4);
+void func_8019FCD4(void) {
+    s32 *file;
+    SVECTOR *vertex;
+    s32 i;
+    s32 value;
+    s32 minX;
+    s32 minY;
+    s32 minZ;
+    s32 maxX;
+    s32 maxY;
+    s32 maxZ;
+
+    minX = minY = minZ = 0x7FFF;
+    file = func_801916FC(D_801B552C[1]);
+    maxX = maxY = maxZ = -0x8000;
+    vertex = GET_OFFSET(SVECTOR, file, file[5]);
+    // The match needs both loops to count down.
+    for (i = file[6]; i > 0; vertex++, i--) {
+        if (vertex->vx < minX) {
+            minX = vertex->vx;
+        }
+        if (vertex->vx > maxX) {
+            maxX = vertex->vx;
+        }
+        if (vertex->vy < minY) {
+            minY = vertex->vy;
+        }
+        if (vertex->vy > maxY) {
+            maxY = vertex->vy;
+        }
+        if (vertex->vz < minZ) {
+            minZ = vertex->vz;
+        }
+        if (vertex->vz > maxZ) {
+            maxZ = vertex->vz;
+        }
+    }
+    // The match needs value to be reused for the half range and the scaled centre.
+    value = (maxX - minX) / 2;
+    minX += value;
+    value = minX * D_801B552C[2] / 256;
+    D_801B5528->unk50[3].word += value << 16;
+    value = (maxY - minY) / 2;
+    minY += value;
+    value = minY * D_801B552C[3] / 256;
+    D_801B5528->unk50[4].word += value << 16;
+    value = (maxZ - minZ) / 2;
+    minZ += value;
+    value = minZ * D_801B552C[4] / 256;
+    D_801B5528->unk50[5].word += value << 16;
+    D_801A12CC[D_801B5528->unk18.bytes[0]]();
+    vertex = GET_OFFSET(SVECTOR, file, file[5]);
+    for (i = file[6]; i > 0; vertex++, i--) {
+        vertex->vx -= minX;
+        vertex->vy -= minY;
+        vertex->vz -= minZ;
+    }
+    D_801B552C += 5;
+}
 
 void func_8019FF20(void) {
     D_801B5528_Struct *temp;
