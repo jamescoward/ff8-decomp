@@ -1006,7 +1006,63 @@ void func_801A5440(func_801A5658_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 a
     *arg0->unk14++ = arg3;
 }
 
+#ifdef NON_MATCHING
+void func_801A5658(func_801A5658_arg0 *arg0) {
+    u32 *part;
+    s16 *stream;
+    u16 *prim;
+    s32 parts;
+    s32 groups;
+    s32 group;
+    s32 count;
+    s32 index;
+    u16 first;
+    u16 second;
+    u16 third;
+    u16 fourth;
+
+    arg0->unk14 = &arg0->unk0->unk8000[arg0->unk2C + 1];
+    part = arg0->unk4->parts;
+    parts = *part++;
+    index = 0;
+    for (arg0->unk18 = 0, arg0->unk1C = 0; arg0->unk18 < parts; arg0->unk18++) {
+        arg0->unk1A = arg0->unk1C;
+        stream = (s16 *)((u8 *)arg0->unk4->parts + *part++);
+        groups = *stream++;
+        for (group = 0; group < groups; group++) {
+            stream++;
+            count = *stream++;
+            stream += count * 3;
+            arg0->unk1C += count;
+        }
+        stream = (s16 *)(((intrptr_t)stream + 3) & ~3);
+        arg0->unk10 = *stream++;
+        arg0->unk12 = *stream;
+        stream += 5;
+        prim = (u16 *)stream;
+        while (--arg0->unk10 != 0xFFFF) {
+            first = arg0->unk1A + (prim[0] & 0xFFF);
+            second = arg0->unk1A + (prim[1] & 0xFFF);
+            third = arg0->unk1A + (prim[2] & 0xFFF);
+            arg0->unk0->unk8000[index++] = arg0->unk14 - arg0->unk0->unk8000;
+            func_801A5440(arg0, first, second, third, -1);
+            prim += 8;
+        }
+        while (--arg0->unk12 != 0xFFFF) {
+            first = arg0->unk1A + (prim[0] & 0xFFF);
+            second = arg0->unk1A + (prim[1] & 0xFFF);
+            third = arg0->unk1A + (prim[2] & 0xFFF);
+            fourth = arg0->unk1A + (prim[3] & 0xFFF);
+            arg0->unk0->unk8000[index++] = arg0->unk14 - arg0->unk0->unk8000;
+            func_801A5440(arg0, first, second, third, fourth);
+            prim += 10;
+        }
+    }
+    arg0->unk0->unk8000[index] = arg0->unk14 - arg0->unk0->unk8000;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A5658);
+#endif
 
 void func_801A5930(func_801A5658_arg0 *arg0) {
     EffectMesh *mesh = arg0->unk4;
