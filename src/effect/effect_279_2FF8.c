@@ -11,6 +11,25 @@
 #include "psxsdk/inline_c.h"
 #include "effect/effect_279_20E0.h"
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ struct func_801A3108_entry *unk10;
+    /** 0x14 */ struct func_801A3108_entry *unk14;
+    /** 0x18 */ SVECTOR unk18;
+    /** 0x20 */ SVECTOR unk20;
+    /** 0x28 */ SVECTOR unk28;
+    /** 0x30 */ SVECTOR unk30;
+} func_801A3610_arg0;
+
+typedef struct {
+    /** 0x00 */ DVECTOR unk0;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ u8 pad6[0x2];
+    /** 0x08 */ DVECTOR unk8;
+} func_801A3EC4_arg0;
+
 extern BattleSpriteAnim D_801A58F8;
 
 typedef struct {
@@ -32,14 +51,20 @@ typedef struct {
     /** 0x2C */ s32 unk2C[1];
 } func_801A309C_arg0;
 
-typedef struct {
+typedef struct func_801A3108_entry {
     /** 0x00 */ SVECTOR unk0;
-    /** 0x08 */ u8 pad8[0x6];
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
-    /** 0x10 */ u8 pad10[0x10];
+    /** 0x10 */ DVECTOR unk10;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ u8 pad16[0x2];
+    /** 0x18 */ DVECTOR unk18;
+    /** 0x1C */ u8 pad1C[0x4];
     /** 0x20 */ s16 unk20;
     /** 0x22 */ s16 unk22;
-    /** 0x24 */ s32 unk24;
+    /** 0x24 */ struct func_801A3108_entry *unk24;
 } func_801A3108_entry;
 
 typedef struct {
@@ -70,10 +95,17 @@ extern func_801A54C0_arg0 D_801AC588;
 extern s32 D_801AC5A0;
 extern D_801B198C_Struct *D_801AC5A4;
 extern D_801B198C_Struct D_801B198C;
+extern u8 D_801AC5A8[][128];
+extern func_800B2A84_List D_801AC548;
 
 s32 func_801A46F0(func_801A46F0_arg0 *arg0);
 s32 func_801A54C0(func_801A54C0_arg0 *arg0);
 func_801A3108_entry *func_801A3548(SVECTOR *arg0);
+void func_801A313C(func_801A3108_entry *arg0, func_801A3108_entry *arg1, DVECTOR *arg2, DVECTOR *arg3);
+s32 func_801A3610(func_801A3610_arg0 *arg0);
+func_801A3108_entry *func_801A3D24(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8);
+void func_801A334C(func_801A3108_entry *arg0, s32 arg1);
+void func_801A3EC4(func_801A3EC4_arg0 *arg0, func_801A3EC4_arg0 *arg1, DVECTOR *arg2, DVECTOR *arg3);
 
 s32 func_801A2FF8(func_801A2FF8_arg0 *arg0) {
     BattleSpritePrim *prim;
@@ -111,9 +143,121 @@ void func_801A3108(void) {
     D_801AC5A4->unk7A68 = NULL;
 }
 
-INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A313C);
+void func_801A313C(func_801A3108_entry *arg0, func_801A3108_entry *arg1, DVECTOR *arg2, DVECTOR *arg3) {
+    s32 dx;
+    s32 dy;
+    s32 absY;
+    s32 absX;
+    s32 stepX;
+    s32 stepY;
+    s32 length;
+    s32 push;
 
-INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A334C);
+    if (arg0->unk14 < 0) {
+        return;
+    }
+    if (arg1 != NULL) {
+        if (arg1->unk14 < 0) {
+            return;
+        }
+        dy = arg1->unk10.vx - arg0->unk10.vx;
+        absY = dy < 0 ? -dy : dy;
+        if (absY >= 128) {
+            absY = 127;
+        }
+        dx = arg0->unk10.vy - arg1->unk10.vy;
+        absX = dx < 0 ? -dx : dx;
+        if (absX >= 128) {
+            absX = 127;
+        }
+        length = D_801AC5A8[absX][absY];
+        if (arg2 != NULL) {
+            if (length == 0) {
+                dx = arg3->vx = arg2->vx;
+                dy = arg3->vy = arg2->vy;
+            } else {
+                stepX = (dx << 12) / length;
+                stepY = (dy << 12) / length;
+                dx = stepX + arg2->vx;
+                dy = stepY + arg2->vy;
+                arg3->vx = stepX;
+                arg3->vy = stepY;
+                if (dx == 0 && dy == 0) {
+                    dx = stepX * 2;
+                    dy = stepY * 2;
+                }
+                length = (dx * dx + dy * dy) >> 13;
+                length = 0x4000 - length;
+                dx = (dx * length) >> 13;
+                dy = (dy * length) >> 13;
+            }
+        } else {
+            if (length == 0) {
+                arg0->unk14 = -1;
+                return;
+            }
+            dx = (dx << 12) / length;
+            dy = (dy << 12) / length;
+            arg3->vx = dx;
+            arg3->vy = dy;
+        }
+        push = 8000 / (arg0->unk14 + 0x200);
+        dx = (dx * push) >> 12;
+        dy = (dy * push) >> 12;
+    } else {
+        dx = dy = 0;
+    }
+    arg0->unk18.vx = arg0->unk10.vx + dx;
+    arg0->unk10.vx -= dx;
+    arg0->unk18.vy = arg0->unk10.vy + dy;
+    arg0->unk10.vy -= dy;
+}
+
+void func_801A334C(func_801A3108_entry *arg0, s32 arg1) {
+    DVECTOR step;
+    func_801A3108_entry *entry = arg0;
+    func_801A3108_entry *next;
+    POLY_GT4 *poly;
+    u32 *ot;
+    s32 shade;
+    s32 count;
+
+    func_801A313C(entry, entry->unk24, NULL, &step);
+    // The match needs both loops to count down.
+    count = arg1 - 2;
+    entry = entry->unk24;
+    while (--count != -1) {
+        func_801A313C(entry, entry->unk24, &step, &step);
+        entry = entry->unk24;
+    }
+    func_801A313C(entry, NULL, &step, NULL);
+    count = arg1 - 1;
+    entry = arg0;
+    while (--count != -1) {
+        next = entry->unk24;
+        if (entry->unk14 > 0 && next->unk14 > 0) {
+            poly = D_801AC59C;
+            D_801AC59C = poly + 1;
+            *(s32 *)&poly->x0 = *(s32 *)&entry->unk10;
+            *(s32 *)&poly->x1 = *(s32 *)&entry->unk18;
+            *(s32 *)&poly->u0 = 0x3D948048;
+            *(s32 *)&poly->u1 = 0xB68078;
+            *(s16 *)&poly->u2 = -0x7FB8;
+            *(s16 *)&poly->u3 = -0x7F88;
+            *(s32 *)&poly->x2 = *(s32 *)&next->unk10;
+            *(s32 *)&poly->x3 = *(s32 *)&next->unk18;
+            shade = entry->unk20 >> 4;
+            *(s32 *)&poly->r0 = *(s32 *)&poly->r1 = (shade << 16) | (shade << 8) | shade;
+            shade = next->unk20 >> 4;
+            setPolyGT4(poly);
+            setSemiTrans(poly, 1);
+            *(s32 *)&poly->r2 = *(s32 *)&poly->r3 = (shade << 16) | (shade << 8) | shade;
+            ot = &D_800FA5E8->ot[(entry->unk14 + next->unk14) >> 3];
+            addPrim(ot, poly);
+        }
+        entry = next;
+    }
+}
 
 func_801A3108_entry *func_801A3548(SVECTOR *arg0) {
     func_801A3108_entry *entry;
@@ -138,7 +282,7 @@ found:
     entry->unkE = 2;
     entry->unk20 = 0x200;
     entry->unk22 = 0x300;
-    entry->unk24 = 0;
+    entry->unk24 = NULL;
     return entry;
 }
 
@@ -149,9 +293,108 @@ s32 func_801A35E4(void) {
 
 INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A3610);
 
-INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A3D24);
+func_801A3108_entry *func_801A3D24(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8) {
+    func_801A3108_entry *entry = func_801A3548(arg1);
+    func_801A3610_arg0 *task;
 
-INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A3EC4);
+    if (entry != NULL) {
+        task = func_800B2A84(&D_801AC548, func_801A3610);
+        if (task != NULL) {
+            task->unk18 = *arg1;
+            task->unk20 = *arg2;
+            task->unk28 = *arg0;
+            task->unk18.pad = arg5;
+            task->unk20.pad = arg6;
+            task->unk28.pad = arg8;
+            task->unk14 = entry;
+            task->unk10 = entry;
+            task->unkC = 1;
+            task->unkE = arg7;
+            if (arg3 == NULL) {
+                entry->unk8 = entry->unkA = entry->unkC = 0;
+                task->unk30.vx = (func_801A35E4() & 0xFF) - 0x80;
+                task->unk30.vy = (func_801A35E4() & 0xFF) - 0x80;
+                task->unk30.vz = (func_801A35E4() & 0xFF) - 0x80;
+            } else {
+                task->unk30 = *arg3;
+            }
+            task->unk30.pad = arg4;
+            return entry;
+        }
+        entry->unk0.pad = -1;
+    }
+    return NULL;
+}
+
+void func_801A3EC4(func_801A3EC4_arg0 *arg0, func_801A3EC4_arg0 *arg1, DVECTOR *arg2, DVECTOR *arg3) {
+    s32 dx;
+    s32 dy;
+    s32 absY;
+    s32 absX;
+    s32 stepX;
+    s32 stepY;
+    s32 length;
+    s32 push;
+
+    if (arg0->unk4 < 0) {
+        return;
+    }
+    if (arg1 != NULL) {
+        if (arg1->unk4 < 0) {
+            return;
+        }
+        dy = arg1->unk0.vx - arg0->unk0.vx;
+        absY = dy < 0 ? -dy : dy;
+        if (absY >= 128) {
+            absY = 127;
+        }
+        dx = arg0->unk0.vy - arg1->unk0.vy;
+        absX = dx < 0 ? -dx : dx;
+        if (absX >= 128) {
+            absX = 127;
+        }
+        length = D_801AC5A8[absX][absY];
+        if (arg2 != NULL) {
+            if (length == 0) {
+                dx = arg3->vx = arg2->vx;
+                dy = arg3->vy = arg2->vy;
+            } else {
+                stepX = (dx << 12) / length;
+                stepY = (dy << 12) / length;
+                dx = stepX + arg2->vx;
+                dy = stepY + arg2->vy;
+                arg3->vx = stepX;
+                arg3->vy = stepY;
+                if (dx == 0 && dy == 0) {
+                    dx = stepX * 2;
+                    dy = stepY * 2;
+                }
+                length = (dx * dx + dy * dy) >> 13;
+                length = 0x4000 - length;
+                dx = (dx * length) >> 13;
+                dy = (dy * length) >> 13;
+            }
+        } else {
+            if (length == 0) {
+                arg0->unk4 = -1;
+                return;
+            }
+            dx = (dx << 12) / length;
+            dy = (dy << 12) / length;
+            arg3->vx = dx;
+            arg3->vy = dy;
+        }
+        push = 0x2080 / (arg0->unk4 + 0x400);
+        dx = (dx * push) >> 12;
+        dy = (dy * push) >> 12;
+    } else {
+        dx = dy = 0;
+    }
+    arg0->unk8.vx = arg0->unk0.vx + dx;
+    arg0->unk0.vx -= dx;
+    arg0->unk8.vy = arg0->unk0.vy + dy;
+    arg0->unk0.vy -= dy;
+}
 
 INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A40D4);
 

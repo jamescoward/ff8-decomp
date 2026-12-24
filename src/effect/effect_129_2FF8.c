@@ -106,6 +106,17 @@ typedef struct {
     /** 0x20 */ func_801A4D10_arg0_unk20 unk20[16];
 } func_801A4D10_arg0;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x8];
+    /** 0x08 */ SVECTOR unk8;
+} func_801A5440_arg0_unk0;
+
+typedef struct {
+    /** 0x00 */ func_801A5440_arg0_unk0 *unk0;
+    /** 0x04 */ u8 pad4[0x10];
+    /** 0x14 */ s16 *unk14;
+} func_801A5440_arg0;
+
 extern BattleSpriteAnim D_801A6F78;
 extern u8 D_801AD7A8[][128];
 extern u8 D_801AC884[];
@@ -130,6 +141,7 @@ void func_801A5DC8(func_801A5DC8_arg0 *arg0, s16 arg1);
 void func_801A5E98(struct EffectAttachment *arg0, SVECTOR *arg1, s32 arg2);
 s32 func_801A4D10(func_801A4D10_arg0 *arg0);
 void func_801A5328(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+void func_801A5440(func_801A5440_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A2FF8);
 
@@ -365,7 +377,40 @@ void func_801A5328(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A5440);
+void func_801A5440(func_801A5440_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    SVECTOR sum;
+    SVECTOR *vertex;
+
+    vertex = &arg0->unk0[arg1].unk8;
+    sum = *vertex;
+    vertex = &arg0->unk0[arg2].unk8;
+    sum.vx += vertex->vx;
+    sum.vy += vertex->vy;
+    sum.vz += vertex->vz;
+    vertex = &arg0->unk0[arg3].unk8;
+    sum.vx += vertex->vx;
+    sum.vy += vertex->vy;
+    sum.vz += vertex->vz;
+    if (arg4 < 0) {
+        sum.vx /= 3;
+        sum.vy /= 3;
+        sum.vz /= 3;
+    } else {
+        vertex = &arg0->unk0[arg4].unk8;
+        sum.vx += vertex->vx;
+        sum.vy += vertex->vy;
+        sum.vz += vertex->vz;
+        sum.vx /= 4;
+        sum.vy /= 4;
+        sum.vz /= 4;
+    }
+    *arg0->unk14++ = sum.vx;
+    *arg0->unk14++ = sum.vy;
+    *arg0->unk14++ = sum.vz;
+    *arg0->unk14++ = arg1;
+    *arg0->unk14++ = arg2;
+    *arg0->unk14++ = arg3;
+}
 
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A5658);
 
