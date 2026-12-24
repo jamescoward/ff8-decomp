@@ -45,6 +45,10 @@ typedef union {
 #define D_801F5790_VALUE_FF 0xFF
 #define D_801F5810_VALUE_FF 0xFF
 #define D_801F5810_FLAG_80 0x80
+#define FUNC_801AD8E4_FLAG_100 0x100
+#define FUNC_801AD8E4_FLAG_200 0x200
+#define FUNC_801AD8E4_FLAG_400 0x400
+#define FUNC_801AD8E4_MASK_7 0x7
 #define FUNC_801A11DC_VALUE_FFF0 0xFFF0
 #define FUNC_801A11DC_FLAG_4000 0x4000
 #define FUNC_801A11DC_MASK_3FFF 0x3FFF
@@ -6219,7 +6223,54 @@ void func_801AD818(void) {
     D_801F5784 += 3;
 }
 
+#ifdef NON_MATCHING
+void func_801AD8E4(void) {
+    D_801F5780_Struct *from = func_801A11DC(D_801F5784[2]);
+    D_801F5780_Struct *to = func_801A11DC(D_801F5784[3]);
+    s32 dx = to->unk94.vx - from->unk94.vx;
+    s32 dy = to->unk94.vy - from->unk94.vy;
+    s32 dz = to->unk94.vz - from->unk94.vz;
+    s32 value;
+    s32 step;
+    u8 *base;
+
+    if (!(D_801F5768->unk4A & D_801F5768_STRUCT_UNK4A_FLAG_8000)) {
+        value = SquareRoot0(dx * dx + dy * dy);
+        value = SquareRoot0(value * value + dz * dz);
+        if (value == 0) {
+            step = 0;
+        } else {
+            value <<= 16;
+            step = value / D_801F5784[4];
+        }
+        value = D_801F5784[1] * sizeof(s32); // the match needs the byte offset
+        base = (u8 *)D_801F5780;
+        base += value;
+        ((D_801F5780_Struct *)base)->unk50[0].word = step << 8;
+    }
+    value = D_801F5784[1];
+    step = 0;
+    if (value & FUNC_801AD8E4_FLAG_100) {
+        step = dx * dx;
+    }
+    if (value & FUNC_801AD8E4_FLAG_200) {
+        step += dy * dy;
+    }
+    if (value & FUNC_801AD8E4_FLAG_400) {
+        step += dz * dz;
+    }
+    step = SquareRoot0(step) << 16;
+    step /= D_801F5784[4];
+    value = (value & FUNC_801AD8E4_MASK_7) * sizeof(s32);
+    base = (u8 *)D_801F5780;
+    base += value;
+    ((D_801F5780_Struct *)base)->unk50[0].word = step << 8;
+    func_801A3410();
+    D_801F5784 += 5;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_237/nonmatchings/effect_237", func_801AD8E4);
+#endif
 
 void func_801ADB00(void) {
     D_801F5780_Struct *entry = func_801A11DC(D_801F5784[2]);

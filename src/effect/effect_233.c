@@ -13,6 +13,7 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
+#include "battle/bc_object14.h"
 #include "effect/effect_233.h"
 #include "cd.h"
 #include "snd_init.h"
@@ -70,6 +71,14 @@
 #define FUNC_801ABA68_COUNT 4
 #define FUNC_801AC040_VALUE_3 3
 #define FUNC_801ACDB8_COUNT 128
+
+// The mesh and the attachment of a D_800EF738 entry, which BattleTint has as bytes.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x4];
+    /** 0x04 */ EffectMesh unk4;
+    /** 0x14 */ struct EffectAttachment unk14;
+    /** 0x28 */ u8 pad28[0x4];
+} func_801A1750_tint;
 
 typedef struct {
     /** 0x000 */ D_801B3528_Struct unk0;
@@ -1177,7 +1186,66 @@ static s32 *func_801A16FC(s32 arg0) {
 void func_801A1748(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_233/nonmatchings/effect_233", func_801A1750);
+void func_801A1750(func_801A1750_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2) {
+    func_800BB1B4_arg1 *mesh;
+    func_801A1750_tint *tint;
+    EffectMesh *tintMesh;
+    u32 *ot;
+    DRAWENV *source;
+    DR_ENV *prim;
+    DR_ENV *prim2;
+    func_801A1750_arg0_Unk50 *env;
+    struct EffectAttachment *attach;
+
+    SetGeomScreen(256);
+    RotMatrix(arg2, (MATRIX *)&D_801B3528->unkA0.words[4]);
+    ((MATRIX *)&D_801B3528->unkA0.words[4])->t[0] = ~arg1->vx + 1;
+    ((MATRIX *)&D_801B3528->unkA0.words[4])->t[1] = ~arg1->vz + 1;
+    ((MATRIX *)&D_801B3528->unkA0.words[4])->t[2] = arg1->vy;
+    D_801B3528->unkD0.words[5] = (s32)arg0->unk8;
+    mesh = &arg0->unk10;
+    // The match needs the casts on these four; plain stores let gcc read D_800E3F78 before them.
+    *(u32 *)&mesh->unk18 = (256 << 16) | 320;
+    *(u32 *)&mesh->unk1C = 0x808080;
+    *(u32 *)&mesh->unk28 = 0;
+    *(u32 *)&mesh->unk10 = -1;
+    mesh->unk14 = 0;
+    mesh->unk16 = 0;
+    mesh->unk24 = 0;
+    mesh->unk20 = -1;
+    source = &D_800FA508[(D_800E3F78 + 1) & 1];
+    // Only the first seven words of the DRAWENV are copied.
+    env = &arg0->unk50;
+    env->words[0] = ((s32 *)source)[0];
+    env->words[1] = ((s32 *)source)[1];
+    env->words[2] = ((s32 *)source)[2];
+    env->words[3] = ((s32 *)source)[3];
+    env->words[4] = ((s32 *)source)[4];
+    env->words[5] = ((s32 *)source)[5];
+    env->words[6] = ((s32 *)source)[6];
+    env->words[0] = D_801B3528->unkD0.words[0];
+    env->words[1] = (256 << 16) | 256;
+    arg0->unk50.env.ofs[0] = D_801B3528->unkD0.sv.vx - 32;
+    arg0->unk50.env.ofs[1] = D_801B3528->unkD0.sv.vy;
+    env->env.isbg = 1;
+    prim = &arg0->unk50.env.dr_env;
+    SetDrawEnv(prim, &env->env);
+    prim2 = &arg0->unkAC;
+    SetDrawEnv(prim2, source);
+    ot = arg0->unk0;
+    D_801B3528->unkD0.words[4] = (s32)ot;
+    ClearOTagR(ot, 1024);
+    AddPrim((u32 *)D_801B3528->unkD0.words[4] + 16, prim2);
+    tint = (func_801A1750_tint *)&D_800EF738[1];
+    attach = &tint->unk14;
+    tintMesh = &tint->unk4;
+    func_800BC420(attach);
+    func_800BD1B4(attach, (MATRIX *)&D_801B3528->unkA0.words[4]);
+    D_801B3528->unkD0.words[5] =
+        func_800BB1B4(tintMesh, mesh, (u32 *)D_801B3528->unkD0.words[4], 6, D_801B3528->unkD0.words[5]);
+    AddPrim((u32 *)D_801B3528->unkD0.words[4] + 1008, prim);
+    AddPrims(D_801B352C->unk38 + 960, prim, prim2);
+}
 
 void func_801A19AC(void) {
 }
@@ -2097,7 +2165,54 @@ void func_801A49C4(void) {
 void func_801A49CC(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801A49D4(void) {
+    s32 value; // The match needs one local for both the saved D_801B3544 and the second coordinate.
+    D_801B3544_Struct *entry;
+    D_801B3544_Struct *parent;
+    D_801B3544_Struct *target;
+    s16 *distances;
+    s16 *heights;
+    s32 distance;
+    s32 height;
+    u8 *bytes;
+    s32 z;
+    s32 i;
+
+    value = (s32)D_801B3544;
+    entry = func_801A11DC(D_801B3548[1]);
+    D_801B3544 = entry;
+    parent = func_801A11DC(entry->unk9C);
+    D_801B3544 = (D_801B3544_Struct *)value;
+    value = entry->unk94.vz + parent->unk94.vz;
+    target = D_801B3544;
+    i = entry->unk94.vx + parent->unk94.vx;
+    distance = target->unk94.vx - i;
+    distance *= distance;
+    distance += (target->unk94.vz - value) * (target->unk94.vz - value);
+    distance = SquareRoot0(distance);
+    heights = entry->unkB8[1].ptr;
+    distances = heights + 48;
+    heights += 16;
+    if (distance > distances[FUNC_801A49D4_COUNT - 1]) {
+        height = 0;
+    } else {
+        // The match needs i to count bytes.
+        for (i = sizeof(s16); i < FUNC_801A49D4_COUNT * (s32)sizeof(s16); i += sizeof(s16)) {
+            if (distance < *(s16 *)((u8 *)distances + i)) {
+                height = GET_OFFSET(s16, heights, i)[-1];
+                break;
+            }
+        }
+    }
+    D_801B3544->unk50[4].word = (height + entry->unk94.vy + parent->unk94.vy) << 16;
+    bytes = D_801B3544->unk18.bytes;
+    D_801AF6F4[bytes[0]]();
+    D_801B3548 += 2;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_233/nonmatchings/effect_233", func_801A49D4);
+#endif
 
 void func_801A4B44(void) {
 }
@@ -5746,8 +5861,8 @@ void func_801AD018(void) {
     func_800BB368_out **vertices; // the match needs the store through a pointer
 
     if (D_801B353C->unk30 == 0) {
-        ((SVECTOR *)&D_801B3528->unkD0)->vx = D_801B3548[1];
-        ((SVECTOR *)&D_801B3528->unkD0)->vy = D_801B3548[2];
+        D_801B3528->unkD0.sv.vx = D_801B3548[1];
+        D_801B3528->unkD0.sv.vy = D_801B3548[2];
         work = D_801B3530->unk74.blockPtr;
         work->unk0 = NULL;
         work->unk4 = 0;

@@ -2891,7 +2891,84 @@ void func_801A6B14(void) {
 void func_801A6B1C(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801A6B24(void) {
+    s32 *file;
+    s16 *group;
+    s32 total;
+    s32 range;
+    s16 *start;
+    s16 *source;
+    s16 *block;
+    s16 *dst;
+    s16 *args;
+    s32 value;
+    s32 count;
+
+    if (D_801D7480->unkB8[1].word == 0) {
+        group = D_801D7480->unkB8[0].ptr;
+        file = func_801A16FC(group[0]);
+        D_801D7480->unkD8 = file;
+        value = (s32)file + file[2];
+        D_801D7464->unk6C = value;
+        value = ((s16 *)value)[1] * 16;
+        block = func_801A1604(value + 16);
+        D_801D7480->unkB8[1].ptr = block;
+        D_801D7464->unk90.pointers.unk0 = block;
+        D_801D7464->unk90.pointers.unk4 = block + 8;
+        D_801D7464->unk74 = GET_OFFSET(s16, file, file[5]);
+        source = (s16 *)D_801D7464->unk6C;
+        D_801D7464->unkF0.fields.unk8 = (s32)D_801D7464->unk90.pointers.unk4;
+        group = source;
+        D_801D7464->unkF0.fields.unk0.word = (s32)group;
+        D_801D7464->unkF0.fields.unk4 = (s32)D_801D7464->unk74;
+        D_801B0638[group[0]]();
+        group = (s16 *)(s32)group[1];
+        range = D_801D7480->unkB8[0].ptr[2];
+        total = (s32)group;
+        dst = D_801D7464->unk90.pointers.unk4;
+        for (; total > 0; total--) {
+            dst[4] = func_801A1674(range);
+            dst[5] = func_801A1674(range);
+            dst[6] = func_801A1674(range);
+            dst += 8;
+        }
+    }
+    D_801D7464->unk90.pointers.unk0 = D_801D7480->unkB8[1].ptr;
+    D_801D7464->unk90.pointers.unk4 = D_801D7464->unk90.pointers.unk0 + 8;
+    D_801D7464->unk50 = D_801D7480->unk8C.pad;
+    D_801D7464->unk54 = D_801D7480->unk94.pad;
+    D_801D7464->unk58 = D_801D7480->unk8C.vx;
+    D_801D7464->unk5C = D_801D7480->unk8C.vy;
+    D_801D7464->unk8C = D_801D7480->unk8C.vz;
+    D_801D7464->unkA0.words[0] = *(s32 *)&D_801D7480->unk94.vx;
+    D_801D7464->unkA0.sv.vz = D_801D7480->unk94.vz;
+    D_801D7464->unk20.words.unk18 = (s32)func_801A13B4(D_801D7480->unk9C);
+    file = D_801D7480->unkD8;
+    D_801D7464->unk6C = (s32)GET_OFFSET(s16, file, file[2]);
+    D_801D7464->unk74 = GET_OFFSET(s16, file, file[5]);
+    D_801D7464->unk7C = D_801D746C->unk74.word;
+    group = D_801D7464->unk74;
+    dst = (s16 *)D_801D7464->unk7C;
+    for (count = file[6]; count > 0; count--) {
+        dst[0] = group[0] * D_801D7464->unk8C / 256;
+        dst[1] = group[1] * D_801D7464->unk8C / 256;
+        dst[2] = group[2] * D_801D7464->unk8C / 256;
+        dst += 4;
+        group += 4;
+    }
+    func_801A6620(D_801D7480->unkCC);
+    D_801D7464->unk60 = D_801D746C->unk7C;
+    start = (s16 *)D_801D7464->unk6C;
+    D_801D7464->unkD0.words[0] = (s32)start;
+    D_801D7464->unkD0.words[1] = D_801D7464->unk7C;
+    D_801D7464->unkD0.words[2] = (s32)D_801D7464->unk90.pointers.unk4;
+    D_801B0610[start[0]]();
+    D_801D746C->unk7C = D_801D7464->unk60;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_240/nonmatchings/effect_240", func_801A6B24);
+#endif
 
 INCLUDE_ASM("asm/ovl/effect_240/nonmatchings/effect_240", func_801A6E70);
 

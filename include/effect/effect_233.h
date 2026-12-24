@@ -268,6 +268,14 @@ typedef struct {
     /** 0x10 */ s16 *unk10;
 } D_801B3544_Struct_UnkC0_Struct;
 
+#define FUNC_801A49D4_COUNT 32
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x20];
+    /** 0x20 */ s16 unk20[FUNC_801A49D4_COUNT];
+    /** 0x60 */ s16 unk60[FUNC_801A49D4_COUNT];
+} func_801A49D4_table;
+
 typedef union {
     s32 word;
     s16 half[2];
@@ -275,6 +283,7 @@ typedef union {
     D_801B3544_Struct_UnkB8_Struct *structPtr;
     D_801B3544_Struct_UnkBC_Struct *unkBCPtr;
     D_801B3544_Struct_UnkC0_Struct *unkC0Ptr;
+    func_801A49D4_table *tablePtr;
 } D_801B3544_Struct_UnkB8;
 
 typedef union {
@@ -378,7 +387,13 @@ typedef struct {
 #define D_801B3654_WORDS_COUNT 8
 
 #define FUNC_801A1750_ARG0_UNKEC_COUNT 1024
+#define FUNC_801A1750_ARG0_UNK50_WORDS_COUNT 7
 #define FUNC_801A1750_ARG0_UNK10EC_COUNT 19200
+
+typedef union {
+    DRAWENV env;
+    s32 words[FUNC_801A1750_ARG0_UNK50_WORDS_COUNT];
+} func_801A1750_arg0_Unk50;
 
 typedef struct {
     /** 0x0000 */ u32 *unk0;
@@ -387,7 +402,7 @@ typedef struct {
     /** 0x000C */ s32 unkC;
     /** 0x0010 */ func_800BB1B4_arg1 unk10;
     /** 0x003C */ u8 pad3C[0x14];
-    /** 0x0050 */ DRAWENV unk50;
+    /** 0x0050 */ func_801A1750_arg0_Unk50 unk50;
     /** 0x00AC */ DR_ENV unkAC;
     /** 0x00EC */ u32 unkEC[FUNC_801A1750_ARG0_UNKEC_COUNT];
     /** 0x10EC */ u8 unk10EC[FUNC_801A1750_ARG0_UNK10EC_COUNT];
@@ -491,6 +506,7 @@ typedef union {
     MATRIX mtx;
     u8 bytes[sizeof(MATRIX)];
     s32 words[sizeof(MATRIX) / sizeof(s32)];
+    SVECTOR sv;
 } D_801B4094_Struct;
 
 typedef union {

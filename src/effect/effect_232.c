@@ -2279,7 +2279,82 @@ void func_801A3FB0(void) {
 void func_801A3FB8(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801A3FC0(void) {
+    D_801D99F0_Struct_UnkBC_Struct *model;
+    EffectSkeleton *skeleton;
+    EffectSkeleton *copy;
+    struct EffectAttachment *attach;
+    struct EffectAttachment_unk00C *state;
+    EffectMesh *mesh;
+    func_800BB1B4_arg1 *arg;
+    s16 *args;
+    s32 size; // The match needs one local for the size, the joint, the colour and the ordering table.
+    s32 base;
+    s32 red;
+    s32 delta;
+    s32 value;
+    s32 i;
+
+    if (D_801D99F0->unkB8[1].word == 0) {
+        model = func_801A3C64(D_801D99E4->unk60[D_801D99F0->unk18.bytes[3]]);
+        D_801D99F0->unkB8[1].unkBCPtr = model;
+        skeleton = model->unk30.skeleton;
+        size = skeleton->count * sizeof(EffectJoint) + 16;
+        copy = func_801A1604(size);
+        model->unk30.skeleton = copy;
+        for (i = 0; i < size; i += sizeof(s32)) {
+            *(s32 *)((u8 *)copy + i) = *(s32 *)((u8 *)skeleton + i);
+        }
+        args = D_801D99F0->unkB8[0].ptr;
+        attach = (struct EffectAttachment *)&model->unk10;
+        state = &model->unk20;
+        attach->mesh = &model->unk30;
+        size = args[0];
+        model->unk8.bytes[1] = size;
+        func_800BCF6C(attach, state, size);
+    }
+    model = D_801D99F0->unkB8[1].unkBCPtr;
+    func_801A2A48();
+    func_801A3CF4(D_801D99F0->unkB8[1].unkBCPtr);
+    base = model->unk78;
+    size = D_801D99F0->unkCC;
+    red = base & 0xFF;
+    delta = (size & 0xFF) - 128;
+    red += delta;
+    if (red > 255) {
+        red = 255;
+    } else if (red < 0) {
+        red = 0;
+    }
+    delta = ((size & 0xFF00) >> 8) - 128;
+    value = ((base & 0xFF00) >> 8) + delta;
+    if (value > 255) {
+        value = 255;
+    } else if (value < 0) {
+        value = 0;
+    }
+    red |= value << 8;
+    delta = ((size & 0xFF0000) >> 16) - 128;
+    value = ((base & 0xFF0000) >> 16) + delta;
+    if (value > 255) {
+        value = 255;
+    } else if (value < 0) {
+        value = 0;
+    }
+    red |= value << 16;
+    red |= D_801D99F0->unkCC & D_801D99F0_STRUCT_UNKCC_FLAG_2000000;
+    model->unk40.arg.unk1C.word = red;
+    model = D_801D99F0->unkB8[1].unkBCPtr;
+    mesh = &model->unk30;
+    arg = &model->unk40.arg;
+    arg->unk04 = D_801D99DC->unk74.structPtr;
+    size = (s32)D_801D99D8->unk4C;
+    D_801D99DC->unk7C = func_800BB1B4(mesh, arg, (u32 *)size, 4, D_801D99DC->unk7C);
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_232/nonmatchings/effect_232", func_801A3FC0);
+#endif
 
 void func_801A4204(void) {
     D_801D99F4 += 4;
