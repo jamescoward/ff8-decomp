@@ -21,7 +21,7 @@ static void func_801900A0(s32 arg0);
 
 static EffectTri *func_801905E8(func_80190FC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 
-EffectTri *func_80190A80(func_80190FC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
+static EffectTri *func_80190A80(func_80190FC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 
 static func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
     return func_8019B25C(arg0);
@@ -254,7 +254,120 @@ static EffectTri *func_801905E8(func_80190FC0_arg0 *arg0, u32 *arg1, s32 arg2, E
     return (EffectTri *)tri;
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_80190A80);
+static EffectTri *func_80190A80(func_80190FC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
+    EffectEmitGouraudTexQuad *entry;
+    EffectGouraudTexQuad *quad;
+    EffectGouraudTexQuad *prim;
+    DR_TWIN *twin;
+    u32 *ot;
+    s32 *cursor;
+    s32 *next;
+    u32 *verts;
+    s32 count;
+    s32 reject;
+    s32 i;
+    s32 v0;
+    s32 v1;
+    s32 v2;
+    s32 v3;
+
+    cursor = arg0->unk24;
+    verts = arg0->unk4;
+    count = cursor[0];
+    next = cursor + 1;
+    arg0->unk24 = next;
+    entry = (EffectEmitGouraudTexQuad *)next;
+    for (i = 0, quad = (EffectGouraudTexQuad *)arg3; i < count; i++, entry++) {
+        gte_ldv3(&verts[entry->idx0], &verts[entry->idx1], &verts[entry->idx2]);
+        gte_rtpt();
+        setlen(quad, 12);
+        quad->rgb0 = entry->colour0;
+        quad->uv0.word = entry->uv0;
+        quad->uv1.word = entry->uv1;
+        quad->uv2.word = entry->uv23;
+        quad->uv3.word = quad->uv2.word >> 16;
+        gte_stflg(&arg0->unk34);
+        if (!(arg0->unk34 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+            reject = 0;
+            gte_stsxy3(&quad->x0, &quad->x1, &quad->x2);
+            gte_ldv0(&verts[entry->idx3]);
+            gte_rtps();
+            if (quad->x0 >= EFFECT_EMIT_CLIP_X) {
+                reject = EFFECT_CLIP_X0;
+            }
+            if (quad->x1 >= EFFECT_EMIT_CLIP_X) {
+                reject |= EFFECT_CLIP_X1;
+            }
+            if (quad->x2 >= EFFECT_EMIT_CLIP_X) {
+                reject |= EFFECT_CLIP_X2;
+            }
+            if (quad->y0 >= EFFECT_EMIT_CLIP_Y) {
+                reject |= EFFECT_CLIP_Y0;
+            }
+            if (quad->y1 >= EFFECT_EMIT_CLIP_Y) {
+                reject |= EFFECT_CLIP_Y1;
+            }
+            if (quad->y2 >= EFFECT_EMIT_CLIP_Y) {
+                reject |= EFFECT_CLIP_Y2;
+            }
+            gte_stsxy(&quad->x3);
+            gte_avsz4();
+            if (quad->x3 >= EFFECT_EMIT_CLIP_X) {
+                reject |= EFFECT_CLIP_X3;
+            }
+            if (quad->y3 >= EFFECT_EMIT_CLIP_Y) {
+                reject |= EFFECT_CLIP_Y3;
+            }
+            if ((reject & EFFECT_CLIP_QUAD_X) != EFFECT_CLIP_QUAD_X &&
+                (reject & EFFECT_CLIP_QUAD_Y) != EFFECT_CLIP_QUAD_Y) {
+                gte_stotz(&arg0->unk30);
+                if (arg0->unkC != 0) {
+                    gte_ldfcb(arg0->unk8.r, arg0->unk8.g, arg0->unk8.b);
+                    gte_ldrgb3(&entry->colour1, &entry->colour2, &entry->colour3);
+                    gte_lddp(arg0->unkC);
+                    gte_dpct();
+                    gte_strgb3(&quad->rgb1, &quad->rgb2, &quad->rgb3);
+                    gte_ldrgb(&quad->rgb0);
+                    gte_dpcs();
+                    gte_strgb(&quad->rgb0);
+                } else {
+                    quad->rgb1 = entry->colour1;
+                    quad->rgb2 = entry->colour2;
+                    quad->rgb3 = entry->colour3;
+                }
+                v0 = quad->uv0.byte[1] + arg0->unk12;
+                v1 = quad->uv1.byte[1] + arg0->unk12;
+                v2 = quad->uv2.byte[1] + arg0->unk12;
+                v3 = quad->uv3.byte[1] + arg0->unk12;
+                if ((v0 | v1 | v2 | v3) > 0xFF) {
+                    quad->uv0.byte[1] = v0 - arg0->unk1C.h;
+                    quad->uv1.byte[1] = v1 - arg0->unk1C.h;
+                    quad->uv2.byte[1] = v2 - arg0->unk1C.h;
+                    quad->uv3.byte[1] = v3 - arg0->unk1C.h;
+                } else {
+                    quad->uv0.byte[1] = v0;
+                    quad->uv1.byte[1] = v1;
+                    quad->uv2.byte[1] = v2;
+                    quad->uv3.byte[1] = v3;
+                }
+                ot = &arg1[arg0->unk30 >> arg2];
+                prim = quad;
+                quad++;
+                twin = (DR_TWIN *)quad;
+                quad = (EffectGouraudTexQuad *)(twin + 1);
+                setTexWindow(twin, &arg0->unk14);
+                addPrim(ot, twin);
+                addPrim(ot, prim);
+                twin = (DR_TWIN *)quad;
+                quad = (EffectGouraudTexQuad *)(twin + 1);
+                setTexWindow(twin, &arg0->unk1C);
+                addPrim(ot, twin);
+            }
+        }
+    }
+    arg0->unk24 = (s32 *)entry;
+    return (EffectTri *)quad;
+}
 
 EffectTri *func_80190FC0(func_80190FC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
     arg0->unk24 = (s32 *)((u8 *)arg0->unk0 + *arg0->unk0) + FUNC_80190FC0_SKIPPED_COUNTS;
