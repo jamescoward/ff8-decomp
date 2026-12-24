@@ -8689,6 +8689,8 @@ binaries:
     - [0x0, c, effect_185]
     - [0xDA90, .rodata, effect_185]
     - [0xDB00, bin, effect_185]
+    - [0x1FD8C, data, effect_185_1FD8C]
+    - [0x1FDA4, bin, effect_185_1FDA4]
   - [0x54ABC]
 - name: effect_186
   sha1: f253d6056276aae279652497cec80c411e7b14f7
