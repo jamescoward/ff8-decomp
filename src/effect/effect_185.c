@@ -5,6 +5,9 @@
 #include "common.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object12.h"
+#include "battle/bc_object13.h"
+#include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
 #include "battle/bc_object16.h"
 #include "effect/effect_185.h"
@@ -12,6 +15,7 @@
 #include "effect/gte_func_801A0774.h"
 #include "effect/gte_func_801ABBD8.h"
 #include "effect/lib/emit_mode.h"
+#include "peripherals/vibration.h"
 #include "psxsdk/inline_c.h"
 #include "psxsdk/libc.h"
 #include "psxsdk/libcd.h"
@@ -201,6 +205,24 @@ extern func_800B2A84_List D_801AFFF4;
 extern D_801B0E14_Node D_801B0004[D_801B0004_COUNT];
 
 extern SVECTOR D_801B0E2C;
+
+extern u8 D_801AF594[];
+
+extern u8 D_801AF6D8[];
+
+extern u8 D_801AF964[];
+
+extern u8 D_801AFA44[];
+
+extern u8 D_801AFC2C[];
+
+extern s16 D_801AFE84[];
+
+extern s32 D_801B0F60;
+
+extern u8 D_801B0F64;
+
+extern u8 D_801B109C[];
 
 extern u8 D_801BB09C[];
 
@@ -516,6 +538,7 @@ static s32 func_8019C71C(D_801B0E14_Node *arg0);
 static void func_8019CA98(void);
 static s32 func_8019CB50(D_801B0E14_Node *arg0);
 static s32 func_8019D000(D_801B0E14_Node *arg0);
+static s32 func_8019D4BC(D_801B0E14_Node *arg0);
 static s32 func_8019DA0C(D_801AFFF4_Node *arg0);
 
 func_80191940_prim *func_80190790(func_80191940_arg0 *arg0, u32 *arg1, s32 arg2, func_80191940_prim *arg3);
@@ -531,7 +554,7 @@ s32 func_8019B1AC(D_801B0E14_Node *arg0);
 s32 func_8019B42C(D_801B0E14_Node *arg0);
 s32 func_8019BAD0(D_801B0E14_Node *arg0);
 s32 func_8019C078(D_801B0E14_Node *arg0);
-s32 func_8019D4BC(D_801B0E14_Node *arg0);
+s32 func_8019D078(D_801B0E14_Node *arg0);
 
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
     SVECTOR vec;
@@ -3263,7 +3286,135 @@ static s32 func_8019D000(D_801B0E14_Node *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019D078);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019D4BC);
+static s32 func_8019D4BC(D_801B0E14_Node *arg0) {
+    s32 frame;
+
+    CompMatrix(&D_800F02C8, &D_801B0E34, &D_801B0E54);
+    if ((D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) && ((D_800EEC5C & BATTLE_STATE_UNK001) || func_800C5490() < 0)) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        func_80194CD0(D_801AFE84, &D_801B0E34, &D_801B0E74);
+        func_800C49A8(D_801B109C, &D_801B0F64);
+        D_801B0F60 = startVibration(D_801AF594, 1, 128);
+        func_80197958(func_8019D000);
+    }
+    // Each test below takes off the length of the phase before it, so frame counts from the start of its own phase.
+    // Nothing happens in the phases with an empty body.
+    frame = arg0->unkC;
+    if (frame < 30) {
+        if (frame == 1) {
+            func_800C4764(D_801AF6D8, 0, 128);
+            func_80197958(func_801983BC);
+            func_800C52D0(543, D_801B0E24 + 0x10000);
+        }
+        if (frame == 15) {
+            if (func_800C5490() < 0) {
+                return 0;
+            }
+            func_800BB084(D_801B0E24 + 0x10000);
+            func_800C52D0(544, D_801B0E24);
+        }
+        if (frame == 19) {
+            func_80197958(func_80198D08);
+        }
+        if (frame == 22) {
+            func_80198698();
+        }
+    } else if ((frame -= 30) < 8) {
+    } else if ((frame -= 8) < 24) {
+        if (frame == 2) {
+            func_800C4A00(128, 0, 96);
+        }
+        if (frame == 5) {
+            func_80197958(func_80199184);
+        }
+        if (frame == 4) {
+            func_80199824();
+        }
+        if (frame == 3) {
+            if (func_800C5490() < 0) {
+                return 0;
+            }
+            func_80197958(func_8019D078);
+            func_80197958(func_80198BE4);
+        }
+    } else if ((frame -= 24) < 30) {
+        if (frame == 0 && D_801B0F64 != 0) {
+            func_800C52D0(545, D_801B109C);
+        }
+        if (frame == 10) {
+            if (func_800C5490() < 0) {
+                return 0;
+            }
+            func_800C49A8(D_801B109C, &D_801B0F64);
+        }
+        if (frame == 15 && D_801B0F64 != 0) {
+            func_800C52D0(546, D_801B109C);
+        }
+    } else if ((frame -= 30) < 9) {
+    } else if ((frame -= 9) < 1) {
+    } else if ((frame -= 1) < 15) {
+        if (frame == 0) {
+            func_800C4764(D_801AF964, 0, 128);
+            func_800C4A00(128, 0, 96);
+        }
+    } else if ((frame -= 15) < 30) {
+        if (frame == 15) {
+            if (func_800C5490() < 0) {
+                return 0;
+            }
+            func_800C49A8(D_801B109C, &D_801B0F64);
+        }
+    } else if ((frame -= 30) < 50) {
+        if (frame == 0) {
+            func_800C4764(D_801AFA44, 0, 128);
+        }
+        if (frame == 44) {
+            func_800C4A00(128, 0, 96);
+        }
+        if (frame == 0) {
+            func_800C52D0(547, D_801B0E24 + 0x10000);
+        }
+        if (frame == 10) {
+            if (func_800C5490() < 0) {
+                return 0;
+            }
+            func_800BB084(D_801B0E24 + 0x10000);
+            func_800C52D0(548, D_801B109C);
+        }
+    } else if ((frame -= 50) < 14) {
+    } else if ((frame -= 14) < 14) {
+    } else if ((frame -= 14) < 50) {
+        if (frame == 0) {
+            if (func_800C5490() < 0) {
+                return 0;
+            }
+            func_800C49A8(D_801B109C, &D_801B0F64);
+        }
+        if (frame == 24) {
+            func_800C4764(D_801AFC2C, 0, 128);
+            func_800C4A00(128, 0, 96);
+        }
+        if (frame == 47 && isVibrationPlaying(D_801B0F60) != 0) {
+            stopVibration(D_801B0F60);
+        }
+    }
+    if (arg0->unkC < 17) {
+        func_800C6DB4(arg0->unkC * 128, 0);
+    } else if (arg0->unkC >= 259) {
+        func_800C6DB4(2048 - (arg0->unkC - 259) * 128, 0);
+    }
+    if (arg0->unkC == 265) {
+        func_800C00D8(D_801AFFC4->anims->parts, D_801AFFC4->anims->unk010);
+    }
+    arg0->unkC++;
+    if (arg0->unkC < 276) {
+        return 0;
+    }
+    func_800C6DB4(0, 0);
+    return 2;
+}
 
 static s32 func_8019DA0C(D_801AFFF4_Node *arg0) {
     s32 done;
