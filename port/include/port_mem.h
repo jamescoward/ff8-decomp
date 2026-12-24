@@ -32,6 +32,9 @@ unsigned int port_hw_addr(unsigned int addr);
  * about to call the read's callback: the runtime relocates an overlay it landed (port/runtime/load.c).
  * Called from src/cdread.c's cdClearStatusAndCallback, through port/config/patches.txt. */
 void port_cd_read_done(void *dest);
+/* Whether the read that the game's loader is about to start has to wait for the disc's worker. status, lba and
+ * sectors are g_cdReadState's. Called from src/cdread.c's UpdateCdRead, through port/config/patches.txt. */
+int port_cd_read_pending(int status, int lba, unsigned int sectors);
 /* The game has copied what its last read to `from` brought to `to`, an overlay's load address. */
 void port_overlay_copied(void *to, const void *from);
 /* The game has unpacked that overlay to its load address from memory, not from the disc (src/main.c). */

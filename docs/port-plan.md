@@ -523,6 +523,11 @@ the ones the story needs in the summary.
    back, with its stack in it. The thread is stopped first now, and the log says when the HOME Menu opens and names
    each step of closing. HOME, resuming and closing from there still need a try on the console, since Azahar has no
    HOME Menu here.
+
+   Reads from the disc don't stop the game any more when a person plays. Whenever the nearest exit changed while the
+   player walked, the field read the room behind it ahead, and the port stood still for 45 to 60 ms until it had it.
+   The disc's worker reads now while the game goes on, as on the PS1, and a room's first picture takes 25 to 34 ms
+   where it took 69 to 89. What still waits is what waits on the PS1, with the screen black.
 5. **The story, from NEW GAME on.** Play on from where the committed routes of `port/tools/play.py` end,
    through disc 1 in the order of the story, with nothing preset: on the host first, then the same route in
    Azahar. Fix what breaks, compare it with the PS1 game in the emulator, and commit the longer route, so
