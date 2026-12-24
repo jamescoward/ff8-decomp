@@ -4,6 +4,7 @@
 #include "effect/lib/step.h"
 #include "effect/effect_020_2830.h"
 #include "effect/effect_020_5704.h"
+#include "battle/bc_object5.h"
 #include "battle/bc_object12b.h"
 #include "peripherals/vibration.h"
 #include "psxsdk/libc.h"
@@ -57,7 +58,7 @@ void func_801A5F88(EffectEntity *entity);
 void func_801A6130(EffectEntity *entity);
 static void func_801A6498(EffectEntity *entity);
 static void func_801A6558(EffectEntity *entity);
-void func_801A6600(EffectEntity *entity);
+static void func_801A6600(EffectEntity *entity);
 static void func_801A66C8(EffectEntity *entity);
 static s32 func_801A66D0(EffectEntity *entity);
 static void func_801A6784(EffectEntity *entity);
@@ -236,7 +237,23 @@ static void func_801A6558(EffectEntity *entity) {
     func_801A6130(entity);
 }
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A6600);
+static void func_801A6600(EffectEntity *entity) {
+    func_801A6558_arg0 *script = (func_801A6558_arg0 *)entity;
+
+    entity->unk068 = (entity->unk068 - 64) & 0xFFF;
+    entity->unk06C = (entity->unk06C + 48) & 0xFFF;
+    script->unk60.vy += 40;
+    entity->unk058 += script->unk60.vx;
+    entity->unk05A += script->unk60.vy;
+    entity->unk05C += script->unk60.vz;
+    if (--script->unk70 <= 0) {
+        func_800AB11C(6);
+        stopVibration(entity->unk074);
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+    func_801A6130(entity);
+}
 
 static void func_801A66C8(EffectEntity *entity) {
 }
