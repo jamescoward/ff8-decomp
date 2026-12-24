@@ -70,6 +70,12 @@
 #define FUNC_801AFEB4_VALUE_3 3
 #define FUNC_801B0C2C_COUNT 128
 
+// The match needs one local for both the graphics buffer and the matrix copied from; with two, the registers differ.
+typedef union {
+    BattleGfx *gfx;
+    MATRIX *matrix;
+} func_801A0BAC_src;
+
 typedef struct {
     /** 0x000 */ D_801DE418_Struct unk0;
     /** 0x100 */ D_801DE41C_Struct unk100;
@@ -279,6 +285,7 @@ typedef union {
 } func_801B1C90_parent;
 
 static void func_801A008C(EffectAnimSet *arg0);
+void func_801ABEC0(void);
 static void func_801A00DC(void);
 static void func_801A00F0(void);
 static void func_801A0120(void);
@@ -694,7 +701,82 @@ static u8 *func_801A0B44(s32 arg0) {
     return result.ptr;
 }
 
-INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_018", func_801A0BAC);
+s32 func_801A0BAC(func_800B2A84_Node *arg0) {
+    D_801DE41C_Struct *entry;
+    func_801A0BAC_src src;
+    MATRIX *dst;
+    s32 word0;
+    s32 word1;
+    s32 word2;
+    s32 word3;
+    s32 word4;
+    s32 word5;
+    s32 word6;
+    s32 word7;
+
+    func_801A0184();
+    D_801DE41C->unk40.bytes[1] = ++D_801DE420->unk30.sv.vy & 1;
+    rand();
+    if (D_801DE420->unk0 & D_801DE420_STRUCT_UNK0_FLAG_400) {
+        src.gfx = D_800FA5E8;
+        D_801DE42C->unk2C = &src.gfx->unk0000[3];
+        D_801DE42C->unk24 = 0;
+    }
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        D_801DE420->unk30.bytes[5] = -1;
+    } else {
+        D_801DE420->unk30.bytes[5] = 0;
+    }
+    D_801DE41C->unk40.bytes[0] = D_801DE41C->unk40.bytes[1];
+    entry = D_801DE41C;
+    src.gfx = D_800FA5E8;
+    entry->unk38 = src.gfx->ot;
+    src.matrix = &D_800F02C8;
+    dst = &D_801DE5C4[0].mtx;
+    /**
+     * The matrix is copied a word at a time, which its fields don't allow. The match also needs t written through
+     * a cast; storing to it directly lets gcc load D_801DE420 before the last stores.
+     */
+    *(u32 *)&dst->m[0][0] = word0 = *(u32 *)&src.matrix->m[0][0];
+    *(u32 *)&dst->m[0][2] = word1 = *(u32 *)&src.matrix->m[0][2];
+    *(u32 *)&dst->m[1][1] = word2 = *(u32 *)&src.matrix->m[1][1];
+    *(u32 *)&dst->m[2][0] = word3 = *(u32 *)&src.matrix->m[2][0];
+    // The match needs the cast for an unsigned load; it clears unk12 of D_801DE5C4_Struct.
+    *(u32 *)&dst->m[2][2] = word4 = (u16)src.matrix->m[2][2];
+    *(u32 *)&dst->t[0] = word5 = src.matrix->t[0];
+    *(u32 *)&dst->t[1] = word6 = src.matrix->t[1];
+    *(u32 *)&dst->t[2] = word7 = src.matrix->t[2];
+    dst = &D_801DE584.mtx;
+    *(u32 *)&dst->m[0][0] = word0;
+    *(u32 *)&dst->m[0][2] = word1;
+    *(u32 *)&dst->m[1][1] = word2;
+    *(u32 *)&dst->m[2][0] = word3;
+    *(u32 *)&dst->m[2][2] = word4;
+    *(u32 *)&dst->t[0] = word5;
+    *(u32 *)&dst->t[1] = word6;
+    *(u32 *)&dst->t[2] = word7;
+    D_801DE420->unk7C = D_800FA5F0;
+    D_801DE420->unkD8.ptr = D_801DE420->unkD4 + entry->unk40.bytes[1] * D_801DE420->unkDC;
+    D_801DE420->unk88 = D_801DE420->unk84 + entry->unk40.bytes[0] * D_801DE420->unk8C;
+    if (D_801DE420->unk0 & D_801DE420_STRUCT_UNK0_FLAG_8000) {
+        ClearOTagR(entry->unk38, 4096);
+        if (D_801DE420->unk0 & D_801DE420_STRUCT_UNK0_FLAG_8000) {
+            func_801A0608();
+        }
+    }
+    D_801DE420->unkD2 = 0;
+    if (D_801DE420->unk30.bytes[5] == 0) {
+        func_801B2F24();
+        func_801A321C();
+        func_801B34D8();
+    }
+    D_801DE41C->unk46 = D_801DE42C->unk4 = 0;
+    func_801ABEC0();
+    SetGeomScreen(D_800FA500);
+    D_800FA5F0 = D_801DE420->unk7C | D_800FA5F0_FLAG_80000000;
+    func_801A0214();
+    return !(D_801DE430->unk8.half[1] & D_801DE430_STRUCT_UNKA_FLAG_8000) * 2;
+}
 
 static void func_801A0E50(void) {
     func_801A0214();
