@@ -74,6 +74,15 @@ void func_801AD87C(EffectEntity *entity);
 
 void func_801AD790(EffectEntity *entity);
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0x30];
+    /** 0x30 */ BattleEffectSlot unk30;
+    /** 0xCC */ u8 padCC[0x13A - 0xCC];
+    /** 0x13A */ s16 unk13A;
+} func_801ADE20_arg0;
+
+void func_801ADAF8(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
+
 INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_D458", func_801AD458);
 
 INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_D458", func_801AD4D0);
@@ -148,7 +157,9 @@ INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_D458", func_801ADCF0);
 
 INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_D458", func_801ADD88);
 
-INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_D458", func_801ADE20);
+void func_801ADE20(func_801ADE20_arg0 *arg0, s16 arg1) {
+    func_801ADAF8(&arg0->unk30, arg0->unk13A, arg1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_D458", func_801ADE50);
 
