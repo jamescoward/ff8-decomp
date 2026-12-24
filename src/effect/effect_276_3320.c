@@ -16,6 +16,7 @@
 #include "effect/lib/fill.h"
 #include "effect/effect_276_3320.h"
 #include "battle/bc_object14.h"
+#include "battle/bc_object13.h"
 #include "peripherals/vibration.h"
 #include "battle/bc_object1.h"
 
@@ -73,9 +74,30 @@ typedef struct {
 } func_801A4460_arg0;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x6];
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ s16 unk4;
+} func_801A596C_ret_unk24;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
     /** 0x06 */ s16 unk6;
-    /** 0x08 */ u8 pad8[0x40];
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s32 unk10[4];
+    /** 0x20 */ s16 unk20;
+    /** 0x22 */ u8 pad22[0x2];
+    /** 0x24 */ func_801A596C_ret_unk24 unk24[4];
+    /** 0x3C */ u8 unk3C[2];
+    /** 0x3E */ u16 unk3E;
+    /** 0x40 */ u8 unk40[2];
+    /** 0x42 */ u16 unk42;
+    /** 0x44 */ u8 unk44[2];
+    /** 0x46 */ u8 unk46[2];
 } func_801A596C_ret;
 
 typedef struct {
@@ -223,8 +245,14 @@ extern func_800B2A84_List D_801A96DC;
 extern EffectPoseModel D_801A7954;
 extern func_800B2A84_List D_801A972C;
 extern func_800B2A84_List D_801A973C;
+extern func_801A5924_arg0 D_801A9EE4;
+extern func_801A5924_arg0 D_801A9F64;
+extern func_801A5924_arg0 D_801A9FE4;
+extern func_801A5924_arg0 D_801AA064;
+extern func_801A5924_arg0 D_801AA0E4;
 extern u8 D_801AA184[][128];
 extern u8 D_801A9068[];
+extern u8 D_801A9248[];
 extern u8 D_801A9598[];
 extern func_800B2A84_List D_801A974C;
 extern SVECTOR D_801A975C[7];
