@@ -13,6 +13,8 @@ extern func_800B2A84_List D_801B0E14;
 
 extern u8 *D_801B0E24;
 
+extern u8 *D_801B0E28;
+
 #define D_801B0F5C_FLAG_1 0x1
 #define D_801B0F5C_FLAG_2 0x2
 
@@ -86,6 +88,7 @@ static void func_8019A0C8(void);
 static void func_8019C024(void);
 static void func_8019C6E0(void);
 static s32 func_8019D000(D_801B0E14_Node *arg0);
+static s32 func_8019DA0C(D_801B0E14_Node *arg0);
 
 POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 void func_801951CC(func_80196BB4_arg0 *arg0, s32 *arg1);
@@ -411,4 +414,11 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019D078);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019D4BC);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019DA0C);
+static s32 func_8019DA0C(D_801B0E14_Node *arg0) {
+    s32 done;
+
+    D_801B0E28 = (arg0->unkC & 1) ? D_801B0E24 + 0x10000 : D_801B0E24 + 0x18000;
+    done = (func_800B2B68(&D_801B0E14) == 0) * 2;
+    arg0->unkC++;
+    return done;
+}
