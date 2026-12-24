@@ -95,9 +95,10 @@ typedef struct {
 } func_801A0184_scratch;
 
 /**
- * func_801A1440, func_801A2F20, func_801A61EC, func_801A6B70 and func_801A6CE0 lay the end of
+ * func_801A1440, func_801A2F20, func_801A4658, func_801A61EC, func_801A6B70 and func_801A6CE0 lay the end of
  * D_801C7074_Struct out differently: their matrix at 0xE0 overlaps both unkD0 and unkF0, and at 0xC0 the matrix
- * of the first and the scale vector of the last two overlap unkD0, so no field of the shared struct can hold them.
+ * of func_801A1440 and func_801A4658 and the scale vector of the last two overlap unkD0, so no field of the shared
+ * struct can hold them.
  */
 typedef struct {
     /** 0x00 */ u8 pad0[0xC0];
@@ -263,6 +264,13 @@ typedef union {
     MATRIX *mtx;
 } func_801AE348_parent;
 
+// The match needs one local for both the first point list and the index of the point drawn; with two, the
+// registers differ.
+typedef union {
+    s32 word;
+    s16 *ptr;
+} func_801A4658_index;
+
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
 static void func_801A00F0(void);
@@ -288,6 +296,7 @@ static void *func_801A1604(s32 arg0);
 static void func_801A1638(void);
 static void func_801A1B14(s32 arg0);
 static s32 func_801A1B8C(s32 arg0);
+u32 func_801A2040(u32 arg0, s32 arg1);
 static void func_801A20C4(void);
 static s32 func_801A2194(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 RECT *func_801A18C4(void);
@@ -312,6 +321,7 @@ static void func_801A2CE8(void);
 void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 static void func_801A321C(void);
 void func_801A86B4(void);
+void func_801A4CF4(s32 arg0, D_801C7090_Struct_UnkBC_Struct2 *arg1, D_801C707C_Struct_Unk74_Struct *arg2, s32 arg3);
 void func_801A54C4(s16 *arg0);
 void func_801A61EC(u32 arg0);
 void func_801A6F74(void);
@@ -1512,7 +1522,7 @@ void func_801A1EE4(void) {
 }
 
 #ifdef NON_MATCHING
-static u32 func_801A2040(u32 arg0, s32 arg1) {
+u32 func_801A2040(u32 arg0, s32 arg1) {
     SVECTOR color;
 
     color.vx = arg0 & 0xFF;
@@ -2462,7 +2472,149 @@ void func_801A4648(void) {
 void func_801A4650(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_258/nonmatchings/effect_258", func_801A4658);
+void func_801A4658(void) {
+    D_801C7090_Struct_UnkBC_Struct2 *block;
+    D_801C707C_Struct_Unk74_Struct *record;
+    SVECTOR *point;
+    s16 *src; // the match needs one local for both the script and the point read in the loop
+    s16 *to;
+    func_801A4658_index index;
+    s16 *toList;
+    s32 *file;
+    s32 value; // the match needs this reused for counts, byte offsets, coordinates and the depth
+    s32 other;
+    s32 i;
+    s32 count;
+    s32 xScale;
+    s32 yScale;
+    s32 zScale;
+    s32 scale;
+    s32 limit;
+    SVECTOR unused; // never used, but the stack frame only matches the original with it
+
+    if (D_801C7090->unkB8[1].unkBCPtr2 == NULL) {
+        src = D_801C7090->unkB8[0].ptr;
+        value = src[1];
+        block = func_801A1604(value * sizeof(SVECTOR) + sizeof(D_801C7090_Struct_UnkBC_Struct2));
+        D_801C7090->unkB8[1].unkBCPtr2 = block;
+        block->unk4 = value;
+        value = src[0];
+        func_801A1B14(value);
+        block->unk8 = D_801C7074->unkF0.fields.unkC.word;
+        block->unkA = func_801A1B8C(value);
+        block->unk18 = src[4];
+        file = func_801A16FC(src[2]);
+        // The match needs the pointer added first here and in the loop below; GET_OFFSET swaps the operands.
+        block->unkC = (s16 *)((u8 *)file + file[5]);
+        block->unk14 = file[6];
+        file = func_801A16FC(src[3]);
+        block->unk10 = (s16 *)((u8 *)file + file[5]);
+        block->unk16 = file[6];
+        D_801C7074->unk74 = src[7];
+        block->unk1A = src[5];
+        block->unk1B = src[6];
+        block->unk2 = 0;
+        if (D_801C7074->unk74 & D_801C7074_STRUCT_UNK74_FLAG_1) {
+            D_801C7074->unk78 = ~((block->unk14 << 8) / block->unk4) + 1;
+            D_801C7074->unk7C = ~((block->unk16 << 8) / block->unk4) + 1;
+            D_801C7074->unk80 = (block->unk14 - 1) << 8;
+            D_801C7074->unk84 = (block->unk16 - 1) << 8;
+        } else {
+            D_801C7074->unk78 = (block->unk14 << 8) / block->unk4;
+            D_801C7074->unk7C = (block->unk16 << 8) / block->unk4;
+            D_801C7074->unk80 = 0;
+            D_801C7074->unk84 = 0;
+        }
+        D_801C7074->unk88 = 0;
+        D_801C7074->unk8C = (D_801C7090->unk94.vy << 8) / block->unk4;
+        point = block->unk20;
+        index.ptr = block->unkC;
+        toList = block->unk10;
+        D_801C7074->unkF0.fields.unk0.word = block->unk18;
+        xScale = func_801A16CC(256);
+        yScale = func_801A16CC(256);
+        zScale = func_801A16CC(256);
+        // The match needs this loop to count down; counting up gives other instructions.
+        for (i = block->unk4; i > 0; i--) {
+            value = (D_801C7074->unk80 >> 8) * sizeof(SVECTOR);
+            src = (s16 *)((u8 *)index.ptr + value);
+            value = (D_801C7074->unk84 >> 8) * sizeof(SVECTOR);
+            to = (s16 *)((u8 *)toList + value);
+            value = src[0];
+            other = to[0];
+            other = xScale * (other - value) / 256;
+            point->vx = value + other;
+            value = src[1];
+            other = to[1];
+            other = yScale * (other - value) / 256;
+            point->vy = value + other + (D_801C7074->unk88 >> 8);
+            value = src[2];
+            other = to[2];
+            other = zScale * (other - value) / 256;
+            point->vz = value + other;
+            point->pad = D_801C7074->unkF0.fields.unk0.word;
+            point++;
+            D_801C7074->unk80 += D_801C7074->unk78;
+            D_801C7074->unk84 += D_801C7074->unk7C;
+            D_801C7074->unk88 += D_801C7074->unk8C;
+        }
+    }
+    block = D_801C7090->unkB8[1].unkBCPtr2;
+    point = block->unk20;
+    D_801C7074->unk60 = point;
+    record = D_801C707C->unk74.unk74Ptr;
+    func_801A2CE8();
+    i = block->unk4;
+    D_801C7074->unk64.word = i;
+    D_801C7074->unkC0.sv.vz = 0;
+    D_801C7074->unkC0.sv.vy = 0;
+    // The match needs unk94.vx in its own local; adding 1 to it directly lets gcc load D_801C7090 earlier.
+    limit = D_801C7090->unk94.vx;
+    index.word = block->unk4 - 1;
+    count = limit + 1;
+    if (count > i) {
+        count = i;
+    }
+    for (; i > 0; i--) {
+        // The match needs the byte offset added first; indexing unk60 swaps the operands.
+        point = GET_OFFSET(SVECTOR, D_801C7074->unk60, index.word % block->unk4 * sizeof(SVECTOR));
+        SetRotMatrix(&((func_801A6CE0_view *)D_801C7074)->unkC0[1].mtx);
+        SetTransMatrix(&((func_801A6CE0_view *)D_801C7074)->unkC0[1].mtx);
+        value = RotTransPers(point, &record->unk0.word, &D_801C7074->unk90.words.unk8, &D_801C7074->unk90.words.unkC);
+        record->unk4 = value;
+        RotTrans(point, (VECTOR *)((func_801A6CE0_view *)D_801C7074)->unkC0[0].mtx.t, &D_801C7074->unk90.words.unkC);
+        SetRotMatrix(&D_801C7BE0[0].mtx);
+        SetTransMatrix(&((func_801A6CE0_view *)D_801C7074)->unkC0[0].mtx);
+        D_801C7074->unkC0.sv.vx = point->pad;
+        RotTransPers(&D_801C7074->unkC0.sv, &D_801C7074->unk90.words.unk4, &D_801C7074->unk90.words.unk8,
+                     &D_801C7074->unk90.words.unkC);
+        record->unk10 = D_801C7074->unk90.halves.unk4.half[0] - record->unk0.half[0];
+        if (i < 5) {
+            // The match needs scale worked out in two steps; in one, gcc keeps it in a register across the loop.
+            scale = i - 1;
+            scale <<= 6;
+            record->unk14 = func_801A2040(D_801C7090->unkCC, scale);
+        } else {
+            if (count >= i) {
+                value = count - i;
+            }
+            if (value < 4) {
+                record->unk14 = func_801A2040(D_801C7090->unkCC, value << 6);
+            } else {
+                record->unk14 = D_801C7090->unkCC;
+            }
+        }
+        index.word--;
+        record++;
+    }
+    i = D_801C7090->unk94.vx + 1;
+    if (block->unk4 < i) {
+        i = block->unk4;
+    }
+    value = (block->unk4 - i) * sizeof(D_801C707C_Struct_Unk74_Struct);
+    func_801A4CF4(i, block, GET_OFFSET(D_801C707C_Struct_Unk74_Struct, D_801C707C->unk74.unk74Ptr, value),
+                  D_801C7090->unk94.vz * block->unk1B);
+}
 
 INCLUDE_ASM("asm/ovl/effect_258/nonmatchings/effect_258", func_801A4CF4);
 
