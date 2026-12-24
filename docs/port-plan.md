@@ -492,9 +492,11 @@ the ones the story needs in the summary.
    flushes the CPU's cache costs 35 µs there whatever its size (measured with 1 KB to 128 KB), which makes
    loading and fades look slower than they need be.
    The console's own numbers are in item 4: it keeps the full rate in everything tried. What is left from them:
-   the single long pictures at loads (up to 347 ms when the world map loads, 60 to 80 ms between rooms), and
-   `intro.ovl`, 73 to 99 ms a picture on the publisher's and Squaresoft's logos. That overlay also draws the staff
-   credits and the black and white pictures between them, which the console hasn't shown yet.
+   the single long pictures at loads (up to 347 ms when the world map loads, 60 to 80 ms between rooms). The
+   logos and the staff credits (`intro.ovl`) are fast enough: 8 to 11 ms of the 17 each vblank has, at 59 a second in
+   Azahar. The console's 73 to 99 ms were a quarter of a second's work added up, some 5 to 7 ms a vblank: the
+   intro never changes its display buffer, and the log took all of that for one picture. It now counts from VSync
+   to VSync there.
    Seventeen rooms of the other discs were timed too, those with the most models and the largest backgrounds
    among them. They take 4 to 18 ms, with one exception: room 976 on disc 4 takes 34 ms, 21 pictures a second. Its models draw each
    face twice, opaque and then as a glow on top, which makes some 530 draw calls. The renderer can't reorder

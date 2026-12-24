@@ -12,6 +12,9 @@
  *   game    everything else, the sound driver and other interrupts included
  *
  * and what is left is the wait for the vblank. busy is the four together.
+ *
+ * The intro draws on the picture it shows, and never changes the buffer. After a quarter of a second without
+ * a change, what counts is the time from one VSync to the next instead.
  */
 #include <3ds.h>
 #include <citro3d.h>
@@ -33,9 +36,9 @@ typedef struct {
     u32 pictures, spans, vblanks, over[3]; /* spans: the pictures, and vblanks when the display doesn't change */
 } Window;
 
-static Times now_picture;
-static Window second, beat;
-static u64 picture_start, second_start, beat_start;
+static Times now_picture, at_vsync; /* at_vsync: now_picture at the last VSync */
+static Window second, beat, steps;  /* steps: the picture's time, split at its VSyncs */
+static u64 picture_start, vsync_start, second_start, beat_start;
 static void *game; /* the game's thread */
 static int drawing, in_vsync;
 static PrintConsole foot;
@@ -100,23 +103,47 @@ static void add_window(Window *to, const Window *w) {
     to->vblanks += w->vblanks;
 }
 
-static void span_done(int pictures) {
+/* Adds one stretch of time. pictures: how many the game showed in it, 0 or 1. */
+static void add_span(Window *to, const Times *t, int pictures) {
     static const unsigned char limits[3] = {17, 34, 67};
     Window w;
-    u64 now = svcGetSystemTick();
     int i;
     memset(&w, 0, sizeof w);
     w.pictures = pictures;
     w.spans = 1;
-    now_picture.all = now - picture_start;
-    w.sum = w.worst = now_picture;
-    w.worst_busy = busy(&now_picture);
+    w.sum = w.worst = *t;
+    w.worst_busy = busy(t);
     for (i = 0; i < 3; i++) {
         w.over[i] = w.worst_busy > (u64)limits[i] * (SYSCLOCK_ARM11 / 1000);
     }
-    add_window(&second, &w);
+    add_window(to, &w);
+}
+
+/* The time since the last VSync or picture goes to steps. */
+static void step_done(u64 now) {
+    Times t;
+    int i;
+    t.all = now - vsync_start;
+    for (i = 0; i < PARTS; i++) {
+        t.part[i] = now_picture.part[i] - at_vsync.part[i];
+    }
+    add_span(&steps, &t, 0);
+    at_vsync = now_picture;
+    vsync_start = now;
+}
+
+static void next_picture(u64 now) {
     memset(&now_picture, 0, sizeof now_picture);
-    picture_start = now;
+    memset(&at_vsync, 0, sizeof at_vsync);
+    memset(&steps, 0, sizeof steps);
+    picture_start = vsync_start = now;
+}
+
+static void picture_done(void) {
+    u64 now = svcGetSystemTick();
+    now_picture.all = now - picture_start;
+    add_span(&second, &now_picture, 1);
+    next_picture(now);
 }
 
 /* --- the calls ------------------------------------------------------------------------------------ */
@@ -151,7 +178,7 @@ void *__wrap_PutDispEnv(short *env) {
     if (counts() && (env[0] != shown[0] || env[1] != shown[1])) {
         shown[0] = env[0];
         shown[1] = env[1];
-        span_done(1);
+        picture_done();
     }
     return __real_PutDispEnv(env);
 }
@@ -291,7 +318,7 @@ void ctr_perf_start(void) {
     consoleSelect(log);
     log_memory("at the start");
     game = getThreadLocalStorage();
-    picture_start = second_start = beat_start = svcGetSystemTick();
+    picture_start = vsync_start = second_start = beat_start = svcGetSystemTick();
 }
 
 void ctr_perf_vsync(void) {
@@ -302,8 +329,11 @@ void ctr_perf_vsync(void) {
     if (!counts()) {
         return;
     }
-    if (svcGetSystemTick() - picture_start > SYSCLOCK_ARM11 / 4) {
-        span_done(0);
+    now = svcGetSystemTick();
+    step_done(now);
+    if (now - picture_start > SYSCLOCK_ARM11 / 4) {
+        add_window(&second, &steps);
+        next_picture(now);
     }
     s = begin(OWN, 1);
     now = s.start;
