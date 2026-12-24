@@ -135,16 +135,16 @@ typedef struct {
     /** 0x04 */ u32 unk4;
     /** 0x08 */ u16 unk8;
     /** 0x0A */ u16 unkA;
-    /** 0x0C */ u32 unkC;
+    /** 0x0C */ EffectPrimUV unkC;
     /** 0x10 */ u16 unk10;
     /** 0x12 */ u16 unk12;
-    /** 0x14 */ u32 unk14;
+    /** 0x14 */ EffectPrimUV unk14;
     /** 0x18 */ u16 unk18;
     /** 0x1A */ u16 unk1A;
-    /** 0x1C */ u32 unk1C;
+    /** 0x1C */ EffectPrimUV unk1C;
     /** 0x20 */ u16 unk20;
     /** 0x22 */ u16 unk22;
-    /** 0x24 */ u32 unk24;
+    /** 0x24 */ EffectPrimUV unk24;
 } func_801A388C_packet;
 
 typedef struct {
@@ -164,15 +164,15 @@ typedef struct {
     /** 0x04 */ u32 unk4;
     /** 0x08 */ u16 unk8;
     /** 0x0A */ u16 unkA;
-    /** 0x0C */ u32 unkC;
+    /** 0x0C */ EffectPrimUV unkC;
     /** 0x10 */ u32 unk10;
     /** 0x14 */ u16 unk14;
     /** 0x16 */ u16 unk16;
-    /** 0x18 */ u32 unk18;
+    /** 0x18 */ EffectPrimUV unk18;
     /** 0x1C */ u32 unk1C;
     /** 0x20 */ u16 unk20;
     /** 0x22 */ u16 unk22;
-    /** 0x24 */ u32 unk24;
+    /** 0x24 */ EffectPrimUV unk24;
 } func_801A3F6C_packet;
 
 typedef struct {
@@ -194,19 +194,19 @@ typedef struct {
     /** 0x04 */ u32 unk4;
     /** 0x08 */ u16 unk8;
     /** 0x0A */ u16 unkA;
-    /** 0x0C */ u32 unkC;
+    /** 0x0C */ EffectPrimUV unkC;
     /** 0x10 */ u32 unk10;
     /** 0x14 */ u16 unk14;
     /** 0x16 */ u16 unk16;
-    /** 0x18 */ u32 unk18;
+    /** 0x18 */ EffectPrimUV unk18;
     /** 0x1C */ u32 unk1C;
     /** 0x20 */ u16 unk20;
     /** 0x22 */ u16 unk22;
-    /** 0x24 */ u32 unk24;
+    /** 0x24 */ EffectPrimUV unk24;
     /** 0x28 */ u32 unk28;
     /** 0x2C */ u16 unk2C;
     /** 0x2E */ u16 unk2E;
-    /** 0x30 */ u32 unk30;
+    /** 0x30 */ EffectPrimUV unk30;
 } func_801A4590_packet;
 
 #define FUNC_801A4CD8_SCREEN_WIDTH 320
@@ -1119,11 +1119,11 @@ void *func_801A388C(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
         gte_rtpt();
         setlen(p, 9);
         p->unk4 = rec->colour;
-        p->unkC = rec->uv0;
-        p->unk14 = rec->uv1;
+        p->unkC.word = rec->uv0;
+        p->unk14.word = rec->uv1;
         uv = rec->uv23;
-        p->unk1C = uv;
-        p->unk24 = uv >> 16;
+        p->unk1C.word = uv;
+        p->unk24.word = uv >> 16;
         gte_stflg(&arg0->unk34);
         if (arg0->unk34 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000)) {
             continue;
@@ -1170,35 +1170,35 @@ void *func_801A388C(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
             gte_dpcs();
             gte_strgb(&p->unk4);
         }
-        u0 = *(u8 *)&p->unkC + arg0->unkC;
-        u1 = *(u8 *)&p->unk14 + arg0->unkC;
-        u2 = *(u8 *)&p->unk1C + arg0->unkC;
-        u3 = *(u8 *)&p->unk24 + arg0->unkC;
+        u0 = p->unkC.byte[0] + arg0->unkC;
+        u1 = p->unk14.byte[0] + arg0->unkC;
+        u2 = p->unk1C.byte[0] + arg0->unkC;
+        u3 = p->unk24.byte[0] + arg0->unkC;
         if ((u0 | u1 | u2 | u3) >= 256) {
-            *(u8 *)&p->unkC = u0 - arg0->unk18.w;
-            *(u8 *)&p->unk14 = u1 - arg0->unk18.w;
-            *(u8 *)&p->unk1C = u2 - arg0->unk18.w;
-            *(u8 *)&p->unk24 = u3 - arg0->unk18.w;
+            p->unkC.byte[0] = u0 - arg0->unk18.w;
+            p->unk14.byte[0] = u1 - arg0->unk18.w;
+            p->unk1C.byte[0] = u2 - arg0->unk18.w;
+            p->unk24.byte[0] = u3 - arg0->unk18.w;
         } else {
-            *(u8 *)&p->unkC = u0;
-            *(u8 *)&p->unk14 = u1;
-            *(u8 *)&p->unk1C = u2;
-            *(u8 *)&p->unk24 = u3;
+            p->unkC.byte[0] = u0;
+            p->unk14.byte[0] = u1;
+            p->unk1C.byte[0] = u2;
+            p->unk24.byte[0] = u3;
         }
-        v0 = ((u8 *)&p->unkC)[1] + arg0->unkE;
-        v1 = ((u8 *)&p->unk14)[1] + arg0->unkE;
-        v2 = ((u8 *)&p->unk1C)[1] + arg0->unkE;
-        v3 = ((u8 *)&p->unk24)[1] + arg0->unkE;
+        v0 = p->unkC.byte[1] + arg0->unkE;
+        v1 = p->unk14.byte[1] + arg0->unkE;
+        v2 = p->unk1C.byte[1] + arg0->unkE;
+        v3 = p->unk24.byte[1] + arg0->unkE;
         if ((v0 | v1 | v2 | v3) >= 256) {
-            ((u8 *)&p->unkC)[1] = v0 - arg0->unk18.h;
-            ((u8 *)&p->unk14)[1] = v1 - arg0->unk18.h;
-            ((u8 *)&p->unk1C)[1] = v2 - arg0->unk18.h;
-            ((u8 *)&p->unk24)[1] = v3 - arg0->unk18.h;
+            p->unkC.byte[1] = v0 - arg0->unk18.h;
+            p->unk14.byte[1] = v1 - arg0->unk18.h;
+            p->unk1C.byte[1] = v2 - arg0->unk18.h;
+            p->unk24.byte[1] = v3 - arg0->unk18.h;
         } else {
-            ((u8 *)&p->unkC)[1] = v0;
-            ((u8 *)&p->unk14)[1] = v1;
-            ((u8 *)&p->unk1C)[1] = v2;
-            ((u8 *)&p->unk24)[1] = v3;
+            p->unkC.byte[1] = v0;
+            p->unk14.byte[1] = v1;
+            p->unk1C.byte[1] = v2;
+            p->unk24.byte[1] = v3;
         }
         poly = p;
         p++;
@@ -1259,9 +1259,9 @@ void *func_801A3F6C(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
         gte_rtpt();
         setlen(p, 9);
         p->unk4 = rec->unk0;
-        p->unkC = rec->unkC;
-        p->unk18 = rec->unk10;
-        p->unk24 = rec->unkA;
+        p->unkC.word = rec->unkC;
+        p->unk18.word = rec->unk10;
+        p->unk24.word = rec->unkA;
         gte_stflg(&arg0->unk34);
         if (arg0->unk34 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000)) {
             continue;
@@ -1302,29 +1302,29 @@ void *func_801A3F6C(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
             p->unk10 = rec->unk14;
             p->unk1C = rec->unk18;
         }
-        u0 = *(u8 *)&p->unkC + arg0->unkC;
-        u1 = *(u8 *)&p->unk18 + arg0->unkC;
-        u2 = *(u8 *)&p->unk24 + arg0->unkC;
+        u0 = p->unkC.byte[0] + arg0->unkC;
+        u1 = p->unk18.byte[0] + arg0->unkC;
+        u2 = p->unk24.byte[0] + arg0->unkC;
         if ((u0 | u1 | u2) >= 256) {
-            *(u8 *)&p->unkC = u0 - arg0->unk18.w;
-            *(u8 *)&p->unk18 = u1 - arg0->unk18.w;
-            *(u8 *)&p->unk24 = u2 - arg0->unk18.w;
+            p->unkC.byte[0] = u0 - arg0->unk18.w;
+            p->unk18.byte[0] = u1 - arg0->unk18.w;
+            p->unk24.byte[0] = u2 - arg0->unk18.w;
         } else {
-            *(u8 *)&p->unkC = u0;
-            *(u8 *)&p->unk18 = u1;
-            *(u8 *)&p->unk24 = u2;
+            p->unkC.byte[0] = u0;
+            p->unk18.byte[0] = u1;
+            p->unk24.byte[0] = u2;
         }
-        v0 = ((u8 *)&p->unkC)[1] + arg0->unkE;
-        v1 = ((u8 *)&p->unk18)[1] + arg0->unkE;
-        v2 = ((u8 *)&p->unk24)[1] + arg0->unkE;
+        v0 = p->unkC.byte[1] + arg0->unkE;
+        v1 = p->unk18.byte[1] + arg0->unkE;
+        v2 = p->unk24.byte[1] + arg0->unkE;
         if ((v0 | v1 | v2) >= 256) {
-            ((u8 *)&p->unkC)[1] = v0 - arg0->unk18.h;
-            ((u8 *)&p->unk18)[1] = v1 - arg0->unk18.h;
-            ((u8 *)&p->unk24)[1] = v2 - arg0->unk18.h;
+            p->unkC.byte[1] = v0 - arg0->unk18.h;
+            p->unk18.byte[1] = v1 - arg0->unk18.h;
+            p->unk24.byte[1] = v2 - arg0->unk18.h;
         } else {
-            ((u8 *)&p->unkC)[1] = v0;
-            ((u8 *)&p->unk18)[1] = v1;
-            ((u8 *)&p->unk24)[1] = v2;
+            p->unkC.byte[1] = v0;
+            p->unk18.byte[1] = v1;
+            p->unk24.byte[1] = v2;
         }
         poly = p;
         p++;
@@ -1394,11 +1394,11 @@ void *func_801A4590(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
         gte_rtpt();
         setlen(p, 12);
         p->unk4 = rec->unk0;
-        p->unkC = rec->unkC;
-        p->unk18 = rec->unk10;
+        p->unkC.word = rec->unkC;
+        p->unk18.word = rec->unk10;
         uv = rec->unk14;
-        p->unk24 = uv;
-        p->unk30 = uv >> 16;
+        p->unk24.word = uv;
+        p->unk30.word = uv >> 16;
         gte_stflg(&arg0->unk34);
         if (arg0->unk34 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000)) {
             continue;
@@ -1452,35 +1452,35 @@ void *func_801A4590(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
             p->unk1C = rec->unk1C;
             p->unk28 = rec->unk20;
         }
-        u0 = *(u8 *)&p->unkC + arg0->unkC;
-        u1 = *(u8 *)&p->unk18 + arg0->unkC;
-        u2 = *(u8 *)&p->unk24 + arg0->unkC;
-        u3 = *(u8 *)&p->unk30 + arg0->unkC;
+        u0 = p->unkC.byte[0] + arg0->unkC;
+        u1 = p->unk18.byte[0] + arg0->unkC;
+        u2 = p->unk24.byte[0] + arg0->unkC;
+        u3 = p->unk30.byte[0] + arg0->unkC;
         if ((u0 | u1 | u2 | u3) >= 256) {
-            *(u8 *)&p->unkC = u0 - arg0->unk18.w;
-            *(u8 *)&p->unk18 = u1 - arg0->unk18.w;
-            *(u8 *)&p->unk24 = u2 - arg0->unk18.w;
-            *(u8 *)&p->unk30 = u3 - arg0->unk18.w;
+            p->unkC.byte[0] = u0 - arg0->unk18.w;
+            p->unk18.byte[0] = u1 - arg0->unk18.w;
+            p->unk24.byte[0] = u2 - arg0->unk18.w;
+            p->unk30.byte[0] = u3 - arg0->unk18.w;
         } else {
-            *(u8 *)&p->unkC = u0;
-            *(u8 *)&p->unk18 = u1;
-            *(u8 *)&p->unk24 = u2;
-            *(u8 *)&p->unk30 = u3;
+            p->unkC.byte[0] = u0;
+            p->unk18.byte[0] = u1;
+            p->unk24.byte[0] = u2;
+            p->unk30.byte[0] = u3;
         }
-        v0 = ((u8 *)&p->unkC)[1] + arg0->unkE;
-        v1 = ((u8 *)&p->unk18)[1] + arg0->unkE;
-        v2 = ((u8 *)&p->unk24)[1] + arg0->unkE;
-        v3 = ((u8 *)&p->unk30)[1] + arg0->unkE;
+        v0 = p->unkC.byte[1] + arg0->unkE;
+        v1 = p->unk18.byte[1] + arg0->unkE;
+        v2 = p->unk24.byte[1] + arg0->unkE;
+        v3 = p->unk30.byte[1] + arg0->unkE;
         if ((v0 | v1 | v2 | v3) >= 256) {
-            ((u8 *)&p->unkC)[1] = v0 - arg0->unk18.h;
-            ((u8 *)&p->unk18)[1] = v1 - arg0->unk18.h;
-            ((u8 *)&p->unk24)[1] = v2 - arg0->unk18.h;
-            ((u8 *)&p->unk30)[1] = v3 - arg0->unk18.h;
+            p->unkC.byte[1] = v0 - arg0->unk18.h;
+            p->unk18.byte[1] = v1 - arg0->unk18.h;
+            p->unk24.byte[1] = v2 - arg0->unk18.h;
+            p->unk30.byte[1] = v3 - arg0->unk18.h;
         } else {
-            ((u8 *)&p->unkC)[1] = v0;
-            ((u8 *)&p->unk18)[1] = v1;
-            ((u8 *)&p->unk24)[1] = v2;
-            ((u8 *)&p->unk30)[1] = v3;
+            p->unkC.byte[1] = v0;
+            p->unk18.byte[1] = v1;
+            p->unk24.byte[1] = v2;
+            p->unk30.byte[1] = v3;
         }
         poly = p;
         p++;
@@ -2153,11 +2153,11 @@ s32 func_801A663C(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
         gte_rtpt();
         setlen(p, 9);
         p->unk4 = arg0->unk08.word;
-        p->unkC = rec->uv0;
-        p->unk14 = rec->uv1;
+        p->unkC.word = rec->uv0;
+        p->unk14.word = rec->uv1;
         uv = rec->uv23;
-        p->unk1C = uv;
-        p->unk24 = uv >> 16;
+        p->unk1C.word = uv;
+        p->unk24.word = uv >> 16;
         gte_stflg(&arg0->unk30);
         if (arg0->unk30 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000)) {
             continue;
