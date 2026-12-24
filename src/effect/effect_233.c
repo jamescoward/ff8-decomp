@@ -2189,7 +2189,8 @@ void func_801A49D4(void) {
     i = entry->unk94.vx + parent->unk94.vx;
     distance = target->unk94.vx - i;
     distance *= distance;
-    distance += (target->unk94.vz - value) * (target->unk94.vz - value);
+    z = target->unk94.vz - value;
+    distance += z * z;
     distance = SquareRoot0(distance);
     heights = entry->unkB8[1].ptr;
     distances = heights + 48;

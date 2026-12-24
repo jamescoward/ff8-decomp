@@ -24,6 +24,25 @@
 #include "peripherals/vibration.h"
 #include "battle/bc_object14.h"
 
+#define FUNC_80198084_MODE 0xE1000040
+#define FUNC_80198084_CODE_GT4 0x3C000000
+#define FUNC_80198084_CODE_G2 0x52000000
+#define FUNC_80198084_FLAG_1 0x1
+#define FUNC_80198084_FLAG_8000 0x8000
+
+// A draw mode packet and a gouraud line in one.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ s32 unk14;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+} func_80198084_line;
+
 typedef struct {
     /** 0x00 */ u8 pad0[0x60];
     /** 0x60 */ s32 unk60;
@@ -2930,7 +2949,139 @@ void func_80198074(void) {
 void func_8019807C(void) {
 }
 
+#ifdef NON_MATCHING
+void func_80198084(void) {
+    u16 *args;
+    func_80198084_block *block;
+    func_80198084_column *column;
+    func_80198084_line *line;
+    POLY_GT4 *poly;
+    u32 page;
+    s32 angle;
+    s32 angleStep;
+    s32 size;
+    s32 sizeStep;
+    s32 range;
+    s32 accel;
+    s32 accelRange;
+    s32 speed;
+    s32 bright;
+    s32 dark;
+    s32 colour;
+    s32 y;
+    s32 x;
+    s32 i;
+    s32 j;
+
+    if (D_801C3BF0->unkB8[1].blockPtr == NULL) {
+        args = (u16 *)D_801C3BF0->unkB8[0].ptr;
+        page = (args[0] & 0xFC0) >> 6;
+        D_801C3BF0->unkB8[2].word = page | ((args[1] & 0x100) >> 4) | 0x100;
+        block = func_80191604(sizeof(func_80198084_block));
+        D_801C3BF0->unkB8[1].blockPtr = block;
+        block->unk0 = 0;
+        angle = args[4];
+        angleStep = args[5];
+        size = args[2];
+        sizeStep = args[3];
+        range = args[6];
+        accel = args[7];
+        accelRange = args[8];
+        speed = args[9];
+        column = block->unk10;
+        for (i = 0; i < FUNC_80198084_COUNT; i++) {
+            column->unk0 = 0;
+            y = (size * rsin(angle)) >> 12;
+            angle += angleStep;
+            y += func_80191674(range);
+            column->unk4 = y + size + speed;
+            column->unk6 = accel + func_80191674(accelRange);
+            column->unk10 = 0;
+            *(s32 *)&column->unkC = 0; // the original clears both halves at once
+            size += sizeStep;
+            column->unk8 = 0xE000;
+            column++;
+        }
+    }
+    func_80026CF0();
+    args = (u16 *)D_801C3BF0->unkB8[0].ptr;
+    block = D_801C3BF0->unkB8[1].blockPtr;
+    D_801C3BD4->unk60 = args[10] << 8;
+    D_801C3BD4->unk64.word = D_801C3BF0->unkB8[2].word;
+    D_801C3BD4->unk68 = (D_801C3BF0->unk8C.pad & (D_801C3BF0_STRUCT_UNK92_FLAG_20 | D_801C3BF0_STRUCT_UNK92_FLAG_40)) | FUNC_80198084_MODE;
+    y = block->unk0;
+    if (y >= 15) {
+        y = 15;
+    }
+    y <<= 3;
+    bright = y + 128;
+    dark = 128 - y;
+    dark = (dark << 8) | (dark << 16);
+    column = block->unk10;
+    D_801C3BD4->unk70 = bright | (dark | FUNC_80198084_CODE_GT4);
+    D_801C3BD4->unk74 = 0x808080;
+    poly = (POLY_GT4 *)D_801C3BDC->unk7C;
+    for (i = 0; i < 5; i++) {
+        for (j = 0; j < 64; j++) {
+            if (D_801C3BD8->unk45 == 0) {
+                column->unk4 += column->unk6;
+                column->unk8 += column->unk4;
+                y = column->unk8;
+                if (y >= D_801C3BD4->unk60) {
+                    column->unk0 = FUNC_80198084_FLAG_1;
+                    column->unkC = column->unk4;
+                    if (y >= D_801C3BD4->unk60 + 0x10000) {
+                        column->unk0 |= FUNC_80198084_FLAG_8000;
+                    }
+                }
+                column->unkC += column->unkE;
+                column->unk10 += column->unkC;
+            }
+            if (!(column->unk0 & FUNC_80198084_FLAG_8000)) {
+                setlen(poly, 12);
+                poly->tpage = D_801C3BD4->unk64.word + i;
+                *(s32 *)&poly->r0 = *(s32 *)&poly->r1 = D_801C3BD4->unk70;
+                x = i * 64 + j;
+                colour = D_801C3BD4->unk74;
+                poly->x0 = poly->x2 = x;
+                poly->x1 = poly->x3 = x + 1;
+                *(s32 *)&poly->r2 = *(s32 *)&poly->r3 = colour;
+                y = column->unk10 >> 8;
+                poly->y0 = poly->y1 = y;
+                y = column->unk8 >> 8;
+                poly->u1 = poly->u3 = j + 1;
+                poly->u0 = poly->u2 = j;
+                poly->v0 = poly->v1 = 0;
+                poly->v2 = poly->v3 = 224;
+                poly->y2 = poly->y3 = y;
+                AddPrim(D_801C3BD8->unk4C, poly);
+                poly++;
+                if (column->unk0 & FUNC_80198084_FLAG_1) {
+                    line = (func_80198084_line *)poly;
+                    setlen(line, 6);
+                    line->unk8 = 0;
+                    line->unk4 = D_801C3BD4->unk68;
+                    line->unkC = FUNC_80198084_CODE_G2;
+                    line->unk14 = 0xFFFF00;
+                    line->unk10 = line->unk18 = x;
+                    y = column->unk10 >> 8;
+                    line->unk12 = y - 128;
+                    line->unk1A = y;
+                    AddPrim(D_801C3BD8->unk4C, line);
+                    poly = (POLY_GT4 *)(line + 1);
+                }
+            }
+            column++;
+        }
+    }
+    D_801C3BDC->unk7C = (s32)poly;
+    if (D_801C3BD8->unk45 == 0) {
+        block->unk0++;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_203/nonmatchings/effect_203", func_80198084);
+#endif
 
 void func_80198510(void) {
 }

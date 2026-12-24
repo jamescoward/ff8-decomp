@@ -40,6 +40,7 @@
 #define FUNC_80191A14_MASK_FF 0xFF
 #define FUNC_80191A14_MASK_2FFFFFF 0x2FFFFFF
 #define FUNC_80191A14_VALUE_2C000000 0x2C000000
+#define FUNC_80199C20_CODE_FT4 0x2C000000
 #define FUNC_80191B4C_COUNT 12
 #define FUNC_80191EC0_FLAG_8000 0x8000
 #define FUNC_801926D8_MAX 10000
@@ -3205,7 +3206,42 @@ void func_801996E0(void) {
 
 INCLUDE_ASM("asm/ovl/effect_202/nonmatchings/effect_202", func_801998BC);
 
+#ifdef NON_MATCHING
+void func_80199C20(void) {
+    POLY_FT4 *poly = (POLY_FT4 *)D_801BBE08->unk7C;
+    D_801BBE1C_Struct *entry = D_801BBE1C;
+    s16 *args = entry->unkB8[0].ptr;
+    s32 depth;
+    s32 width;
+    s32 height;
+    s32 u;
+    s32 v;
+
+    setlen(poly, 9);
+    *(s32 *)&poly->r0 = entry->unkCC | FUNC_80199C20_CODE_FT4;
+    poly->tpage = entry->unk8C.pad;
+    poly->clut = entry->unk94.pad;
+    func_80192BF8();
+    depth = RotTransPers(&D_801BBF2C.sv[0], (s32 *)&D_801BBE00->unkD0, &D_801BBE00->unkF0.pointers.unkC,
+                         &D_801BBE00->unkF0.pointers.unkC) >> 4;
+    width = args[2] / 2;
+    height = args[3] / 2;
+    poly->x0 = poly->x2 = D_801BBE00->unkD0.sv.vx - width;
+    poly->x1 = poly->x3 = D_801BBE00->unkD0.sv.vx + width;
+    poly->y0 = poly->y1 = D_801BBE00->unkD0.sv.vy - height;
+    poly->y2 = poly->y3 = D_801BBE00->unkD0.sv.vy + height;
+    u = args[0];
+    v = args[1];
+    poly->u0 = poly->u2 = u;
+    poly->v0 = poly->v1 = v;
+    poly->u1 = poly->u3 = u + width * 2;
+    poly->v2 = poly->v3 = v + height * 2;
+    AddPrim(D_801BBE04->unk4C + depth, poly);
+    D_801BBE08->unk7C = (s32)(poly + 1);
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_202/nonmatchings/effect_202", func_80199C20);
+#endif
 
 void func_80199D98(void) {
 }
