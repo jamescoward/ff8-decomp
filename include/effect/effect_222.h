@@ -188,6 +188,8 @@ typedef struct {
     /** 0x120 */ s32 unk120[D_800EF2D0_COUNT][2];
     /** 0x158 */ u8 pad158[0x10];
     /** 0x168 */ s32 unk168[D_801C7AAC_STRUCT_UNK168_COUNT];
+    /** 0x174 */ u8 unk174[6];
+    /** 0x17A */ s8 unk17A;
 } D_801C7AAC_Struct;
 
 #define D_801C7AAC_STRUCT_UNK4E_FLAG_4 0x4

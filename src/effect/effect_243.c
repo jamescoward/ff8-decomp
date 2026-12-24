@@ -252,12 +252,6 @@ typedef union {
     MATRIX *mtx;
 } func_801ACAC8_parent;
 
-// The match needs one local for both the graphics buffer and the matrix copied from; with two, the registers differ.
-typedef union {
-    BattleGfx *gfx;
-    MATRIX *matrix;
-} func_801A0BAC_src;
-
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 void func_800B7D20(s32 arg0); // bc_object10.h clashes here in the same way
@@ -314,7 +308,6 @@ void func_801A6E84(void);
 void func_801A45AC(s16 *arg0);
 void func_801A510C(u32 arg0);
 void func_801A5744(void);
-static void func_801A6E84(void);
 static void func_801A80AC(s32 arg0);
 static s32 func_801ABDFC(void);
 static s32 func_801ABE88(s32 arg0);
@@ -3368,7 +3361,7 @@ void func_801A6DE8(void) {
 void func_801A6E7C(void) {
 }
 
-static void func_801A6E84(void) {
+void func_801A6E84(void) {
     u8 *list; // The match needs the local; indexing D_801CD008 directly changes the registers.
 
     D_801CCF5C->unk0 = 0;
