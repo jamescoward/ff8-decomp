@@ -23,6 +23,8 @@ typedef struct {
     /** 0x20 */ s16 unk20;
 } D_801B0E14_Node;
 
+static void func_80197984(MATRIX *arg0);
+
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80190000);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80190288);
@@ -162,7 +164,11 @@ static void func_80197958(s32 (*arg0)(D_801B0E14_Node *)) {
     task->unkE = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80197984);
+static void func_80197984(MATRIX *arg0) {
+    // The first eight elements are cleared as four packed words.
+    *(s32 *)&arg0->m[0][0] = *(s32 *)&arg0->m[0][2] = *(s32 *)&arg0->m[1][1] = *(s32 *)&arg0->m[2][0] = 0;
+    arg0->m[0][0] = arg0->m[1][1] = arg0->m[2][2] = ONE;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801979A8);
 
