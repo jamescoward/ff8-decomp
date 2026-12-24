@@ -377,10 +377,24 @@ typedef struct {
 #define D_801B3654_COUNT 4
 #define D_801B3654_WORDS_COUNT 8
 
+typedef struct {
+    /** 0x00 */ u32 *unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ u8 *unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ func_800BB1B4_arg1 unk10;
+    /** 0x3C */ u8 pad3C[0x14];
+    /** 0x50 */ DRAWENV unk50;
+    /** 0xAC */ DR_ENV unkAC;
+    /** 0xEC */ u32 unkEC[0x400];
+    /** 0x10EC */ u8 unk10EC[0x4B00];
+} func_801A1750_arg0;
+
 typedef union {
     s32 word;
     u8 *ptr;
     func_800BB368_out *structPtr;
+    func_801A1750_arg0 *func_801A1750Ptr;
 } D_801B3530_Struct_Unk74;
 
 typedef union {
@@ -471,6 +485,7 @@ typedef union {
 } D_801B3654_Struct;
 
 typedef union {
+    SVECTOR sv;
     MATRIX mtx;
     u8 bytes[sizeof(MATRIX)];
     s32 words[sizeof(MATRIX) / sizeof(s32)];
@@ -570,6 +585,7 @@ typedef struct {
     /** 0x24 */ s16 unk24;
     /** 0x26 */ u8 pad26[0x6];
     /** 0x2C */ u32 *unk2C;
+    /** 0x30 */ s16 unk30;
 } D_801B353C_Struct;
 
 typedef struct {

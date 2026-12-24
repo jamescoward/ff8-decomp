@@ -285,6 +285,7 @@ MATRIX *func_801A1440(SVECTOR *arg0, s32 arg1);
 s32 func_801A1674(s32 arg0);
 s32 func_801A16CC(s32 arg0);
 static s32 *func_801A16FC(s32 arg0);
+void func_801A1750(func_801A1750_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2);
 D_801B3544_Struct_UnkD0 *func_801A19BC(s32 arg0);
 MATRIX *func_801A244C(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX *arg3);
 s32 func_801A26D0(VECTOR *arg0, MATRIX *arg1);
@@ -5739,7 +5740,27 @@ void func_801AD000(void) {
     D_801B3548 += 4;
 }
 
-INCLUDE_ASM("asm/ovl/effect_233/nonmatchings/effect_233", func_801AD018);
+void func_801AD018(void) {
+    func_801A1750_arg0 *work;
+    func_800BB368_out **vertices; // the match needs the store through a pointer
+
+    if (D_801B353C->unk30 == 0) {
+        D_801B3528->unkD0.sv.vx = D_801B3548[1];
+        D_801B3528->unkD0.sv.vy = D_801B3548[2];
+        work = D_801B3530->unk74.func_801A1750Ptr;
+        work->unk0 = NULL;
+        work->unk4 = 0;
+        work->unk0 = D_801B3530->unk74.func_801A1750Ptr->unkEC;
+        work->unk8 = D_801B3530->unk74.func_801A1750Ptr->unk10EC;
+        work->unkC = sizeof(func_801A1750_arg0);
+        D_801B3544->unkB8[3].word = sizeof(func_801A1750_arg0);
+        func_801A1604(work->unkC);
+        vertices = &work->unk10.unk04;
+        *vertices = D_801B3530->unk74.structPtr;
+        func_801A1750(work, &D_801B3544->unk94, &D_801B3544->unk8C);
+    }
+    D_801B3548 += 3;
+}
 
 void func_801AD114(void) {
     D_801B3548 += 5;
