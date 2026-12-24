@@ -4,6 +4,9 @@
 #include "common.h"
 #include "battle/bc_object15.h"
 #include "battle/bc_object9.h"
+#include "effect/lib/tint.h"
+
+extern EffectTintStep D_801D027C[];
 
 extern func_800B2A84_List D_801D0810;
 

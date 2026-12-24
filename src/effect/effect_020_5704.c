@@ -2,7 +2,9 @@
 #include "effect.h"
 #include "effect/lib/entity.h"
 #include "effect/lib/step.h"
+#include "effect/effect_020_2830.h"
 #include "effect/effect_020_5704.h"
+#include "battle/bc_object12b.h"
 #include "psxsdk/libc.h"
 
 #define EFFECT_TINT_MAX 0x400
@@ -23,6 +25,22 @@ typedef struct {
     /** 0x4C */ s32 *unk4C;
 } func_801A5AD4_arg0;
 
+// EffectEntity has bytes at 0x60 and a pointer at 0x70, where this entity keeps a vector and a
+// counter.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x60];
+    /** 0x60 */ SVECTOR unk60;
+    /** 0x68 */ u8 pad68[0x70 - 0x68];
+    /** 0x70 */ s16 unk70;
+} func_801A6558_arg0;
+
+// EffectEntity has an SVECTOR at 0x30, where a func_801A2B3C task keeps a pointer in the second half.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x34];
+    /** 0x34 */ EffectTintStep *unk34;
+    /** 0x38 */ s16 unk38;
+} func_801A6558_task;
+
 static void func_801A585C(EffectEntity *entity);
 void func_801A58A8(EffectEntity *entity);
 void func_801A5910(EffectEntity *entity);
@@ -34,6 +52,8 @@ static void func_801A5AD4(func_801A5AD4_arg0 *arg0);
 static void func_801A5B2C(func_801A5AD4_arg0 *arg0);
 static void func_801A5E40(EffectEntity *entity);
 static void func_801A5E6C(EffectEntity *entity);
+void func_801A6130(EffectEntity *entity);
+static void func_801A6558(EffectEntity *entity);
 s32 func_801A66D0(EffectEntity *entity);
 static void func_801A6784(EffectEntity *entity);
 static void func_801A67D4(EffectEntity *entity);
@@ -183,7 +203,23 @@ INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A6130);
 
 INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A6498);
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A6558);
+static void func_801A6558(EffectEntity *entity) {
+    func_801A6558_arg0 *script = (func_801A6558_arg0 *)entity;
+    func_801A6558_task *task;
+
+    if (entity->unk024 >= 34) {
+        task = effectSpawnTask(&D_801D05A0, func_801A2B3C, 0x40, entity);
+        task->unk34 = D_801D027C;
+        task->unk38 = 1;
+        script->unk60.vx = 288;
+        script->unk60.vy = -320;
+        script->unk60.vz = 32;
+        func_800C2AB0(&D_800EF2D0[6], 12);
+        script->unk70 = 24;
+        entity->pc++;
+    }
+    func_801A6130(entity);
+}
 
 INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A6600);
 
