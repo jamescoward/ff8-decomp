@@ -253,7 +253,7 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_801A8918_vector;
 
-// The match needs one local for the file, the counter and the vectors written; with separate ones, the registers differ.
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801D9470_Struct *file;
     s32 word;
@@ -2307,7 +2307,7 @@ void func_801A3FC0(void) {
     EffectMesh *mesh;
     func_800BB1B4_arg1 *arg;
     s16 *args;
-    s32 size; // The match needs one local for the size, the joint, the colour and the ordering table.
+    s32 size; // The match needs one local for the size, the joint and the colour.
     s32 base;
     s32 red;
     s32 delta;
@@ -2367,8 +2367,7 @@ void func_801A3FC0(void) {
     mesh = &model->unk30;
     arg = &model->unk40.arg;
     arg->unk04 = D_801D99DC->unk74.structPtr;
-    size = (s32)D_801D99D8->unk4C;
-    D_801D99DC->unk7C = func_800BB1B4(mesh, arg, (u32 *)size, 4, D_801D99DC->unk7C);
+    D_801D99DC->unk7C = func_800BB1B4(mesh, arg, D_801D99D8->unk4C, 4, D_801D99DC->unk7C);
 }
 #else
 INCLUDE_ASM("asm/ovl/effect_232/nonmatchings/effect_232", func_801A3FC0);
@@ -3017,7 +3016,6 @@ void func_801A68E8(void) {
     block->unk2 = index + 1;
     index %= block->unk0;
     block->unk8 = source->unk18.bytes[0];
-    // The match needs the byte offset added first; indexing unk10 adds the header size to the index instead.
     record = GET_OFFSET(D_801D99F0_Struct_UnkB8_Struct, block, index * sizeof(D_801D99D4_Struct_Unk44))->unk10;
     record->unk0 = 1;
     record->unk2 = 0;

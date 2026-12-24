@@ -287,7 +287,7 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_8019B33C_vector;
 
-// The match needs one local for the file, the counter and the vectors written; with separate ones, the registers differ.
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801B43FC_Struct *file;
     s32 word;
@@ -2703,6 +2703,7 @@ void func_8019593C(u32 arg0, u32 arg1, CVECTOR *arg2) {
     u32 inner;
     u32 outer;
 
+    // The original loads the colour register straight from a register, for which the SDK has no macro.
     gte_ldrgb(&code);
     D_801B4960->unkD0.words[4] = (arg0 & FUNC_8019593C_MASK_2FFFFFF) | FUNC_8019593C_VALUE_38000000;
     D_801B4960->unkD0.words[5] = (arg1 & FUNC_8019593C_MASK_2FFFFFF) | FUNC_8019593C_VALUE_38000000;
@@ -2796,9 +2797,9 @@ void func_80195BEC(void) {
 #ifdef NON_MATCHING
 void func_80195BF4(void) {
     s16 *args;
-    s16 *half;
     s32 value;
     DRAWENV *source;
+    DRAWENV *env;
     DR_ENV *prim;
     u32 *ot;
     s32 *dst;
@@ -2816,11 +2817,10 @@ void func_80195BF4(void) {
     value = (((func_80195BF4_view *)&D_800E3F78)->unk0 + 1) & 1;
     D_801B4960->unk64.word = args[1];
     source = &D_800FA508[value];
-    // The match needs one local for both the values read and the DRAWENV copied to.
     args = D_801B4968->unk74.halfPtr;
     dst = (s32 *)args;
     src = (s32 *)source;
-    // Only the first seven words of the DRAWENV are copied. Indexing them breaks the match.
+    // Only the first seven words of the DRAWENV are copied.
     *dst++ = *src++;
     *dst++ = *src++;
     *dst++ = *src++;
@@ -2828,19 +2828,20 @@ void func_80195BF4(void) {
     *dst++ = *src++;
     *dst++ = *src++;
     *dst++ = *src++;
-    half = (s16 *)(dst - FUNC_80195BF4_WORDS_COUNT);
+    env = (DRAWENV *)(dst - FUNC_80195BF4_WORDS_COUNT);
     source = (DRAWENV *)(src - FUNC_80195BF4_WORDS_COUNT);
     prim = D_801B497C->unkB8[1].blockPtr[D_801B4964->unk40.bytes[1]].unk0;
-    half[0] = half[4] = D_801B4960->unk60;
-    half[1] = half[5] = D_801B4960->unk64.word;
-    ((s32 *)half)[1] = FUNC_80195BF4_CLIP_SIZE;
-    ((s32 *)half)[6] = FUNC_80195BF4_BACKGROUND;
-    SetDrawEnv(&prim[0], (DRAWENV *)half);
+    env->clip.x = env->ofs[0] = D_801B4960->unk60;
+    env->clip.y = env->ofs[1] = D_801B4960->unk64.word;
+    *(s32 *)&env->clip.w = FUNC_80195BF4_CLIP_SIZE;
+    *(s32 *)&env->isbg = FUNC_80195BF4_BACKGROUND;
+    SetDrawEnv(&prim[0], env);
     SetDrawEnv(&prim[1], source);
     ot = D_801B4964->unk4C;
     AddPrim(&ot[4], &prim[1]);
     AddPrim(&ot[4368], &prim[0]);
-    value = ((D_801B4960->unk60 & FUNC_80195BF4_MASK_3C0) >> 6) | ((D_801B4960->unk64.word & FUNC_80195BF4_FLAG_100) >> 4);
+    value = ((D_801B4960->unk60 & FUNC_80195BF4_MASK_3C0) >> 6) |
+            ((D_801B4960->unk64.word & FUNC_80195BF4_FLAG_100) >> 4);
     D_801B4960->unk80 = value | D_801B497C->unk8C.pad | FUNC_80195BF4_FLAG_100;
     poly = (POLY_FT4 *)D_801B4968->unk7C;
     x = D_801B497C->unk94.vx;

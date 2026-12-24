@@ -9,6 +9,7 @@
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "effect.h"
+#include "effect/lib/emit.h"
 #include "effect/lib/fill.h"
 #include "effect/lib/func_801A0020.h"
 #include "effect/lib/pose.h"
@@ -113,7 +114,8 @@ s32 func_801A3058(func_801A3058_arg0 *arg0) {
         } else {
             work->unk20.depth = ((time - 5) << 12) / 15;
         }
-        work->unk20.flags = 0xF0;
+        work->unk20.flags =
+            EFFECT_EMIT_TWO_SIDED | EFFECT_EMIT_G_TWO_SIDED | EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
         work->unk20.unk018 = -arg0->unkE / 8;
         for (j = 0; j < 16; j++) {
             shard = &arg0->unk10[j];

@@ -37,6 +37,11 @@ typedef union {
     D_801BBE08_Struct_Unk74_Vertex *vertex;
 } func_80198E78_data;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC0];
+    /** 0xC0 */ D_801BBE00_Struct_Unk20 unkC0[2];
+} func_801966B0_view;
+
 typedef union {
     s32 word;
     s16 *ptr;
@@ -48,7 +53,7 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_8019BE7C_vector;
 
-// The match needs one local for the file, the counter and the vectors written; with separate ones, the registers differ.
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801BB89C_Struct *file;
     s32 word;
@@ -133,6 +138,11 @@ typedef union {
 #define FUNC_8019E9FC_COUNT 4
 #define FUNC_8019EFD4_VALUE_3 3
 #define FUNC_8019FD4C_COUNT 128
+
+typedef struct {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ s16 unk4;
+} func_801962C0_point;
 
 typedef union {
     s32 word;
@@ -2844,6 +2854,7 @@ void func_80195D8C(u32 arg0, u32 arg1, CVECTOR *arg2) {
     u32 inner;
     u32 outer;
 
+    // The original loads the colour register straight from a register, for which the SDK has no macro.
     gte_ldrgb(&code);
     D_801BBE00->unkD0.words[4] = (arg0 & FUNC_80195D8C_MASK_2FFFFFF) | FUNC_80195D8C_VALUE_38000000;
     D_801BBE00->unkD0.words[5] = (arg1 & FUNC_80195D8C_MASK_2FFFFFF) | FUNC_80195D8C_VALUE_38000000;
@@ -2963,7 +2974,7 @@ INCLUDE_ASM("asm/ovl/effect_202/nonmatchings/effect_202", func_801960B8);
 
 #ifdef NON_MATCHING
 void func_801962C0(void) {
-    s32 *xy;
+    func_801962C0_point *point;
     func_801962C0_depth depth;
     POLY_FT4 *poly;
     POLY_FT4 *poly2;
@@ -2974,8 +2985,7 @@ void func_801962C0(void) {
     s32 v;
     s32 i;
 
-    xy = D_801BBE1C->unkB8[0].wordPtr;
-    depth.word = *(s16 *)xy;
+    depth.word = D_801BBE1C->unkB8[0].ptr[0];
     func_80191D70(depth.word);
     D_801BBE00->unk68.word = D_801BBE00->unkF0.fields.unkC.word;
     D_801BBE00->unk6C = func_80191DE8(depth.word);
@@ -2985,7 +2995,7 @@ void func_801962C0(void) {
         D_801BBE00->unk64.word = -1;
     }
     func_80192F44();
-    xy = D_801BBE08->unk74.wordPtr;
+    point = (func_801962C0_point *)D_801BBE08->unk74.structPtr;
     D_801BBE00->unkC0.sv.vz = 2048;
     step = D_801BBE1C->unk94.vz;
     angle = D_801BBE1C->unk94.vy << 4;
@@ -2993,18 +3003,21 @@ void func_801962C0(void) {
     for (i = 0; i < 127; i++) {
         D_801BBE00->unkC0.sv.vy = (rsin(angle) * radius) >> 12;
         D_801BBE00->unkC0.sv.vx = -2032;
-        *(s16 *)&xy[1] = RotTransPers(&D_801BBE00->unkC0.sv, &xy[0], &D_801BBE00->unkF0.fields.unk8, &D_801BBE00->unkF0.fields.unkC.word);
+        point[0].unk4 = RotTransPers(&D_801BBE00->unkC0.sv, &point[0].unk0, &D_801BBE00->unkF0.fields.unk8,
+                                     &D_801BBE00->unkF0.fields.unkC.word);
         D_801BBE00->unkC0.sv.vx = 0;
-        *(s16 *)&xy[3] = RotTransPers(&D_801BBE00->unkC0.sv, &xy[2], &D_801BBE00->unkF0.fields.unk8, &D_801BBE00->unkF0.fields.unkC.word);
+        point[1].unk4 = RotTransPers(&D_801BBE00->unkC0.sv, &point[1].unk0, &D_801BBE00->unkF0.fields.unk8,
+                                     &D_801BBE00->unkF0.fields.unkC.word);
         D_801BBE00->unkC0.sv.vx = 2032;
-        *(s16 *)&xy[5] = RotTransPers(&D_801BBE00->unkC0.sv, &xy[4], &D_801BBE00->unkF0.fields.unk8, &D_801BBE00->unkF0.fields.unkC.word);
-        xy += 6;
+        point[2].unk4 = RotTransPers(&D_801BBE00->unkC0.sv, &point[2].unk0, &D_801BBE00->unkF0.fields.unk8,
+                                     &D_801BBE00->unkF0.fields.unkC.word);
+        point += 3;
         D_801BBE00->unkC0.sv.vz -= 32;
         angle += step;
     }
     v = 1;
     poly = (POLY_FT4 *)D_801BBE08->unk7C;
-    xy = D_801BBE08->unk74.wordPtr;
+    point = (func_801962C0_point *)D_801BBE08->unk74.structPtr;
     color = D_801BBE1C->unkCC | FUNC_80191A14_VALUE_2C000000;
     for (i = 0; i < 126; i++) {
         setlen(poly, 9);
@@ -3019,19 +3032,19 @@ void func_801962C0(void) {
         poly2->u1 = poly2->u3 = 127;
         poly->v0 = poly->v1 = poly2->v0 = poly2->v1 = v;
         poly->v2 = poly->v3 = poly2->v2 = poly2->v3 = v + 2;
-        *(s32 *)&poly->x0 = xy[0];
-        *(s32 *)&poly->x1 = xy[2];
-        *(s32 *)&poly->x2 = xy[6];
-        *(s32 *)&poly->x3 = xy[8];
-        *(s32 *)&poly2->x0 = xy[4];
-        *(s32 *)&poly2->x1 = xy[2];
-        *(s32 *)&poly2->x2 = xy[10];
-        *(s32 *)&poly2->x3 = xy[8];
+        *(s32 *)&poly->x0 = point[0].unk0;
+        *(s32 *)&poly->x1 = point[1].unk0;
+        *(s32 *)&poly->x2 = point[3].unk0;
+        *(s32 *)&poly->x3 = point[4].unk0;
+        *(s32 *)&poly2->x0 = point[2].unk0;
+        *(s32 *)&poly2->x1 = point[1].unk0;
+        *(s32 *)&poly2->x2 = point[5].unk0;
+        *(s32 *)&poly2->x3 = point[4].unk0;
         if (D_801BBE00->unk64.word < 0) {
-            depth.word = *(s16 *)&xy[1] + *(s16 *)&xy[3] + *(s16 *)&xy[7] + *(s16 *)&xy[9];
+            depth.word = point[0].unk4 + point[1].unk4 + point[3].unk4 + point[4].unk4;
             depth.word = (depth.word / 4 >> 2) * sizeof(u32);
             AddPrim(GET_OFFSET(u32, D_801BBE04->unk4C, depth.word), poly);
-            depth.word = *(s16 *)&xy[3] + *(s16 *)&xy[5] + *(s16 *)&xy[9] + *(s16 *)&xy[11];
+            depth.word = point[1].unk4 + point[2].unk4 + point[4].unk4 + point[5].unk4;
             depth.word = (depth.word / 4 >> 2) * sizeof(u32);
             AddPrim(GET_OFFSET(u32, D_801BBE04->unk4C, depth.word), poly2);
         } else {
@@ -3041,7 +3054,7 @@ void func_801962C0(void) {
             AddPrim(depth.ot, poly2);
         }
         poly += 2;
-        xy += 6;
+        point += 3;
         v += 2;
     }
     D_801BBE08->unk7C = (s32)poly;
@@ -3157,26 +3170,19 @@ void func_801966B0(void) {
         count = i;
     }
     for (; i > 0; i--) {
-
-typedef struct {
-    /** 0x00 */ u8 pad0[0xC0];
-    /** 0xC0 */ D_801BBE00_Struct_Unk20 unkC0[2];
-} func_801A6CE0_view;
-
         point = GET_OFFSET(SVECTOR, D_801BBE00->unk60.halfPtr, index.word % block->unk4 * sizeof(SVECTOR));
-        SetRotMatrix(&((func_801A6CE0_view *)D_801BBE00)->unkC0[1].mtx);
-        SetTransMatrix(&((func_801A6CE0_view *)D_801BBE00)->unkC0[1].mtx);
+        SetRotMatrix(&((func_801966B0_view *)D_801BBE00)->unkC0[1].mtx);
+        SetTransMatrix(&((func_801966B0_view *)D_801BBE00)->unkC0[1].mtx);
         value = RotTransPers(point, &record->unk0.word, &D_801BBE00->unk90.words.unk8, &D_801BBE00->unk90.words.unkC);
         record->unk4 = value;
-        RotTrans(point, (VECTOR *)((func_801A6CE0_view *)D_801BBE00)->unkC0[0].mtx.t, &D_801BBE00->unk90.words.unkC);
+        RotTrans(point, (VECTOR *)((func_801966B0_view *)D_801BBE00)->unkC0[0].mtx.t, &D_801BBE00->unk90.words.unkC);
         SetRotMatrix(&D_801BC96C[0].mtx);
-        SetTransMatrix(&((func_801A6CE0_view *)D_801BBE00)->unkC0[0].mtx);
+        SetTransMatrix(&((func_801966B0_view *)D_801BBE00)->unkC0[0].mtx);
         D_801BBE00->unkC0.sv.vx = point->pad;
         RotTransPers(&D_801BBE00->unkC0.sv, &D_801BBE00->unk90.words.unk4, &D_801BBE00->unk90.words.unk8,
                      &D_801BBE00->unk90.words.unkC);
         record->unk10 = D_801BBE00->unk90.halves.unk4.half[0] - record->unk0.half[0];
         if (i < 5) {
-
             scale = i - 1;
             scale <<= 6;
             record->unk14 = func_8019229C(D_801BBE1C->unkCC, scale);
@@ -3228,7 +3234,8 @@ void func_80196D4C(s32 arg0, D_801BBE1C_Struct_UnkBC_Struct2 *arg1, D_801BBE08_S
     arg2++;
     for (count = arg0 - 1; count >= 2; count--) {
         next.word = previous + 0x800;
-        prim.word = func_801923F0(arg2[0].unk0.half[1], arg2[0].unk0.half[0], arg2[1].unk0.half[1], arg2[1].unk0.half[0]);
+        prim.word = func_801923F0(arg2[0].unk0.half[1], arg2[0].unk0.half[0], arg2[1].unk0.half[1],
+                                  arg2[1].unk0.half[0]);
         previous = prim.word;
         normal = func_801971F4(previous, next.word, normal);
         prim.word = arg2->unk10;

@@ -273,14 +273,6 @@ typedef struct {
     /** 0x10 */ s16 *unk10;
 } D_801F8944_Struct_UnkC0_Struct;
 
-typedef struct {
-    /** 0x00 */ s16 unk0;
-    /** 0x02 */ u16 unk2;
-    /** 0x04 */ u8 pad4[0x2];
-    /** 0x06 */ s16 unk6;
-    /** 0x08 */ u8 pad8[0x8];
-} func_801A4B74_block;
-
 typedef union {
     s32 word;
     s16 half[2];
@@ -288,7 +280,6 @@ typedef union {
     D_801F8944_Struct_UnkB8_Struct *structPtr;
     D_801F8944_Struct_UnkBC_Struct *unkBCPtr;
     D_801F8944_Struct_UnkC0_Struct *unkC0Ptr;
-    func_801A4B74_block *blockPtr;
 } D_801F8944_Struct_UnkB8;
 
 typedef union {

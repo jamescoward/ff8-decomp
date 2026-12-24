@@ -32,7 +32,7 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_801A9D84_vector;
 
-// The match needs one local for the file, the counter and the vectors written; with separate ones, the registers differ.
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801D6F00_Struct *file;
     s32 word;
@@ -2298,7 +2298,7 @@ void func_801A3D50(s16 *arg0, func_800BB368_out *arg1) {
         arg0 += 3;
         gte_stsxy(&arg1->unk0);
         arg1++;
-        gte_stsz(&arg1->unk4);
+        gte_stsz(&arg1->unk4); // the original stores each depth one point further on than its position
         count--;
     } while (count > 0);
     scratch->unkF0.fields.unkC.word = (s32)arg1;
@@ -2427,7 +2427,7 @@ void func_801A438C(struct EffectAttachment *arg0, SVECTOR *arg1) {
                 gte_func_801A459C(data);
                 gte_rt();
                 data += 3;
-
+                // The original stores the three halves straight from the GTE, for which the SDK has no macro.
                 gte_stlvnl(&moved);
                 point->vx = moved.vx;
                 point->vy = moved.vy;
@@ -3114,7 +3114,8 @@ void func_801A66F8(void) {
     SetTransMatrix(&D_801D7610[0].mtx);
     point = (SVECTOR *)D_801D7464->unk7C;
     for (count = file[6]; count > 0; count--) {
-        value = RotTransPers(point, (s32 *)&point->vx, &D_801D7464->unkF0.fields.unkC.word, &D_801D7464->unkF0.fields.unkC.word);
+        value = RotTransPers(point, (s32 *)&point->vx, &D_801D7464->unkF0.fields.unkC.word,
+                             &D_801D7464->unkF0.fields.unkC.word);
         *(s32 *)&point->vz = value;
         point++;
     }
@@ -3177,7 +3178,7 @@ void func_801A6B24(void) {
         group = D_801D7480->unkB8[0].ptr;
         file = func_801A16FC(group[0]);
         D_801D7480->unkD8 = file;
-        value = (s32)file + file[2];
+        value = (s32)GET_OFFSET(s16, file, file[2]);
         D_801D7464->unk6C = value;
         value = ((s16 *)value)[1] * 16;
         block = func_801A1604(value + 16);
@@ -3191,9 +3192,8 @@ void func_801A6B24(void) {
         D_801D7464->unkF0.fields.unk0.word = (s32)group;
         D_801D7464->unkF0.fields.unk4 = (s32)D_801D7464->unk74;
         D_801B0638[group[0]]();
-        group = (s16 *)(s32)group[1];
+        total = group[1];
         range = D_801D7480->unkB8[0].ptr[2];
-        total = (s32)group;
         dst = D_801D7464->unk90.pointers.unk4;
         for (; total > 0; total--) {
             dst[4] = func_801A1674(range);

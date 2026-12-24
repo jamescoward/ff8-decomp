@@ -39,6 +39,8 @@
 
 #define FUNC_801A4018_SIZE 512
 
+// The match needs one local for the slot, the numbers worked out in between and the ordering table; with separate
+// ones, the registers differ in most of the function.
 typedef union {
     s32 word;
     BattleEffectSlot *slot;
@@ -46,11 +48,14 @@ typedef union {
     u32 *ot;
 } func_801A4018_temp;
 
+// The match needs one local for both the attachment and the halfwords read; with two, block swaps registers with it.
 typedef union {
     struct EffectAttachment *attach;
     s16 *ptr;
 } func_801A4018_src;
 
+// The match needs one local for writing both the distances and the colours; with two, the colours' pointer gets
+// another register.
 typedef union {
     s16 *halves;
     s32 *words;
@@ -63,7 +68,7 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_801A8DC0_vector;
 
-// The match needs one local for the file, the counter and the vectors written; with separate ones, the registers differ.
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801D7270_Struct *file;
     s32 word;
@@ -2372,7 +2377,7 @@ void func_801A4018(void) {
     D_801D77F0_Struct *target;
     u8 *color;
     func_801A4018_temp temp;
-    s32 other;
+    s32 other; // the match needs one local for the y and z distances, a size, the palette channels and blue
     s32 red;
     s32 green;
     s32 range;
@@ -2411,10 +2416,10 @@ void func_801A4018(void) {
                 matrix = &joints[*stream++].mtx;
                 SetRotMatrix(matrix);
                 SetTransMatrix(matrix);
-                view->unk10[value++] = dst.bytes - (u8 *)view->unk4;
+                view->unk10[value++] = dst.bytes - (u8 *)view->unk4; // an offset in bytes
                 k = *stream++;
                 src.ptr = stream;
-
+                // The match needs this loop and the colour loop below to count down.
                 for (; k > 0; k--) {
                     D_801D77D4->unkD0.sv.vx = src.ptr[0];
                     D_801D77D4->unkD0.sv.vy = src.ptr[1];
@@ -2446,9 +2451,10 @@ void func_801A4018(void) {
         src.ptr = D_801D77F0->unkB8[0].ptr;
         view->unk8 = src.ptr[1];
         func_801A1AA8(src.ptr[0]);
-
+        // The match needs the cast for a signed load; unkC is read as unsigned elsewhere.
         src.ptr = (s16 *)D_801D77D4->unkF0.fields.unkC.halfPtr;
-
+        // The match needs range to count bytes here. With src.ptr[i] gcc walks a pointer, and with a counter of its own
+        // the registers differ.
         for (range = 0; range < FUNC_801A4018_SIZE; range += sizeof(s16)) {
             temp.word = *(s16 *)((u8 *)src.ptr + range);
             other = (temp.word & FUNC_801A4018_MASK_1F) << 3;
@@ -2485,7 +2491,7 @@ void func_801A4018(void) {
     } else if (other < 0) {
         other = 0;
     }
-
+    // The match needs the address stored first and then read back from unk70, which holds it as a word.
     D_801D77D4->unk70 = D_801D77DC->unk74.word;
     dst.words = (s32 *)D_801D77D4->unk70;
     src.ptr = view->unk4;

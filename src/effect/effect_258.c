@@ -54,7 +54,8 @@ typedef union {
     u32 *ptr;
 } func_801A4CF4_offset;
 
-// The match needs one local for the angle and the primitive drawn, and one for the opposite angle and the next primitive.
+// The match needs one local for the angle and the primitive drawn, and one for the opposite angle and the next
+// primitive.
 typedef union {
     s32 word;
     POLY_FT4 *ft4;
@@ -314,7 +315,7 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_801A93C4_vector;
 
-// The match needs one local for the file, the counter and the vectors written; with separate ones, the registers differ.
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801C6B10_Struct *file;
     s32 word;
@@ -2697,7 +2698,8 @@ void func_801A4CF4(s32 arg0, D_801C7090_Struct_UnkBC_Struct2 *arg1, D_801C707C_S
     arg2++;
     for (count = arg0 - 1; count >= 2; count--) {
         next.word = previous + 0x800;
-        prim.word = func_801A2194(arg2[0].unk0.half[1], arg2[0].unk0.half[0], arg2[1].unk0.half[1], arg2[1].unk0.half[0]);
+        prim.word = func_801A2194(arg2[0].unk0.half[1], arg2[0].unk0.half[0], arg2[1].unk0.half[1],
+                                  arg2[1].unk0.half[0]);
         previous = prim.word;
         normal = func_801A519C(previous, next.word, normal);
         prim.word = arg2->unk10;
@@ -3044,7 +3046,8 @@ void func_801A62FC(void) {
     if (D_801C7090->unkB8[1].unkBCPtr3 == NULL) {
         file = D_801C7090->unkB8[0].unkB8Ptr2;
         value = file->unk4;
-        prim.block = func_801A1604(value * sizeof(D_801C7090_Struct_UnkBC_Struct3_Unk10) + sizeof(D_801C7090_Struct_UnkBC_Struct3));
+        prim.block = func_801A1604(value * sizeof(D_801C7090_Struct_UnkBC_Struct3_Unk10) +
+                                   sizeof(D_801C7090_Struct_UnkBC_Struct3));
         D_801C7090->unkB8[1].unkBCPtr3 = prim.block;
         entry = prim.block->unk10;
         for (; value > 0; value--) {

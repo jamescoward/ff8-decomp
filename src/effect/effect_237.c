@@ -24,11 +24,13 @@
 #include "peripherals/vibration.h"
 #include "battle/bc_object12b.h"
 
+// The match needs one local for both the block read from unkB8 and the vectors walked.
 typedef union {
     s16 *args;
     SVECTOR *sv;
 } func_801A5AA4_src;
 
+// The match needs one local for both the projected points and the group header read after them.
 typedef union {
     D_801F5764_Struct_Unk7C *point;
     D_801F5764_Struct_Unk6C *header;
@@ -40,7 +42,7 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_801A8B6C_vector;
 
-// The match needs one local for the file, the counter and the vectors written; with separate ones, the registers differ.
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801F5200_Struct *file;
     s32 word;
@@ -57,6 +59,11 @@ void func_801A5D54(void);
 #define FUNC_801A5D54_MASK_60 0x60
 
 #define FUNC_801A5D54_CODE_38 0x38
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC0];
+    /** 0xC0 */ D_801F5764_Struct_Unk20 unkC0[2];
+} func_801A5D54_view;
 
 typedef union {
     s32 word;
@@ -2647,8 +2654,8 @@ void func_801A5AA4(void) {
     func_801A5AA4_src src;
     func_801A5AA4_out out;
     s8 *hidden;
-    s32 value;
-    s32 limit;
+    s32 value; // the match needs one variable for all of its values
+    s32 limit; // the match needs this reused for the D_801AF808 entry
     s32 max;
     s32 i;
 
@@ -2667,12 +2674,12 @@ void func_801A5AA4(void) {
     D_801F5764->unk7C = D_801F576C->unk74.unk7CPtr;
     value = block[6];
     D_801F5764->unk48 = value;
-
+    // The match needs GET_OFFSET here and for unk40; indexing the pointers swaps the operands of the additions.
     D_801F5764->unk80 = GET_OFFSET(D_801F5764_Struct_Unk7C, D_801F5764->unk7C, value * sizeof(D_801F5764_Struct_Unk7C));
     value = block[8];
     D_801F5764->unk40.ptr = GET_OFFSET(s8, D_801F5764->unk80, value * sizeof(D_801F5764_Struct_Unk7C));
     max = 0;
-
+    // The match needs all three loops counting down.
     src.sv = D_801F5764->unk74;
     for (i = D_801F5764->unk48; i > 0; i--) {
         value = src.sv->vz;
@@ -2682,7 +2689,7 @@ void func_801A5AA4(void) {
         src.sv++;
     }
     D_801F5764->unk44.word = max;
-    limit = D_801F5780->unk94.vz;
+    limit = D_801F5780->unk94.vz; // the match needs this on its own line; merged, vz is loaded into another register
     limit = limit * max / ONE;
     src.sv = D_801F5764->unk74;
     hidden = D_801F5764->unk40.ptr;
@@ -2710,7 +2717,7 @@ void func_801A5AA4(void) {
         hidden++;
         out.point++;
     }
-
+    // The match needs a goto: in a while (1) loop gcc loads the table's address only once, before the loop.
 next_group:
     out.header = D_801F5764->unk6C.ptr;
     value = out.header->unk2;
@@ -2742,11 +2749,6 @@ void func_801A5D54(void) {
     s32 offset;
     func_801A5D54_depth depth;
     s32 i;
-
-typedef struct {
-    /** 0x00 */ u8 pad0[0xC0];
-    /** 0xC0 */ D_801F5764_Struct_Unk20 unkC0[2];
-} func_801A62A4_view;
 
     func_801A59E4(D_801F5780->unkCC);
     poly = (POLY_G4 *)D_801F5764->unk60;
@@ -2784,10 +2786,10 @@ typedef struct {
             vertex = (D_801F5764_Struct_Unk7C *)((u8 *)vertices + offset);
             *(s32 *)&poly->x3 = vertex->unk0;
             depth.word += vertex->unk4;
-            NormalColorCol(&((func_801A62A4_view *)D_801F5764)->unkC0[1].sv, &quad->unk0[0], (CVECTOR *)&poly->r0);
-            NormalColorCol(&((func_801A62A4_view *)D_801F5764)->unkC0[1].sv, &quad->unk0[1], (CVECTOR *)&poly->r1);
-            NormalColorCol(&((func_801A62A4_view *)D_801F5764)->unkC0[1].sv, &quad->unk0[2], (CVECTOR *)&poly->r2);
-            NormalColorCol(&((func_801A62A4_view *)D_801F5764)->unkC0[1].sv, &quad->unk0[3], (CVECTOR *)&poly->r3);
+            NormalColorCol(&((func_801A5D54_view *)D_801F5764)->unkC0[1].sv, &quad->unk0[0], (CVECTOR *)&poly->r0);
+            NormalColorCol(&((func_801A5D54_view *)D_801F5764)->unkC0[1].sv, &quad->unk0[1], (CVECTOR *)&poly->r1);
+            NormalColorCol(&((func_801A5D54_view *)D_801F5764)->unkC0[1].sv, &quad->unk0[2], (CVECTOR *)&poly->r2);
+            NormalColorCol(&((func_801A5D54_view *)D_801F5764)->unkC0[1].sv, &quad->unk0[3], (CVECTOR *)&poly->r3);
             poly->code = code;
             depth.word = (depth.word / 4 >> 2) * sizeof(*depth.ot);
             depth.ot = (u32 *)(depth.word + (u8 *)D_801F5768->unk4C);
@@ -6439,7 +6441,6 @@ void func_801AD8E4(void) {
     s32 dz = to->unk94.vz - from->unk94.vz;
     s32 value;
     s32 step;
-    u8 *base;
 
     if (!(D_801F5768->unk4A & D_801F5768_STRUCT_UNK4A_FLAG_8000)) {
         value = SquareRoot0(dx * dx + dy * dy);
@@ -6450,10 +6451,7 @@ void func_801AD8E4(void) {
             value <<= 16;
             step = value / D_801F5784[4];
         }
-        value = D_801F5784[1] * sizeof(s32); // the match needs the byte offset
-        base = (u8 *)D_801F5780;
-        base += value;
-        ((D_801F5780_Struct *)base)->unk50[0].word = step << 8;
+        D_801F5780->unk50[D_801F5784[1]].word = step << 8;
     }
     value = D_801F5784[1];
     step = 0;
@@ -6468,10 +6466,7 @@ void func_801AD8E4(void) {
     }
     step = SquareRoot0(step) << 16;
     step /= D_801F5784[4];
-    value = (value & FUNC_801AD8E4_MASK_7) * sizeof(s32);
-    base = (u8 *)D_801F5780;
-    base += value;
-    ((D_801F5780_Struct *)base)->unk50[0].word = step << 8;
+    D_801F5780->unk50[value & FUNC_801AD8E4_MASK_7].word = step << 8;
     func_801A3410();
     D_801F5784 += 5;
 }

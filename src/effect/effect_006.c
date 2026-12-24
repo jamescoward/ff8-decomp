@@ -26,6 +26,12 @@
 #include "peripherals/vibration.h"
 #include "effect/gte_func_801A459C.h"
 
+#define FUNC_801942AC_MASK_FC0 0xFC0
+#define FUNC_801942AC_FLAG_100 0x100
+#define FUNC_801942AC_MASK_60 0x60
+#define FUNC_801942AC_MASK_2FFFFFF 0x2FFFFFF
+#define FUNC_801942AC_CODE 0x3C000000
+
 typedef struct {
     u32 tag;
     s32 rgb0;
@@ -70,7 +76,7 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_8019C1F0_vector;
 
-// The match needs one local for the file, the counter and the vectors written; with separate ones, the registers differ.
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801A7020_Struct *file;
     s32 word;
@@ -2483,6 +2489,7 @@ void func_8019414C(void) {
 void func_801942AC(void) {
     D_801A75A0_Struct *src;
     func_801942AC_cur cur;
+    func_801942AC_cell *second;
     func_801942AC_row row;
     s16 *otz;
     func_801942AC_poly *next;
@@ -2506,12 +2513,12 @@ void func_801942AC(void) {
         D_801A75A0->unkB8[1].unk1Ptr = work;
         work->unk4 = cur.args->unk6;
         work->unk6 = 32;
-        x = (cur.args->unk0 & 0xFC0) >> 6;
-        part = cur.args->unk2 & 0x100;
+        x = (cur.args->unk0 & FUNC_801942AC_MASK_FC0) >> 6;
+        part = cur.args->unk2 & FUNC_801942AC_FLAG_100;
         part >>= 4;
         step = part;
         step2 = cur.args->unk4;
-        D_801A75A0->unk8C.pad = (D_801A75A0->unk8C.pad & 0x60) | x | step | step2;
+        D_801A75A0->unk8C.pad = (D_801A75A0->unk8C.pad & FUNC_801942AC_MASK_60) | x | step | step2;
     }
     work = D_801A75A0->unkB8[1].unk1Ptr;
     src = func_801911DC(work->unk4);
@@ -2525,8 +2532,9 @@ void func_801942AC(void) {
     D_801A7584->unk78 = src->unk8C.vz;
     D_801A7584->unk80.cells.unk4 = D_801A75A0->unk8C.pad;
     D_801A7584->unk80.cells.unk8 = D_801A75A0->unk94.pad;
-    D_801A7584->unk80.cells.unkC = (D_801A75A0->unkCC & 0x2FFFFFF) | 0x3C000000;
+    D_801A7584->unk80.cells.unkC = (D_801A75A0->unkCC & FUNC_801942AC_MASK_2FFFFFF) | FUNC_801942AC_CODE;
     cur.cell = &D_801A7584->unk80.cells.unk0->unk0[0][0][0];
+    second = &D_801A7584->unk80.cells.unk0->unk500[0][0][0];
     sum = 0;
     sum2 = 0;
     step2 = D_801A7584->unk60.word << 8;
@@ -2536,58 +2544,67 @@ void func_801942AC(void) {
         x = sum2 / 32;
         *row.half = x / 256;
         cur.cell[0].word = x;
-        cur.cell[320].word = sum / 32;
+        second[0].word = sum / 32;
         cur.cell[32].word = 0;
-        cur.cell[352].word = 0;
+        second[32].word = 0;
         cur.cell++;
+        second++;
         row.half++;
         sum += step2;
         sum2 += step;
     }
     step = 0x100;
     cur.cell = &D_801A7584->unk80.cells.unk0->unk0[0][0][0];
+    second = &D_801A7584->unk80.cells.unk0->unk500[0][0][0];
     for (i = 0; i < 32; i++) {
         x = cur.cell[0].word;
         cur.cell[64].word = x * (rcos(step) >> 4) >> 16;
         cur.cell[96].word = x * (rsin(step) >> 4) >> 16;
-        x = cur.cell[320].word;
-        cur.cell[384].word = x * (rcos(step) >> 4) >> 16;
-        cur.cell[416].word = x * (rsin(step) >> 4) >> 16;
+        x = second[0].word;
+        second[64].word = x * (rcos(step) >> 4) >> 16;
+        second[96].word = x * (rsin(step) >> 4) >> 16;
         cur.cell++;
+        second++;
     }
     step = 0x200;
     cur.cell = &D_801A7584->unk80.cells.unk0->unk0[0][0][0];
+    second = &D_801A7584->unk80.cells.unk0->unk500[0][0][0];
     for (i = 0; i < 32; i++) {
         x = cur.cell[0].word;
         cur.cell[128].word = x * (rcos(step) >> 4) >> 16;
         cur.cell[160].word = x * (rsin(step) >> 4) >> 16;
-        x = cur.cell[320].word;
-        cur.cell[448].word = x * (rcos(step) >> 4) >> 16;
-        cur.cell[480].word = x * (rsin(step) >> 4) >> 16;
+        x = second[0].word;
+        second[128].word = x * (rcos(step) >> 4) >> 16;
+        second[160].word = x * (rsin(step) >> 4) >> 16;
         cur.cell++;
+        second++;
     }
     step = 0x300;
     cur.cell = &D_801A7584->unk80.cells.unk0->unk0[0][0][0];
+    second = &D_801A7584->unk80.cells.unk0->unk500[0][0][0];
     for (i = 0; i < 32; i++) {
         x = cur.cell[0].word;
         cur.cell[192].word = x * (rcos(step) >> 4) >> 16;
         cur.cell[224].word = x * (rsin(step) >> 4) >> 16;
-        x = cur.cell[320].word;
-        cur.cell[512].word = x * (rcos(step) >> 4) >> 16;
-        cur.cell[544].word = x * (rsin(step) >> 4) >> 16;
+        x = second[0].word;
+        second[192].word = x * (rcos(step) >> 4) >> 16;
+        second[224].word = x * (rsin(step) >> 4) >> 16;
         cur.cell++;
+        second++;
     }
     cur.cell = &D_801A7584->unk80.cells.unk0->unk0[0][0][0];
+    second = &D_801A7584->unk80.cells.unk0->unk500[0][0][0];
     for (i = 0; i < 32; i++) {
         x = cur.cell[0].word / 256;
         cur.cell[0].word = x;
         cur.cell[288].word = x;
         cur.cell[256].word = 0;
-        x = cur.cell[320].word / 256;
-        cur.cell[320].word = x;
-        cur.cell[608].word = x;
-        cur.cell[576].word = 0;
+        x = second[0].word / 256;
+        second[0].word = x;
+        second[288].word = x;
+        second[256].word = 0;
         cur.cell++;
+        second++;
     }
     step = D_801A7584->unk68.word;
     step2 = D_801A7584->unk6C.word;
@@ -2609,36 +2626,40 @@ void func_801942AC(void) {
     v = src->unk94.vy;
     next = (func_801942AC_poly *)D_801A758C->unk7C;
     cur.cell = &D_801A7584->unk80.cells.unk0->unk0[0][0][0];
+    row.word = D_801A7584->unk80.cells.unk0->unkA00;
+    second = &D_801A7584->unk80.cells.unk0->unk500[0][0][0];
     D_801A7584->unkD0.sv.vx = 0;
     D_801A7584->unkD0.sv.vz = cur.cell[0].word;
-    D_801A7584->unkD0.sv.vy = cur.cell[640].word;
+    D_801A7584->unkD0.sv.vy = row.word[0];
     z = RotTransPers(&D_801A7584->unkD0.sv, &next->xy0, &D_801A7584->unkF0.vec.pad, &D_801A7584->unkF0.vec.pad);
     otz = cur.block->unkB00;
-    ((POLY_GT4 *)next)->u0 = cur.cell[320].word + u;
-    ((POLY_GT4 *)next)->v0 = cur.cell[352].word + v;
+    ((POLY_GT4 *)next)->u0 = second[0].word + u;
+    ((POLY_GT4 *)next)->v0 = second[32].word + v;
     *otz = z;
     next++;
     cur.cell++;
+    second++;
     otz++;
     for (i = 1; i < 32; i++) {
         D_801A7584->unkD0.sv.vz = cur.cell[0].word;
-        D_801A7584->unkD0.sv.vy = cur.cell[640].word;
+        D_801A7584->unkD0.sv.vy = row.word[i];
         z = RotTransPers(&D_801A7584->unkD0.sv, &next->xy0, &D_801A7584->unkF0.vec.pad, &D_801A7584->unkF0.vec.pad);
         next[-1].xy1 = next->xy0;
-        ((POLY_GT4 *)next)[-1].u1 = ((POLY_GT4 *)next)->u0 = cur.cell[320].word + u;
-        ((POLY_GT4 *)next)[-1].v1 = ((POLY_GT4 *)next)->v0 = cur.cell[352].word + v;
+        ((POLY_GT4 *)next)[-1].u1 = ((POLY_GT4 *)next)->u0 = second[0].word + u;
+        ((POLY_GT4 *)next)[-1].v1 = ((POLY_GT4 *)next)->v0 = second[32].word + v;
         *otz = z;
         next++;
         cur.cell++;
+        second++;
         otz++;
     }
     poly = &next[-33];
     for (D_801A7584->unk7C = 1; D_801A7584->unk7C < 17; D_801A7584->unk7C++) {
         next++;
         x = D_801A3264[D_801A7584->unk7C];
-        x = (x & 7) << 8;
-        cur.cell = (func_801942AC_cell *)((u8 *)D_801A7584->unk80.cells.unk0 + x);
-        cur.cell++;
+        x &= FUNC_801942AC_MASK_7;
+        cur.cell = &D_801A7584->unk80.cells.unk0->unk0[x][0][1];
+        second = &D_801A7584->unk80.cells.unk0->unk500[x][0][1];
         row.word = &D_801A7584->unk80.cells.unk0->unkA00[1];
         x = poly[1].xy0;
         poly[33].xy0 = x;
@@ -2659,10 +2680,11 @@ void func_801942AC(void) {
                 D_801A7584->unkD0.sv.vz = cur.cell[0].word;
                 D_801A7584->unkD0.sv.vy = row.word[0];
                 D_801A7584->unkD0.sv.vx = cur.cell[32].word;
-                depth = RotTransPers(&D_801A7584->unkD0.sv, &D_801A7584->unkF0.fields.unk0.word, &D_801A7584->unkF0.vec.pad, &D_801A7584->unkF0.vec.pad);
+                depth = RotTransPers(&D_801A7584->unkD0.sv, &D_801A7584->unkF0.fields.unk0.word,
+                                     &D_801A7584->unkF0.vec.pad, &D_801A7584->unkF0.vec.pad);
                 next[0].xy0 = next[-1].xy1 = next[-32].xy2 = next[-33].xy3 = D_801A7584->unkF0.fields.unk0.word;
-                x = cur.cell[320].half[0] + u;
-                step = (cur.cell[352].half[0] + v) << 8;
+                x = second[0].half[0] + u;
+                step = (second[32].half[0] + v) << 8;
                 x |= step;
                 next[0].uv0 = next[-1].uv1 = next[-32].uv2 = next[-33].uv3 = x;
                 otz[0] = depth;
@@ -2671,16 +2693,16 @@ void func_801942AC(void) {
                 next[-33].clut = D_801A7584->unk80.cells.unk8;
                 next[-33].rgb0 = next[-33].rgb1 = next[-33].rgb2 = next[-33].rgb3 = D_801A7584->unk80.cells.unkC;
                 depth += otz[-1] + otz[-16] + otz[-17];
-                depth = (depth / 4 >> 2) * 4;
+                depth = depth / 4 >> 2;
                 prim = poly;
                 poly++;
                 next++;
                 cur.cell++;
+                second++;
                 row.word++;
                 otz++;
                 i++;
-                depth += (intrptr_t)D_801A7588->unk4C;
-                AddPrim((u32 *)depth, prim);
+                AddPrim(&D_801A7588->unk4C[depth], prim);
             } while (i < 32);
             break;
         case 1:
@@ -2689,14 +2711,15 @@ void func_801942AC(void) {
                 func_801942AC_poly *prim;
 
                 x = cur.cell[0].half[0];
-                D_801A7584->unkD0.sv.vz = ~x + 1;
+                D_801A7584->unkD0.sv.vz = -x;
                 D_801A7584->unkD0.sv.vy = row.word[0];
                 D_801A7584->unkD0.sv.vx = cur.cell[32].word;
-                depth = RotTransPers(&D_801A7584->unkD0.sv, &D_801A7584->unkF0.fields.unk0.word, &D_801A7584->unkF0.vec.pad, &D_801A7584->unkF0.vec.pad);
+                depth = RotTransPers(&D_801A7584->unkD0.sv, &D_801A7584->unkF0.fields.unk0.word,
+                                     &D_801A7584->unkF0.vec.pad, &D_801A7584->unkF0.vec.pad);
                 next[0].xy0 = next[-1].xy1 = next[-32].xy2 = next[-33].xy3 = D_801A7584->unkF0.fields.unk0.word;
-                x = cur.cell[320].half[0];
+                x = second[0].half[0];
                 x = u - x;
-                step = (cur.cell[352].half[0] + v) << 8;
+                step = (second[32].half[0] + v) << 8;
                 x |= step;
                 next[0].uv0 = next[-1].uv1 = next[-32].uv2 = next[-33].uv3 = x;
                 otz[0] = depth;
@@ -2705,16 +2728,16 @@ void func_801942AC(void) {
                 next[-33].clut = D_801A7584->unk80.cells.unk8;
                 next[-33].rgb0 = next[-33].rgb1 = next[-33].rgb2 = next[-33].rgb3 = D_801A7584->unk80.cells.unkC;
                 depth += otz[-1] + otz[-16] + otz[-17];
-                depth = (depth / 4 >> 2) * 4;
+                depth = depth / 4 >> 2;
                 prim = poly;
                 poly++;
                 next++;
                 cur.cell++;
+                second++;
                 row.word++;
                 otz++;
                 i++;
-                depth += (intrptr_t)D_801A7588->unk4C;
-                AddPrim((u32 *)depth, prim);
+                AddPrim(&D_801A7588->unk4C[depth], prim);
             } while (i < 32);
             break;
         case 2:
@@ -2725,11 +2748,12 @@ void func_801942AC(void) {
                 D_801A7584->unkD0.sv.vz = cur.cell[0].word;
                 D_801A7584->unkD0.sv.vy = row.word[0];
                 x = cur.cell[32].half[0];
-                D_801A7584->unkD0.sv.vx = ~x + 1;
-                depth = RotTransPers(&D_801A7584->unkD0.sv, &D_801A7584->unkF0.fields.unk0.word, &D_801A7584->unkF0.vec.pad, &D_801A7584->unkF0.vec.pad);
+                D_801A7584->unkD0.sv.vx = -x;
+                depth = RotTransPers(&D_801A7584->unkD0.sv, &D_801A7584->unkF0.fields.unk0.word,
+                                     &D_801A7584->unkF0.vec.pad, &D_801A7584->unkF0.vec.pad);
                 next[0].xy0 = next[-1].xy1 = next[-32].xy2 = next[-33].xy3 = D_801A7584->unkF0.fields.unk0.word;
-                x = cur.cell[320].half[0] + u;
-                step = cur.cell[352].half[0];
+                x = second[0].half[0] + u;
+                step = second[32].half[0];
                 step = (v - step) << 8;
                 x |= step;
                 next[0].uv0 = next[-1].uv1 = next[-32].uv2 = next[-33].uv3 = x;
@@ -2739,16 +2763,16 @@ void func_801942AC(void) {
                 next[-33].clut = D_801A7584->unk80.cells.unk8;
                 next[-33].rgb0 = next[-33].rgb1 = next[-33].rgb2 = next[-33].rgb3 = D_801A7584->unk80.cells.unkC;
                 depth += otz[-1] + otz[-16] + otz[-17];
-                depth = (depth / 4 >> 2) * 4;
+                depth = depth / 4 >> 2;
                 prim = poly;
                 poly++;
                 next++;
                 cur.cell++;
+                second++;
                 row.word++;
                 otz++;
                 i++;
-                depth += (intrptr_t)D_801A7588->unk4C;
-                AddPrim((u32 *)depth, prim);
+                AddPrim(&D_801A7588->unk4C[depth], prim);
             } while (i < 32);
             break;
         default:
@@ -2757,15 +2781,16 @@ void func_801942AC(void) {
                 func_801942AC_poly *prim;
 
                 x = cur.cell[0].half[0];
-                D_801A7584->unkD0.sv.vz = ~x + 1;
+                D_801A7584->unkD0.sv.vz = -x;
                 D_801A7584->unkD0.sv.vy = row.word[0];
                 x = cur.cell[32].half[0];
-                D_801A7584->unkD0.sv.vx = ~x + 1;
-                depth = RotTransPers(&D_801A7584->unkD0.sv, &D_801A7584->unkF0.fields.unk0.word, &D_801A7584->unkF0.vec.pad, &D_801A7584->unkF0.vec.pad);
+                D_801A7584->unkD0.sv.vx = -x;
+                depth = RotTransPers(&D_801A7584->unkD0.sv, &D_801A7584->unkF0.fields.unk0.word,
+                                     &D_801A7584->unkF0.vec.pad, &D_801A7584->unkF0.vec.pad);
                 next[0].xy0 = next[-1].xy1 = next[-32].xy2 = next[-33].xy3 = D_801A7584->unkF0.fields.unk0.word;
-                x = cur.cell[320].half[0];
+                x = second[0].half[0];
                 x = u - x;
-                step = cur.cell[352].half[0];
+                step = second[32].half[0];
                 step = (v - step) << 8;
                 x |= step;
                 next[0].uv0 = next[-1].uv1 = next[-32].uv2 = next[-33].uv3 = x;
@@ -2775,16 +2800,16 @@ void func_801942AC(void) {
                 next[-33].clut = D_801A7584->unk80.cells.unk8;
                 next[-33].rgb0 = next[-33].rgb1 = next[-33].rgb2 = next[-33].rgb3 = D_801A7584->unk80.cells.unkC;
                 depth += otz[-1] + otz[-16] + otz[-17];
-                depth = (depth / 4 >> 2) * 4;
+                depth = depth / 4 >> 2;
                 prim = poly;
                 poly++;
                 next++;
                 cur.cell++;
+                second++;
                 row.word++;
                 otz++;
                 i++;
-                depth += (intrptr_t)D_801A7588->unk4C;
-                AddPrim((u32 *)depth, prim);
+                AddPrim(&D_801A7588->unk4C[depth], prim);
             } while (i < 32);
             break;
         }
@@ -2905,7 +2930,7 @@ void func_801953DC(s16 *arg0, func_800BB368_out *arg1) {
         arg0 += 3;
         gte_stsxy(&arg1->unk0);
         arg1++;
-        gte_stsz(&arg1->unk4);
+        gte_stsz(&arg1->unk4); // the original stores each depth one point further on than its position
         count--;
     } while (count > 0);
     scratch->unkF0.fields.unkC.word = (s32)arg1;
@@ -3034,7 +3059,7 @@ void func_80195A18(struct EffectAttachment *arg0, SVECTOR *arg1) {
                 gte_func_801A459C(data);
                 gte_rt();
                 data += 3;
-
+                // The original stores the three halves straight from the GTE, for which the SDK has no macro.
                 gte_stlvnl(&moved);
                 point->vx = moved.vx;
                 point->vy = moved.vy;
@@ -3308,12 +3333,14 @@ static void func_80196474(void) {
         size = D_801A7584->unkD0.halves[1] * sizeof(s32);
         file = D_801A7584->unkF0.files.unk0;
         to = (s16 *)D_801A7584->unkF0.files.unk4;
+        // The match needs the byte offset added first; indexing unk4 swaps the operands.
         offset = ((D_801A7584_Struct_UnkF0_File *)((u8 *)file + size))->unk4[0];
         from = (s16 *)((u8 *)file + offset);
         offset = ((D_801A7584_Struct_UnkF0_File *)((u8 *)to + size))->unk4[0];
         to = (s16 *)((u8 *)to + offset);
         D_801A7584->unkD0.halves[2] = *from++;
         to++;
+        // The match needs this loop and the one inside it to count down.
         for (; D_801A7584->unkD0.halves[2] > 0; D_801A7584->unkD0.halves[2]--) {
             count = from[1];
             from += 2;
@@ -3352,8 +3379,10 @@ static void func_801966E4(void) {
          D_801A7584->unkD0.halves[1]++) {
         value = D_801A7584->unkD0.halves[1] * sizeof(s32);
         file = D_801A7584->unkF0.files.unk0;
+        // The match needs the byte offset added first; indexing unk4 swaps the operands.
         out = (s16 *)((u8 *)file + ((D_801A7584_Struct_UnkF0_File *)((u8 *)file + value))->unk4[0]);
         D_801A7584->unkD0.halves[2] = *out++;
+        // The match needs this loop and the one inside it to count down.
         for (; D_801A7584->unkD0.halves[2] > 0; D_801A7584->unkD0.halves[2]--) {
             count = out[1];
             out += 2;
@@ -3761,7 +3790,8 @@ void func_80197350(void) {
     }
     quad = (func_8019688C_quad *)triangle;
     packet4 = (func_80197350_quad *)packet3;
-    D_801A7584->unkD0.words[6] = (D_801A7584->unkD0.words[6] & FUNC_80197350_MASK_2FFFFFF) | FUNC_80197350_VALUE_2C000000;
+    D_801A7584->unkD0.words[6] = (D_801A7584->unkD0.words[6] & FUNC_80197350_MASK_2FFFFFF) |
+                                 FUNC_80197350_VALUE_2C000000;
     for (i = D_801A7584->unkD0.halves[1]; i > 0; i--) {
         index0 = quad->unk0[0] & FUNC_8019688C_MASK_FFF;
         index1 = quad->unk0[1] & FUNC_8019688C_MASK_FFF;

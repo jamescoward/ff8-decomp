@@ -75,7 +75,7 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_801A8430_vector;
 
-// The match needs one local for the file, the counter and the vectors written; with separate ones, the registers differ.
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801D7D28_Struct *file;
     s32 word;

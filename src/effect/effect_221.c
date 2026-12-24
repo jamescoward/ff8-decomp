@@ -69,6 +69,7 @@ typedef struct {
     /** 0x04 */ func_801A5130_quad unk4[1];
 } func_801A5130_arg0;
 
+// The match needs one local for the list, and then for the vertices.
 typedef union {
     func_801A5130_arg0 *list;
     func_800BB368_out *vertices;
@@ -106,6 +107,7 @@ typedef struct {
     /** 0x04 */ func_801A4B70_quad unk4[1];
 } func_801A4B70_arg0;
 
+// The match needs one local for the list, and then for the vertices.
 typedef union {
     func_801A4B70_arg0 *list;
     func_800BB368_out *vertices;
@@ -118,7 +120,7 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_801AC788_vector;
 
-// The match needs one local for the file, the counter and the vectors written; with separate ones, the registers differ.
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801C5A40_Struct *file;
     s32 word;
@@ -2612,6 +2614,7 @@ void func_801A4198(void) {
     }
     bits = (s16)(D_801C5FC0->unk94.vx | D_801C5FC0->unk94.vy | D_801C5FC0->unk94.vz);
     if (bits & 0x8000) {
+        // The match needs the three loops to count down.
         for (; count > 0; count--) {
             slot = D_801C5FB4->unk60[index];
             slot->flags = D_801C5FB4->unk4E[index];
@@ -2785,13 +2788,17 @@ void func_801A4388(void) {
             return;
         }
         if (value == 9) {
-            source = (s16 *)func_801A48B0((func_801A48B0_arg0 *)source, D_801C5FA4->unk80.pointers.unk4, D_801C5FA4->unk80.pointers.unk0);
+            source = (s16 *)func_801A48B0((func_801A48B0_arg0 *)source, D_801C5FA4->unk80.pointers.unk4,
+                                          D_801C5FA4->unk80.pointers.unk0);
         } else if (value == 19) {
-            source = (s16 *)func_801A4B70((func_801A4B70_arg0 *)source, D_801C5FA4->unk80.pointers.unk4, (u8 *)D_801C5FA4->unk80.pointers.unk0);
+            source = (s16 *)func_801A4B70((func_801A4B70_arg0 *)source, D_801C5FA4->unk80.pointers.unk4,
+                                          (u8 *)D_801C5FA4->unk80.pointers.unk0);
         } else if (value == 8) {
-            source = (s16 *)func_801A4E94((func_801A4E94_arg0 *)source, D_801C5FA4->unk80.pointers.unk4, D_801C5FA4->unk80.pointers.unk0);
+            source = (s16 *)func_801A4E94((func_801A4E94_arg0 *)source, D_801C5FA4->unk80.pointers.unk4,
+                                          D_801C5FA4->unk80.pointers.unk0);
         } else if (value == 18) {
-            source = (s16 *)func_801A5130((func_801A5130_arg0 *)source, D_801C5FA4->unk80.pointers.unk4, (u8 *)D_801C5FA4->unk80.pointers.unk0);
+            source = (s16 *)func_801A5130((func_801A5130_arg0 *)source, D_801C5FA4->unk80.pointers.unk4,
+                                          (u8 *)D_801C5FA4->unk80.pointers.unk0);
         } else {
             return;
         }
@@ -2908,7 +2915,7 @@ func_801A4B70_quad *func_801A4B70(func_801A4B70_arg0 *arg0, func_800BB368_out *a
         D_801C5FA4->unkF0.fields.unk8 = (value & FUNC_801A4B70_MASK_3FFC) + (s32)D_801C5FA8->unk4C;
     }
     while (count > 0) {
-
+        // The quads hold byte offsets into the vertices, and twice the byte offsets into the colours.
         value = quad->unk18;
         xy0 = *(s32 *)&data.bytes[value];
         value = quad->unk1A;
@@ -3069,7 +3076,7 @@ func_801A5130_quad *func_801A5130(func_801A5130_arg0 *arg0, func_800BB368_out *a
         D_801C5FA4->unkF0.fields.unk8 = (value & FUNC_801A5130_MASK_3FFC) + (s32)D_801C5FA8->unk4C;
     }
     while (count > 0) {
-
+        // The quads hold byte offsets into the vertices, and twice the byte offsets into the colours.
         value = quad->unkC;
         xy0 = *(s32 *)&data.bytes[value];
         value = quad->unkE;
@@ -3306,6 +3313,7 @@ void func_801A679C(u32 arg0, u32 arg1, CVECTOR *arg2) {
     u32 inner;
     u32 outer;
 
+    // The original loads the colour register straight from a register, for which the SDK has no macro.
     gte_ldrgb(&code);
     D_801C5FA4->unkD0.words[4] = (arg0 & FUNC_801A679C_MASK_2FFFFFF) | FUNC_801A679C_VALUE_38000000;
     D_801C5FA4->unkD0.words[5] = (arg1 & FUNC_801A679C_MASK_2FFFFFF) | FUNC_801A679C_VALUE_38000000;
@@ -4002,6 +4010,7 @@ void func_801A9640(func_801A9640_arg0 *arg0, s32 arg1) {
     s32 low2;
     s32 high2;
 
+    // The match needs both loops to count down.
     for (count = arg0->unkA; count > 0; count--) {
         if (record->unk0.half == 0 && record->unkC < arg1) {
             record->unk0.word = 1;
@@ -4099,7 +4108,8 @@ void func_801A9818(func_801A9130_block *arg0, SVECTOR *arg1) {
             *(s32 *)&poly->x0 = point0->unk0;
             *(s32 *)&poly->x2 = point2->unk0;
             *(s32 *)&poly->x1 = point1->unk0;
-            NormalColorCol(&((func_801A9818_view *)D_801C5FA4)->unkE0.sv, (CVECTOR *)&triangle->unk0, (CVECTOR *)&poly->r0);
+            NormalColorCol(&((func_801A9818_view *)D_801C5FA4)->unkE0.sv, (CVECTOR *)&triangle->unk0,
+                           (CVECTOR *)&poly->r0);
             poly->code = FUNC_801A9818_CODE_26;
             depth = (*(u16 *)&point0->unk4 + *(u16 *)&point1->unk4 + *(u16 *)&point2->unk4) / 3;
         } else {

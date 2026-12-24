@@ -570,6 +570,7 @@ func_801A3E40_arg0 *func_801A3DC8(s32 arg0, SVECTOR *arg1) {
     func_801A3E40_arg0 *result;
     s32 i = 96;
 
+    // The match needs the count to go down, and the goto.
     do {
         i--;
         if (point->unk0.pad == -1) {

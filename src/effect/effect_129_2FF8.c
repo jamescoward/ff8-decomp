@@ -1231,7 +1231,8 @@ s32 func_801A60A4(func_801A60A4_arg0 *arg0) {
     time = arg0->unkC - 28;
     if (time < 45) {
         req.unk0.m[0][0] = req.unk0.m[1][1] = req.unk0.m[2][2] = ONE;
-        req.unk0.m[0][1] = req.unk0.m[0][2] = req.unk0.m[1][0] = req.unk0.m[1][2] = req.unk0.m[2][0] = req.unk0.m[2][1] = 0;
+        req.unk0.m[0][1] = req.unk0.m[0][2] = req.unk0.m[1][0] = req.unk0.m[1][2] = req.unk0.m[2][0] =
+            req.unk0.m[2][1] = 0;
         req.unk0.t[0] = arg0->unk30.vx;
         req.unk0.t[1] = arg0->unk30.vy;
         req.unk0.t[2] = arg0->unk30.vz;

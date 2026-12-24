@@ -862,7 +862,8 @@ s32 func_801A45CC(func_801A45CC_arg0 *arg0) {
         arg0->unk24.mtx.t[1] = D_801B01F4.vy + rsin(angle) * -2000 / ONE;
         arg0->unk24.mtx.t[2] = D_801B01F4.vz + angle * 4000 / 1024;
         weight = ONE - rcos(weight);
-        func_801A368C(arg0->unk24.mtx.t[0], arg0->unk24.mtx.t[1], arg0->unk24.mtx.t[2], time << 8, ONE - rcos(weight >> 2), D_801AB164);
+        func_801A368C(arg0->unk24.mtx.t[0], arg0->unk24.mtx.t[1], arg0->unk24.mtx.t[2], time << 8,
+                      ONE - rcos(weight >> 2), D_801AB164);
     }
     time = arg0->unkC - 56;
     if (time < 4) {

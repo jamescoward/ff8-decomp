@@ -172,17 +172,17 @@ s32 func_801A3324(func_801A3324_arg0 *arg0) {
         if (time < 4) {
             // The match needs the count to go down.
             for (i = 2; i != 0; i--) {
-                s32 angle;
-                s32 radius;
+                s32 turn;
+                s32 spread;
 
                 feather = func_800B2A84(&D_801A8068, func_801A30F4);
                 if (feather != NULL) {
                     feather->unkC = 0;
                     feather->unkE = (rand() & 0x7FF) + 0x800;
-                    angle = rand();
-                    radius = ((rand() + 0x10000) * req.unk20.vx) >> 16;
-                    feather->unk10.vx = pos.vx + ((rsin(angle) * radius) >> 12);
-                    feather->unk10.vz = pos.vz + ((rcos(angle) * radius) >> 12);
+                    turn = rand();
+                    spread = ((rand() + 0x10000) * req.unk20.vx) >> 16;
+                    feather->unk10.vx = pos.vx + ((rsin(turn) * spread) >> 12);
+                    feather->unk10.vz = pos.vz + ((rcos(turn) * spread) >> 12);
                     feather->unk10.vy = 0;
                     feather->unk10.pad = -((rand() + 0x8000) * req.unk20.vx) >> 18;
                     feather->unk18.vx = rand();
@@ -205,7 +205,9 @@ s32 func_801A3324(func_801A3324_arg0 *arg0) {
         effectPoseWalk(arg0->unk18, func_801A2274, (EffectDrawRequest *)&req);
     }
     time = arg0->unkC - 8;
-    if (time < 66 && (*(u32 *)&arg0->unk14->flags & (BATTLE_SLOT_FLAG_UNK02 | BATTLE_SLOT_FLAG_UNK04)) == BATTLE_SLOT_FLAG_UNK02) {
+    // The match needs flags and the next halfword read as one word here.
+    if (time < 66 &&
+        (*(u32 *)&arg0->unk14->flags & (BATTLE_SLOT_FLAG_UNK02 | BATTLE_SLOT_FLAG_UNK04)) == BATTLE_SLOT_FLAG_UNK02) {
         effectMatrixSetRotY(-arg0->unk14->facing, &req.unk0);
         func_800B3960(arg0->unk14, FUNC_800B3960_UNK_F0, 0, &head);
         req.unk0.t[0] = head.vx;
@@ -222,15 +224,15 @@ s32 func_801A3324(func_801A3324_arg0 *arg0) {
     }
     time = arg0->unkC;
     if (time < 16 && !(time & 1)) {
-        s32 angle;
-        s32 radius;
+        s32 turn;
+        s32 spread;
 
         spark = func_800B2A84(&D_801A8058, func_801A3270);
         if (spark != NULL) {
-            angle = rand();
-            radius = ((rand() + 0x10000) * req.unk20.vx) >> 16;
-            spark->unkC.vx = pos.vx + ((rsin(angle) * radius) >> 12);
-            spark->unkC.vz = pos.vz + ((rcos(angle) * radius) >> 12);
+            turn = rand();
+            spread = ((rand() + 0x10000) * req.unk20.vx) >> 16;
+            spark->unkC.vx = pos.vx + ((rsin(turn) * spread) >> 12);
+            spark->unkC.vz = pos.vz + ((rcos(turn) * spread) >> 12);
             spark->unkC.vy = -((rand() + 0x8000) * req.unk20.vx) >> 15;
             spark->unkC.pad = 0;
         }
@@ -244,7 +246,8 @@ s32 func_801A3324(func_801A3324_arg0 *arg0) {
         } else {
             angle = ONE - rcos(phase >> 2);
             angle = ONE - rcos(angle >> 2);
-            arg0->unk14->pos.vy = arg0->unkE + (((rcos(phase) - ONE) * req.unk20.vx) >> 12) - ((angle * req.unk20.vx) >> 10);
+            arg0->unk14->pos.vy = arg0->unkE + (((rcos(phase) - ONE) * req.unk20.vx) >> 12) -
+                                  ((angle * req.unk20.vx) >> 10);
         }
     } else if (time == 40) {
         arg0->unk14->flags &= ~BATTLE_SLOT_FLAG_UNK1000;

@@ -270,12 +270,6 @@ typedef struct {
 
 #define FUNC_801A49D4_COUNT 32
 
-typedef struct {
-    /** 0x00 */ u8 pad0[0x20];
-    /** 0x20 */ s16 unk20[FUNC_801A49D4_COUNT];
-    /** 0x60 */ s16 unk60[FUNC_801A49D4_COUNT];
-} func_801A49D4_table;
-
 #define D_801B3544_STRUCT_UNKB8_UNK1_COUNT 32
 
 typedef struct {
@@ -295,7 +289,6 @@ typedef union {
     D_801B3544_Struct_UnkB8_Struct *structPtr;
     D_801B3544_Struct_UnkBC_Struct *unkBCPtr;
     D_801B3544_Struct_UnkC0_Struct *unkC0Ptr;
-    func_801A49D4_table *tablePtr;
 } D_801B3544_Struct_UnkB8;
 
 typedef union {

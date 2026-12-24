@@ -367,7 +367,7 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_801ACBD4_vector;
 
-// The match needs one local for the file, the counter and the vectors written; with separate ones, the registers differ.
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801BDD10_Struct *file;
     s32 word;
@@ -2437,7 +2437,7 @@ void func_801A409C(s16 *arg0, func_800BB368_out *arg1) {
         arg0 += 3;
         gte_stsxy(&arg1->unk0);
         arg1++;
-        gte_stsz(&arg1->unk4);
+        gte_stsz(&arg1->unk4); // the original stores each depth one point further on than its position
         count--;
     } while (count > 0);
     scratch->unkF0.fields.unkC.word = (s32)arg1;
@@ -2566,7 +2566,7 @@ void func_801A46D8(struct EffectAttachment *arg0, SVECTOR *arg1) {
                 gte_func_801A459C(data);
                 gte_rt();
                 data += 3;
-
+                // The original stores the three halves straight from the GTE, for which the SDK has no macro.
                 gte_stlvnl(&moved);
                 point->vx = moved.vx;
                 point->vy = moved.vy;

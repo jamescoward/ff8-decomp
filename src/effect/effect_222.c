@@ -41,6 +41,7 @@ typedef struct {
     /** 0xFC */ s32 unkFC;
 } func_801A4398_view;
 
+// A draw mode packet and a gouraud triangle in one.
 typedef struct {
     /** 0x00 */ u32 tag;
     /** 0x04 */ u32 unk4;
@@ -288,7 +289,7 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_801A8990_vector;
 
-// The match needs one local for the file, the counter and the vectors written; with separate ones, the registers differ.
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801C7538_Struct *file;
     s32 word;
@@ -2474,7 +2475,7 @@ void func_801A4398(BattleEffectSlot *arg0, MATRIX *arg1, SVECTOR *arg2, s32 arg3
     SetRotMatrix(&D_801C7C48[0].mtx);
     SetTransMatrix(&D_801C7C48[0].mtx);
     RotTransSV(&work->unkB0.sv.unk20, &work->unkB0.sv.unk28, &work->unkFC);
-
+    // Without the casts gcc hands the macro the halves without their sign.
     gte_ldtr((s32)work->unkB0.sv.unk28.vx, (s32)work->unkB0.sv.unk28.vy, (s32)work->unkB0.sv.unk28.vz);
     cosine = rcos(0x200);
     width2 = (width * cosine) >> 12;

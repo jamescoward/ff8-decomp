@@ -86,6 +86,7 @@ typedef struct {
     /** 0xFC */ s32 unkFC;
 } func_801A2994_view;
 
+// A draw mode packet and a gouraud triangle in one.
 typedef struct {
     /** 0x00 */ u32 tag;
     /** 0x04 */ u32 unk4;
@@ -104,7 +105,7 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_801AB484_vector;
 
-// The match needs one local for the file, the counter and the vectors written; with separate ones, the registers differ.
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801E8E74_Struct *file;
     s32 word;
@@ -1905,7 +1906,7 @@ void func_801A2994(struct EffectAttachment *arg0, MATRIX *arg1, s32 arg2, s32 ar
     SetRotMatrix(&D_801E9584[0].mtx);
     SetTransMatrix(&D_801E9584[0].mtx);
     RotTransSV(&work->unkB0.sv.unk20, &work->unkB0.sv.unk28, &work->unkFC);
-
+    // Without the casts gcc hands the macro the halves without their sign.
     gte_ldtr((s32)work->unkB0.sv.unk28.vx, (s32)work->unkB0.sv.unk28.vy, (s32)work->unkB0.sv.unk28.vz);
     cosine = rcos(0x200);
     width2 = (width * cosine) >> 12;
@@ -2777,7 +2778,7 @@ void func_801A4D98(s16 *arg0, func_800BB368_out *arg1) {
         arg0 += 3;
         gte_stsxy(&arg1->unk0);
         arg1++;
-        gte_stsz(&arg1->unk4);
+        gte_stsz(&arg1->unk4); // the original stores each depth one point further on than its position
         count--;
     } while (count > 0);
     scratch->unkF0.fields.unkC.word = (s32)arg1;
@@ -2906,7 +2907,7 @@ void func_801A53D4(struct EffectAttachment *arg0, SVECTOR *arg1) {
                 gte_func_801A459C(data);
                 gte_rt();
                 data += 3;
-
+                // The original stores the three halves straight from the GTE, for which the SDK has no macro.
                 gte_stlvnl(&moved);
                 point->vx = moved.vx;
                 point->vy = moved.vy;

@@ -400,6 +400,7 @@ typedef struct {
 
 #define FUNC_801942AC_CELLS_COLUMNS 32
 #define FUNC_801942AC_CELLS_ROWS 5
+#define FUNC_801942AC_MASK_7 7
 
 typedef union {
     s32 word;

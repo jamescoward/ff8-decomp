@@ -368,7 +368,7 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_801AA65C_vector;
 
-// The match needs one local for the file, the counter and the vectors written; with separate ones, the registers differ.
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801D6FAC_Struct *file;
     s32 word;
@@ -3329,7 +3329,7 @@ s32 func_801A7004(func_801A7004_arg0 *arg0, s32 *arg1, s16 *arg2) {
     D_801D7510->unkF0.vec.vx = arg2[4];
     D_801D7510->unkF0.vec.vy = arg2[5];
     D_801D7510->unkF0.vec.vz = arg2[6];
-// The match needs the goto; in a loop gcc moves the constant for the division by 3 out of it.
+    // The match needs the goto; in a loop gcc moves the constant for the division by 3 out of it.
 next:
     kind = stream[0];
     count = stream[1];
@@ -3340,6 +3340,7 @@ next:
         func_801A7004_triangle *triangle = (func_801A7004_triangle *)(stream + 2);
 
         total += count;
+        // The match needs this loop and the one for quads to count down.
         for (; count > 0; count--) {
             vertex = (SVECTOR *)((u8 *)vertices + triangle->unkA);
             x = vertex->vx;

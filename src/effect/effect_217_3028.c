@@ -11,6 +11,7 @@
 #include "effect/lib/pose.h"
 #include "effect/effect_217_20E0.h"
 #include "effect.h"
+#include "effect/lib/emit.h"
 #include "effect/lib/fill.h"
 #include "effect/effect_217_3028.h"
 
@@ -200,12 +201,13 @@ s32 func_801A31B4(func_801A31B4_arg0 *arg0) {
                 work->unk58.t[1] += D_800F02C8.t[1];
                 work->unk58.t[2] += D_800F02C8.t[2];
                 work->unk58.m[0][0] = work->unk58.m[1][1] = work->unk58.m[2][2] = ONE;
-                work->unk58.m[0][1] = work->unk58.m[0][2] = work->unk58.m[1][0] = work->unk58.m[1][2] = work->unk58.m[2][0] = work->unk58.m[2][1] = 0;
+                work->unk58.m[0][1] = work->unk58.m[0][2] = work->unk58.m[1][0] = work->unk58.m[1][2] =
+                    work->unk58.m[2][0] = work->unk58.m[2][1] = 0;
                 SetRotMatrix(&work->unk58);
                 SetTransMatrix(&work->unk58);
                 work->prim.dispatch = D_801A42C4;
                 *(s32 *)&work->prim.unk08.cv = 0;
-                work->prim.flags = 0x30;
+                work->prim.flags = EFFECT_EMIT_TWO_SIDED | EFFECT_EMIT_G_TWO_SIDED;
                 work->prim.depth = (i << 9) + 0xC00;
                 D_801AAA44 = (void *)func_800CBC68(&work->prim, D_800FA5E8->ot, 2, (s32)D_801AAA44);
             }

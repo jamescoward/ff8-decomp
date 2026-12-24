@@ -264,7 +264,7 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_801A94EC_vector;
 
-// The match needs one local for the file, the counter and the vectors written; with separate ones, the registers differ.
+// The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801D3AC0_Struct *file;
     s32 word;
@@ -2525,6 +2525,7 @@ void func_801A5380(u32 arg0, u32 arg1, CVECTOR *arg2) {
     u32 inner;
     u32 outer;
 
+    // The original loads the colour register straight from a register, for which the SDK has no macro.
     gte_ldrgb(&code);
     D_801D4024->unkD0.words[4] = (arg0 & FUNC_801A5380_MASK_2FFFFFF) | FUNC_801A5380_VALUE_38000000;
     D_801D4024->unkD0.words[5] = (arg1 & FUNC_801A5380_MASK_2FFFFFF) | FUNC_801A5380_VALUE_38000000;
