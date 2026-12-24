@@ -19,6 +19,16 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_144/nonmatchings/effect_144/func_801A0B40": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For each 0x14-byte record in the list at arg0->unk20 (a count, then the records), it looks up three points in arg1 through the word indices at 4, 6 and 8, and fills one 0x20-byte entry at arg0->unk28 with the average of the three points, a value computed from the sum of their y plus random % 3, and random values with their per-step amounts over 12 to 19 steps (fewer if rand() could return a negative number), including the average's x/z direction normalised and a random length of 3500 to 8499. It leaves arg0->unk20 and arg0->unk28 pointing past the last record and entry; its only caller is func_801A0EDC, and func_801A012C reads the same entries."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_144/nonmatchings/effect_144/func_801A0EDC": {
   "attempts": 1,
   "best_diff": 0,
@@ -65,6 +75,16 @@
   "model": "opus",
   "notes": [
    "Per-node callback for the D_801CDFEC list, referenced by func_801A1698. It counts unkE down to zero and returns 0 while waiting, then on each call draws the sprite animation D_801CB1E4 at the node's position (unk10), with the frame capped at 4 and the colour darkening by 32 per step once unkC passes 4. unkC advances and the wait counts down only while battle state bits 0x001 and 0x200 are both clear, and it returns 2 once unkC goes above 7, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_144/nonmatchings/effect_144/func_801A1410": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A task callback, started by func_801A1698, that draws one object each frame through func_801A0A90, using a Y rotation, position and uniform scale kept in the task and the record array chosen by its index at 0x0E. From frame 40 it also passes a value that rises each frame, with extra flags. Unless one of two battle state bits is set, it then advances: the rotation speed decays by a tenth per frame before frame 28, Y decreases during frames 28 to 32 and 35 to 36, 32 is added to the second halfword of D_800F02C0 on frame 37, and it returns 2 once its counter passes 47 and 0 before that."
   ],
   "status": "matched",
   "updated": "2026-12-24"
