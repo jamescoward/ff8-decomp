@@ -6,6 +6,7 @@
 #include "battle.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object15.h"
+#include "psxsdk/libc.h"
 #include "psxsdk/libgte.h"
 #include "psxsdk/libgpu.h"
 #include "effect/lib/pose.h"
@@ -25,9 +26,7 @@ typedef struct {
 } func_801A6930_arg0;
 
 typedef struct {
-    /** 0x00 */ DVECTOR unk0;
-    /** 0x04 */ s16 unk4;
-    /** 0x06 */ s16 unk6;
+    /** 0x00 */ SVECTOR unk0;
     /** 0x08 */ DVECTOR unk8;
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
@@ -71,7 +70,7 @@ typedef struct {
     /** 0x16BA */ s16 unk16BA;
     /** 0x16BC */ u8 pad16BC[0x304];
     /** 0x19C0 */ func_801A38CC_ret unk19C0[D_801DE5B8_STRUCT_UNK19C0_COUNT];
-    /** 0x35C0 */ u8 pad35C0[0x30];
+    /** 0x35C0 */ s16 unk35C0[24];
     /** 0x35F0 */ SVECTOR unk35F0[1];
 } D_801DE5B8_Struct;
 
@@ -94,9 +93,9 @@ typedef struct {
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
     /** 0x10 */ s16 unk10;
-    /** 0x12 */ s8 unk12;
-    /** 0x13 */ s8 unk13;
-    /** 0x14 */ SVECTOR *unk14;
+    /** 0x12 */ u8 unk12;
+    /** 0x13 */ u8 unk13;
+    /** 0x14 */ s16 *unk14;
     /** 0x18 */ SVECTOR *unk18;
     /** 0x1C */ EffectMesh *unk1C;
     /** 0x20 */ func_801A4D10_arg0_unk20 unk20[16];
@@ -145,7 +144,8 @@ typedef struct {
     /** 0x18 */ s16 unk18;
     /** 0x1A */ u16 unk1A;
     /** 0x1C */ u16 unk1C;
-    /** 0x1E */ u8 pad1E[0xC];
+    /** 0x1E */ func_801A4D10_arg0_unk20 unk1E;
+    /** 0x24 */ func_801A4D10_arg0_unk20 unk24;
     /** 0x2A */ s16 unk2A;
     /** 0x2C */ s16 unk2C;
     /** 0x2E */ u8 pad2E[0x2];
@@ -164,7 +164,8 @@ extern D_801DE5B8_Struct *D_801DE5B8;
 extern func_800B2A84_List D_801ACB38;
 extern func_800B2A84_List D_801ACB48;
 extern func_800B2A84_List D_801ACB18;
-extern SVECTOR D_801ACB78[];
+extern s16 D_801ACB78[][4];
+extern u16 D_801B1728[];
 extern DVECTOR D_801B1928[];
 
 s32 func_801A6930(func_801A6930_arg0 *arg0);
@@ -175,12 +176,15 @@ s32 func_801A3EF0(func_801A3EF0_arg0 *arg0);
 void func_801A4140(s16 *arg0, s32 arg1);
 void func_801A422C(s16 *arg0, s32 arg1);
 void func_801A682C(s16 arg0, s16 arg1, MATRIX *arg2);
+void func_801A5658(func_801A5658_arg0 *arg0);
 void func_801A5930(func_801A5658_arg0 *arg0);
 s16 func_801A5C30(func_801A5658_arg0 *arg0, s16 arg1, s16 arg2);
 void func_801A5DC8(func_801A5658_arg0 *arg0, s16 arg1);
 void func_801A5E98(struct EffectAttachment *arg0, SVECTOR *arg1, s32 arg2);
+void func_801A4474(func_801A4260_arg0 *arg0);
+void func_801A4A64(EffectJoint *arg0, SVECTOR *arg1, s32 arg2, s32 arg3, SVECTOR *arg4, SVECTOR *arg5);
 s32 func_801A4D10(func_801A4D10_arg0 *arg0);
-void func_801A5328(EffectMesh *arg0, SVECTOR *arg1, SVECTOR *arg2, s32 arg3, s32 arg4, s32 arg5);
+void func_801A5328(EffectMesh *arg0, s16 *arg1, SVECTOR *arg2, s32 arg3, s32 arg4, s32 arg5);
 void func_801A5440(func_801A5658_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 s32 func_801A36EC(func_801A36EC_arg0 *arg0);
 void func_801A5FC0(s32 *arg0, s32 arg1);
@@ -236,7 +240,7 @@ s32 func_801A36EC(func_801A36EC_arg0 *arg0) {
         func_800BFE1C(&D_801DE54C->anims->parts[arg0->unkE]);
     }
     if (arg0->unkC >= 12 && !(arg0->unkC & 3)) {
-        func_801A5328(slot->unk060.mesh, &D_801ACB78[(arg0->unkC - 12) >> 2], &arg0->unk128, 12, 5, 0x800);
+        func_801A5328(slot->unk060.mesh, D_801ACB78[(arg0->unkC - 12) >> 2], &arg0->unk128, 12, 5, 0x800);
     }
     arg0->unkC++;
     return arg0->unkC > 0x17 ? 2 : 0;
@@ -453,11 +457,11 @@ void func_801A4260(func_801A4260_arg0 *arg0, func_801A4260_arg0 *arg1, DVECTOR *
     s32 length;
     s32 push;
 
-    if (arg0->unk4 < 0) {
+    if (arg0->unk0.vz < 0) {
         return;
     }
     if (arg1 != NULL) {
-        if (arg1->unk4 < 0) {
+        if (arg1->unk0.vz < 0) {
             return;
         }
         dy = arg1->unk0.vx - arg0->unk0.vx;
@@ -493,7 +497,7 @@ void func_801A4260(func_801A4260_arg0 *arg0, func_801A4260_arg0 *arg1, DVECTOR *
             }
         } else {
             if (length == 0) {
-                arg0->unk4 = -1;
+                arg0->unk0.vz = -1;
                 return;
             }
             dx = (dx << 12) / length;
@@ -501,7 +505,7 @@ void func_801A4260(func_801A4260_arg0 *arg0, func_801A4260_arg0 *arg1, DVECTOR *
             arg3->vx = dx;
             arg3->vy = dy;
         }
-        push = (arg1->unk6 << 5) / (arg0->unk4 + 0x400);
+        push = (arg1->unk0.pad << 5) / (arg0->unk0.vz + 0x400);
         dx = (dx * push) >> 12;
         dy = (dy * push) >> 12;
     } else {
@@ -519,9 +523,132 @@ INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A46BC);
 
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A4A64);
 
-INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A4D10);
+s32 func_801A4D10(func_801A4D10_arg0 *arg0) {
+    VECTOR unused; // the original stack frame has room for it
+    SVECTOR from;
+    SVECTOR to;
+    SVECTOR fromSide;
+    SVECTOR toSide;
+    VECTOR diff;
+    s32 zeros;
+    EffectJoint *joints = arg0->unk1C->skeleton->joints;
+    s16 *ends = arg0->unk14;
+    func_801A4260_arg0 *points;
+    func_801A4260_arg0 *point;
+    func_801A4D10_arg0_unk20 *level;
+    s32 length;
+    s32 dist;
+    s32 half;
+    s32 value;
+    s32 weight;
+    s32 rest;
+    s32 bend;
+    s32 i;
 
-void func_801A5328(EffectMesh *arg0, SVECTOR *arg1, SVECTOR *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    func_801A4A64(joints, &arg0->unk18[ends[0] * 3], ends[1], arg0->unkE, &from, &fromSide);
+    func_801A4A64(joints, &arg0->unk18[ends[2] * 3], ends[3], arg0->unkE, &to, &toSide);
+    diff.vx = to.vx - from.vx;
+    diff.vy = to.vy - from.vy;
+    diff.vz = to.vz - from.vz;
+    gte_ldlvl(&diff);
+    gte_SQR(0);
+    gte_stlvnl(&diff);
+    dist = diff.vx + diff.vy + diff.vz;
+    gte_ldlzc(dist);
+    gte_nop();
+    gte_nop();
+    gte_stlzc(&zeros);
+    zeros &= ~1;
+    value = zeros - 24;
+    half = (31 - zeros) >> 1;
+    if (value <= 0) {
+        value = dist >> (24 - zeros);
+    } else {
+        value = dist << value;
+    }
+    dist = D_801B1728[value] << half;
+    length = dist >> 12;
+    dist >>= arg0->unk12;
+    gte_lddp(dist);
+    gte_ldsv(&fromSide);
+    gte_gpf1();
+    gte_stsv(&fromSide);
+    gte_ldsv(&toSide);
+    gte_gpf1();
+    gte_stsv(&toSide);
+    fromSide.vx += from.vx;
+    fromSide.vy += from.vy;
+    fromSide.vz += from.vz;
+    toSide.vx += to.vx;
+    toSide.vy += to.vy;
+    toSide.vz += to.vz;
+    points = func_800B3698(16 * sizeof(func_801A4260_arg0));
+    points[0].unk0 = from;
+    points[0].unk0.pad = arg0->unk20[0].unk0;
+    points[0].unkE = arg0->unk20[0].unk2;
+    points[15].unk0 = to;
+    points[15].unk0.pad = arg0->unk20[15].unk0;
+    points[15].unkE = arg0->unk20[15].unk2;
+    point = &points[1];
+    level = &arg0->unk20[1];
+    for (i = 1; i < 15; point++, i++, level++) {
+        SVECTOR fromBlend;
+        SVECTOR toBlend;
+
+        weight = (i << 12) / 15;
+        rest = 0x1000 - weight;
+        gte_lddp(rest);
+        gte_ldsv(&from);
+        gte_gpf1();
+        gte_lddp(weight);
+        gte_ldsv(&fromSide);
+        gte_gpl1();
+        gte_stsv(&fromBlend);
+        gte_lddp(weight);
+        gte_ldsv(&to);
+        gte_gpf1();
+        gte_lddp(rest);
+        gte_ldsv(&toSide);
+        gte_gpl1();
+        gte_stsv(&toBlend);
+        gte_lddp(rest);
+        gte_ldsv(&fromBlend);
+        gte_gpf1();
+        gte_lddp(weight);
+        gte_ldsv(&toBlend);
+        gte_gpl1();
+        gte_stsv(&point->unk0);
+        point->unk0.pad = level->unk0;
+        point->unkE = level->unk2;
+    }
+    point = &points[1];
+    for (i = 1; i < 15; i++, point++) {
+        bend = (D_801DE5B8->unk35C0[i] * length) >> 12;
+        point->unk0.vx += ((rand() - 0x4000) * bend) >> 20;
+        point->unk0.vy += ((rand() - 0x4000) * bend) >> 20;
+        point->unk0.vz += ((rand() - 0x4000) * bend) >> 20;
+    }
+    func_801A4474(points);
+    func_800B36B8(16 * sizeof(func_801A4260_arg0));
+    arg0->unkE += arg0->unk10;
+    if (arg0->unkE > 0x1000) {
+        arg0->unkE = 0x1000;
+        level = arg0->unk20;
+        for (i = 0; i < 16; i++, level++) {
+            level->unk2 -= (0x1400 - D_801DE5B8->unk35C0[i]) >> arg0->unk13;
+            if (level->unk2 < 0) {
+                level->unk2 = 0;
+            }
+        }
+        arg0->unkC++;
+        if (arg0->unkC >= 10) {
+            return 2;
+        }
+    }
+    return 0;
+}
+
+void func_801A5328(EffectMesh *arg0, s16 *arg1, SVECTOR *arg2, s32 arg3, s32 arg4, s32 arg5) {
     func_801A4D10_arg0 *task = func_800B2A84(&D_801ACB38, func_801A4D10);
     func_801A4D10_arg0_unk20 *entry = task->unk20;
     s32 i;
@@ -581,7 +708,70 @@ void func_801A5440(func_801A5658_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 a
 
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A5658);
 
-INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A5930);
+void func_801A5930(func_801A5658_arg0 *arg0) {
+    EffectMesh *mesh = arg0->unk4;
+    func_801A5658_arg0_unk0_unk0 *point = arg0->unk0->unk0;
+    u32 *part = mesh->parts;
+    EffectJoint *joints = mesh->skeleton->joints;
+    s32 parts = *part++;
+    s16 *stream;
+    s32 groups;
+    s32 group;
+    s32 count;
+    s32 joint;
+
+    arg0->unk1E.unk0 = arg0->unk1E.unk2 = arg0->unk1E.unk4 = 0x7FFF;
+    arg0->unk24.unk0 = arg0->unk24.unk2 = arg0->unk24.unk4 = -0x8000;
+    for (arg0->unk18 = 0, arg0->unk2C = 0; arg0->unk18 < parts; arg0->unk18++) {
+        stream = (s16 *)((u8 *)arg0->unk4->parts + *part++);
+        groups = *stream++;
+        for (group = 0; group < groups; group++) {
+            joint = *stream++;
+            gte_SetRotMatrix(&joints[joint].mtx);
+            gte_SetTransMatrix(&joints[joint].mtx);
+            count = *stream++;
+            while (--count != -1) {
+                point->unk0.vx = *stream++;
+                point->unk0.vy = *stream++;
+                point->unk0.vz = *stream++;
+                point->unk0.pad = joint;
+                gte_ldv0(&point->unk0);
+                gte_rt();
+                gte_stsv(&point->unk8);
+                if (arg0->unk1E.unk0 > point->unk8.vx) {
+                    arg0->unk1E.unk0 = point->unk8.vx;
+                } else if (point->unk8.vx > arg0->unk24.unk0) {
+                    arg0->unk24.unk0 = point->unk8.vx;
+                }
+                if (arg0->unk1E.unk2 > point->unk8.vy) {
+                    arg0->unk1E.unk2 = point->unk8.vy;
+                } else if (point->unk8.vy > arg0->unk24.unk2) {
+                    arg0->unk24.unk2 = point->unk8.vy;
+                }
+                if (arg0->unk1E.unk4 > point->unk8.vz) {
+                    arg0->unk1E.unk4 = point->unk8.vz;
+                } else if (point->unk8.vz > arg0->unk24.unk4) {
+                    arg0->unk24.unk4 = point->unk8.vz;
+                }
+                point++;
+            }
+        }
+        stream = (s16 *)(((intrptr_t)stream + 3) & ~3);
+        arg0->unk2C += *stream++;
+        arg0->unk2C += *stream++;
+    }
+    arg0->unk24.unk0 -= arg0->unk1E.unk0;
+    arg0->unk24.unk2 -= arg0->unk1E.unk2;
+    arg0->unk24.unk4 -= arg0->unk1E.unk4;
+    arg0->unk2A = arg0->unk24.unk0;
+    if (arg0->unk2A < arg0->unk24.unk2) {
+        arg0->unk2A = arg0->unk24.unk2;
+    }
+    if (arg0->unk24.unk4 > arg0->unk2A) {
+        arg0->unk2A = arg0->unk24.unk4;
+    }
+    func_801A5658(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A5C30);
 
