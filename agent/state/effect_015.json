@@ -173,9 +173,10 @@
   "attempts": 1,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The C matches, but it can't go into src/ until config/ff8.yaml changes. The function's 11-entry handler table (0x801AAD44 to 0x801AAD6F) lies in the bin segment effect_015_AD44, so the C's array initialiser would emit a second copy in the file's .rodata and the binary would grow. A person has to change \"[0xAD44, bin, effect_015_AD44]\" to \"[0xAD70, bin, effect_015_AD70]\" and re-split. I tested that change with this C in a throwaway copy of the repository (since deleted): make verify-effect_015 reported MATCH, with no warnings for effect_015_9778.c or its header. pick.py's needs_config check probably missed this because the table is copied by a loop through a second register, not by direct stores to $sp."
+   "for a person: blocked in round 1: The C matches, but it can't go into src/ until config/ff8.yaml changes. The function's 11-entry handler table (0x801AAD44 to 0x801AAD6F) lies in the bin segment effect_015_AD44, so the C's array initialiser would emit a second copy in the file's .rodata and the binary would grow. A person has to change \"[0xAD44, bin, effect_015_AD44]\" to \"[0xAD70, bin, effect_015_AD70]\" and re-split. I tested that change with this C in a throwaway copy of the repository (since deleted): make verify-effect_015 reported MATCH, with no warnings for effect_015_9778.c or its header. pick.py's needs_config check probably missed this because the table is copied by a loop through a second register, not by direct stores to $sp.",
+   "The overlay's per-frame function: it picks this frame's primitive buffers, runs one of eleven handlers by the entity's step, and steps the effect's four task lists. The worker's C needed the handler table moved out of the data segment in config/ff8.yaml first."
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-24"
  }
 }
