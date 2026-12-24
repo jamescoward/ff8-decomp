@@ -608,7 +608,10 @@ def bring_globals(body, names, src_path, dst_path, effect, declared, target_text
     for where, text in texts:
         for t in re.findall(r"\}\s*(\w+)\s*;", strip_comments(text)):
             new = rename(t)
-            if new == t or new not in body_words or new in declared or declared_in(new, target_text) \
+            # In an overlay at the source's own addresses the type keeps its name.
+            base = re.match(r"func_[0-9A-F]{8}(?=_)", t)
+            same = new == t and base and own_definition(effect, base.group(0))
+            if (new == t and not same) or new not in body_words or new in declared or declared_in(new, target_text) \
                     or any(d["name"] == new or (d["text"] or "").find("} %s;" % new) >= 0 for d in out):
                 continue
             if any(declared_in(new, open(h, errors="replace").read()) for h in overlay_headers(effect)):
