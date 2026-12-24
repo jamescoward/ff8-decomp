@@ -273,6 +273,10 @@ typedef struct {
     /** 0x10 */ s16 *unk10;
 } D_801B497C_Struct_UnkC0_Struct;
 
+typedef struct {
+    /** 0x00 */ DR_ENV unk0[2];
+} func_80195BF4_block;
+
 typedef union {
     s32 word;
     s16 half[2];
@@ -280,7 +284,7 @@ typedef union {
     D_801B497C_Struct_UnkB8_Struct *structPtr;
     D_801B497C_Struct_UnkBC_Struct *unkBCPtr;
     D_801B497C_Struct_UnkC0_Struct *unkC0Ptr;
-    DR_ENV (*drEnvPtr)[2];
+    func_80195BF4_block *blockPtr;
 } D_801B497C_Struct_UnkB8;
 
 typedef union {

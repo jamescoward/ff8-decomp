@@ -2683,8 +2683,8 @@ void func_80195BF4(void) {
     s32 y;
     s32 i;
 
-    if (D_801B497C->unkB8[1].drEnvPtr == NULL) {
-        D_801B497C->unkB8[1].drEnvPtr = func_80191604(FUNC_80195BF4_COUNT * sizeof(*D_801B497C->unkB8[1].drEnvPtr));
+    if (D_801B497C->unkB8[1].blockPtr == NULL) {
+        D_801B497C->unkB8[1].blockPtr = func_80191604(FUNC_80195BF4_COUNT * sizeof(func_80195BF4_block));
     }
     args = D_801B497C->unkB8[0].ptr;
     D_801B4960->unk60 = args[0];
@@ -2705,7 +2705,7 @@ void func_80195BF4(void) {
     *dst++ = *src++;
     half = (s16 *)(dst - FUNC_80195BF4_WORDS_COUNT);
     source = (DRAWENV *)(src - FUNC_80195BF4_WORDS_COUNT);
-    prim = D_801B497C->unkB8[1].drEnvPtr[D_801B4964->unk40.bytes[1]];
+    prim = D_801B497C->unkB8[1].blockPtr[D_801B4964->unk40.bytes[1]].unk0;
     half[0] = half[4] = D_801B4960->unk60;
     half[1] = half[5] = D_801B4960->unk64.word;
     ((s32 *)half)[1] = FUNC_80195BF4_CLIP_SIZE;
