@@ -25,7 +25,13 @@ void func_801A151C(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_154/nonmatchings/effect_154", func_801A154C);
+void func_801A154C(void) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].unk001_1 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_154/nonmatchings/effect_154", func_801A1580);
 
