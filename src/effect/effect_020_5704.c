@@ -5,6 +5,7 @@
 #include "effect/effect_020_2830.h"
 #include "effect/effect_020_5704.h"
 #include "battle/bc_object12b.h"
+#include "peripherals/vibration.h"
 #include "psxsdk/libc.h"
 
 #define EFFECT_TINT_MAX 0x400
@@ -54,7 +55,7 @@ static void func_801A5E40(EffectEntity *entity);
 static void func_801A5E6C(EffectEntity *entity);
 void func_801A5F88(EffectEntity *entity);
 void func_801A6130(EffectEntity *entity);
-void func_801A6498(EffectEntity *entity);
+static void func_801A6498(EffectEntity *entity);
 static void func_801A6558(EffectEntity *entity);
 void func_801A6600(EffectEntity *entity);
 static void func_801A66C8(EffectEntity *entity);
@@ -205,7 +206,17 @@ INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A5F88);
 
 INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A6130);
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A6498);
+static void func_801A6498(EffectEntity *entity) {
+    BattleEffectSlot *slot = &D_800EF2D0[entity->unk02C];
+
+    entity->unk074 = startVibration(D_801D5680, 1, 0x80);
+    entity->pos = slot->pos;
+    entity->pos.vy -= 4416;
+    entity->pos.vz += 0; // changes nothing, but the original loads vz here and drops it
+    slot->unk07C &= ~BATTLE_SLOT_UNK7C_FLAG_UNK02;
+    func_801A6130(entity);
+    entity->pc++;
+}
 
 static void func_801A6558(EffectEntity *entity) {
     func_801A6558_arg0 *script = (func_801A6558_arg0 *)entity;

@@ -20,4 +20,6 @@ extern BattleSpriteAnim D_801A6F9C;
 
 extern s32 D_801A7148[];
 
+extern u8 D_801D5680[];
+
 #endif /* EFFECT_EFFECT_020_5704_H */
