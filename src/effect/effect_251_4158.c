@@ -611,9 +611,32 @@ s32 func_801A574C(s32 arg0) {
     return passed;
 }
 
-INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A57E0);
+void func_801A57E0(s32 arg0, s32 arg1, SVECTOR *arg2) {
+    arg2->vx = (rsin(arg0) * arg1) >> 12;
+    arg2->vz = (-rcos(arg0) * arg1) >> 12;
+}
 
-INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A584C);
+void func_801A584C(s16 arg0, s16 arg1, MATRIX *arg2) {
+    s32 *words = (s32 *)arg2;
+    s32 sine;
+    s32 cosine;
+    s32 angle;
+    s32 i = 5;
+
+    do {
+        *words = 0;
+        i--;
+        words++;
+    } while (i != 0);
+    angle = -arg0;
+    sine = (rsin(angle) * arg1) >> 12;
+    cosine = (rcos(angle) * arg1) >> 12;
+    arg2->m[1][1] = arg1;
+    arg2->m[2][0] = sine;
+    arg2->m[0][2] = -sine;
+    arg2->m[0][0] = cosine;
+    arg2->m[2][2] = cosine;
+}
 
 INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A58F8);
 

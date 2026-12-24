@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_272_32E8.h"
+#include "effect/lib/rot.h"
 
 void func_801A32E8(MATRIX *arg0, MATRIX *arg1) {
     VECTOR side;
@@ -35,7 +36,18 @@ void func_801A32E8(MATRIX *arg0, MATRIX *arg1) {
     arg1->t[2] = arg0->t[2];
 }
 
-INCLUDE_ASM("asm/ovl/effect_272/nonmatchings/effect_272_32E8", func_801A340C);
+void func_801A340C(SVECTOR *arg0, MATRIX *arg1) {
+    MATRIX rz;
+    MATRIX ry;
+    MATRIX rx;
+    MATRIX zy;
+
+    effectMatrixSetRotZ(arg0->vz, &rz);
+    effectMatrixSetRotY(arg0->vy, &ry);
+    MulMatrix0(&rz, &ry, &zy);
+    effectMatrixSetRotX(arg0->vx, &rx);
+    MulMatrix0(&zy, &rx, arg1);
+}
 
 void func_801A349C(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
     func_801A0370_1(anim, frameA, frameB, t, out);

@@ -197,7 +197,18 @@ void func_801AE758(EffectEntity *entity);
 
 void func_801AE6E8(EffectEntity *entity);
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801AD2D0);
+void func_801AD2D0(SVECTOR *arg0, MATRIX *arg1) {
+    MATRIX rz;
+    MATRIX ry;
+    MATRIX rx;
+    MATRIX zy;
+
+    effectMatrixSetRotZ(arg0->vz, &rz);
+    effectMatrixSetRotY(arg0->vy, &ry);
+    MulMatrix0(&rz, &ry, &zy);
+    effectMatrixSetRotX(arg0->vx, &rx);
+    MulMatrix0(&zy, &rx, arg1);
+}
 
 void func_801AD360(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX ry;

@@ -10,6 +10,7 @@
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
 #include "battle/bc_object16.h"
+#include "effect/lib/rot.h"
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -597,9 +598,32 @@ s32 func_801A60C4(s32 arg0) {
     return passed;
 }
 
-INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A6158);
+void func_801A6158(s32 arg0, s32 arg1, SVECTOR *arg2) {
+    arg2->vx = (rsin(arg0) * arg1) >> 12;
+    arg2->vz = (-rcos(arg0) * arg1) >> 12;
+}
 
-INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A61C4);
+void func_801A61C4(s16 arg0, s16 arg1, MATRIX *arg2) {
+    s32 *words = (s32 *)arg2;
+    s32 sine;
+    s32 cosine;
+    s32 angle;
+    s32 i = 5;
+
+    do {
+        *words = 0;
+        i--;
+        words++;
+    } while (i != 0);
+    angle = -arg0;
+    sine = (rsin(angle) * arg1) >> 12;
+    cosine = (rcos(angle) * arg1) >> 12;
+    arg2->m[1][1] = arg1;
+    arg2->m[2][0] = sine;
+    arg2->m[0][2] = -sine;
+    arg2->m[0][0] = cosine;
+    arg2->m[2][2] = cosine;
+}
 
 INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A6270);
 

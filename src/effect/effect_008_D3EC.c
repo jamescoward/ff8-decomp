@@ -14,6 +14,7 @@
 #include "effect/lib/pose.h"
 #include "battle/bc_object16.h"
 #include "battle/bc_object14.h"
+#include "effect/lib/rot.h"
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -164,7 +165,18 @@ void func_801AE760(EffectEntity *entity);
 
 void func_801AE6FC(EffectEntity *entity);
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801AD3EC);
+void func_801AD3EC(SVECTOR *arg0, MATRIX *arg1) {
+    MATRIX rz;
+    MATRIX ry;
+    MATRIX rx;
+    MATRIX zy;
+
+    effectMatrixSetRotZ(arg0->vz, &rz);
+    effectMatrixSetRotY(arg0->vy, &ry);
+    MulMatrix0(&rz, &ry, &zy);
+    effectMatrixSetRotX(arg0->vx, &rx);
+    MulMatrix0(&zy, &rx, arg1);
+}
 
 void func_801AD47C(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
     func_801A0370_1(anim, frameA, frameB, t, out);

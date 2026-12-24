@@ -6,6 +6,14 @@
 #include "battle.h"
 #include "effect.h"
 #include "battle/bc_object1.h"
+#include "effect/effect_274_32B4.h"
+
+extern BattleSpriteAnim D_801AD714;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ SVECTOR unkC;
+} func_801A5048_arg0;
 
 extern s32 D_801D4A8C;
 
@@ -49,7 +57,13 @@ INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A41D4);
 
 INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A4260);
 
-INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A4338);
+void func_801A4338(D_801D3A84_Struct *arg0) {
+    D_801D3A84 = arg0;
+    arg0->unk0 = 0;
+    D_801D3A84->unk1 = 0;
+    D_801D3A84->unk3 = D_801D3A84->unk4 = 0;
+    D_801D3A84->unk2 = 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A4370);
 
@@ -80,7 +94,15 @@ void func_801A44A4(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A4550);
+s32 func_801A4550(void) {
+    if (D_801D3A84->unk3 != D_801D3A84->unk4 || D_801D3A84->unk0 != 0 || D_801D3A84->unk2 == 0 || D_801D3A84->unk1 != 0) {
+        func_801A44A4();
+        return 1;
+    }
+    D_801D3A84->unk3 = D_801D3A84->unk4 = 0;
+    D_801D3A84->unk2 = 1;
+    return 0;
+}
 
 s32 func_801A45D8(s32 arg0) {
     s32 passed = 0;
@@ -106,7 +128,16 @@ s32 func_801A466C(s32 arg0) {
     return passed;
 }
 
-INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A4700);
+void func_801A4700(s32 *arg0, s32 *arg1, s32 arg2) {
+    s32 i = arg2 - 1;
+
+    if (arg2 != 0) {
+        do {
+            *arg0++ = *arg1++;
+            i--;
+        } while (i != -1);
+    }
+}
 
 static s32 func_801A472C(void) {
 
@@ -139,7 +170,21 @@ INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A4C2C);
 
 INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A4D68);
 
-INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A5048);
+s32 func_801A5048(func_801A5048_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
+
+    func_800C96E4(&arg0->unkC, 2048, -512);
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    head = &D_801D3A58;
+    prim->anim = &D_801AD714;
+    prim->frame = arg0->unkC.pad;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unkC.pad++;
+    return arg0->unkC.pad >= 8 ? 2 : 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A50EC);
 

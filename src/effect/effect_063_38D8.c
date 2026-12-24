@@ -1,7 +1,21 @@
 #include "common.h"
 #include "effect/effect_063_38D8.h"
+#include "psxsdk/inline_c.h"
 
-INCLUDE_ASM("asm/ovl/effect_063/nonmatchings/effect_063_38D8", func_801A38D8);
+extern BattleEffectSlot *D_801AD574;
+
+void func_801A38D8(SVECTOR *arg0, SVECTOR *arg1) {
+    MATRIX m;
+    EffectJoint *joints = D_801AD574->unk060.mesh->skeleton->joints;
+
+    func_800BC420(&D_801AD574->unk060);
+    CompMatrix(&D_801AD574->mtx, &joints[arg0->pad].mtx, &m);
+    gte_SetRotMatrix(&m);
+    gte_SetTransMatrix(&m);
+    gte_ldv0(arg0);
+    gte_rt();
+    gte_stsv(arg1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_063/nonmatchings/effect_063_38D8", func_801A39CC);
 

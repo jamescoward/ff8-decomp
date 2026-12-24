@@ -13,6 +13,13 @@
 #include "battle/bc_object16.h"
 
 typedef struct {
+    /** 0x00 */ s32 words[4];
+    /** 0x10 */ s16 unk10;
+} func_80194424_rot;
+
+extern EffectAnimSet *D_801B3BC4;
+
+typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
     /** 0x08 */ s32 unk8;
@@ -598,13 +605,32 @@ static void func_80194130(BattleEffectSlot *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80194190);
 
-INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80194424);
+void func_80194424(MATRIX *arg0) {
+    ((func_80194424_rot *)arg0)->words[0] = ((func_80194424_rot *)&D_800F02C8)->words[0];
+    ((func_80194424_rot *)arg0)->words[1] = ((func_80194424_rot *)&D_800F02C8)->words[1];
+    ((func_80194424_rot *)arg0)->words[2] = ((func_80194424_rot *)&D_800F02C8)->words[2];
+    ((func_80194424_rot *)arg0)->words[3] = ((func_80194424_rot *)&D_800F02C8)->words[3];
+    arg0->m[2][2] = D_800F02C8.m[2][2];
+    ApplyMatrixLV(&D_800F02C8, (VECTOR *)arg0->t, (VECTOR *)arg0->t);
+    arg0->t[0] += D_800F02C8.t[0];
+    arg0->t[1] += D_800F02C8.t[1];
+    arg0->t[2] += D_800F02C8.t[2];
+}
 
 INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_801944D0);
 
 INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80194604);
 
-INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_801946D0);
+void func_801946D0(BattleEffectSlot *arg0) {
+    s32 slot = arg0 - D_800EF2D0;
+    s32 i;
+
+    for (i = 0; i < D_801B3BC4->anims->unk010; i++) {
+        if (D_801B3BC4->anims->parts[i].half[0].unk0 == slot) {
+            func_800BFE1C(&D_801B3BC4->anims->parts[i]);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_801947A0);
 

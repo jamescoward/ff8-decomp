@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect/effect_320_6408.h"
 #include "effect/lib/fill.h"
+#include "psxsdk/inline_c.h"
 
 typedef struct {
     /** 0x0000 */ u8 unk0[64][0x20];
@@ -41,7 +42,18 @@ INCLUDE_ASM("asm/ovl/effect_320/nonmatchings/effect_320_6408", func_801A6408);
 
 INCLUDE_ASM("asm/ovl/effect_320/nonmatchings/effect_320_6408", func_801A6498);
 
-INCLUDE_ASM("asm/ovl/effect_320/nonmatchings/effect_320_6408", func_801A65C4);
+void func_801A65C4(SVECTOR *arg0, SVECTOR *arg1) {
+    MATRIX m;
+    s32 index = arg0->pad;
+    EffectJoint *joints = D_801B1360->unk060.mesh->skeleton->joints;
+
+    CompMatrix(&D_801B1360->mtx, &joints[index].mtx, &m);
+    gte_SetRotMatrix(&m);
+    gte_SetTransMatrix(&m);
+    gte_ldv0(arg0);
+    gte_rt();
+    gte_stsv(arg1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_320/nonmatchings/effect_320_6408", func_801A6698);
 

@@ -12,6 +12,42 @@
 #include "effect/lib/pose.h"
 #include "battle/bc_object16.h"
 
+#define FUNC_801A5404_GTE_FLAGS 0x60000
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ SVECTOR unkC;
+    /** 0x14 */ s32 unk14[232];
+} func_801A3038_arg0;
+
+typedef struct {
+    /** 0x000 */ func_801A3038_arg0 unk0;
+    /** 0x3B4 */ SVECTOR unk3B4[101];
+    /** 0x6DC */ u8 unk6DC[2][0x10000];
+} D_801B9C98_Struct;
+
+extern D_801B9C98_Struct D_801B9C98;
+
+extern D_801B9C98_Struct *D_801B1C74;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ s32 unk10;
+} func_801AA928_arg0;
+
+extern func_801AA928_arg0 D_801B1A94;
+
+extern func_800B2A84_List D_801B1A84;
+
+extern EffectAnimSet *D_801B1A5C;
+
+s32 func_801AA928(func_801AA928_arg0 *arg0);
+
+extern BattleEffectSlot *D_801B1A60;
+
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
@@ -107,7 +143,18 @@ extern D_801B1C78_Struct *D_801B1C78;
 
 void func_801A3C64(void);
 
-INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A2990);
+void func_801A2990(SVECTOR *arg0, MATRIX *arg1) {
+    MATRIX rx;
+    MATRIX rz;
+    MATRIX ry;
+    MATRIX xz;
+
+    effectMatrixSetRotX(arg0->vx, &rx);
+    effectMatrixSetRotZ(arg0->vz, &rz);
+    MulMatrix0(&rx, &rz, &xz);
+    effectMatrixSetRotY(arg0->vy, &ry);
+    MulMatrix0(&xz, &ry, arg1);
+}
 
 void func_801A2A20(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX ry;
@@ -612,7 +659,18 @@ INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A46A8);
 
 INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A47CC);
 
-INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A4880);
+void func_801A4880(SVECTOR *arg0, SVECTOR *arg1) {
+    MATRIX m;
+    EffectJoint *joints = D_801B1A60->unk060.mesh->skeleton->joints;
+
+    func_800BC420(&D_801B1A60->unk060);
+    CompMatrix(&D_801B1A60->mtx, &joints[arg0->pad].mtx, &m);
+    gte_SetRotMatrix(&m);
+    gte_SetTransMatrix(&m);
+    gte_ldv0(arg0);
+    gte_rt();
+    gte_stsv(arg1);
+}
 
 static void func_801A4974(s32 arg0, s32 arg1, SVECTOR *arg2) {
     s32 cosArg0;
@@ -641,7 +699,106 @@ INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A52F4);
 
 INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A53BC);
 
-INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A5404);
+void *func_801A5404(BattleSpritePrim *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    POLY_FT4 *p = arg3;
+    POLY_FT4 *next;
+    BattleSprite *sprite = arg0->sprites;
+    s32 count = arg0->spriteCount;
+    DR_TPAGE *tpage;
+    s32 i;
+    s32 flags;
+    s32 w;
+    s32 h;
+    s32 uv;
+
+    for (i = 0; i < count; i++, sprite++) {
+        arg0->m.m[2][1] = 0;
+        arg0->m.m[2][0] = 0;
+        arg0->m.m[1][2] = 0;
+        arg0->m.m[1][0] = 0;
+        arg0->m.m[0][2] = 0;
+        arg0->m.m[0][1] = 0;
+        arg0->m.m[2][2] = ONE;
+        flags = sprite->flags;
+        arg0->m.m[0][0] = sprite->scaleX;
+        arg0->m.m[1][0] = 0;
+        arg0->m.m[0][1] = 0;
+        arg0->m.m[1][1] = sprite->scaleY;
+        w = sprite->w;
+        h = sprite->h;
+        arg0->corners[2].vx = -(w << 3);
+        arg0->corners[0].vx = -(w << 3);
+        arg0->corners[3].vx = w << 3;
+        arg0->corners[1].vx = w << 3;
+        arg0->corners[1].vy = -(h << 3);
+        arg0->corners[0].vy = -(h << 3);
+        arg0->corners[3].vy = h << 3;
+        arg0->corners[2].vy = h << 3;
+        arg0->m.t[0] = (sprite->x << 4) + (w << 3);
+        arg0->m.t[1] = (sprite->y << 4) + (h << 3);
+        arg0->m.t[2] = 0;
+        gte_SetRotMatrix(&arg0->mtx);
+        gte_ldclmv(&arg0->m.m[0][0]);
+        gte_rtir();
+        setlen(p, 9);
+        p->r0 = sprite->shade;
+        p->g0 = sprite->shade;
+        p->b0 = sprite->shade;
+        setcode(p, sprite->code);
+        gte_stclmv(&arg0->m.m[0][0]);
+        gte_ldclmv(&arg0->m.m[0][1]);
+        gte_rtir();
+        *(u32 *)&p->u0 = *(u32 *)&sprite->u;
+        gte_stclmv(&arg0->m.m[0][1]);
+        gte_ldclmv(&arg0->m.m[0][2]);
+        gte_rtir();
+        p->u2 = sprite->u;
+        gte_stclmv(&arg0->m.m[0][2]);
+        gte_SetTransMatrix(&arg0->mtx);
+        gte_ldlv0(arg0->m.t);
+        gte_rt();
+        p->v1 = sprite->v;
+        gte_stlvnl(arg0->m.t);
+        gte_SetRotMatrix(&arg0->m);
+        gte_SetTransMatrix(&arg0->m);
+        gte_ldv3(&arg0->corners[0], &arg0->corners[1], &arg0->corners[2]);
+        gte_rtpt();
+        uv = sprite->u + w;
+        if (uv > 0xFF) {
+            uv = 0xFF;
+        }
+        p->u3 = uv;
+        p->u1 = uv;
+        gte_stflg(&arg0->gteFlag);
+        if (!(arg0->gteFlag & FUNC_801A5404_GTE_FLAGS)) {
+            p->tpage = flags & BATTLE_SPRITE_TPAGE_MASK;
+            gte_stsxy3(&p->x0, &p->x1, &p->x2);
+            gte_ldv0(&arg0->corners[3]);
+            gte_rtps();
+            uv = sprite->v + h;
+            if (uv > 0xFF) {
+                uv = 0xFF;
+            }
+            p->v3 = uv;
+            p->v2 = uv;
+            gte_stsxy(&p->x3);
+            if (arg0->flags & BATTLE_SPRITE_FLAG_ADDITIVE) {
+                next = p + 1;
+                setlen(next, 1);
+                tpage = (DR_TPAGE *)next;
+                next = (POLY_FT4 *)(tpage + 1);
+                tpage->code[0] = _get_mode(0, 1, getTPage(0, 1, 0, 0));
+                addPrim(&arg1[arg2], tpage);
+                addPrim(&arg1[arg2], p);
+                p = next;
+            } else {
+                addPrim(&arg1[arg2], p);
+                p++;
+            }
+        }
+    }
+    return p;
+}
 
 INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A587C);
 
@@ -709,4 +866,15 @@ INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A8400);
 
 INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801AA928);
 
-INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801AAE78);
+func_800B2A84_List *func_801AAE78(EffectAnimSet *arg0) {
+    func_801AA928_arg0 *task;
+
+    func_800BB084(&D_801B9C98);
+    D_801B1C74 = &D_801B9C98;
+    D_801B1A5C = arg0;
+    D_801B1A60 = &D_800EF2D0[arg0->slot];
+    func_800B2A00(&D_801B1A84, &D_801B1A94, sizeof(D_801B1A94), 1);
+    task = func_800B2A84(&D_801B1A84, func_801AA928);
+    effectFillWords((s32 *)&task->unkC, 0, 2);
+    return &D_801B1A84;
+}

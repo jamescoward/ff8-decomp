@@ -103,7 +103,13 @@ INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A393C);
 
 INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A3B28);
 
-INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A40E4);
+void func_801A40E4(D_801C156C_Struct *arg0) {
+    D_801C156C = arg0;
+    arg0->unk0 = 0;
+    D_801C156C->unk1 = 0;
+    D_801C156C->unk3 = D_801C156C->unk4 = 0;
+    D_801C156C->unk2 = 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A411C);
 
