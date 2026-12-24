@@ -75,7 +75,9 @@ typedef struct {
     /** 0x24 */ s32 unk24;
     /** 0x28 */ D_801AFD2C_Struct *unk28;
     /** 0x2C */ s32 *unk2C;
-    /** 0x30 */ u8 pad30[0xBC - 0x30];
+    /** 0x30 */ u8 pad30[0x7C - 0x30];
+    /** 0x7C */ MATRIX unk7C;
+    /** 0x9C */ u8 pad9C[0xBC - 0x9C];
 } func_80196BB4_arg0;
 
 typedef struct {
@@ -127,6 +129,7 @@ static POLY_FT4 *func_80196868(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, PO
 static void func_80196BB4(func_80196BB4_arg0 *arg0);
 static POLY_FT3 *func_801972CC(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_801975BC(func_80196BB4_arg0 *arg0);
+static POLY_FT3 *func_8019788C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80197984(MATRIX *arg0);
 static void func_80198698(void);
 static void func_8019A0C8(void);
@@ -146,6 +149,7 @@ POLY_FT4 *func_80196234(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 
 void func_80196928(func_80196BB4_arg0 *arg0, s32 *arg1);
 POLY_FT3 *func_80196BF8(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 void func_80197354(func_80196BB4_arg0 *arg0, s32 *arg1);
+POLY_FT3 *func_80197600(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 s32 func_801984FC(D_801B0E14_Node *arg0);
 s32 func_80199E58(D_801B0E14_Node *arg0);
 s32 func_8019BE18(D_801B0E14_Node *arg0);
@@ -421,7 +425,25 @@ static void func_801975BC(func_80196BB4_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80197600);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019788C);
+static POLY_FT3 *func_8019788C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3) {
+    s32 *data;
+    s32 *cursor;
+    POLY_FT3 *end;
+
+    // advancing a copy of the pointer, instead of data + 2, is needed for the match
+    cursor = arg0->unk0;
+    data = cursor;
+    cursor += 2;
+    arg0->unk4 = cursor;
+    arg0->unk2C = (s32 *)((u8 *)data + data[0]); // data[0] is an offset in bytes
+    gte_SetFarColor(arg0->unk8, arg0->unk9, arg0->unkA);
+    gte_SetRotMatrix(&arg0->unk7C);
+    gte_SetTransMatrix(&arg0->unk7C);
+    arg0->unk2C += 2;
+    end = func_80197600(arg0, arg1, arg2, arg3);
+    arg0->unk24 = arg3 != end;
+    return end;
+}
 
 static void func_80197958(s32 (*arg0)(D_801B0E14_Node *)) {
     D_801B0E14_Node *task;
