@@ -21,6 +21,8 @@ extern u8 *D_801B0E28;
 
 extern s32 D_801B0F5C;
 
+extern MATRIX *D_801B0F7C;
+
 extern s16 D_801B0F82[]; // indexed from 1
 
 typedef struct {
@@ -88,10 +90,19 @@ typedef struct {
     /** 0x10 */ s32 unk10;
 } func_80191BD8_arg2;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x10];
+    /** 0x10 */ CVECTOR unk10;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ u8 pad1A[0x1A8 - 0x1A];
+} func_80193BD0_arg0;
+
 static void func_80191BD8(BattleEffectSlot *arg0, D_800F05F0_Entry *arg1, func_80191BD8_arg2 *arg2, u16 arg3);
 static void func_80191C90(BattleEffectSlot *arg0);
 static void func_80191EFC(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
 static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
+static void func_80193BD0(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2);
 static s32 func_80193C74(s16 **arg0);
 static POLY_FT4 *func_8019514C(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 static void func_80195694(func_80196BB4_arg0 *arg0);
@@ -106,6 +117,7 @@ static void func_8019C6E0(void);
 static s32 func_8019D000(D_801B0E14_Node *arg0);
 static s32 func_8019DA0C(D_801B0E14_Node *arg0);
 
+s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3);
 void func_801951CC(func_80196BB4_arg0 *arg0, s32 *arg1);
 void func_80195424(func_80196BB4_arg0 *arg0, s32 *arg1);
@@ -197,7 +209,18 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193764);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193A20);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193BD0);
+static void func_80193BD0(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2) {
+    struct EffectAttachment *attach = &arg1->unk060;
+
+    func_800BD1B4(attach, &arg1->mtx);
+    // Written as one word: the match needs the cast, or gcc loads D_800FA5F0 too early.
+    *(s32 *)&arg0->unk10 = arg1->unk028.word;
+    arg0->unk18 = 0;
+    D_801B0F7C = arg2;
+    arg0->unk14 = arg1->unk07C;
+    D_800FA5F0 = func_80193764(attach->mesh, arg0, D_800FA5E8->ot, 2, D_800FA5F0);
+    func_800BC420(attach);
+}
 
 static s32 func_80193C74(s16 **arg0) {
     s32 value;
