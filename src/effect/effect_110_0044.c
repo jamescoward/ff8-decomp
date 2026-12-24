@@ -12,6 +12,8 @@
 
 extern void *D_801CE434;
 
+extern s32 D_801A4ADC[];
+
 extern s32 D_801A4E44[];
 
 extern BattleSpriteAnim D_801A5034;
@@ -91,8 +93,21 @@ typedef struct {
     /** 0x1E */ s16 unk1E;
     /** 0x20 */ s16 unk20;
     /** 0x22 */ s16 unk22;
-    /** 0x24 */ u8 pad24[0x64 - 0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ s16 unk26;
+    /** 0x28 */ s32 unk28;
+    /** 0x2C */ u8 pad2C[0x34 - 0x2C];
+    /** 0x34 */ SVECTOR unk34;
+    /** 0x3C */ u8 pad3C[0x44 - 0x3C];
+    /** 0x44 */ MATRIX unk44;
 } func_801A18CC_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ func_801A18CC_arg0 *unk10;
+} func_801A1148_arg0;
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -133,6 +148,7 @@ static void func_801A0D44(BattleEffectSlot *arg0, s32 arg1, SVECTOR *arg2);
 static s32 func_801A0E44(EffectMesh *arg0, u32 *arg1);
 static s32 func_801A0EDC(BattleEffectSlot *arg0);
 s32 func_801A0F68(func_801A0F68_arg0 *arg0);
+s32 func_801A1148(func_801A1148_arg0 *arg0);
 static s32 func_801A1418(func_801A1334_arg0 *arg0);
 s32 func_801A14FC(func_801A14FC_arg0 *arg0);
 static void func_801A1818(func_801A18CC_arg0 *arg0, s32 arg1);
@@ -341,7 +357,48 @@ s32 func_801A0F68(func_801A0F68_arg0 *arg0) {
     return arg0->unkC > 29 ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A1148);
+s32 func_801A1148(func_801A1148_arg0 *arg0) {
+    SVECTOR pos;
+    VECTOR unused; // never used, but the stack frame only matches with it
+    MATRIX mtx;
+    VECTOR trans;
+    func_801A18CC_arg0 *parent;
+    BattleEffectPrim *prim;
+    s16 angle;
+    s16 radius;
+    s16 scale;
+
+    parent = arg0->unk10;
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    angle = arg0->unkE + parent->unk26;
+    radius = rsin(arg0->unkE >> 1) >> 3;
+    pos.vx = (rcos(angle) * radius) >> 12;
+    pos.vy = -(rsin(angle) * radius) >> 12;
+    pos.vz = (arg0->unkE * parent->unk28) >> 12;
+    SetRotMatrix(&parent->unk44);
+    trans.vx = parent->unk34.vx;
+    trans.vy = parent->unk34.vy;
+    trans.vz = parent->unk34.vz;
+    // SetTransMatrix only reads the matrix's t, so it gets the address that puts t on trans
+    SetTransMatrix((MATRIX *)((u8 *)&trans - (u32)&((MATRIX *)NULL)->t));
+    gte_ldv0(&pos);
+    gte_rt();
+    gte_stlvnl(mtx.t);
+    scale = arg0->unkE + 0x400;
+    mtx.m[2][2] = ONE;
+    mtx.m[0][1] = mtx.m[0][2] = mtx.m[1][0] = mtx.m[1][2] = mtx.m[2][0] = mtx.m[2][1] = 0;
+    mtx.m[0][0] = mtx.m[1][1] = scale;
+    MulMatrix2(&parent->unk44, &mtx);
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+    prim->dispatch = D_801A4ADC;
+    D_801CE434 = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801CE434);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    arg0->unkE += 0x80;
+    return arg0->unkE >= ONE ? 2 : 0;
+}
 
 s32 func_801A1334(func_801A1334_arg0 *arg0) {
     void **head;
