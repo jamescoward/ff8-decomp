@@ -70,6 +70,8 @@ extern s32 D_801A2A1C[];
 
 extern s32 D_801A50BC[];
 
+extern s32 D_801A775C[];
+
 extern s32 D_801AA850[];
 
 extern s32 D_801AC414[];
@@ -262,6 +264,7 @@ static void func_80198698(void);
 static s32 func_80198A28(D_801B0E14_Node *arg0);
 static s32 func_80198BE4(D_801B0E14_Node *arg0);
 static void func_8019A0C8(void);
+static s32 func_8019BE18(D_801B0E14_Node *arg0);
 static void func_8019C024(void);
 static void func_8019C6E0(void);
 static void func_8019CA98(void);
@@ -288,7 +291,6 @@ s32 func_80197D30(D_801B0E14_Node *arg0);
 s32 func_80198714(D_801B0E14_Node *arg0);
 s32 func_80199E58(D_801B0E14_Node *arg0);
 s32 func_8019AFD4(D_801B0E14_Node *arg0);
-s32 func_8019BE18(D_801B0E14_Node *arg0);
 s32 func_8019C078(D_801B0E14_Node *arg0);
 s32 func_8019C71C(D_801B0E14_Node *arg0);
 
@@ -1159,7 +1161,56 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019B42C);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019BAD0);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019BE18);
+static s32 func_8019BE18(D_801B0E14_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    func_80191940_arg0 *work;
+    func_80191940_prim *next;
+
+    rot.vx = 0;
+    rot.vy = 2048;
+    rot.vz = 0;
+    RotMatrixYXZ(&rot, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vz = arg0->unk1C;
+    scale.vy = arg0->unk20;
+    ScaleMatrix(&mtx, &scale);
+    CompMatrix(&D_801B0E54, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    work = func_800B3698(sizeof(func_80191940_arg0));
+    work->unk0 = D_801A775C;
+    work->unk20 = EFFECT_EMIT_SEMITRANS | EFFECT_EMIT_G_SEMITRANS | EFFECT_EMIT_TWO_SIDED | EFFECT_EMIT_G_TWO_SIDED;
+    *(s32 *)&work->unk8 = 0; // unk8 to unkA and the byte after them are cleared as one word
+    work->unk18.x = 64;
+    work->unk18.y = 0;
+    work->unk18.w = 64;
+    work->unk18.h = 128;
+    work->unk10 = 0;
+    work->unk14 = arg0->unkC * 16;
+    if (arg0->unkC >= 22) {
+        work->unkC = (arg0->unkC - 22) * 512;
+        work->unk20 |= EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
+    }
+    // storing the result through next, instead of directly in D_800FA5F0, is needed for the match
+    next = func_80191940(work, D_800FA5E8->ot, 2, (func_80191940_prim *)D_800FA5F0);
+    D_800FA5F0 = (s32)next;
+    func_800B36B8(sizeof(func_80191940_arg0));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC < 6) {
+        arg0->unk1C += arg0->unk1E;
+        arg0->unk1E -= arg0->unk1E / 3;
+        arg0->unk20 += arg0->unk22;
+        arg0->unk22 -= arg0->unk22 / 3;
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 29) * 2;
+}
 
 static void func_8019C024(void) {
     D_801B0E14_Node *task;
