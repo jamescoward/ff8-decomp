@@ -4,6 +4,7 @@
 #include "common.h"
 #include "battle.h"
 
+extern u8 D_800E3F48[];
 extern u8 D_800E3F52;
 
 #define FUNC_800C2AB0_ARG1_UNK1000 0x1000

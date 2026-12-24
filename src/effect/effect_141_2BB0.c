@@ -1,5 +1,6 @@
 #include "common.h"
 #include "effect.h"
+#include "battle/bc_object12b.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
 #include "battle/bc_object16.h"
@@ -21,6 +22,7 @@
 #define D_801D2CF4_COUNT 40
 #define D_801D3014_COUNT 60
 #define FUNC_801A3ED0_COUNT 40
+#define D_801D1974_COUNT 12
 #define D_801D33F4_COUNT 12
 #define D_801D33F4_UNK1C_COUNT 16
 
@@ -133,6 +135,7 @@ extern s32 D_801D0690[];
 extern s32 D_801D0910[];
 extern u32 D_801D1904[D_801D1904_COUNT];
 extern VECTOR D_801D1964;
+extern s32 D_801D1974[D_801D1974_COUNT];
 extern EffectAnimSet *D_801D19A4;
 extern s32 D_801D19A8;
 extern s32 D_801D19AC;
@@ -168,6 +171,7 @@ static void func_801A36DC(SVECTOR *arg0, SVECTOR *arg1, u32 arg2);
 static s32 func_801A37FC(func_801A2BB0_arg0 *arg0);
 static s32 func_801A3ED0(func_801A3ED0_arg0 *arg0);
 static s32 func_801A4148(func_801A4148_arg0 *arg0);
+static s32 func_801A44CC(func_801A5684_arg0 *arg0);
 static s32 func_801A4B54(func_801A4148_arg0 *arg0);
 static void func_801A5300(void);
 static s32 func_801A5684(func_801A5684_arg0 *arg0);
@@ -615,7 +619,80 @@ static s32 func_801A4148(func_801A4148_arg0 *arg0) {
     return (i >= 8) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A44CC);
+static s32 func_801A44CC(func_801A5684_arg0 *arg0) {
+    func_801A4148_arg0 *task;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 time;
+    s32 size;
+    s32 speed;
+
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    time = 0;
+    for (i = 0; i < D_800E3F48[0]; i++) {
+        time += D_800E3F48[i + 1];
+        if (arg0->unkC == time - D_801D1974[i]) {
+            task = func_800B2A84(&D_801D27E4, func_801A4148);
+            task->unkC = 0;
+            task->unkE = i;
+            task->unk1C = task->unk1E = rand() % 640 + 1024;
+            D_801D33F4[i].unk0 = D_801D33D4;
+            D_801D33F4[i].unk8 = D_801D33E4;
+            D_801D33F4[i].unk18 = D_801D33F4_UNK1C_COUNT;
+            for (j = 0; j < D_801D33F4[i].unk18; j++) {
+                D_801D33F4[i].unk1C[j] = rand() % 4096;
+                size = rand();
+                size = size % 2048 + 2048;
+                D_801D33F4[i].unk3C[j] = size;
+                D_801D33F4[i].unk5C[j] = (size * 1000 - 300) >> 12;
+                D_801D33F4[i].unk7C[j] = rand() % 200 + 120;
+            }
+            for (j = 0; j < 3; j++) {
+                for (k = 0; k < D_801D2B14_COUNT; k++) {
+                    if (D_801D2B14[k].unk0 < 0) {
+                        break;
+                    }
+                }
+                if (k >= D_801D2B14_COUNT) {
+                    break;
+                }
+                D_801D2B14[k].unk0 = 0;
+                D_801D2B14[k].unk2 = rand() % 1536 + 2560;
+                D_801D2B14[k].unk4 = D_801D33D4;
+                D_801D2B14[k].unk4.vx += rand() % 350 - 175;
+                D_801D2B14[k].unk4.vy += rand() % 350 - 175;
+                D_801D2B14[k].unk4.vz += rand() % 350 - 175;
+            }
+            for (j = 0; j < 12; j++) {
+                for (k = 0; k < D_801D2CF4_COUNT; k++) {
+                    if (D_801D2CF4[k].unk0 < 0) {
+                        break;
+                    }
+                }
+                if (k >= D_801D2CF4_COUNT) {
+                    break;
+                }
+                D_801D2CF4[k].unk0 = 0;
+                D_801D2CF4[k].unk2 = rand() % 2048 + 3072;
+                D_801D2CF4[k].unk4 = D_801D33D4;
+                speed = rand() % 200 + 140;
+                D_801D2CF4[k].unkC.vx = (speed * D_801D33E4.vx >> 12) + (rand() % 200 - 100);
+                D_801D2CF4[k].unkC.vy = (speed * D_801D33E4.vy >> 12) + (rand() % 200 - 100);
+                D_801D2CF4[k].unkC.vz = (speed * D_801D33E4.vz >> 12) + (rand() % 200 - 100);
+                if (i == 3) {
+                    D_801D2CF4[k].unkC.vx = -D_801D2CF4[k].unkC.vx;
+                    D_801D2CF4[k].unkC.vy = -D_801D2CF4[k].unkC.vy;
+                    D_801D2CF4[k].unkC.vz = -D_801D2CF4[k].unkC.vz;
+                }
+            }
+        }
+    }
+    arg0->unkC++;
+    return (arg0->unkC >= D_801D27FC - 1) * 2;
+}
 
 static s32 func_801A4B54(func_801A4148_arg0 *arg0) {
     SVECTOR offset;
