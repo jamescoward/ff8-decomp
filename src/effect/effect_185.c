@@ -80,6 +80,21 @@ extern D_801AFD2C_Struct *D_801AFD2C;
 
 extern func_800BB368_out *D_801AFD34;
 
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} D_801AFD38_Entry;
+
+#define D_801AFD38_COUNT 4
+
+extern D_801AFD38_Entry D_801AFD38[D_801AFD38_COUNT];
+
 #define D_801AFDA4_COUNT 56
 
 extern s32 D_801AFDA4[D_801AFDA4_COUNT];
@@ -263,6 +278,7 @@ static s32 func_801984FC(D_801B0E14_Node *arg0);
 static void func_80198698(void);
 static s32 func_80198A28(D_801B0E14_Node *arg0);
 static s32 func_80198BE4(D_801B0E14_Node *arg0);
+static void func_80199824(void);
 static void func_8019A0C8(void);
 static s32 func_8019BE18(D_801B0E14_Node *arg0);
 static void func_8019C024(void);
@@ -289,6 +305,7 @@ POLY_FT3 *func_80197600(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 
 void func_801979A8(s32 arg0);
 s32 func_80197D30(D_801B0E14_Node *arg0);
 s32 func_80198714(D_801B0E14_Node *arg0);
+s32 func_801995FC(D_801B0E14_Node *arg0);
 s32 func_80199E58(D_801B0E14_Node *arg0);
 s32 func_8019AFD4(D_801B0E14_Node *arg0);
 s32 func_8019C078(D_801B0E14_Node *arg0);
@@ -1089,7 +1106,23 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80199184);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801995FC);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80199824);
+static void func_80199824(void) {
+    D_801B0E14_Node *task;
+    s32 i;
+
+    for (i = 0; i < D_801AFD38_COUNT; i++) {
+        task = func_800B2A84(&D_801B0E14, func_801995FC);
+        task->unkC = 0;
+        task->unkE = i * 2 + rand() % 4;
+        task->unk10.vx = task->unk10.vz = 0;
+        task->unk10.vy = -(D_801AFD38[i].unkC + rand() % D_801AFD38[i].unkE);
+        task->unk18 = rand() % 4096;
+        task->unk1A = rand() % 120 + 90;
+        task->unk1C = task->unk1E = (D_801AFD38[i].unk0 + rand() % D_801AFD38[i].unk2) / D_801AFD38[i].unk8;
+        task->unk20 = D_801AFD38[i].unk4 + rand() % D_801AFD38[i].unk6;
+        task->unk22 = D_801AFD38[i].unkA;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80199A34);
 
