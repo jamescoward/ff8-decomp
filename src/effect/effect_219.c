@@ -1544,7 +1544,36 @@ void func_801A2994(void) {
 
 INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A299C);
 
-INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A2B30);
+static s32 func_801A2B30(s32 arg0, s32 arg1, s32 arg2) {
+    s32 target;
+
+    arg1 &= 0xFFF;
+    arg0 &= 0xFFF;
+    target = arg1;
+    if (target < arg0) {
+        target += 0x1000;
+    }
+    if (target - arg0 >= 0x800) {
+        target = arg1;
+        arg0 = (arg0 - arg2) & 0xFFF;
+        if (target < arg0) {
+            target += 0x1000;
+        }
+        if (target - arg0 < 0x800) {
+            arg0 = target;
+        }
+    } else {
+        target = arg1;
+        arg0 = (arg0 + arg2) & 0xFFF;
+        if (target < arg0) {
+            target += 0x1000;
+        }
+        if (target - arg0 >= 0x800) {
+            arg0 = target;
+        }
+    }
+    return arg0 & 0xFFF;
+}
 
 static void func_801A2BC0(void) {
     D_801C9E48_Struct *entry = func_801A13B4(D_801C9CB8->unk9C);
@@ -2138,7 +2167,36 @@ INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A546C);
 
 INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A54D0);
 
-INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A5610);
+static s32 func_801A5610(s32 arg0, s32 arg1, s32 arg2) {
+    s32 target;
+
+    arg1 &= 0xFFF;
+    arg0 &= 0xFFF;
+    target = arg1;
+    if (target < arg0) {
+        target += 0x1000;
+    }
+    if (target - arg0 >= 0x800) {
+        target = arg1;
+        arg0 = (arg0 - arg2) & 0xFFF;
+        if (target < arg0) {
+            target += 0x1000;
+        }
+        if (target - arg0 < 0x800) {
+            arg0 = target;
+        }
+    } else {
+        target = arg1;
+        arg0 = (arg0 + arg2) & 0xFFF;
+        if (target < arg0) {
+            target += 0x1000;
+        }
+        if (target - arg0 >= 0x800) {
+            arg0 = target;
+        }
+    }
+    return arg0 & 0xFFF;
+}
 
 INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A56A0);
 

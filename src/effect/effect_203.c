@@ -2190,7 +2190,36 @@ INCLUDE_ASM("asm/ovl/effect_203/nonmatchings/effect_203", func_80195360);
 
 INCLUDE_ASM("asm/ovl/effect_203/nonmatchings/effect_203", func_801953C4);
 
-INCLUDE_ASM("asm/ovl/effect_203/nonmatchings/effect_203", func_80195504);
+static s32 func_80195504(s32 arg0, s32 arg1, s32 arg2) {
+    s32 target;
+
+    arg1 &= 0xFFF;
+    arg0 &= 0xFFF;
+    target = arg1;
+    if (target < arg0) {
+        target += 0x1000;
+    }
+    if (target - arg0 >= 0x800) {
+        target = arg1;
+        arg0 = (arg0 - arg2) & 0xFFF;
+        if (target < arg0) {
+            target += 0x1000;
+        }
+        if (target - arg0 < 0x800) {
+            arg0 = target;
+        }
+    } else {
+        target = arg1;
+        arg0 = (arg0 + arg2) & 0xFFF;
+        if (target < arg0) {
+            target += 0x1000;
+        }
+        if (target - arg0 >= 0x800) {
+            arg0 = target;
+        }
+    }
+    return arg0 & 0xFFF;
+}
 
 INCLUDE_ASM("asm/ovl/effect_203/nonmatchings/effect_203", func_80195594);
 
