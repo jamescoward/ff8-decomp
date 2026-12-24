@@ -272,6 +272,7 @@ typedef union {
     s32 word;
     s16 half[2];
     s16 *ptr;
+    u16 *halfPtr;
     D_801C9CB8_Struct_UnkB8_Struct *structPtr;
     D_801C9CB8_Struct_UnkBC_Struct *unkBCPtr;
     D_801C9CB8_Struct_UnkC0_Struct *unkC0Ptr;
@@ -538,18 +539,21 @@ typedef struct {
     } unk44;
     /** 0x48 */ s32 unk48;
     /** 0x4C */ s16 *unk4C;
-    /** 0x50 */ u8 pad50[0x14];
+    /** 0x50 */ u8 pad50[0x10];
+    /** 0x60 */ u16 *unk60;
     /** 0x64 */ union {
         s32 word;
         u16 *halfPtr;
     } unk64;
-    /** 0x68 */ u8 pad68[0x4];
+    /** 0x68 */ RECT *unk68;
     /** 0x6C */ s32 unk6C;
     /** 0x70 */ s32 unk70;
     /** 0x74 */ u8 pad74[0x4];
     /** 0x78 */ s32 unk78;
     /** 0x7C */ s32 unk7C;
-    /** 0x80 */ u8 pad80[0x10];
+    /** 0x80 */ u16 *unk80;
+    /** 0x84 */ s32 unk84;
+    /** 0x88 */ u8 pad88[0x8];
     /** 0x90 */ D_801C9C9C_Struct_Unk90 unk90;
     /** 0xA0 */ D_801C9C9C_Struct_UnkA0 unkA0;
     /** 0xC0 */ D_801C9CAC_Struct_Unk84 unkC0;
