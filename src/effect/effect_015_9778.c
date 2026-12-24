@@ -21,7 +21,7 @@ static void func_801AA4A8(EffectEntity *entity);
 
 static void func_801AA42C(EffectEntity *entity);
 
-void func_801AA3AC(EffectEntity *entity);
+static void func_801AA3AC(EffectEntity *entity);
 
 s32 func_801AA7E4(EffectEntity *entity);
 
@@ -80,7 +80,17 @@ void func_801AA244(void) {
 
 INCLUDE_ASM("asm/ovl/effect_015/nonmatchings/effect_015_9778", func_801AA24C);
 
-INCLUDE_ASM("asm/ovl/effect_015/nonmatchings/effect_015_9778", func_801AA3AC);
+static void func_801AA3AC(EffectEntity *entity) {
+    EffectEntity *child;
+
+    effectSlotAnchor1(entity, &entity->pos);
+    if (entity->unk024 >= 0) {
+        child = effectSpawnTask(&D_801E2A5C, func_801AA24C, 300, entity);
+        func_801A0CB0(child, 128);
+        child->unk120 = 0;
+        entity->pc++;
+    }
+}
 
 static void func_801AA42C(EffectEntity *entity) {
     EffectEntity *child;
