@@ -220,6 +220,12 @@ typedef union {
     MATRIX *mtx;
 } func_801ACAC8_parent;
 
+// The match needs one local for both the graphics buffer and the matrix copied from; with two, the registers differ.
+typedef union {
+    BattleGfx *gfx;
+    MATRIX *matrix;
+} func_801A0BAC_src;
+
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 
@@ -233,7 +239,7 @@ static void func_801A0234(void);
 static void func_801A0500(void);
 static void func_801A0608(void);
 static u8 *func_801A0B44(s32 arg0);
-s32 func_801A0BAC(func_800B2A84_Node *arg0);
+static s32 func_801A0BAC(func_800B2A84_Node *arg0);
 static void func_801A0E70(void);
 static void func_801A0F3C(void);
 static void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
@@ -274,6 +280,7 @@ static void func_801A321C(void);
 void func_801A45AC(s16 *arg0);
 void func_801A510C(u32 arg0);
 void func_801A5744(void);
+static void func_801A6E84(void);
 static void func_801A80AC(s32 arg0);
 static s32 func_801ABDFC(void);
 static s32 func_801ABE88(s32 arg0);
@@ -625,7 +632,82 @@ static u8 *func_801A0B44(s32 arg0) {
     return result.ptr;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0BAC);
+static s32 func_801A0BAC(func_800B2A84_Node *arg0) {
+    D_801CCF60_Struct *entry;
+    func_801A0BAC_src src;
+    MATRIX *dst;
+    s32 word0;
+    s32 word1;
+    s32 word2;
+    s32 word3;
+    s32 word4;
+    s32 word5;
+    s32 word6;
+    s32 word7;
+
+    func_801A0184();
+    D_801CCF60->unk40.bytes[1] = ++D_801CCF64->unk30.sv.vy & 1;
+    rand();
+    if (D_801CCF64->unk0 & D_801CCF64_STRUCT_UNK0_FLAG_400) {
+        src.gfx = D_800FA5E8;
+        D_801CCF70->unk2C = &src.gfx->unk0000[3];
+        D_801CCF70->unk24 = 0;
+    }
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        D_801CCF64->unk30.bytes[5] = -1;
+    } else {
+        D_801CCF64->unk30.bytes[5] = 0;
+    }
+    D_801CCF60->unk40.bytes[0] = D_801CCF60->unk40.bytes[1];
+    entry = D_801CCF60;
+    src.gfx = D_800FA5E8;
+    entry->unk38 = src.gfx->ot;
+    src.matrix = &D_800F02C8;
+    dst = &D_801CD108[0].mtx;
+    /**
+     * The matrix is copied a word at a time, which its fields don't allow. The match also needs t written through
+     * a cast; storing to it directly lets gcc load D_801CCF64 before the last stores.
+     */
+    *(u32 *)&dst->m[0][0] = word0 = *(u32 *)&src.matrix->m[0][0];
+    *(u32 *)&dst->m[0][2] = word1 = *(u32 *)&src.matrix->m[0][2];
+    *(u32 *)&dst->m[1][1] = word2 = *(u32 *)&src.matrix->m[1][1];
+    *(u32 *)&dst->m[2][0] = word3 = *(u32 *)&src.matrix->m[2][0];
+    // The match needs the cast for an unsigned load; it clears unk12 of D_801CD108_Struct.
+    *(u32 *)&dst->m[2][2] = word4 = (u16)src.matrix->m[2][2];
+    *(u32 *)&dst->t[0] = word5 = src.matrix->t[0];
+    *(u32 *)&dst->t[1] = word6 = src.matrix->t[1];
+    *(u32 *)&dst->t[2] = word7 = src.matrix->t[2];
+    dst = &D_801CD0C8.mtx;
+    *(u32 *)&dst->m[0][0] = word0;
+    *(u32 *)&dst->m[0][2] = word1;
+    *(u32 *)&dst->m[1][1] = word2;
+    *(u32 *)&dst->m[2][0] = word3;
+    *(u32 *)&dst->m[2][2] = word4;
+    *(u32 *)&dst->t[0] = word5;
+    *(u32 *)&dst->t[1] = word6;
+    *(u32 *)&dst->t[2] = word7;
+    D_801CCF64->unk7C = D_800FA5F0;
+    D_801CCF64->unkD8.ptr = D_801CCF64->unkD4 + entry->unk40.bytes[1] * D_801CCF64->unkDC;
+    D_801CCF64->unk88 = D_801CCF64->unk84 + entry->unk40.bytes[0] * D_801CCF64->unk8C;
+    if (D_801CCF64->unk0 & D_801CCF64_STRUCT_UNK0_FLAG_8000) {
+        ClearOTagR(entry->unk38, 4096);
+        if (D_801CCF64->unk0 & D_801CCF64_STRUCT_UNK0_FLAG_8000) {
+            func_801A0608();
+        }
+    }
+    D_801CCF64->unkD2 = 0;
+    if (D_801CCF64->unk30.bytes[5] == 0) {
+        func_801AD9D0();
+        func_801A321C();
+        func_801ADF84();
+    }
+    D_801CCF60->unk46 = D_801CCF70->unk4 = 0;
+    func_801A6E84();
+    SetGeomScreen(D_800FA500);
+    D_800FA5F0 = D_801CCF64->unk7C | D_801CCF64_STRUCT_UNK7C_FLAG_80000000;
+    func_801A0214();
+    return !(D_801CCF74->unk8.half[1] & D_801CCF74_STRUCT_UNKA_FLAG_8000) * 2;
+}
 
 static void func_801A0E50(void) {
     func_801A0214();
@@ -3117,7 +3199,7 @@ void func_801A6DE8(void) {
 void func_801A6E7C(void) {
 }
 
-void func_801A6E84(void) {
+static void func_801A6E84(void) {
     u8 *list; // The match needs the local; indexing D_801CD008 directly changes the registers.
 
     D_801CCF5C->unk0 = 0;
