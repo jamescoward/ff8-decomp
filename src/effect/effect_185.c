@@ -65,6 +65,8 @@ extern s32 D_801AC414[];
 
 extern D_801AFD2C_Struct *D_801AFD2C;
 
+extern func_800BB368_out *D_801AFD34;
+
 typedef struct {
     /** 0x00 */ s32 *unk0;
     /** 0x04 */ s32 *unk4;
@@ -98,6 +100,11 @@ typedef struct {
 } func_80191BD8_arg2;
 
 typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ func_800BB1B4_arg1 unk20;
+} func_80191D04_work;
+
+typedef struct {
     /** 0x00 */ u8 pad0[0x10];
     /** 0x10 */ CVECTOR unk10;
     /** 0x14 */ u32 unk14;
@@ -118,6 +125,7 @@ typedef struct {
 
 static void func_80191BD8(BattleEffectSlot *arg0, D_800F05F0_Entry *arg1, func_80191BD8_arg2 *arg2, u16 arg3);
 static void func_80191C90(BattleEffectSlot *arg0);
+static void func_80191D04(BattleEffectSlot *arg0, MATRIX *arg1);
 static void func_80191EFC(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
 static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
 static void func_80193BD0(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2);
@@ -198,7 +206,27 @@ static void func_80191C90(BattleEffectSlot *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191D04);
+static void func_80191D04(BattleEffectSlot *arg0, MATRIX *arg1) {
+    struct EffectAttachment *attach;
+    func_80191D04_work *work = func_800B3698(sizeof(func_80191D04_work));
+
+    attach = &arg0->unk060;
+    CompMatrix(arg1, &arg0->mtx, &work->unk0);
+    func_800BD1B4(attach, &work->unk0);
+    work->unk20.unk04 = D_801AFD34;
+    work->unk20.unk18 = 320;
+    work->unk20.unk14 = 0;
+    work->unk20.unk16 = 0;
+    work->unk20.unk1A = 216;
+    work->unk20.unk10 = D_800FA4FC;
+    work->unk20.unk1C.word = arg0->unk028.word;
+    *(s32 *)&work->unk20.unk28 = 0; // unk28 to unk2B are cleared as one word
+    work->unk20.unk24 = 0;
+    work->unk20.unk20 = arg0->unk07C;
+    D_800FA5F0 = func_800BB1B4(attach->mesh, &work->unk20, D_800FA5E8->ot, 4, D_800FA5F0);
+    func_800BC420(attach);
+    func_800B36B8(sizeof(func_80191D04_work));
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191DF4);
 
