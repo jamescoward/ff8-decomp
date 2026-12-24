@@ -42,6 +42,8 @@ extern MATRIX *D_801B0F7C;
 
 extern SVECTOR D_801B0F6C;
 
+extern SVECTOR D_801B0F74;
+
 extern s16 D_801B0F82[]; // indexed from 1
 
 typedef struct {
@@ -72,6 +74,8 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
     /** 0x1E */ s16 unk1E;
 } D_801AFD2C_Struct;
+
+extern SVECTOR D_8019E214[];
 
 extern s32 D_8019EDEC[];
 
@@ -112,6 +116,8 @@ typedef struct {
 } D_801AFD28_Struct;
 
 #define D_801AFD28_COUNT 100
+
+#define D_801AFD20_COUNT 74
 
 extern SVECTOR *D_801AFD20;
 
@@ -393,6 +399,7 @@ static void func_801975BC(func_80196BB4_arg0 *arg0);
 static POLY_FT3 *func_80197600(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static POLY_FT3 *func_8019788C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80197984(MATRIX *arg0);
+static void func_801979A8(s32 arg0);
 static s32 func_801983BC(D_801B0E14_Node *arg0);
 static s32 func_801984FC(D_801B0E14_Node *arg0);
 static void func_80198698(void);
@@ -422,7 +429,6 @@ POLY_FT4 *func_80194D84(func_8019514C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT4 
 POLY_FT3 *func_80195C20(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 POLY_GT3 *func_80196234(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_GT3 *arg3);
 POLY_FT3 *func_80196BF8(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
-void func_801979A8(s32 arg0);
 s32 func_80197D30(D_801B0E14_Node *arg0);
 s32 func_8019AFD4(D_801B0E14_Node *arg0);
 s32 func_8019B1AC(D_801B0E14_Node *arg0);
@@ -1536,7 +1542,61 @@ static void func_80197984(MATRIX *arg0) {
     arg0->m[0][0] = arg0->m[1][1] = arg0->m[2][2] = ONE;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801979A8);
+static void func_801979A8(s32 arg0) {
+    VECTOR delta;
+    SVECTOR *src;
+    SVECTOR *dst;
+    SVECTOR *edge;
+    s32 start;
+    s32 length;
+    s32 i;
+
+    for (i = 0; i < D_801AFD20_COUNT; i++) {
+        D_801AFD20[i].pad = 0;
+    }
+    start = (36 - arg0) * 2;
+    edge = D_8019E214;
+    src = &D_8019E214[start];
+    // advancing dst separately, instead of using &D_801AFD20[start], is needed for the match
+    dst = D_801AFD20;
+    dst += start;
+    arg0++;
+    for (i = 0; i < arg0; i++) {
+        delta.vx = edge[1].vx - edge[0].vx;
+        delta.vy = edge[1].vy - edge[0].vy;
+        delta.vz = edge[1].vz - edge[0].vz;
+        // reusing length for the sum, instead of passing it directly, is needed for the match
+        length = delta.vx * delta.vx + delta.vy * delta.vy + delta.vz * delta.vz;
+        length = SquareRoot0(length) >> 1;
+        dst[0].vx = dst[1].vx = (src[1].vx + src[0].vx) >> 1;
+        dst[0].vy = dst[1].vy = (src[1].vy + src[0].vy) >> 1;
+        dst[0].vz = dst[1].vz = (src[1].vz + src[0].vz) >> 1;
+        if (i == 0) {
+            D_801B0F74 = D_801B0F6C;
+            D_801B0F6C = dst[0];
+            if (D_801B0F6C.vy < D_801B0F74.vy) {
+                D_801B0F6C.vy ^= D_801B0F74.vy;
+                D_801B0F74.vy ^= D_801B0F6C.vy;
+                D_801B0F6C.vy ^= D_801B0F74.vy;
+            }
+        }
+        delta.vx = src[1].vx - src[0].vx;
+        delta.vy = src[1].vy - src[0].vy;
+        delta.vz = src[1].vz - src[0].vz;
+        VectorNormal(&delta, &delta);
+        dst[0].vx += (length * delta.vx) >> 12;
+        dst[0].vy += (length * delta.vy) >> 12;
+        dst[0].vz += (length * delta.vz) >> 12;
+        dst[0].pad = dst[1].pad = 1;
+        dst[1].vx += (length * -delta.vx) >> 12;
+        dst[1].vy += (length * -delta.vy) >> 12;
+        dst[1].vz += (length * -delta.vz) >> 12;
+        edge += 2;
+        src += 2;
+        dst += 2;
+    }
+    D_801B0F6C.pad = start;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80197D30);
 
