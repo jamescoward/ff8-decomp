@@ -182,7 +182,7 @@ void func_801A333C(void);
 void func_801A2FF8(BattleEffectSlot *arg0, EffectMesh *arg1, func_801A2FF8_arg2 *arg2);
 void func_801A3074(BattleEffectSlot *arg0, s16 arg1);
 void func_801A30A4(BattleEffectSlot *arg0);
-void *func_801A3104(BattleEffectSlot *arg0, SVECTOR *arg1, void *arg2, s32 arg3);
+void *func_801A3104(BattleEffectSlot *arg0, func_800BB368_out *arg1, void *arg2, s32 arg3);
 static s32 func_801A3470(s32 arg0);
 void func_801A3598(SVECTOR *arg0, SVECTOR *arg1);
 void func_801A368C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 *arg5);
@@ -233,7 +233,31 @@ void func_801A30A4(BattleEffectSlot *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_338/nonmatchings/effect_338_2FF8", func_801A3104);
+void *func_801A3104(BattleEffectSlot *arg0, func_800BB368_out *arg1, void *arg2, s32 arg3) {
+    struct EffectAttachment *attachment;
+    func_801A3104_work *work = func_800B3698(sizeof(func_801A3104_work));
+
+    attachment = &arg0->unk060;
+    CompMatrix(&D_800F02C8, &arg0->mtx, &work->unk0);
+    func_800BD1B4(attachment, &work->unk0);
+    work->unk20.unk04 = arg1;
+    work->unk20.unk18 = 320;
+    work->unk20.unk14 = 0;
+    work->unk20.unk16 = 0;
+    work->unk20.unk1A = 216;
+
+    // The match needs the store through a cast; assigning unk1C.word moves it.
+    *(s32 *)&work->unk20.unk1C = arg0->unk028.word;
+    *(u32 *)&work->unk20.unk28 = 0; // the original clears all four bytes at once
+    work->unk20.unk24 = 0;
+    work->unk20.unk20 = arg0->unk07C;
+    work->unk20.unk10 = arg3;
+
+    arg2 = (void *)func_800BB1B4(attachment->mesh, &work->unk20, D_800FA5E8->ot, 4, (s32)arg2);
+    func_800BC420(attachment);
+    func_800B36B8(sizeof(func_801A3104_work));
+    return arg2;
+}
 
 void func_801A31FC(D_801B0240_Struct *arg0) {
     D_801B0240 = arg0;

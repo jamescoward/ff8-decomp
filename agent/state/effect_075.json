@@ -6,6 +6,26 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_075/nonmatchings/effect_075/func_801A453C": {
+  "attempts": 1,
+  "best_diff": 23,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The original stores the primitive's length with `ori $v0,$zero,9; sb $v0,3($s5)`, the same form as the inline asm macro setPrimLen in src/btl_transition.c. The build turns gcc's small constants into `addiu`, not `ori`. With the SDK setlen(poly, 9), the constant also moves into the branch delay slot, the store goes through $s1, and $s5/$s6 swap, which accounts for all 23 differences. I tried no other C forms for the store. As a scratch test only, permuter/func_801A453C/asmtest.c is base.c with a setPrimLen-style macro in place of setlen, and diff.sh reports MATCH for the whole function. A person must decide whether to allow that macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form with base.c. The same question is already recorded for func_801A4B20 in this overlay. When this goes into src/, func_801A2040 also needs a non-static prototype at the top of effect_075.c, and its existing NON_MATCHING definition must lose `static`. equiv.py has not been run on base.c."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_075/nonmatchings/effect_075/func_801A4B20": {
+  "attempts": 1,
+  "best_diff": 22,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The original stores the primitive's length with `ori $v0,$zero,9; sb $v0,3($s5)`, the same form as the inline asm macro setPrimLen in src/btl_transition.c. The build turns gcc's small constants into `addiu`, not `ori`. With the SDK setlen(poly, 9), the constant also moves into the branch delay slot, the store goes through $s1, and $s5/$s6 swap, which accounts for all 22 differences. I tried no other C forms for the store. As a scratch test only, permuter/func_801A4B20/asmtest.c is base.c with a setPrimLen-style macro in place of setlen, and diff.sh reports MATCH for the whole function. A person must decide whether to allow that macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form with base.c. The same question is already recorded for effect_077 func_801A9598 and for functions in effect_243. In effect_075, func_801A453C, func_801A47FC and func_801A4DBC have the same `ori`/`sb` store, so the decision affects them too."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_075/nonmatchings/effect_075/func_801A5654": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"

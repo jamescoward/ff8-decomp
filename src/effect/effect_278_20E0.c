@@ -16,6 +16,15 @@
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_278_20E0.h"
 #include "battle/bc_object1.h"
+#include "effect/gte_func_801A459C.h"
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x4];
+    /** 0x04 */ s16 *unk4;
+    /** 0x08 */ MATRIX *unk8;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} func_801A36BC_arg0;
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -80,6 +89,8 @@ typedef struct {
 extern D_801B8C44_Struct *D_801B8C44;
 
 s32 func_801A56A4(void);
+void func_801A36BC(func_801A36BC_arg0 *arg0, struct EffectAttachment *arg1);
+void func_801A3798(BattleEffectSlot *arg0, s16 arg1, s16 arg2, SVECTOR *arg3);
 void func_801A3404(void);
 
 void func_801A20E0(SVECTOR *arg0, MATRIX *arg1) {
@@ -244,33 +255,31 @@ void func_801A3124(BattleEffectSlot *arg0) {
     }
 }
 
-#ifdef NON_MATCHING
-s32 func_801A3184(BattleEffectSlot *arg0, func_800BB368_out *arg1, s32 arg2, s32 arg3) {
-    func_801A3184_work *work;
-    struct EffectAttachment *attach;
+s32 func_801A3184(BattleEffectSlot *arg0, func_800BB368_out *arg1, u32 arg2, s32 arg3) {
+    struct EffectAttachment *attachment;
+    func_801A3184_work *work = func_800B3698(sizeof(func_801A3184_work));
 
-    work = func_800B3698(sizeof(func_801A3184_work));
-    attach = &arg0->unk060;
+    attachment = &arg0->unk060;
     CompMatrix(&D_800F02C8, &arg0->mtx, &work->unk0);
-    func_800BD1B4(attach, &work->unk0);
+    func_800BD1B4(attachment, &work->unk0);
     work->unk20.unk04 = arg1;
+    work->unk20.unk18 = 320;
     work->unk20.unk14 = 0;
     work->unk20.unk16 = 0;
-    work->unk20.unk18 = 320;
     work->unk20.unk1A = 216;
+
+    // The match needs the store through a cast; assigning unk1C.word moves it.
     *(s32 *)&work->unk20.unk1C = arg0->unk028.word;
-    *(s32 *)&work->unk20.unk28 = 0; // the original clears all four bytes at once
+    *(u32 *)&work->unk20.unk28 = 0; // the original clears all four bytes at once
     work->unk20.unk24 = 0;
     work->unk20.unk20 = arg0->unk07C;
     work->unk20.unk10 = arg3;
-    arg2 = func_800BB1B4(attach->mesh, &work->unk20, D_800FA5E8->ot, 4, arg2);
-    func_800BC420(attach);
+
+    arg2 = func_800BB1B4(attachment->mesh, &work->unk20, D_800FA5E8->ot, 4, arg2);
+    func_800BC420(attachment);
     func_800B36B8(sizeof(func_801A3184_work));
     return arg2;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A3184);
-#endif
 
 static void func_801A327C(void) {
     func_800C5338(0x1);
@@ -378,9 +387,48 @@ static s32 func_801A3628(s32 arg0) {
     return ready;
 }
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A36BC);
+void func_801A36BC(func_801A36BC_arg0 *arg0, struct EffectAttachment *arg1) {
+    EffectMesh *mesh = arg1->mesh;
+    EffectJoint *joints = mesh->skeleton->joints;
+    u32 *offset = mesh->parts;
+    s32 groupCount;
+    s32 vertexCount;
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A3798);
+    // the match needs offset moved in its own statement, indexing mesh->parts gives other loads
+    offset += arg0->unkC + 1;
+    arg0->unk4 = (s16 *)((u8 *)mesh->parts + *offset);
+    groupCount = *arg0->unk4++;
+    // the match needs the loop to count down and to end on -1
+    while (--groupCount != -1) {
+        arg0->unk8 = &joints[*arg0->unk4++].mtx;
+        vertexCount = *arg0->unk4++;
+        // a vertex is three s16
+        if (arg0->unkE < vertexCount) {
+            arg0->unk4 += arg0->unkE * 3;
+            return;
+        }
+        arg0->unkE -= vertexCount;
+        arg0->unk4 += vertexCount * 3;
+    }
+}
+
+void func_801A3798(BattleEffectSlot *arg0, s16 arg1, s16 arg2, SVECTOR *arg3) {
+    struct EffectAttachment *attachment;
+    func_801A36BC_arg0 *work = func_800B3698(sizeof(func_801A36BC_arg0));
+
+    attachment = &arg0->unk060;
+    work->unkC = arg1;
+    work->unkE = arg2;
+    func_800BD1B4(attachment, &arg0->mtx);
+    func_801A36BC(work, attachment);
+    SetRotMatrix(work->unk8);
+    SetTransMatrix(work->unk8);
+    gte_func_801A459C(work->unk4);
+    gte_rt();
+    gte_stsv(arg3);
+    func_800BC420(attachment);
+    func_800B36B8(sizeof(func_801A36BC_arg0));
+}
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A388C);
 
