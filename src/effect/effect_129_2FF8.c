@@ -17,6 +17,7 @@
 #include "battle/bc_object12.h"
 #include "psxsdk/inline_c.h"
 #include "battle/bc_object14.h"
+#include "effect/lib/rot.h"
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;

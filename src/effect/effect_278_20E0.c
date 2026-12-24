@@ -18,6 +18,12 @@
 #include "effect/effect_278_20E0.h"
 #include "battle/bc_object1.h"
 #include "effect/gte_func_801A459C.h"
+#include "effect/lib/fill.h"
+#include "psxsdk/libc.h"
+#include "peripherals/vibration.h"
+
+// psxsdk/libgte.h has no prototype for it.
+void ReadGeomOffset(s32 *ofx, s32 *ofy);
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x4];
@@ -78,6 +84,19 @@ typedef struct func_801A56A4_node {
     /** 0x04 */ struct func_801A56A4_node *unk4;
     /** 0x08 */ s32 (*unk8)(struct func_801A56A4_node *);
 } func_801A56A4_node;
+
+#define FUNC_801A623C_ENTRY_FLAG_100 0x100
+
+// How func_801A623C sees an entry of D_800EF738 (BattleTint).
+typedef struct {
+    /** 0x00 */ union {
+        s32 word;
+        u16 halves[2];
+    } unk0;
+    /** 0x04 */ EffectMesh unk4;
+    /** 0x14 */ struct EffectAttachment unk14;
+    /** 0x28 */ s32 unk28;
+} func_801A623C_entry;
 
 // A list like func_800B2A84_List, with the pool its nodes come from.
 typedef struct {
@@ -389,6 +408,11 @@ extern s32 D_801B8B6C;
 void func_801A32FC(s32 arg0);
 
 extern D_801B8C44_Struct *D_801B8C44;
+extern BattleEffectSlot *D_801B8B74;
+extern func_800B2A84_List D_801B8BE8;
+extern func_801A78F4_arg0 D_801B8BF8;
+extern D_801B8C40_Struct D_801BCC48;
+extern u8 D_801E6C68[];
 
 s32 func_801A56A4(void);
 void func_801A5A28(BattleEffectSlot *arg0);
@@ -417,6 +441,7 @@ static s32 func_801A57F4(func_801A4E14_arg0 *arg0);
 s32 func_801A2A58(s32 *arg0, EffectPartFn arg1, EffectDrawRequest *arg2);
 static s32 func_801A5AF8(func_801A4E14_arg0_unk18 *arg0);
 void func_801A69B4(s32 arg0);
+func_800B2A84_List *func_801A7DB8(EffectAnimSet *arg0);
 
 void func_801A20E0(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX ry;
@@ -2611,4 +2636,47 @@ s32 func_801A78F4(func_801A78F4_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A7DB8);
+func_800B2A84_List *func_801A7DB8(EffectAnimSet *arg0) {
+    func_801A78F4_arg0 *task;
+    s32 count;
+    s32 i;
+    s32 j;
+    s32 z;
+
+    D_801B8B6C = rand();
+    func_800BB084(&D_801BCC48);
+    func_800BB084(D_801E6C68);
+    D_801B8C40 = &D_801BCC48;
+    D_801B8B70 = arg0;
+    D_801B8B74 = &D_800EF2D0[arg0->slot];
+    func_800B2A00(&D_801B8BE8, &D_801B8BF8, sizeof(D_801B8BF8), 1);
+    task = func_800B2A84(&D_801B8BE8, func_801A78F4);
+    effectFillWords((s32 *)&task->unkC, 0, 2); // clears unkC to unk10 as two words
+    count = D_801B8B70->anims->unk010;
+    D_801B8C14 = 0;
+    for (i = 0; i < count; i++) {
+        D_801B8C14 += D_800EF2D0[D_801B8B70->anims->parts[i].half[0].unk0].pos.vz;
+    }
+    D_801B8C14 /= count;
+    D_801B8C1C = D_801B8C14 - 2000;
+    D_801B8C20 = -0x7FFF;
+    for (j = 3; j < D_800EF2D0_COUNT; j++) {
+        if (D_800EF2D0[j].flags & BATTLE_SLOT_FLAG_UNK02) {
+            z = D_800EF2D0[j].pos.vz + D_800EF2D0[j].unk026 / 2;
+            if (D_801B8C20 < z) {
+                D_801B8C20 = z;
+            }
+        }
+    }
+    if (D_801B8C20 > D_801B8C1C - 1500) {
+        D_801B8C20 += 1500;
+        D_801B8C20 = D_801B8C1C - D_801B8C20;
+    } else {
+        D_801B8C20 = 0;
+    }
+    if (g_battleConfig.battleSceneId == 63) {
+        D_801B8C20 = 0;
+        D_801B8C1C = D_801B8C14;
+    }
+    return &D_801B8BE8;
+}

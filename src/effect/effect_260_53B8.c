@@ -20,6 +20,8 @@
 #include "effect/effect_260_1EB4.h"
 #include "effect/effect_260_40F4.h"
 #include "effect/effect_260_53B8.h"
+#include "battle/bc_object14.h"
+#include "psxsdk/libc.h"
 
 #define FUNC_801A5A60_GTE_FLAGS 0x60000
 

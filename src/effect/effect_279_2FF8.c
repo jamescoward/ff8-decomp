@@ -12,6 +12,8 @@
 #include "effect/effect_279_20E0.h"
 #include "effect/lib/rot.h"
 #include "effect/lib/pose.h"
+#include "battle/bc_object10.h"
+#include "battle/bc_object14.h"
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
