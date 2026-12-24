@@ -82,7 +82,7 @@ static void func_801A1000(s16 arg0, MATRIX *arg1);
 void *func_801A1074(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 void *func_801A154C(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 static void *func_801A1A8C(func_801A1A8C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
-s32 func_801A1D8C(EffectMesh *arg0, func_801A1B14_arg1 *arg1);
+static s32 func_801A1D8C(EffectMesh *arg0, func_801A1B14_arg1 *arg1);
 static s32 func_801A1E24(BattleEffectSlot *arg0);
 s32 func_801A3510(func_801A3510_arg0 *arg0);
 
@@ -168,7 +168,32 @@ INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A1B14);
 
 INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A1C8C);
 
-INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A1D8C);
+static s32 func_801A1D8C(EffectMesh *arg0, func_801A1B14_arg1 *arg1) {
+    s32 total = 0;
+    u32 *list;
+    s16 *data;
+    s32 count;
+    s32 groups;
+    s32 size;
+    s32 i;
+    s32 j;
+
+    list = arg0->parts;
+    count = *list++;
+    for (i = 0; i < count; i++) {
+        data = (s16 *)((u8 *)arg0->parts + *list++);
+        if (arg1->unk0 & (1 << i)) {
+            groups = *data++;
+            for (j = 0; j < groups; j++) {
+                data++;
+                size = *data++;
+                data += size * 3;
+                total += size;
+            }
+        }
+    }
+    return total;
+}
 
 static s32 func_801A1E24(BattleEffectSlot *arg0) {
     func_801A1E24_scratch *scratch;
