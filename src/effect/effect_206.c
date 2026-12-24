@@ -88,6 +88,12 @@ typedef struct {
     /** 0xD0 */ VECTOR unkD0[3];
 } func_801924DC_view;
 
+// The match needs func_8019B884 to read D_801C5B20 as a struct member; gcc moves a plain read above the stores
+// before it.
+typedef struct {
+    /** 0x00 */ D_801C5B20_Struct *unk0;
+} func_8019B884_view;
+
 typedef union {
     struct {
         /** 0x00 */ u8 pad0[0xD4];
@@ -266,6 +272,10 @@ static void func_80192AA8(void);
 static void func_80192D48(void);
 void func_80192F80(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 static void func_8019327C(void);
+void func_8019B620(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
+static s32 func_8019B760(s32 arg0, s32 arg1, s32 arg2);
+s32 func_8019B7F0(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
+void func_8019B884(s32 arg0, s32 arg1, SVECTOR *arg2, s32 arg3);
 D_801C5B3C_Struct_UnkBC_Struct *func_801948C0(s32 arg0);
 s32 func_80194A28(D_801C5B3C_Struct_UnkBC_Struct *arg0);
 void func_80194B0C(D_801C5B3C_Struct_UnkBC_Struct *arg0);
@@ -292,6 +302,7 @@ static void func_801A7C00(void);
 static void func_801A7E24(void);
 static void func_801A78C0(void);
 static void func_801A81B4(void);
+void RotTransSV(SVECTOR *v0, SVECTOR *v1, s32 *flag); // psxsdk/libgte.h has no prototype for it
 void func_801A83A4(void);
 
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
@@ -2317,7 +2328,35 @@ INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019A72C);
 
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019B5BC);
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019B620);
+void func_8019B620(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2) {
+    s32 x = arg1->vx;
+    s32 targetX = arg0->vx;
+    s32 z = arg1->vz;
+    s32 targetZ = arg0->vz;
+    s32 y = arg1->vy;
+    s32 targetY = arg0->vy;
+    D_801C5B20_Struct *scratch;
+    SVECTOR *delta;
+    SVECTOR *pos;
+    s32 step;
+    s32 angle;
+
+    arg2[0].pad = func_8019B760(arg1[0].pad, func_801921F4(x, z, targetX, targetZ), D_801C5B3C->unk8C.vy);
+    arg2[1].pad = func_8019B760(arg1[1].pad, func_801921F4(y, z, targetY, targetZ), D_801C5B3C->unk8C.vy);
+    scratch = D_801C5B20;
+    delta = &((func_8019F060_view *)scratch)->unkC0[1].parts.unk0;
+    pos = &scratch->unkF0.sv;
+    step = (rsin(arg2[1].pad) << 12) >> 12;
+    delta->vy = step;
+    pos->vy = step + y;
+    angle = arg2[0].pad;
+    step = (rcos(angle) << 12) >> 12;
+    delta->vz = step;
+    pos->vz = step + z;
+    step = (rsin(angle) << 12) >> 12;
+    delta->vx = step;
+    pos->vx = step + x;
+}
 
 static s32 func_8019B760(s32 arg0, s32 arg1, s32 arg2) {
     s32 target;
@@ -2350,9 +2389,75 @@ static s32 func_8019B760(s32 arg0, s32 arg1, s32 arg2) {
     return arg0 & 0xFFF;
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019B7F0);
+s32 func_8019B7F0(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2) {
+    // The match needs these three locals for the squares too; with separate ones, the registers differ.
+    s32 x1 = arg1->vx;
+    s32 y1 = arg1->vy;
+    s32 z1 = arg1->vz;
+    s32 x0 = arg0->vx;
+    s32 y0 = arg0->vy;
+    s32 z0 = arg0->vz;
+    s32 dx = x0 - x1;
+    s32 dy = y0 - y1;
+    s32 dz = z0 - z1;
+    D_801C5B20_Struct *scratch = D_801C5B20;
+    SVECTOR *pos = &scratch->unkF0.sv;
+    SVECTOR *delta;
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019B884);
+    pos->vx = x0;
+    pos->vy = y0;
+    pos->vz = z0;
+    delta = &((func_8019F060_view *)scratch)->unkC0[1].parts.unk0;
+    delta->vx = dx;
+    delta->vy = dy;
+    delta->vz = dz;
+    x1 = dx * dx;
+    y1 = dy * dy;
+    z1 = dz * dz;
+    return SquareRoot0(x1 + y1 + z1);
+}
+
+void func_8019B884(s32 arg0, s32 arg1, SVECTOR *arg2, s32 arg3) {
+    func_8019B884_view *view = (func_8019B884_view *)&D_801C5B20;
+    D_801C5B20_Struct *scratch = view->unk0;
+    s16 pad0 = arg2[0].pad;
+    s16 pad1 = arg2[1].pad;
+    s32 half;
+    SVECTOR *sv = &scratch->unkF0.sv;
+
+    if (arg3 != 0) {
+        // Written as a ones' complement plus one because a minus sign compiles to negu, not the original's nor and
+        // addiu.
+        arg0 = ~arg0 + 1;
+    }
+    sv->vx = 0;
+    sv->vy = 0;
+    sv->vz = -arg1;
+    RotTransSV(sv, &arg2[0], &scratch->unkF0.vec.pad);
+    sv->vx = arg0;
+    sv->vy = 0;
+    sv->vz = -arg1;
+    RotTransSV(sv, &arg2[1], &view->unk0->unkF0.vec.pad);
+    sv->vx = -arg0;
+    RotTransSV(sv, &arg2[2], &view->unk0->unkF0.vec.pad);
+    half = arg0 * 0x600 / 0x1000;
+    sv->vx = half;
+    RotTransSV(sv, &arg2[3], &view->unk0->unkF0.vec.pad);
+    sv->vx = -half;
+    RotTransSV(sv, &arg2[4], &view->unk0->unkF0.vec.pad);
+    sv->vx = 0;
+    sv->vy = arg0;
+    sv->vz = -arg1;
+    RotTransSV(sv, &arg2[5], &view->unk0->unkF0.vec.pad);
+    sv->vy = -arg0;
+    RotTransSV(sv, &arg2[6], &view->unk0->unkF0.vec.pad);
+    sv->vy = half;
+    RotTransSV(sv, &arg2[7], &view->unk0->unkF0.vec.pad);
+    sv->vy = -half;
+    RotTransSV(sv, &arg2[8], &view->unk0->unkF0.vec.pad);
+    arg2[0].pad = pad0;
+    arg2[1].pad = pad1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019BA40);
 
