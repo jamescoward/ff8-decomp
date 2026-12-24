@@ -140,6 +140,15 @@ typedef struct {
 
 extern D_801AFD38_Entry D_801AFD38[D_801AFD38_COUNT];
 
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+} D_801AFD78_Entry;
+
+#define D_801AFD78_COUNT 4
+
+extern D_801AFD78_Entry D_801AFD78[D_801AFD78_COUNT];
+
 extern D_801B0E14_Node *D_801AFD88;
 
 #define D_801AFDA4_COUNT 56
@@ -416,6 +425,8 @@ void func_801979A8(s32 arg0);
 s32 func_80197D30(D_801B0E14_Node *arg0);
 s32 func_8019AFD4(D_801B0E14_Node *arg0);
 s32 func_8019B1AC(D_801B0E14_Node *arg0);
+s32 func_8019B42C(D_801B0E14_Node *arg0);
+s32 func_8019BAD0(D_801B0E14_Node *arg0);
 s32 func_8019C078(D_801B0E14_Node *arg0);
 s32 func_8019C71C(D_801B0E14_Node *arg0);
 s32 func_8019D4BC(D_801B0E14_Node *arg0);
@@ -2011,7 +2022,53 @@ s32 func_8019B1AC(D_801B0E14_Node *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019B42C);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019BAD0);
+s32 func_8019BAD0(D_801B0E14_Node *arg0) {
+    D_801B0E14_Node *task;
+    s32 i;
+
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        arg0->unk10.vx = D_801B0F4C.vx;
+        arg0->unk10.vy = D_801B0F4C.vy - 150;
+        arg0->unk10.vz = D_801B0F4C.vz;
+        arg0->unk1C = 4096;
+        arg0->unk1E = 341;
+        arg0->unk20 = 0;
+        arg0->unk22 = 2048;
+        task = func_800B2A84(&D_801B0E14, func_8019AFD4);
+        task->unkC = 0;
+        task->unk10 = arg0->unk10;
+        task->unk18 = rand() % 4096;
+        task->unk1A = -(rand() % 30 + 80);
+        task->unk1C = arg0->unk1C;
+        task->unk1E = arg0->unk1E;
+        task->unk20 = arg0->unk20;
+        task->unk22 = arg0->unk22;
+        D_801AFD88 = task;
+        task = func_800B2A84(&D_801B0E14, func_8019B42C);
+        task->unkC = 0;
+        task->unk10 = arg0->unk10;
+        task->unk18 = rand() % 4096;
+        task->unk1A = rand() % 50 + 60;
+    }
+    if (arg0->unkC == 1) {
+        for (i = 0; i < D_801AFD78_COUNT; i++) {
+            task = func_800B2A84(&D_801B0E14, func_8019B1AC);
+            task->unkC = 0;
+            task->unkE = D_801AFD78[i].unk0;
+            task->unk10.vx = arg0->unk10.vx;
+            task->unk10.vy = arg0->unk10.vy;
+            task->unk10.vz = arg0->unk10.vz + D_801AFD78[i].unk2;
+            task->unk18 = rand() % 4096;
+            task->unk1A = rand() % 190 + 120;
+            task->unk20 = rand() % 4608 + 7680;
+        }
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 31) * 2;
+}
 
 static s32 func_8019BE18(D_801B0E14_Node *arg0) {
     SVECTOR rot;
