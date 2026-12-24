@@ -487,19 +487,14 @@ typedef struct {
     /** 0x84 */ s32 unk84;
 } func_801A5BC0_scratch;
 
-// func_801ABB8C copies a vector's x and y as one word.
-typedef struct {
-    /** 0x0 */ s32 unk0;
-    /** 0x4 */ s16 unk4;
-} func_801ABB8C_vector;
-
 // The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801C9738_Struct *file;
     s32 word;
-    func_801ABB8C_vector *vector;
+    SVECTOR *vector;
 } func_801ABB8C_value;
 
+// The match needs one local for both the entry and the script pointer.
 typedef union {
     D_801C9CB8_Struct *entry;
     s16 *args;
@@ -585,6 +580,8 @@ static void func_801B1EA8(void);
 static void func_801B1944(void);
 static void func_801B2238(void);
 void RotTransSV(SVECTOR *v0, SVECTOR *v1, s32 *flag); // psxsdk/libgte.h has no prototype for it
+s32 RotColorDpq(SVECTOR *v0, SVECTOR *v1, CVECTOR *v2, s32 *sxy, CVECTOR *v3,
+                s32 *flag); // psxsdk/libgte.h has no prototype for it
 void func_801B2428(void);
 
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
@@ -5127,22 +5124,22 @@ void func_801ABB8C(void) {
     default:
         if (!(D_801C9CB4->unk8.half[0] & D_801C9CB4_STRUCT_UNK8_FLAG_2000)) {
             source.entry = D_801C9CB8;
-            value.vector = (func_801ABB8C_vector *)&D_800E3D70;
+            value.vector = &D_800E3D70;
+            // The match needs vx and vy copied as one word, here and below.
             xy = *(s32 *)&source.entry->unk94.vx;
             z = source.entry->unk94.vz;
-            value.vector->unk0 = xy;
-            value.vector->unk4 = z;
+            *(s32 *)&value.vector->vx = xy;
+            value.vector->vz = z;
             D_800FA500 = source.entry->unk8C.vx;
             D_800F02A0 = source.entry->unk8C.vy;
-            source.args = D_801C9CBC;
-            source.args++;
+            source.args = D_801C9CBC + 1;
             // The match needs the address set before the call.
-            value.vector = (func_801ABB8C_vector *)&D_800E3D78;
+            value.vector = &D_800E3D78;
             target = func_801A11DC(*source.args);
             targetXy = *(s32 *)&target->unk94.vx;
             targetZ = target->unk94.vz;
-            value.vector->unk0 = targetXy;
-            value.vector->unk4 = targetZ;
+            *(s32 *)&value.vector->vx = targetXy;
+            value.vector->vz = targetZ;
         }
         break;
     }

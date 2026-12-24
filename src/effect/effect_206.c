@@ -217,19 +217,14 @@ typedef union {
     u8 *bytes;
 } func_80198E88_data;
 
-// func_801A17E8 copies a vector's x and y as one word.
-typedef struct {
-    /** 0x0 */ s32 unk0;
-    /** 0x4 */ s16 unk4;
-} func_801A17E8_vector;
-
 // The match needs one local for the file, the counter and the vectors written; separate ones change the registers.
 typedef union {
     D_801C55BC_Struct *file;
     s32 word;
-    func_801A17E8_vector *vector;
+    SVECTOR *vector;
 } func_801A17E8_value;
 
+// The match needs one local for both the entry and the script pointer.
 typedef union {
     D_801C5B3C_Struct *entry;
     s16 *args;
@@ -3593,13 +3588,13 @@ void func_80195C70(void) {
     }
     D_801C5B28->unk7C = (s32)poly;
     if (args->unk6 != 0) {
-        func_80196308(((func_80195C70_scratch *)D_801C5B20)->unk80, 1, j, D_801C5B20->unk6C | 0x2C70B0B0);
+        func_80196308(scratch->unk80, 1, j, D_801C5B20->unk6C | 0x2C70B0B0);
     }
     if (args->unk8 != 0) {
-        func_80196308(((func_80195C70_scratch *)D_801C5B20)->unk84, 1, j, D_801C5B20->unk6C | 0x2E70C070);
+        func_80196308(scratch->unk84, 1, j, D_801C5B20->unk6C | 0x2E70C070);
     }
     if (args->unkA != 0) {
-        func_80196308(((func_80195C70_scratch *)D_801C5B20)->unk88, 1, j, D_801C5B20->unk6C | 0x2EF0F0F0);
+        func_80196308(scratch->unk88, 1, j, D_801C5B20->unk6C | 0x2EF0F0F0);
     }
 }
 #else
@@ -3800,6 +3795,7 @@ void func_801963EC(void) {
         src.bytes++;
     }
     dst.point = scratch->unk68;
+    // The original stores the size of a row here and reads it back in the loop.
     scratch->unkE0.words[5] = (FUNC_801963EC_COLUMNS + 1) * sizeof(func_801963EC_point);
     src.bytes = scratch->unk64;
     colors = block->unk0;
@@ -7212,22 +7208,22 @@ void func_801A17E8(void) {
     default:
         if (!(D_801C5B38->unk8.half[0] & D_801C5B38_STRUCT_UNK8_FLAG_2000)) {
             source.entry = D_801C5B3C;
-            value.vector = (func_801A17E8_vector *)&D_800E3D70;
+            value.vector = &D_800E3D70;
+            // The match needs vx and vy copied as one word, here and below.
             xy = *(s32 *)&source.entry->unk94.vx;
             z = source.entry->unk94.vz;
-            value.vector->unk0 = xy;
-            value.vector->unk4 = z;
+            *(s32 *)&value.vector->vx = xy;
+            value.vector->vz = z;
             D_800FA500 = source.entry->unk8C.vx;
             D_800F02A0 = source.entry->unk8C.vy;
-            source.args = D_801C5B40;
-            source.args++;
+            source.args = D_801C5B40 + 1;
             // The match needs the address set before the call.
-            value.vector = (func_801A17E8_vector *)&D_800E3D78;
+            value.vector = &D_800E3D78;
             target = func_8019123C(*source.args);
             targetXy = *(s32 *)&target->unk94.vx;
             targetZ = target->unk94.vz;
-            value.vector->unk0 = targetXy;
-            value.vector->unk4 = targetZ;
+            *(s32 *)&value.vector->vx = targetXy;
+            value.vector->vz = targetZ;
         }
         break;
     }

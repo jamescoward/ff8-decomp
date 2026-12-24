@@ -7,6 +7,8 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
+#include "battle/bc_object16.h"
+#include "psxsdk/libc.h"
 #include "psxsdk/libgte.h"
 #include "effect/lib/pose.h"
 #include "effect/effect_217_20E0.h"
