@@ -1,0 +1,196 @@
+# Galbadia Garden: the reception room, Irvine, and the order of the two Gardens. It goes on from where mine.route ends:
+# play.py ... broadcast.route mine.route galbadia.route
+saved
+battles down
+# Round the cliff to the Garden.
+go -32960 27072
+go -33344 27200
+go -34368 26816
+go -36500 24600
+go -36867 25886
+go -36867 27000
+field 712
+wait 60
+scene 200
+exit 677
+wait 100
+scene 200
+exit 679
+wait 100
+scene 200
+wait 60
+exit 685
+wait 100
+scene 200
+wait 60
+walk 780 -2040
+wait 60
+talk 1
+wait 60
+heal
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-hall
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+saved
+exit 686
+wait 60
+exit 690
+wait 60
+exit 691
+wait 60
+exit 702
+wait 100
+scene 200
+wait 60
+# Seifer has been executed, and everyone has something to say about it. They sit, so it can take a step towards
+# them before they notice.
+to 3
+hear 200
+wait 60
+to 5
+hear 200
+wait 60
+to 3
+hear 200
+wait 60
+to 6
+hear 200
+wait 60
+to 4
+hear 200
+wait 60
+# Squall has to stand by the cabinet before he loses his temper.
+walk -200 1060
+wait 30
+talk 600 691
+wait 100
+scene 100
+exit 690
+wait 60
+exit 686
+wait 60
+# Fujin and Raijin.
+walk 100 1155
+wait 60
+talk 600 685
+wait 60
+scene 300
+wait 60
+scene 300
+wait 60
+exit 679
+wait 60
+# Out through the lane that is open on this side. Quistis is waiting at the gate.
+walk 112 320
+cross 1
+field 677
+wait 60
+exit 679
+wait 60
+to 1
+wait 60
+scene 200
+wait 60
+exit 677
+wait 60
+exit 712
+wait 100
+scene 300
+wait 60
+walk 200 -17900
+wait 60
+scene 100
+to 1
+wait 60
+tap cross 3
+wait 60
+to 4
+wait 60
+tap cross 3
+wait 60
+to 5
+wait 60
+tap cross 3
+wait 60
+to 3
+wait 60
+frame car
+# The headmaster, his order, and Irvine.
+talk 1500 713
+# The first answer makes a party without Rinoa.
+choose 1 100
+mode script-menu
+wait 100
+tap cross
+wait 60
+tap right
+wait 30
+tap cross
+wait 60
+tap left
+wait 30
+tap down 2
+wait 30
+tap cross
+wait 60
+tap right 4
+wait 30
+tap cross
+wait 60
+frame party-deling
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 60
+# "There." The game shows once more how to switch members, with other people's numbers.
+talk 100
+mode script-menu
+talk 400
+mode world 1500
+wait 300
+heal
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-galbadia
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode world
+wait 100
+where
