@@ -7183,4 +7183,6 @@ run_script:
     goto script_done;
 }
 
-INCLUDE_ASM("asm/ovl/effect_203/nonmatchings/effect_203", func_801A14B8);
+void func_801A14B8(void) {
+    D_801C3BDC->unkA0 = 0x264;
+}

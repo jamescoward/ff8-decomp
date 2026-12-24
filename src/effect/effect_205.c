@@ -4442,9 +4442,21 @@ void func_8019A8CC(void) {
 void func_8019A948(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_8019A950);
+void func_8019A950(void) {
+    if (g_battleConfig.battleSceneId == D_801B552C[1]) {
+        D_801B552C = (s16 *)((u8 *)D_801B552C + D_801B552C[2]);
+    } else {
+        D_801B552C += 3;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_8019A988);
+void func_8019A988(void) {
+    if (D_800EF738[0].unk000 == D_801B552C[1]) {
+        D_801B552C = (s16 *)((u8 *)D_801B552C + D_801B552C[2]);
+    } else {
+        D_801B552C += 3;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_8019A9C0);
 
@@ -7220,4 +7232,6 @@ run_script:
     goto script_done;
 }
 
-INCLUDE_ASM("asm/ovl/effect_205/nonmatchings/effect_205", func_801A1000);
+void func_801A1000(void) {
+    D_801B5514->unkA0 = 0x27D;
+}

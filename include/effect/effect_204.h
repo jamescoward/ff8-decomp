@@ -690,5 +690,6 @@ void func_80191188(s32 arg0);
 void func_80193410(void);
 
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0);
+void func_801A191C(void);
 
 #endif

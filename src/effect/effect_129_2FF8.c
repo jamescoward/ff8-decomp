@@ -53,6 +53,28 @@ typedef struct {
     /** 0x08 */ SVECTOR unk8[1];
 } func_801A68B0_arg0;
 
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 pad4[0x10];
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ s16 unk16;
+    /** 0x18 */ s32 unk18;
+} func_801A38CC_ret;
+
+#define D_801DE5B8_STRUCT_UNK19C0_COUNT 256
+
+typedef struct {
+    /** 0x0000 */ u8 pad0[0x19C0];
+    /** 0x19C0 */ func_801A38CC_ret unk19C0[D_801DE5B8_STRUCT_UNK19C0_COUNT];
+} D_801DE5B8_Struct;
+
+typedef struct {
+    /** 0x00 */ s32 *unk0;
+    /** 0x04 */ u8 pad4[0x20];
+    /** 0x24 */ s32 *unk24;
+} func_801A3600_arg0;
+
 extern BattleSpriteAnim D_801A6F78;
 extern u8 D_801AD7A8[][128];
 extern u8 D_801AC884[];
@@ -61,13 +83,25 @@ extern u8 D_801B5928[];
 extern EffectAnimSet *D_801DE54C;
 extern BattleEffectSlot *D_801DE550;
 extern func_801A6930_arg0 D_801DE558;
-extern u8 *D_801DE5B8;
+extern D_801DE5B8_Struct *D_801DE5B8;
 
 s32 func_801A6930(func_801A6930_arg0 *arg0);
+func_801A38CC_ret *func_801A38CC(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
+void func_801A2FF8(func_801A3600_arg0 *arg0);
+void func_801A3600(func_801A3600_arg0 *arg0);
+void func_801A4140(s16 *arg0, s16 arg1);
+void func_801A422C(s16 *arg0, s32 arg1);
+void func_801A682C(s16 arg0, s16 arg1, MATRIX *arg2);
 
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A2FF8);
 
-INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A3600);
+void func_801A3600(func_801A3600_arg0 *arg0) {
+    s32 *file = arg0->unk0;
+
+    file = (s32 *)((u8 *)file + file[0]);
+    arg0->unk24 = file + 7;
+    func_801A2FF8(arg0);
+}
 
 s32 func_801A3638(func_801A3638_arg0 *arg0) {
     BattleSpritePrim *prim;
@@ -87,7 +121,30 @@ s32 func_801A3638(func_801A3638_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A36EC);
 
-INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A38CC);
+func_801A38CC_ret *func_801A38CC(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+    func_801A38CC_ret *entry = D_801DE5B8->unk19C0;
+    func_801A38CC_ret *ret;
+    s32 i = D_801DE5B8_STRUCT_UNK19C0_COUNT;
+
+    // The match needs a goto here; a loop statement makes gcc keep a second pointer into the entry.
+next:
+    if (entry->unk0 == -1) {
+        ret = entry;
+        ret->unk0 = arg0;
+        ret->unk2 = arg1;
+        ret->unk14 = arg2;
+        ret->unk16 = arg3;
+        ret->unk18 = 0;
+    } else {
+        entry++;
+        i--;
+        if (i != 0) {
+            goto next;
+        }
+        ret = NULL;
+    }
+    return ret;
+}
 
 void func_801A391C(func_801A391C_arg0 *arg0, func_801A391C_arg0 *arg1, DVECTOR *arg2, DVECTOR *arg3) {
     s32 dx;
@@ -165,7 +222,9 @@ INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A3EF0);
 
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A4140);
 
-INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A422C);
+void func_801A422C(s16 *arg0, s32 arg1) {
+    func_801A4140(&arg0[arg0[arg1 + 1]], 320);
+}
 
 void func_801A4260(func_801A4260_arg0 *arg0, func_801A4260_arg0 *arg1, DVECTOR *arg2, DVECTOR *arg3) {
     s32 dx;
@@ -263,7 +322,24 @@ INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A5FC0);
 
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A60A4);
 
-INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A682C);
+void func_801A682C(s16 arg0, s16 arg1, MATRIX *arg2) {
+    s32 *words = (s32 *)arg2;
+    s32 i;
+    s32 sine;
+    s32 cosine;
+
+    // The match needs the count to go down.
+    for (i = 5; i != 0; i--) {
+        *words++ = 0;
+    }
+    sine = rsin(arg0);
+    cosine = rcos(arg0);
+    arg2->m[2][0] = sine;
+    arg2->m[0][0] = cosine;
+    arg2->m[1][1] = arg1;
+    arg2->m[0][2] = -sine;
+    arg2->m[2][2] = cosine;
+}
 
 void func_801A68B0(func_801A68B0_arg0 *arg0) {
     SVECTOR *v = &arg0->unk8[2];
@@ -296,7 +372,7 @@ func_800B2A84_List *func_801A6EA8(EffectAnimSet *arg0) {
     func_801A6930_arg0 *task;
 
     func_800BB084(D_801B5928);
-    D_801DE5B8 = D_801B5928;
+    D_801DE5B8 = (D_801DE5B8_Struct *)D_801B5928;
     D_801DE54C = arg0;
     D_801DE550 = &D_800EF2D0[arg0->slot];
     func_800B2A00(&D_801ACB68, &D_801DE558, sizeof(D_801DE558), 1);

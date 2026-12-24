@@ -33,15 +33,19 @@ typedef struct {
 } func_801A309C_arg0;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x6];
-    /** 0x06 */ s16 unk6;
-    /** 0x08 */ u8 pad8[0x20];
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ u8 pad8[0x6];
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ u8 pad10[0x10];
+    /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
+    /** 0x24 */ s32 unk24;
 } func_801A3108_entry;
 
 typedef struct {
     /** 0x0000 */ u8 pad0[0x3E68];
     /** 0x3E68 */ func_801A3108_entry unk3E68[384];
-    /** 0x7A68 */ s32 unk7A68;
+    /** 0x7A68 */ func_801A3108_entry *unk7A68;
     /** 0x7A6C */ SVECTOR unk7A6C[1];
 } D_801B198C_Struct;
 
@@ -69,6 +73,7 @@ extern D_801B198C_Struct D_801B198C;
 
 s32 func_801A46F0(func_801A46F0_arg0 *arg0);
 s32 func_801A54C0(func_801A54C0_arg0 *arg0);
+func_801A3108_entry *func_801A3548(SVECTOR *arg0);
 
 s32 func_801A2FF8(func_801A2FF8_arg0 *arg0) {
     BattleSpritePrim *prim;
@@ -101,16 +106,41 @@ void func_801A3108(void) {
 
     // The match needs the count to go down.
     for (i = 384, entry = D_801AC5A4->unk3E68; i != 0; i--, entry++) {
-        entry->unk6 = -1;
+        entry->unk0.pad = -1;
     }
-    D_801AC5A4->unk7A68 = 0;
+    D_801AC5A4->unk7A68 = NULL;
 }
 
 INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A313C);
 
 INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A334C);
 
-INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A3548);
+func_801A3108_entry *func_801A3548(SVECTOR *arg0) {
+    func_801A3108_entry *entry;
+    s32 i;
+
+    if (D_801AC5A4->unk7A68 != NULL) {
+        entry = D_801AC5A4->unk7A68;
+        D_801AC5A4->unk7A68 = NULL;
+        goto found;
+    }
+    entry = D_801AC5A4->unk3E68;
+    // The match needs the count to go down.
+    for (i = 384; i != 0; i--, entry++) {
+        if (entry->unk0.pad == -1) {
+            goto found;
+        }
+    }
+    return NULL;
+
+found:
+    entry->unk0 = *arg0;
+    entry->unkE = 2;
+    entry->unk20 = 0x200;
+    entry->unk22 = 0x300;
+    entry->unk24 = 0;
+    return entry;
+}
 
 s32 func_801A35E4(void) {
 

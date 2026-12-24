@@ -55,6 +55,12 @@ typedef struct func_801A56A4_node {
     /** 0x08 */ s32 (*unk8)(struct func_801A56A4_node *);
 } func_801A56A4_node;
 
+typedef struct {
+    /** 0x00 */ s32 *unk0;
+    /** 0x04 */ u8 pad4[0x1C];
+    /** 0x20 */ s32 *unk20;
+} func_801A697C_arg0;
+
 extern s32 D_801A8004;
 extern BattleSpriteAnim D_801ADF0C;
 extern BattleSpritePrim *D_801B8B68;
@@ -92,6 +98,10 @@ s32 func_801A56A4(void);
 void func_801A36BC(func_801A36BC_arg0 *arg0, struct EffectAttachment *arg1);
 void func_801A3798(BattleEffectSlot *arg0, s16 arg1, s16 arg2, SVECTOR *arg3);
 void func_801A3404(void);
+void func_801A663C(func_801A697C_arg0 *arg0);
+void func_801A697C(func_801A697C_arg0 *arg0);
+void func_801A277C(s32 arg0, s32 *arg1, s16 *arg2);
+void func_801A27E4(s32 arg0, s32 *arg1, s32 *arg2);
 
 void func_801A20E0(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX ry;
@@ -217,9 +227,41 @@ void func_801A2274(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A25FC);
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A277C);
+void func_801A277C(s32 arg0, s32 *arg1, s16 *arg2) {
+    s32 key = arg1[0];
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A27E4);
+    while (key < arg0) {
+        if (key == -1) {
+            return;
+        }
+        arg1 += 3;
+        key = arg1[0];
+    }
+    if (key == arg0) {
+        arg1++;
+        *arg2++ = ((s16 *)arg1)[0];
+        arg2[0] = ((s16 *)arg1)[1];
+        arg2[1] = ((s16 *)arg1)[2];
+    }
+}
+
+void func_801A27E4(s32 arg0, s32 *arg1, s32 *arg2) {
+    s32 key = arg1[0];
+
+    while (key < arg0) {
+        if (key == -1) {
+            return;
+        }
+        arg1 += 4;
+        key = arg1[0];
+    }
+    if (key == arg0) {
+        arg1++;
+        *arg2++ = *arg1++;
+        arg2[0] = arg1[0];
+        arg2[1] = arg1[1];
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A284C);
 
@@ -548,7 +590,13 @@ INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A623C);
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A663C);
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A697C);
+void func_801A697C(func_801A697C_arg0 *arg0) {
+    s32 *file = arg0->unk0;
+
+    file = (s32 *)((u8 *)file + file[0]);
+    arg0->unk20 = file + 3;
+    func_801A663C(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A69B4);
 

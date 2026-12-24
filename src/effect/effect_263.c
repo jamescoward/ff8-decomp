@@ -24,6 +24,12 @@
 #include "effect/gte_func_801934CC.h"
 #include "battle/bc_object12b.h"
 
+// What BattleEffectSlot's unk078 points at here: a position at 0x1C.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1C];
+    /** 0x1C */ SVECTOR unk1C;
+} func_801A415C_unk78;
+
 #define D_801EAAAC_VALUE_7654 0x7654
 #define D_801EAAB8_FLAG_80 0x80
 #define D_801EAAB8_VALUE_FF 0xFF
@@ -2319,7 +2325,13 @@ void func_801A414C(void) {
 void func_801A4154(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_263/nonmatchings/effect_263", func_801A415C);
+void func_801A415C(void) {
+    func_801A415C_unk78 *target = (func_801A415C_unk78 *)D_801EAA9C->unk60[D_801EAAA8->unk18.bytes[3]]->unk078;
+
+    target->unk1C.vx = D_801EAAA8->unk94.vx;
+    target->unk1C.vy = D_801EAAA8->unk94.vy;
+    target->unk1C.vz = D_801EAAA8->unk94.vz;
+}
 
 #ifdef NON_MATCHING
 static void func_801A41A8(s32 arg0, u32 *arg1) {
