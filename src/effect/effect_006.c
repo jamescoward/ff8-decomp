@@ -251,6 +251,14 @@ typedef union {
     MATRIX *mtx;
 } func_801A1274_parent;
 
+// The match needs one local for both the script pointer and the copy's destination, and one for both the entry
+// and the copy's source; with separate ones, the registers differ.
+typedef union {
+    s16 *ptr;
+    u16 *halfPtr;
+    D_801A758C_Struct_Unk9C *entry;
+} func_80193CF0_ptr;
+
 static void func_8019008C(EffectAnimSet *arg0);
 void func_8019B3A0(void);
 static void func_801900DC(void);
@@ -2086,7 +2094,54 @@ void func_80193CC0(void) {
 void func_80193CE8(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80193CF0);
+void func_80193CF0(void) {
+    func_80193CF0_ptr dst;
+    func_80193CF0_ptr src;
+    s16 *rect; // The match needs the RECT filled through this; storing to its fields moves a later load up.
+    s32 count;
+    s32 offset; // The match needs one local for both byte offsets.
+
+    dst.ptr = D_801A75A0->unkB8[0].ptr;
+    func_80191D2C(dst.ptr[0]);
+    D_801A7584->unk64.halfPtr = D_801A7584->unkF0.fields.unkC.halfPtr;
+    src.entry = D_801A7584->unkF0.fields.unk0.structPtr;
+    if (D_801A75A0->unkB8[1].halfPtr == NULL) {
+        count = src.entry->unk4;
+        D_801A75A0->unkB8[1].halfPtr = func_80191604(count * src.entry->unk6 * sizeof(u16));
+    }
+    D_801A7584->unk80 = D_801A7584->unk60 = D_801A75A0->unkB8[1].halfPtr;
+
+    D_801A7584->unk68 = func_80191C0C();
+    rect = &D_801A7584->unk68->x;
+    *rect++ = dst.ptr[1];
+    *rect++ = dst.ptr[2];
+    count = D_801A7584->unk78 = *rect++ = src.entry->unk4;
+    D_801A7584->unk7C = *rect = src.entry->unk6;
+    D_801A7584->unk6C = count - 1;
+    D_801A7584->unk70 = D_801A75A0->unk94.vx & D_801A7584->unk6C;
+    D_801A7584->unk84 = count * sizeof(u16);
+
+    while (D_801A7584->unk7C > 0) {
+        dst.halfPtr = D_801A7584->unk60;
+        src.halfPtr = D_801A7584->unk64.halfPtr;
+        offset = D_801A7584->unk70 * sizeof(u16);
+        // The match needs the pointer added first in these three; GET_OFFSET swaps the operands.
+        dst.halfPtr = (u16 *)((u8 *)dst.halfPtr + offset);
+        // The match needs both copy loops to count down.
+        for (count = D_801A7584->unk78 - D_801A7584->unk70; count > 0; count--) {
+            *dst.halfPtr++ = *src.halfPtr++;
+        }
+        dst.halfPtr = D_801A7584->unk60;
+        for (count = D_801A7584->unk70; count > 0; count--) {
+            *dst.halfPtr++ = *src.halfPtr++;
+        }
+        offset = D_801A7584->unk84;
+        D_801A7584->unk60 = (u16 *)((u8 *)D_801A7584->unk60 + offset);
+        D_801A7584->unk7C--;
+        D_801A7584->unk64.halfPtr = (u16 *)((u8 *)D_801A7584->unk64.halfPtr + offset);
+    }
+    func_800BB024(D_801A7584->unk68, D_801A7584->unk80);
+}
 
 INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80193EEC);
 
