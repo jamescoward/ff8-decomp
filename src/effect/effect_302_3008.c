@@ -18,6 +18,7 @@
 #include "effect.h"
 #include "effect/lib/fill.h"
 #include "effect/effect_302_3008.h"
+#include "psxsdk/libc.h"
 
 // A matrix whose rotation is copied as words, the last one a halfword.
 typedef struct {
