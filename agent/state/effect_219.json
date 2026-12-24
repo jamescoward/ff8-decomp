@@ -44,6 +44,33 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_219/nonmatchings/effect_219/func_801A7A9C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The original stores the POLY_GT4 length as `ori $v0,$zero,0xC; sb $v0,3($a2)`, the same form as the inline asm macro setPrimLen in src/btl_transition.c. The SDK setlen gives `addiu` here, hoists the constant and stores through $s0. This is the question already recorded for effect_075, 077, 202, 204, 243, 258 and 265: a person must decide whether to allow that macro in the effect overlays or use the guarded NON_MATCHING form. The macro alone does not finish this function: with it, as a scratch test only (permuter/func_801A7A9C/asmtest.c), 145 instructions still differ. What remains there:"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_219/nonmatchings/effect_219/func_801A8190": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: A person must allow or reject two GTE macros for the vertex loop at 0x801A829C."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_219/nonmatchings/effect_219/func_801A88E0": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: A person must allow or refuse three inline asm macros. gcc doesn't generate these sequences, and I found none of the three among the SDK or gte_func_* macros."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_219/nonmatchings/effect_219/func_801A9088": {
   "attempts": 0,
   "best_diff": 0,

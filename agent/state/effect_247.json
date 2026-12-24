@@ -20,6 +20,15 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_247/nonmatchings/effect_247/func_801A5278": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: This is hand-written assembly, judged from reading the asm. It saves the caller's $s0 in the D_801F07DC struct at 0xF0 instead of on the stack and restores it from there, builds the constant 10 with `ori $at,$zero,0xA`, and writes `bne $zero,$v0`; gcc doesn't generate the $s0 save or that use of $at. With symbols and labels normalised, its asm is the same as effect_252 func_801A523C, already recorded as blocked on 2026-12-23, so I spent no diff runs."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_247/nonmatchings/effect_247/func_801A5458": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"

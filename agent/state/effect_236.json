@@ -27,6 +27,16 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_236/nonmatchings/effect_236/func_801A58C0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "On first use it looks up the current record's model data and stores it. It then finds the largest z of the model's vertices, marks those at or below a share of that maximum given by the record's unk94.vz, and projects the unmarked ones to screen coordinates. Finally it walks the model's groups of primitives, calling func_801A5B70 for each group until a -1 count, and saves the advanced packet pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_236/nonmatchings/effect_236/func_801A5DC0": {
   "attempts": 1,
   "best_diff": 0,

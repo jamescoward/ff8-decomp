@@ -6,6 +6,16 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_239/nonmatchings/effect_239/func_801A3FEC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "On first use it builds a model block for one battle slot, stores each model vertex's distance from the point in the current entry's unk94, and expands a 256-colour 15-bit palette to 8 bits per channel. On every call it turns those distances into per-vertex colours, using the entry's unk8C values and the slot's colour (black at or beyond the range), then transforms the visible mesh parts, passes each to func_801A4898 to draw, and finishes with func_800BC060 on the slot. A text search of the effect_239 asm and C found no caller or pointer to it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_239/nonmatchings/effect_239/func_801A538C": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"

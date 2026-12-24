@@ -187,6 +187,15 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A60A4": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The only gap is 0x801A6340-0x801A6348, `ctc2 $zero,$5 / ctc2 $zero,$6 / ctc2 $zero,$7`, which clears the GTE translation. The SDK's gte_ldtr(0, 0, 0) makes gcc copy the zeros into $t0-$t2 first; that adds 3 instructions, shifts the branch targets and changes the scratch registers of three later multiplies. gcc doesn't emit ctc2 itself, and no macro in include/psxsdk/ writes $zero to these registers. As a scratch test only, permuter/func_801A60A4/asmtest.c replaces that one line with literal inline asm, and diff.sh reports MATCH. A person has to decide whether to allow a zero-translation macro (body \"ctc2 $0,$5; ctc2 $0,$6; ctc2 $0,$7\"), in the SDK header if it can be confirmed there or as another listed exception, plus a port version. The same three instructions appear in func_801A3B30 (effect_129), func_801A4240 (effect_138), func_801A45AC (effect_136), func_801A227C (effect_300), func_801A208C (effect_131) and func_800BF20C (world)."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_129/nonmatchings/effect_129_2FF8/func_801A682C": {
   "attempts": 0,
   "best_diff": 0,

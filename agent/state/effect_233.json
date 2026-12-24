@@ -6,6 +6,15 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_233/nonmatchings/effect_233/func_801A3C14": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: Two things need a person. (1) All four loops store the POLY_GT4 length as `ori $v0,$zero,0xC; sb $v0,3($s5)`, the form of the inline asm macro setPrimLen in src/btl_transition.c; the build turns gcc's constant into `addiu`. The same question is already recorded for effect_075, 077, 202, 204 and others: allow the macro in effect overlays, or use the guarded NON_MATCHING form. (2) maspsx leaves out the load-delay nop in four places where `lw $t2,32($sp)` is followed by `lw $v1,%lo(D_801B3528)($t2)`, because uses_at() in tools/maspsx/maspsx/__init__.py takes a %lo load for one that expands through $at. A scratch copy that returns False for such loads gives the four nops; I did not test that change on any other file."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_233/nonmatchings/effect_233/func_801A49D4": {
   "attempts": 0,
   "best_diff": 23,

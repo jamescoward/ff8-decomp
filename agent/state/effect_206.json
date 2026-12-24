@@ -29,6 +29,24 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_801963EC": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The original writes the primitive length twice as `ori $v0,$zero,6; sb $v0,3($s7); sw $zero,8($s7)`, but the build turns gcc's small constants into `addiu`, and the SDK setlen(prim, 6) doesn't give these bytes. This is the same `ori` + `sb` form as setPrimLen in src/btl_transition.c, but here the macro must also contain the zero store to offset 8: with a length-only macro, 2 instructions still differ. Using `__asm__ volatile (\"ori $2, $0, 6; sb $2, 3(%0); sw $0, 8(%0)\" : : \"r\"(p) : \"$2\")`, all 606 instructions match. A person has to decide whether to allow that macro. permuter/func_801963EC/scratch_asm.c holds the matching version, and base.c holds the same code with setlen and a plain store. Before either goes into src/: func_801920A0 needs a non-static prototype, with `static` dropped from its NON_MATCHING definition; the function's data types belong in effect_206.h, replacing the casts on unkB8 and unk74; and the match reuses locals, partly through a union, which needs a short comment. I haven't run equiv.py or make verify-effect_206."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_801974C4": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: A person has to decide whether to allow four inline asm sequences. I found none of them in the SDK macros or the allowed list, and gcc never allocates `$at`."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_206/nonmatchings/effect_206/func_8019C050": {
   "attempts": 0,
   "best_diff": 0,

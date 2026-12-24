@@ -16,6 +16,15 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_223/nonmatchings/effect_223/func_801A3D14": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: For a person: the owner has to decide whether to allow two inline asm macros, because they are all that stops the match."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_223/nonmatchings/effect_223/func_801A4BAC": {
   "attempts": 1,
   "best_diff": 0,

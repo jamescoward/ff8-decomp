@@ -13,6 +13,24 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_252/nonmatchings/effect_252/func_801A4EA0": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: This is hand-written assembly, judged from reading the asm. It saves the caller's $s0 in the D_801B8A94 struct at 0xF0 instead of on the stack and restores it from there, builds the constant 8 with `ori $at,$zero,8`, writes `bne $zero,$v0`, and keeps the mult result in HI across three GTE commands; gcc doesn't generate the $s0 save or that use of $at. With symbols and labels normalised, its asm is the same as effect_264 func_801A9384, already recorded as blocked on 2026-12-23, so I spent no diff runs. A person needs to choose between a hasm subsegment in config/ff8.yaml and guarded NON_MATCHING C. The guarded form also needs (1) a gte_nccs macro (.word 0x4B08041B), which include/psxsdk/ doesn't have and workers may not add, and (2) a decision on the $s0 save, because C can't store the caller's $s0 at 0xF0 and equiv.py will probably report that store as a difference. One decision covers all 39 identical functions, including this one and effect_264's. pick.py keeps offering the copies because its handwritten() test only looks for trapping add/addi/sub, and there are none here."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_252/nonmatchings/effect_252/func_801A50A4": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: This is hand-written assembly, judged from reading the asm; splat also marks it \"Handwritten function\". It saves the caller's `$s0` in the D_801B8A94 struct at 0xF0 (0x801A50DC) instead of on the stack and restores it from there (0x801A5228). It also builds the constant 7 with `ori $at,$zero,0x7`, writes `bne $zero,$v0`, and keeps values in `$t4`-`$t7` with GTE loads from fixed registers. gcc doesn't generate the `$s0` save or that use of `$at`, so I don't expect any C to match."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_252/nonmatchings/effect_252/func_801A523C": {
   "attempts": 1,
   "best_diff": 114,

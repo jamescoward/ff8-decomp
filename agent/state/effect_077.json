@@ -20,6 +20,15 @@
   "status": "skipped",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_077/nonmatchings/effect_077/func_801A8BE8": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The original stores all four primitive lengths with `ori $v0,$zero,N; sb $v0,3(ptr)` (N is 5 twice and 7 twice). That is the form of the inline asm macro setPrimLen in src/btl_transition.c. The SDK setlen gives a shared `addiu` constant instead, which shifts the register allocation, and all 95 differences come from that. As a scratch test only, permuter/func_801A8BE8/asmtest.c swaps setlen for a local copy of setPrimLen and diff.sh reports MATCH for the whole function. I found no plain C form for the `ori`; I only reasoned about it and didn't try variants. A person must decide whether to allow that macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form. The same question is already recorded for func_801A9598. func_80195C70 in effect_206 has the same instruction sequence, so the same answer should cover it."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_077/nonmatchings/effect_077/func_801A93FC": {
   "attempts": 1,
   "best_diff": 0,

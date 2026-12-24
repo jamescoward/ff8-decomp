@@ -15,6 +15,15 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_006/nonmatchings/effect_006/func_80197350": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: Eight instructions in each of the two loops look like an inline asm macro from the original, so a person has to decide whether to allow it. The block is `ori $v0,$zero,7; sb $v0,3(poly); ori $v0,$zero,0xB; sb $v0,3(packet); lui $v0,0xE200; sw $zero,8(packet); sw $v0,0x28(packet); sw $zero,0x2C(packet)`; the quad loop uses 9, 0xD, 0x30 and 0x34. gcc loads small constants with `addiu`, not `ori $v0,$zero`, and plain C also gives the packet pointer more references, which changes the register allocation. With that block as one asm statement taking the packet and polygon pointers and clobbering $2, the whole function matches (permuter/func_80197350/match_with_asm.c). Without it, the best plain C got to 72, and only with volatile casts. Decision needed: allow this macro like the twelve gte_func_ ones, or use the guarded NON_MATCHING form. func_8019688C has the same `ori $v0,$zero,9` and `0xC`, so it may have the same cause; I did not test that."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_006/nonmatchings/effect_006/func_80197E78": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"

@@ -37,6 +37,16 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_303/nonmatchings/effect_303_30B0/func_801A4420": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "matches, but review needs a change outside its overlay: src/effect/effect_202.c, src/effect/effect_219.c and src/effect/effect_221.c (remove the added `RotColorDpq` prototype), src/effect/effect_234.c (remove the added `RotTransSV` prototype), src/effect/effect_217_3028.c (remove the added `battle/bc_object16.h` and `psxsdk/libc.h` includes), or leave all five out of this change if they belong to another run. Review said: The five other effect files have to come out of this change. `func_801A4420` is in effect_303 and calls none of the functions they declare. 1. `src/effect/effect_202.c`, `effect_219.c` and `effect_221.c`: remove the added `RotColorDpq` prototypes. The function doesn't call `RotColorDpq`, and these files aren't part of effect_303. 2. `src/effect/effect_234.c`: remove the added `RotTransSV` prototype, for the same reason. 3. `src/effect/effect_217_3028.c`: remove the added `battle/bc_object16.h` and `psxsdk/libc.h` includes. Nothing in this function needs them. If those files have missing prototypes of their own, fix that in a separate change. I found nothing to fix in `effect_303_30B0.c`, so it can be resubmitted alone as it is. VERDICT: reject"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_303/nonmatchings/effect_303_30B0/func_801A4FDC": {
   "attempts": 1,
   "best_diff": 0,

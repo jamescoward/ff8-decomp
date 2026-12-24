@@ -7,5 +7,14 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_214/nonmatchings/effect_214_30DC/func_801A3BCC": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: A person has to allow or reject two GTE macros; with scratch versions of them the whole function matches. The vertex loop twice loads only V0's x and y (\"lwc2 $0, 0(%0)\", no lwc2 $1) and twice stores only IR1 and IR2 as halfwords (\"mfc2 $12, $9; mfc2 $13, $10; sh $12, 0(%0); sh $13, 2(%0)\", clobbering $12, $13 and memory). Neither is in include/psxsdk/ or among the twelve allowed gte_func_* macros; I didn't check the original Psy-Q headers. The notes for effect_207 func_801A70DC describe the same two sequences, so one decision should cover both, and probably effect_311 func_801A3BCC, whose asm looks the same apart from symbol addresses in the part I compared. If they are allowed, they need a header, an entry in the AGENTS.md list and port versions. macro.c is then the C to move in, with the scratch_ macros replaced. Before review it also needs its *(u16 *)out->unk8 casts and unnamed 1/2/4/8 flag bits tidied, and that cleanup has to be checked for a match again."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
  }
 }
