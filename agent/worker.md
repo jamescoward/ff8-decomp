@@ -49,7 +49,9 @@ Three things to check when the structure looks right but the instructions don't:
 - gcc 2.7.2 doesn't move instructions past a macro's `do { } while (0)`. When instructions stay on
   one side of such a macro in yours and not in the original, or the other way round, the original
   may have used another macro or a plain store. This is about macros the original plausibly had:
-  never add a `do { } while (0)` to hold instructions in place.
+  never add a `do { } while (0)` to hold instructions in place. The owner allowed one exception on
+  24 December 2026: the wrapper around the three matrix calls in `func_801A0F10` of `effect_006`
+  and its byte-identical copies. It covers that family only.
 
 ## What a match is not allowed to contain
 

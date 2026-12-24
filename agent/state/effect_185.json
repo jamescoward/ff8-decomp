@@ -653,11 +653,13 @@
  },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_8019A970": {
   "attempts": 1,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The owner has to decide whether to allow one more inline asm macro. It covers the four instructions at 0x8019AB44-0x8019AB50: andi $t4,$t0,0xFFFF / ctc2 $t4,$0 / ctc2 $t4,$2 / ctc2 $t4,$4. They set only the diagonal of the GTE rotation matrix from the low halfword of a register. gcc never emits ctc2, and no allowed macro gives this sequence: gte_func_801ABBD8_ldrot has two more instructions (ctc2 $0,$1 and ctc2 $0,$3), and gte_ldopv1 and gte_ldopv1SV load three values from memory. permuter/func_8019A970/base.c has the full C with a stand-in macro, PROBE_ldrotdiag, marked as scratch only. If the macro is allowed, put it in a header under include/effect/, use it in place of the probe, and move the function, D_801AFD24_UNK0_FLAG_8, the two externs and the work struct into src/effect/effect_185.c. The same four instructions, without the two extra ones, are also in func_8019B42C and func_8019C078 (effect_185), func_801A3A6C (effect_169), func_801A350C (effect_170), and func_801A28CC and func_801A2D10 (effect_148). If it isn't allowed, gte_func_801ABBD8_ldrot could stand in for a NON_MATCHING version: D_801AFCFC is all zero in the overlay file, so the two extra writes should store values that are already zero. I haven't built that version or run equiv.py on it."
+   "for a person: blocked in round 1: The owner has to decide whether to allow one more inline asm macro. It covers the four instructions at 0x8019AB44-0x8019AB50: andi $t4,$t0,0xFFFF / ctc2 $t4,$0 / ctc2 $t4,$2 / ctc2 $t4,$4. They set only the diagonal of the GTE rotation matrix from the low halfword of a register. gcc never emits ctc2, and no allowed macro gives this sequence: gte_func_801ABBD8_ldrot has two more instructions (ctc2 $0,$1 and ctc2 $0,$3), and gte_ldopv1 and gte_ldopv1SV load three values from memory. permuter/func_8019A970/base.c has the full C with a stand-in macro, PROBE_ldrotdiag, marked as scratch only. If the macro is allowed, put it in a header under include/effect/, use it in place of the probe, and move the function, D_801AFD24_UNK0_FLAG_8, the two externs and the work struct into src/effect/effect_185.c. The same four instructions, without the two extra ones, are also in func_8019B42C and func_8019C078 (effect_185), func_801A3A6C (effect_169), func_801A350C (effect_170), and func_801A28CC and func_801A2D10 (effect_148). If it isn't allowed, gte_func_801ABBD8_ldrot could stand in for a NON_MATCHING version: D_801AFCFC is all zero in the overlay file, so the two extra writes should store values that are already zero. I haven't built that version or run equiv.py on it.",
+   "A task callback that draws the sprites whose flag 0x8 is set, each at an angle and radius around the position in D_801B0F4C, moved towards the camera by an eighth of its size. While the game isn't paused it turns, shrinks the radius of and raises or lowers each sprite until its animation ends, adds up to four new ones per call for its first 17 calls, and returns 2 once none are left. It uses the inline asm macro the owner allowed on 24 December 2026."
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_8019AFD4": {
@@ -682,11 +684,13 @@
  },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_8019B42C": {
   "attempts": 1,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The owner has to decide whether to allow one more inline asm macro. It covers the four instructions at 0x8019B5A0-0x8019B5AC: andi $t4,$t0,0xFFFF / ctc2 $t4,$0 / ctc2 $t4,$2 / ctc2 $t4,$4. gcc never emits ctc2, and neither the SDK headers nor the allowed macros have this sequence: gte_func_801ABBD8_ldrot adds ctc2 $0,$1 and ctc2 $0,$3. func_8019A970 and func_8019C078 are already blocked on the same four instructions, so one decision covers all three. permuter/func_8019B42C/base.c has the full C with the same stand-in macro as those two, PROBE_ldrotdiag, marked as scratch only. With it, the only 4 lines that still differ are one address written as D_801AFD10 in the asm and D_801AFCFC + 0x14 in the C. If the macro is allowed, put it in a header under include/effect/, use it in place of the probe, and move the function and the externs for D_8019E060 and D_801AFCFC into src/effect/effect_185.c. Not checked with make verify-effect_185, because nothing went into src/."
+   "for a person: blocked in round 1: The owner has to decide whether to allow one more inline asm macro. It covers the four instructions at 0x8019B5A0-0x8019B5AC: andi $t4,$t0,0xFFFF / ctc2 $t4,$0 / ctc2 $t4,$2 / ctc2 $t4,$4. gcc never emits ctc2, and neither the SDK headers nor the allowed macros have this sequence: gte_func_801ABBD8_ldrot adds ctc2 $0,$1 and ctc2 $0,$3. func_8019A970 and func_8019C078 are already blocked on the same four instructions, so one decision covers all three. permuter/func_8019B42C/base.c has the full C with the same stand-in macro as those two, PROBE_ldrotdiag, marked as scratch only. With it, the only 4 lines that still differ are one address written as D_801AFD10 in the asm and D_801AFCFC + 0x14 in the C. If the macro is allowed, put it in a header under include/effect/, use it in place of the probe, and move the function and the externs for D_8019E060 and D_801AFCFC into src/effect/effect_185.c. Not checked with make verify-effect_185, because nothing went into src/.",
+   "A task callback that draws the sprites whose flag 0x1 is set, placed by a matrix built from its node's position and roll. It moves each by a velocity that decays by a sixteenth per call, adds up to three new ones per call for its first 23 calls with random directions, and returns 2 once none are left. It uses the inline asm macro the owner allowed on 24 December 2026."
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_8019BAD0": {
@@ -721,11 +725,13 @@
  },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_8019C078": {
   "attempts": 1,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The owner has to decide whether to allow one more inline asm macro. It covers the four instructions at 0x8019C1EC-0x8019C1F8: andi $t4,$t0,0xFFFF / ctc2 $t4,$0 / ctc2 $t4,$2 / ctc2 $t4,$4. gcc never emits ctc2, and neither the SDK headers nor the allowed macros have this sequence: gte_func_801ABBD8_ldrot adds ctc2 $0,$1 and ctc2 $0,$3. func_8019A970 is already blocked on the same four instructions, and its note lists the other functions that have them, so one decision covers them all."
+   "for a person: blocked in round 1: The owner has to decide whether to allow one more inline asm macro. It covers the four instructions at 0x8019C1EC-0x8019C1F8: andi $t4,$t0,0xFFFF / ctc2 $t4,$0 / ctc2 $t4,$2 / ctc2 $t4,$4. gcc never emits ctc2, and neither the SDK headers nor the allowed macros have this sequence: gte_func_801ABBD8_ldrot adds ctc2 $0,$1 and ctc2 $0,$3. func_8019A970 is already blocked on the same four instructions, and its note lists the other functions that have them, so one decision covers them all.",
+   "The same kind of task callback as func_8019B42C for the sprites whose flag 0x2 is set, without the roll: x and y velocities decay by an eighth per call, z grows by a sixteenth, and it adds up to five new sprites per call for its first 19 calls. It uses the inline asm macro the owner allowed on 24 December 2026."
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_185/nonmatchings/effect_185/func_8019C6E0": {

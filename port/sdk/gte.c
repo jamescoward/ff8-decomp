@@ -157,6 +157,14 @@ void port_gte_func_801ABBD8_ldrot(u32 scale) {
     C_W(3, 0);
 }
 
+/* The diagonal of the rotation matrix alone, each word written as above. */
+void port_gte_func_8019A970(u32 scale) {
+    scale &= 0xFFFF;
+    C_W(0, scale);
+    C_W(2, scale);
+    C_W(4, scale);
+}
+
 /* IR0 from a halfword. */
 void port_gte_func_801A187C(u32 v) {
     D_W(8, (u32)(int32_t)SH(v, 0));

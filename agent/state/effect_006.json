@@ -197,6 +197,15 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_006/nonmatchings/effect_006/func_801A0F10": {
+  "attempts": 0,
+  "best_diff": 0,
+  "notes": [
+   "Multiplies the matrix in the overlay's base matrix by one made from the entry's rotation, writes the result to the matrix the script's next halfword picks, sets that matrix's translation from the entry's position, clears the halfword before it, and moves the script on by two. The match needs a do { } while (0) around the three matrix calls, which the owner allowed for this family on 24 December 2026."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_006/nonmatchings/effect_006/func_801A1E64": {
   "attempts": 1,
   "best_diff": 0,

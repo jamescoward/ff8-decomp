@@ -1,0 +1,10 @@
+{
+ "asm/ovl/effect_159/nonmatchings/effect_159/func_801A0000": {
+  "attempts": 0,
+  "notes": [
+   "handwritten: the owner decided on 24 December 2026 that this one-jump stub (a j and its empty delay slot, checked in the original bytes) is the original's own assembly. The asm stays for the normal build and the guarded NON_MATCHING C stays for the port, so there is nothing left to do."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-24"
+ }
+}

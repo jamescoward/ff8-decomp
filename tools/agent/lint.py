@@ -51,6 +51,15 @@ ALLOWED_ASM = {
     "mtc2   $0, $0;" \
     "mtc2   $0, $1")
 ''',),
+    "include/effect/gte_func_8019A970.h": (r'''#define gte_func_8019A970(r0) __asm__ volatile ( \
+    "andi   $12, %0, 0xFFFF;" \
+    "ctc2   $12, $0;" \
+    "ctc2   $12, $2;" \
+    "ctc2   $12, $4" \
+    : \
+    : "r"(r0) \
+    : "$12")
+''',),
     "include/effect/gte_func_801A00DC.h": (r'''#define gte_func_801A00DC(r0) __asm__ volatile ( \
     "swc2   $9, 0( %0 )" \
     : \

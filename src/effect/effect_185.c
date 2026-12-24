@@ -11,6 +11,7 @@
 #include "battle/bc_object15.h"
 #include "battle/bc_object16.h"
 #include "effect/effect_185.h"
+#include "effect/gte_func_8019A970.h"
 #include "effect/gte_func_801A00DC.h"
 #include "effect/gte_func_801A0774.h"
 #include "effect/gte_func_801ABBD8.h"
@@ -92,6 +93,8 @@ extern BattleSpriteAnim D_8019DD20;
 
 extern BattleSpriteAnim D_8019DECC;
 
+extern BattleSpriteAnim D_8019E060;
+
 extern s32 D_8019E814[];
 
 extern s32 D_8019EDEC[];
@@ -130,6 +133,7 @@ typedef struct {
 #define D_801AFD24_UNK0_FLAG_1 0x1
 #define D_801AFD24_UNK0_FLAG_2 0x2
 #define D_801AFD24_UNK0_FLAG_4 0x4
+#define D_801AFD24_UNK0_FLAG_8 0x8
 #define D_801AFD24_UNK0_FLAG_200 0x200
 
 #define D_801AFD24_COUNT 150
@@ -145,6 +149,8 @@ typedef struct {
 #define D_801AFD28_UNK0_FLAG_100 0x100
 
 #define D_801AFD28_COUNT 100
+
+extern MATRIX D_801AFCFC;
 
 #define D_801AFD20_COUNT 74
 
@@ -570,6 +576,13 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ MATRIX unk10;
+    /** 0x30 */ VECTOR unk30;
+} func_8019A970_work;
+
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
     /** 0x08 */ MATRIX unk8;
     /** 0x28 */ VECTOR unk28;
     /** 0x38 */ VECTOR unk38;
@@ -652,12 +665,12 @@ static s32 func_8019DA0C(D_801AFFF4_Node *arg0);
 
 POLY_FT3 *func_80192FCC(func_80193BD0_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
-s32 func_8019A970(D_801B0E14_Node *arg0);
+static s32 func_8019A970(D_801B0E14_Node *arg0);
 s32 func_8019AFD4(D_801B0E14_Node *arg0);
 s32 func_8019B1AC(D_801B0E14_Node *arg0);
-s32 func_8019B42C(D_801B0E14_Node *arg0);
+static s32 func_8019B42C(D_801B0E14_Node *arg0);
 s32 func_8019BAD0(D_801B0E14_Node *arg0);
-s32 func_8019C078(D_801B0E14_Node *arg0);
+static s32 func_8019C078(D_801B0E14_Node *arg0);
 
 func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
     SVECTOR vec;
@@ -4020,7 +4033,102 @@ static s32 func_8019A54C(D_801B0E14_Node *arg0) {
     return 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019A970);
+static s32 func_8019A970(D_801B0E14_Node *arg0) {
+    BattleSpritePrim *prim;
+    func_8019A970_work *work;
+    s32 active;
+    s32 i;
+    s32 j; // also holds the distances in the first loop, which the match needs
+    s32 angle;
+    s32 radius;
+    u32 *ot; // read into a local first, which the match needs
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    work = func_800B3698(sizeof(func_8019A970_work));
+    active = 0;
+    prim->anim = &D_8019E060;
+    prim->flags = BATTLE_SPRITE_FLAG_UV_INSET;
+    work->unk0.vx = 0;
+    work->unk0.vy = -128;
+    work->unk0.vz = 512;
+    RotMatrixYXZ(&work->unk0, &work->unk10);
+    work->unk10.t[0] = D_801B0F4C.vx;
+    work->unk10.t[1] = D_801B0F4C.vy;
+    work->unk10.t[2] = D_801B0F4C.vz;
+    CompMatrix(&D_801B0E54, &work->unk10, &work->unk10);
+    gte_SetRotMatrix(&D_801AFCFC);
+    gte_SetLightMatrix(&work->unk10);
+    gte_func_801ABBD8_ldbk(&work->unk10);
+    for (i = 0; i < D_801AFD24_COUNT; i++) {
+        if (D_801AFD24[i].unk0 & D_801AFD24_UNK0_FLAG_8) {
+            angle = D_801AFD24[i].unk8.vz;
+            j = D_801AFD24[i].unk8.vx;
+            work->unk8.vx = j * rcos(angle) >> 12;
+            work->unk8.vy = D_801AFD24[i].unk8.vy;
+            work->unk8.vz = j * rsin(angle) >> 12;
+            gte_ldv0(&work->unk8);
+            gte_mvmva(1, 1, 0, 1, 0);
+            gte_func_8019A970(D_801AFD24[i].unk6);
+            prim->frame = D_801AFD24[i].unk4;
+            gte_stlvnl(D_801AFCFC.t);
+            VectorNormal((VECTOR *)D_801AFCFC.t, &work->unk30);
+            j = -(D_801AFD24[i].unk6 >> 3);
+            D_801AFCFC.t[0] += work->unk30.vx * j >> 12;
+            D_801AFCFC.t[1] += work->unk30.vy * j >> 12;
+            D_801AFCFC.t[2] += work->unk30.vz * j >> 12;
+            gte_SetTransMatrix(&D_801AFCFC);
+            ot = D_800FA5E8->ot;
+            D_800FA5F0 = (s32)func_800C9E10(prim, ot, 2, (void *)D_800FA5F0);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801AFD24[i].unk4++;
+                if ((s16)prim->nextOffset < 0) {
+                    D_801AFD24[i].unk0 = 0;
+                } else {
+                    if (D_801AFD24[i].unk4 < 9) {
+                        D_801AFD24[i].unk8.vx -= D_801AFD24[i].unk10;
+                    }
+                    active++;
+                    D_801AFD24[i].unk8.vz += D_801AFD24[i].unk14;
+                    D_801AFD24[i].unk14 += D_801AFD24[i].unk14 >> 3;
+                    D_801AFD24[i].unk8.vy -= D_801AFD24[i].unk12;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(func_8019A970_work));
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC >= 0 && arg0->unkC < 17) {
+        for (i = 0; i < 4; i++) {
+            for (j = 0; j < D_801AFD24_COUNT; j++) {
+                if (D_801AFD24[j].unk0 == 0) {
+                    break;
+                }
+            }
+            if (j >= D_801AFD24_COUNT) {
+                break;
+            }
+            D_801AFD24[j].unk0 = D_801AFD24_UNK0_FLAG_8;
+            D_801AFD24[j].unk4 = 0;
+            D_801AFD24[j].unk6 = rand() % 384 + 512;
+            angle = rand() % 4096;
+            radius = rand() % 600 + 700;
+            D_801AFD24[j].unk8.vz = angle;
+            D_801AFD24[j].unk8.vx = radius;
+            D_801AFD24[j].unk8.vy = rand() % 800 - 400;
+            D_801AFD24[j].unk10 = (radius - 600) / 8;
+            D_801AFD24[j].unk14 = rand() % 90 + 40;
+            D_801AFD24[j].unk12 = D_801AFD24[j].unk8.vy / (rand() % 10 + 14);
+        }
+    }
+    arg0->unkC++;
+    if (arg0->unkC < 4 || active != 0) {
+        return 0;
+    }
+    return 2;
+}
 
 s32 func_8019AFD4(D_801B0E14_Node *arg0) {
     SVECTOR rot;
@@ -4118,7 +4226,106 @@ s32 func_8019B1AC(D_801B0E14_Node *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019B42C);
+static s32 func_8019B42C(D_801B0E14_Node *arg0) {
+    BattleSpritePrim *prim;
+    func_8019A54C_work *work;
+    s32 active;
+    s32 i;
+    s32 j; // also holds the distance to move a sprite along its view direction, which the match needs
+    s32 speed;
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    work = func_800B3698(sizeof(func_8019A54C_work));
+    active = 0;
+    prim->anim = &D_8019E060;
+    prim->flags = BATTLE_SPRITE_FLAG_UV_INSET | BATTLE_SPRITE_FLAG_NO_ROLL;
+    work->unk0.vx = 0;
+    work->unk0.vy = 0;
+    work->unk0.vz = arg0->unk18;
+    RotMatrixYXZ(&work->unk0, &work->unk8);
+    work->unk8.t[0] = arg0->unk10.vx;
+    work->unk8.t[1] = arg0->unk10.vy;
+    work->unk8.t[2] = arg0->unk10.vz;
+    CompMatrix(&D_801B0E54, &work->unk8, &work->unk8);
+    gte_SetRotMatrix(&D_801AFCFC);
+    gte_SetLightMatrix(&work->unk8);
+    gte_func_801ABBD8_ldbk(&work->unk8);
+    for (i = 0; i < D_801AFD24_COUNT; i++) {
+        if (D_801AFD24[i].unk0 & D_801AFD24_UNK0_FLAG_1) {
+            gte_ldv0(&D_801AFD24[i].unk8);
+            gte_mvmva(1, 1, 0, 1, 0);
+            gte_func_8019A970(D_801AFD24[i].unk6);
+            j = D_801AFD24[i].unk4;
+            if (j >= 8) {
+                prim->frame = j;
+            } else {
+                prim->frame = 8;
+            }
+            gte_stlvnl(D_801AFCFC.t);
+            VectorNormal((VECTOR *)D_801AFCFC.t, &work->unk28);
+            j = -(D_801AFD24[i].unk6 >> 3);
+            D_801AFCFC.t[0] += work->unk28.vx * j >> 12;
+            D_801AFCFC.t[1] += work->unk28.vy * j >> 12;
+            D_801AFCFC.t[2] += work->unk28.vz * j >> 12;
+            gte_SetTransMatrix(&D_801AFCFC);
+            D_800FA5F0 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801AFD24[i].unk4++;
+                if ((s16)prim->nextOffset < 0) {
+                    D_801AFD24[i].unk0 = 0;
+                } else {
+                    active++;
+                    D_801AFD24[i].unk8.vx += D_801AFD24[i].unk10;
+                    D_801AFD24[i].unk8.vy += D_801AFD24[i].unk12;
+                    D_801AFD24[i].unk8.vz += D_801AFD24[i].unk14;
+                    D_801AFD24[i].unk10 -= D_801AFD24[i].unk10 >> 4;
+                    D_801AFD24[i].unk12 -= D_801AFD24[i].unk12 >> 4;
+                    D_801AFD24[i].unk14 -= D_801AFD24[i].unk14 >> 4;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(func_8019A54C_work));
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk18 -= arg0->unk1A;
+    arg0->unk1A -= arg0->unk1A >> 4;
+    work = func_800B3698(sizeof(func_8019A54C_work));
+    if (arg0->unkC >= 0 && arg0->unkC < 23) {
+        for (i = 0; i < 3; i++) {
+            for (j = 0; j < D_801AFD24_COUNT; j++) {
+                if (D_801AFD24[j].unk0 == 0) {
+                    break;
+                }
+            }
+            if (j >= D_801AFD24_COUNT) {
+                break;
+            }
+            D_801AFD24[j].unk0 = D_801AFD24_UNK0_FLAG_1;
+            D_801AFD24[j].unk4 = 0;
+            D_801AFD24[j].unk6 = rand() % 864 + 384;
+            D_801AFD24[j].unk8.vx = rand() % 160 - 80;
+            D_801AFD24[j].unk8.vy = rand() % 160 - 80;
+            D_801AFD24[j].unk8.vz = -(rand() % 80);
+            work->unk28.vx = rand() % 2048 - 1024;
+            work->unk28.vy = rand() % 2048 - 1024;
+            work->unk28.vz = -(rand() % 2560 + 1536);
+            VectorNormal(&work->unk28, &work->unk28);
+            speed = rand() % 400 + 230;
+            D_801AFD24[j].unk10 = speed * work->unk28.vx >> 12;
+            D_801AFD24[j].unk12 = speed * work->unk28.vy >> 12;
+            D_801AFD24[j].unk14 = speed * work->unk28.vz >> 12;
+        }
+    }
+    func_800B36B8(sizeof(func_8019A54C_work));
+    arg0->unkC++;
+    if (arg0->unkC < 4 || active != 0) {
+        return 0;
+    }
+    return 2;
+}
 
 s32 func_8019BAD0(D_801B0E14_Node *arg0) {
     D_801B0E14_Node *task;
@@ -4231,7 +4438,99 @@ static void func_8019C024(void) {
     task->unk20 = task->unk22 = 1877;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019C078);
+static s32 func_8019C078(D_801B0E14_Node *arg0) {
+    BattleSpritePrim *prim;
+    func_8019A54C_work *work;
+    s32 active;
+    s32 i;
+    s32 j; // also holds the distance to move a sprite along its view direction, which the match needs
+    s32 speed;
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    work = func_800B3698(sizeof(func_8019A54C_work));
+    active = 0;
+    prim->anim = &D_8019DD20;
+    prim->flags = BATTLE_SPRITE_FLAG_UV_INSET;
+    work->unk0.vx = 0;
+    work->unk0.vy = 0;
+    work->unk0.vz = 0;
+    RotMatrixYXZ(&work->unk0, &work->unk8);
+    work->unk8.t[0] = arg0->unk10.vx;
+    work->unk8.t[1] = arg0->unk10.vy;
+    work->unk8.t[2] = arg0->unk10.vz;
+    CompMatrix(&D_801B0E54, &work->unk8, &work->unk8);
+    gte_SetRotMatrix(&D_801AFCFC);
+    gte_SetLightMatrix(&work->unk8);
+    gte_func_801ABBD8_ldbk(&work->unk8);
+    for (i = 0; i < D_801AFD24_COUNT; i++) {
+        if (D_801AFD24[i].unk0 & D_801AFD24_UNK0_FLAG_2) {
+            gte_ldv0(&D_801AFD24[i].unk8);
+            gte_mvmva(1, 1, 0, 1, 0);
+            gte_func_8019A970(D_801AFD24[i].unk6);
+            prim->frame = D_801AFD24[i].unk4;
+            gte_stlvnl(D_801AFCFC.t);
+            VectorNormal((VECTOR *)D_801AFCFC.t, &work->unk28);
+            j = -(D_801AFD24[i].unk6 >> 3);
+            D_801AFCFC.t[0] += work->unk28.vx * j >> 12;
+            D_801AFCFC.t[1] += work->unk28.vy * j >> 12;
+            D_801AFCFC.t[2] += work->unk28.vz * j >> 12;
+            gte_SetTransMatrix(&D_801AFCFC);
+            D_800FA5F0 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801AFD24[i].unk4++;
+                if ((s16)prim->nextOffset < 0) {
+                    D_801AFD24[i].unk0 = 0;
+                } else {
+                    active++;
+                    D_801AFD24[i].unk8.vx += D_801AFD24[i].unk10;
+                    D_801AFD24[i].unk8.vy += D_801AFD24[i].unk12;
+                    D_801AFD24[i].unk8.vz += D_801AFD24[i].unk14;
+                    D_801AFD24[i].unk10 -= D_801AFD24[i].unk10 >> 3;
+                    D_801AFD24[i].unk12 -= D_801AFD24[i].unk12 >> 3;
+                    D_801AFD24[i].unk14 += D_801AFD24[i].unk14 >> 4;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(func_8019A54C_work));
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    work = func_800B3698(sizeof(func_8019A54C_work));
+    if (arg0->unkC >= 0 && arg0->unkC < 19) {
+        for (i = 0; i < 5; i++) {
+            for (j = 0; j < D_801AFD24_COUNT; j++) {
+                if (D_801AFD24[j].unk0 == 0) {
+                    break;
+                }
+            }
+            if (j >= D_801AFD24_COUNT) {
+                break;
+            }
+            D_801AFD24[j].unk0 = D_801AFD24_UNK0_FLAG_2;
+            D_801AFD24[j].unk4 = 0;
+            D_801AFD24[j].unk6 = rand() % 3584 + 1536;
+            D_801AFD24[j].unk8.vx = rand() % 400 - 200;
+            D_801AFD24[j].unk8.vy = -(rand() % 100);
+            D_801AFD24[j].unk8.vz = rand() % 400 - 200;
+            work->unk28.vx = rand() % 8192 - 4096;
+            work->unk28.vy = -(rand() % 2048);
+            work->unk28.vz = -(rand() % 1024 + 512);
+            VectorNormal(&work->unk28, &work->unk28);
+            speed = rand() % 150 + 130;
+            D_801AFD24[j].unk10 = speed * work->unk28.vx >> 12;
+            D_801AFD24[j].unk12 = speed * work->unk28.vy >> 12;
+            D_801AFD24[j].unk14 = speed * work->unk28.vz >> 12;
+        }
+    }
+    func_800B36B8(sizeof(func_8019A54C_work));
+    arg0->unkC++;
+    if (arg0->unkC < 4 || active != 0) {
+        return 0;
+    }
+    return 2;
+}
 
 static void func_8019C6E0(void) {
     D_801B0E14_Node *task;
