@@ -116,6 +116,12 @@ typedef struct {
     /** 0x30 */ s32 unk30[FUNC_801A3540_COUNT];
 } func_801A3540_scratch;
 
+// The match needs one local for both the graphics buffer and the matrix copied from; with two, the registers differ.
+typedef union {
+    BattleGfx *gfx;
+    MATRIX *matrix;
+} func_801A0BAC_src;
+
 // The match needs one local for both the compared value and the address of D_801CD108; with two, the last
 // address is loaded into another register.
 typedef union {
@@ -277,6 +283,7 @@ static void func_801A2A48(void);
 static void func_801A2CE8(void);
 void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 static void func_801A321C(void);
+void func_801A6E84(void);
 void func_801A45AC(s16 *arg0);
 void func_801A510C(u32 arg0);
 void func_801A5744(void);
@@ -632,7 +639,7 @@ static u8 *func_801A0B44(s32 arg0) {
     return result.ptr;
 }
 
-static s32 func_801A0BAC(func_800B2A84_Node *arg0) {
+s32 func_801A0BAC(func_800B2A84_Node *arg0) {
     D_801CCF60_Struct *entry;
     func_801A0BAC_src src;
     MATRIX *dst;
@@ -704,7 +711,7 @@ static s32 func_801A0BAC(func_800B2A84_Node *arg0) {
     D_801CCF60->unk46 = D_801CCF70->unk4 = 0;
     func_801A6E84();
     SetGeomScreen(D_800FA500);
-    D_800FA5F0 = D_801CCF64->unk7C | D_801CCF64_STRUCT_UNK7C_FLAG_80000000;
+    D_800FA5F0 = D_801CCF64->unk7C | D_800FA5F0_FLAG_80000000;
     func_801A0214();
     return !(D_801CCF74->unk8.half[1] & D_801CCF74_STRUCT_UNKA_FLAG_8000) * 2;
 }

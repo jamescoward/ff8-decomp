@@ -7,6 +7,8 @@
 #include "effect.h"
 #include "battle/bc_object9.h"
 
+#define D_800FA5F0_FLAG_80000000 0x80000000
+
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ u16 unk4;
