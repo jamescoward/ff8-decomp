@@ -1,0 +1,7 @@
+# The landing craft on its way back from Dollet, over the sea. It goes by itself, and then on into the story.
+kind=world
+entrance=12
+vehicle=66
+facing=60
+party1=1
+party2=5

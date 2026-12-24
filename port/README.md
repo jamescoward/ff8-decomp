@@ -444,6 +444,7 @@ seconds or more each:
 | 3 The world map | Walk until a battle starts: the change to it is the hardest thing for the picture. | 30 |
 | 4 A battle | Attack with A until it is won. It then goes to the world map, out at sea, where nothing more happens. | 15 |
 | 5 The opening movie | Does the sound stay with the picture, and does either stutter? | 15 |
+| 6 The ride over the sea | Only look, for the 10 seconds it lasts: does the boat go smoothly from start to end? | 30 |
 | The game | Let the logos and the staff credits play for a minute: do the fades look jerky? Then press A once for the title menu, then Up for NEW GAME and A, and play as far as it goes. | |
 
 The foot of the bottom screen has the pictures shown in the last second, and how long the console was busy for each.
