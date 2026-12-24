@@ -306,6 +306,8 @@ extern MATRIX D_801B3650;
 
 extern u8 D_801B3670[D_801B3670_SIZE][D_801B3670_SIZE];
 
+extern u16 D_801B77F0[];
+
 extern D_801B3648_Struct D_801B87F4;
 
 static void func_801933A8(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2);
@@ -378,7 +380,7 @@ static D_801B3648_Unk3C9FC *func_801976D4(SVECTOR *arg0, s32 arg1);
 
 static s32 func_80197788(void);
 
-s32 func_801977B4(func_801977B4_arg0 *arg0);
+static s32 func_801977B4(func_801977B4_arg0 *arg0);
 
 static D_801B3648_Unk3C9FC *func_80197FD0(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9);
 
@@ -1828,7 +1830,164 @@ static s32 func_80197788(void) {
     return D_801B182C;
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801977B4);
+static s32 func_801977B4(func_801977B4_arg0 *arg0) {
+    SVECTOR pos;
+    SVECTOR unused; // never used, but the stack frame only matches the original with it
+    SVECTOR target;
+    SVECTOR dir;
+    D_801B3648_Unk3C9FC *entry;
+    D_801B3648_Unk3C9FC *branch;
+    func_80195104_arg0 *task;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 i;
+    s32 j;
+
+    if (D_8019B3C8 == 0) {
+        // the match needs both counted loops to count down
+        for (i = 8; i != 0; i--) {
+            if (arg0->unk18.pad >= ONE) {
+                continue;
+            }
+            arg0->unk18.pad += arg0->unk20.pad;
+            arg0->unk18.vx += arg0->unk28.vx;
+            arg0->unk18.vy += arg0->unk28.vy;
+            arg0->unk18.vz += arg0->unk28.vz;
+            arg0->unk28.vx += (func_80197788() & 0x7F) - 64;
+            arg0->unk28.vy += (func_80197788() & 0x7F) - 64;
+            arg0->unk28.vz += (func_80197788() & 0x7F) - 64;
+            if (func_80197788() < 0x1000) {
+                arg0->unk18.vx += (func_80197788() & 0x1FF) - 256;
+                arg0->unk18.vy += (func_80197788() & 0x1FF) - 256;
+                arg0->unk18.vz += (func_80197788() & 0x1FF) - 256;
+            }
+            if (arg0->unk18.pad >= ONE) {
+                arg0->unk18.pad = ONE;
+                pos = arg0->unk20;
+                if (arg0->unk3A != 0 && D_801B3648->unk28E50 != 0) {
+                    task = func_800B2A84(&D_801B1788, func_80195104);
+                    if (task != NULL) {
+                        task->unkC = pos;
+                        task->unkC.pad = 0;
+                    }
+                    if (arg0->unk3A == 1) {
+                        j = 3;
+                        do {
+                            j--;
+                            target.vx = pos.vx + (func_80197788() & 0x7FF) - 1024;
+                            target.vy = pos.vy - (func_80197788() & 0x3FF) - 2048;
+                            target.vz = pos.vz + (func_80197788() & 0x7FF) - 1024;
+                            dir.vx = (func_80197788() & 0x7F) - 64;
+                            dir.vy = -(func_80197788() & 0x3F) - 64;
+                            dir.vz = (func_80197788() & 0x7F) - 64;
+                            func_80197FD0(&dir, &pos, &target, NULL, 0, 0, 256, 250, 0, 0);
+                        } while (j != 0);
+                    }
+                }
+            } else {
+                gte_lddp(ONE - arg0->unk18.pad);
+                gte_ldsv(&arg0->unk18);
+                gte_gpf1();
+                gte_lddp(arg0->unk18.pad);
+                gte_ldsv(&arg0->unk20);
+                gte_gpl1();
+                gte_stsv(&pos);
+            }
+            entry = func_801976D4(&pos, arg0->unk38);
+            if (entry == NULL) {
+                arg0->unk18.pad = ONE;
+                continue;
+            }
+            arg0->unk14->unk24 = entry;
+            arg0->unk14 = entry;
+            gte_lddp(D_801B77F0[(arg0->unk18.pad >> 1) & 0xFFF]);
+            gte_ldsv(&arg0->unk30);
+            gte_gpf1();
+            arg0->unkE++;
+            gte_stsv(&entry->unk8);
+            if (arg0->unk18.pad < 0xC00 && func_80197788() < arg0->unk28.pad * 0x2000) {
+                // the match needs a copy of each part of pos, the brackets around + 512, and dir set in both arms
+                if (arg0->unk3A == 0) {
+                    x = pos.vx;
+                    target.vx = func_80197788() > 0x4000 ? x - ((func_80197788() & 0x1FF) + 512) : x + ((func_80197788() & 0x1FF) + 512);
+                    y = pos.vy;
+                    target.vy = func_80197788() > 0x4000 ? y - ((func_80197788() & 0x1FF) + 512) : y + ((func_80197788() & 0x1FF) + 512);
+                    z = pos.vz;
+                    target.vz = func_80197788() > 0x4000 ? z - ((func_80197788() & 0x1FF) + 512) : z + ((func_80197788() & 0x1FF) + 512);
+                    dir.vx = arg0->unk28.vx + (func_80197788() & 0x1FF) - 256;
+                    dir.vy = arg0->unk28.vy + (func_80197788() & 0x1FF) - 256;
+                    dir.vz = arg0->unk28.vz + (func_80197788() & 0x1FF) - 256;
+                } else {
+                    target.vx = arg0->unk20.vx + (func_80197788() & 0xFFF) - 2048;
+                    target.vy = arg0->unk20.vy - (func_80197788() & 0x7FF) - 256;
+                    target.vz = arg0->unk20.vz - (func_80197788() & 0x1FF) - 256;
+                    dir.vx = arg0->unk28.vx + (func_80197788() & 0x1FF) - 256;
+                    dir.vy = arg0->unk28.vy + (func_80197788() & 0x1FF) - 256;
+                    dir.vz = arg0->unk28.vz + (func_80197788() & 0x1FF) - 256;
+                }
+                branch = func_80197FD0(&dir, &pos, &target, &arg0->unk30, -1, arg0->unk18.pad, 512, arg0->unk38 >> 1, arg0->unk3A == 1 ? 2 : 0, 0);
+                if (branch != NULL) {
+                    branch->unk8 = entry->unk8;
+                }
+                arg0->unk28.pad--;
+            }
+        }
+        entry = arg0->unk10;
+        do {
+            if (entry->unk20 > 0) {
+                entry->unk20 += entry->unk22;
+                if (entry->unk20 <= 0) {
+                    entry->unk20 = 0;
+                } else if (entry->unk8.pad == 0 || entry->unk22 > 0) {
+                    if (entry->unk22 >= -383) {
+                        entry->unk22 -= 320;
+                    }
+                } else {
+                    entry->unk8.pad--;
+                }
+            }
+            entry = entry->unk24;
+        } while (entry != NULL);
+    }
+    entry = arg0->unk10;
+    do {
+        gte_ldv0(&entry->unk0);
+        gte_rtps();
+        gte_stsxy(&entry->unk10);
+        gte_stszotz(&entry->unk14); // stores a whole word, so pad16 is written too
+        entry = entry->unk24;
+    } while (entry != NULL);
+    if (arg0->unkE >= 2) {
+        func_801974D8(arg0->unk10, arg0->unkE);
+    }
+    if (D_8019B3C8 == 0) {
+        entry = arg0->unk10;
+        do {
+            entry->unk0.vx += entry->unk8.vx;
+            entry->unk0.vy += entry->unk8.vy;
+            entry->unk0.vz += entry->unk8.vz;
+            entry = entry->unk24;
+        } while (entry != NULL);
+    loop: // the match needs a goto, a while or do loop moves the constants out of the loop
+        entry = arg0->unk10;
+        if (entry->unk20 != 0) {
+            return 0;
+        }
+        if (PSX_NULLABLE(entry->unk24)->unk20 != 0) {
+            return 0;
+        }
+        D_801B3648->unk3F1FC = entry;
+        entry->unk0.pad = -1;
+        arg0->unk10 = entry->unk24;
+        arg0->unkE--;
+        if (arg0->unkE >= 2) {
+            goto loop;
+        }
+        return 2;
+    }
+    return 0;
+}
 
 static D_801B3648_Unk3C9FC *func_80197FD0(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
     D_801B3648_Unk3C9FC *entry;
