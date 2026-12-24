@@ -14,12 +14,16 @@ The lines:
     hold BUTTONS N      hold them for N vblanks: up down left right cross circle square triangle start select
                         l1 l2 r1 r2, several joined by +
     tap BUTTONS [N]     press and let go, N times
-    talk N [FIELD]      tap Cross up to N times, but stop when the field or the mode changes, or only once that
-                        field is there
+    talk N [FIELD|NAME] tap Cross up to N times, but stop when the field or the mode changes, or only once that
+                        field or mode is there
     scene N             tap Cross up to N times, until the player can move, a battle starts, or the field or the
                         mode changes. It tries a step now and then to find out
+    hear N              the same for a talk with somebody who would start it again: stop as soon as the game gives
+                        the player control back. If the talk hasn't begun, turn each way and try again first
     choose ROW N        pick that row of a menu in the talk, counted from 0, and go through talk before and after it:
-                        ROW times Down and then Cross, N times over, or until the field changes
+                        ROW times Down and then Cross, N times over, or until the field or the mode changes
+    digits VARIABLE     answer three questions for a number's digits, the ones first, with a byte variable of the
+                        field's script
     lock N GUARD GUARD  on the president's train, open a lock with N codes, and climb up when one of those two actors
                         is about to come by
     walk X Y            walk there, the way the field's walkmesh allows, and win the battles on the way
@@ -76,6 +80,7 @@ MODES = {"field": 1, "world": 2, "battle": 3, "results": 5, "menu": 6, "script-m
 ACTOR_SIZE, ACTOR_POS, ACTOR_TRIANGLE = 0x264, 0x190, 0x1FA
 LINE_SIZE, LINE_POINTS = 0x1A0, 0x188
 CONTEXT_PARTY = CONTEXT_PLAYER = 0x12
+CONTEXT_CONTROL_OFF = 0x15  # unk015. userControlOff can stay set when the player is free again
 TITLE_FIELD = 75  # the intro and Game Over
 PARTY, PARTY_LOCK, BATTLE_PARTY = 0xAF4, 0xD22, 0xD38  # in g_gameState (include/gamestate.h)
 ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
@@ -535,7 +540,10 @@ class Game:
                 end += self.vblank - before  # a battle doesn't count
                 continue
             if self.mode() != MODES["world"]:
-                return
+                if self.loaded():
+                    return
+                self.hold(0, 4)  # a battle is about to begin, or a field to load
+                continue
             u, v = self.world_place()
             left = math.dist((x, y), (u, v))
             if left < 200:
@@ -653,7 +661,11 @@ def do(game, line):
         tap(game, buttons(words[0]), n[0] if n else 1)
     elif name == "talk":
         before = game.mode(), field
-        there = lambda: game.field() == n[1] if len(n) > 1 else (game.mode(), game.field()) != before
+        there = lambda: (game.mode(), game.field()) != before
+        if len(n) > 1:
+            there = lambda: game.field() == n[1]
+        elif len(words) > 1:
+            there = lambda: game.mode() == MODES[words[1]]
         tap(game, BUTTONS["cross"], n[0], there)
     elif name == "scene":
         before = game.mode(), field
@@ -662,13 +674,36 @@ def do(game, line):
                 break
         else:
             raise Stop("the scene isn't over")
+    elif name == "hear":
+        off = game.at["g_fieldContext"] + CONTEXT_CONTROL_OFF
+        before = game.mode(), field
+        game.hold(0, 30)
+        for way in ("left", "up", "right", "down"):
+            if game.read(off, "B")[0]:
+                break
+            game.hold(BUTTONS[way], 3)
+            tap(game, BUTTONS["cross"], 1)
+            game.hold(0, 30)
+        for _ in range(n[0]):
+            game.hold(0, 30)
+            if (game.mode(), game.field()) != before or not game.read(off, "B")[0]:
+                break
+            tap(game, BUTTONS["cross"], 1)
+        else:
+            raise Stop("the talk isn't over")
     elif name == "choose":
+        before = game.mode(), field
         for _ in range(n[1]):
             tap(game, BUTTONS["down"], n[0])
             tap(game, BUTTONS["cross"], 1)
             game.hold(0, 40)
-            if game.field() != field:
+            if (game.mode(), game.field()) != before:
                 break
+    elif name == "digits":
+        for place in range(3):
+            tap(game, BUTTONS["down"], game.variable(n[0]) // 10 ** place % 10)
+            tap(game, BUTTONS["cross"], 1)
+            game.hold(0, 80)
     elif name == "lock":
         game.lock(n[0], n[1:])
     elif name == "walk":

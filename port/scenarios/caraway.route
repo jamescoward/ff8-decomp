@@ -1,0 +1,156 @@
+# The Tomb of the Unknown King for a student's number, and General Caraway's plan. It goes on from where deling.route
+# ends: play.py ... galbadia.route deling.route caraway.route
+saved
+battles down flee
+# Selphie takes over Rinoa's Quezacotl, as she comes along later.
+tap circle
+mode menu
+wait 150
+tap down 6
+wait 20
+tap cross
+wait 100
+tap triangle
+wait 40
+tap right
+wait 30
+tap cross
+wait 60
+tap down 2
+wait 20
+tap cross
+wait 60
+tap right 3
+wait 30
+tap cross
+wait 100
+frame quezacotl-selphie
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode world
+wait 60
+# To the tomb.
+go -54592 31296
+go -53312 32576
+go -46784 36416
+go -42471 36562
+go -42556 37600
+field 792
+wait 100
+scene 60
+exit 783
+wait 100
+cross 0
+field 784
+wait 100
+# The student's sword, with his number on it, and out again. Each room is shown as the party walks: line 0 is
+# always the way on, and line 3 the way back.
+to 3
+hear 60
+wait 60
+cross 3
+field 783
+wait 100
+cross 0
+field 792
+wait 150
+cross 0
+mode world
+wait 200
+heal
+go -46784 36416
+go -53312 32576
+go -54592 31296
+go -60800 29700
+go -61794 30300
+field 750
+wait 60
+exit 760
+wait 60
+exit 761
+wait 100
+to 12
+wait 90
+tap cross
+wait 80
+tap cross
+wait 80
+digits 728
+frame number
+hear 200
+wait 60
+exit 726
+wait 100
+walk 0 400
+wait 60
+scene 300
+wait 60
+walk -5 700
+field 722
+wait 100
+scene 200
+wait 60
+# Rinoa's father locks her in, and explains the plan on a walk through the city.
+to 3
+talk 3000 script-menu
+mode script-menu
+wait 100
+tap down 2
+wait 30
+tap cross
+wait 60
+tap right 4
+wait 30
+tap cross
+wait 60
+frame party-caraway
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 60
+talk 300 726
+hear 300
+wait 60
+# He stands at the door, and the way to the save point would lead through it. It doesn't after going in and out.
+walk 0 700
+field 721
+wait 60
+exit 726
+wait 150
+walk -500 480
+wait 100
+talk 1
+wait 60
+talk 1
+wait 60
+heal
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-caraway
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+where
