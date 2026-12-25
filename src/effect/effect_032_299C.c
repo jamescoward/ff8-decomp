@@ -4,7 +4,9 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "effect/lib/common.h"
 #include "effect/lib/entity.h"
+#include "effect/effect_032_1B9C.h"
 #include "effect/effect_032_299C.h"
 
 void func_801A2E34(EffectEntity *entity);
@@ -57,7 +59,23 @@ void func_801A2CBC(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_299C", func_801A2D58);
+void func_801A2D58(EffectEntity *entity) {
+    func_801A299C_task *task = (func_801A299C_task *)entity;
+    func_801A1CA0_arg2 req;
+    BattleEffectSlot *slot = &D_800EF2D0[entity->unk02D];
+
+    effectMatrixIdentity(&req.unk0);
+    req.unk0.t[0] = entity->pos.vx;
+    req.unk0.t[1] = entity->pos.vy;
+    req.unk0.t[2] = entity->pos.vz;
+    effectMatrixRotY(&req.unk0, slot->facing);
+    CompMatrix(&D_800F02C8, &req.unk0, &req.unk0);
+    req.unk48 = D_801D2830;
+    if (effectPoseWalk(task->unk94, func_801A1CA0, (EffectDrawRequest *)&req) == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A2E34(EffectEntity *entity) {
 }
