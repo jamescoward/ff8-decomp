@@ -5,6 +5,7 @@
 #include "common.h"
 #include "psxsdk/libc.h"
 #include "effect.h"
+#include "battle/bc_object12b.h"
 #include "effect/lib/step.h"
 #include "effect/lib/scatter.h"
 #include "effect/lib/entity.h"
@@ -12,6 +13,8 @@
 #include "effect/effect_026_3978.h"
 #include "effect/effect_026_3834.h"
 #include "effect/effect_026_08C8.h"
+
+#define FUNC_801A53DC_COUNT 16
 
 static void func_801A4844(EffectEntity *entity);
 
@@ -67,7 +70,7 @@ void func_801A5644(EffectEntity *entity);
 
 void func_801A54C0(EffectEntity *entity);
 
-void func_801A53DC(EffectEntity *entity);
+void func_801A53DC(EffectEntity *arg0);
 
 void func_801A50EC(EffectEntity *entity);
 
@@ -86,6 +89,12 @@ typedef struct {
     /** 0x40 */ u8 pad40[0x4C - 0x40];
     /** 0x4C */ BattleSpriteAnim *unk4C;
 } func_801A42D8_arg0;
+
+// EffectEntity has a byte array and a BattleSpriteAnim pointer at 0x48 and 0x4C, where this script keeps an SVECTOR.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x48];
+    /** 0x48 */ SVECTOR unk48;
+} func_801A53DC_arg0;
 
 void func_801A3978(EffectEntity *arg0, s16 arg1) {
     s16 count;
@@ -451,7 +460,19 @@ INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A4F80);
 
 INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A50EC);
 
-INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A53DC);
+void func_801A53DC(EffectEntity *arg0) {
+    func_801A53DC_arg0 *view = (func_801A53DC_arg0 *)arg0;
+    BattleEffectSlot *slot = &D_800EF2D0[arg0->unk02D];
+
+    if (slot->unk074->unk0 != 6) {
+        func_800C2AB0(slot, 0x1A);
+        slot->facing = (slot->facing + 0x800) & 0xFFF;
+        arg0->unk030.vx = (view->unk48.vx - slot->pos.vx) / FUNC_801A53DC_COUNT;
+        arg0->unk030.vz = (view->unk48.vz - slot->pos.vz) / FUNC_801A53DC_COUNT;
+        arg0->unk05C = FUNC_801A53DC_COUNT;
+        arg0->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A54C0);
 
