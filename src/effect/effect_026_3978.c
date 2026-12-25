@@ -3,6 +3,7 @@
  * @brief Clash
  */
 #include "common.h"
+#include "psxsdk/libc.h"
 #include "effect.h"
 #include "effect/lib/step.h"
 #include "effect/lib/entity.h"
@@ -10,7 +11,7 @@
 #include "effect/effect_026_3978.h"
 #include "effect/effect_026_3834.h"
 
-void func_801A4844(EffectEntity *entity);
+static void func_801A4844(EffectEntity *entity);
 
 void func_801A4564(EffectEntity *entity);
 
@@ -267,7 +268,12 @@ static s32 func_801A478C(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A4844);
+static void func_801A4844(EffectEntity *entity) {
+    entity->unk06E = (rand() & 0x1FF) + 0x400;
+    entity->unk04C = &D_801A6080;
+    entity->unk052 = 15;
+    entity->pc++;
+}
 
 static void func_801A4898(EffectEntity *entity) {
     if (effectStepCounter(entity) != 0) {
