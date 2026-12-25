@@ -1,0 +1,38 @@
+{
+ "asm/ovl/effect_168/nonmatchings/effect_168/func_801A0514": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The function prepares the emitter build structure by setting its vertex pointer when the flag at offset 0x1C is clear, deriving the stream cursor from the stream's first word, clearing the value at offset 0x18 unless another flag is set, loading the far colour from offsets 8 to 0xA into the GTE, advancing the cursor by three words, and tail-calling func_801A0128 to return its result. The caller initializes the structure and stores the returned pointer in D_801CF474."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_168/nonmatchings/effect_168/func_801A214C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets D_801CF474 to D_801CF470 plus 0x14000 when bit 0 of arg0's field at offset 0x0C is set, otherwise to D_801CF470; advances the task list at D_801CF460, increments that halfword field, and returns 2 if no tasks remain, else 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ }
+}

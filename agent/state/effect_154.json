@@ -1,4 +1,22 @@
 {
+ "asm/ovl/effect_154/nonmatchings/effect_154/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes the effect's state from the passed EffectAnimSet, including three globals and two task pools of 2 and 100 entries with registered callbacks, clears 100 entries of a table, calls two asset setup functions, and returns the first task pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
  "asm/ovl/effect_154/nonmatchings/effect_154/func_801A151C": {
   "attempts": 1,
   "best_diff": 0,
@@ -18,5 +36,59 @@
   ],
   "status": "matched",
   "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_154/nonmatchings/effect_154/func_801A1F7C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Per-frame task callback that advances a counter up to 0x23, calling setup helpers with a table of 32-bit entries indexed by the counter, toggling the battle tint flags when the counter is 0 or 0x23, and returning 2 once the counter passes 0x23. It returns 0 early while either of the two battle state bits 0x001 or 0x200 is set."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_154/nonmatchings/effect_154/func_801A27D0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Callback for a task list that, when its counter is 1, invokes func_800B2FF8 with a static data buffer and the task's field at offset 0xE, then increments the counter and returns 2 if field 0xE is nonzero or 0 otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_154/nonmatchings/effect_154/func_801A2828": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Selects one of two buffers based on bit 0 of arg0->unkC and stores the result in D_801BFFE4, then advances the task list at D_801A7FD4. When no tasks remain, it allocates a node from D_801A71B4 with func_801A27D0 as its step and clears the node's two counters; it then increments arg0->unkC and returns 2 if the count was zero, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
  }
 }
