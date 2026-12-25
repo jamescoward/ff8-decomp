@@ -453,6 +453,10 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    using them: don't redesign a screen before then. These have sessions of their own, so the two tracks leave
    them alone.
 
+   After the menus, in this order (the owner, 25 December 2026): Triple Triad, the room map, autosave, the stats on
+   the top screen of the junction menu, and then the battle model in the status menu and at the junk shop. Each is
+   described further down. The demo doesn't wait for the last two. Faults found on the console come before all of these.
+
    So far (24 December): the main menu is on the lower screen, with the room dimmed on the upper one. Its lines and
    party members answer to the stylus, and Back and Log are on the screen ("The menu on the lower screen" in
    `port/README.md`). The screens opened from it show there too, with buttons and Back only. The owner has yet to say
@@ -824,7 +828,7 @@ then the port reads the discs as they are, which leaves fewer places for bugs.
 3. Extras: the spells for the chosen stat sorted by how much each adds; a warning when a spell is already on another stat,
    with what that stat would lose; and the junction slots below, with a preview of a whole set before it is loaded.
 
-It would suit the January demo, but only if steps 1 and 2 of the touch menus' order are done and tested by then.
+Step 2 is meant for the January demo if there is time, before the battle model below. Step 3 can wait.
 
 **The battle model on the top screen** (the owner's idea, 25 December 2026, seen in the FF9 port's equipment menu). FF8 has no
 equipment menu: a character has one weapon, changed at the junk shop. So show the character's battle model, holding the weapon,
