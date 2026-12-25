@@ -812,6 +812,18 @@ choosing. If the console test shows that converting textures while playing is to
 may come sooner. The file is made from the player's discs, so it is never shared or committed. Until
 then the port reads the discs as they are, which leaves fewer places for bugs.
 
+**The junction menu on two screens** (the owner, on 25 December 2026) is the first of the top-screen details in
+`docs/touch-ui-research.md`, ahead of shops and the others. In this order:
+
+1. The game's own junction menu on the bottom screen, answering to touch.
+2. On the top screen all of the character's stats, before and after the spell being pointed at, with elemental and status
+   attack and defence. The game computes this for its own preview (`previewJunctionChange`), so show its numbers and don't
+   work them out again.
+3. Extras: the spells for the chosen stat sorted by how much each adds; a warning when a spell is already on another stat,
+   with what that stat would lose; and the junction slots below, with a preview of a whole set before it is loaded.
+
+It would suit the January demo, but only if steps 1 and 2 of the touch menus' order are done and tested by then.
+
 Later too (the owner's idea, 25 December 2026): **junction slots**. The game can swap all junctions between two characters
 (Junction Exchange, in the Switch menu), but can't keep a set for later. A slot would hold a character's Guardian Forces, the
 spell on each stat, the commands and the abilities, and put them on any character. To work out:
