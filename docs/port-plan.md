@@ -838,8 +838,12 @@ stats, if there is room. To work out:
 **More for the second screen** (the owner's list, 25 December 2026), after the January demo and in this order. Most of it shows what
 the game already keeps but hides, so read the game's own values and don't keep a second copy.
 
-1. Draw and Scan: an enemy's weaknesses, status immunities and spells to draw, with the party's stock of each. Only what
-   the player has scanned or drawn from already, so that it gives nothing away.
+1. A battle screen, shown while no command is being given: the party's HP, ATB, status effects and what is wearing off, and
+   beside them the enemy's HP, weaknesses, status immunities and spells to draw, with the party's stock of each. Of
+   the enemy only what the player has scanned or drawn from already, or Scan would be of no use.
+   After that, in this order: the turns to come, worked out from the ATB gauges and speeds (an estimate, since Haste, Slow and
+   Stop change it), and a bestiary of scanned enemies with weaknesses and drops, to read from the menu too. Find out
+   what the game itself remembers about enemies, and keep the rest outside its save.
 2. Triple Triad rules: the region's rules and trade rule, and the ones the player carries, with a warning before a
    game that could spread one.
 3. Refining: the items or cards on one screen, and on the other each character's stock of the spell, out of 100.
@@ -872,6 +876,9 @@ prototype, until the owner has said so for that one by name. Being in this plan 
   (`sealedAbilities`), until the boss is beaten. In Laguna's dreams it turns into an old field journal. Nothing the player needs may be
   hidden, and it can be switched off. It needs the Balamb look first.
 - A Garden message board with posts that follow the story, such as where the Queen of Cards is. Most of it is writing.
+- Battles by turns, as in FFX, as an option: time stops whenever one of the party is ready, and the list of turns to come
+  is always shown. The battle system stays as it is and only the clock changes. Status timers, summon countdowns and
+  limit breaks need checking, and battles get easier. It needs the list of turns from the battle screen above first.
 - A game of rhythm while drawing magic, for a larger yield. A normal Draw stays as it is.
 
 Later too (the owner's idea, 25 December 2026): **junction slots**. The game can swap all junctions between two characters
