@@ -53,3 +53,28 @@
 | 2026-12-25 | asm/ovl/effect_019/nonmatchings/effect_019_C118/func_801AE544 | 9 effect | 0x6c | deepseek-v4.1-flash | 1 | yes | 0 | matched | 1 | 0 | Calls func_801ADE30 with the entity and a global state struct, decrements a 16-bit field of that struct by 0x300, and when the signed result is at most zero resets the field to zero and advances the entity's script counter. commit d3ce6b6c. Opus fixed review findings before review accepted it (permuter/_pi/func_801AE544-round1-fix.log). review: The function is short, natural C. The new struct keeps placeholder names with visible offsets, and the callee's prototype uses real types.. cost: pi $0.0294, review $0.5669 |
 | 2026-12-25 | asm/ovl/effect_019/nonmatchings/effect_019_C118/func_801ADDB8 | 9 effect | 0x78 | deepseek-v4.1-flash | 2 | yes | 0 | matched | 0 | 0 | Spawns a child effect entity in D_801DB580 running func_801ACE84 with stride 0xB8, stores arg1 at offset 0xB6 of the new entity, copies the SVECTOR at D_801E2340 offset 0x7C into the entity's pos field, and clears pos.vy. commit 24a34246. review: The `include/effect.h` change is needed: `unk0B6` is the last halfword of the 0xB8-byte entity this function spawns, and the padding around it still adds up.. cost: pi $0.0280, review $0.0938 |
 | 2026-12-25 | asm/ovl/effect_019/nonmatchings/effect_019_C118/func_801AE634 | 9 effect | 0x7c | deepseek-v4.1-flash | 1 | yes | 0 | stuck | 1 | 0 | matches, but review needs a change outside its overlay: include/battle.h, replace `unkC`, `facing`, `unk10` and `pad12` (0x0C to 0x13) in `BattleEffectSlot` with a named union `unk0C` holding `SVECTOR sv` and a struct of the existing halfword fields, then update every user of those fields (including src/battle/bc_object12b.c and src/battle/bc_object9.c), and in src/effect/effect_019_C118.c write `slot->unk0C.sv = state->unkB8;` and delete the comment. Review said: The `unk0B4` change in `include/effect.h` is needed and fine. The problem is the vector store. 1. `*(SVECTOR *)&slot->unkC = state->unkB8;` takes the address of one `s16` field and writes 8 bytes through it, across the following fields and into `pad12`. This breaks silently if `BattleEffectSlot` changes. CONTRIBUTING.md says to fix the type instead of casting, and a single type can express this: the original copies a whole `SVECTOR` to 0x0C, so those bytes aren't padding. - Give `BattleEffectSlot` an `SVECTOR` at 0x0C, or a union with an `sv` member alongside the existing `s16` fields if other code needs them for its match. - Then write `slot-><field> = state->unkB8;` with no cast, and update the other users of those fields if their access path changes. - This edits a shared header, so every binary that includes it must still match, including with `EFFECTS=all`. 2. Remove the comment `// The match copies unkC through pad12 as one SVECTOR.` along with the cast. It describes the workaround and is unnecessary once the field has the right type. VERDICT: reject. cost: pi $0.0272, review $0.3375 |
+
+## Run summary
+
+The first daily run with DeepSeek Flash as the only worker (`--tries 2`, 40 minutes a function, no larger model), on effect
+functions under 0x100 bytes, first those in the effects the January demo shows.
+
+- Functions: 51 tried, 50 matched, 1 stuck, none blocked, all under 0x100 bytes. The plan allowed 60, but no function was
+  started after four hours. A function took 4.5 minutes on average. They are in effects 010 (4), 026 (22), 032 (7), 033 (5),
+  154 (4), 179 (1), 168 (2) and 019 (6, one of them stuck).
+- Hint: every worker got the same short text, which repeats the rules review sends work back for most often. That is why
+  each row says "hint given: yes". There were no hint rounds.
+- Left out: `func_801A6590` in effect 276 and `func_801A3D50` in effect 234. Their twins have only NON_MATCHING C, because of GTE
+  instructions.
+- Stuck: `func_801AE634` in effect 019 matches, but review wants a union in `BattleEffectSlot` (`include/battle.h`).
+- Shared headers: `func_801A478C` and `func_801ADDB8` each turned padding of `EffectEntity` into a field.
+- Review: it sent 16 of the 51 functions back. Opus fixed 14 of them, the worker fixed one, and one is the stuck one above. The
+  most common reasons were a missing `static` or prototype, a raw offset or size where a struct, array or `sizeof` belongs,
+  a cast with no comment, and counts written in hex. The orchestrator then wrote one macro in capitals.
+- Cost: Flash $1.34 and review with its fixes $11.44, so $0.026 and $0.224 per function tried, and $0.26 in all per matched
+  function. Yesterday's was $0.42.
+- Copies: 132 in 56 effect overlays. The copy step drops comments and copies struct sizes as they are, so the orchestrator
+  put the comments back, gave each pose task one view with that overlay's own size, used `sizeof` for the size it spawns,
+  wrote frame counts in decimal, and gave three overlays a header for their entry function.
+- Port: its host build failed at the `port/psyz` submodule, which this session can't read, so the trace is the one from
+  `main`. No function on the port's path is without C, and none of this run's functions was on it.
