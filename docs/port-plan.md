@@ -499,6 +499,12 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    On 25 December the routes were played again after the menus had moved to the lower screen, from NEW GAME to
    `tower.route`, and got through. In a room with an exit to the world map, the port threw away the next room it had read
    ahead and read the world map instead, because of a size it looked up outside a table. It now keeps the room, as the PS1 does.
+   `port/tools/ram_sweep.py` compares the port's whole memory with the PS1's in many places at once, with buttons at random:
+   the 46 battles that this stretch's rooms and scripts start (400 frames each), 97 of its rooms (900 frames of walking, talking and
+   the menu), five walks on the world map and twelve runs through the menus. No fault was found but the read-ahead above. Until an effect has
+   to be stopped, a battle is the same but for gauges a tick apart. Where a room or a menu differs, the PS1 was still
+   loading something and missed a button or started a scene later, or the two are a frame apart after a door. In a fixture the
+   Fire Cavern's rooms (129 to 136) end in Game Over when the player moves on, as the clock is at zero.
    Running out of time in the Fire Cavern or at Dollet ends in Game Over, as on the PS1. A lost battle goes to the
    title, and the save loads from there. A save made in the port loads on the PS1, and the other way round.
 3. **Only the effects this stretch shows:** the magic, items, Guardian Forces, limit breaks and monster attacks up to
