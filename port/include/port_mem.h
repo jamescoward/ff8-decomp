@@ -140,6 +140,8 @@ void port_touch_side_arrows(void);
 void port_touch_number(void);
 void port_touch_values(int count, int at, int first, int last);
 void port_touch_claim(void);
+/* A screen asks whether L is pressed, so L and R do something there: the arrows for them show. Returns buttons. */
+int port_touch_sides(int buttons);
 /* Whether Triangle comes from the Back button in this picture, for a screen that has another button for that. */
 int port_touch_went_back(void);
 

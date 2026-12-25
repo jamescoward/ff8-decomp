@@ -126,9 +126,21 @@ hand 39 65
 frame refine
 touch back
 wait 100
+# The junk shop: another member's weapons, and a row of them.
+touch 60 124
+wait 200
+hand 36 80
+frame junk
+touch 60 112
+wait 60
+frame junk-weapons
+touch back
+wait 60
+touch back
+wait 200
 touch back
 wait 120
-# Magic: a later page, a spell for a member, and the exchange.
+# Magic, where R goes to the next member: a later page, a spell for a member, and the exchange.
 touch 300 46
 wait 100
 touch 100 100
@@ -148,6 +160,9 @@ wait 60
 frame magic-exchange
 touch back
 wait 60
+touch r
+wait 60
+frame magic-next
 touch back
 wait 120
 # Status: its pages by tapping, and the two switches.
@@ -196,8 +211,38 @@ wait 60
 touch 190 132
 wait 60
 hand 50 13
+# The arrows for L and R go to the picture beside this one, and the one before that.
+touch r
+wait 60
+frame gf-next
 touch back
 wait 60
+hand 236 142
+touch 250 170
+wait 100
+touch l
+wait 60
+touch l
+wait 60
+touch back
+wait 60
+hand 156 142
+touch 170 170
+wait 100
+touch back
+wait 60
+touch back
+wait 120
+# Cards: a row, and the next page.
+touch 300 116
+wait 120
+hand 37 38
+touch 100 70
+wait 30
+hand 37 64
+touch 183 184
+wait 40
+frame cards
 touch back
 wait 120
 # Config: a value, a bar by dragging, and the buttons, which only START or Back leave.

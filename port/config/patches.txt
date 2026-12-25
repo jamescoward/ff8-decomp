@@ -274,3 +274,16 @@ src/menu/menushop/menushop.c |         xOffsets++;\n        count++;\n    }\n | 
 src/menu/menusav/menusav.c |     func_801F0954(1, brightness, x, row * 24 + 163); |     port_touch_cells(0, 24);\n    func_801F0954(1, brightness, x, row * 24 + 163); | 1
 # The tutorial's test: its answers are where the text has them.
 src/menu/menutest/menutest.c |     y += 0x23;\n    if (scroll < 0) scroll += 0x3F;\n |     y += 0x23;\n    for (v0 = 0; v0 < g_testChoiceCount; v0++) {\n        port_touch_place(v0, marks[v0].x + 0x22, marks[v0].y + 0x23);\n    }\n    if (scroll < 0) scroll += 0x3F;\n | 1
+# The screens where L and R change the member, the page or the letters: asking for L shows the two arrows beside Back.
+src/menu/menugf/menugf.c | (inputRepeat & PADL1) && arg0->unk33 >= 2 | arg0->unk33 >= 2 && (inputRepeat & port_touch_sides(PADL1)) | 1
+src/menu/menusts/menusts.c | (inputNew & PADL1) && arg0->unk20->unk23 >= 2 | arg0->unk20->unk23 >= 2 && (inputNew & port_touch_sides(PADL1)) | 1
+src/menu/menugf/menugf.c | if (inputNew & PADL1) { | if (inputNew & port_touch_sides(PADL1)) { | 2
+src/menu/menusts/menusts.c | if (inputNew & PADL1) { | if (inputNew & port_touch_sides(PADL1)) { | 2
+src/menu/menujnc2/menujnc2.c | if (inputNew & PADL1) { | if (inputNew & port_touch_sides(PADL1)) { | 2
+src/menu/menumgc/menumgc.c | if (inputNew & PADL1) { | if (inputNew & port_touch_sides(PADL1)) { | 4
+src/menu/menujnc2/menujnc2.c | if (inputRepeat & PADL1) { | if (inputRepeat & port_touch_sides(PADL1)) { | 1
+src/menu/menumgc/menumgc.c | if (inputRepeat & PADL1) { | if (inputRepeat & port_touch_sides(PADL1)) { | 4
+src/menu/menumgc/menumgc.c | if (inputRepeat & (PADL1 | if (inputRepeat & port_touch_sides(PADL1 | 3
+src/menu/menumgc/menumgc.c | if (inputNew & (PADL1 | if (inputNew & port_touch_sides(PADL1 | 4
+src/menu/menututo/menututo.c | if (buttons & (PADL1 | if (buttons & port_touch_sides(PADL1 | 1
+src/menu/menuitem/entity_naming.c | if (cfgFlags & PADL1) { | if (cfgFlags & port_touch_sides(PADL1)) { | 2

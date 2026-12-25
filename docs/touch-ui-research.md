@@ -284,6 +284,8 @@ Decided by the owner on 24 December 2026:
    that the change doesn't upset the field and battle.
 5. **The room map shows exits**, with an option to hide them.
 6. **The log and statistics** go behind a button, and are still saved to the SD card.
+7. **L and R** are two small arrows beside the Back button, shown only on screens where they do something (decided by the
+   owner on 25 December 2026, as a simple solution for now).
 
 ## What is built
 
@@ -299,12 +301,11 @@ and a screen only has to say what is unusual about it.
 
 | Screen | Touch |
 |---|---|
-| Items, magic, junction, Guardian Forces, abilities, status, switch, config, saving, cards, tutorial | Everything but the last line |
+| Items, magic, junction, Guardian Forces, abilities, status, switch, config, saving, cards, tutorial | Everything |
 | Shops, the junk shop, naming, save points, the party and its junctions, the title, lessons | Everything; they are on the lower screen too |
 | Exchanging magic, making things, shops | Choosing a number is dragging across or up and down it, and a tap confirms |
-| Any of them | Another member (L and R) needs the buttons |
+| Where L and R do something | Two arrows beside Back press them (decision 7) |
 
-What comes next is step 4 of the order, Triple Triad. One thing is left in the menus: a way to change the member by
-touch, which has no place of its own on the game's screens.
+What comes next is step 4 of the order, Triple Triad.
 
 Still open: **is the squeezed menu text good enough?** Only the prototype on the owner's console can answer this.

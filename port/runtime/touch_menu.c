@@ -30,6 +30,7 @@ enum { UP = 0x1000, RIGHT = 0x2000, DOWN = 0x4000, LEFT = 0x8000, CROSS = 0x40, 
 #define GOAL_FRAMES 60 /* then a touch the hand can't get to is forgotten */
 #define BACK_FRAMES 15 /* after going back once, before going back again */
 #define MAX_BACK 2
+#define SIDES_FRAMES 15 /* the arrows for L and R stay so long, while the screen changes to the next member */
 #define NO_HAND 12 /* pictures without a hand after which a tap is for a message, or a page without choices */
 
 /* A row's values start so far left of the place that stands for the first. */
@@ -79,6 +80,7 @@ static struct {
     int first_value, last_value; /* where those are, from the hand */
     int number;                  /* one is being chosen with the d-pad, and there is no hand */
     int skip;
+    int sides; /* the screen has asked for L */
     int claimed;
 } seen, shown; /* the picture on the way, and the last whole one */
 
@@ -104,7 +106,7 @@ static struct {
 static int refused, refused_x, refused_y;
 
 static int went_back; /* the buttons of this picture have Triangle from the Back button */
-static int without_hand, still;
+static int without_hand, still, without_sides;
 static Place last_hand;
 
 /* The distance between the rows of the list the hand is in, once it is known. */
@@ -113,6 +115,11 @@ static struct {
     List list;
     Place hand;
 } rows;
+
+int port_touch_sides(int buttons) {
+    seen.sides = 1;
+    return buttons;
+}
 
 void port_touch_claim(void) {
     seen.claimed = 1;
@@ -611,6 +618,9 @@ int port_touch_went_back(void) {
 void port_touch_menu_frame(unsigned short *repeat, unsigned short *fresh) {
     int press = port_touch_back();
     went_back = press;
+    without_sides = seen.sides ? 0 : without_sides + 1;
+    port_bottom.sides = without_sides < SIDES_FRAMES;
+    press |= port_touch_side_pressed();
     shown = seen;
     want.on = 0;
     if (seen.list.kind == NO_LIST && seen.last_list.kind != NO_LIST) { /* the hand is drawn before the cursor moves */

@@ -6,4 +6,5 @@ party1=3
 party2=5
 kit=4
 abilities=1
+cards=2
 seed=2
