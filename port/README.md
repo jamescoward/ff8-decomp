@@ -503,14 +503,136 @@ on the same network, and the PC's port 5008 (`--port`) reachable from the consol
 
 Under Luma3DS the program then starts itself again and waits for the next `hwrun.py`, so the console needs
 no more touching. `--update` sends a new build first (with `--build`, makes it too), `--quit` ends it, and
-so does START while it waits. After a crash the console has to be started again by hand; the crashed run's
-log then arrives before the next run, in `build/port/hw/earlier/`. Without `agent.txt` none of this runs,
-and the network is off during a run.
+so does START while it waits. `--list FILE` does many runs one after another, and goes on after one that fails.
+Without `agent.txt` none of this runs, and the network is off during a run.
 
-Tried in Azahar only, with both ends on one machine: runs, a fatal stop, a crashed run's log and an update
-work. Starting itself again needs Luma3DS's loader, which Azahar doesn't have, so that part and everything
-else about real hardware is untested. The emulator's `azahar.py` stops at the last frame, before the agent
+A run that hangs or crashes ends by itself, and `hwrun.py` says which it was:
+
+- **hang**: no frame for 30 seconds (`--hang`). A thread on core 2 watches for that. Time in the HOME Menu doesn't
+  count, and a load that is still reading the disc gets up to four times as long. The log says where the game was, and
+  comes back with the frames there are. The program then starts itself again. If it can't end within 20 seconds,
+  it restarts the console, as after a crash.
+- **crashed**: the exception handler saves the log and restarts the whole console, since nothing in a crashed
+  program can be relied on. Luma3DS then starts `/boot.3dsx`. That is `port/boot/boot.c`, which starts `ff8.3dsx`
+  again when a run was going on, and the Homebrew Launcher otherwise. The program finds `agent/running`, and sends the
+  crashed run's log as that run's result.
+- After three of these in a row without a run that reached its end, the program tells the PC and ends in the launcher.
+  A run that stops on an error of its own counts as one that reached its end.
+
+Luma3DS doesn't start homebrew after every kind of restart: `configureHomebrewAutoboot` in its `arm9/source/deliver_arg.c`
+does nothing when the restart names a title to start. So `agent.c` knows three ways, and goes on to the next when
+the console is still there after 10 seconds:
+
+| `--restart` | Call | Why in this order |
+|---|---|---|
+| `apt` | `APT:HardwareResetAsync` | What the Homebrew Launcher and Luma3DS's own menu restart with. It names no title |
+| `ns` | `NS:RebootSystem` | The same without APT, for when that doesn't answer |
+| `ptm` | `PTM:RebootAsync` | Goes round NS, so what the last start left for Luma3DS may still be there, and it may then not start homebrew |
+
+A line `restart=ns` below the address in `agent.txt` chooses the first one too.
+
+Tried in Azahar only, with both ends on one machine. Starting itself again and the restart need the console: "Runs that go
+on after a crash", below, is the test for them. The emulator's `azahar.py` stops at the last frame, before the agent
 has sent anything: leave `agent.txt` out of its data folder.
+
+### Runs that go on after a crash
+
+This is the first try of `hwrun.py` from a Mac, and then of a hang and a crash on purpose. The console kit
+(`port/tools/console_kit.py`) has all it needs, in its `mac` folder.
+
+**What you need**
+
+- The New 2DS XL with ff8 working on it, plugged in and **left open** the whole time.
+- The Mac on the same Wi-Fi as the console, with Python 3. In Terminal, `python3 --version` has to answer with 3.9
+  or newer. If macOS offers to install developer tools instead, get Python from python.org. Nothing else is needed.
+- The SD card in the Mac, to begin with.
+
+**1. The card**
+
+1. Unzip the kit on the Mac. Copy `ff8.3dsx`, `psxrel.bin` and `build.txt` from its `3ds/ff8` folder to `3ds/ff8` on the
+   card, over the old ones. All three, since they belong together. The disc and your saves stay as they are.
+2. In Terminal, write the Mac's address to a file on the card. `NO NAME` is the card's name in Finder:
+
+   ```
+   ipconfig getifaddr en0
+   ipconfig getifaddr en0 > "/Volumes/NO NAME/3ds/ff8/agent.txt"
+   ```
+
+   The first line shows the address, such as `192.168.1.24`. If it shows nothing, try `en1` in both.
+3. Eject the card in Finder and put it back into the console.
+
+With `agent.txt` there, ff8 waits for the Mac and doesn't show its start menu. Delete the file to play.
+
+**2. A first run**
+
+1. In Terminal, go to the kit's `mac` folder: type `cd`, a space, drag the folder into the window, and press Return.
+2. `caffeinate -i python3 port/tools/hwrun.py --scenario port/scenarios/field.txt --frame 300`
+   If macOS asks whether Python may accept incoming connections, allow it.
+3. Start ff8 from the Homebrew Launcher. It says "agent: waiting for" and the Mac's address, then plays by itself for
+   under a minute.
+
+Good: Terminal says `ran 310 vblanks`, the picture is in `mac/build/port/hw/300.png`, and the console starts ff8 again by
+itself and waits. Leave it there. If the console keeps waiting and the Mac says nothing, the address is wrong or
+the Mac's firewall is in the way (System Settings, Network, Firewall).
+
+**3. A hang**
+
+`caffeinate -i python3 port/tools/hwrun.py --scenario port/scenarios/field.txt --frame 300 --cause hang`
+
+The picture stands still after a moment. Don't touch the console. Good: some 30 seconds later Terminal says
+`hang: see ...`, and the console starts ff8 again and waits.
+
+**4. A crash**
+
+This part needs the console to come back to ff8 after a restart. Three things to change first:
+
+1. On the console, press START to leave ff8, and switch it off. Put the card in the Mac.
+2. At the top of the card is `boot.3dsx`, the Homebrew Launcher. Rename it to `hbmenu.3dsx`. Then copy `boot.3dsx` from the
+   kit's `mac/restart` folder to the top of the card. **Don't replace the old one, rename it**: it is the launcher.
+3. Eject the card, put it back, and switch the console on while holding SELECT. In Luma3DS's settings, set
+   `Hbmenu autoboot` to `3DS`, and press START to save. (Or on the Mac: in `luma/config.ini` on the card, change
+   `autoboot_mode = off` to `autoboot_mode = 3ds`.)
+
+The console now goes straight to the Homebrew Launcher when it is switched on. Start ff8 there, wait until it says it is
+waiting, and on the Mac:
+
+`caffeinate -i python3 port/tools/hwrun.py --scenario port/scenarios/field.txt --frame 300 --cause abort`
+
+Don't touch the console. It should go dark, restart, say "A run of ff8 was going on" for a second, and start ff8. Good:
+Terminal says `the console has restarted and come back by itself` and then `crashed: see ...`. Give it three minutes.
+
+If it doesn't get that far, note what the screens show, and what is there after three minutes:
+
+- *It never restarts:* hold the power button, switch it on, and send `3ds/ff8/ff8.log` and `3ds/ff8/agent`. The end of the
+  log says what each way of restarting answered.
+- *It restarts into the HOME Menu:* start ff8 by hand, so that the log gets to the Mac. Then try the other two ways:
+  the same command with `--restart ns` at its end, then with `--restart ptm`. Say which of the three came back.
+- *It comes back to ff8, which says it is waiting for Wi-Fi:* say how long that lasts.
+- *A screen of Luma3DS's with registers on it:* take a photo.
+
+**5. A list**
+
+`caffeinate -i python3 port/tools/hwrun.py --list runs.txt`
+
+That is five runs, with a hang as the second and a crash as the fourth. Good: the table at the end has `ok`, `hang`, `ok`,
+`crashed`, `ok`. It takes some ten minutes with nobody touching the console.
+
+**6. Giving up**
+
+Run the command of part 4 three times. After the third, Terminal says that the console gave up, and it stays in the
+Homebrew Launcher.
+
+**Putting everything back**
+
+1. Press START in ff8, or run `python3 port/tools/hwrun.py --quit` on the Mac.
+2. Switch the console on while holding SELECT, set `Hbmenu autoboot` to `Off`, and press START.
+3. On the card, delete the new `boot.3dsx` and rename `hbmenu.3dsx` back to `boot.3dsx`.
+4. Delete `agent.txt` and the `agent` folder in `3ds/ff8`.
+
+If the console ever starts ff8 when you want the Homebrew Launcher, hold any button (A, for example) while it says "A run of
+ff8 was going on".
+
+**To send back**: the `mac/build/port/hw` folder, and what the console did at each part that wasn't as described.
 
 ### A first test on a console
 
@@ -741,9 +863,10 @@ code from Mednafen). When you copy or adapt a file from another project:
   `port/include/movie_vlc.h` (commit `c38de6b`), GPL-3.0-or-later.
 - `port/sdk/press.c` and `port/runtime/3ds/async.c`: partly adapted from ff9-3ds `port/game/movie.c`
   and `port/3ds/async.c` (commit `c38de6b`), GPL-3.0-or-later.
-- `port/runtime/3ds/agent.c`: its way of starting the program again through Luma3DS's loader is
-  adapted from ff9-3ds `port/3ds/agent.c` (commit `c38de6b`), GPL-3.0-or-later. The rest, and
-  `port/tools/hwrun.py`, is new and follows the design of that agent and ff9-3ds's `tools/hwrun.py`.
+- `port/runtime/3ds/loader.c` and `agent.c`: the way of starting the program again through Luma3DS's loader is
+  adapted from ff9-3ds `port/3ds/agent.c` (commit `c38de6b`), GPL-3.0-or-later, and so is ending a hung run from a
+  thread that watches the frames (with `port/3ds/platform.c`). The rest, `port/boot/boot.c` and `port/tools/hwrun.py`
+  are new, and follow the design of that agent and ff9-3ds's `tools/hwrun.py`.
 - `port/tools/render_compare.py`: adapted from ff9-3ds `tools/render_diff.py` (commit `c38de6b`), CC0.
 - `port/runtime/3ds/spu_client.c` and `port/runtime/3ds/audio.c`: adapted from ff9-3ds
   `port/3ds/spu_client.c`, `port/include/spu7.h` and `port/3ds/audio.c` (commit `c38de6b`),

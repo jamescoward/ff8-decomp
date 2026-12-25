@@ -278,4 +278,12 @@ $(3ds_PROGRAM): $(PORT_OUT)/3ds/ff8.elf $(PORT_OUT)/3ds/ff8.smdh port/tools/chec
 	@$(PYTHON) port/tools/check_3dsx.py $@.tmp && mv $@.tmp $@
 	@echo "$@: the 3DS program (copy it to the SD card with the disc and psxrel.bin, port/README.md)"
 
+# port/boot/: the program for /boot.3dsx that takes a run up again after a restart (port/README.md).
+3ds_BOOT := $(PORT_OUT)/3ds/boot.3dsx
+$(3ds_BOOT): port/boot/boot.c port/runtime/3ds/loader.c port/runtime/3ds/ctr.h port/Makefile
+	@mkdir -p $(dir $@)
+	@$(3ds_CC) $(3ds_ARCH) $(3ds_RT_CFLAGS) -O2 -Wall -specs=3dsx.specs -o $(@:.3dsx=.elf) $(filter %.c,$^) -L$(DEVKITPRO)/libctru/lib -lctru -lm
+	@$(DEVKITPRO)/tools/bin/3dsxtool $(@:.3dsx=.elf) $@
+port-3ds: $(3ds_BOOT)
+
 port: port-host port-3ds

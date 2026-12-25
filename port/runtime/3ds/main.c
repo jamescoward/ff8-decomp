@@ -161,6 +161,7 @@ static void on_vsync(void) {
         port_log("pad: 0x%04X at vblank %u\n", pressed, vblanks);
         pad_last = pressed;
     }
+    ctr_agent_vsync();
     if (port_remote_active()) {
         ctr_perf_away();
         port_remote_vsync();

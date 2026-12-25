@@ -6,30 +6,49 @@
  *
  * The console connects, and is the one that speaks first. Lines end in \n, and file data follows its line:
  *
- *   at the start  console: READY model=new|old relaunch=0|1 self=NAME
+ *   at the start  console: READY model=new|old relaunch=0|1 self=NAME restarts=N
  *                 PC:      PUT NAME SIZE, and the file: for the data folder, or the agent folder in it
- *                          RUN: play agent/scenario.txt and agent/run.txt, those that were sent
+ *                          RUN [hang=SECONDS] [restart=apt|ns|ptm] [cause=hang|stuck|abort|fatal:VBLANK]:
+ *                          play agent/scenario.txt and agent/run.txt, those that were sent
  *                          RESTART: start the program again (a new build was sent)
  *                          QUIT: back to the launcher
- *   at the end    console: DONE status=N, or status=crashed when the run before never came to its end,
+ *   at the end    console: DONE status=N failures=N gave_up=0|1 restarts=N, or in place of the number
+ *                          "hang" (no frame for too long), "crashed" (the run before never came to its
+ *                          end) or "closed" (from the HOME Menu)
  *                          FILE NAME SIZE, and the file: ff8.log and what the run wrote to agent/out/
  *                          END
  *
  * Between the two the network is off and its memory given back, so a run has what it has without an agent.
  *
- * Starting again is adapted from ff9-3ds port/3ds/agent.c (https://github.com/maurizi/ff9-3ds, commit
- * c38de6b), GPL-3.0-or-later. The rest does what that agent does in a smaller way.
+ * A run that hangs or crashes ends with nobody at the console:
+ *
+ *   - A thread of its own, the guard, has a time by which something must happen: the next frame during a run,
+ *     the next step while one ends. When a frame doesn't come, another thread, the ender, sends the log and the
+ *     frames and starts the program again. When a step of an ending doesn't come, the guard restarts the console.
+ *   - After a CPU exception ctr.c saves the log and calls ctr_agent_crashed, which restarts the console.
+ *     Luma3DS then starts /boot.3dsx, which is port/boot/boot.c, and that starts this program.
+ *   - agent/running says what the program was at, so that the next start can tell the PC. It counts the runs in a
+ *     row that hung or crashed too, and after three the program ends in the launcher.
+ *
+ * The guard and ctr_agent_crashed call only the system: any lock of libctru's or the C library's may be held by a
+ * thread that hangs or has crashed.
+ *
+ * Ending a hung run from a thread that watches the frames is adapted from ff9-3ds port/3ds/agent.c and
+ * port/3ds/platform.c (https://github.com/maurizi/ff9-3ds, commit c38de6b), GPL-3.0-or-later. The rest does what
+ * that agent does in a smaller way.
  */
 #include <3ds.h>
 #include <arpa/inet.h>
 #include <dirent.h>
 #include <malloc.h>
+#include <reent.h>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 #include "../runtime.h"
 #include "ctr.h"
@@ -37,6 +56,11 @@
 #define DEFAULT_PORT 5008
 #define SOC_SIZE 0x100000
 #define RUNNING "agent/running"
+#define RESTARTS "agent/restarts" /* how often port/boot/boot.c has started the program since it last reached the PC */
+#define MAX_FAILURES 3            /* runs in a row that hang or crash; boot.c has the same limit for RESTARTS */
+#define HANG_SECONDS 30
+#define END_SECONDS 20  /* for one step of ending a run */
+#define NET_SECONDS 300 /* for a call to the PC, which may be off: connecting to nobody takes long */
 
 extern int __system_argc;
 extern char **__system_argv;
@@ -49,46 +73,378 @@ static size_t buffer_at, buffer_size;
 
 /* --- starting again ------------------------------------------------------------------------------- */
 
-/* Luma's loader (its hb:ldr port) is told which .3dsx the homebrew title loads next, and libctru leaves
- * by starting that title again, which is also how every homebrew returns to the launcher. */
-static Result hbldr(Handle h, u32 header, u32 id, const void *data, u32 size) {
-    u32 *command = getThreadCommandBuffer();
-    Result result;
-    command[0] = header;
-    command[1] = IPC_Desc_StaticBuffer(size, id);
-    command[2] = (u32)data;
-    result = svcSendSyncRequest(h);
-    return R_SUCCEEDED(result) ? (Result)command[1] : result;
-}
-
 static const char *self_path(void) {
     const char *self = __system_argc > 0 && __system_argv ? __system_argv[0] : NULL;
     return self && port_strncmp(self, "sdmc:/", 6) == 0 ? self + 5 : NULL;
 }
 
 static int can_relaunch(void) {
-    Handle h;
-    if (!self_path() || R_FAILED(svcConnectToPort(&h, "hb:ldr"))) {
-        return 0;
-    }
-    svcCloseHandle(h);
-    return 1;
+    return self_path() && ctr_loader_there();
 }
 
 static void relaunch(void) {
-    static u32 args[0x400 / 4]; /* the number of arguments, then the strings */
-    const char *self = self_path();
-    Handle h;
-    if (!self || R_FAILED(svcConnectToPort(&h, "hb:ldr"))) {
+    if (self_path()) {
+        ctr_start_next(self_path());
+    }
+}
+
+/* --- what the program was at ---------------------------------------------------------------------- */
+
+static FILE *running; /* kept open, so that a hung run's end needs no new file */
+static int failures;  /* runs in a row that hung or crashed */
+static int restarts;
+
+/* The state is what the PC is told if the program ends here; "between" when there is nothing to tell. */
+static void write_state(int count, const char *state) {
+    if (!running) {
+        running = fopen(RUNNING, "w");
+    }
+    if (running) {
+        fseek(running, 0, SEEK_SET);
+        fprintf(running, "%d %-10s\n", count, state);
+        fflush(running);
+        fsync(fileno(running));
+    }
+}
+
+/* Returns 0 when there is no such file. */
+static int read_state(int *count, char state[16]) {
+    FILE *f = fopen(RUNNING, "r");
+    if (!f) {
+        return 0;
+    }
+    if (fscanf(f, "%d %15s", count, state) != 2) {
+        *count = 1;
+        snprintf(state, 16, "crashed");
+    }
+    fclose(f);
+    return 1;
+}
+
+static void forget_state(void) {
+    if (running) {
+        fclose(running);
+        running = NULL;
+    }
+    remove(RUNNING);
+}
+
+static void write_restarts(int count) {
+    FILE *f = fopen(RESTARTS, "w");
+    if (f) {
+        fprintf(f, "%d\n", count);
+        fclose(f);
+    }
+}
+
+static int read_restarts(void) {
+    int count = 0;
+    FILE *f = fopen(RESTARTS, "r");
+    if (f) {
+        if (fscanf(f, "%d", &count) != 1) {
+            count = 0;
+        }
+        fclose(f);
+    }
+    return count;
+}
+
+/* --- restarting the console ----------------------------------------------------------------------- */
+
+/* After a restart Luma3DS starts homebrew only when NS has left it no title to start (configureHomebrewAutoboot in
+ * its arm9/source/deliver_arg.c), so the calls that go through NS come first. The first is also what the Homebrew
+ * Launcher and Luma3DS's own menu restart with. The third asks PTM directly: NS may then write nothing, and what the
+ * boot before left there can keep the launcher from starting. */
+static const char *const restart_names[] = {"apt", "ns", "ptm"};
+#define RESTART_WAYS 3
+static int restart_first;
+static Handle ns_handle, ptm_handle; /* opened when a run starts */
+
+static int restart_by_name(const char *name) {
+    int i;
+    for (i = 0; i < RESTART_WAYS; i++) {
+        if (port_strcmp(name, restart_names[i]) == 0) {
+            restart_first = i;
+            return 0;
+        }
+    }
+    return -1;
+}
+
+/* What libctru's APT_HardwareResetAsync, NS_RebootSystem and PTMSYSM_RebootAsync send, without the first one's lock,
+ * which a crashed thread may hold. */
+static Result ask_restart(int way) {
+    u32 *command = getThreadCommandBuffer();
+    Handle h = way == 1 ? ns_handle : ptm_handle;
+    Result result;
+    if (way == 0) {
+        srvSetBlockingPolicy(true); /* as in start_guard */
+        result = srvGetServiceHandleDirect(&h, "APT:S");
+        if (R_FAILED(result)) {
+            result = srvGetServiceHandleDirect(&h, "APT:U");
+        }
+        srvSetBlockingPolicy(false);
+        if (R_FAILED(result)) {
+            return result;
+        }
+        command[0] = IPC_MakeHeader(0x4E, 0, 0);
+    } else if (way == 1) {
+        command[0] = IPC_MakeHeader(0x16, 0, 0);
+    } else {
+        u64 timeout = 3000000000ULL; /* for the programs to end */
+        command[0] = IPC_MakeHeader(0x409, 2, 0);
+        command[1] = (u32)timeout;
+        command[2] = (u32)(timeout >> 32);
+    }
+    if (!h) {
+        return -1;
+    }
+    result = svcSendSyncRequest(h);
+    result = R_SUCCEEDED(result) ? (Result)command[1] : result;
+    if (way == 0) {
+        svcCloseHandle(h);
+    }
+    return result;
+}
+
+static void __attribute__((noreturn)) restart_console(void) {
+    int n;
+    for (n = 0;; n++) {
+        int way = (restart_first + n) % RESTART_WAYS;
+        Result result;
+        ctr_log_now("agent: restarting the console (%s)\n", restart_names[way]);
+        result = ask_restart(way);
+        svcSleepThread(10000000000LL);
+        ctr_log_now("agent: still here (%08lx)\n", (unsigned long)result);
+    }
+}
+
+/* --- the guard ------------------------------------------------------------------------------------ */
+
+typedef enum { AT_REST, AT_RUN, AT_END, AT_CRASH, AT_RESTART } Phase;
+static volatile Phase phase;
+static volatile u32 due; /* the second by which something must happen */
+static volatile int paused;
+static int hang_seconds = HANG_SECONDS;
+static Thread guard, ender;
+static Handle game; /* the thread that starts the run */
+static LightEvent hung;
+static volatile u32 last_stack; /* the game's stack pointer at the last frame */
+
+void Psyz_3dsThreadLeft(void); /* PSY-Z's private 3ds_platform.h */
+
+static u32 seconds_now(void) {
+    return (u32)(svcGetSystemTick() / SYSCLOCK_ARM11);
+}
+
+static void allow(int seconds) {
+    due = seconds_now() + (u32)seconds;
+}
+
+static void __attribute__((noreturn)) stay_here(void) {
+    while (1) {
+        svcSleepThread(1000000000);
+    }
+}
+
+/* The one thread that may end the run: the others stop here. */
+static void begin_end(void) {
+    static volatile int taken;
+    if (__sync_lock_test_and_set(&taken, 1)) {
+        stay_here();
+    }
+    allow(END_SECONDS);
+    __sync_synchronize();
+    phase = AT_END;
+}
+
+/* In the HOME Menu there are no frames. */
+static void on_apt(APT_HookType type, void *arg) {
+    (void)arg;
+    if (type == APTHOOK_ONSUSPEND || type == APTHOOK_ONSLEEP) {
+        paused = 1;
+    } else if (type == APTHOOK_ONRESTORE || type == APTHOOK_ONWAKEUP) {
+        paused = 0;
+    }
+}
+
+static void guard_main(void *arg) {
+    u32 last_due = 0, reads = 0;
+    int loads = 0;
+    (void)arg;
+    ctr_watch_thread("guard");
+    while (1) {
+        svcSleepThread(250000000);
+        if (paused) {
+            allow(phase == AT_RUN ? hang_seconds : END_SECONDS);
+            continue;
+        }
+        if (due != last_due) {
+            last_due = due;
+            reads = port_disc_reads();
+            loads = 0;
+        }
+        if (phase == AT_RESTART) {
+            restart_console();
+        }
+        if (phase == AT_REST || (s32)(seconds_now() - due) < 0) {
+            continue;
+        }
+        if (phase != AT_RUN) {
+            ctr_log_now("agent: the run doesn't end\n");
+            restart_console();
+        }
+        /* A load that is still reading isn't a hang, up to a point. */
+        if (port_disc_reads() != reads && loads < 3) {
+            reads = port_disc_reads();
+            loads++;
+            allow(hang_seconds);
+            last_due = due;
+            continue;
+        }
+        allow(END_SECONDS);
+        phase = AT_END;
+        LightEvent_Signal(&hung);
+    }
+}
+
+static void log_where(void) {
+    int i;
+    ctr_log_now("hang: no frame for %d seconds after vblank %u, with", hang_seconds, port_script_vblank());
+    for (i = 0; i < PSX_SLOT_COUNT; i++) {
+        const PsxOverlay *o = psx_ovl_resident[i] ? psx_overlay_by_id(psx_ovl_resident[i]) : NULL;
+        if (o) {
+            ctr_log_now(" %s", o->path);
+        }
+    }
+    ctr_log_now(" loaded\n");
+    ctr_log_calls("hang", last_stack - 0x400);
+}
+
+static void send_results(const char *status, int count);
+
+static void ender_main(void *arg) {
+    (void)arg;
+    ctr_watch_thread("ender");
+    LightEvent_Wait(&hung);
+    begin_end();
+    log_where();
+    /* If it goes round for ever, libctru's thread for APT, which is below it, never gets to end. */
+    svcSetThreadPriority(game, 0x3F);
+    write_state(failures + 1, "hang");
+    ctr_spu_stop();
+    port_wav_close();
+    ctr_log_close();
+    allow(END_SECONDS);
+    send_results("hang", failures + 1);
+    exit(0);
+}
+
+/* The program ends during a run that nothing here has ended: from the HOME Menu, or with the power button. */
+static void on_exit_early(void) {
+    if (phase == AT_RUN) {
+        phase = AT_REST;
+        write_state(failures, "closed");
+    }
+}
+
+static void start_guard(void) {
+    static aptHookCookie cookie;
+    s32 priority = 0x30;
+    int core = ctr_is_new3ds() ? 2 : 0;
+    svcGetThreadPriority(&priority, CUR_THREAD_HANDLE);
+    srvSetBlockingPolicy(true); /* an error, not a wait, when a service has no session free */
+    if (R_FAILED(srvGetServiceHandle(&ns_handle, "ns:s"))) {
+        ns_handle = 0;
+    }
+    if (R_FAILED(srvGetServiceHandle(&ptm_handle, "ptm:sysm"))) {
+        ptm_handle = 0;
+    }
+    srvSetBlockingPolicy(false);
+    svcDuplicateHandle(&game, CUR_THREAD_HANDLE);
+    LightEvent_Init(&hung, RESET_ONESHOT);
+    /* The loads before the first frame come on top. */
+    allow(hang_seconds + 30);
+    phase = AT_RUN;
+    aptHook(&cookie, on_apt, NULL);
+    /* The guard is there until the process ends, so its memory must be too. */
+    Psyz_3dsThreadLeft();
+    ender = threadCreate(ender_main, NULL, 16 * 1024, priority - 3, core, false);
+    guard = threadCreate(guard_main, NULL, 8 * 1024, priority - 4, core, false);
+    atexit(on_exit_early);
+}
+
+void ctr_agent_crashing(void) {
+    if (phase == AT_RUN) {
+        allow(END_SECONDS);
+        phase = AT_CRASH;
+    }
+}
+
+void ctr_agent_crashed(void) {
+    if (phase == AT_REST) {
         return;
     }
-    args[0] = 1;
-    snprintf((char *)&args[1], sizeof args - sizeof args[0], "sdmc:%s", self);
-    if (R_SUCCEEDED(hbldr(h, IPC_MakeHeader(2, 0, 2), 0, self, port_strlen(self) + 1)) && /* SetTarget */
-        R_SUCCEEDED(hbldr(h, IPC_MakeHeader(3, 0, 2), 1, args, sizeof args))) {          /* SetArgv */
-        aptSetChainloaderToSelf();
+    if (phase == AT_END) { /* the guard restarts the console if the end doesn't come */
+        stay_here();
     }
-    svcCloseHandle(h);
+    /* From the guard's thread first: this one may have left a service waiting for it. */
+    phase = AT_RESTART;
+    svcSleepThread(15000000000LL);
+    restart_console();
+}
+
+/* --- causes, to test all this --------------------------------------------------------------------- */
+
+static char cause[8];
+static unsigned int cause_at;
+
+static void do_cause(void) {
+    int *volatile nowhere = NULL;
+    port_log("agent: %s, as asked\n", cause);
+    if (port_strcmp(cause, "abort") == 0) {
+        *(volatile int *)nowhere = 1;
+    } else if (port_strcmp(cause, "fatal") == 0) {
+        port_fatal("asked for by the PC");
+    } else if (port_strcmp(cause, "stuck") == 0) {
+        __malloc_lock(_REENT); /* nobody can open a file any more, so the run can't end cleanly */
+    }
+    while (1) {
+        __asm__ volatile("");
+    }
+}
+
+void ctr_agent_vsync(void) {
+    int here;
+    if (phase == AT_END) { /* the frame came after all, but the run is being ended */
+        stay_here();
+    }
+    if (phase != AT_RUN) {
+        return;
+    }
+    last_stack = (u32)&here;
+    allow(hang_seconds);
+    if (cause[0] && port_script_vblank() >= cause_at) {
+        do_cause();
+    }
+}
+
+/* The words after RUN. */
+static void read_run_options(char *text) {
+    char *word;
+    while ((word = port_strchr(text, ' ')) != NULL) {
+        char value[16];
+        text = word + 1;
+        if (sscanf(text, "hang=%d", &hang_seconds) == 1 || sscanf(text, "cause=%7[a-z]:%u", cause, &cause_at) >= 1) {
+            continue;
+        }
+        if (sscanf(text, "restart=%15[a-z]", value) == 1) {
+            restart_by_name(value);
+        }
+    }
+    if (hang_seconds < 5) {
+        hang_seconds = HANG_SECONDS;
+    }
 }
 
 /* --- the connection ------------------------------------------------------------------------------- */
@@ -100,8 +456,14 @@ static void hang_up(void) {
     }
 }
 
+static int wifi; /* the service that knows about it is open */
+
 static void network_off(void) {
     hang_up();
+    if (wifi) {
+        wifi = 0;
+        acExit();
+    }
     if (soc) {
         socExit();
         free(soc);
@@ -109,8 +471,7 @@ static void network_off(void) {
     }
 }
 
-/* Until the PC answers. START or the system ends the program. */
-static void call_pc(void) {
+static void network_on(void) {
     if (!soc) {
         soc = memalign(0x1000, SOC_SIZE);
         /* It is on already when 3dslink started the program. */
@@ -119,21 +480,61 @@ static void call_pc(void) {
             soc = NULL;
         }
     }
+}
+
+/* The HOME Menu has the console join its access point. When it hasn't after a while, ask for it. */
+static void join_wifi(int seconds) {
+    static Handle joined;
+    static acuConfig config;
+    u32 status = 1;
+    if (!wifi) {
+        wifi = R_SUCCEEDED(acInit());
+    }
+    if (!wifi || R_FAILED(ACU_GetWifiStatus(&status)) || status) {
+        return;
+    }
+    if (seconds == 2) {
+        port_log("agent: waiting for Wi-Fi\n");
+    }
+    if (seconds % 30 == 20 && (joined || R_SUCCEEDED(svcCreateEvent(&joined, RESET_ONESHOT))) &&
+        R_SUCCEEDED(ACU_CreateDefaultConfig(&config))) {
+        ACU_ConnectAsync(&config, joined);
+    }
+}
+
+/* The owner ends the program: nothing is to start it again but the owner. */
+static void __attribute__((noreturn)) leave(int results_kept) {
+    if (results_kept) {
+        write_restarts(MAX_FAILURES);
+    } else {
+        forget_state();
+    }
+    exit(0);
+}
+
+/* Until the PC answers. START or the system ends the program. */
+static void call_pc(int results_kept) {
+    int seconds;
     hang_up();
     buffer_at = buffer_size = 0;
-    while (1) {
+    for (seconds = 0;; seconds++) {
         int i;
+        allow(NET_SECONDS);
+        network_on();
+        join_wifi(seconds);
         sock = socket(AF_INET, SOCK_STREAM, 0);
         if (sock >= 0 && connect(sock, (struct sockaddr *)&pc, sizeof pc) == 0) {
+            allow(END_SECONDS);
+            remove(RESTARTS);
             return;
         }
         hang_up();
         for (i = 0; i < 60; i++) {
             hidScanInput();
             if (!aptMainLoop() || (hidKeysDown() & KEY_START)) {
-                exit(0);
+                leave(results_kept);
             }
-            gspWaitForVBlank();
+            svcSleepThread(16700000); /* and not a vblank, which a hung run's GPU may not give */
         }
     }
 }
@@ -141,13 +542,16 @@ static void call_pc(void) {
 static int send_all(const void *data, size_t size) {
     const char *at = data;
     while (size) {
-        ssize_t sent = send(sock, at, size, 0);
+        ssize_t sent;
+        allow(NET_SECONDS);
+        sent = send(sock, at, size, 0);
         if (sent <= 0) {
             return -1;
         }
         at += sent;
         size -= (size_t)sent;
     }
+    allow(END_SECONDS);
     return 0;
 }
 
@@ -263,36 +667,53 @@ static void remove_output(const char *path, const char *name) {
     remove(path);
 }
 
-static void send_results(const char *status) {
-    char line[64];
-    remove(RUNNING);
-    call_pc();
-    snprintf(line, sizeof line, "DONE status=%s\n", status);
+/* count: the runs in a row that hung or crashed, this one too. After the last of them the program isn't set to start
+ * again. */
+static void send_results(const char *status, int count) {
+    char line[96];
+    int gave_up = count >= MAX_FAILURES;
+    call_pc(1);
+    snprintf(line, sizeof line, "DONE status=%s failures=%d gave_up=%d restarts=%d\n", status, count, gave_up, restarts);
     send_all(line, port_strlen(line));
     send_file("ff8.log", "ff8.log");
     each_output(send_file);
     send_all("END\n", 4);
-    hang_up();
+    if (gave_up) {
+        forget_state();
+        network_off();
+        exit(0);
+    }
+    write_state(count, "between");
+    if (phase == AT_END) {
+        network_off();
+        relaunch();
+        allow(END_SECONDS);
+    } else {
+        hang_up();
+    }
+    failures = count;
+    restarts = 0;
 }
 
 /* --- the two ends of a run ------------------------------------------------------------------------ */
 
-static int file_exists(const char *path) {
-    struct stat st;
-    return stat(path, &st) == 0;
-}
-
 static int read_config(const char *path) {
-    char line[64], *port;
+    char line[64], more[64], *port;
     FILE *f = fopen(path, "r");
     if (!f) {
         return -1;
     }
-    line[0] = 0;
+    line[0] = more[0] = 0;
     if (fgets(line, sizeof line, f)) {
         size_t n = port_strlen(line);
         while (n && (line[n - 1] == '\n' || line[n - 1] == '\r' || line[n - 1] == ' ')) {
             line[--n] = 0;
+        }
+    }
+    while (fgets(more, sizeof more, f)) {
+        char name[16];
+        if (sscanf(more, "restart=%15[a-z]", name) == 1 && restart_by_name(name) != 0) {
+            port_log("%s: no way to restart is called %s\n", path, name);
         }
     }
     fclose(f);
@@ -310,10 +731,10 @@ static int read_config(const char *path) {
 }
 
 int ctr_agent_start(const char *config) {
-    char line[160], name[80];
+    char line[160], name[80], state[16];
     const char *self;
     unsigned int size;
-    FILE *f;
+    int count;
     if (read_config(config) != 0) {
         return 0;
     }
@@ -322,16 +743,21 @@ int ctr_agent_start(const char *config) {
     mkdir("agent", 0777);
     mkdir("agent/out", 0777);
     port_log("agent: waiting for %s port %u. START: exit\n", inet_ntoa(pc.sin_addr), ntohs(pc.sin_port));
-    if (file_exists(RUNNING)) {
-        send_results("crashed");
+    restarts = read_restarts();
+    if (read_state(&count, state)) {
+        failures = count;
+        if (port_strcmp(state, "between") != 0) {
+            send_results(state, count);
+        }
     }
     remove("agent/scenario.txt");
     remove("agent/run.txt");
     self = self_path();
     while (1) {
-        call_pc();
-        snprintf(line, sizeof line, "READY model=%s relaunch=%d self=%s\n", ctr_is_new3ds() ? "new" : "old", can_relaunch(),
-                 self ? port_strrchr(self, '/') + 1 : "ff8.3dsx");
+        call_pc(0);
+        snprintf(line, sizeof line, "READY model=%s relaunch=%d self=%s restarts=%d\n", ctr_is_new3ds() ? "new" : "old",
+                 can_relaunch(), self ? port_strrchr(self, '/') + 1 : "ff8.3dsx", restarts);
+        restarts = 0;
         send_all(line, port_strlen(line));
         while (read_line(line, sizeof line) == 0) {
             if (sscanf(line, "PUT %79s %u", name, &size) == 2) {
@@ -340,17 +766,18 @@ int ctr_agent_start(const char *config) {
                     port_log("agent: can't write %s\n", name);
                     break;
                 }
-            } else if (port_strcmp(line, "RUN") == 0) {
+            } else if (port_strncmp(line, "RUN", 3) == 0) {
+                read_run_options(line);
                 network_off();
                 each_output(remove_output);
-                f = fopen(RUNNING, "w");
-                if (f) {
-                    fclose(f);
-                }
+                write_state(failures + 1, "crashed"); /* until it is known to be anything else */
+                start_guard();
                 return 1;
             } else {
                 if (port_strcmp(line, "RESTART") == 0) {
                     relaunch();
+                } else {
+                    forget_state();
                 }
                 network_off();
                 exit(0);
@@ -372,7 +799,7 @@ int ctr_remote_start(const char *config) {
         return 0;
     }
     port_log("remote: waiting for %s port %u. START: exit\n", inet_ntoa(pc.sin_addr), ntohs(pc.sin_port));
-    call_pc();
+    call_pc(0);
     setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, &at_once, sizeof at_once); /* each answer is waited for */
     port_remote_start(&remote);
     return 1;
@@ -383,12 +810,12 @@ int ctr_agent_finish(int status) {
     if (!active) {
         return 0;
     }
+    begin_end();
     snprintf(text, sizeof text, "%d", status);
+    write_state(0, text);
     ctr_spu_stop();
     port_wav_close();
     ctr_log_close();
-    send_results(text);
-    network_off();
-    relaunch();
+    send_results(text, 0);
     return 1;
 }
