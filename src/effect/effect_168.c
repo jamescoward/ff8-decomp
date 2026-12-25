@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "effect/lib/emit_mode.h"
 
 #define D_801CF470_OFFSET_14000 0x14000
 
@@ -20,11 +21,24 @@ typedef struct {
 
 static s32 func_801A214C(D_801CF460_Node *arg0);
 
+EffectTri *func_801A0128(EffectPrimBuild *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
+
 INCLUDE_ASM("asm/ovl/effect_168/nonmatchings/effect_168", func_801A0000);
 
 INCLUDE_ASM("asm/ovl/effect_168/nonmatchings/effect_168", func_801A0128);
 
-INCLUDE_ASM("asm/ovl/effect_168/nonmatchings/effect_168", func_801A0514);
+EffectTri *func_801A0514(EffectPrimBuild *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
+    if (!(arg0->flags & EFFECT_EMIT_UNK2000)) {
+        arg0->verts = (u32 *)(arg0->stream + 2);
+    }
+    arg0->cursor = (s32 *)((u8 *)arg0->stream + arg0->stream[0]);
+    if (!(arg0->flags & EFFECT_EMIT_UNK1000)) {
+        arg0->unk018 = 0;
+    }
+    gte_SetFarColor(arg0->r, arg0->g, arg0->b);
+    arg0->cursor += 3;
+    return func_801A0128(arg0, arg1, arg2, arg3);
+}
 
 INCLUDE_ASM("asm/ovl/effect_168/nonmatchings/effect_168", func_801A05AC);
 
