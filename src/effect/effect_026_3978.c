@@ -6,6 +6,7 @@
 #include "psxsdk/libc.h"
 #include "effect.h"
 #include "effect/lib/step.h"
+#include "effect/lib/scatter.h"
 #include "effect/lib/entity.h"
 #include "effect/lib/common.h"
 #include "effect/effect_026_3978.h"
@@ -369,7 +370,16 @@ void func_801A4D04(void) {
 
 INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A4D0C);
 
-INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A4DC4);
+void func_801A4DC4(EffectEntity *entity) {
+    effectSlotAnchor0(entity, &entity->pos);
+    entity->pos.vy -= 0x300;
+    effectScatter(entity, 0x180);
+    entity->unk04C = &D_801A5FA4;
+    entity->unk052 = 7;
+    entity->unk054 = -0x200;
+    entity->flags |= EFFECT_FLAG_DONE;
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A4E3C);
 
