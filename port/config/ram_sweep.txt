@@ -1,0 +1,5 @@
+# Differences from a PS1's main RAM that are expected in any room or battle, on top of ram_diff.txt, when nothing has
+# been done to line the two up closer (port/tools/ram_sweep.py). port/scenarios/*.ram_diff.txt explain each in detail.
+
+0x80070D60-0x80077400 # the sound driver: the music plays from its own timer
+0x801D5000-0x801DB800 # a picture of the intro, which is left at another moment

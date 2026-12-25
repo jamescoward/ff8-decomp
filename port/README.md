@@ -185,6 +185,12 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   `port/scenarios/cards.txt` plays a whole game of Triple Triad: `--frame 1800` compares it in the middle of the game,
   with every difference explained. Triple Triad runs at 60 frames a second and sees a button a frame later on the PS1 than
   in the port, so the emulator holds each button a frame earlier there (`PAD_LEAD`). It isn't in CI either.
+- `python3 port/tools/ram_sweep.py --disc DISC.cue --kind field --walk 102-129 165` does the same for many rooms, and
+  `--kind battle 0-6 58-62` for battles, in some 10 to 40 seconds each: one emulator boots once and starts every fixture from a
+  saved state (`port/tools/ram_sweep.lua`). With `--walk` the player comes in through a real entrance and walks, talks and
+  opens the menu at random. Battles are fought with random commands, and the port gets the frames in which the PS1 had
+  its files, as in `reads=`. It prints what differs for each data symbol, without what is known to be harmless, and how to read that is at the
+  top of the script.
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z

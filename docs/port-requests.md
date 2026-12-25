@@ -835,23 +835,23 @@ owner approved `undefined-arg=s5` for this function on 2026-12-23.
 The owner wants to show this stretch in late January 2027 (Phase E of `docs/port-plan.md`). It has 57 battles: 10 on the world
 map around Balamb, and the ones that the rooms and their scripts start in the Fire Cavern, the training centre and
 Dollet. These effects can show there, by the monsters' abilities and what the player can have by then, and each
-still stops at a function with no C (24 December, by running all of them with `soak.py --kind effect`). The battle goes on
+still stops at a function with no C (24 December, by running all of them with `soak.py --kind effect`; the counts are from 25 December). The battle goes on
 without the rest of the effect. `agent/effects-seen.txt` puts them first, in this order:
 
 | Shown by | Effect: functions with no C |
 |---|---|
-| The three Guardian Forces of this stretch | Ifrit 201: 15, Shiva 185: 4, Quezacotl 116: 5 |
+| The three Guardian Forces of this stretch | Ifrit 201: 15, Shiva 185: 1, Quezacotl 116: 5 |
 | Elvoret and the robot, the two bosses at Dollet | 110: 5, 18: 16, 276: 2, 10: 13, 26: 40 |
 | Magic that can be drawn by then | Blizzard 144: 2, Sleep 145: 6, Protect 32: 15, Shell 33: 21 |
-| Monsters around Balamb | Caterchipillar 153: 10 and 154: 18, Bite Bug 234: 9 |
+| Monsters around Balamb | Caterchipillar 153: 10 and 154: 16, Bite Bug 234: 9 |
 | The Fire Cavern | Bomb 179: 9, 180: 12 and 235: 11, Red Bat 152: 13 |
 | The training centre | Grat 168: 13 and 169: 13, Granaldo 19: 32 |
 | Dollet | Geezard 113: 9, Anacondaur 13: 41, the elite soldiers 32 and 33 (above), 106: 14, 111: 4 and 148: 18 |
 | Commands and items | 273: 1, 183: 11, Phoenix Down 5: 21, Scan 40: 135 |
-| Limit breaks | Quistis 71: 25 and 184: 18, Zell 274: 38 and 212: 30, Seifer 200: 43 |
+| Limit breaks | Quistis 71: 25 and 184: 16, Zell 274: 38 and 212: 30, Seifer 200: 43 |
 
 A route from NEW GAME to the comm tower, played as in `port/scenarios/`, showed the summons, 11, 13, 18, 110 and 154 of these.
-With monsters of a higher level, 14, 102 to 105, 142 and 143 can show too. Those two aren't split yet. Siren (95: 199),
+With monsters of a higher level, 14, 102 to 105, 142 and 143 can show too. Those two aren't split yet. Siren (95: 179),
 who can be drawn from Elvoret, can only be summoned at the very end of the stretch.
 
 These already play to their end: Fire (2), Thunder (3), Cure (1), Cura (25), Esuna (24), Blind (121) and Silence (122), and
