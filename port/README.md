@@ -182,6 +182,9 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   end a battle with `pad=`: `OTHER_MARKS` has the function each of those calls once a frame. In the
   menu, `--frame` past the point where it opens compares any of its screens. They are not in CI,
   because which of the two display buffers is in use there changes from run to run.
+  `port/scenarios/cards.txt` plays a whole game of Triple Triad: `--frame 1800` compares it in the middle of the game,
+  with every difference explained. Triple Triad runs at 60 frames a second and sees a button a frame later on the PS1 than
+  in the port, so the emulator holds each button a frame earlier there (`PAD_LEAD`). It isn't in CI either.
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
