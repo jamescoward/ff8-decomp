@@ -121,6 +121,44 @@ They need a PC, the console's BIOS and saves.
 The disc image could sit in private storage, as FF8's does for CI. Captures and converted frames contain game data,
 so they stay private and out of git.
 
+## An agent loop on a real console
+
+The owner's idea (25 December 2026). Once a renderer draws the frames right, making them fast enough is a job with a number
+for a goal, so agents could work on it unattended, with the owner's New 2DS XL as the judge. It comes after the first renderer
+and the first timings on the console, which show whether it is worth building.
+
+One round:
+
+1. Take a fixed set of test frames, such as the ones captured above.
+2. Make one change: smaller textures, fewer draw calls, simpler models.
+3. Run it on the console. Measure the time of the CPU and the GPU, over several runs, and compare the picture with the reference.
+4. Keep the change if it is faster by more than the runs differ among themselves, and the picture holds. Otherwise undo it.
+   Write down what was tried either way, so that no later round tries it again.
+
+What keeps it honest:
+
+- **The time comes from the console.** Azahar's times are only a guide, and a loop would learn the emulator's quirks. Azahar
+  is still good for finding crashes and wrong pictures before a build goes to the console.
+- **Two kinds of change.** Those that don't show may go in by themselves, within a limit on how far the picture may differ.
+  That limit is on the total drift from the reference, not on each step. Cuts that show are saved as pictures from before and
+  after, with the time they save, and the owner chooses. How the game feels isn't a number.
+- **Frames it never sees.** Some scenes are kept back and only timed now and then, so that the gains aren't only for the test set.
+- **Moving scenes too.** Single frames leave out animation and loading, so time those separately.
+
+What it runs on:
+
+- FF8's port has a start: `port/tools/hwrun.py` and `port/runtime/3ds/agent.c`. The console connects to a computer on the same
+  network, takes a run or a new build, sends back frames, sound and its log, and starts itself again under Luma3DS. It has only
+  been tried in Azahar, and starting itself again hasn't been tried at all.
+- ff9-3ds had a hardware harness first (its `docs/hardware-harness.md`), and ours follows it. Credit it.
+- Both are GPL. Write a new one for FFX, or put the FFX port under the GPL too.
+- A cloud session can't reach a console at home. A computer there, such as the owner's Mac, has to run the session or
+  pass the runs on.
+- After a crash somebody has to start the console again by hand. Runs overnight need an answer to that first: a watchdog that
+  ends a hung program, and a loop that stops cleanly when the console no longer answers.
+
+The first step needs no FFX: try `hwrun.py` with FF8 on the console.
+
 ## If the test goes well
 
 - Convert textures, models and movies from the player's own disc, and never ship game files.
