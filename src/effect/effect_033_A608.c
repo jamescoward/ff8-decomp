@@ -10,6 +10,7 @@
 #include "effect/effect_033_8DDC.h"
 #include "effect/effect_033_9844.h"
 #include "effect/lib/drawscript.h"
+#include "effect/lib/pose.h"
 #include "effect/lib/particle.h"
 #include "effect/lib/common.h"
 #include "effect/lib/tables.h"
@@ -56,16 +57,34 @@ void func_801AA928(EffectEntity *entity);
 
 s32 func_801AAD1C(EffectEntity *entity);
 
+static void func_801AA608(EffectEntity *arg0, s32 (*arg1)(EffectEntity *),
+                          EffectPoseModel *arg2, s16 arg3, s16 arg4, s16 arg5);
+
 /**
  * The 0x2EC-byte task func_801AA608 spawns keeps a pose buffer at 0x94, where
  * EffectEntity has an attachment.
  */
 typedef struct {
-    /** 0x00 */ u8 pad00[0x94];
+    /** 0x00 */ u8 pad00[0x74];
+    /** 0x74 */ EffectPoseModel *unk74;
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
+    /** 0x80 */ s16 unk80;
+    /** 0x82 */ s16 unk82;
+    /** 0x84 */ u8 pad84[0x94 - 0x84];
     /** 0x94 */ s32 unk94[0x96];
 } func_801AA8C4_arg0;
 
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AA608);
+static void func_801AA608(EffectEntity *arg0, s32 (*arg1)(EffectEntity *),
+                          EffectPoseModel *arg2, s16 arg3, s16 arg4, s16 arg5) {
+    func_801AA8C4_arg0 *task;
+
+    task = effectSpawnTask(&D_801DF6F4, arg1, sizeof(func_801AA8C4_arg0), arg0);
+    task->unk74 = arg2;
+    task->unk78 = arg3;
+    task->unk80 = arg4;
+    task->unk82 = arg5;
+}
 
 INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AA680);
 
