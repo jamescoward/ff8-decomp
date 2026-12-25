@@ -11,6 +11,7 @@
 #include "effect/lib/common.h"
 #include "effect/effect_026_3978.h"
 #include "effect/effect_026_3834.h"
+#include "effect/effect_026_08C8.h"
 
 static void func_801A4844(EffectEntity *entity);
 
@@ -122,7 +123,19 @@ void func_801A3FD8(EffectEntity *entity) {
     arg0->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A4004);
+void func_801A4004(EffectEntity *entity) {
+    func_801A42D8_arg0 *arg0 = (func_801A42D8_arg0 *)entity;
+
+    entity->unk050 = func_801A08C8(entity->unk024 - 3);
+    arg0->unk30.vx += 0x300;
+    arg0->unk30.vy += 0x300;
+    arg0->unk30.vz += 0x300;
+    if (entity->unk050 >= 0x1000) {
+        entity->unk050 = 0x1000;
+        entity->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+}
 
 void func_801A4094(EffectEntity *entity) {
 }
