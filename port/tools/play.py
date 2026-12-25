@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Play the game on the host program from a route: a list of things to do, each a line.
 
-    play.py --disc DISC [--out DIR] [--card DIR] [--states FILE] [--real-time] [--program FILE] [--psxrel FILE] ROUTE...
-    play.py --disc DISC [--out DIR] [--card DIR] --azahar ROUTE...
+    play.py --disc DISC [--out DIR] [--card DIR] [--scenario FILE] [--states FILE] [--real-time] [--program FILE]
+            [--psxrel FILE] ROUTE...
+    play.py --disc DISC [--out DIR] [--card DIR] [--scenario FILE] --azahar ROUTE...
     play.py --disc DISC.cue [--out DIR] [--card DIR] [--states FILE] --emulator ROUTE...
 
 A route that is "-" is read from standard input, and goes on after a line that fails. Movies and loading take
@@ -15,6 +16,10 @@ The lines:
     hold BUTTONS N      hold them for N vblanks: up down left right cross circle square triangle start select
                         l1 l2 r1 r2, several joined by +
     tap BUTTONS [N]     press and let go, N times
+    touch X Y [X Y]     tap the menu on the lower screen there, in the game's own pixels, 384 by 216. With a second
+                        place, the stylus goes there before it is lifted
+    touch back|log      tap that button below it
+    hand [X Y]          fail unless the menu's hand points there, as func_801F0954 is told. Alone, print the place
     talk N [FIELD|NAME] tap Cross up to N times, but stop when the field or the mode changes, or only once that
                         field or mode is there
     scene N             tap Cross up to N times, until the player can move, a battle starts, or the field or the
@@ -57,6 +62,7 @@ as fast as it can without --real-time. --azahar plays the 3DS program instead, i
 (port/tools/azahar.py): there everything is in DIR/user, and DIR/game.log is the program's log at the end.
 --emulator plays the PS1 game itself, in PCSX-Redux (bash tools/emu/setup.sh), to see whether the port does the
 same. Its memory card is DIR/card.mcd, with --card's saves on it, and its saves are in DIR/bu00 at the end.
+--scenario FILE starts in that fixture (port/scenarios/) in place of the intro.
 --states FILE writes down g_gameState after each line, for play_compare.py.
 Exits with 1 when a line fails or the program stops.
 """
@@ -208,6 +214,8 @@ class Game:
         self.answers, answers = os.pipe()
         command = [os.path.abspath(args.program), "--disc", os.path.abspath(args.disc), "--psxrel",
                    os.path.abspath(args.psxrel), "--software", "--remote", "%d:%d" % (orders, answers)]
+        if args.scenario:
+            command += ["--scenario", os.path.abspath(args.scenario)]
         with open(os.path.join(self.out, "log"), "w") as log:
             self.program = subprocess.Popen(command + ["--no-wait"] * (not args.real_time), cwd=self.out, stdout=log,
                                             stderr=subprocess.STDOUT, pass_fds=(orders, answers))
@@ -228,7 +236,7 @@ class Game:
         server.settimeout(120)
         options = argparse.Namespace(
             disc=[os.path.abspath(args.disc)], program=os.path.join(ROOT, "build", "port", "3ds", "ff8.3dsx"),
-            out=self.out, data=[], scenario=None, replay=None, frames=0, renderer="vulkan", azahar=azahar.AZAHAR)
+            out=self.out, data=[], scenario=args.scenario, replay=None, frames=0, renderer="vulkan", azahar=azahar.AZAHAR)
         user = os.path.join(self.out, "user")
         folder = azahar.make_sd_card(options, user)
         with open(os.path.join(folder, "remote.txt"), "w") as f:
@@ -316,6 +324,19 @@ class Game:
     def hold(self, held, vblanks):
         self.order("pad %x" % held)
         self.run(vblanks)
+
+    def touch(self, *places):
+        """Hold the stylus at the first place, move it to the others, and lift it."""
+        for x, y in places:
+            self.order("touch %d %d" % (x * 5 // 6, y))
+            self.hold(0, 4)
+        self.order("touch -1 -1")
+        self.hold(0, 4)
+
+    def hand(self):
+        """Where the menu's hand points."""
+        self.order("hand")
+        return tuple(map(int, self.answer().split()[1:]))
 
     def read(self, addr, fmt):
         self.order("read %x %d" % (addr, struct.calcsize("<" + fmt)))
@@ -912,6 +933,14 @@ def do(game, line):
             raise Stop("the party is %s" % " ".join(str(c) for c in party))
     elif name == "where":
         where(game)
+    elif name == "touch":
+        game.touch(*({"back": [(50, 228)], "log": [(322, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
+    elif name == "hand":
+        place = game.hand()
+        if not n:
+            print("  the hand is at %d %d" % place)
+        elif place != tuple(n):
+            raise Stop("the hand is at %d %d" % place)
     elif name == "frame":
         game.frame(words[0])
     else:
@@ -968,6 +997,7 @@ def main():
     ap.add_argument("--out", default="build/port/play")
     ap.add_argument("--card")
     ap.add_argument("--states")
+    ap.add_argument("--scenario")
     ap.add_argument("--real-time", action="store_true")
     ap.add_argument("--azahar", action="store_true")
     ap.add_argument("--emulator", action="store_true")

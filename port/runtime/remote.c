@@ -6,6 +6,8 @@
  *
  *   run N            go on for N vblanks with the buttons held so far
  *   pad BUTTONS      hold BUTTONS on pad 1, libetc's PAD* bits
+ *   touch X Y        hold the stylus at that pixel of the lower screen, 320 by 240; -1 -1 lifts it
+ *   hand             say "hand X Y", where the menu's hand points (touch_menu.c)
  *   read ADDR LEN    say LEN bytes of the PS1's main RAM at ADDR, in hexadecimal on one line
  *   frame            say "frame WIDTH HEIGHT", and then the frame shown, 3 bytes for each pixel
  *
@@ -21,6 +23,7 @@
 static const PortRemote *link;
 static unsigned int left; /* vblanks until it stops again */
 static unsigned int held;
+static int touch_x = -1, touch_y = -1;
 
 void port_remote_start(const PortRemote *with) {
     link = with;
@@ -72,6 +75,7 @@ static void send_frame(void) {
 static void take_orders(void) {
     char line[64];
     unsigned int a, b;
+    int x, y;
     snprintf(line, sizeof line, "ok %u\n", port_script_vblank());
     say(line);
     while (link->read_line(line, sizeof line) == 0) {
@@ -80,8 +84,15 @@ static void take_orders(void) {
             return;
         } else if (sscanf(line, "pad %x", &a) == 1) {
             held = a;
+        } else if (sscanf(line, "touch %d %d", &x, &y) == 2) {
+            touch_x = x;
+            touch_y = y;
         } else if (sscanf(line, "read %x %u", &a, &b) == 2) {
             send_ram(a, b);
+        } else if (port_strcmp(line, "hand") == 0) {
+            port_touch_last_hand(&x, &y);
+            snprintf(line, sizeof line, "hand %d %d\n", x, y);
+            say(line);
         } else if (port_strcmp(line, "frame") == 0) {
             send_frame();
         } else {
@@ -89,6 +100,14 @@ static void take_orders(void) {
         }
     }
     plat_exit(0);
+}
+
+void port_remote_touch(int *on, int *x, int *y) {
+    if (touch_x >= 0) {
+        *on = 1;
+        *x = touch_x;
+        *y = touch_y;
+    }
 }
 
 void port_remote_vsync(void) {

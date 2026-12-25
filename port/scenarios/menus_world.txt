@@ -1,0 +1,10 @@
+# The world map with the party of menus.txt and everyone else who can join, for the menus that need it: saving is only
+# allowed here and at save points, and the party can change.
+kind=world
+entrance=0
+vehicle=0
+party1=3
+party2=5
+kit=4
+seed=2
+members=0x3F

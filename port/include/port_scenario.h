@@ -27,6 +27,8 @@ typedef struct {
     int disc;                     /* the disc of the game it is on, 1 to 4 */
     int effect;                   /* battle: the effect to load in place of the actions' own */
     int effect_monsters;          /* battle: 1 to do that for the monsters' actions only */
+    int members;                  /* who has joined besides the party, a bit for each */
+    int menu, menu_arg;           /* field: what the menu button opens, and its argument */
     int movie;                    /* the movie to play where the game plays the opening */
 } PortScenario;
 

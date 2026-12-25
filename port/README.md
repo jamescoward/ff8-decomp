@@ -361,17 +361,36 @@ into 320, line for line. The upper screen keeps the room the menu was opened fro
 other menus show (naming, shops, a save point, the title, lessons) stays on the upper screen.
 
 - In the main menu the stylus moves the game's hand to a line, or to a member of the party where the game asks for one.
-  Lifted there, it confirms, as A does. The other screens have no touch of their own yet.
+  Lifted there, it confirms, as A does.
+- The screens behind it do the same with their rows, entries at the top, pictures and columns. A tap on an entry that a
+  blinking hand was left at goes back first. The arrows of a list with pages turn them, and so does a swipe to the
+  side, 48 pixels or more. The bars and choices in Config, and ON and OFF in Status, are set by touching or dragging
+  along them. Choosing a number (how much to buy, make or exchange) and another member (L and R) needs the buttons.
 - Back, at the foot of the screen, goes back in all of them, as B does. The buttons work as before.
 - Log, beside it, shows the log and the statistics, and hides them again. The log goes to the SD card all the time.
 - Y in the start menu, or `--one-screen` in `run.txt`, turns all of this off: the menu is then on the upper screen,
   and the log on the lower one.
 
-`port/runtime/touch.c` follows the stylus, `port/include/port_touch_menu.h` moves the main menu's cursor, and
+`port/runtime/touch.c` follows the stylus, `port/include/port_touch_menu.h` moves the main menu's cursor,
+`port/runtime/touch_menu.c` that of all the other screens, and
 `port/runtime/3ds/bottom.c` draws the buttons. PSY-Z puts the picture there (`Psyz_3dsSetLowerScreen` and
 `Psyz_3dsHoldUpperScreen`), and the patches at the end of `port/config/patches.txt` connect the game. `--touch
 VBLANK:X,Y` holds the stylus in a scripted run and `--touch VBLANK:off` lifts it, also on the host, whose menus answer
 the same.
+
+`touch_menu.c` has no list of screens. The patches report the hands, the windows and the calls of the few functions that
+move a cursor, for one picture at a time. When the hand isn't at the stylus, the next call returns the row where it
+should be, or the d-pad is pressed for the screens that move the hand themselves. Once it is there, Cross is pressed.
+Places come from where the game puts the hand and its windows. A screen with something else than rows, such as
+columns or a bar, says so in a patch of its own.
+
+`play.py` has `touch` and `hand` lines for this. Two routes go through the screens and fail when the hand isn't where it
+should be, on the host and with `--azahar`. Run them after changing anything here:
+
+```
+python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/menu_touch.route
+python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus_world.txt port/scenarios/save_touch.route
+```
 
 What each function of the game that this hooks into does, from its code, to be checked in the running game:
 
@@ -383,6 +402,22 @@ What each function of the game that this hooks into does, from its code, to be c
 | `func_801F1584` (menumain) | Reads the pad once for each picture, for all the menu's screens, then updates those that are open |
 | `func_801F12FC` (menumain) | Plays a recorded lesson in the menu. Triangle ends it, and Cross turns its pages |
 | `func_801F2458` (menumain) | Updates the main menu: its state is at `0x10`, the line the hand is on at `0x40`, the member at `0x43`, and the two members that change places at `0x30` and `0x31` |
+| `func_801F0954` (menumain) | Puts a hand in the list of those to draw, pointing at a place |
+| `func_801F09C4` (menumain) | The same for a hand that blinks, where an earlier choice was made |
+| `func_801F6768` (menumain) | Moves a cursor up and down among so many rows, and around at the ends |
+| `func_801F6800` (menumain) | The same to the left and right |
+| `func_801F76E0` (menumain) | Moves a cursor left and right among the entries whose bits are set |
+| `func_801F5984` (menumain) | Works out how far to the right each entry of a line starts |
+| `DrawMenuWindow`, `0x801EF9AC` (menumain) | Draws a window's frame |
+| `func_801EFBB4` (menumain) | Draws the rows of a list with pages, also while they turn |
+| `func_801E49FC` (menuitem) | Puts the hand at one of the Guardian Forces an item is for, in two columns |
+| `func_801E592C` (menugf) | Puts the hand at one of the Guardian Forces' pictures, in two lines of eight |
+| `func_801E5800` (menupty), `func_801E7854` and `func_801E78BC` (menupty2) | Put the hand at a member, among the three who fight or the others |
+| `renderAbilityEntry`, `0x801E66F0` (menujnc2) | Puts the hand at a stat, on the left or the right |
+| `func_801E5D28` (menusts) | Moves the hand among the limit breaks, or the two rows with ON and OFF |
+| `func_801E59F8` (menucfg) | Updates Config: state 3 is the list, 7 gives the buttons their meaning until START |
+| `DrawHandPointer`, `0x801E2CE8`, and `DrawHandPointerAtMemoryCardBlock`, `0x801E2D78` (menusav) | Put the hand at a memory card, and at one of its blocks |
+| `func_801E5E90` (menushop), `func_801E6748` (menuext) and `magicMenuUpdate`, `0x801E6FDC` (menumgc) | Update a shop, the making of things, and the magic screen. A number is chosen in state 12, 41 and `0x3F` |
 
 ### Running it in the emulator
 
