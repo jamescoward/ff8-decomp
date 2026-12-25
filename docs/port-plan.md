@@ -639,6 +639,10 @@ the ones the story needs in the summary.
    transition, or are a room's first one, at 34 to 60 ms: it decodes the room's textures as the fade begins. A door takes
    2.2 seconds. The files are there after 0.3, and the rest is the game's own fade of 128 vblanks, as on the PS1.
    Free memory stays the same from the second minute on.
+   Of the 72 places where the world map can be entered, on foot, timed in Azahar on 25 December, two were too slow: entrances
+   13 and 21, with 34 and 36 ms a picture. Finding the ground under a point tries every polygon of a block of the map, and there it
+   has very many. The port leaves the ones beside the point without the GTE now (`port/include/port_world.h`), and they take 20
+   and 16 ms. All 72 look as they do in the software renderer.
    The pictures of 295 of disc 1's 296 rooms that start, two frames each, have at most 0.9% of their pixels more than one
    colour step from the software renderer's, and most under 0.1%. The one left, 324, goes to Game Over when started alone,
    on the PS1 too, as the clock of the escape is at zero, and its fade through copies of the picture gathers rounding.

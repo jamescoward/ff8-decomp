@@ -296,3 +296,7 @@ src/menu/menumgc/menumgc.c | if (inputRepeat & (PADL1 | if (inputRepeat & port_t
 src/menu/menumgc/menumgc.c | if (inputNew & (PADL1 | if (inputNew & port_touch_sides(PADL1 | 4
 src/menu/menututo/menututo.c | if (buttons & (PADL1 | if (buttons & port_touch_sides(PADL1 | 1
 src/menu/menuitem/entity_naming.c | if (cfgFlags & PADL1) { | if (cfgFlags & port_touch_sides(PADL1)) { | 2
+
+# The ground under a point on the world map: leave the polygons beside it without the GTE (port_world.h).
+src/world/we_object10.c | #ifdef NON_MATCHING\ns32 func_800BF024(WorldBlockPolygon *cand, | #include "port_world.h"\n#ifdef NON_MATCHING\ns32 func_800BF024(WorldBlockPolygon *cand, | 1
+src/world/we_object10.c |     s32 res;\n\n    work.vx = point->vx - v2->vx; |     s32 res;\n\n    if (port_world_outside(point, v0, v1, v2)) {\n        return 0;\n    }\n    work.vx = point->vx - v2->vx; | 1
