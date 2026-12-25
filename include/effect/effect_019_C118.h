@@ -24,6 +24,13 @@ typedef struct {
 
 extern D_801AF23C_Struct *D_801AF23C;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0xA4];
+    /** 0xA4 */ s16 unkA4;
+} D_801E2340_Struct;
+
+extern D_801E2340_Struct D_801E2340;
+
 extern u8 *D_801D8850;
 
 extern u8 D_801AF240[];
