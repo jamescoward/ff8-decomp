@@ -1,0 +1,9 @@
+# Like menus.txt, but the menu button opens a shop. Its number is the field shops' own, menu_arg=0 is Timber's pet shop.
+kind=field
+field=145
+party1=3
+party2=5
+kit=4
+seed=2
+menu=23
+menu_arg=0

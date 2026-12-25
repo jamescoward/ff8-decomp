@@ -24,6 +24,9 @@
  *                   break, at the level level= gives (1 to 100, 40 if it isn't there), with commands and spells
  *                   that go by seed=. The third character is hurt enough for a limit break
  *   members=N       field, world: the characters who have joined, a bit for each by id, besides the party
+ *   abilities=1     the first Guardian Force has learned 20 of the abilities in the main menu's Ability line, and
+ *                   nothing else
+ *   seed_rank=N     Squall is a SeeD of that rank, 1 to 31
  *   menu=N menu_arg=N
  *                   field: the menu that the menu button opens in place of the main one, and its argument, as
  *                   MenuId and the MENU_ALLOW_* flags in include/menu.h have them. menu=0 menu_arg=1 can save
@@ -59,7 +62,7 @@ PortScenario port_scenario = {
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
-    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
+    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
 };
 
 #define MAX_READS 512
@@ -91,7 +94,8 @@ static const struct {
     {"disc", &port_scenario.disc},         {"effect", &port_scenario.effect},
     {"effect_monsters", &port_scenario.effect_monsters},
     {"members", &port_scenario.members},   {"menu", &port_scenario.menu},
-    {"menu_arg", &port_scenario.menu_arg},
+    {"menu_arg", &port_scenario.menu_arg}, {"abilities", &port_scenario.abilities},
+    {"seed_rank", &port_scenario.seed_rank},
 };
 
 /* A whole decimal or 0x number, with an optional minus sign. Returns 0 when s isn't one. */

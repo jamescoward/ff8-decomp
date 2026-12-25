@@ -1,0 +1,9 @@
+# Like menus.txt, but the menu button opens the screen that gives Squall his name.
+kind=field
+field=145
+party1=3
+party2=5
+kit=4
+seed=2
+menu=2
+menu_arg=0

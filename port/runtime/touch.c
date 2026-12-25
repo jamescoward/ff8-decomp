@@ -119,18 +119,23 @@ int port_touch_back(void) {
     return pressed;
 }
 
-/* The main menu and the screens opened from it go to the lower screen; naming, shops, saving at a save point, the
- * title and the lessons come with a menu number of their own and stay on the upper one. */
-void port_menu_coming(int menu) {
-    if (port_touch_on && menu == 0) {
+int port_touch_lesson(void) {
+    int x, y, pressed = port_touch_back();
+    return port_touch_picture(&x, &y) == PORT_TOUCH_TAP ? pressed | 0x0040 : pressed;
+}
+
+/* All menus go to the lower screen: the main one, and naming, shops, saving at a save point, the title and the lessons. */
+void port_menu_coming(void) {
+    if (port_touch_on) {
         port_bottom.still = 1;
         plat_bottom_changed();
     }
 }
 
-void port_menu_open(int menu) {
-    if (port_touch_on && menu == 0) {
-        port_bottom.still = port_bottom.menu = 1;
+void port_menu_open(int behind) {
+    if (port_touch_on) {
+        port_bottom.still = behind;
+        port_bottom.menu = 1;
         plat_bottom_changed();
     }
 }

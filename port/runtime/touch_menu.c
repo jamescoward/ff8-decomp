@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
  * Touch in all the menu's screens at once (docs/touch-ui-research.md). The screens share one pad reading, one
- * pointing hand and two functions that move a cursor, and draw their windows with one function. The patches in
+ * pointing hand and three functions that move a cursor, and draw their windows with one function. The patches in
  * port/config/patches.txt report all of these here, for one picture at a time. Before the next one is made,
  * port_touch_menu_frame compares the hand's place with the stylus's. It moves the cursor, or presses the d-pad
  * where a screen moves its cursor itself, until the hand points at what the stylus is on, and then presses the button
@@ -23,14 +23,20 @@ enum { UP = 0x1000, RIGHT = 0x2000, DOWN = 0x4000, LEFT = 0x8000, CROSS = 0x40, 
 /* A label starts a little left of the hand's place, in half the space between it and the one before. */
 #define LABEL_LEFT 6
 #define MAX_LABELS 35
+#define MAX_PLACES 8
+#define PLACE_W 60 /* how far a choice reaches when no other is beside it */
 /* The hand's picture is this far left of its place, on the window's frame. */
 #define HAND_W 26
 #define GOAL_FRAMES 60 /* then a touch the hand can't get to is forgotten */
 #define BACK_FRAMES 15 /* after going back once, before going back again */
-#define NO_HAND 12      /* pictures without a hand after which a tap is for a message, or a page without choices */
+#define MAX_BACK 2
+#define NO_HAND 12 /* pictures without a hand after which a tap is for a message, or a page without choices */
 
 /* A row's values start so far left of the place that stands for the first. */
 #define VALUE_LEFT 24
+/* So many pixels of dragging for each press while a number is chosen. */
+#define NUMBER_ACROSS 6
+#define NUMBER_DOWN 24
 #define ARROW_W 24
 #define ARROW_H 10
 #define HELP_H 26 /* the line of help is drawn as a list with pages is, but has none */
@@ -65,10 +71,13 @@ static struct {
     Window windows[32];
     int nlabels, last_nlabels;
     short label_x[MAX_LABELS + 1], last_label_x[MAX_LABELS + 1]; /* from the first label, and then their end */
+    int nplaces;
+    Place places[MAX_PLACES]; /* of the hand for each choice, where they aren't in a line */
     int column, row; /* the distances between the hand's columns and rows, or 0 when the screen hasn't told */
     int side_arrows;
     int values, value;           /* how many values the row has, and which it is at */
     int first_value, last_value; /* where those are, from the hand */
+    int number;                  /* one is being chosen with the d-pad, and there is no hand */
     int skip;
     int claimed;
 } seen, shown; /* the picture on the way, and the last whole one */
@@ -78,6 +87,7 @@ static struct {
     int on, confirm, age;
     int x, y;
     int first, moved; /* the row the cursor was on, and whether this has moved it */
+    int backs;        /* how often it went back, */
     int went_back;    /* and for how long the screen has had time to follow */
     int set, value;      /* the value of a row has been changed, and was this before */
     int pressed, waited; /* the button of the d-pad pressed last, and for how long nothing has come of it */
@@ -112,6 +122,14 @@ void port_touch_labels(const short *x, int count) {
     if (count <= MAX_LABELS) {
         seen.last_nlabels = count;
         memcpy(seen.last_label_x, x, (count + 1) * sizeof *x);
+    }
+}
+
+void port_touch_place(int choice, int x, int y) {
+    if (choice >= 0 && choice < MAX_PLACES) {
+        seen.places[choice].x = x;
+        seen.places[choice].y = y;
+        seen.nplaces = choice + 1 > seen.nplaces ? choice + 1 : seen.nplaces;
     }
 }
 
@@ -161,6 +179,10 @@ void port_touch_cells(int column, int row) {
 
 void port_touch_side_arrows(void) {
     seen.side_arrows = 1;
+}
+
+void port_touch_number(void) {
+    seen.number = 1;
 }
 
 void port_touch_values(int count, int at, int first, int last) {
@@ -311,6 +333,27 @@ static int at_label(void) {
     return 0;
 }
 
+/* The choice nearest to the left of the stylus in its line. */
+static int at_place(void) {
+    int i, found = -1;
+    for (i = 0; i < seen.nplaces; i++) {
+        const Place *p = &seen.places[i];
+        if (goal.x >= p->x - HAND_W && goal.x < p->x + PLACE_W && goal.y >= p->y - 2 && goal.y < p->y + USUAL_PITCH + 1 &&
+            (found < 0 || p->x > seen.places[found].x)) {
+            found = i;
+        }
+    }
+    if (found == seen.list.at) {
+        return 1;
+    }
+    if (found < 0) {
+        miss();
+    } else {
+        move_to(found);
+    }
+    return 0;
+}
+
 static int rows_away(int pitch) {
     int away = below_hand() + pitch / 2;
     return away >= 0 ? away / pitch : -((pitch - 1 - away) / pitch);
@@ -412,6 +455,9 @@ static int set_value(void) {
 /* The button to press for this picture. */
 static int follow(void) {
     int away, arrived;
+    if (seen.list.moved) {
+        return 0; /* some screens draw the hand where it was in this picture, and at the new row in the next */
+    }
     if (!seen.hands) {
         if (goal.confirm && !goal.went_back && without_hand >= NO_HAND) {
             goal.on = 0;
@@ -424,10 +470,11 @@ static int follow(void) {
         if (goal.went_back && ++goal.went_back < BACK_FRAMES) {
             return 0;
         }
-        if (goal.confirm) {
+        if (goal.confirm && goal.backs < MAX_BACK) {
             for (i = 0; i < seen.nparked; i++) {
                 if (window_of(seen.parked[i]) && in_window_of(seen.parked[i])) {
                     goal.went_back = 1;
+                    goal.backs++;
                     return TRIANGLE;
                 }
             }
@@ -439,6 +486,8 @@ static int follow(void) {
     }
     if (seen.hands > 1) { /* at all of them */
         arrived = 1;
+    } else if (seen.list.kind == LABELS && seen.nplaces) {
+        arrived = at_place();
     } else if (seen.list.kind == LABELS || (seen.list.kind == NO_LIST && seen.nlabels)) {
         arrived = at_label();
     } else {
@@ -474,7 +523,44 @@ static int follow(void) {
 int port_touch_can_swipe(int x, int y) {
     const Window *w = window_at(x, y);
     /* Without a hand it is a page to read, which has others beside it. */
-    return (w && w->pages) || shown.column || shown.side_arrows || (!shown.hands && !shown.claimed);
+    return (w && w->pages) || shown.column || shown.side_arrows || (!shown.hands && !shown.claimed && !shown.number);
+}
+
+/* A number changes with the d-pad: left and right by 1, up and down by 10. Dragging does the same, and a tap on its
+ * window confirms. */
+static int choose_number(int touch, int x, int y) {
+    static int dragging, dragged, from_x, from_y;
+    int i = 0, across, down;
+    if (touch == PORT_TOUCH_TAP) {
+        const int tap = dragging && !dragged;
+        dragging = 0;
+        while (i < shown.nwindows && shown.windows[i].h <= HELP_H) {
+            i++; /* the lines at the top. The number's window is on top of all the others */
+        }
+        return tap && i < shown.nwindows && inside(&shown.windows[i], x, y) ? CROSS : 0;
+    }
+    if (touch == PORT_TOUCH_NONE || !dragging) {
+        dragging = touch == PORT_TOUCH_HELD;
+        dragged = 0;
+        from_x = x;
+        from_y = y;
+        return 0;
+    }
+    across = x - from_x;
+    down = y - from_y;
+    if (abs(across) >= NUMBER_ACROSS && abs(across) >= abs(down)) {
+        dragged = 1;
+        from_x += across > 0 ? NUMBER_ACROSS : -NUMBER_ACROSS;
+        from_y = y;
+        return across > 0 ? RIGHT : LEFT;
+    }
+    if (abs(down) >= NUMBER_DOWN) {
+        dragged = 1;
+        from_y += down > 0 ? NUMBER_DOWN : -NUMBER_DOWN;
+        from_x = x;
+        return down > 0 ? DOWN : UP;
+    }
+    return 0;
 }
 
 static int decide(int buttons) {
@@ -484,6 +570,10 @@ static int decide(int buttons) {
         return way < 0 ? RIGHT : LEFT; /* the pages follow the stylus */
     }
     touch = port_touch_picture(&x, &y);
+    if (shown.number) {
+        goal.on = 0;
+        return choose_number(touch, x, y);
+    }
     if (touch == PORT_TOUCH_HELD && refused && abs(x - refused_x) < 4 && abs(y - refused_y) < 4) {
         return 0;
     }
@@ -525,14 +615,15 @@ void port_touch_menu_frame(unsigned short *repeat, unsigned short *fresh) {
     want.on = 0;
     if (seen.list.kind == NO_LIST && seen.last_list.kind != NO_LIST) { /* the hand is drawn before the cursor moves */
         seen.list = seen.last_list;
-        seen.hands *= !seen.list.moved; /* and is still at the old row in this picture */
     }
     if (seen.hands) {
         still = same(last_hand, seen.hand) ? still + 1 : 0;
         last_hand = seen.hand;
         without_hand = 0;
-        learn_rows();
-    } else if (!seen.list.moved) {
+        if (!seen.list.moved) {
+            learn_rows();
+        }
+    } else {
         without_hand++;
     }
     if (press || seen.claimed) {

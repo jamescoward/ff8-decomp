@@ -291,16 +291,20 @@ Step 1 of the suggested order is built (24 December 2026): see "The menu on the 
 [port/README.md](../port/README.md). The field and the world map do fade out before `RunMenu`, so the picture for the upper
 screen is kept from where they decide to leave for the menu.
 
-Step 2, and step 3 for the screens opened from the main menu (25 December 2026): their rows, entries at the top, pages,
-pictures and columns answer to the stylus. It turned out simpler than expected above. Nearly all the screens move
-their cursors with three shared functions (`func_801F6768`, `func_801F6800`, `func_801F76E0`), so a tap can put the
-cursor on its row at once, and walking the hand with the d-pad is left to the few that don't. One file serves them all
-(`port/runtime/touch_menu.c`), and a screen only has to say what is unusual about it.
+Steps 2 and 3 (25 December 2026): the rows, entries at the top, pages, pictures and columns of all menus answer to the
+stylus. It turned out simpler than expected above. Nearly all the screens move their cursors with three shared
+functions (`func_801F6768`, `func_801F6800`, `func_801F76E0`), so a tap can put the cursor on its row at once, and
+walking the hand with the d-pad is left to the few that don't. One file serves them all (`port/runtime/touch_menu.c`),
+and a screen only has to say what is unusual about it.
 
 | Screen | Touch |
 |---|---|
-| Items, magic, junction, Guardian Forces, status, config, saving, cards, tutorial | Everything but the two below |
+| Items, magic, junction, Guardian Forces, abilities, status, switch, config, saving, cards, tutorial | Everything but the last line |
+| Shops, the junk shop, naming, save points, the party and its junctions, the title, lessons | Everything; they are on the lower screen too |
+| Exchanging magic, making things, shops | Choosing a number is dragging across or up and down it, and a tap confirms |
 | Any of them | Another member (L and R) needs the buttons |
-| Exchanging magic, making things, shops | Choosing a number needs the buttons |
+
+What comes next is step 4 of the order, Triple Triad. One thing is left in the menus: a way to change the member by
+touch, which has no place of its own on the game's screens.
 
 Still open: **is the squeezed menu text good enough?** Only the prototype on the owner's console can answer this.
