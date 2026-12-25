@@ -449,6 +449,11 @@ hand and the console starts itself again reliably. The console stays at home on 
 - To build: the program for the home computer with a limit on the time of each run, a note to the owner when the console no
   longer answers (after a crash somebody has to start it again), the session's side (`hwrun.py --remote` or similar), the
   build, console and time in every result, and clearing out old jobs. Jobs hold game data, so they stay in the private storage.
+- The home computer is the owner's MacBook (M1 Max), switched on when it's needed and not always. So jobs have to wait, for days if
+  need be, and a session must not sit waiting for one: it leaves the job, ends, and a later one reads the result.
+  The program keeps the Mac awake while it has jobs (`caffeinate`; it has to be plugged in with the lid open), and needs only
+  macOS and Python 3, with no build tools. Builds are made in the cloud. The permuter may run on the same Mac, but not
+  while a run is being timed.
 - First use: the speed track's own checks. Then smoother battles, with agents trying changes against the frame time.
 
 ## Phase E: a game that plays from start to finish
