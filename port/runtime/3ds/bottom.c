@@ -35,14 +35,14 @@ static void fill(int x, int y, int w, int h, u16 colour) {
     }
 }
 
-/* The letters of libctru's console, 8 by 8, at twice their size. */
-static void write_text(int x, int y, const char *text, u16 colour) {
+/* The letters of libctru's console, 8 by 8, size times as large. */
+static void write_text(int x, int y, const char *text, int size, u16 colour) {
     const u8 *font = consoleGetDefault()->font.gfx;
     int i, j;
-    for (; *text; text++, x += 16) {
-        for (j = 0; j < 16; j++) {
-            for (i = 0; i < 16; i++) {
-                if (font[(u8)*text * 8 + j / 2] & 0x80 >> i / 2) {
+    for (; *text; text++, x += 8 * size) {
+        for (j = 0; j < 8 * size; j++) {
+            for (i = 0; i < 8 * size; i++) {
+                if (font[(u8)*text * 8 + j / size] & 0x80 >> i / size) {
                     strip[y + j][x + i] = colour;
                 }
             }
@@ -50,20 +50,47 @@ static void write_text(int x, int y, const char *text, u16 colour) {
     }
 }
 
-static void draw_button(int button, const char *text) {
-    int width, x = port_bottom_button_x(button, &width);
+/* A button as the game has drawn it, or, before its first menu, a plain one. */
+static void draw_button(int button, const char *text, int size) {
     const int pressed = port_bottom.pressed == button;
+    const u16 *drawn_strip = port_bottom_strip(port_bottom.log, pressed);
+    int j, width, x = port_bottom_button_x(button, &width);
+    if (drawn_strip) {
+        for (j = 0; j < STRIP_H; j++) {
+            memcpy(&strip[j][x], &drawn_strip[j * PORT_STRIP_W + x], width * sizeof **strip);
+        }
+        return;
+    }
     fill(x, 1, width, STRIP_H - 2, RGB(20, 20, 20));
     fill(x + 1, 2, width - 2, STRIP_H - 4, pressed ? RGB(20, 20, 20) : RGB(7, 7, 8));
-    write_text(x + (width - 16 * (int)strlen(text)) / 2, 4, text, pressed ? RGB(0, 0, 0) : RGB(28, 28, 28));
+    write_text(x + (width - 8 * size * (int)strlen(text)) / 2, STRIP_H / 2 - 4 * size, text, size,
+               pressed ? RGB(0, 0, 0) : RGB(28, 28, 28));
+}
+
+/* An arrow to the left or the right, on a button like the others, in the colours of the game's letters: white or
+ * yellow, with a dark edge below. */
+static void draw_arrow(int button) {
+    const u16 colour = port_bottom.pressed == button ? RGB(30, 30, 4) : RGB(28, 28, 28);
+    int i, edge, width, x = port_bottom_button_x(button, &width);
+    draw_button(button, "", 1);
+    for (edge = 1; edge >= 0; edge--) {
+        for (i = 0; i < 6; i++) {
+            fill(x + width / 2 + (button == PORT_BUTTON_L ? i - 3 : 2 - i) + edge, STRIP_H / 2 - 1 - i + edge, 1, 2 * i + 2,
+                 edge ? RGB(4, 4, 4) : colour);
+        }
+    }
 }
 
 static void draw_strip(void) {
     memset(strip, 0, sizeof strip);
     if (port_bottom.menu && !port_bottom.log) {
-        draw_button(PORT_BUTTON_BACK, "Back");
+        draw_button(PORT_BUTTON_BACK, "Back", 2);
+        if (port_bottom.sides) {
+            draw_arrow(PORT_BUTTON_L);
+            draw_arrow(PORT_BUTTON_R);
+        }
     }
-    draw_button(PORT_BUTTON_LOG, port_bottom.log ? "Close" : "Log");
+    draw_button(PORT_BUTTON_LOG, port_bottom.log ? "Close" : "Log", 1);
 }
 
 /* The log's picture, with the strip in its place, to the buffer that isn't on the screen. */

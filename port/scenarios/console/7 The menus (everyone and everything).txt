@@ -1,0 +1,14 @@
+# For the menus and their touch: a room of Balamb Garden, with everyone who can join, every GF, item and spell, and the
+# abilities that make things. The party can change, and saving isn't possible, so that no save of the player's is lost.
+kind=field
+field=145
+party1=3
+party2=5
+members=0x3F
+kit=4
+abilities=1
+cards=2
+seed_rank=5
+seed=2
+menu=0
+menu_arg=2

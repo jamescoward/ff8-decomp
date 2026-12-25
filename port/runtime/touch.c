@@ -24,19 +24,51 @@ enum { NOTHING, PICTURE, BUTTONS }; /* then the button's number */
 
 static int down, began, at_x, at_y;
 static int from_x, from_y;
-static int tapped, tap_age, back, swiped;
+static int tapped, tap_age, back, side, swiped;
 
 /* So many pixels to one side, and at most half as many up or down, turn a page. */
 #define SWIPE 48
 
 int port_bottom_button_x(int button, int *width) {
-    static const short place[PORT_BUTTON_COUNT][2] = {{4, 96}, {220, 96}};
+    static const short place[PORT_BUTTON_COUNT][2] = {{4, 96}, {108, 44}, {160, 44}, {264, 52}};
     *width = place[button][1];
     return place[button][0];
 }
 
+/* What the game draws for them. The arrows are the platform's, since the game's letters have none that fit. Log is for
+ * tests, so it is small and dark. */
+#define BRIGHT 0x1000
+#define PRESSED 0x1400
+#define DARK 0x900
+static const PortStripButton strip_buttons[] = {
+    {0, 4, 1, 96, 22, "Back", BRIGHT, 0},   {0, 108, 1, 44, 22, "", BRIGHT, 0},
+    {0, 160, 1, 44, 22, "", BRIGHT, 0},     {0, 264, 4, 52, 18, "Log", DARK, 0},
+    {1, 4, 1, 96, 22, "Back", PRESSED, 1},  {1, 108, 1, 44, 22, "", PRESSED, 1},
+    {1, 160, 1, 44, 22, "", PRESSED, 1},    {1, 264, 4, 52, 18, "Log", BRIGHT, 1},
+    {2, 264, 4, 52, 18, "Close", BRIGHT, 0}, {3, 264, 4, 52, 18, "Close", PRESSED, 1},
+};
+static unsigned short strip_pixels[PORT_STRIP_ROWS * PORT_STRIP_H * PORT_STRIP_W];
+
+const PortStripButton *port_strip_buttons(int *count, unsigned short **pixels) {
+    *count = sizeof strip_buttons / sizeof *strip_buttons;
+    *pixels = strip_pixels;
+    return port_touch_on && !port_bottom.styled ? strip_buttons : NULL;
+}
+
+void port_strip_drawn(void) {
+    port_bottom.styled = 1;
+    plat_bottom_changed();
+}
+
+const unsigned short *port_bottom_strip(int log, int pressed) {
+    return port_bottom.styled ? strip_pixels + ((log ? 2 : 0) + (pressed ? 1 : 0)) * PORT_STRIP_H * PORT_STRIP_W : NULL;
+}
+
 static int shown(int button) {
-    return button != PORT_BUTTON_BACK || (port_bottom.menu && !port_bottom.log);
+    if (button == PORT_BUTTON_LOG) {
+        return 1;
+    }
+    return port_bottom.menu && !port_bottom.log && (button == PORT_BUTTON_BACK || port_bottom.sides);
 }
 
 static int find(int x, int y) {
@@ -54,6 +86,7 @@ static int find(int x, int y) {
 }
 
 void port_touch_vsync(int held, int x, int y) {
+    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Log"};
     int target;
     if (!port_touch_on) {
         return;
@@ -84,12 +117,15 @@ void port_touch_vsync(int held, int x, int y) {
             tap_age = 0;
         } else if (began == BUTTONS + PORT_BUTTON_BACK) {
             back = 1;
+        } else if (began == BUTTONS + PORT_BUTTON_L) {
+            side = 0x0004; /* L1 */
+        } else if (began == BUTTONS + PORT_BUTTON_R) {
+            side = 0x0008; /* R1 */
         } else if (began == BUTTONS + PORT_BUTTON_LOG) {
             port_bottom.log = !port_bottom.log;
         }
         if (began != NOTHING) {
-            port_log("touch: %s at %d,%d\n", began == PICTURE ? "the menu" : began == BUTTONS ? "Back" : "Log", at_x,
-                     at_y);
+            port_log("touch: %s at %d,%d\n", began == PICTURE ? "the menu" : names[began - BUTTONS], at_x, at_y);
         }
     }
     down = held;
@@ -113,24 +149,35 @@ int port_touch_swipe(int *x, int *y) {
     return way;
 }
 
+int port_touch_side_pressed(void) {
+    int pressed = side;
+    side = 0;
+    return pressed;
+}
+
 int port_touch_back(void) {
     int pressed = back ? 0x0010 : 0; /* Triangle, which goes back */
     back = 0;
     return pressed;
 }
 
-/* The main menu and the screens opened from it go to the lower screen; naming, shops, saving at a save point, the
- * title and the lessons come with a menu number of their own and stay on the upper one. */
-void port_menu_coming(int menu) {
-    if (port_touch_on && menu == 0) {
+int port_touch_lesson(void) {
+    int x, y, pressed = port_touch_back();
+    return port_touch_picture(&x, &y) == PORT_TOUCH_TAP ? pressed | 0x0040 : pressed;
+}
+
+/* All menus go to the lower screen: the main one, and naming, shops, saving at a save point, the title and the lessons. */
+void port_menu_coming(void) {
+    if (port_touch_on) {
         port_bottom.still = 1;
         plat_bottom_changed();
     }
 }
 
-void port_menu_open(int menu) {
-    if (port_touch_on && menu == 0) {
-        port_bottom.still = port_bottom.menu = 1;
+void port_menu_open(int behind) {
+    if (port_touch_on) {
+        port_bottom.still = behind;
+        port_bottom.menu = 1;
         plat_bottom_changed();
     }
 }
@@ -138,7 +185,8 @@ void port_menu_open(int menu) {
 void port_menu_close(void) {
     if (port_bottom.menu) {
         port_bottom.still = port_bottom.menu = 0;
-        tapped = back = swiped = 0;
+        port_bottom.sides = 0;
+        tapped = back = side = swiped = 0;
         began = NOTHING;
         plat_bottom_changed();
     }

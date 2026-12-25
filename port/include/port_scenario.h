@@ -29,6 +29,9 @@ typedef struct {
     int effect_monsters;          /* battle: 1 to do that for the monsters' actions only */
     int members;                  /* who has joined besides the party, a bit for each */
     int menu, menu_arg;           /* field: what the menu button opens, and its argument */
+    int abilities;                /* 1 when a Guardian Force has learned the menu's abilities */
+    int seed_rank;                /* Squall's as a SeeD */
+    int cards;                    /* how many of each common card */
     int movie;                    /* the movie to play where the game plays the opening */
 } PortScenario;
 

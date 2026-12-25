@@ -31,4 +31,67 @@ wait 100
 hand 132 100
 touch back
 wait 200
+# The party: one of the others for a member, and then the other way round.
+touch 300 102
+wait 200
+touch 60 140
+wait 60
+hand 38 126
+touch 263 90
+wait 60
+frame party1
+touch 225 90
+wait 60
+touch 60 190
+wait 60
+frame party2
+touch back
+wait 60
+touch back
+wait 200
+# Making spells from an item on the eleventh page for a member who has room for them: how many, by dragging.
+touch 300 88
+wait 200
+touch 60 136
+wait 200
+touch 185 211
+wait 40
+touch 185 211
+wait 40
+touch 185 211
+wait 40
+touch 185 211
+wait 40
+touch 185 211
+wait 40
+touch 185 211
+wait 40
+touch 185 211
+wait 40
+touch 185 211
+wait 40
+touch 185 211
+wait 40
+touch 185 211
+wait 40
+hand 39 65
+touch 60 72
+wait 60
+hand 200 66
+touch 250 85
+wait 60
+frame many
+touch 100 120 160 120
+wait 30
+frame more
+touch 200 120
+wait 100
+hand 200 79
+frame made
+touch back
+wait 100
+touch back
+wait 100
+touch back
+wait 200
 where

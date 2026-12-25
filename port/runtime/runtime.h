@@ -248,21 +248,28 @@ extern int port_touch_on;
 #define PORT_BOTTOM_H 240
 /* The game's menu is above this line, and the port's buttons below it. */
 #define PORT_BOTTOM_STRIP 216
-enum { PORT_BUTTON_BACK, PORT_BUTTON_LOG, PORT_BUTTON_COUNT };
+enum { PORT_BUTTON_BACK, PORT_BUTTON_L, PORT_BUTTON_R, PORT_BUTTON_LOG, PORT_BUTTON_COUNT };
 
 /* What the platform shows there. */
 typedef struct {
     int still;   /* the upper screen keeps the room the menu is opened from, dimmed */
     int menu;    /* the game's menu, and Back */
+    int sides;   /* the arrows that press L and R, where the menu uses those */
+    int styled;  /* the game has drawn the buttons (port_bottom_strip) */
     int log;     /* the log and the statistics in place of all that, until Log is touched again */
     int pressed; /* the button under the stylus, or -1 */
 } PortBottom;
 extern PortBottom port_bottom;
 
+/* The buttons as the game has drawn them, or NULL before the first menu: a row with them, one with them pressed, and the
+ * same two for Log while the log shows. */
+const unsigned short *port_bottom_strip(int log, int pressed);
 /* Where a button is in the strip: its left edge and its width. */
 int port_bottom_button_x(int button, int *width);
 /* The platform tells of the stylus after each vblank. It then draws port_bottom. */
 void port_touch_vsync(int held, int x, int y);
+/* L1 or R1 once after a tap on its arrow, else 0. */
+int port_touch_side_pressed(void);
 /* Whether a swipe that starts at that place of the menu's picture turns a page. */
 int port_touch_can_swipe(int x, int y);
 /* Where the menu's hand pointed last (touch_menu.c). */

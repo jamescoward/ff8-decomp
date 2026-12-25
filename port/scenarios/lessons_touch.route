@@ -1,0 +1,23 @@
+# The tutorial by touch: play.py --scenario port/scenarios/menu_lessons.txt port/scenarios/lessons_touch.route
+wait 60
+tap circle
+wait 200
+hand 34 62
+# The test: beside the answers there is nothing. No first, then Yes and the first two questions.
+touch 60 134
+wait 200
+hand 44 131
+touch 220 136
+wait 40
+touch 100 136
+wait 150
+hand 34 122
+touch 60 134
+wait 200
+touch 50 136
+wait 150
+touch 50 136
+wait 60
+touch 100 136
+wait 60
+frame question3

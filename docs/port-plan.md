@@ -437,6 +437,25 @@ switched off:
 If that works, the world map is next. 60 is for later: on the averages of the first console test there is hardly any
 time left for it on the world map and in battles.
 
+**A console that cloud sessions can use** (the owner's idea, 25 December 2026), once the owner has tried `port/tools/hwrun.py` by
+hand and the console starts itself again reliably. The console stays at home on its charger, and a computer there passes jobs on:
+
+- A session puts a job in the private storage: a build, its `psxrel.bin`, a fixture or route, and the `hwrun.py` options.
+- A small program on the home computer looks for jobs, runs them one at a time through `hwrun.py`, and puts the log, the
+  frames, the sound and the outcome back. The session waits for them there.
+- The home computer only makes connections out, so nothing at home can be reached from outside. A job is data and never a
+  command: the program accepts a fixed list of options, checks their values, and runs nothing else that a job names. Builds go only to
+  the console. It gets storage keys of its own that reach nothing but the mailbox.
+- To build: the program for the home computer with a limit on the time of each run, a note to the owner when the console no
+  longer answers (after a crash somebody has to start it again), the session's side (`hwrun.py --remote` or similar), the
+  build, console and time in every result, and clearing out old jobs. Jobs hold game data, so they stay in the private storage.
+- The home computer is the owner's MacBook (M1 Max), switched on when it's needed and not always. So jobs have to wait, for days if
+  need be, and a session must not sit waiting for one: it leaves the job, ends, and a later one reads the result.
+  The program keeps the Mac awake while it has jobs (`caffeinate`; it has to be plugged in with the lid open), and needs only
+  macOS and Python 3, with no build tools. Builds are made in the cloud. The permuter may run on the same Mac, but not
+  while a run is being timed.
+- First use: the speed track's own checks. Then smoother battles, with agents trying changes against the frame time.
+
 ## Phase E: a game that plays from start to finish
 
 The owner set this order on 23 December 2026. Scheduled sessions work on it on two tracks, one part
@@ -453,12 +472,17 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    using them: don't redesign a screen before then. These have sessions of their own, so the two tracks leave
    them alone.
 
+   After the menus, in this order (the owner, 25 December 2026): Triple Triad, the room map, autosave, the stats on
+   the top screen of the junction menu, and then the battle model in the status menu and at the junk shop. Each is
+   described further down. The demo doesn't wait for the last two. Faults found on the console come before all of these.
+
    So far (24 December): the main menu is on the lower screen, with the room dimmed on the upper one. Its lines and
    party members answer to the stylus, and Back and Log are on the screen ("The menu on the lower screen" in
    `port/README.md`). The screens opened from it show there too, with buttons and Back only. The owner has yet to say
    whether the squeezed text is readable.
-   Since 25 December those screens answer to the stylus too (`port/runtime/touch_menu.c`), and `menu_touch.route` and
-   `save_touch.route` in `port/scenarios/` go through them.
+   Since 25 December those screens answer to the stylus too, and shops, naming, save points, the title and lessons are
+   on the lower screen with them (`port/runtime/touch_menu.c`). The five `*_touch.route` files in `port/scenarios/` go
+   through them. Next is Triple Triad.
 2. **From NEW GAME to the end of the Dollet mission, at full speed and without a fault.** Track battles compares
    this stretch with the PS1, and also plays it in ways the routes don't: other doors, optional talks and card games,
    losing, saving and loading. Track speed keeps every room, battle and load in it inside its frame time,
@@ -476,6 +500,9 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    title, and the save loads from there. A save made in the port loads on the PS1, and the other way round.
 3. **Only the effects this stretch shows:** the magic, items, Guardian Forces, limit breaks and monster attacks up to
    Dollet. Track battles lists the ones that still stop early in `docs/port-requests.md`, for the effects runs to do first.
+4. **Once the demo is ready, thank the author of ff9-3ds**, with a video of FF8 running on the console. The port owes them the
+   restart code of the console harness, and the ways to put a game's menus on the lower screen and drive them by touch. The owner
+   writes and sends it: no agent contacts them or posts in their repository. Check then that the port's credits name ff9-3ds.
 
 Later parts of the story, the other discs and the last battle stages wait, unless a fault there also hits this stretch.
 Nothing needs a new name for this: keep the placeholders. Say in the pull request, by address, what each function
@@ -824,7 +851,7 @@ then the port reads the discs as they are, which leaves fewer places for bugs.
 3. Extras: the spells for the chosen stat sorted by how much each adds; a warning when a spell is already on another stat,
    with what that stat would lose; and the junction slots below, with a preview of a whole set before it is loaded.
 
-It would suit the January demo, but only if steps 1 and 2 of the touch menus' order are done and tested by then.
+Step 2 is meant for the January demo if there is time, before the battle model below. Step 3 can wait.
 
 **The battle model on the top screen** (the owner's idea, 25 December 2026, seen in the FF9 port's equipment menu). FF8 has no
 equipment menu: a character has one weapon, changed at the junk shop. So show the character's battle model, holding the weapon,
