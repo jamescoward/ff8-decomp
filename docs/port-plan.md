@@ -408,6 +408,18 @@ Stereoscopic 3D, the dual-screen UI and touch come after the game runs at full s
 `docs/ui-design.md` and its GTE depth capture (`docs/design.md` section 4.3) are the reference
 for those.
 
+**Autosave** comes straight after the touch menus (the owner's idea, 25 December 2026), before the smoother battles
+below, as it is small and helps testing too: after a crash on the console little is lost.
+
+- Save when the player walks into a new room, but only once they have control. A save made during a scene could load
+  into the middle of it. Work out from the field's scripts and state when it is safe, and skip the room if it isn't.
+- Leave the player's own saves alone: autosaves go into files of their own on the SD card, the last three at least, with the
+  room and the time, and can be loaded from the title screen.
+- The game saves only at save points and on the world map. Find out what loading in any other room does, and test it by
+  saving and loading in every room of the demo's stretch.
+- Write in the background, so that walking into a room doesn't stutter, and never leave half a file behind.
+- It can be switched off, and is off in the comparisons with the PS1.
+
 Smoother battles come after the touch menus (the owner, on 24 December 2026). Battles draw 15 pictures a second,
 as on the PS1, and use 12 to 14 of their 67 ms on the console. The first goal is 30, as an experiment that can be
 switched off:
@@ -800,7 +812,108 @@ choosing. If the console test shows that converting textures while playing is to
 may come sooner. The file is made from the player's discs, so it is never shared or committed. Until
 then the port reads the discs as they are, which leaves fewer places for bugs.
 
-Also later (the owner's idea, the same day): **replacement textures**. The 3DS renderer already caches
+**The junction menu on two screens** (the owner, on 25 December 2026) is the first of the top-screen details in
+`docs/touch-ui-research.md`, ahead of shops and the others. In this order:
+
+1. The game's own junction menu on the bottom screen, answering to touch.
+2. On the top screen all of the character's stats, before and after the spell being pointed at, with elemental and status
+   attack and defence. The game computes this for its own preview (`previewJunctionChange`), so show its numbers and don't
+   work them out again.
+3. Extras: the spells for the chosen stat sorted by how much each adds; a warning when a spell is already on another stat,
+   with what that stat would lose; and the junction slots below, with a preview of a whole set before it is loaded.
+
+It would suit the January demo, but only if steps 1 and 2 of the touch menus' order are done and tested by then.
+
+**The battle model on the top screen** (the owner's idea, 25 December 2026, seen in the FF9 port's equipment menu). FF8 has no
+equipment menu: a character has one weapon, changed at the junk shop. So show the character's battle model, holding the weapon,
+in the status menu, and at the junk shop the new weapon before it is bought. The junction menu can have it beside the
+stats, if there is room. To work out:
+
+- The battle's code draws these models, and the menu is opened from a room or the world map, when neither the battle nor its
+  models are loaded. The port needs its own way to read a model and its weapon from the disc and draw it outside a battle,
+  without disturbing the memory the game uses.
+- Start with a model that stands still, then its idle animation, then turning it with the Circle Pad or the stylus.
+- Look at how ff9-3ds does it first. It comes after the stats on the top screen.
+
+**More for the second screen** (the owner's list, 25 December 2026), after the January demo and in this order. Most of it shows what
+the game already keeps but hides, so read the game's own values and don't keep a second copy.
+
+1. A battle screen, shown while no command is being given: the party's HP, ATB, status effects and what is wearing off, and
+   beside them the enemy's HP, weaknesses, status immunities and spells to draw, with the party's stock of each. Of
+   the enemy only what the player has scanned or drawn from already, or Scan would be of no use.
+   After that, in this order: the turns to come, worked out from the ATB gauges and speeds (an estimate, since Haste, Slow and
+   Stop change it), and a bestiary of scanned enemies with weaknesses and drops, to read from the menu too. Find out
+   what the game itself remembers about enemies, and keep the rest outside its save.
+2. Triple Triad rules: the region's rules and trade rule, and the ones the player carries, with a warning before a
+   game that could spread one. With it a card scanner: beside somebody who plays cards, what kind of cards they use, read from
+   the room's script (`CARDGAME`), and whether they hold a rare one, which the save keeps (`cardLocations`). Only a hint at first,
+   and the card's name once the player has seen it played. A record of the people played, where they are and how it went
+   goes with it. The game keeps only totals, so the port has to store that outside the save.
+3. Refining: the items or cards on one screen, and on the other each character's stock of the spell, out of 100.
+4. Zell's Duel: the tree of moves that can follow. The moves are still entered on the buttons.
+5. SeeD rank, the steps left until the next salary, and a way straight to the SeeD tests.
+6. Junction: draw the sorted spell list above as bars.
+7. Abilities: say when a Guardian Force has learned one, with a way straight to choosing the next. No progress bars
+   while playing, since AP only comes after a battle.
+8. World map: vehicles and the draw points already found, on the map that is always on. A mark for where the story goes next
+   would need hints written by hand for the whole game, so decide on that separately.
+9. The card collection, with how many the player has, and for each card the whole chain: the item it turns into, what that
+   refines into, and which weapons need it. Read it from the game's own refine and weapon tables.
+10. Magazines and weapon recipes to read at any time, once found.
+
+**No guide needed** (the owner, on 25 December 2026): things nearly every player looks up, shown where they come up in the game. The rule:
+remind the player of what they have seen, hint at what they haven't, and never just give the answer. A setting chooses off,
+hints or full detail. In this order, after the list above; the notes on how the game works are from memory, so check
+each in the code or the scripts first:
+
+1. The SeeD exam: after Dollet, a report in the style of Garden that shows what was marked and why the rank is what it is. It
+   falls at the end of the demo's stretch, but the demo doesn't wait for it.
+2. Guardian Forces to draw from bosses: "???" and a glow in the Draw list of the battle screen.
+3. The point of no return: a warning before places and side quests close for good.
+4. Guardian Force compatibility: an arrow up or down when a spell or item changes it.
+5. Enemies growing with the party's level: a line in the status menu.
+6. Weapon ingredients: once the magazine is found, which of the enemies already met drop them.
+7. Hidden draw points: a faint shimmer on the room map when one is near.
+8. Magazines and the Queen of Cards: what has been found, and a hint at the rest.
+
+Puzzles stay as they are, such as how to get Doomtrain or Bahamut. At most, the clues already found are kept in one place.
+
+A look for the lower screen like a handheld device of Balamb Garden belongs to the second round of layouts, once
+the original menus work with touch and the owner has tried them.
+
+Boosting a Guardian Force and Renzokuken stay on the top screen and the buttons: the player has to watch the prompt, and at the
+bottom that would mean missing the action.
+
+**Chocobo World** (the owner, on 25 December 2026) is wanted, but only once the whole game plays through and everything above it
+works. The US version still has the code that sends Boko out, brings him home and reads his save data (`src/menu/`, the save
+menu; `config/symbols.menusav.txt`). The PocketStation's own program is missing. Work out what Boko found from the time the player was
+away, when they come back, since homebrew doesn't run while the console sleeps. No StreetPass.
+
+**Ideas that need the owner's word first** (25 December 2026). No agent starts on any of these, not even on research or a
+prototype, until the owner has said so for that one by name. Being in this plan isn't permission.
+
+- Angelo's training at the bottom: the trick being learned and how far it is, and a button to pet Angelo that does nothing else.
+- Ultimecia's Castle breaking the lower screen: wax seals on what is sealed, following the game's own record
+  (`sealedAbilities`), until the boss is beaten. In Laguna's dreams it turns into an old field journal. Nothing the player needs may be
+  hidden, and it can be switched off. It needs the Balamb look first.
+- A Garden message board with posts that follow the story, such as where the Queen of Cards is. Most of it is writing.
+- Battles by turns, as in FFX, as an option: time stops whenever one of the party is ready, and the list of turns to come
+  is always shown. The battle system stays as it is and only the clock changes. Status timers, summon countdowns and
+  limit breaks need checking, and battles get easier. It needs the list of turns from the battle screen above first.
+- A game of rhythm while drawing magic, for a larger yield. A normal Draw stays as it is.
+
+Later too (the owner's idea, 25 December 2026): **junction slots**. The game can swap all junctions between two characters
+(Junction Exchange, in the Switch menu), but can't keep a set for later. A slot would hold a character's Guardian Forces, the
+spell on each stat, the commands and the abilities, and put them on any character. To work out:
+
+- Each character has a stock of magic of their own, so a set may need spells that the new character lacks. Offer to move them
+  from the others, and say before confirming what is missing.
+- A Guardian Force can only be with one character. Taking it from another changes that one's junctions too, so show it.
+- Keep the slots outside the game's own save, so that saves still work in the original.
+- It suits the touch screen: the slots at the bottom, the stats before and after on top. It comes after the junction menu
+  answers to touch.
+
+Also later (the owner's idea, 23 December 2026): **replacement textures**. The 3DS renderer already caches
 textures by a hash of their contents, so a pack could be looked up by that hash while playing, or built
 into the data file above. To work out: textures drawn with several palettes, tools that match whole
 images to the cache's 32x32 blocks, and memory. The 3DS's 400x240 screen gains most in text, menus and
