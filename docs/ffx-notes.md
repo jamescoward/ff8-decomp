@@ -1,0 +1,121 @@
+# Final Fantasy X on the New 3DS: early notes
+
+Notes from 25 December 2026 for a possible later project. Nothing has been built or run, and nothing here
+is a plan of work for this repository. The file stands on its own, so it can move to a new repository.
+
+"Checked" means read in a project's own files. "Reported" means it came from a web search summary.
+"Guess" means nobody has measured it.
+
+## Where we stand
+
+- The target is the New 3DS family only, and the test console is a New 2DS XL.
+- The disc is the PAL version, which has the International content (Dark Aeons, Penance, Expert Sphere Grid).
+- The work should run in the cloud if possible, without a PC.
+- It looks possible as a cut-down version (guess). The main risk is drawing the 3D scenes fast enough, not the
+  decompilation.
+- The first step would be a graphics test, which needs no decompiled code.
+- FF7 is still the next decompilation planned in `docs/lessons.md`.
+
+## What already exists
+
+| Project | What it is | State |
+|---|---|---|
+| [khasinski/final-fantasy-x-decomp](https://github.com/khasinski/final-fantasy-x-decomp) | Matching decompilation, PAL (`SCES_504.90`) | Reported: 32% of the main program in C |
+| [Luminayr's fork of it](https://github.com/Luminayr/final-fantasy-x-decomp) | The same, further along | Reported: 100% of the main program (with 213 functions kept as handwritten asm), 408 of 584 battle effect overlays, and the VU1 microcode |
+| [ps2-native-recomp](https://github.com/exoteric33/ps2-native-recomp) | Turns a PS2 disc into a PC program automatically | Checked: MIT. Its README lists the Japanese International version as playing well, a third of the way in |
+| [Squall1904/ffx-recomp](https://github.com/Squall1904/ffx-recomp) | PAL version of FFX built on that engine | Checked at `218d562`: Windows, or Linux through Proton |
+
+FFX Recomp's licence allows reading and private use, but not publishing changed versions or a project made from
+parts of it outside its own GitHub forks. Any tool of ours should start from the MIT engine instead.
+
+## FFX next to FF8
+
+| | FF8 | FFX |
+|---|---|---|
+| Game logic | Fields took 4 to 9 ms of 33 on the console | Probably fine at 804 MHz (guess) |
+| Memory | 2 MB, and 1 MB of video memory | 32 MB, and 4 MB of video memory; should fit |
+| Scenery | Mostly flat pictures | Mostly real-time 3D |
+| Graphics | PS1 drawing calls, through PSY-Z | PS2 vector unit programs, so it needs a new renderer |
+| Movies | Small | Need converting to a smaller format |
+
+What helps:
+
+- Both machines are 32-bit and little-endian, so pointers and data keep their size and order.
+- The 3DS's upper screen is 400x240, under half the pixels FFX draws.
+- The vector unit code may be small. Checked: the 59 VU1 programs FFX Recomp lists all come from two 16 KiB images.
+- [GTA III and Vice City run on the New 3DS](https://www.gamebrew.org/wiki/REGTA_3DS), though busy scenes drop
+  frames (reported).
+
+What doesn't:
+
+- The New 3DS has a faster CPU and more memory than the first 3DS, but
+  [the same graphics chip](https://www.nintendolife.com/news/2016/03/digital_foundry_breaks_down_the_improved_performance_of_new_3ds).
+- The ARM11 has nothing like the PS2's vector units. Animation has to go to the 3DS's vertex shaders or its spare cores.
+
+## The graphics test
+
+Record what the game asks the PS2's graphics chip to draw in one frame, make the New 3DS draw the same frame,
+and time it.
+
+1. **Capture** about ten frames: Besaid, Luca, Macalania Woods, the Thunder Plains, a plain corridor, a normal
+   battle, a big spell, a summon, a large boss and a close-up cutscene.
+2. **Measure** them with a script: triangles, draw calls, texture memory, layers of transparency and unusual PS2
+   effects. No reliable numbers turned up in a search.
+3. **Draw** them on the 3DS. Compare the picture with the original first, in Azahar, then time it on the console.
+   Azahar's times are only a guide.
+4. **Test the 3D maths separately.** The PS2 has already placed and animated everything in a captured frame, so
+   step 3 alone looks too good. Animate several characters with realistic vertex and bone counts, and add that time.
+5. **Cut until it fits.** Time each frame as it is, with half-size textures, with fewer triangles and without the
+   expensive effects, to see which cuts help.
+
+Do one frame of Besaid through every step before capturing the rest.
+
+At 30 pictures a second a frame has 33 ms. These limits are rough:
+
+| Time to draw a frame | What it would mean |
+|---|---|
+| Under about 25 ms | Close to the original, with smaller textures |
+| Around 50 ms | Simpler scenery and characters, fewer effects |
+| 150 ms or more | Rebuilt scenes, closer to a demake than a port |
+
+## Capturing in the cloud
+
+The idea is to run the game with ps2-native-recomp in a cloud session and export frames from it.
+
+Checked in the copy of the engine inside FFX Recomp:
+
+- It builds on Linux and can run without a window.
+- It needs no BIOS image.
+- It can already capture one frame's work for timing (`PS2_GPU_BENCH`). That is stored in the engine's own
+  form, so an exporter still has to be written.
+
+Not known yet:
+
+- Whether the PAL disc runs on the MIT engine without FFX Recomp's changes. FFX Recomp expects the English disc,
+  SCES-50490, with SHA-1 `fdb6ca34f8402569234b1679896280b85a535bce`.
+- Whether it draws correctly without a graphics card. It needs Vulkan, so a cloud session would use Mesa's software
+  driver. It may be slow, which doesn't matter for single frames.
+- How to reach the later scenes: saves near each one, or scripted input.
+
+If this fails, [PCSX2's GS dumps](https://wiki.pcsx2.net/PCSX2_Documentation/GSdx_Debug) hold the same information.
+They need a PC, the console's BIOS and saves.
+
+The disc image could sit in private storage, as FF8's does for CI. Captures and converted frames contain game data,
+so they stay private and out of git.
+
+## If the test goes well
+
+- Convert textures, models and movies from the player's own disc, and never ship game files.
+- Halving the textures is easy to automate. Simplifying faces and joints automatically may damage them, so expect
+  work by hand.
+- Summons, water and full-screen effects are likely to be the hardest.
+- Leave out stereoscopic 3D, which draws everything twice.
+- What carries over from FF8: the workflow, the lessons in `docs/lessons.md`, the console kits and the Azahar tools.
+  The PS1 memory layout and PSY-Z don't. The port tools here are GPL, so check each one's licence before copying it.
+
+## Open questions
+
+1. Which English PAL disc is it, and does its SHA-1 match the one above?
+2. Is the fork's 100% claim true, does it build, and what licence does it have?
+3. How many triangles does a typical scene draw?
+4. Does the PAL disc run in a cloud session?
