@@ -255,11 +255,15 @@ typedef struct {
     int still;   /* the upper screen keeps the room the menu is opened from, dimmed */
     int menu;    /* the game's menu, and Back */
     int sides;   /* the arrows that press L and R, where the menu uses those */
+    int styled;  /* the game has drawn the buttons (port_bottom_strip) */
     int log;     /* the log and the statistics in place of all that, until Log is touched again */
     int pressed; /* the button under the stylus, or -1 */
 } PortBottom;
 extern PortBottom port_bottom;
 
+/* The buttons as the game has drawn them, or NULL before the first menu: a row with them, one with them pressed, and the
+ * same two for Log while the log shows. */
+const unsigned short *port_bottom_strip(int log, int pressed);
 /* Where a button is in the strip: its left edge and its width. */
 int port_bottom_button_x(int button, int *width);
 /* The platform tells of the stylus after each vblank. It then draws port_bottom. */

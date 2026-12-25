@@ -215,6 +215,10 @@ src/tripletriad/be_object3.c | } else if (D_801A2C70[node->counter] >= 3) { | } 
 # (0x8003646C) tells before it blanks the picture for a menu, and when it is done.
 src/overlay.c | s32 savedEntityType;\n\n    InitGameVersion();\n | s32 savedEntityType;\n\n    port_menu_open(arg0 != MENU_TITLE);\n    InitGameVersion();\n | 1
 src/overlay.c |     g_engine.dialogs.entries[0].textY = saved252;\n    return D_8008513C;\n |     g_engine.dialogs.entries[0].textY = saved252;\n    port_menu_close();\n    return D_8008513C;\n | 1
+# It has cleared the picture and shows nothing at the end of saveAndClearFramebuffer: the buttons below the menu are drawn
+# there, in the game's own style.
+src/overlay.c | void saveAndClearFramebuffer(s32 a0) {\n | #include "port_touch_strip.h"\n\nvoid saveAndClearFramebuffer(s32 a0) {\n | 1
+src/overlay.c |         MoveImage(rect, 0x180, 0);\n    }\n    DrawSync(0);\n    VSync(0);\n |         MoveImage(rect, 0x180, 0);\n    }\n    DrawSync(0);\n    VSync(0);\n    port_touch_strip();\n | 1
 # Where the field's loop, func_80099348, leaves for a menu, by the button and by a script, and func_8009D3F4, which does
 # on the world map: the room's picture is kept before it fades.
 src/field/fe_object1.c |             g_fieldContext.counter = 0;\n            g_gameMode = GAME_MODE_MENU;\n |             g_fieldContext.counter = 0;\n            port_menu_coming();\n            g_gameMode = GAME_MODE_MENU;\n | 1
