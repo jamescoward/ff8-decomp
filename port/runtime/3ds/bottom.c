@@ -58,10 +58,24 @@ static void draw_button(int button, const char *text) {
     write_text(x + (width - 16 * (int)strlen(text)) / 2, 4, text, pressed ? RGB(0, 0, 0) : RGB(28, 28, 28));
 }
 
+/* An arrow to the left or the right, on a button like the others. */
+static void draw_arrow(int button) {
+    int i, width, x = port_bottom_button_x(button, &width);
+    draw_button(button, "");
+    for (i = 0; i < 8; i++) {
+        fill(x + width / 2 + (button == PORT_BUTTON_L ? i - 4 : 3 - i), STRIP_H / 2 - 1 - i, 1, 2 * i + 2,
+             port_bottom.pressed == button ? RGB(0, 0, 0) : RGB(28, 28, 28));
+    }
+}
+
 static void draw_strip(void) {
     memset(strip, 0, sizeof strip);
     if (port_bottom.menu && !port_bottom.log) {
         draw_button(PORT_BUTTON_BACK, "Back");
+        if (port_bottom.sides) {
+            draw_arrow(PORT_BUTTON_L);
+            draw_arrow(PORT_BUTTON_R);
+        }
     }
     draw_button(PORT_BUTTON_LOG, port_bottom.log ? "Close" : "Log");
 }

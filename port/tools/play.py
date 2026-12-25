@@ -18,7 +18,7 @@ The lines:
     tap BUTTONS [N]     press and let go, N times
     touch X Y [X Y]     tap the menu on the lower screen there, in the game's own pixels, 384 by 216. With a second
                         place, the stylus goes there before it is lifted
-    touch back|log      tap that button below it
+    touch back|l|r|log  tap that button below it
     hand [X Y]          fail unless the menu's hand points there, as func_801F0954 is told. Alone, print the place
     talk N [FIELD|NAME] tap Cross up to N times, but stop when the field or the mode changes, or only once that
                         field or mode is there
@@ -934,7 +934,7 @@ def do(game, line):
     elif name == "where":
         where(game)
     elif name == "touch":
-        game.touch(*({"back": [(50, 228)], "log": [(322, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
+        game.touch(*({"back": [(50, 228)], "log": [(322, 228)], "l": [(156, 228)], "r": [(219, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
     elif name == "hand":
         place = game.hand()
         if not n:

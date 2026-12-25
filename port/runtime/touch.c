@@ -24,19 +24,22 @@ enum { NOTHING, PICTURE, BUTTONS }; /* then the button's number */
 
 static int down, began, at_x, at_y;
 static int from_x, from_y;
-static int tapped, tap_age, back, swiped;
+static int tapped, tap_age, back, side, swiped;
 
 /* So many pixels to one side, and at most half as many up or down, turn a page. */
 #define SWIPE 48
 
 int port_bottom_button_x(int button, int *width) {
-    static const short place[PORT_BUTTON_COUNT][2] = {{4, 96}, {220, 96}};
+    static const short place[PORT_BUTTON_COUNT][2] = {{4, 96}, {108, 44}, {160, 44}, {220, 96}};
     *width = place[button][1];
     return place[button][0];
 }
 
 static int shown(int button) {
-    return button != PORT_BUTTON_BACK || (port_bottom.menu && !port_bottom.log);
+    if (button == PORT_BUTTON_LOG) {
+        return 1;
+    }
+    return port_bottom.menu && !port_bottom.log && (button == PORT_BUTTON_BACK || port_bottom.sides);
 }
 
 static int find(int x, int y) {
@@ -54,6 +57,7 @@ static int find(int x, int y) {
 }
 
 void port_touch_vsync(int held, int x, int y) {
+    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Log"};
     int target;
     if (!port_touch_on) {
         return;
@@ -84,12 +88,15 @@ void port_touch_vsync(int held, int x, int y) {
             tap_age = 0;
         } else if (began == BUTTONS + PORT_BUTTON_BACK) {
             back = 1;
+        } else if (began == BUTTONS + PORT_BUTTON_L) {
+            side = 0x0004; /* L1 */
+        } else if (began == BUTTONS + PORT_BUTTON_R) {
+            side = 0x0008; /* R1 */
         } else if (began == BUTTONS + PORT_BUTTON_LOG) {
             port_bottom.log = !port_bottom.log;
         }
         if (began != NOTHING) {
-            port_log("touch: %s at %d,%d\n", began == PICTURE ? "the menu" : began == BUTTONS ? "Back" : "Log", at_x,
-                     at_y);
+            port_log("touch: %s at %d,%d\n", began == PICTURE ? "the menu" : names[began - BUTTONS], at_x, at_y);
         }
     }
     down = held;
@@ -111,6 +118,12 @@ int port_touch_swipe(int *x, int *y) {
     *x = from_x * PICTURE_W / PORT_BOTTOM_W;
     *y = from_y;
     return way;
+}
+
+int port_touch_side_pressed(void) {
+    int pressed = side;
+    side = 0;
+    return pressed;
 }
 
 int port_touch_back(void) {
@@ -143,7 +156,8 @@ void port_menu_open(int behind) {
 void port_menu_close(void) {
     if (port_bottom.menu) {
         port_bottom.still = port_bottom.menu = 0;
-        tapped = back = swiped = 0;
+        port_bottom.sides = 0;
+        tapped = back = side = swiped = 0;
         began = NOTHING;
         plat_bottom_changed();
     }

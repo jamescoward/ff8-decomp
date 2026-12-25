@@ -370,7 +370,8 @@ save from it, show on both screens.
 - Where a number is chosen (how much to buy, make or exchange), dragging to the side changes it by 1 for each 6
   pixels, as left and right do, and dragging up or down by 10 for each 24. A tap on its window confirms.
 - Letters are touched in the screen for names, and Back takes one away, as B does. A tap turns a page or a lesson on.
-- Another member (L and R) needs the buttons.
+- Two arrows beside Back press L and R. They show only where the game uses those: for the next member or Guardian Force,
+  the pages of a lesson, and the other letters for a name.
 - Back, at the foot of the screen, goes back in all of them, as B does. The buttons work as before.
 - Log, beside it, shows the log and the statistics, and hides them again. The log goes to the SD card all the time.
 - Y in the start menu, or `--one-screen` in `run.txt`, turns all of this off: the menu is then on the upper screen,
@@ -401,6 +402,8 @@ python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_lesson
 ```
 
 `menu=` in a fixture opens any other menu in their place, by its number in `include/menu.h`.
+
+The arrows for L and R need no list of screens either: a patch marks each place where the game asks whether L is pressed.
 
 What each function of the game that this hooks into does, from its code, to be checked in the running game:
 
@@ -536,8 +539,8 @@ screen, with the room dimmed on the top one. Is its text sharp and large enough 
 screens behind it answers to the stylus: touch a line, an entry at the top, a member, a picture. Hold it down and slide
 along a list. Turn the pages of a long list with the small arrows in its lower corners, or by sliding to the side. In
 Config, slide along the bars. Go back with Back and with B. Does anything do something else than you meant? Do the
-buttons still do all they did? The title shows on both screens, and names are given on the bottom one. L and R, which go to
-the next member, are the one thing without touch. Y in the start menu puts the menus back on the top screen.
+buttons still do all they did? The title shows on both screens, and names are given on the bottom one. Two arrows beside Back
+go to the next member where L and R do. Y in the start menu puts the menus back on the top screen.
 
 Touch Log to see the log, and Close to leave it. At its foot are the pictures shown in the last second, and how long the
 console was busy for each. Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is

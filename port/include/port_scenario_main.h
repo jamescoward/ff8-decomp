@@ -177,6 +177,13 @@ static void port_scenario_apply(void) {
     port_scenario_join(1, port_scenario.party1);
     port_scenario_join(2, port_scenario.party2);
     port_scenario_members(port_scenario.members);
+    if (port_scenario.cards != PORT_SCENARIO_UNSET) {
+        int i;
+        for (i = 0; i < TRIPLE_TRIAD_COMMON_CARD_COUNT; i++) {
+            g_gameState.cards.cards[i] = 0x80 | port_scenario.cards; /* seen before, and how many */
+        }
+        port_scenario_set(g_gameState.cards.cards, sizeof g_gameState.cards.cards);
+    }
     if (port_scenario.seed_rank != PORT_SCENARIO_UNSET) {
         PORT_SCENARIO_SET(g_gameState.fieldVars.seedExp, port_scenario.seed_rank * 100);
         PORT_SCENARIO_SET(D_80083756, 1);

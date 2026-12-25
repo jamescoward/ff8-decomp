@@ -7,6 +7,7 @@ party2=5
 members=0x3F
 kit=4
 abilities=1
+cards=2
 seed_rank=5
 seed=2
 menu=0
