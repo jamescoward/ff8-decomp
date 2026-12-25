@@ -40,11 +40,13 @@
  },
  "asm/ovl/effect_236/nonmatchings/effect_236/func_801A5B70": {
   "attempts": 1,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "Draws the quads of one group as shaded quads with corner colours calculated from light, leaving out every quad that has a hidden corner. Each quad gets its own blending setting in the draw list."
+   "Draws the quads of one group as shaded quads with corner colours calculated from light, leaving out every quad that has a hidden corner. Each quad gets its own blending setting in the draw list.",
+   "Works through the colours, sprites or mesh faces its overlay keeps in its scratch block and tables, writing the packets or colour table entries for them. The guarded C or draft of an earlier run says more about its fields."
   ],
-  "status": "nonmatching",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_236/nonmatchings/effect_236/func_801A5DC0": {

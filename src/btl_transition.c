@@ -7,6 +7,7 @@
 #include "psxsdk/r3000.h"
 #include "gamestate.h"
 #include "main.h"
+#include "set_prim_len.h"
 #include "thread.h"
 #include "btl_transition.h"
 
@@ -68,17 +69,6 @@ enum {
 
 /** The saved picture is drawn as tiles this many pixels square, two to a texture page. */
 #define SNAPSHOT_TILE 32
-
-/**
- * @brief Write a primitive's length byte.
- *
- * This is inline assembly because the original was: the target loads the
- * length with @c ori where every constant the compiler loads itself is an
- * @c addiu, and it reloads a spilled pointer before loading the length,
- * where compiled C loads the constant first.
- */
-#define setPrimLen(p, n) \
-    __asm__ volatile ("ori $2, $0, " #n "; sb $2, 3(%0)" : : "r"(p) : "$2")
 
 /** One ordering table per display buffer. */
 #define TRANSITION_OT_SIZE 8

@@ -48,11 +48,13 @@
  },
  "asm/ovl/effect_202/nonmatchings/effect_202/func_80196D4C": {
   "attempts": 1,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "Turns a line of projected points into a textured ribbon: it works out the two edge positions of every point from the direction and width of the line, then draws one quad between each pair of points, shaded where their colours differ."
+   "Turns a line of projected points into a textured ribbon: it works out the two edge positions of every point from the direction and width of the line, then draws one quad between each pair of points, shaded where their colours differ.",
+   "Works through the colours, sprites or mesh faces its overlay keeps in its scratch block and tables, writing the packets or colour table entries for them. The guarded C or draft of an earlier run says more about its fields."
   ],
-  "status": "nonmatching",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_202/nonmatchings/effect_202/func_8019751C": {

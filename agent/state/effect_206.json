@@ -107,20 +107,24 @@
  },
  "asm/ovl/effect_206/nonmatchings/effect_206/func_80199AA8": {
   "attempts": 1,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "Adds the triangles of a list that face the viewer to the draw list as textured, shaded triangles. Each corner colour is the model's own colour multiplied by the brightness calculated for that vertex."
+   "Adds the triangles of a list that face the viewer to the draw list as textured, shaded triangles. Each corner colour is the model's own colour multiplied by the brightness calculated for that vertex.",
+   "Works through the colours, sprites or mesh faces its overlay keeps in its scratch block and tables, writing the packets or colour table entries for them. The guarded C or draft of an earlier run says more about its fields."
   ],
-  "status": "nonmatching",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_206/nonmatchings/effect_206/func_80199CD4": {
   "attempts": 1,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "Adds the quads of a list that face the viewer to the draw list as textured, shaded quads. Each corner colour is the model's own colour multiplied by the brightness calculated for that vertex."
+   "Adds the quads of a list that face the viewer to the draw list as textured, shaded quads. Each corner colour is the model's own colour multiplied by the brightness calculated for that vertex.",
+   "Works through the colours, sprites or mesh faces its overlay keeps in its scratch block and tables, writing the packets or colour table entries for them. The guarded C or draft of an earlier run says more about its fields."
   ],
-  "status": "nonmatching",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_206/nonmatchings/effect_206/func_80199F4C": {

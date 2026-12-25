@@ -66,7 +66,9 @@ matched ones if you plan to send work upstream.
   are most likely the game's own, and game functions use their instructions, which C can't
   produce. On 24 December 2026 the owner allowed a thirteenth for the same reason, `gte_func_8019A970`
   in `include/effect/gte_func_8019A970.h`, which sets only the diagonal of the GTE rotation matrix.
-  The names are placeholders, and the port has its own versions in `port/`. No other inline asm is allowed by this.
+  The same day the owner allowed `setPrimLen` in `include/set_prim_len.h`, which `btl_transition.c`
+  already used, in effect functions too, only where the original loads a primitive's length with `ori`.
+  The `gte_func` names are placeholders, and the port has its own versions in `port/`. No other inline asm is allowed by this.
 - No raw PSX addresses (`0x80XXXXXX`, `0x1F80XXXX`) in C, cast or not. Use a symbol. Where a
   symbol changes the output, write the main RAM address as `PSX_RAM(type, 0x80XXXXXX)`; reach
   the scratchpad through `getScratchAddr`.

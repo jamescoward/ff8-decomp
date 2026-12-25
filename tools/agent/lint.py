@@ -179,6 +179,9 @@ ALLOWED_ASM = {
     : "r"(r0) \
     : "$12")
 ''',),
+    "include/set_prim_len.h": (r'''#define setPrimLen(p, n) \
+    __asm__ volatile ("ori $2, $0, " #n "; sb $2, 3(%0)" : : "r"(p) : "$2")
+''',),
     "include/world/gte_func_800C3674.h": (r'''#define gte_func_800C3674(r0) __asm__ volatile ( \
     "mtc2   %0, $0" \
     : \

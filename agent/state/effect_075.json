@@ -17,41 +17,47 @@
  },
  "asm/ovl/effect_075/nonmatchings/effect_075/func_801A453C": {
   "attempts": 1,
-  "best_diff": 23,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The original stores the primitive's length with `ori $v0,$zero,9; sb $v0,3($s5)`, the same form as the inline asm macro setPrimLen in src/btl_transition.c. The build turns gcc's small constants into `addiu`, not `ori`. With the SDK setlen(poly, 9), the constant also moves into the branch delay slot, the store goes through $s1, and $s5/$s6 swap, which accounts for all 23 differences. I tried no other C forms for the store. As a scratch test only, permuter/func_801A453C/asmtest.c is base.c with a setPrimLen-style macro in place of setlen, and diff.sh reports MATCH for the whole function. A person must decide whether to allow that macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form with base.c. The same question is already recorded for func_801A4B20 in this overlay. When this goes into src/, func_801A2040 also needs a non-static prototype at the top of effect_075.c, and its existing NON_MATCHING definition must lose `static`. equiv.py has not been run on base.c."
+   "for a person: blocked in round 1: The original stores the primitive's length with `ori $v0,$zero,9; sb $v0,3($s5)`, the same form as the inline asm macro setPrimLen in src/btl_transition.c. The build turns gcc's small constants into `addiu`, not `ori`. With the SDK setlen(poly, 9), the constant also moves into the branch delay slot, the store goes through $s1, and $s5/$s6 swap, which accounts for all 23 differences. I tried no other C forms for the store. As a scratch test only, permuter/func_801A453C/asmtest.c is base.c with a setPrimLen-style macro in place of setlen, and diff.sh reports MATCH for the whole function. A person must decide whether to allow that macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form with base.c. The same question is already recorded for func_801A4B20 in this overlay. When this goes into src/, func_801A2040 also needs a non-static prototype at the top of effect_075.c, and its existing NON_MATCHING definition must lose `static`. equiv.py has not been run on base.c.",
+   "Works through the colours, sprites or mesh faces its overlay keeps in its scratch block and tables, writing the packets or colour table entries for them. The guarded C or draft of an earlier run says more about its fields."
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_075/nonmatchings/effect_075/func_801A47FC": {
   "attempts": 1,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "Adds the quads of a list that face the viewer to the draw list as textured, shaded quads. The colour at each corner is the quad's own brightness value applied to the colour calculated for that vertex."
+   "Adds the quads of a list that face the viewer to the draw list as textured, shaded quads. The colour at each corner is the quad's own brightness value applied to the colour calculated for that vertex.",
+   "Works through the colours, sprites or mesh faces its overlay keeps in its scratch block and tables, writing the packets or colour table entries for them. The guarded C or draft of an earlier run says more about its fields."
   ],
-  "status": "nonmatching",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_075/nonmatchings/effect_075/func_801A4B20": {
   "attempts": 1,
-  "best_diff": 22,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The original stores the primitive's length with `ori $v0,$zero,9; sb $v0,3($s5)`, the same form as the inline asm macro setPrimLen in src/btl_transition.c. The build turns gcc's small constants into `addiu`, not `ori`. With the SDK setlen(poly, 9), the constant also moves into the branch delay slot, the store goes through $s1, and $s5/$s6 swap, which accounts for all 22 differences. I tried no other C forms for the store. As a scratch test only, permuter/func_801A4B20/asmtest.c is base.c with a setPrimLen-style macro in place of setlen, and diff.sh reports MATCH for the whole function. A person must decide whether to allow that macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form with base.c. The same question is already recorded for effect_077 func_801A9598 and for functions in effect_243. In effect_075, func_801A453C, func_801A47FC and func_801A4DBC have the same `ori`/`sb` store, so the decision affects them too."
+   "for a person: blocked in round 1: The original stores the primitive's length with `ori $v0,$zero,9; sb $v0,3($s5)`, the same form as the inline asm macro setPrimLen in src/btl_transition.c. The build turns gcc's small constants into `addiu`, not `ori`. With the SDK setlen(poly, 9), the constant also moves into the branch delay slot, the store goes through $s1, and $s5/$s6 swap, which accounts for all 22 differences. I tried no other C forms for the store. As a scratch test only, permuter/func_801A4B20/asmtest.c is base.c with a setPrimLen-style macro in place of setlen, and diff.sh reports MATCH for the whole function. A person must decide whether to allow that macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form with base.c. The same question is already recorded for effect_077 func_801A9598 and for functions in effect_243. In effect_075, func_801A453C, func_801A47FC and func_801A4DBC have the same `ori`/`sb` store, so the decision affects them too.",
+   "Works through the colours, sprites or mesh faces its overlay keeps in its scratch block and tables, writing the packets or colour table entries for them. The guarded C or draft of an earlier run says more about its fields."
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_075/nonmatchings/effect_075/func_801A4DBC": {
   "attempts": 2,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
    "for a person: blocked in round 1: The original stores the primitive's length with `ori $v0,$zero,0xC; sb $v0,3($s6)`, the same form as the inline asm macro setPrimLen in src/btl_transition.c, but the build turns gcc's small constants into `addiu`. With the SDK setlen(poly, 12), the constant moves into the branch delay slots, the store goes through $s1, and $s6/$s7 swap, which accounts for all 16 differences. I tried no other C forms for the store. As a scratch test only, permuter/func_801A4DBC/asmtest.c is base.c with that store as inline asm in place of setlen, and diff.sh reports MATCH for the whole function. A person must decide whether to allow that macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form with base.c. The same question is already recorded for func_801A4B20 and func_801A453C in this overlay.",
-   "Adds the quads of a list to the draw list as textured, shaded quads that take their corner colours directly from the calculated vertex colours. Quads that face away are skipped unless a flag turns that check off."
+   "Adds the quads of a list to the draw list as textured, shaded quads that take their corner colours directly from the calculated vertex colours. Quads that face away are skipped unless a flag turns that check off.",
+   "Works through the colours, sprites or mesh faces its overlay keeps in its scratch block and tables, writing the packets or colour table entries for them. The guarded C or draft of an earlier run says more about its fields."
   ],
-  "status": "nonmatching",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_075/nonmatchings/effect_075/func_801A5654": {
@@ -104,23 +110,26 @@
  },
  "asm/ovl/effect_075/nonmatchings/effect_075/func_801A7384": {
   "attempts": 2,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
    "for a person: blocked in round 1: The only difference is the primitive's length store. The original has `ori $v0,$zero,7; sb $v0,3($s3)`, the same form as the inline asm macro setPrimLen in src/btl_transition.c; the SDK setlen(poly, 7) gives `addiu $v0,$zero,7; sb $v0,-25($s2)`. I tried no other C form for the store. As a scratch test only, permuter/func_801A7384/asmtest.c is the same C with that macro in place of setlen, and diff.sh reports MATCH for the whole function. A person must decide whether to allow the macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form. The same question is already recorded for func_801A453C, func_801A4B20 and func_801A4DBC in this overlay. For the guarded form, permuter/func_801A7384/nonmatching.patch is ready (`git apply` it; `git apply --check` passes). base.c needs the header part of that patch to compile. With the patch in, the NON_MATCHING=1 build linked and make verify-effect_075 matched. equiv.py found no difference but reported weak: \"106/106 trials agree (94 skipped: the original faulted or hit the step limit), 3 paths, 85% of the original's instructions ran, 25% in 5 or more trials\" (the floor is 80%). The patch casts the shared vertex/colour pointer, because the match needs one pointer for both; a separate colour pointer or a union breaks it.",
-   "Draws the triangles of a model from their records: untouched triangles use the model's projected vertices, loose ones are moved and turned on their own with a colour from a table, and those whose countdown has reached zero are left out."
+   "Draws the triangles of a model from their records: untouched triangles use the model's projected vertices, loose ones are moved and turned on their own with a colour from a table, and those whose countdown has reached zero are left out.",
+   "Works through the colours, sprites or mesh faces its overlay keeps in its scratch block and tables, writing the packets or colour table entries for them. The guarded C or draft of an earlier run says more about its fields."
   ],
-  "status": "nonmatching",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_075/nonmatchings/effect_075/func_801A7720": {
   "attempts": 2,
-  "best_diff": 2,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
    "for a person: blocked in round 1: The only two differing instructions are the primitive's length store. The original has `ori $v0,$zero,9; sb $v0,3($s3)`, the same form as the inline asm macro setPrimLen in src/btl_transition.c; the SDK setlen(poly, 9) gives `addiu $v0,$zero,9; sb $v0,-33($s2)`. Writing P_TAG's len field directly, or the tag's fourth byte, gives the same two differences, and maspsx turns gcc's small constants into `addiu`. As a scratch test only, permuter/func_801A7720/asmtest.c is base.c with a setPrimLen-style macro in place of setlen, and diff.sh reports MATCH for the whole function. A person must decide whether to allow that macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form. The same question is already recorded for func_801A7384, func_801A453C, func_801A4B20 and func_801A4DBC in this overlay.",
-   "Draws the quads of a model from their records: untouched quads use the model's projected vertices, loose ones are moved and turned on their own with a colour from a table, and those whose countdown has reached zero are left out."
+   "Draws the quads of a model from their records: untouched quads use the model's projected vertices, loose ones are moved and turned on their own with a colour from a table, and those whose countdown has reached zero are left out.",
+   "Works through the colours, sprites or mesh faces its overlay keeps in its scratch block and tables, writing the packets or colour table entries for them. The guarded C or draft of an earlier run says more about its fields."
   ],
-  "status": "nonmatching",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_075/nonmatchings/effect_075/func_801A7B44": {
