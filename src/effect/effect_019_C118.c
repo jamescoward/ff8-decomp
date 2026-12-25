@@ -166,7 +166,14 @@ INCLUDE_ASM("asm/ovl/effect_019/nonmatchings/effect_019_C118", func_801AD038);
 
 INCLUDE_ASM("asm/ovl/effect_019/nonmatchings/effect_019_C118", func_801ADB4C);
 
-INCLUDE_ASM("asm/ovl/effect_019/nonmatchings/effect_019_C118", func_801ADDB8);
+void func_801ADDB8(EffectEntity *entity, s16 arg1) {
+    D_801E2340_Struct *state = &D_801E2340;
+    EffectEntity *task = effectSpawnTask(&D_801DB580, func_801ACE84, 0xB8, entity);
+
+    task->unk0B6 = arg1;
+    task->pos = state->unk7C;
+    task->pos.vy = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_019/nonmatchings/effect_019_C118", func_801ADE30);
 

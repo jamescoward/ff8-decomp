@@ -25,7 +25,9 @@ typedef struct {
 extern D_801AF23C_Struct *D_801AF23C;
 
 typedef struct {
-    /** 0x00 */ u8 pad00[0xA4];
+    /** 0x00 */ u8 pad00[0x7C];
+    /** 0x7C */ SVECTOR unk7C;
+    /** 0x84 */ u8 pad84[0xA4 - 0x84];
     /** 0xA4 */ s16 unkA4;
 } D_801E2340_Struct;
 
@@ -38,6 +40,8 @@ extern u8 D_801AF240[];
 void func_801AEA28(void);
 
 void func_801AE094(EffectEntity *entity);
+
+extern func_800B2A84_List D_801DB580;
 
 extern func_800B2A84_List D_801D9180;
 
