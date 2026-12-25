@@ -52,10 +52,11 @@ extern D_801D71E0_Struct D_801A28F0;
 extern D_801D7200_Struct D_801D7200[];
 
 s32 func_801A1794(D_801D71D0_Node *arg0);
-s32 func_801A2600(D_801D6834_Node *arg0);
+s32 func_801A2458(void);
 
 static s32 func_801A0644(D_801D71D0_Node *arg0);
 static s32 func_801A1730(D_801D6834_Node *arg0);
+static s32 func_801A2600(D_801D6834_Node *arg0);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801D6834_Node *node0;
@@ -126,4 +127,11 @@ INCLUDE_ASM("asm/ovl/effect_010/nonmatchings/effect_010", func_801A1794);
 
 INCLUDE_ASM("asm/ovl/effect_010/nonmatchings/effect_010", func_801A2458);
 
-INCLUDE_ASM("asm/ovl/effect_010/nonmatchings/effect_010", func_801A2600);
+static s32 func_801A2600(D_801D6834_Node *arg0) {
+    s32 done;
+
+    D_801D71E4 = (arg0->unkC & 1) ? D_801D71E0->unk0[1] : D_801D71E0->unk0[0];
+    done = (func_800B2B68(&D_801D71D0) | func_801A2458()) == 0 ? 2 : 0;
+    arg0->unkC++;
+    return done;
+}
