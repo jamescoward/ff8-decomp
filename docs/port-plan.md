@@ -437,6 +437,25 @@ switched off:
 If that works, the world map is next. 60 is for later: on the averages of the first console test there is hardly any
 time left for it on the world map and in battles.
 
+**A console that cloud sessions can use** (the owner's idea, 25 December 2026), once the owner has tried `port/tools/hwrun.py` by
+hand and the console starts itself again reliably. The console stays at home on its charger, and a computer there passes jobs on:
+
+- A session puts a job in the private storage: a build, its `psxrel.bin`, a fixture or route, and the `hwrun.py` options.
+- A small program on the home computer looks for jobs, runs them one at a time through `hwrun.py`, and puts the log, the
+  frames, the sound and the outcome back. The session waits for them there.
+- The home computer only makes connections out, so nothing at home can be reached from outside. A job is data and never a
+  command: the program accepts a fixed list of options, checks their values, and runs nothing else that a job names. Builds go only to
+  the console. It gets storage keys of its own that reach nothing but the mailbox.
+- To build: the program for the home computer with a limit on the time of each run, a note to the owner when the console no
+  longer answers (after a crash somebody has to start it again), the session's side (`hwrun.py --remote` or similar), the
+  build, console and time in every result, and clearing out old jobs. Jobs hold game data, so they stay in the private storage.
+- The home computer is the owner's MacBook (M1 Max), switched on when it's needed and not always. So jobs have to wait, for days if
+  need be, and a session must not sit waiting for one: it leaves the job, ends, and a later one reads the result.
+  The program keeps the Mac awake while it has jobs (`caffeinate`; it has to be plugged in with the lid open), and needs only
+  macOS and Python 3, with no build tools. Builds are made in the cloud. The permuter may run on the same Mac, but not
+  while a run is being timed.
+- First use: the speed track's own checks. Then smoother battles, with agents trying changes against the frame time.
+
 ## Phase E: a game that plays from start to finish
 
 The owner set this order on 23 December 2026. Scheduled sessions work on it on two tracks, one part
@@ -481,6 +500,9 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    title, and the save loads from there. A save made in the port loads on the PS1, and the other way round.
 3. **Only the effects this stretch shows:** the magic, items, Guardian Forces, limit breaks and monster attacks up to
    Dollet. Track battles lists the ones that still stop early in `docs/port-requests.md`, for the effects runs to do first.
+4. **Once the demo is ready, thank the author of ff9-3ds**, with a video of FF8 running on the console. The port owes them the
+   restart code of the console harness, and the ways to put a game's menus on the lower screen and drive them by touch. The owner
+   writes and sends it: no agent contacts them or posts in their repository. Check then that the port's credits name ff9-3ds.
 
 Later parts of the story, the other discs and the last battle stages wait, unless a fault there also hits this stretch.
 Nothing needs a new name for this: keep the placeholders. Say in the pull request, by address, what each function
