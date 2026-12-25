@@ -13,7 +13,26 @@ void func_801A2D58(EffectEntity *entity);
 
 void func_801A2CBC(EffectEntity *entity);
 
-INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_299C", func_801A299C);
+// EffectEntity has two s16s at 0x74 and 0x78 and padding at 0x82, where this task keeps a model pointer, a word and another s16.
+typedef struct {
+    /** 0x00 */ u8 pad00[0x74];
+    /** 0x74 */ EffectPoseModel *unk74;
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
+    /** 0x80 */ s16 unk80;
+    /** 0x82 */ s16 unk82;
+} func_801A299C_task;
+
+void func_801A299C(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2,
+                   s16 arg3, s16 arg4, s16 arg5) {
+    func_801A299C_task *task;
+
+    task = effectSpawnTask(&D_801DC670, arg1, 0x504, arg0);
+    task->unk74 = arg2;
+    task->unk78 = arg3;
+    task->unk80 = arg4;
+    task->unk82 = arg5;
+}
 
 INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_299C", func_801A2A14);
 
