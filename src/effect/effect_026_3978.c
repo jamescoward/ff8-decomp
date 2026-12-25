@@ -60,6 +60,8 @@ void func_801A50EC(EffectEntity *entity);
 
 void func_801A4F80(EffectEntity *entity);
 
+void func_801A4994(EffectEntity *entity);
+
 // EffectEntity has SVECTORs at 0x30 and 0x38, where this script keeps a VECTOR.
 typedef struct {
     /** 0x00 */ u8 pad0[0x1C];
@@ -286,7 +288,12 @@ static s32 func_801A48E8(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A4994);
+void func_801A4994(EffectEntity *entity) {
+    effectSlotAnchor0(entity, &entity->pos);
+    entity->unk04C = &D_801A6080;
+    entity->unk052 = 0xF;
+    entity->pc++;
+}
 
 static void func_801A49E0(EffectEntity *entity) {
     if (effectStepCounter(entity) != 0) {
