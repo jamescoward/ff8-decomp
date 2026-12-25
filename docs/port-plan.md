@@ -835,6 +835,30 @@ stats, if there is room. To work out:
 - Start with a model that stands still, then its idle animation, then turning it with the Circle Pad or the stylus.
 - Look at how ff9-3ds does it first. It comes after the stats on the top screen.
 
+**More for the second screen** (the owner's list, 25 December 2026), after the January demo and in this order. Most of it shows what
+the game already keeps but hides, so read the game's own values and don't keep a second copy.
+
+1. Draw and Scan: an enemy's weaknesses, status immunities and spells to draw, with the party's stock of each. Only what
+   the player has scanned or drawn from already, so that it gives nothing away.
+2. Triple Triad rules: the region's rules and trade rule, and the ones the player carries, with a warning before a
+   game that could spread one.
+3. Refining: the items or cards on one screen, and on the other each character's stock of the spell, out of 100.
+4. Zell's Duel: the tree of moves that can follow. The moves are still entered on the buttons.
+5. SeeD rank, the steps left until the next salary, and a way straight to the SeeD tests.
+6. Junction: draw the sorted spell list above as bars.
+7. Abilities: say when a Guardian Force has learned one, with a way straight to choosing the next. No progress bars
+   while playing, since AP only comes after a battle.
+8. World map: vehicles and the draw points already found, on the map that is always on. A mark for where the story goes next
+   would need hints written by hand for the whole game, so decide on that separately.
+9. The card collection, with what each card refines into and how many the player has.
+10. Magazines and weapon recipes to read at any time, once found.
+
+A look for the lower screen like a handheld device of Balamb Garden belongs to the second round of layouts, once
+the original menus work with touch and the owner has tried them.
+
+Boosting a Guardian Force and Renzokuken stay on the top screen and the buttons: the player has to watch the prompt, and at the
+bottom that would mean missing the action.
+
 Later too (the owner's idea, 25 December 2026): **junction slots**. The game can swap all junctions between two characters
 (Junction Exchange, in the Switch menu), but can't keep a set for later. A slot would hold a character's Guardian Forces, the
 spell on each stat, the commands and the abilities, and put them on any character. To work out:
