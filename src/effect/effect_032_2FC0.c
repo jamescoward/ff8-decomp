@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect/effect_032_2FC0.h"
 #include "effect.h"
+#include "effect/effect_032_299C.h"
 #include "effect/lib/entity.h"
 #include "effect/lib/sprite.h"
 #include "effect/lib/tint.h"
@@ -197,7 +198,11 @@ static s32 func_801A36D4(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A3774);
+void func_801A3774(EffectEntity *entity) {
+    func_801A299C(entity, func_801A2E3C, &D_801A3F88, 0x470, 0, 0);
+    effectSpawnTask(&D_801D9430, func_801A3450, 0x88, entity);
+    entity->pc++;
+}
 
 static void func_801A37E4(EffectEntity *entity) {
     if (entity->unk024 == 18) {

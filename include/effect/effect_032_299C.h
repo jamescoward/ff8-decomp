@@ -3,7 +3,10 @@
 
 #include "common.h"
 #include "effect.h"
+#include "effect/lib/pose.h"
 
 s32 func_801A2E3C(EffectEntity *entity);
+
+void func_801A299C(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2, s32 arg3, s16 arg4, s16 arg5);
 
 #endif /* EFFECT_EFFECT_032_299C_H */
