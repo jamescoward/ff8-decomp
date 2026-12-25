@@ -519,7 +519,8 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    (with and without a card deck), the dormitory, Balamb, the world map, the beach and the comm tower, went through 55
    rooms, with fights and card games. None stopped or got stuck.
    On 25 December the routes were played again after the menus had moved to the lower screen, from NEW GAME to
-   `tower.route`, and got through. In a room with an exit to the world map, the port threw away the next room it had read
+   `tower.route`, and got through. So did the 3DS program in Azahar, in two runs with the exam's save loaded between them.
+   In a room with an exit to the world map, the port threw away the next room it had read
    ahead and read the world map instead, because of a size it looked up outside a table. It now keeps the room, as the PS1 does.
    `port/tools/ram_sweep.py` compares the port's whole memory with the PS1's in many places at once, with buttons at random:
    the 46 battles that this stretch's rooms and scripts start (400 frames each), 97 of its rooms (900 frames of walking, talking and
