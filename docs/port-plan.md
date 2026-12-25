@@ -845,7 +845,10 @@ the game already keeps but hides, so read the game's own values and don't keep a
    Stop change it), and a bestiary of scanned enemies with weaknesses and drops, to read from the menu too. Find out
    what the game itself remembers about enemies, and keep the rest outside its save.
 2. Triple Triad rules: the region's rules and trade rule, and the ones the player carries, with a warning before a
-   game that could spread one.
+   game that could spread one. With it a card scanner: beside somebody who plays cards, what kind of cards they use, read from
+   the room's script (`CARDGAME`), and whether they hold a rare one, which the save keeps (`cardLocations`). Only a hint at first,
+   and the card's name once the player has seen it played. A record of the people played, where they are and how it went
+   goes with it. The game keeps only totals, so the port has to store that outside the save.
 3. Refining: the items or cards on one screen, and on the other each character's stock of the spell, out of 100.
 4. Zell's Duel: the tree of moves that can follow. The moves are still entered on the buttons.
 5. SeeD rank, the steps left until the next salary, and a way straight to the SeeD tests.
@@ -854,7 +857,8 @@ the game already keeps but hides, so read the game's own values and don't keep a
    while playing, since AP only comes after a battle.
 8. World map: vehicles and the draw points already found, on the map that is always on. A mark for where the story goes next
    would need hints written by hand for the whole game, so decide on that separately.
-9. The card collection, with what each card refines into and how many the player has.
+9. The card collection, with how many the player has, and for each card the whole chain: the item it turns into, what that
+   refines into, and which weapons need it. Read it from the game's own refine and weapon tables.
 10. Magazines and weapon recipes to read at any time, once found.
 
 A look for the lower screen like a handheld device of Balamb Garden belongs to the second round of layouts, once
