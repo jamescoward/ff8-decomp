@@ -503,9 +503,6 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    title, and the save loads from there. A save made in the port loads on the PS1, and the other way round.
 3. **Only the effects this stretch shows:** the magic, items, Guardian Forces, limit breaks and monster attacks up to
    Dollet. Track battles lists the ones that still stop early in `docs/port-requests.md`, for the effects runs to do first.
-4. **Once the demo is ready, thank the author of ff9-3ds**, with a video of FF8 running on the console. The port owes them the
-   restart code of the console harness, and the ways to put a game's menus on the lower screen and drive them by touch. The owner
-   writes and sends it: no agent contacts them or posts in their repository. Check then that the port's credits name ff9-3ds.
 
 Later parts of the story, the other discs and the last battle stages wait, unless a fault there also hits this stretch.
 Nothing needs a new name for this: keep the placeholders. Say in the pull request, by address, what each function
