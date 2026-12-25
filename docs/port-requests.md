@@ -857,6 +857,24 @@ who can be drawn from Elvoret, can only be summoned at the very end of the stret
 These already play to their end: Fire (2), Thunder (3), Cure (1), Cura (25), Esuna (24), Blind (121) and Silence (122), and
 28, 51, 57, 109 and 120.
 
+## R36. `SquareRoot0` of a negative number
+
+Found on 25 December 2026 in the 3DS program's log, for track battles. `func_8009A0E8` squares a distance in a field, and in 32
+bits the sum overflows when the two are far apart. In `newgame.route` `JOIN`, which brings the party back to its leader, does that
+four times: twice after the log names room 232, and once each after 172 and 159.
+
+The PS1's `SquareRoot0` doesn't check for it. It reads its table (`0x8005760C`) at an index below 0, so it gets the data in front of
+the table. PSY-Z logs two warnings and wraps the index into the table instead:
+
+| Number | Index | On the PS1 | In the port |
+|---|---|---|---|
+| -793136875 | -254 | 15304 | 28524 |
+| -1390334863 | -147 | 32112 | 42760 |
+
+The PS1's column is worked out from the asm and the data in `SLUS_008.92`, not seen in the emulator. `func_8009A0E8` divides by the
+root to get an angle, so the angle differs too. What that changes on the screen hasn't been looked at. The runtime could do it the PS1's
+way by reading the table from `psx_ram`, which has main's data. PSY-Z can't, since what lies in front of the table is the game's own.
+
 ## What the port should do with the unset values (R14, R15, R16, R30)
 
 For each function that no defined C matches: whether the unset value can be used, from reading its callers,
