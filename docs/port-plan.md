@@ -455,6 +455,15 @@ hand and the console starts itself again reliably. The console stays at home on 
   macOS and Python 3, with no build tools. Builds are made in the cloud. The permuter may run on the same Mac, but not
   while a run is being timed.
 - First use: the speed track's own checks. Then smoother battles, with agents trying changes against the frame time.
+- **A sweep of the whole game**, once runs through the mailbox are reliable: every room, battle stage, battle effect, menu and
+  world map region that a fixture can start, some 30 seconds each, over several nights. It has to pick up where it stopped, and one
+  that crashes is noted and skipped on the next start. For each it keeps the CPU's and the GPU's time (the
+  average and the worst), the memory left, a frame and the log.
+  The result is a list of the slowest, those that crash, and the frames that differ from Azahar's. Frames may differ a
+  little without a fault, and each fault is looked for on the PC or in Azahar first, where it's quicker to find.
+- After one full sweep, only what a change can affect runs again, with a small fixed set beside it. Long runs of `wander` look for
+  slow leaks.
+- What it can't judge stays with the owner: whether text is readable on the screen, how touch feels, and how it sounds.
 
 ## Phase E: a game that plays from start to finish
 
