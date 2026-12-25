@@ -824,6 +824,17 @@ then the port reads the discs as they are, which leaves fewer places for bugs.
 
 It would suit the January demo, but only if steps 1 and 2 of the touch menus' order are done and tested by then.
 
+**The battle model on the top screen** (the owner's idea, 25 December 2026, seen in the FF9 port's equipment menu). FF8 has no
+equipment menu: a character has one weapon, changed at the junk shop. So show the character's battle model, holding the weapon,
+in the status menu, and at the junk shop the new weapon before it is bought. The junction menu can have it beside the
+stats, if there is room. To work out:
+
+- The battle's code draws these models, and the menu is opened from a room or the world map, when neither the battle nor its
+  models are loaded. The port needs its own way to read a model and its weapon from the disc and draw it outside a battle,
+  without disturbing the memory the game uses.
+- Start with a model that stands still, then its idle animation, then turning it with the Circle Pad or the stylus.
+- Look at how ff9-3ds does it first. It comes after the stats on the top screen.
+
 Later too (the owner's idea, 25 December 2026): **junction slots**. The game can swap all junctions between two characters
 (Junction Exchange, in the Switch menu), but can't keep a set for later. A slot would hold a character's Guardian Forces, the
 spell on each stat, the commands and the abilities, and put them on any character. To work out:
