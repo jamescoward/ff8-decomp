@@ -859,6 +859,21 @@ the original menus work with touch and the owner has tried them.
 Boosting a Guardian Force and Renzokuken stay on the top screen and the buttons: the player has to watch the prompt, and at the
 bottom that would mean missing the action.
 
+**Chocobo World** (the owner, on 25 December 2026) is wanted, but only once the whole game plays through and everything above it
+works. The US version still has the code that sends Boko out, brings him home and reads his save data (`src/menu/`, the save
+menu; `config/symbols.menusav.txt`). The PocketStation's own program is missing. Work out what Boko found from the time the player was
+away, when they come back, since homebrew doesn't run while the console sleeps. No StreetPass.
+
+**Ideas that need the owner's word first** (25 December 2026). No agent starts on any of these, not even on research or a
+prototype, until the owner has said so for that one by name. Being in this plan isn't permission.
+
+- Angelo's training at the bottom: the trick being learned and how far it is, and a button to pet Angelo that does nothing else.
+- Ultimecia's Castle breaking the lower screen: wax seals on what is sealed, following the game's own record
+  (`sealedAbilities`), until the boss is beaten. In Laguna's dreams it turns into an old field journal. Nothing the player needs may be
+  hidden, and it can be switched off. It needs the Balamb look first.
+- A Garden message board with posts that follow the story, such as where the Queen of Cards is. Most of it is writing.
+- A game of rhythm while drawing magic, for a larger yield. A normal Draw stays as it is.
+
 Later too (the owner's idea, 25 December 2026): **junction slots**. The game can swap all junctions between two characters
 (Junction Exchange, in the Switch menu), but can't keep a set for later. A slot would hold a character's Guardian Forces, the
 spell on each stat, the commands and the abilities, and put them on any character. To work out:
