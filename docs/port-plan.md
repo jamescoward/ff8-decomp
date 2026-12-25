@@ -447,7 +447,7 @@ hand and the console starts itself again reliably. The console stays at home on 
   command: the program accepts a fixed list of options, checks their values, and runs nothing else that a job names. Builds go only to
   the console. It gets storage keys of its own that reach nothing but the mailbox.
 - To build: the program for the home computer with a limit on the time of each run, a note to the owner when the console no
-  longer answers (after a crash somebody has to start it again), the session's side (`hwrun.py --remote` or similar), the
+  longer answers, the session's side (`hwrun.py --remote` or similar), the
   build, console and time in every result, and clearing out old jobs. Jobs hold game data, so they stay in the private storage.
 - The home computer is the owner's MacBook (M1 Max), switched on when it's needed and not always. So jobs have to wait, for days if
   need be, and a session must not sit waiting for one: it leaves the job, ends, and a later one reads the result.
@@ -455,6 +455,28 @@ hand and the console starts itself again reliably. The console stays at home on 
   macOS and Python 3, with no build tools. Builds are made in the cloud. The permuter may run on the same Mac, but not
   while a run is being timed.
 - First use: the speed track's own checks. Then smoother battles, with agents trying changes against the frame time.
+- **After a crash**, read in the sources on 25 December 2026 (ff9-3ds `c38de6b`, Luma3DS `78d2a27`), not tried on a console.
+  ff9-3ds ends a hung run by itself, but a crash needs a person there too. The parts for doing without one exist:
+  - *A run that hangs:* a thread on another core counts the seconds without a frame, sends the log and starts the program again.
+    ff9-3ds has this (`ctr_agent_hang`), ours doesn't.
+  - *A crash:* `on_exception` in `ctr.c` already runs our code, saves the log and then waits for START. In a run for a PC it should
+    restart the whole console instead (`APT_HardwareResetAsync`), since nothing in a crashed program can be relied on.
+  - *After the restart:* Luma3DS can go straight to homebrew (`autoboot_mode = 3ds` in its `config.ini`), and it then loads
+    `/boot.3dsx`. That is the Homebrew Launcher, so a small program takes its place: it starts `ff8.3dsx` when a run
+    was going on, and the launcher otherwise. `agent/running` then has the crash reported as it is now.
+  - *Limits:* after three crashes in a row it stops in the launcher, so that a bad build can't restart the console all night. The owner
+    turns the setting on for such nights, and may leave it off otherwise.
+  - *To try first on the console:* that the restart is one after which Luma3DS starts homebrew (it doesn't after every kind), that Wi-Fi
+    is back by then, and that both work from the crash handler. A freeze of the whole system still needs a person.
+- **A sweep of the whole game**, once runs through the mailbox are reliable: every room, battle stage, battle effect, menu and
+  world map region that a fixture can start, some 30 seconds each, over several nights. It has to pick up where it stopped, and one
+  that crashes is noted and skipped on the next start. For each it keeps the CPU's and the GPU's time (the
+  average and the worst), the memory left, a frame and the log.
+  The result is a list of the slowest, those that crash, and the frames that differ from Azahar's. Frames may differ a
+  little without a fault, and each fault is looked for on the PC or in Azahar first, where it's quicker to find.
+- After one full sweep, only what a change can affect runs again, with a small fixed set beside it. Long runs of `wander` look for
+  slow leaks.
+- What it can't judge stays with the owner: whether text is readable on the screen, how touch feels, and how it sounds.
 
 ## Phase E: a game that plays from start to finish
 
