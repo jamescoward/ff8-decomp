@@ -408,6 +408,18 @@ Stereoscopic 3D, the dual-screen UI and touch come after the game runs at full s
 `docs/ui-design.md` and its GTE depth capture (`docs/design.md` section 4.3) are the reference
 for those.
 
+**Autosave** comes straight after the touch menus (the owner's idea, 25 December 2026), before the smoother battles
+below, as it is small and helps testing too: after a crash on the console little is lost.
+
+- Save when the player walks into a new room, but only once they have control. A save made during a scene could load
+  into the middle of it. Work out from the field's scripts and state when it is safe, and skip the room if it isn't.
+- Leave the player's own saves alone: autosaves go into files of their own on the SD card, the last three at least, with the
+  room and the time, and can be loaded from the title screen.
+- The game saves only at save points and on the world map. Find out what loading in any other room does, and test it by
+  saving and loading in every room of the demo's stretch.
+- Write in the background, so that walking into a room doesn't stutter, and never leave half a file behind.
+- It can be switched off, and is off in the comparisons with the PS1.
+
 Smoother battles come after the touch menus (the owner, on 24 December 2026). Battles draw 15 pictures a second,
 as on the PS1, and use 12 to 14 of their 67 ms on the console. The first goal is 30, as an experiment that can be
 switched off:
@@ -800,7 +812,18 @@ choosing. If the console test shows that converting textures while playing is to
 may come sooner. The file is made from the player's discs, so it is never shared or committed. Until
 then the port reads the discs as they are, which leaves fewer places for bugs.
 
-Also later (the owner's idea, the same day): **replacement textures**. The 3DS renderer already caches
+Later too (the owner's idea, 25 December 2026): **junction slots**. The game can swap all junctions between two characters
+(Junction Exchange, in the Switch menu), but can't keep a set for later. A slot would hold a character's Guardian Forces, the
+spell on each stat, the commands and the abilities, and put them on any character. To work out:
+
+- Each character has a stock of magic of their own, so a set may need spells that the new character lacks. Offer to move them
+  from the others, and say before confirming what is missing.
+- A Guardian Force can only be with one character. Taking it from another changes that one's junctions too, so show it.
+- Keep the slots outside the game's own save, so that saves still work in the original.
+- It suits the touch screen: the slots at the bottom, the stats before and after on top. It comes after the junction menu
+  answers to touch.
+
+Also later (the owner's idea, 23 December 2026): **replacement textures**. The 3DS renderer already caches
 textures by a hash of their contents, so a pack could be looked up by that hash while playing, or built
 into the data file above. To work out: textures drawn with several palettes, tools that match whole
 images to the cache's 32x32 blocks, and memory. The 3DS's 400x240 screen gains most in text, menus and
