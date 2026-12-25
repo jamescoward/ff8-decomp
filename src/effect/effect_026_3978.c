@@ -204,7 +204,21 @@ static s32 func_801A437C(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A4424);
 
-INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A445C);
+void func_801A445C(EffectEntity *entity) {
+    func_801A42D8_arg0 *arg0 = (func_801A42D8_arg0 *)entity;
+
+    arg0->unk30.vx -= 0x200;
+    arg0->unk30.vy -= 0x200;
+    arg0->unk30.vz -= 0x200;
+    if (arg0->unk30.vx <= 0) {
+        // The match needs these stores in descending field order.
+        arg0->unk30.vz = 0;
+        arg0->unk30.vy = 0;
+        arg0->unk30.vx = 0;
+        entity->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+        arg0->pc++;
+    }
+}
 
 void func_801A44B4(EffectEntity *entity) {
 }
