@@ -53,6 +53,7 @@ int port_disc_insert(int number);
  * the files of each field, the entry there of each field number, and the movies. */
 extern void *port_field_files, *port_field_index, *port_field_movies;
 extern unsigned int port_field_movie_count;
+unsigned int port_field_size(int field); /* of the room's file that is read ahead */
 
 /* A scenario fixture was read and the game hasn't reached it yet (port/runtime/scenario.c): the
  * runtime is pressing Cross to get through the intro and the title menu, which starts its hand on

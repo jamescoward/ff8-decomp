@@ -241,6 +241,7 @@ void psx_disc_changed(void) {
 
 void *port_field_files, *port_field_index, *port_field_movies;
 unsigned int port_field_movie_count;
+static uint32_t field_files_at, field_files_count; /* where the overlay has the files, in psx_ram, and of how many fields */
 
 /* The address an instruction pair of the overlay's makes: a lui, and an instruction with the low half. */
 static uint32_t address_in_code(const uint32_t *pair) {
@@ -283,6 +284,8 @@ static void place_field_tables(void) {
     }
     port_copy(files, psx_ram + at[0], at[2] - at[0]);
     port_field_files = files;
+    field_files_at = at[0];
+    field_files_count = (at[2] - at[0]) / 24;
     port_field_index = fields;
     port_field_movies = movies;
     port_field_movie_count = (at[3] - at[2]) / 8;
@@ -301,6 +304,20 @@ static void place_field_tables(void) {
         uint32_t here = t->at[i + 1] - t->at[i], there = at[i + 1] - at[i];
         port_copy(psx_ram + t->at[i], copies[i].to, here < there ? here : there);
     }
+}
+
+/* The size the game checks before it reads the room behind the nearest exit ahead. An exit to the world map has a
+ * number below the index's first, and what the game takes for its entry can lead anywhere in main RAM. So look there,
+ * as the PS1 does, and not that far from the tables in the program's own memory. Main's code isn't in psx_ram: the PS1
+ * finds an instruction there, far too large a size, and the port a 0. */
+unsigned int port_field_size(int field) {
+    int entry = ((const int16_t *)port_field_index)[field];
+    uint32_t size;
+    if (entry >= 0 && (uint32_t)entry < field_files_count) {
+        return ((const uint32_t *)port_field_files)[entry * 6 + 1];
+    }
+    size = *(const uint32_t *)(psx_ram + ((field_files_at + (uint32_t)entry * 24 + 4) & (PSX_RAM_SIZE - 1)));
+    return size ? size : 0xFFFFFFFFu;
 }
 
 /* ------------------------------------------------------------------------------------------------- */

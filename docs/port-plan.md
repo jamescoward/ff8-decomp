@@ -496,6 +496,9 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    `wander N SEED` in a route plays at random. 35 runs of some 20 minutes on the port, from saves in the Garden's hall
    (with and without a card deck), the dormitory, Balamb, the world map, the beach and the comm tower, went through 55
    rooms, with fights and card games. None stopped or got stuck.
+   On 25 December the routes were played again after the menus had moved to the lower screen, from NEW GAME to
+   `tower.route`, and got through. In a room with an exit to the world map, the port threw away the next room it had read
+   ahead and read the world map instead, because of a size it looked up outside a table. It now keeps the room, as the PS1 does.
    Running out of time in the Fire Cavern or at Dollet ends in Game Over, as on the PS1. A lost battle goes to the
    title, and the save loads from there. A save made in the port loads on the PS1, and the other way round.
 3. **Only the effects this stretch shows:** the magic, items, Guardian Forces, limit breaks and monster attacks up to
