@@ -17,5 +17,41 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_033/nonmatchings/effect_033_A608/func_801AA608": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Spawns a 0x2EC-byte effect task from the D_801DF6F4 pool using arg1 as its task function and arg0 as its owner, then stores arg2 at 0x74, sign-extended arg3 at 0x78, and arg4 and arg5 at 0x80 and 0x82."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_033/nonmatchings/effect_033_A608/func_801AA8C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds an identity matrix, copies the entity's position into its translation, sets the request's pose buffer pointer to D_801DD6D4, and walks the pose script with func_801A9948 as the per-part callback."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
  }
 }
