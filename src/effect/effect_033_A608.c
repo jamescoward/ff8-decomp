@@ -5,7 +5,9 @@
 #include "common.h"
 #include "psxsdk/libetc.h"
 #include "effect.h"
+#include "effect/effect_033.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/bankclear.h"
 #include "effect/effect_033_A608.h"
 #include "effect/effect_033_8DDC.h"
 #include "effect/effect_033_9844.h"
@@ -35,7 +37,7 @@ static void func_801AAF04(EffectEntity *entity);
 
 static void func_801AAEAC(EffectEntity *entity);
 
-void func_801AAE20(EffectEntity *entity);
+static void func_801AAE20(EffectEntity *entity);
 
 static void func_801AAE0C(EffectEntity *entity);
 
@@ -177,7 +179,18 @@ static void func_801AAE0C(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AAE20);
+static void func_801AAE20(EffectEntity *entity) {
+    if (entity->wait == 0) {
+        // both record banks are carved out of the same byte buffer
+        g_effectEmitterBank = (EffectEmitter *)D_801DC9A4;
+        D_801DC9A4 += EFFECT_EMITTER_BANK_BYTES;
+        g_effectParticleBank = (EffectParticle *)D_801DC9A4;
+        D_801DC9A4 += EFFECT_PARTICLE_BANK_BYTES;
+        effectBanksClear();
+        effectSpawnTask(&D_801DCC34, func_801A9310, 0x40, entity);
+        entity->pc++;
+    }
+}
 
 static void func_801AAEAC(EffectEntity *entity) {
     entity->unk063 = 1;
