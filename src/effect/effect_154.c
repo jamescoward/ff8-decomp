@@ -4,13 +4,16 @@
  */
 #include "common.h"
 #include "battle/bc_object10.h"
+#include "battle/bc_object14.h"
 
 #define D_801A7FE4_SIZE 0xC000
+#define func_801A1F7C_COUNT 35
 
 extern u8 D_801A7FE4[2][D_801A7FE4_SIZE];
 extern u8 *D_801BFFE4;
 extern func_800B2A84_List D_801A7FD4;
 extern func_800B2A84_List D_801A71B4;
+extern u32 D_801A6F98[];
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -18,8 +21,13 @@ typedef struct {
     /** 0x0E */ s16 unkE;
 } D_801A7FD4_Node;
 
+static s32 func_801A1F7C(D_801A7FD4_Node *arg0);
 static s32 func_801A27D0(D_801A7FD4_Node *arg0);
 static s32 func_801A2828(D_801A7FD4_Node *arg0);
+
+void func_801A1580(void);
+void func_801A1BC0(s32 arg0, s32 arg1);
+void func_801A1DE0(u8 arg0, u32 arg1);
 
 INCLUDE_ASM("asm/ovl/effect_154/nonmatchings/effect_154", func_801A0000);
 
@@ -65,7 +73,24 @@ static void func_801A1DBC(MATRIX *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_154/nonmatchings/effect_154", func_801A1DE0);
 
-INCLUDE_ASM("asm/ovl/effect_154/nonmatchings/effect_154", func_801A1F7C);
+static s32 func_801A1F7C(D_801A7FD4_Node *arg0) {
+    if (arg0->unkC < func_801A1F7C_COUNT) {
+        func_801A1580();
+        func_801A1BC0(arg0->unkC, func_801A1F7C_COUNT);
+        func_801A1DE0(D_800E3F78, D_801A6F98[arg0->unkC]);
+    }
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        func_801A154C();
+    }
+    if (arg0->unkC == func_801A1F7C_COUNT) {
+        func_801A151C();
+    }
+    arg0->unkC++;
+    return arg0->unkC > func_801A1F7C_COUNT ? 2 : 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_154/nonmatchings/effect_154", func_801A2054);
 
