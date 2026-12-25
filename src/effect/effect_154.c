@@ -5,7 +5,12 @@
 #include "common.h"
 #include "battle/bc_object10.h"
 
-extern u8 D_801A7FE4[];
+#define D_801A7FE4_SIZE 0xC000
+
+extern u8 D_801A7FE4[2][D_801A7FE4_SIZE];
+extern u8 *D_801BFFE4;
+extern func_800B2A84_List D_801A7FD4;
+extern func_800B2A84_List D_801A71B4;
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -14,6 +19,7 @@ typedef struct {
 } D_801A7FD4_Node;
 
 static s32 func_801A27D0(D_801A7FD4_Node *arg0);
+static s32 func_801A2828(D_801A7FD4_Node *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_154/nonmatchings/effect_154", func_801A0000);
 
@@ -67,10 +73,23 @@ INCLUDE_ASM("asm/ovl/effect_154/nonmatchings/effect_154", func_801A2514);
 
 static s32 func_801A27D0(D_801A7FD4_Node *arg0) {
     if (arg0->unkC == 1) {
-        func_800B2FF8(D_801A7FE4, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+        func_800B2FF8(D_801A7FE4[0], (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
     }
     arg0->unkC++;
     return arg0->unkE != 0 ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_154/nonmatchings/effect_154", func_801A2828);
+static s32 func_801A2828(D_801A7FD4_Node *arg0) {
+    D_801A7FD4_Node *task;
+    s32 count;
+
+    D_801BFFE4 = (arg0->unkC & 1) ? D_801A7FE4[1] : D_801A7FE4[0];
+    count = func_800B2B68(&D_801A7FD4);
+    if (count == 0) {
+        task = func_800B2A84(&D_801A71B4, func_801A27D0);
+        task->unkC = 0;
+        task->unkE = 0;
+    }
+    arg0->unkC++;
+    return count == 0 ? 2 : 0;
+}
