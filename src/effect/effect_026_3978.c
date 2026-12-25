@@ -10,6 +10,8 @@
 #include "effect/effect_026_3978.h"
 #include "effect/effect_026_3834.h"
 
+void func_801A4564(EffectEntity *entity);
+
 void func_801A44B4(EffectEntity *entity);
 
 void func_801A445C(EffectEntity *entity);
@@ -202,10 +204,24 @@ static void func_801A46D8(EffectEntity *arg0) {
     }
 }
 
-void func_801A4784(void) {
+void func_801A4784(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A478C);
+static s32 func_801A478C(EffectEntity *entity) {
+    EffectHandler handlers[4] = { func_801A4564, func_801A469C, func_801A46D8, func_801A4784 };
+
+    handlers[entity->pc](entity);
+    func_801A3978(entity, entity->unk06E);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A4844);
 
