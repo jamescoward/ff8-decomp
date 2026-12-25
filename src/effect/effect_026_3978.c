@@ -180,7 +180,13 @@ static s32 func_801A44BC(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A4564);
 
-INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A469C);
+void func_801A469C(EffectEntity *entity) {
+    entity->unk068--;
+    if (entity->unk068 <= 0) {
+        entity->flags &= ~EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+}
 
 static void func_801A46D8(EffectEntity *arg0) {
 
