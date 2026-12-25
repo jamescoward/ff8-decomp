@@ -125,6 +125,8 @@ typedef struct {
     uint64_t ticks, longest, waited;
 } PortDiscLoad;
 void port_disc_load(PortDiscLoad *load);
+/* The blocks alone, from any thread. */
+uint32_t port_disc_reads(void);
 /* The platform's clock, in ticks of its own. */
 uint64_t plat_ticks(void);
 

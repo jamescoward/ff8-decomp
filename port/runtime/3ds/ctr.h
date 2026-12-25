@@ -17,6 +17,10 @@ void ctr_log_init(const char *path);
 void ctr_log_write(const char *text, size_t len);
 /* Write to the bottom screen without the log. */
 void ctr_screen_write(const char *text, size_t len);
+/* Write to the log and the card at once, though another thread may have stopped with the log's locks. */
+void ctr_log_now(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+/* The calls on the stack from that address on, the same way: a line that starts with the word and "calls". */
+void ctr_log_calls(const char *word, uint32_t sp);
 /* Close the log's file; the rest goes on. */
 void ctr_log_close(void);
 /* The thread that calls it: its CPU exceptions go to the log too, under that name. Again does nothing. */
@@ -86,6 +90,16 @@ int ctr_agent_start(const char *config);
 /* The run is over: send its results to the PC and have the program started again when it ends. Returns
  * 0 when there is no agent. */
 int ctr_agent_finish(int status);
+/* After each vblank of the game. */
+void ctr_agent_vsync(void);
+/* After a CPU exception: before the log is saved, and after it. In a run for a PC the second restarts the console, and
+ * when it isn't reached the console restarts all the same. It returns when there is no such run. */
+void ctr_agent_crashing(void);
+void ctr_agent_crashed(void);
+/* Whether Luma3DS's loader can be told what to start next (loader.c). */
+int ctr_loader_there(void);
+/* Have the .3dsx at that path on the SD card started when this program ends. Returns 0 when it can't be. */
+int ctr_start_next(const char *path);
 /* With a file at `config`, connect to the PC it names, which then plays the game (port/tools/play.py). Returns
  * 0 without the file. The network stays on. */
 int ctr_remote_start(const char *config);

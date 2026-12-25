@@ -149,13 +149,9 @@ static int lock_soon(LightLock *lock) {
     return 0;
 }
 
-static void crash_log(const char *fmt, ...) {
+static void crash_log_list(const char *fmt, va_list ap) {
     static char text[256];
-    int n;
-    va_list ap;
-    va_start(ap, fmt);
-    n = vsnprintf(text, sizeof text, fmt, ap);
-    va_end(ap);
+    int n = vsnprintf(text, sizeof text, fmt, ap);
     if (n > (int)sizeof text - 1) {
         n = sizeof text - 1;
     }
@@ -166,9 +162,16 @@ static void crash_log(const char *fmt, ...) {
     ctr_screen_write(text, (size_t)n);
 }
 
+static void crash_log(const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    crash_log_list(fmt, ap);
+    va_end(ap);
+}
+
 /* The words on the stack that point after a call in the program: the functions that were running, the
  * innermost first, with some that ran before. addr2line finds them in the build's ff8.elf. */
-static void log_calls(u32 sp) {
+static void log_calls(const char *word, u32 sp) {
     MemInfo memory;
     PageInfo page;
     u32 end;
@@ -178,13 +181,13 @@ static void log_calls(u32 sp) {
         return;
     }
     end = memory.base_addr + memory.size;
-    crash_log("fatal: calls");
+    crash_log("%s: calls", word);
     for (; sp < end && found < 24; sp += 4) {
-        u32 word = *(u32 *)sp;
-        if (word > CODE && word < (u32)__exidx_start && !(word & 3)) {
-            u32 call = ((u32 *)word)[-1];
+        u32 at = *(u32 *)sp;
+        if (at > CODE && at < (u32)__exidx_start && !(at & 3)) {
+            u32 call = ((u32 *)at)[-1];
             if ((call & 0x0F000000) == 0x0B000000 || (call & 0x0FFFFFF0) == 0x012FFF30) {
-                crash_log(" %08lx", (unsigned long)word);
+                crash_log(" %08lx", (unsigned long)at);
                 found++;
             }
         }
@@ -192,22 +195,65 @@ static void log_calls(u32 sp) {
     crash_log("\n");
 }
 
-/* A data or prefetch abort or an undefined instruction on a thread of the program: where, into the log.
- * Then, once START is pressed, the system ends the program: Luma3DS shows its own screen. The handler has
- * a stack of its own, since the faulting thread's may be what went wrong. */
+typedef struct {
+    int ring, file;
+} Held;
+
+static Held hold_soon(void) {
+    Held held;
+    held.ring = lock_soon(&ring_lock);
+    held.file = lock_soon(&file_lock);
+    return held;
+}
+
+static void let_go(Held held) {
+    if (held.file) {
+        LightLock_Unlock(&file_lock);
+    }
+    if (held.ring) {
+        LightLock_Unlock(&ring_lock);
+    }
+}
+
+void ctr_log_now(const char *fmt, ...) {
+    Held held = hold_soon();
+    va_list ap;
+    va_start(ap, fmt);
+    crash_log_list(fmt, ap);
+    va_end(ap);
+    if (held.file) { /* else the C library's own lock on the file may be held too, and this would wait for good */
+        write_ring();
+    }
+    let_go(held);
+}
+
+void ctr_log_calls(const char *word, uint32_t sp) {
+    Held held = hold_soon();
+    log_calls(word, sp);
+    if (held.file) {
+        write_ring();
+    }
+    let_go(held);
+}
+
+/* A data or prefetch abort or an undefined instruction on a thread of the program: where, into the log. A run for a PC
+ * then restarts the console (agent.c). Otherwise, once START is pressed, the system ends the program: Luma3DS shows
+ * its own screen. The handler has a stack of its own, since the faulting thread's may be what went wrong. */
 static void __attribute__((noreturn)) on_exception(ERRF_ExceptionInfo *e, CpuRegisters *r) {
     static const char *const names[4] = {"prefetch abort", "data abort", "undefined instruction", "VFP"};
     static void *volatile crashed;
     void *self = getThreadLocalStorage(), *first = __sync_val_compare_and_swap(&crashed, NULL, self);
-    int i, ring_held, file_held;
+    Held held;
+    int i;
     if (first == self) {
+        ctr_agent_crashed();
         svcBreak(USERBREAK_PANIC); /* in here */
     }
     while (first) { /* another thread has crashed already, and ends the program */
         svcSleepThread(1000000000);
     }
-    ring_held = lock_soon(&ring_lock);
-    file_held = lock_soon(&file_lock);
+    ctr_agent_crashing();
+    held = hold_soon();
     crash_log("fatal: %s in the %s thread at pc %08lx lr %08lx sp %08lx, address %08lx, status %08lx\n",
               e->type < 4 ? names[e->type] : "exception", thread_name ? thread_name : "unnamed", (unsigned long)r->pc,
               (unsigned long)r->lr, (unsigned long)r->sp, (unsigned long)e->far, (unsigned long)e->fsr);
@@ -218,14 +264,10 @@ static void __attribute__((noreturn)) on_exception(ERRF_ExceptionInfo *e, CpuReg
         }
     }
     write_ring();
-    log_calls(r->sp);
+    log_calls("fatal", r->sp);
     write_ring();
-    if (file_held) {
-        LightLock_Unlock(&file_lock);
-    }
-    if (ring_held) {
-        LightLock_Unlock(&ring_lock);
-    }
+    let_go(held);
+    ctr_agent_crashed();
     crash_log("\nThe program crashed. The log is saved.\nSTART: end it (Luma3DS may show a screen of its own)\n");
     ctr_bottom_log_only();
     while (1) {

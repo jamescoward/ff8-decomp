@@ -11,7 +11,9 @@ The first writes ff8-console-kit.zip, whose 3ds/ folder goes onto the SD card: t
 the fixtures of port/scenarios/console/ for its start menu, READ ME.txt, and build.txt, which says what it was
 built from and which the program copies into its logs. The disc isn't in it. psxrel.bin is made from your disc, so neither
 is the zip for anyone else (port/tools/gen_relocs.py). The program's ELF is kept beside the zip, with the start of
-the program's SHA-256 in its name, for the third: the functions at the addresses of a crash. Each --save puts a save of
+the program's SHA-256 in its name, for the third: the functions at the addresses of a crash or a hang. The zip's mac/
+folder stays on the computer: hwrun.py with what it needs, a list of runs, instructions, and restart/boot.3dsx for the card
+("Runs that go on after a crash" in port/README.md). Each --save puts a save of
 port/tools/play.py's memory card (OUT/bu00) on the card in slot 2, so that a test can start in the middle of the story.
 Slot 1 is left alone: a player's own saves are there.
 
@@ -32,9 +34,20 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from azahar import ROOT, make_psxrel  # noqa: E402
 
 PROGRAM = os.path.join(ROOT, "build", "port", "3ds", "ff8.3dsx")
+BOOT = os.path.join(ROOT, "build", "port", "3ds", "boot.3dsx")
 FOLDER = "3ds/ff8/"
 README = os.path.join(ROOT, "port", "README.md")
 SECTION = "### A first test on a console\n"
+RUNS_SECTION = "### Runs that go on after a crash\n"
+# The kit's mac/ folder is laid out like the repository, which is where hwrun.py looks for things.
+MAC_FILES = ["port/tools/hwrun.py", "port/tools/azahar.py", "port/LICENSE", "port/scenarios/field.txt", "port/scenarios/battle.txt"]
+RUNS_LIST = """# A list for hwrun.py --list: two failures between runs that are fine.
+--scenario port/scenarios/field.txt --frame 300
+--scenario port/scenarios/field.txt --frame 300 --cause hang
+--scenario port/scenarios/battle.txt --frame 600
+--scenario port/scenarios/field.txt --frame 300 --cause abort
+--scenario port/scenarios/field.txt --frame 300
+"""
 DISC_NOTE = """Copy disc 1 of your own Final Fantasy VIII (USA) into this folder: the .bin with its .cue, the .bin alone, or an .iso.
 """
 
@@ -75,6 +88,13 @@ def instructions(build, saves):
     return "A first test of ff8 on a console\n\n" + text + "Built from:\n\n" + "".join("- %s\n" % line for line in build)
 
 
+def runs_instructions():
+    """The README's section on runs for a computer, from its first step on."""
+    text = open(README).read()
+    text = text[text.index(RUNS_SECTION) + len(RUNS_SECTION):]
+    return "Runs of ff8 on a console, from a Mac\n\n" + text[text.index("**What you need"):text.index("\n### ")]
+
+
 def pack(args):
     program = open(PROGRAM, "rb").read()
     sha = hashlib.sha256(program).hexdigest()[:12]
@@ -92,12 +112,18 @@ def pack(args):
         files["tests/" + name] = open(os.path.join(tests, name), "rb").read()
     for name, data, _ in saves:
         files["bu10/" + name] = data
+    files = {FOLDER + name: data for name, data in files.items()}
+    for name in MAC_FILES:
+        files["mac/" + name] = open(os.path.join(ROOT, name), "rb").read()
+    files["mac/runs.txt"] = RUNS_LIST.encode()
+    files["mac/READ ME.txt"] = runs_instructions().encode()
+    files["mac/restart/boot.3dsx"] = open(BOOT, "rb").read()
     os.makedirs(args.out, exist_ok=True)
     path = os.path.join(args.out, "ff8-console-kit.zip")
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         for name, data in files.items():
-            z.writestr(FOLDER + name, data)
-            print("%9d %s" % (len(data), FOLDER + name))
+            z.writestr(name, data)
+            print("%9d %s" % (len(data), name))
     elf = os.path.join(args.out, "ff8-%s.elf" % sha)
     shutil.copy(os.path.splitext(PROGRAM)[0] + ".elf", elf)
     print("%s (%d bytes), and %s to look addresses up" % (path, os.path.getsize(path), elf))
@@ -159,11 +185,11 @@ def lookup(args):
         sys.exit("%s isn't here: give the build's ELF with --elf" % elf)
     tool = os.path.join(os.environ.get("DEVKITPRO", "/opt/devkitpro"), "devkitARM", "bin", "arm-none-eabi-addr2line")
     for line in text.splitlines():
-        if not line.startswith("fatal: "):
+        if not line.startswith(("fatal: ", "hang: ")):
             continue
         print(line)
         found = re.findall(r"(?:pc|lr) ([0-9a-f]{8})", line)
-        if line.startswith("fatal: calls"):
+        if line.split()[1] == "calls":
             # a call's own address, not the one it returns to
             found = ["%08x" % (int(at, 16) - 4) for at in line.split()[2:]]
         if found:
