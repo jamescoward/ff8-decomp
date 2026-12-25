@@ -6,6 +6,7 @@
 #include "effect/effect_032_2FC0.h"
 #include "effect.h"
 #include "effect/effect_032_299C.h"
+#include "effect/lib/common.h"
 #include "effect/lib/entity.h"
 #include "effect/lib/sprite.h"
 #include "effect/lib/tint.h"
@@ -54,6 +55,12 @@ void func_801A3548(EffectEntity *entity);
 
 static void func_801A34FC(EffectEntity *entity);
 
+// The task keeps a matrix at 0x58, where EffectEntity has separate fields.
+typedef struct {
+    /** 0x00 */ u8 pad00[0x58];
+    /** 0x58 */ MATRIX mtx;
+} func_801A31B0_arg0;
+
 static void func_801A2FC0(EffectEntity *entity) {
     entity->unk04C = &D_801D20E8;
     entity->unk052 = 11;
@@ -81,7 +88,21 @@ static s32 func_801A3108(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A31B0);
+void func_801A31B0(EffectEntity *entity) {
+    func_801A31B0_arg0 *arg0 = (func_801A31B0_arg0 *)entity;
+    BattleEffectSlot *slot = &D_800EF2D0[entity->unk02D];
+
+    func_800B3960(slot, FUNC_800B3960_UNK_F1, 0, &entity->pos);
+    if (entity->pos.vy > -512) {
+        entity->pos.vy = -512;
+    }
+    effectMatrixIdentity(&arg0->mtx);
+    effectMatrixRotY(&arg0->mtx, slot->facing);
+    arg0->mtx.t[0] = entity->pos.vx;
+    arg0->mtx.t[1] = entity->pos.vy;
+    arg0->mtx.t[2] = entity->pos.vz;
+    entity->pc++;
+}
 
 void func_801A3270(EffectEntity *entity) {
     if (entity->unk024 >= 20) {
