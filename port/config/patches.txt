@@ -196,6 +196,9 @@ include/field/fe_object1.h | extern u32 D_800C0904[]; | #define D_800C0904 ((u32
 include/field/fe_object1.h | extern u32 D_800C0908[]; | #define D_800C0908 ((u32 *)port_field_files + 2) | 1
 include/field/fe_object1.h | extern CdFileDesc D_800C0910[]; | #define D_800C0910 ((CdFileDesc *)port_field_files + 2) | 1
 include/field/fe_object1.h | extern s16 D_800C2568[]; | #define D_800C2568 ((s16 *)port_field_index) | 1
+# Before it reads the room behind the nearest exit ahead, the field looks up its size. For the world map it looks in
+# the wrong place, which can be far outside the table.
+src/field/fe_object1_2b.c | D_800C0904[D_800C2568[D_8005F142] * FIELD_STREAM_STRIDE] < | port_field_size(D_8005F142) < | 1
 include/field.h | extern u32 g_movieTable[]; | #define g_movieTable ((u32 *)port_field_movies) | 1
 
 # The screen that asks for another disc: the runtime puts it in the drive when it has its image, and the
