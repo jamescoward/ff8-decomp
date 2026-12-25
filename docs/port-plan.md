@@ -437,6 +437,20 @@ switched off:
 If that works, the world map is next. 60 is for later: on the averages of the first console test there is hardly any
 time left for it on the world map and in battles.
 
+**A console that cloud sessions can use** (the owner's idea, 25 December 2026), once the owner has tried `port/tools/hwrun.py` by
+hand and the console starts itself again reliably. The console stays at home on its charger, and a computer there passes jobs on:
+
+- A session puts a job in the private storage: a build, its `psxrel.bin`, a fixture or route, and the `hwrun.py` options.
+- A small program on the home computer looks for jobs, runs them one at a time through `hwrun.py`, and puts the log, the
+  frames, the sound and the outcome back. The session waits for them there.
+- The home computer only makes connections out, so nothing at home can be reached from outside. A job is data and never a
+  command: the program accepts a fixed list of options, checks their values, and runs nothing else that a job names. Builds go only to
+  the console. It gets storage keys of its own that reach nothing but the mailbox.
+- To build: the program for the home computer with a limit on the time of each run, a note to the owner when the console no
+  longer answers (after a crash somebody has to start it again), the session's side (`hwrun.py --remote` or similar), the
+  build, console and time in every result, and clearing out old jobs. Jobs hold game data, so they stay in the private storage.
+- First use: the speed track's own checks. Then smoother battles, with agents trying changes against the frame time.
+
 ## Phase E: a game that plays from start to finish
 
 The owner set this order on 23 December 2026. Scheduled sessions work on it on two tracks, one part
