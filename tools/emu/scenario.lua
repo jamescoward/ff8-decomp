@@ -16,9 +16,11 @@
 --                       them, as the game's pad word has them (0x0040 Cross, 0x1000 Up, 0 none)
 -- They are applied where main is about to enter the first mode of a new game, which is where
 -- the port applies the fixture.
--- EMU_MARK is "ADDRESS SIGNATURE,...": a function each mode calls first thing in each frame, and the
+-- EMU_MARK is "ADDRESS SIGNATURE [LEAD],...": a function each mode calls first thing in each frame, and the
 -- first bytes of its code, since overlays share addresses (sigs.py). The port counts the same
--- calls (port_scenario_frame), in whichever mode the game is.
+-- calls (port_scenario_frame), in whichever mode the game is. LEAD is how many frames before its own a pad
+-- line is held in that mode (default 0). The PS1 has read the pad shortly after the vblank, so a mode that
+-- looks at it right after waiting for one sees the read before.
 -- EMU_RAM_AT is "FRAME:FILE,FRAME:FILE,...": when the function is entered for the FRAMEth time,
 -- counted from 1, write main RAM (2 MiB) to FILE. The emulator quits after the last one.
 -- EMU_SEED_AT, when set, is "ADDRESS SIGNATURE,...": functions that start a random sequence of the
@@ -158,12 +160,13 @@ for addr, sig in (os.getenv('EMU_SEED_AT') or ''):gmatch('(%x+)%s+(%x+)') do
 end
 
 scenarioMarks = {}
-for addr, markSig in (os.getenv('EMU_MARK') or ''):gmatch('(%x+)%s+(%x+)') do
+for addr, markSig, lead in (os.getenv('EMU_MARK') or ''):gmatch('(%x+)%s+(%x+)%s*(%d*)') do
   local markAddr = tonumber(addr, 16)
+  lead = tonumber(lead) or 0
   scenarioMarks[#scenarioMarks + 1] = PCSX.addBreakpoint(markAddr, 'Exec', 4, 'scenario frame', function()
     if state < 2 or not matches(markAddr, markSig) then return true end
     frames = frames + 1
-    while pads[nextPad] and pads[nextPad].frame <= frames do
+    while pads[nextPad] and pads[nextPad].frame <= frames + lead do
       hold(pads[nextPad].buttons)
       nextPad = nextPad + 1
     end

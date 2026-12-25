@@ -41,8 +41,12 @@ MARKS = {
     "battle": ("battle", "func_800BAEE8", 80),
 }
 
-# The same for what a fixture can go through on its way: the menu, and the screen after a battle.
-OTHER_MARKS = [("menumain", "func_801F1584"), ("main", "flipResultsDisplay")]
+# The same for what a fixture can go through on its way: the menu, the screen after a battle, and Triple Triad.
+OTHER_MARKS = [("menumain", "func_801F1584"), ("main", "flipResultsDisplay"), ("tripletriad", "flipBuffers")]
+
+# The modes where the PS1 sees a button a frame later than the port, so the emulator holds it a frame earlier
+# (LEAD in tools/emu/scenario.lua). Triple Triad reads the pad right after a vblank, before the console has asked it.
+PAD_LEAD = {"flipBuffers": 1}
 
 # The functions of that overlay that start a random sequence from a vblank count, which the port
 # starts from the fixture's seed (port_scenario_seed, port/config/patches.txt).
@@ -123,7 +127,7 @@ def main():
             frame, name, "still running" if status is None else "status %d" % status))
 
     # The port counts the frames of every mode it goes through, so the emulator has to as well.
-    marks = [signature_of(*mark[:2]) for mark in list(MARKS.values()) + OTHER_MARKS]
+    marks = ["%s %d" % (signature_of(*mark[:2]), PAD_LEAD.get(mark[1], 0)) for mark in list(MARKS.values()) + OTHER_MARKS]
     seeds = [signature_of(MARKS[k][0], func) for k in MARKS for func in SEEDS[k]]
     env = dict(os.environ, EMU_SCENARIO=path(".pokes"), EMU_MARK=",".join(marks), EMU_SEED_AT=",".join(seeds),
                EMU_RAM_AT="%d:%s" % (frame, path(".emu.bin")))

@@ -725,6 +725,8 @@ the ones the story needs in the summary.
    test, draw points, items and magic from the menu, junctioning Guardian Forces and magic, refining, the junction
    party for Laguna's dream, the tutorial and Information pages, and saving over an old save and loading it. Most
    were started directly from a field, with a party and items set for the test, and none was compared with the PS1.
+   Since 25 December Triple Triad is: a game with buttons at random, from the challenge to the end and back in the field, and
+   the first 2600 frames of another, are the same on both, down to the random numbers (`port/scenarios/cards.txt`).
 
 After that: what is left of the other three discs (below), then what the end of Phase D leaves for later.
 

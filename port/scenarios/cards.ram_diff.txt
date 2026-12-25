@@ -1,0 +1,17 @@
+# Differences from the PS1 expected in cards.txt at the start of frame 1800, in the middle of the game, on top of
+# port/config/ram_diff.txt (port/tools/ram_compare.py, docs/port-plan.md task C8).
+
+# The music, which the sound driver plays from its own timer, not from the frames. It starts at another
+# point of a frame in the port, so its notes are a few ticks apart (240 a second). The fields named are battle.ram_diff.txt's.
+D_80070D60+0x0-0x1210 # tracks 0 to 16 (SoundSeqTrack, 0x110 bytes): the position in the script, and the note, its ticks left and its levels, at that tick
+D_80072F70+0x660-0xCC0 # tracks 6 to 11 of the second array, the same way. Some fields the music doesn't set (0x8, 0x18, 0x48, 0x70 to 0x7F, 0xA0 to 0xAB) are left from the title menu's NEW GAME sound, which the music cuts off
+D_80072F70+0x440-0x660 # tracks 4 and 5: the NEW GAME sound itself. The PS1 spends more time loading, so there it got a step further in its script before the music took its voices
+D_80073CB0+0x4-0x6@0x8x24 # each voice's level, which the driver reads from the SPU
+D_80073CB0+0xC0-0x140 # the music's own counters (SoundMusicConfig at D_80073D70), as for its tracks
+D_80075028+0x0-0x2C # the voices playing a sound effect and the sound effects' tick counter
+0x80077290-0x80077294 # D_80077288[2], flags the sound driver sets as notes and levels change, for what it has to write to the SPU
+D_800772F8+0x0-0x60 # which music each voice plays, by the notes above
+D_80077368+0x0-0xC # the voices with an effect on, by the notes above
+
+# Clocks.
+D_800706A0+0x8-0xC@0x18x8 # each draw point's shimmer offset, picked with the play time's vblank counter (g_secondTicker) before the game
