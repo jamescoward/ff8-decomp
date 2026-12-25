@@ -49,7 +49,9 @@ static void func_801A5C64(EffectEntity *entity);
 
 static void func_801A5C50(EffectEntity *entity);
 
-void func_801A5BBC(EffectEntity *entity);
+static void func_801A5BBC(EffectEntity *entity);
+
+void func_801A5A18(EffectEntity *entity);
 
 static void func_801A5BA8(EffectEntity *entity);
 
@@ -472,7 +474,15 @@ static void func_801A5BA8(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A5BBC);
+static void func_801A5BBC(EffectEntity *entity) {
+    s32 i;
+
+    for (i = 0; i < entity->unk05A; i++) {
+        effectSpawnTask(&D_801C7EE4, func_801A5A18, 0x58, entity);
+        entity->unk02B++;
+    }
+    entity->pc++;
+}
 
 static void func_801A5C50(EffectEntity *entity) {
     entity->pc++;
