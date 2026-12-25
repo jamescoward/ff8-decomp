@@ -106,7 +106,24 @@ void func_801AA8C4(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AA928);
 
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AAA4C);
+void func_801AAA4C(EffectEntity *entity) {
+    func_801AA8C4_arg0 *task = (func_801AA8C4_arg0 *)entity;
+    func_801A9948_arg2 req;
+    BattleEffectSlot *slot = &D_800EF2D0[entity->unk02D];
+
+    effectMatrixIdentity(&req.unk0);
+    req.unk0.t[0] = entity->pos.vx;
+    req.unk0.t[1] = entity->pos.vy;
+    req.unk0.t[2] = entity->pos.vz;
+    effectMatrixRotY(&req.unk0, slot->facing);
+    ScaleMatrix(&req.unk0, (VECTOR *)&entity->unk050);
+    CompMatrix(&D_800F02C8, &req.unk0, &req.unk0);
+    req.unk48 = D_801DD6D4;
+    if (effectPoseWalk(task->unk94, func_801A9948, (EffectDrawRequest *)&req) == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801AAB34(EffectEntity *entity) {
 }
