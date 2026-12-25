@@ -47,7 +47,7 @@ static void func_801AAC8C(EffectEntity *entity);
 
 static void func_801AAC58(EffectEntity *entity);
 
-void func_801AABDC(EffectEntity *entity);
+static void func_801AABDC(EffectEntity *entity);
 
 void func_801AAB34(EffectEntity *entity);
 
@@ -124,7 +124,11 @@ static s32 func_801AAB3C(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AABDC);
+static void func_801AABDC(EffectEntity *entity) {
+    func_801AA608(entity, func_801AAB3C, &D_801ABAF4, 600, 0, 0);
+    effectStartChildScript(entity, func_801A9578, &D_801B1D4C, 0, 45, 0);
+    entity->pc++;
+}
 
 static void func_801AAC58(EffectEntity *entity) {
     if (entity->unk024 == 30) {

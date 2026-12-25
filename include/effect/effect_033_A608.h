@@ -4,6 +4,12 @@
 #include "common.h"
 #include "battle/bc_object9.h"
 #include "effect.h"
+#include "effect/lib/pose.h"
+#include "effect/lib/particle.h"
+
+extern EffectPoseModel D_801ABAF4;
+
+extern EffectPoseTables D_801B1D4C;
 
 extern func_800B2A84_List D_801DD6C4;
 
