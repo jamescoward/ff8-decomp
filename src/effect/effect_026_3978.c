@@ -18,6 +18,8 @@
 
 static void func_801A4844(EffectEntity *entity);
 
+static s32 func_801A48E8(EffectEntity *entity);
+
 void func_801A3A10(EffectEntity *entity);
 
 void func_801A3B30(EffectEntity *entity);
@@ -96,6 +98,26 @@ typedef struct {
     /** 0x48 */ SVECTOR unk48;
 } func_801A53DC_arg0;
 
+// EffectEntity has an SVECTOR at 0x40 and a byte array at 0x48, where this script keeps an SVECTOR at 0x44.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1C];
+    /** 0x1C */ SVECTOR unk1C;
+    /** 0x24 */ u8 pad24[0x29 - 0x24];
+    /** 0x29 */ u8 pc;
+    /** 0x2A */ u8 pad2A[0x44 - 0x2A];
+    /** 0x44 */ SVECTOR unk44;
+    /** 0x4C */ u8 pad4C[0x54 - 0x4C];
+    /** 0x54 */ s16 unk54;
+    /** 0x56 */ s16 unk56;
+    /** 0x58 */ s16 unk58;
+    /** 0x5A */ u8 pad5A[0x5C - 0x5A];
+    /** 0x5C */ s16 unk5C;
+    /** 0x5E */ s16 unk5E;
+    /** 0x60 */ s16 unk60;
+    /** 0x62 */ u8 pad62[0x68 - 0x62];
+    /** 0x68 */ s16 unk68;
+} func_801A3DE0_arg0;
+
 void func_801A3978(EffectEntity *arg0, s16 arg1) {
     s16 count;
     BattleSpritePrim *prim;
@@ -119,7 +141,26 @@ INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A3B30);
 
 INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A3C88);
 
-INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A3DE0);
+void func_801A3DE0(EffectEntity *entity) {
+    func_801A3DE0_arg0 *view = (func_801A3DE0_arg0 *)entity;
+
+    view->unk44.vx += view->unk5C;
+    view->unk44.vy += view->unk5E;
+    view->unk44.vz += view->unk60;
+    view->unk56 += 0x20;
+    view->unk1C.vx += view->unk54;
+    view->unk1C.vz += view->unk58;
+    view->unk44.vx &= 0xFFF;
+    view->unk44.vy &= 0xFFF;
+    view->unk1C.vy += view->unk56;
+    view->unk44.vz &= 0xFFF;
+    if (view->unk1C.vy >= 0) {
+        view->unk1C.vy = 0;
+        view->unk68 = 3;
+        effectSpawnTask(&D_801D1A44, func_801A48E8, 0x70, entity);
+        view->pc++;
+    }
+}
 
 void func_801A3ED4(EffectEntity *entity) {
     entity->unk068--;
