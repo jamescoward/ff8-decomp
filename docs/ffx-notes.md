@@ -20,13 +20,31 @@ is a plan of work for this repository. The file stands on its own, so it can mov
 
 | Project | What it is | State |
 |---|---|---|
-| [khasinski/final-fantasy-x-decomp](https://github.com/khasinski/final-fantasy-x-decomp) | Matching decompilation, PAL (`SCES_504.90`) | Reported: 32% of the main program in C |
-| [Luminayr's fork of it](https://github.com/Luminayr/final-fantasy-x-decomp) | The same, further along | Reported: 100% of the main program (with 213 functions kept as handwritten asm), 408 of 584 battle effect overlays, and the VU1 microcode |
+| [khasinski/final-fantasy-x-decomp](https://github.com/khasinski/final-fantasy-x-decomp) | Matching decompilation, PAL (`SCES_504.90`), MIT licence | Checked at `077cede`: see below. Not built here |
+| [Luminayr's fork of it](https://github.com/Luminayr/final-fantasy-x-decomp) | The same | Not looked at again. The main project is now further than the fork was reported to be |
 | [ps2-native-recomp](https://github.com/exoteric33/ps2-native-recomp) | Turns a PS2 disc into a PC program automatically | Checked: MIT. Its README lists the Japanese International version as playing well, a third of the way in |
 | [Squall1904/ffx-recomp](https://github.com/Squall1904/ffx-recomp) | PAL version of FFX built on that engine | Checked at `218d562`: Windows, or Linux through Proton |
 
 FFX Recomp's licence allows reading and private use, but not publishing changed versions or a project made from
 parts of it outside its own GitHub forks. Any tool of ours should start from the MIT engine instead.
+
+### The decompilation
+
+Read in its own files on 25 December 2026, at `077cede`. The numbers are the project's, and nobody here has built it, which
+takes the PAL disc and Docker.
+
+- Its README says that all 11,416 functions of the main program that can be decompiled match, with 196 more kept as
+  handwritten assembly. All 584 battle effect overlays match too, as do the VU1 microcode and the sound module.
+- The C is there: about 3,900 files and 420,000 lines. About 110 of the files have inline assembly, which a port has to
+  replace. The project tracks other workarounds for matching as "debt".
+- The licence is MIT, so a port may build on it and be published, with the credit kept. The newlib sources in it have
+  licences of their own.
+- `docs/PORTABILITY.md` lists what a port has to replace, and `tools/portcheck.py` and `tools/lp64check.py` check for it.
+  Much of it is about 64-bit pointers, which a 3DS doesn't have. What stays: buffers and address tests at fixed
+  addresses, the scratchpad, the hardware registers, and the DMA packets that a new renderer replaces.
+
+So the decompilation is no longer in the way. The renderer is the project, and the graphics test below is still the
+first step. The code can now also be read to see what each scene draws and how, beside the captured frames.
 
 ## FFX next to FF8
 
@@ -116,6 +134,6 @@ so they stay private and out of git.
 ## Open questions
 
 1. Which English PAL disc is it, and does its SHA-1 match the one above?
-2. Is the fork's 100% claim true, does it build, and what licence does it have?
+2. Does the decompilation build from our disc, and match?
 3. How many triangles does a typical scene draw?
 4. Does the PAL disc run in a cloud session?
