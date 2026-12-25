@@ -7,6 +7,8 @@
 
 extern BattleSpriteAnim D_801A636C;
 
+extern BattleSpriteAnim D_801A6D8C;
+
 extern u8 *D_801C7C9C;
 
 extern u8 *D_801C7CA0;
