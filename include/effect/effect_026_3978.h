@@ -5,6 +5,8 @@
 #include "battle/bc_object9.h"
 #include "effect.h"
 
+extern BattleSpriteAnim D_801A636C;
+
 extern u8 *D_801C7C9C;
 
 extern u8 *D_801C7CA0;
