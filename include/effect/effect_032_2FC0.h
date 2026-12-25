@@ -8,6 +8,8 @@
 
 void func_801A38A0(EffectEntity *entity);
 
+extern BattleSpriteAnim D_801D20E8;
+
 extern EffectTintStep D_801A3E60[];
 
 extern u8 D_801A3E6C[];
