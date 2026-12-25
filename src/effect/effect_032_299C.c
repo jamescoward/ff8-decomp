@@ -13,7 +13,10 @@ void func_801A2D58(EffectEntity *entity);
 
 void func_801A2CBC(EffectEntity *entity);
 
-// EffectEntity has two s16s at 0x74 and 0x78 and padding at 0x82, where this task keeps a model pointer, a word and another s16.
+/**
+ * EffectEntity has two s16s at 0x74 and 0x78 and padding at 0x82, where this task keeps a model pointer, a word and another s16.
+ * From 0x94 to its end at 0x504 the task is a pose buffer, where EffectEntity has an attachment and other fields.
+ */
 typedef struct {
     /** 0x00 */ u8 pad00[0x74];
     /** 0x74 */ EffectPoseModel *unk74;
@@ -21,6 +24,8 @@ typedef struct {
     /** 0x7C */ u8 pad7C[0x80 - 0x7C];
     /** 0x80 */ s16 unk80;
     /** 0x82 */ s16 unk82;
+    /** 0x84 */ u8 pad84[0x94 - 0x84];
+    /** 0x94 */ s32 unk94[284];
 } func_801A299C_task;
 
 void func_801A299C(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2,
@@ -40,7 +45,17 @@ INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_299C", func_801A2B38);
 
 INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_299C", func_801A2C58);
 
-INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_299C", func_801A2CBC);
+void func_801A2CBC(EffectEntity *entity) {
+    func_801A299C_task *task = (func_801A299C_task *)entity;
+    BattleEffectSlot *slot = &D_800EF2D0[entity->unk02D];
+
+    effectPoseInit(task->unk74, task->unk94, task->unk78);
+    func_800B3960(slot, FUNC_800B3960_UNK_F1, 0, &entity->pos);
+    if (entity->pos.vy > -512) {
+        entity->pos.vy = -512;
+    }
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_299C", func_801A2D58);
 
