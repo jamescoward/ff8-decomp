@@ -5,10 +5,14 @@
 #include "common.h"
 #include "psxsdk/libetc.h"
 #include "effect.h"
+#include "effect/effect_033.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/bankclear.h"
 #include "effect/effect_033_A608.h"
 #include "effect/effect_033_8DDC.h"
+#include "effect/effect_033_9844.h"
 #include "effect/lib/drawscript.h"
+#include "effect/lib/pose.h"
 #include "effect/lib/particle.h"
 #include "effect/lib/common.h"
 #include "effect/lib/tables.h"
@@ -33,7 +37,7 @@ static void func_801AAF04(EffectEntity *entity);
 
 static void func_801AAEAC(EffectEntity *entity);
 
-void func_801AAE20(EffectEntity *entity);
+static void func_801AAE20(EffectEntity *entity);
 
 static void func_801AAE0C(EffectEntity *entity);
 
@@ -45,7 +49,7 @@ static void func_801AAC8C(EffectEntity *entity);
 
 static void func_801AAC58(EffectEntity *entity);
 
-void func_801AABDC(EffectEntity *entity);
+static void func_801AABDC(EffectEntity *entity);
 
 void func_801AAB34(EffectEntity *entity);
 
@@ -55,17 +59,71 @@ void func_801AA928(EffectEntity *entity);
 
 s32 func_801AAD1C(EffectEntity *entity);
 
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AA608);
+static void func_801AA608(EffectEntity *arg0, s32 (*arg1)(EffectEntity *),
+                          EffectPoseModel *arg2, s16 arg3, s16 arg4, s16 arg5);
+
+/**
+ * The 0x2EC-byte task func_801AA608 spawns keeps a pose buffer at 0x94, where
+ * EffectEntity has an attachment.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad00[0x74];
+    /** 0x74 */ EffectPoseModel *unk74;
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
+    /** 0x80 */ s16 unk80;
+    /** 0x82 */ s16 unk82;
+    /** 0x84 */ u8 pad84[0x94 - 0x84];
+    /** 0x94 */ s32 unk94[0x96];
+} func_801AA8C4_arg0;
+
+static void func_801AA608(EffectEntity *arg0, s32 (*arg1)(EffectEntity *),
+                          EffectPoseModel *arg2, s16 arg3, s16 arg4, s16 arg5) {
+    func_801AA8C4_arg0 *task;
+
+    task = effectSpawnTask(&D_801DF6F4, arg1, sizeof(func_801AA8C4_arg0), arg0);
+    task->unk74 = arg2;
+    task->unk78 = arg3;
+    task->unk80 = arg4;
+    task->unk82 = arg5;
+}
 
 INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AA680);
 
 INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AA7A4);
 
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AA8C4);
+void func_801AA8C4(EffectEntity *entity) {
+    func_801AA8C4_arg0 *task = (func_801AA8C4_arg0 *)entity;
+    func_801A9948_arg2 req;
+
+    effectMatrixIdentity(&req.unk0);
+    req.unk0.t[0] = entity->pos.vx;
+    req.unk0.t[1] = entity->pos.vy;
+    req.unk0.t[2] = entity->pos.vz;
+    req.unk48 = D_801DD6D4;
+    effectPoseWalk(task->unk94, func_801A9948, (EffectDrawRequest *)&req);
+}
 
 INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AA928);
 
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AAA4C);
+void func_801AAA4C(EffectEntity *entity) {
+    func_801AA8C4_arg0 *task = (func_801AA8C4_arg0 *)entity;
+    func_801A9948_arg2 req;
+    BattleEffectSlot *slot = &D_800EF2D0[entity->unk02D];
+
+    effectMatrixIdentity(&req.unk0);
+    req.unk0.t[0] = entity->pos.vx;
+    req.unk0.t[1] = entity->pos.vy;
+    req.unk0.t[2] = entity->pos.vz;
+    effectMatrixRotY(&req.unk0, slot->facing);
+    ScaleMatrix(&req.unk0, (VECTOR *)&entity->unk050);
+    CompMatrix(&D_800F02C8, &req.unk0, &req.unk0);
+    req.unk48 = D_801DD6D4;
+    if (effectPoseWalk(task->unk94, func_801A9948, (EffectDrawRequest *)&req) == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801AAB34(EffectEntity *entity) {
 }
@@ -85,7 +143,11 @@ static s32 func_801AAB3C(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AABDC);
+static void func_801AABDC(EffectEntity *entity) {
+    func_801AA608(entity, func_801AAB3C, &D_801ABAF4, 600, 0, 0);
+    effectStartChildScript(entity, func_801A9578, &D_801B1D4C, 0, 45, 0);
+    entity->pc++;
+}
 
 static void func_801AAC58(EffectEntity *entity) {
     if (entity->unk024 == 30) {
@@ -134,7 +196,18 @@ static void func_801AAE0C(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AAE20);
+static void func_801AAE20(EffectEntity *entity) {
+    if (entity->wait == 0) {
+        // both record banks are carved out of the same byte buffer
+        g_effectEmitterBank = (EffectEmitter *)D_801DC9A4;
+        D_801DC9A4 += EFFECT_EMITTER_BANK_BYTES;
+        g_effectParticleBank = (EffectParticle *)D_801DC9A4;
+        D_801DC9A4 += EFFECT_PARTICLE_BANK_BYTES;
+        effectBanksClear();
+        effectSpawnTask(&D_801DCC34, func_801A9310, 0x40, entity);
+        entity->pc++;
+    }
+}
 
 static void func_801AAEAC(EffectEntity *entity) {
     entity->unk063 = 1;

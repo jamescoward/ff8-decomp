@@ -7,6 +7,25 @@
 #include "effect/effect_045_6820.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/pose.h"
+#include "effect/lib/common.h"
+#include "effect/effect_045_5784.h"
+
+/**
+ * The 0x2D0-byte task that func_801A6820 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
+ * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
+ * attachment and other fields.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad00[0x74];
+    /** 0x74 */ EffectPoseModel *unk74;
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
+    /** 0x80 */ s16 unk80;
+    /** 0x82 */ s16 unk82;
+    /** 0x84 */ u8 pad84[0x94 - 0x84];
+    /** 0x94 */ s32 unk94[143];
+} func_801A6AF4_arg0;
 
 s32 func_801A6898(EffectEntity *entity);
 
@@ -52,7 +71,17 @@ INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_6820", func_801A6898);
 
 INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_6820", func_801A69C8);
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_6820", func_801A6AF4);
+void func_801A6AF4(EffectEntity *entity) {
+    func_801A6AF4_arg0 *task = (func_801A6AF4_arg0 *)entity;
+    func_801A5A3C_arg2 req;
+
+    effectMatrixIdentity(&req.unk0);
+    req.unk0.t[0] = entity->pos.vx;
+    req.unk0.t[1] = entity->pos.vy;
+    req.unk0.t[2] = entity->pos.vz;
+    req.unk48 = D_801D13D0;
+    effectPoseWalk(task->unk94, func_801A5A3C, (EffectDrawRequest *)&req);
+}
 
 INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_6820", func_801A6B58);
 
@@ -135,7 +164,11 @@ static void func_801A7100(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_6820", func_801A715C);
+void func_801A715C(EffectEntity *entity) {
+    if (entity->unk024 >= 41) {
+        entity->pc++;
+    }
+}
 
 static void func_801A7188(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;

@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect/lib/func_801A0370.h"
 #include "effect/lib/rot.h"
+#include "effect/effect_042_C810.h"
 
 void func_801AC810(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX rz;

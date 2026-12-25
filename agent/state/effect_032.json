@@ -8,6 +8,24 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_032/nonmatchings/effect_032_299C/func_801A299C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Spawns a new effect task from the pool at D_801DC670 with the given handler and stride 0x504, then stores the pose model pointer, the sign-extended arg3 as a word, and two s16 values into the new task."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
  "asm/ovl/effect_032/nonmatchings/effect_032_299C/func_801A2C58": {
   "attempts": 1,
   "best_diff": 0,
@@ -17,5 +35,113 @@
   ],
   "status": "stuck",
   "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_032/nonmatchings/effect_032_299C/func_801A2CBC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes the task's pose state from its stored pose model and size, samples point 0xF1 of the battle slot indexed by the task, clamps the task position's Y component to at most -512, and advances its script counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_032/nonmatchings/effect_032_299C/func_801A2D58": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds a matrix translated to the entity's position and rotated by the battle slot's facing, combines it with the global matrix, and runs the pose walker over the task's pose buffer using the func_801A1CA0 callback and D_801D2830 as the output buffer. If the walker reports no remaining frames, it sets the stop flag and advances the script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_032/nonmatchings/effect_032_2FC0/func_801A2FC0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the entity's unk04C pointer to the global D_801D20E8, sets the s16 at offset 0x52 to 11, and increments the entity's script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_032/nonmatchings/effect_032_2FC0/func_801A31B0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It looks up the battle slot indexed by the entity's unk02D, calls func_800B3960 with that slot, 0xF1, 0 and the entity's pos, and clamps pos.vy to at least -512. It then builds a matrix at offset 0x58 from the identity rotated by the slot's facing, copies pos into the matrix translation, and advances the entity's pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_032/nonmatchings/effect_032_2FC0/func_801A3270": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the effect entity's script program counter by one once its frame counter reaches at least 20; otherwise it leaves it unchanged."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_032/nonmatchings/effect_032_2FC0/func_801A3774": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801A299C with the entity, func_801A2E3C, the pose model at D_801A3F88 and size 0x470, then spawns a 0x88-byte task under the entity using pool D_801D9430 and handler func_801A3450, and increments the entity's pc field."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
  }
 }

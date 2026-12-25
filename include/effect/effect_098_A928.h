@@ -4,6 +4,7 @@
 #include "common.h"
 #include "effect.h"
 #include "battle/bc_object9.h"
+#include "psxsdk/libgte.h"
 
 void func_801A00A0(void);
 
@@ -34,5 +35,18 @@ extern u8 D_801A12B0[];
 extern s32 D_801CA3D0;
 
 extern func_800B2A84_List D_801CF03C;
+
+// func_8019AABC reads its request as this record instead of an EffectDrawRequest: it
+// starts with a whole matrix, not a pointer to one.
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ u8 pad20[0x28];
+    /** 0x48 */ SVECTOR *unk48;
+    /** 0x4C */ u8 pad4C[0x14];
+} func_8019AABC_arg2;
+
+extern SVECTOR D_801CB1BC[];
+
+extern func_800B2A84_List D_801D11DC;
 
 #endif /* EFFECT_EFFECT_098_A928_H */

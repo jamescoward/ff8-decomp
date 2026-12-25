@@ -21,6 +21,22 @@
 #include "battle/bc_object10.h"
 #include "effect/effect_099.h"
 
+/**
+ * The 0x548-byte task that func_8019C868 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
+ * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
+ * attachment and other fields.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad00[0x74];
+    /** 0x74 */ EffectPoseModel *unk74;
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
+    /** 0x80 */ s16 unk80;
+    /** 0x82 */ s16 unk82;
+    /** 0x84 */ u8 pad84[0x94 - 0x84];
+    /** 0x94 */ s32 unk94[301];
+} func_8019C868_task;
+
 s32 func_8019CB24(EffectEntity *entity);
 
 s32 func_8019C8E0(EffectEntity *entity);
@@ -642,7 +658,16 @@ noAnimKey:
     return frames - arg0[1];
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019C868);
+void func_8019C868(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2,
+                   s16 arg3, s16 arg4, s16 arg5) {
+    func_8019C868_task *task;
+
+    task = effectSpawnTask(&D_801D63E8, arg1, sizeof(func_8019C868_task), arg0);
+    task->unk74 = arg2;
+    task->unk78 = arg3;
+    task->unk80 = arg4;
+    task->unk82 = arg5;
+}
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019C8E0);
 
@@ -1209,7 +1234,11 @@ static s32 func_801A0BC8(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A0C60);
+static void func_801A0C60(EffectEntity *entity) {
+    entity->unk04C = &D_801A47EC;
+    entity->unk052 = 11;
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A0C84);
 
@@ -1220,7 +1249,11 @@ INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A0CE8);
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A0E80);
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A102C);
+static void func_801A102C(EffectEntity *entity) {
+    entity->unk04C = &D_801A41B0;
+    entity->unk052 = 11;
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A1050);
 

@@ -8,5 +8,113 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_019/nonmatchings/effect_019_C118/func_801ADDB8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Spawns a child effect entity in D_801DB580 running func_801ACE84 with stride 0xB8, stores arg1 at offset 0xB6 of the new entity, copies the SVECTOR at D_801E2340 offset 0x7C into the entity's pos field, and clears pos.vy."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_019/nonmatchings/effect_019_C118/func_801AE094": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Checks the effect entity's 16-bit field at offset 0x24; when it is at least 0x1C, it queues the sequence at D_801AF240 through func_800C4764 and increments the entity's byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_019/nonmatchings/effect_019_C118/func_801AE544": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801ADE30 with the entity and a global state struct, decrements a 16-bit field of that struct by 0x300, and when the signed result is at most zero resets the field to zero and advances the entity's script counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_019/nonmatchings/effect_019_C118/func_801AE634": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/battle.h, replace `unkC`, `facing`, `unk10` and `pad12` (0x0C to 0x13) in `BattleEffectSlot` with a named union `unk0C` holding `SVECTOR sv` and a struct of the existing halfword fields, then update every user of those fields (including src/battle/bc_object12b.c and src/battle/bc_object9.c), and in src/effect/effect_019_C118.c write `slot->unk0C.sv = state->unkB8;` and delete the comment. Review said: The `unk0B4` change in `include/effect.h` is needed and fine. The problem is the vector store. 1. `*(SVECTOR *)&slot->unkC = state->unkB8;` takes the address of one `s16` field and writes 8 bytes through it, across the following fields and into `pad12`. This breaks silently if `BattleEffectSlot` changes. CONTRIBUTING.md says to fix the type instead of casting, and a single type can express this: the original copies a whole `SVECTOR` to 0x0C, so those bytes aren't padding. - Give `BattleEffectSlot` an `SVECTOR` at 0x0C, or a union with an `sv` member alongside the existing `s16` fields if other code needs them for its match. - Then write `slot-><field> = state->unkB8;` with no cast, and update the other users of those fields if their access path changes. - This edits a shared header, so every binary that includes it must still match, including with `EFFECTS=all`. 2. Remove the comment `// The match copies unkC through pad12 as one SVECTOR.` along with the cast. It describes the workaround and is unnecessary once the field has the right type. VERDICT: reject"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_019/nonmatchings/effect_019_C118/func_801AE90C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads a 16-bit field at offset 0x46 of the effect state pointed to by D_801AF23C; when it is at least 0x2E, increments the effect's pc byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_019/nonmatchings/effect_019_C118/func_801AED6C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Takes an entity pointer and, only when the byte at offset 0x28 is zero, carves the emitter and particle banks out of the shared cursor at D_801D8850, clears both banks, and increments the entity byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
  }
 }

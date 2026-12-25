@@ -12,6 +12,20 @@
 #include "psxsdk/libc.h"
 #include "effect/lib/sprite.h"
 
+void func_801ADFEC(EffectEntity *entity);
+
+void func_801ADF1C(EffectEntity *entity);
+
+void func_801ADEA0(EffectEntity *entity);
+
+void func_801ADE24(EffectEntity *entity);
+
+void func_801ADDAC(EffectEntity *entity);
+
+void func_801ADC3C(EffectEntity *entity);
+
+void func_801ADBE4(EffectEntity *entity);
+
 s32 func_801ACC84(EffectEntity *entity);
 
 void func_801AD65C(EffectEntity *entity);
@@ -198,10 +212,27 @@ INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801ADEA0);
 
 INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801ADF1C);
 
-void func_801ADFEC(void) {
+void func_801ADFEC(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801ADFF4);
+static s32 func_801ADFF4(EffectEntity *entity) {
+    EffectHandler handlers[6] = {
+        func_801ADC3C, func_801ADDAC, func_801ADE24,
+        func_801ADEA0, func_801ADF1C, func_801ADFEC
+    };
+
+    handlers[entity->pc](entity);
+    func_801ADBE4(entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801AE0B4);
 

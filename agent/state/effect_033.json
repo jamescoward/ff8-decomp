@@ -17,5 +17,95 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_033/nonmatchings/effect_033_A608/func_801AA608": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Spawns a 0x2EC-byte effect task from the D_801DF6F4 pool using arg1 as its task function and arg0 as its owner, then stores arg2 at 0x74, sign-extended arg3 at 0x78, and arg4 and arg5 at 0x80 and 0x82."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_033/nonmatchings/effect_033_A608/func_801AA8C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds an identity matrix, copies the entity's position into its translation, sets the request's pose buffer pointer to D_801DD6D4, and walks the pose script with func_801A9948 as the per-part callback."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_033/nonmatchings/effect_033_A608/func_801AAA4C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds a request matrix at the entity's position, rotates it about Y by the facing angle of the battle slot indexed by the entity's slot byte, applies the entity's scale and composes it with the world matrix. Then walks the task's pose buffer at offset 0x94 with func_801A9948; if the walk returns zero, sets the stop flag and advances the script counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_033/nonmatchings/effect_033_A608/func_801AABDC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801AA608 with entity, func_801AAB3C, D_801ABAF4, 0x258 and two zero arguments, calls effectStartChildScript with entity, func_801A9578, D_801B1D4C, 0, 0x2D and 0, then increments the entity byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_033/nonmatchings/effect_033_A608/func_801AAE20": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the entity's wait bytes are zero, it hands the next regions of the buffer at D_801DC9A4 to the emitter and particle bank pointers, clears the effect banks, spawns a task from D_801DCC34 with func_801A9310 and stride 0x40, and advances the entity's pc. If wait is nonzero it does nothing."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
  }
 }

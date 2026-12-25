@@ -1,0 +1,20 @@
+{
+ "asm/ovl/effect_179/nonmatchings/effect_179/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Stores the animation set pointer and two fields taken from its first animation part and slot into globals, initialises a one-entry task pool and a 100-entry task pool, adds a task to each with its counter cleared, and clears the first word of 100 records spaced 0x18 bytes apart. It then passes the overlay's two data blocks to func_800C3BE0 and func_800BB084 and returns the one-entry pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ }
+}

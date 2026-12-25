@@ -1,0 +1,398 @@
+{
+ "asm/ovl/effect_026/nonmatchings/effect_026_08C8/func_801A08C8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Clamps a signed 16-bit argument to the range 0 through 11, then returns the signed 16-bit table entry at D_801C7C54 for that clamped index. Callers in the effect overlay pass a signed 16-bit offset and store the result into effect state."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_08C8/func_801A0914": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Updates the 16-bit values at offsets 0x1C and 0x20 of the given EffectEntity using a random value modulo arg1 multiplied by the sine and cosine of arg2, divided by 4096. Callers use it to adjust the entity's position components before further script logic."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3834/func_801A3834": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Skips drawing when the entity's done flag is set; otherwise it composes the entity's rotation, translation and scale into a matrix, sets the GTE matrices, allocates a BattleEffectPrim, fills its dispatch, colour, depth and flags, links it through func_800CBC68, and frees the temporary prim allocation."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A3DE0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It advances an effect entity's angle vector from its velocity fields, masks the angles to 12 bits, and integrates its position fields. When the vertical position is non-negative it resets it, stores a counter of 3, spawns a child effect task, and advances the entity's script PC."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A3ED4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the entity's 16-bit unk068 field and, when it reaches zero or below, sets the stop and done flags and advances the script program counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A3F18": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Dispatches the entity's current script step through a six-entry handler table, runs func_801A3834, advances the step counter, and when the stop flag is set either waits on live children or releases the wait and returns 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A3FD8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the entity's animation pointer to D_801A6D8C, sets its three scale vectors to 0x100, and advances the script pc by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A4004": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the entity's unk050 from func_801A08C8 with unk024 minus 3, adds 0x300 to the three vector components at unk30, and clamps unk050 to 0x1000 while setting the stop/done flags and advancing pc when it reaches that limit."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A4144": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Anchors the effect entity's slot 0 to its position, points its animation at D_801A6D8C, writes 0x100 into the three 32-bit values at offsets 0x30, 0x34 and 0x38, and advances its program counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A4198": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It samples a table via func_801A08C8 using entity->unk024 minus 3, stores the result to entity->unk050, adds 0x200 to each of the three vector components at 0x30, and when the constant exceeds 0x1000 clamps it to 0x1000, sets the STOP and DONE flags and advances the entity's pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A42D8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the entity's 0x4C pointer to D_801A636C, sets the three 32-bit components at 0x30 to 0x1000, subtracts 0x300 from the 16-bit value at 0x1E, and increments the byte at 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A4310": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Adds 0x200 to the s16 at offset 0x50 and 0x400 to each component of the VECTOR at offset 0x30. When the value at offset 0x50 is at least 0x1000, it clamps it to 0x1000, sets the STOP and DONE flags at 0x26, and advances the pc at 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A445C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Subtracts 0x200 from each component of the VECTOR at offset 0x30 of the entity; when its x component is no longer positive, it clears all three components, sets the STOP and DONE effect flags, and advances the script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A469C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the 16-bit field at offset 0x68 of the entity; when it reaches zero or below, clears bit 0x4 (EFFECT_FLAG_DONE) in the flags at offset 0x26 and advances the script counter at offset 0x29 by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A478C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It dispatches the entity's current script opcode through a four-entry handler table indexed by pc, then calls func_801A3978 with the entity and its unk06E value, increments unk024, and returns 2 after releasing the wait when the stop flag is set and wait is zero, or returns 0 otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A4844": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets a random duration in the range 0x400 to 0x5FF from rand(), stores a pointer to D_801A6080 in the entity's animation field, sets its 0x52 field to 0xF, and advances its script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A48E8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls the handler table entry selected by the entity's pc byte, then draws or updates the entity's sprite through func_801A3978 using its unk06E value. Increments unk024 and, when the stop flag is set, returns 2 after releasing the effect wait if no wait remains, otherwise returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A4994": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Copies the linked model's anchor point into the entity's position, points the entity's animation field at D_801A6080, sets the value at 0x52 to 15, and advances the script program counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A4DC4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "An effect opcode handler that anchors the entity to slot 0, subtracts 0x300 from its position Y, scatters it with radius 0x180, sets its animation pointer to D_801A5FA4, writes 7 and -0x200 to its fields at 0x52 and 0x54, sets flag 0x4, and advances its script counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A53DC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It selects a battle effect slot using the entity's slot index, and unless the slot's attached EffectStruct starts with 6, it calls func_800C2AB0 with 0x1A, adds 0x800 to the slot facing and masks it to 12 bits, computes the entity's 0x30/0x34 fields from differences between the entity's SVECTOR at 0x48 and the slot position divided by 16, then sets the entity field at 0x5C to 16 and advances the script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A59DC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Checks the effect entity's unk024 value and, when it is at least 0x1F, sets EFFECT_FLAG_STOP in the entity flags and advances its pc by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ },
+ "asm/ovl/effect_026/nonmatchings/effect_026_3978/func_801A5BBC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-25",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Spawns one effect task per count in entity->unk05A through effectSpawnTask using D_801C7EE4 and func_801A5A18 with stride 0x58, advancing entity->unk02B each iteration, then advances entity->pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-25"
+ }
+}

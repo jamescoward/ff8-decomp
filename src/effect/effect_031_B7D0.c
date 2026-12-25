@@ -7,6 +7,25 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_031_B7D0.h"
 #include "effect/effect_031_A3D8.h"
+#include "effect/lib/pose.h"
+#include "effect/lib/common.h"
+#include "effect/effect_031_A9C8.h"
+
+/**
+ * The 0x1B0-byte task that func_801AB7D0 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
+ * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
+ * attachment and other fields.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad00[0x74];
+    /** 0x74 */ EffectPoseModel *unk74;
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
+    /** 0x80 */ s16 unk80;
+    /** 0x82 */ s16 unk82;
+    /** 0x84 */ u8 pad84[0x94 - 0x84];
+    /** 0x94 */ s32 unk94[71];
+} func_801AB7D0_task;
 
 void func_801AC8FC(EffectEntity *entity);
 
@@ -40,13 +59,32 @@ void func_801ABAF0(EffectEntity *entity);
 
 s32 func_801ACB84(EffectEntity *entity);
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_B7D0", func_801AB7D0);
+void func_801AB7D0(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2,
+                   s16 arg3, s16 arg4, s16 arg5) {
+    func_801AB7D0_task *task;
+
+    task = effectSpawnTask(&D_801F0840, arg1, sizeof(func_801AB7D0_task), arg0);
+    task->unk74 = arg2;
+    task->unk78 = arg3;
+    task->unk80 = arg4;
+    task->unk82 = arg5;
+}
 
 INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_B7D0", func_801AB848);
 
 INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_B7D0", func_801AB96C);
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_B7D0", func_801ABA8C);
+void func_801ABA8C(EffectEntity *entity) {
+    func_801AB7D0_task *task = (func_801AB7D0_task *)entity;
+    func_801AAACC_arg2 req;
+
+    effectMatrixIdentity(&req.unk0);
+    req.unk0.t[0] = entity->pos.vx;
+    req.unk0.t[1] = entity->pos.vy;
+    req.unk0.t[2] = entity->pos.vz;
+    req.unk48 = D_801EBF40;
+    effectPoseWalk(task->unk94, func_801AAACC, (EffectDrawRequest *)&req);
+}
 
 INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_B7D0", func_801ABAF0);
 
@@ -70,7 +108,11 @@ static s32 func_801ABD74(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_B7D0", func_801ABE14);
+void func_801ABE14(EffectEntity *entity) {
+    if (entity->unk024 >= 16) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_B7D0", func_801ABE40);
 
@@ -95,7 +137,11 @@ static s32 func_801AC018(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_B7D0", func_801AC0C4);
+void func_801AC0C4(EffectEntity *entity) {
+    if (entity->unk024 >= 15) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_B7D0", func_801AC0F0);
 
@@ -120,7 +166,11 @@ static s32 func_801AC64C(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_B7D0", func_801AC6F8);
+void func_801AC6F8(EffectEntity *entity) {
+    if (entity->unk024 >= 16) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_B7D0", func_801AC724);
 

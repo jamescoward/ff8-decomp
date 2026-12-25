@@ -6,6 +6,10 @@
 #include "effect.h"
 #include "effect/effect_021.h"
 
+extern s16 D_801C9B7C[];
+
+extern s16 D_801C9B64[];
+
 INCLUDE_ASM("asm/ovl/effect_021/nonmatchings/effect_021", func_801A0000);
 
 INCLUDE_ASM("asm/ovl/effect_021/nonmatchings/effect_021", func_801A0184);
@@ -47,9 +51,23 @@ void func_801A03B4(MATRIX *m, s32 angle) {
 
 INCLUDE_ASM("asm/ovl/effect_021/nonmatchings/effect_021", func_801A0544);
 
-INCLUDE_ASM("asm/ovl/effect_021/nonmatchings/effect_021", func_801A06D0);
+s32 func_801A06D0(s16 arg0) {
+    if (arg0 >= 12) {
+        arg0 = 11;
+    } else if (arg0 < 0) {
+        arg0 = 0;
+    }
+    return D_801C9B64[arg0];
+}
 
-INCLUDE_ASM("asm/ovl/effect_021/nonmatchings/effect_021", func_801A071C);
+s32 func_801A071C(s16 arg0) {
+    if (arg0 >= 12) {
+        arg0 = 11;
+    } else if (arg0 < 0) {
+        arg0 = 0;
+    }
+    return D_801C9B7C[arg0];
+}
 
 INCLUDE_ASM("asm/ovl/effect_021/nonmatchings/effect_021", func_801A0768);
 

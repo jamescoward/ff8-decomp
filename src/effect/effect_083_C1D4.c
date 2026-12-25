@@ -306,7 +306,11 @@ static void func_801AD210(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_083/nonmatchings/effect_083_C1D4", func_801AD26C);
+void func_801AD26C(EffectEntity *entity) {
+    if (entity->unk024 >= 80) {
+        entity->pc++;
+    }
+}
 
 static void func_801AD298(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
