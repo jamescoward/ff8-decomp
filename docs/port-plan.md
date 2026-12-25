@@ -639,6 +639,20 @@ the ones the story needs in the summary.
    The pictures of 295 of disc 1's 296 rooms that start, two frames each, have at most 0.9% of their pixels more than one
    colour step from the software renderer's, and most under 0.1%. The one left, 324, goes to Game Over when started alone,
    on the PS1 too, as the clock of the escape is at zero, and its fade through copies of the picture gathers rounding.
+   The menus on the lower screen, played with the five touch routes in Azahar on 25 December, take 2 to 5 ms of their 17, and 28
+   of the routes' 30 pictures are the software renderer's exactly. A magazine's pages were the one exception, at 40 pictures a second:
+   their paper is drawn through a texture window, and its palette lies right below the picture, so the renderer looked at the
+   whole page again every other time. They run at 60 now, in 5 ms (jamescoward/psyz#53).
+   The pictures of battle effects were compared with the software renderer for the first time on 25 December: 85 effects, up to eight
+   pictures each, those of the demo's stretch that have C and those that gained it since the 24th among them. They showed one fault.
+   The PS1 skips a triangle that is more than 1023 pixels across or 511 down, and looks at each half of a quad on its own. The 3DS
+   lost both halves then, and the software renderer drew both (jamescoward/psyz#54). What else differs is a see-through layer's
+   rounding, or the fight itself, which drifts apart by a frame after some 2000 vblanks. None of them takes more than 47 ms of its 67
+   over five seconds, and none reads back.
+   The opening of a battle on each stage, 162 of the 163 as no battle uses 38, matches the software renderer's too, in eight pictures
+   each. At most 1% of the pixels are more than one step away on 158 of them, and the rest is a fighter a frame apart or rounding.
+   Only stage 45 read back, once for each picture: it tints a palette with the mask bit forced. The CPU does
+   that now (jamescoward/psyz#55).
 3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
 
    So far: done. All 163 stages are split and have C.
