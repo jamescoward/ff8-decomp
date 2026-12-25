@@ -26,7 +26,11 @@ extern D_801AF23C_Struct *D_801AF23C;
 
 extern u8 *D_801D8850;
 
+extern u8 D_801AF240[];
+
 void func_801AEA28(void);
+
+void func_801AE094(EffectEntity *entity);
 
 extern func_800B2A84_List D_801D9180;
 
