@@ -29,6 +29,8 @@
         }                                                   \
     } while (0)
 
+extern u8 D_80083756; /* not 0 once Squall is a SeeD (src/menu/menumain/menumain3.c) */
+
 static void port_scenario_join(int slot, int character) {
     if (character != PORT_SCENARIO_UNSET) {
         PORT_SCENARIO_SET(g_gameState.mainData.party.partyMembers[slot], character);
@@ -53,6 +55,16 @@ static void port_scenario_members(int mask) {
 static void port_scenario_menu(void) {
     PORT_SCENARIO_SET(g_fieldContext.counter, port_scenario.menu);
     PORT_SCENARIO_SET(g_fieldContext.menuArg, port_scenario.menu_arg);
+}
+
+/* The menu's abilities are numbers 0x5C to 0x73. func_801F72C4 has room for 22 of one Guardian Force. */
+static void port_scenario_abilities(void) {
+    GfSaveData *gf = &g_gameState.gfs[0];
+    gf->exists |= GF_EXISTS;
+    gf->completeAbilities[0] = gf->completeAbilities[1] = 0;
+    gf->completeAbilities[2] = 0xF0000000;
+    gf->completeAbilities[3] = 0xFFFF;
+    port_scenario_set(gf, sizeof *gf);
 }
 
 /* Before main looks whether the right disc is in the drive. */
@@ -165,6 +177,10 @@ static void port_scenario_apply(void) {
     port_scenario_join(1, port_scenario.party1);
     port_scenario_join(2, port_scenario.party2);
     port_scenario_members(port_scenario.members);
+    if (port_scenario.seed_rank != PORT_SCENARIO_UNSET) {
+        PORT_SCENARIO_SET(g_gameState.fieldVars.seedExp, port_scenario.seed_rank * 100);
+        PORT_SCENARIO_SET(D_80083756, 1);
+    }
     if (port_scenario.kit == 4) {
         port_scenario_equip_all(port_scenario.level != PORT_SCENARIO_UNSET ? port_scenario.level : 40,
                                 port_scenario.seed != PORT_SCENARIO_UNSET ? port_scenario.seed : 0);
@@ -178,6 +194,9 @@ static void port_scenario_apply(void) {
             g_gameState.mainData.itemSlots[i].count = 20;
         }
         port_scenario_set(g_gameState.mainData.itemSlots, sizeof g_gameState.mainData.itemSlots);
+    }
+    if (port_scenario.abilities == 1) {
+        port_scenario_abilities();
     }
     PORT_SCENARIO_SET(*(u16 *)((u8 *)&g_gameState.fieldVars + 256), port_scenario.var256);
     switch (port_scenario.kind) {

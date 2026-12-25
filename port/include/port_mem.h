@@ -103,11 +103,11 @@ int port_effect_pose(void);
  * reach after different numbers of vblanks (docs/port-plan.md task C8). */
 void port_scenario_frame(void);
 
-/* The menu on the lower screen of the 3DS (port/runtime/touch.c). The field and the world map call the first with the
- * number of the menu they are about to fade out for, RunMenu (0x8003646C) the second with the one it opens, and the
- * third when it is closed again. */
-void port_menu_coming(int menu);
-void port_menu_open(int menu);
+/* The menu on the lower screen of the 3DS (port/runtime/touch.c). The field and the world map call the first when
+ * they are about to fade out for a menu, RunMenu (0x8003646C) the second when it opens one, and the third when it is
+ * closed again. Behind the title there is nothing for the upper screen to keep, so it shows on both. */
+void port_menu_coming(void);
+void port_menu_open(int behind);
 void port_menu_close(void);
 /* The stylus on the game's menu, once for each picture: where it is, in the game's own pixels, and whether it is held
  * there or was just lifted. */
@@ -115,23 +115,29 @@ enum { PORT_TOUCH_NONE, PORT_TOUCH_HELD, PORT_TOUCH_TAP };
 int port_touch_picture(int *x, int *y);
 /* libetc's PADRup (Triangle) once after a tap on the Back button, else 0. */
 int port_touch_back(void);
+/* That, or PADRdown (Cross) once after a tap on the menu's picture. */
+int port_touch_lesson(void);
 /* The stylus has gone to the left (below 0) or the right, from there. Once for each time it is held. */
 int port_touch_swipe(int *x, int *y);
 
 /* Touch in all the menu's screens (port/runtime/touch_menu.c). func_801F1584 calls the first once for each picture,
  * with the buttons it has read. The others tell it what the screens do: where the hand points or, parked, where it
  * was left; the cursor that moves among rows, or among labels with a bit for each that can be chosen (both return
- * where it is to be); how far each label is from the first, and the end of the last; a window, and whether it has pages; how far apart the hand's columns and rows are, where they are
- * no plain list; that left and right turn pages, with arrows at the sides of the screen; how many values left and right give the hand's row, the one it has, and how far from the hand the first
+ * where it is to be); how far each label is from the first, and the end of the last; where the
+ * hand is for each choice when they are neither; a window, and whether it has pages; how far apart the hand's columns and rows are, where they are
+ * no plain list; that left and right turn pages, with arrows at the sides of the screen; that a
+ * number is being chosen; how many values left and right give the hand's row, the one it has, and how far from the hand the first
  * and the last are; and that the screen has asked port_touch_picture itself. */
 void port_touch_menu_frame(unsigned short *repeat, unsigned short *fresh);
 void port_touch_hand(int x, int y, int parked);
 int port_touch_row(int count, int at);
 int port_touch_label(int mask, int at);
 void port_touch_labels(const short *x, int count);
+void port_touch_place(int choice, int x, int y);
 void port_touch_window(int x, int y, int w, int h, int pages);
 void port_touch_cells(int column, int row);
 void port_touch_side_arrows(void);
+void port_touch_number(void);
 void port_touch_values(int count, int at, int first, int last);
 void port_touch_claim(void);
 /* Whether Triangle comes from the Back button in this picture, for a screen that has another button for that. */

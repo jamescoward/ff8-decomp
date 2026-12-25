@@ -8,3 +8,4 @@ party2=5
 kit=4
 seed=2
 members=0x3F
+abilities=1

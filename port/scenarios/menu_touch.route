@@ -116,6 +116,18 @@ touch back
 wait 60
 touch back
 wait 120
+# Making things: an ability, an item it can use, and how many. Tapping the number makes them.
+touch 300 88
+wait 200
+hand 35 66
+touch 60 136
+wait 200
+hand 39 65
+frame refine
+touch back
+wait 100
+touch back
+wait 120
 # Magic: a later page, a spell for a member, and the exchange.
 touch 300 46
 wait 100

@@ -356,23 +356,28 @@ the opening movie, and its sound went on each time where it had stopped.
 
 ### The menu on the lower screen
 
-The main menu, and the screens opened from it, show on the lower screen as the game draws them: 384 pixels squeezed
-into 320, line for line. The upper screen keeps the room the menu was opened from, at half brightness. What the
-other menus show (naming, shops, a save point, the title, lessons) stays on the upper screen.
+The game's menus show on the lower screen as the game draws them: 384 pixels squeezed into 320, line for line. The
+upper screen keeps what it showed before, at half brightness: for most, the room the menu was opened from. Besides the
+main menu and the screens opened from it, these are naming, shops, a save point and lessons. The title, and loading a
+save from it, show on both screens.
 
 - In the main menu the stylus moves the game's hand to a line, or to a member of the party where the game asks for one.
   Lifted there, it confirms, as A does.
 - The screens behind it do the same with their rows, entries at the top, pictures and columns. A tap on an entry that a
   blinking hand was left at goes back first. The arrows of a list with pages turn them, and so does a swipe to the
   side, 48 pixels or more. The bars and choices in Config, and ON and OFF in Status, are set by touching or dragging
-  along them. Choosing a number (how much to buy, make or exchange) and another member (L and R) needs the buttons.
+  along them.
+- Where a number is chosen (how much to buy, make or exchange), dragging to the side changes it by 1 for each 6
+  pixels, as left and right do, and dragging up or down by 10 for each 24. A tap on its window confirms.
+- Letters are touched in the screen for names, and Back takes one away, as B does. A tap turns a page or a lesson on.
+- Another member (L and R) needs the buttons.
 - Back, at the foot of the screen, goes back in all of them, as B does. The buttons work as before.
 - Log, beside it, shows the log and the statistics, and hides them again. The log goes to the SD card all the time.
 - Y in the start menu, or `--one-screen` in `run.txt`, turns all of this off: the menu is then on the upper screen,
   and the log on the lower one.
 
 `port/runtime/touch.c` follows the stylus, `port/include/port_touch_menu.h` moves the main menu's cursor,
-`port/runtime/touch_menu.c` that of all the other screens, and
+`port/include/port_touch_naming.h` that of the letters, `port/runtime/touch_menu.c` that of all the other screens, and
 `port/runtime/3ds/bottom.c` draws the buttons. PSY-Z puts the picture there (`Psyz_3dsSetLowerScreen` and
 `Psyz_3dsHoldUpperScreen`), and the patches at the end of `port/config/patches.txt` connect the game. `--touch
 VBLANK:X,Y` holds the stylus in a scripted run and `--touch VBLANK:off` lifts it, also on the host, whose menus answer
@@ -384,13 +389,18 @@ should be, or the d-pad is pressed for the screens that move the hand themselves
 Places come from where the game puts the hand and its windows. A screen with something else than rows, such as
 columns or a bar, says so in a patch of its own.
 
-`play.py` has `touch` and `hand` lines for this. Two routes go through the screens and fail when the hand isn't where it
+`play.py` has `touch` and `hand` lines for this. Five routes go through the screens and fail when the hand isn't where it
 should be, on the host and with `--azahar`. Run them after changing anything here:
 
 ```
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/menu_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus_world.txt port/scenarios/save_touch.route
+python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_shop.txt port/scenarios/shop_touch.route
+python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_name.txt port/scenarios/name_touch.route
+python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_lessons.txt port/scenarios/lessons_touch.route
 ```
+
+`menu=` in a fixture opens any other menu in their place, by its number in `include/menu.h`.
 
 What each function of the game that this hooks into does, from its code, to be checked in the running game:
 
@@ -410,6 +420,12 @@ What each function of the game that this hooks into does, from its code, to be c
 | `func_801F5984` (menumain) | Works out how far to the right each entry of a line starts |
 | `DrawMenuWindow`, `0x801EF9AC` (menumain) | Draws a window's frame |
 | `func_801EFBB4` (menumain) | Draws the rows of a list with pages, also while they turn |
+| `func_801E59D8` (menushop) | The same as `func_801F5984`, for the shop's three entries |
+| `func_801E9F94` (menuitem) | Updates the screen for names: state 3 is the letters, 5 what to do with them |
+| `func_801E9CD4` (menuitem) | Puts the hand at one of those |
+| `func_801E6A9C` and `func_801E6AC4` (menumgc) | Put the hand at the upper and the lower member who exchange magic |
+| `DrawTitleHandPointer`, `0x801E2D38` (menusav) | Puts the hand at one of the title's two lines |
+| `func_801E582C` (menutest) | Puts the hand at one of the answers in the tutorial's test |
 | `func_801E49FC` (menuitem) | Puts the hand at one of the Guardian Forces an item is for, in two columns |
 | `func_801E592C` (menugf) | Puts the hand at one of the Guardian Forces' pictures, in two lines of eight |
 | `func_801E5800` (menupty), `func_801E7854` and `func_801E78BC` (menupty2) | Put the hand at a member, among the three who fight or the others |
@@ -512,13 +528,16 @@ seconds or more each:
 | 4 A battle | Attack with A until it is won. It then goes to the world map, out at sea, where nothing more happens. | 15 |
 | 5 The opening movie | Does the sound stay with the picture, and does either stutter? | 15 |
 | 6 The ride over the sea | Only look, for the 10 seconds it lasts: does the boat go smoothly from start to end? | 30 |
+| 7 The menus | Press X: Squall has a full party, every item, spell and Guardian Force. Try every line of the menu with the stylus alone. Nothing can be saved here, so nothing is lost. | |
 | The game | Let the logos and the staff credits play for a minute: do the fades look jerky? Then press A once for the title menu, then Up for NEW GAME and A, and play as far as it goes. | |
 
-The menu is the new part. Open it with X in tests 1 and 3 and in the game: it should come up on the bottom screen, with
-the room dimmed on the top one. Is its text sharp and large enough to read? Touch the lines and the party members with
-the stylus, hold it down and slide along the lines, and go back with Back and with B. Do the buttons still do all they
-did? In the screens behind the lines, only the buttons and Back work so far. Y in the start menu puts the menu back on
-the top screen.
+The menus are the new part. Open the main one with X in test 7, and in the game: it should come up on the bottom
+screen, with the room dimmed on the top one. Is its text sharp and large enough to read? Everything in it and in the
+screens behind it answers to the stylus: touch a line, an entry at the top, a member, a picture. Hold it down and slide
+along a list. Turn the pages of a long list with the small arrows in its lower corners, or by sliding to the side. In
+Config, slide along the bars. Go back with Back and with B. Does anything do something else than you meant? Do the
+buttons still do all they did? The title shows on both screens, and names are given on the bottom one. L and R, which go to
+the next member, are the one thing without touch. Y in the start menu puts the menus back on the top screen.
 
 Touch Log to see the log, and Close to leave it. At its foot are the pictures shown in the last second, and how long the
 console was busy for each. Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is

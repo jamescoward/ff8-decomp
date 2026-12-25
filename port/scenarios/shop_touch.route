@@ -1,0 +1,33 @@
+# A shop by touch: play.py --scenario port/scenarios/menu_shop.txt port/scenarios/shop_touch.route
+wait 60
+tap circle
+wait 150
+hand 36 34
+touch 50 40
+wait 60
+hand 35 82
+touch 100 126
+wait 40
+frame full
+touch back
+wait 60
+hand 35 121
+# Another entry at the top, and how many to sell: dragging across changes it by 1, and up by 10. Tapping it sells.
+touch 80 40
+wait 60
+hand 35 82
+touch 100 88
+wait 30
+touch 200 130 230 130
+wait 20
+touch 200 130 200 80
+wait 20
+frame quantity
+touch 100 180
+wait 20
+touch 200 110
+wait 60
+frame sold
+touch 110 40
+wait 200
+where

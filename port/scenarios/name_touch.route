@@ -1,0 +1,34 @@
+# A name by touch: play.py --scenario port/scenarios/menu_name.txt port/scenarios/name_touch.route
+wait 60
+tap circle
+wait 150
+hand 114 98
+touch 210 104
+wait 20
+hand 204 98
+touch 118 145
+wait 20
+hand 114 138
+# Delete, Back, which takes away a letter too, and the other letters. Then the buttons go on from there.
+touch 60 168
+wait 20
+hand 34 162
+touch back
+wait 20
+frame shorter
+touch 60 120
+wait 20
+frame symbols
+touch 60 104
+wait 20
+tap right
+wait 20
+tap down
+wait 10
+hand 114 154
+touch 60 184
+wait 20
+frame default
+touch 60 152
+wait 150
+where
