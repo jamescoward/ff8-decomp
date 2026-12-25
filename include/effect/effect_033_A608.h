@@ -16,6 +16,8 @@ extern u16 D_801DCC56;
 extern MATRIX *D_801DC99C;
 extern func_800B2A84_List D_801DF6F4;
 
+extern SVECTOR D_801DD6D4[];
+
 extern void *D_801DD468;
 
 extern void *D_801DD46C;
@@ -25,6 +27,8 @@ extern void *D_801DD470;
 extern void *D_801DD474;
 
 extern void *D_801DD478;
+
+void func_801AA8C4(EffectEntity *entity);
 
 s32 func_801AB044(EffectEntity *entity);
 

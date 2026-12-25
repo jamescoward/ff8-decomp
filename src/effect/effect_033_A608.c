@@ -8,6 +8,7 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_033_A608.h"
 #include "effect/effect_033_8DDC.h"
+#include "effect/effect_033_9844.h"
 #include "effect/lib/drawscript.h"
 #include "effect/lib/particle.h"
 #include "effect/lib/common.h"
@@ -55,13 +56,32 @@ void func_801AA928(EffectEntity *entity);
 
 s32 func_801AAD1C(EffectEntity *entity);
 
+/**
+ * The 0x2EC-byte task func_801AA608 spawns keeps a pose buffer at 0x94, where
+ * EffectEntity has an attachment.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad00[0x94];
+    /** 0x94 */ s32 unk94[0x96];
+} func_801AA8C4_arg0;
+
 INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AA608);
 
 INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AA680);
 
 INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AA7A4);
 
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AA8C4);
+void func_801AA8C4(EffectEntity *entity) {
+    func_801AA8C4_arg0 *task = (func_801AA8C4_arg0 *)entity;
+    func_801A9948_arg2 req;
+
+    effectMatrixIdentity(&req.unk0);
+    req.unk0.t[0] = entity->pos.vx;
+    req.unk0.t[1] = entity->pos.vy;
+    req.unk0.t[2] = entity->pos.vz;
+    req.unk48 = D_801DD6D4;
+    effectPoseWalk(task->unk94, func_801A9948, (EffectDrawRequest *)&req);
+}
 
 INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AA928);
 
