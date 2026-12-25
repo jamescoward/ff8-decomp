@@ -11,7 +11,7 @@
 #define D_801A71B4_COUNT 2
 #define D_801A7FD4_COUNT 100
 #define D_801DCAC4_COUNT 100
-#define func_801A1F7C_COUNT 35
+#define FUNC_801A1F7C_COUNT 35
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -125,9 +125,9 @@ static void func_801A1DBC(MATRIX *arg0) {
 INCLUDE_ASM("asm/ovl/effect_154/nonmatchings/effect_154", func_801A1DE0);
 
 static s32 func_801A1F7C(D_801A7FD4_Node *arg0) {
-    if (arg0->unkC < func_801A1F7C_COUNT) {
+    if (arg0->unkC < FUNC_801A1F7C_COUNT) {
         func_801A1580();
-        func_801A1BC0(arg0->unkC, func_801A1F7C_COUNT);
+        func_801A1BC0(arg0->unkC, FUNC_801A1F7C_COUNT);
         func_801A1DE0(D_800E3F78, D_801A6F98[arg0->unkC]);
     }
     if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
@@ -136,11 +136,11 @@ static s32 func_801A1F7C(D_801A7FD4_Node *arg0) {
     if (arg0->unkC == 0) {
         func_801A154C();
     }
-    if (arg0->unkC == func_801A1F7C_COUNT) {
+    if (arg0->unkC == FUNC_801A1F7C_COUNT) {
         func_801A151C();
     }
     arg0->unkC++;
-    return arg0->unkC > func_801A1F7C_COUNT ? 2 : 0;
+    return arg0->unkC > FUNC_801A1F7C_COUNT ? 2 : 0;
 }
 
 INCLUDE_ASM("asm/ovl/effect_154/nonmatchings/effect_154", func_801A2054);
