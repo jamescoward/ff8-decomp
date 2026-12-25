@@ -25,6 +25,8 @@ game's state that stays. Known and harmless:
 
   - a scene that waits for its music to load (LOADSYNC), or a battle for its files, goes on later on the PS1. For a
     battle the port is given the frames in which the PS1 had its first files;
+  - the PS1 misses buttons pressed while a menu loads, and then does something else in it;
+  - now and then the emulator never ends a read in the background, as a room read ahead or the world map's blocks;
   - the PS1 can be in the middle of reading the next room ahead ("read ahead");
   - through a door, or back from the menu, the two are a frame apart from then on, and so is whatever moves. In a menu
     the room behind it counts as "the field";
