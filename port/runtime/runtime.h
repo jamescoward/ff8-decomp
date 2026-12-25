@@ -234,6 +234,8 @@ void port_script_vsync(void);
 unsigned int port_script_vblank(void);
 /* Hold these buttons on pad 1, and nothing on pad 2, until the next vblank. */
 void port_script_hold(unsigned int pressed);
+/* The stylus as the program that plays the game has it (remote.c). */
+void port_remote_touch(int *held, int *x, int *y);
 /* The stylus as --touch has it, when the script has any. */
 void port_script_touch(int *held, int *x, int *y);
 
@@ -261,6 +263,10 @@ extern PortBottom port_bottom;
 int port_bottom_button_x(int button, int *width);
 /* The platform tells of the stylus after each vblank. It then draws port_bottom. */
 void port_touch_vsync(int held, int x, int y);
+/* Whether a swipe that starts at that place of the menu's picture turns a page. */
+int port_touch_can_swipe(int x, int y);
+/* Where the menu's hand pointed last (touch_menu.c). */
+void port_touch_last_hand(int *x, int *y);
 /* The menu opens or closes: the platform draws port_bottom before it shows another picture. */
 void plat_bottom_changed(void);
 

@@ -204,6 +204,9 @@ src/intro.c |     loadIntroSlide(g_fieldVars->expectedDiscId - 1);\n |     if (p
 # A fixture can name the disc (port/include/port_scenario_main.h).
 src/main.c |         if (g_fieldVars->expectedDiscId != getDiscId()) {\n            LoadIntroOverlay(); |         port_scenario_disc();\n        if (g_fieldVars->expectedDiscId != getDiscId()) {\n            LoadIntroOverlay(); | 1
 
+# Or the menu to open.
+src/main.c |                         result = RunMenu(g_fieldContext.counter, g_fieldContext.menuArg); |                         port_scenario_menu();\n                        result = RunMenu(g_fieldContext.counter, g_fieldContext.menuArg); | 1
+
 # Triple Triad reads a node's counter before it has the node. On the PS1 the register still holds the
 # context of the only caller, runTriadSetupSequence, which passed that counter as the argument (R15).
 src/tripletriad/be_object3.c | } else if (D_801A2C70[node->counter] >= 3) { | } else if (D_801A2C70[arg0] >= 3) { | 1
@@ -218,9 +221,46 @@ src/field/fe_object1.c |             g_fieldContext.counter = 0;\n            g_
 src/field/fe_object1.c |             func_8009912C();\n            g_gameMode = GAME_MODE_SCRIPT_MENU;\n |             port_menu_coming(g_fieldContext.counter);\n            func_8009912C();\n            g_gameMode = GAME_MODE_SCRIPT_MENU;\n | 1
 src/world/we_object2.c | void func_8009D3F4(void) {\n | void func_8009D3F4(void) {\n    port_menu_coming(0);\n | 1
 # func_801F1584 (menumain) reads the pad for all of the menu's screens, and func_801F12FC does while a lesson
-# plays: the Back button on the screen is a press of Triangle there.
-src/menu/menumain/menumain2.c |         cfg->inputRepeat = func_801F0E5C(newInputRaw);\n    }\n |         cfg->inputRepeat = func_801F0E5C(newInputRaw);\n        {\n            u16 back = port_touch_back();\n            cfg->inputNew |= back;\n            cfg->inputRepeat |= back;\n        }\n    }\n | 1
+# plays: the Back button on the screen is a press of Triangle there. In the first, touch presses the other buttons it
+# needs too.
+src/menu/menumain/menumain2.c |         cfg->inputRepeat = func_801F0E5C(newInputRaw);\n    }\n |         cfg->inputRepeat = func_801F0E5C(newInputRaw);\n        port_touch_menu_frame(&cfg->inputRepeat, &cfg->inputNew);\n    }\n | 1
 src/menu/menumain/menumain2.c |     s32 pressedButtons = (u16)applyButtonRemapTranslation(GetPressedButtons(0, 0) & 0xFFFF);\n\n |     s32 pressedButtons = (u16)applyButtonRemapTranslation(GetPressedButtons(0, 0) & 0xFFFF);\n\n    pressedButtons |= port_touch_back();\n | 1
 # func_801F2458 (menumain) is the main menu's update function: a tap moves its cursor and confirms.
 src/menu/menumain/menumain2b.c | static void func_801F2458(MainMenuCtx *s) {\n | #include "port_touch_menu.h"\n\nstatic void func_801F2458(MainMenuCtx *s) {\n | 1
 src/menu/menumain/menumain2b.c |     inputNew = g_menuDisplayCfg.inputNew;\n    statePtr = &s->state;\n |     inputNew = g_menuDisplayCfg.inputNew;\n    port_touch_main_menu(s, &inputRepeat, &inputNew);\n    statePtr = &s->state;\n | 1
+# What touch needs to know of all the menu's screens (port/runtime/touch_menu.c). func_801F0954 takes each hand that is
+# drawn, and func_801F09C4 one that blinks, left on an earlier choice. func_801F6768 moves a cursor among rows, and
+# func_801F76E0 and func_801F6800 among labels side by side. DrawMenuWindow draws the windows, and func_801EFBB4 those with pages.
+src/menu/menumain/menumain2.c |     TextQueueEntry *e = &D_801FAA20[D_801FAA1E];\n\n |     TextQueueEntry *e = &D_801FAA20[D_801FAA1E];\n\n    port_touch_hand(x, y, 0);\n | 1
+src/menu/menumain/menumain2.c |         a0 = -1;\n    }\n    func_801F0954(a0, brightness, a2, a3); |         a0 = -1;\n    }\n    port_touch_hand(a2, a3, 1);\n    func_801F0954(a0, brightness, a2, a3); | 1
+src/menu/menumain/menumain2b.c | s32 func_801F6768(u16 flags, s32 max, s32 current) {\n | s32 func_801F6768(u16 flags, s32 max, s32 current) {\n    s32 touched = port_touch_row(max, current);\n\n    if (touched != current) {\n        sendSpuCommand(1);\n        return touched;\n    }\n | 1
+src/menu/menumain/menumain2b.c | s32 func_801F76E0(s32 flags, s32 a1, s32 a2) {\n    s32 result = a2;\n    s32 orig = a2;\n\n | s32 func_801F76E0(s32 flags, s32 a1, s32 a2) {\n    s32 result = port_touch_label(a1, a2);\n    s32 orig = a2;\n\n    if (result != orig) {\n        sendSpuCommand(1);\n        return result;\n    }\n | 1
+src/menu/menumain/menumain.c |     progress = abs(progress);\n    if (progress != 0) {\n |     progress = abs(progress);\n    if (progress != 0) {\n        port_touch_window(window->windowBackgroundRect.x, window->windowBackgroundRect.y, window->windowBackgroundRect.w, window->windowBackgroundRect.h, 0);\n | 1
+src/menu/menumain/menumain.c |     cfg = &g_menuDisplayCfg;\n    cfg->windowBevelRect.x = cfg->windowBackgroundRect.x;\n |     cfg = &g_menuDisplayCfg;\n    port_touch_window(cfg->windowBackgroundRect.x, cfg->windowBackgroundRect.y, cfg->windowBackgroundRect.w, cfg->windowBackgroundRect.h, 1);\n    cfg->windowBevelRect.x = cfg->windowBackgroundRect.x;\n | 1
+src/menu/menumain/menumain2b.c | s32 func_801F6800(u16 flags, s32 max, s32 current) {\n | s32 func_801F6800(u16 flags, s32 max, s32 current) {\n    s32 touched = port_touch_label((1 << max) - 1, current);\n\n    if (touched != current) {\n        sendSpuCommand(1);\n        return touched;\n    }\n | 1
+# func_801F5984 works out where the labels are, before the hand is drawn at one.
+src/menu/menumain/menumain2b.c |         *dst++ = accum;\n        count++;\n    }\n    return count;\n |         *dst++ = accum;\n        count++;\n    }\n    port_touch_labels((s16 *)dst - count - 1, count);\n    return count;\n | 1
+# Where the hand goes from column to column: the Guardian Forces an item is for, those of the Guardian Force screen, and
+# the two screens that choose the party, whose hand goes from the three who fight to the others.
+src/menu/menupty/menupty2.c |     if (arg0 & 2) {\n        x -= 4; |     port_touch_cells(arg1 == 0 ? 38 : 0xD0 - 0x8E, arg1 == 0 ? 55 : 50);\n    if (arg0 & 2) {\n        x -= 4; | 1
+src/menu/menupty/menupty2.c |     func_801F0A34(ctx, 0, 0x36, v0 * 50 + 0x4C); |     port_touch_cells(0, 50);\n    func_801F0A34(ctx, 0, 0x36, v0 * 50 + 0x4C); | 1
+src/menu/menuitem/menuitem.c |     func_801F0A34(cursorRenderMode, 0, (index & 1) * 82 + 196, (index / 2) * 13 + 64); |     port_touch_cells(82, 13);\n    func_801F0A34(cursorRenderMode, 0, (index & 1) * 82 + 196, (index / 2) * 13 + 64); | 1
+src/menu/menugf/menugf.c |     func_801F0994(0, col, row); |     port_touch_cells(GF_ICON_COLUMN_SPACING, GF_ICON_ROW_SPACING);\n    func_801F0994(0, col, row); | 1
+src/menu/menupty/menupty.c |     func_801F0A34(arg1, 0, x, y); |     port_touch_cells(inGrid ? FUNC_801E5800_GRID_COLUMN_WIDTH : FUNC_801E5800_GRID_X - FUNC_801E5800_LIST_X, inGrid ? FUNC_801E5800_GRID_ROW_HEIGHT : FUNC_801E5800_LIST_ROW_HEIGHT);\n    func_801F0A34(arg1, 0, x, y); | 1
+src/menu/menujnc2/menujnc2.c |     func_801F0A34(renderCtx, 0, width, y);\n}\n\n/**\n * @brief Get junction slot count |     port_touch_cells(JNC_W_ABILITY_WIDE - JNC_W_ABILITY, JNC_ROW_HEIGHT);\n    func_801F0A34(renderCtx, 0, width, y);\n}\n\n/**\n * @brief Get junction slot count | 1
+# Status has two columns of limit breaks, and two rows with ON and OFF. In Config each row has two values, or five along
+# a bar, for which a level of 4 is at the left.
+src/menu/menusts/menusts.c |     func_801F0994(0, x + arg3, y); |     if (isToggle) {\n        port_touch_values(2, !(g_gameState.mainData.fieldD20 & mask), 204 - 24, 276 - 24);\n    } else if (canMove == 1) {\n        port_touch_cells(cfg->unk18, cfg->unk1A);\n    }\n    func_801F0994(0, x + arg3, y); | 1
+src/menu/menucfg/menucfg.c |         arg0->unk20 = func_801E59CC(D_801E6FD4[arg0->unk28].unk00);\n |         arg0->unk20 = func_801E59CC(D_801E6FD4[arg0->unk28].unk00);\n        if (D_801E6FD4[arg0->unk28].unk06 < 3) {\n            port_touch_values(2, (g_gameState.config.flags & D_801E6FD4[arg0->unk28].unk08) != 0, 181 - 8, 259 - 8);\n        } else {\n            port_touch_values(5, 4 - ((u8 *)&g_gameState.config)[D_801E6FD4[arg0->unk28].unk08], 185 - 16, 285 - 16);\n        }\n | 1
+# Where Config gives the buttons their meaning, all of them do that and START ends it. So does the Back button.
+src/menu/menucfg/menucfg.c |         if (pressed & PADstart) {\n            sendSpuCommand(2);\n            state = 10; |         if ((pressed & PADstart) || port_touch_went_back()) {\n            sendSpuCommand(2);\n            state = 10; | 1
+# Choosing a number has no hand: how many to buy or sell, to make, or to exchange.
+src/menu/menushop/menushop.c |     case 12:\n        func_801E5BA4(0, s->selectedMenuOption); |     case 12:\n        port_touch_claim();\n        func_801E5BA4(0, s->selectedMenuOption); | 1
+src/menu/menuext/menuext.c |         s32 moved;\n\n        func_801E5E20(arg0); |         s32 moved;\n\n        port_touch_claim();\n        func_801E5E20(arg0); | 1
+src/menu/menumgc/menumgc.c |     case 0x3F:\n        func_801E69EC(ctx, 0, ctx->commandIdx); |     case 0x3F:\n        port_touch_claim();\n        func_801E69EC(ctx, 0, ctx->commandIdx); | 1
+# While a member is chosen there, left and right go through them.
+src/menu/menumgc/menumgc.c |     func_801F0A34(a0, 0, 0x28, 0x39); |     port_touch_side_arrows();\n    port_touch_cells(0, 48);\n    func_801F0A34(a0, 0, 0x28, 0x39); | 1
+src/menu/menumgc/menumgc.c |     func_801F0A34(a0, 0, 0x28, 0x94); |     port_touch_side_arrows();\n    port_touch_cells(0, 48);\n    func_801F0A34(a0, 0, 0x28, 0x94); | 1
+# The memory cards, and beside them the PocketStation's column, which func_801F6800 chooses.
+src/menu/menusav/menusav.c |     s32 x = column ? ctx->chocoboColumnX + 7 : ctx->cardColumnX + 7;\n\n    func_801F0994(0, x, y); |     s32 x = column ? ctx->chocoboColumnX + 7 : ctx->cardColumnX + 7;\n\n    port_touch_cells(ctx->showChocoboColumn ? ctx->chocoboColumnX - ctx->cardColumnX : 0, 52);\n    func_801F0994(0, x, y); | 1
+src/menu/menusav/menusav.c |     func_801F0994(0, 34, (block % 3) * 53 + 60); |     port_touch_side_arrows();\n    port_touch_cells(0, 53);\n    func_801F0994(0, 34, (block % 3) * 53 + 60); | 1

@@ -6,6 +6,8 @@
  *
  * A tap counts when the stylus is lifted where it still is on the same thing.
  */
+#include <stdlib.h>
+
 #include "runtime.h"
 
 /* A tap that the game hasn't asked for after so many vblanks is forgotten: the menu was busy, and may show something
@@ -21,7 +23,11 @@ enum { NOTHING, PICTURE, BUTTONS }; /* then the button's number */
 #define PICTURE_W 384
 
 static int down, began, at_x, at_y;
-static int tapped, tap_age, back;
+static int from_x, from_y;
+static int tapped, tap_age, back, swiped;
+
+/* So many pixels to one side, and at most half as many up or down, turn a page. */
+#define SWIPE 48
 
 int port_bottom_button_x(int button, int *width) {
     static const short place[PORT_BUTTON_COUNT][2] = {{4, 96}, {220, 96}};
@@ -53,6 +59,7 @@ void port_touch_vsync(int held, int x, int y) {
         return;
     }
     port_script_touch(&held, &x, &y);
+    port_remote_touch(&held, &x, &y);
     if (tapped && ++tap_age > STALE) {
         tapped = 0;
     }
@@ -61,6 +68,13 @@ void port_touch_vsync(int held, int x, int y) {
         at_y = y;
         if (!down) {
             began = find(x, y);
+            from_x = x;
+            from_y = y;
+        }
+        if (began == PICTURE && abs(x - from_x) >= SWIPE && port_touch_can_swipe(from_x * PICTURE_W / PORT_BOTTOM_W, from_y) && abs(y - from_y) <= abs(x - from_x) / 2) {
+            swiped = x - from_x;
+            began = NOTHING; /* lifting the stylus is no tap then */
+            port_log("touch: a swipe to the %s from %d,%d\n", swiped < 0 ? "left" : "right", from_x, from_y);
         }
     }
     target = find(at_x, at_y);
@@ -91,6 +105,14 @@ int port_touch_picture(int *x, int *y) {
     return touch;
 }
 
+int port_touch_swipe(int *x, int *y) {
+    int way = swiped;
+    swiped = 0;
+    *x = from_x * PICTURE_W / PORT_BOTTOM_W;
+    *y = from_y;
+    return way;
+}
+
 int port_touch_back(void) {
     int pressed = back ? 0x0010 : 0; /* Triangle, which goes back */
     back = 0;
@@ -116,7 +138,7 @@ void port_menu_open(int menu) {
 void port_menu_close(void) {
     if (port_bottom.menu) {
         port_bottom.still = port_bottom.menu = 0;
-        tapped = back = 0;
+        tapped = back = swiped = 0;
         began = NOTHING;
         plat_bottom_changed();
     }

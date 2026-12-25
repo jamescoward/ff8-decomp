@@ -1,0 +1,8 @@
+# For the menus: a room of Balamb Garden, with a party of three at a high level who have every GF, item and
+# spell.
+kind=field
+field=145
+party1=3
+party2=5
+kit=4
+seed=2

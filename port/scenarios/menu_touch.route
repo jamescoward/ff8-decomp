@@ -1,0 +1,223 @@
+# Touch in the main menu's screens: play.py --scenario port/scenarios/menus.txt port/scenarios/menu_touch.route, also
+# with --azahar. Each "hand" line says where the game's hand has to be after the taps before it.
+wait 60
+tap circle
+wait 150
+# Items: a potion for the third member, then another item while the hand is at the members.
+touch 300 32
+wait 120
+hand 39 65
+touch 100 73
+wait 30
+hand 200 66
+touch 260 98
+wait 30
+hand 200 92
+touch 80 98
+wait 40
+hand 200 66
+touch back
+wait 40
+hand 39 91
+# A greyed out item, an arrow, a swipe each way (while the stylus is held, the hand comes along), and the last page's last row, which is a magazine to read.
+touch 150 100 60 100
+wait 30
+touch 100 190
+wait 20
+hand 39 182
+touch 185 211
+wait 30
+touch 60 100 150 100
+wait 30
+touch 32 211
+wait 30
+touch 32 211
+wait 30
+hand 39 91
+touch 100 200
+wait 40
+frame items-magazine
+touch back
+wait 60
+hand 39 195
+# Tapping another entry at the top goes back first. Beside the entries there is nothing.
+touch 110 19
+wait 60
+hand 39 195
+touch 100 110
+wait 40
+hand 205 195
+touch 250 150
+wait 40
+hand 39 104
+touch 215 19
+wait 100
+hand 65 68
+touch back
+wait 60
+hand 199 13
+touch 258 19
+wait 20
+hand 199 13
+touch back
+wait 120
+# Junction: another member's Guardian Force, back to the top by a tap, then a spell for a stat, the stat on the other
+# side while the hand is at the spells, and the commands.
+touch 300 18
+wait 100
+touch 100 50
+wait 120
+touch 60 19
+wait 40
+hand 149 13
+touch 155 19
+wait 60
+hand 212 63
+touch 230 95
+wait 60
+frame junction-taken
+touch 230 95
+wait 60
+hand 212 89
+touch 60 19
+wait 60
+touch 185 19
+wait 60
+hand 40 148
+touch 60 180
+wait 60
+hand 90 63
+touch 230 205
+wait 60
+hand 90 63
+frame junction-luck
+touch 100 95
+wait 60
+hand 200 200
+touch 130 200
+wait 60
+touch back
+wait 60
+touch back
+wait 60
+hand 177 13
+touch back
+wait 60
+touch 200 19
+wait 60
+hand 43 94
+touch 60 121
+wait 60
+hand 220 66
+touch 250 100
+wait 60
+hand 43 120
+touch back
+wait 60
+touch back
+wait 120
+# Magic: a later page, a spell for a member, and the exchange.
+touch 300 46
+wait 100
+touch 100 100
+wait 120
+touch 60 19
+wait 40
+hand 212 67
+touch 344 117
+wait 40
+touch 344 117
+wait 40
+frame magic-page
+touch back
+wait 40
+touch 95 19
+wait 60
+frame magic-exchange
+touch back
+wait 60
+touch back
+wait 120
+# Status: its pages by tapping, and the two switches.
+touch 300 60
+wait 100
+touch 100 50
+wait 120
+touch 100 100
+wait 60
+touch 100 100
+wait 60
+touch 100 100
+wait 60
+hand 48 125
+touch 240 125
+wait 40
+frame status-on
+touch 310 125
+wait 40
+touch 60 142
+wait 40
+hand 48 142
+touch back
+wait 60
+touch back
+wait 120
+# Guardian Forces: across the pictures, and Yes and No.
+touch 300 75
+wait 120
+touch 200 170
+wait 100
+hand 50 13
+touch 60 19
+wait 60
+touch 200 120
+wait 40
+hand 159 118
+touch back
+wait 60
+hand 180 140
+touch 190 145
+wait 60
+hand 159 118
+touch back
+wait 60
+touch 190 132
+wait 60
+hand 50 13
+touch back
+wait 60
+touch back
+wait 120
+# Config: a value, a bar by dragging, and the buttons, which only START or Back leave.
+touch 300 130
+wait 120
+touch 290 41
+wait 40
+hand 48 36
+touch 218 122 310 122
+wait 40
+hand 48 116
+frame config
+touch 290 58
+wait 40
+touch 290 58
+wait 60
+hand 90 51
+touch back
+wait 60
+hand 48 52
+touch 220 58
+wait 40
+touch back
+wait 120
+# Quick taps, a tap while the window closes, and the d-pad and the stylus in turn.
+touch back
+touch 300 46
+touch 100 50
+wait 150
+frame quick
+touch back
+wait 120
+touch back
+wait 120
+where

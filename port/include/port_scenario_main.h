@@ -37,6 +37,24 @@ static void port_scenario_join(int slot, int character) {
     }
 }
 
+static void port_scenario_members(int mask) {
+    int i;
+    if (mask == PORT_SCENARIO_UNSET) {
+        return;
+    }
+    for (i = 0; i < CHARACTER_COUNT; i++) {
+        if (mask >> i & 1) {
+            PORT_SCENARIO_SET(g_gameState.chars[i].exists, g_gameState.chars[i].exists | CHAR_FLAG_PRESENT);
+        }
+    }
+}
+
+/* Before the field's menu opens. */
+static void port_scenario_menu(void) {
+    PORT_SCENARIO_SET(g_fieldContext.counter, port_scenario.menu);
+    PORT_SCENARIO_SET(g_fieldContext.menuArg, port_scenario.menu_arg);
+}
+
 /* Before main looks whether the right disc is in the drive. */
 static void port_scenario_disc(void) {
     PORT_SCENARIO_SET(g_fieldVars->expectedDiscId, port_scenario.disc);
@@ -146,6 +164,7 @@ static void port_scenario_apply(void) {
     }
     port_scenario_join(1, port_scenario.party1);
     port_scenario_join(2, port_scenario.party2);
+    port_scenario_members(port_scenario.members);
     if (port_scenario.kit == 4) {
         port_scenario_equip_all(port_scenario.level != PORT_SCENARIO_UNSET ? port_scenario.level : 40,
                                 port_scenario.seed != PORT_SCENARIO_UNSET ? port_scenario.seed : 0);

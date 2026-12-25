@@ -48,6 +48,7 @@ static void port_touch_main_menu(MainMenuCtx *s, u16 *inputRepeat, u16 *inputNew
     if (s->state != 3 && s->state != 10 && s->state != 15 && s->state != 16 && s->state != 19) {
         return; /* the menu fades, or another screen is open */
     }
+    port_touch_claim();
     touch = port_touch_picture(&x, &y);
     if (touch == PORT_TOUCH_NONE) {
         return;

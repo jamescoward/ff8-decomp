@@ -23,6 +23,10 @@
  *                   4 is for playing any battle to its end: every GF, 32 spells each, every item and limit
  *                   break, at the level level= gives (1 to 100, 40 if it isn't there), with commands and spells
  *                   that go by seed=. The third character is hurt enough for a limit break
+ *   members=N       field, world: the characters who have joined, a bit for each by id, besides the party
+ *   menu=N menu_arg=N
+ *                   field: the menu that the menu button opens in place of the main one, and its argument, as
+ *                   MenuId and the MENU_ALLOW_* flags in include/menu.h have them. menu=0 menu_arg=1 can save
  *   var256=N        the field scripts' variable 256, which most of them look at to see how far the
  *                   story is
  *   disc=N          the disc of the game it is on, 1 to 4, which the program needs the image of. Without it,
@@ -55,6 +59,7 @@ PortScenario port_scenario = {
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
+    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
 };
 
 #define MAX_READS 512
@@ -85,6 +90,8 @@ static const struct {
     {"kit", &port_scenario.kit},           {"level", &port_scenario.level},
     {"disc", &port_scenario.disc},         {"effect", &port_scenario.effect},
     {"effect_monsters", &port_scenario.effect_monsters},
+    {"members", &port_scenario.members},   {"menu", &port_scenario.menu},
+    {"menu_arg", &port_scenario.menu_arg},
 };
 
 /* A whole decimal or 0x number, with an optional minus sign. Returns 0 when s isn't one. */
