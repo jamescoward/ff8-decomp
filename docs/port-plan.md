@@ -861,6 +861,23 @@ the game already keeps but hides, so read the game's own values and don't keep a
    refines into, and which weapons need it. Read it from the game's own refine and weapon tables.
 10. Magazines and weapon recipes to read at any time, once found.
 
+**No guide needed** (the owner, on 25 December 2026): things nearly every player looks up, shown where they come up in the game. The rule:
+remind the player of what they have seen, hint at what they haven't, and never just give the answer. A setting chooses off,
+hints or full detail. In this order, after the list above; the notes on how the game works are from memory, so check
+each in the code or the scripts first:
+
+1. The SeeD exam: after Dollet, a report in the style of Garden that shows what was marked and why the rank is what it is. It
+   falls at the end of the demo's stretch, but the demo doesn't wait for it.
+2. Guardian Forces to draw from bosses: "???" and a glow in the Draw list of the battle screen.
+3. The point of no return: a warning before places and side quests close for good.
+4. Guardian Force compatibility: an arrow up or down when a spell or item changes it.
+5. Enemies growing with the party's level: a line in the status menu.
+6. Weapon ingredients: once the magazine is found, which of the enemies already met drop them.
+7. Hidden draw points: a faint shimmer on the room map when one is near.
+8. Magazines and the Queen of Cards: what has been found, and a hint at the rest.
+
+Puzzles stay as they are, such as how to get Doomtrain or Bahamut. At most, the clues already found are kept in one place.
+
 A look for the lower screen like a handheld device of Balamb Garden belongs to the second round of layouts, once
 the original menus work with touch and the owner has tried them.
 
