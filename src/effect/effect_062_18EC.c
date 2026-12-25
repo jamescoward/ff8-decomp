@@ -168,7 +168,11 @@ INCLUDE_ASM("asm/ovl/effect_062/nonmatchings/effect_062_18EC", func_801A2468);
 
 INCLUDE_ASM("asm/ovl/effect_062/nonmatchings/effect_062_18EC", func_801A2494);
 
-INCLUDE_ASM("asm/ovl/effect_062/nonmatchings/effect_062_18EC", func_801A24E4);
+void func_801A24E4(EffectEntity *entity) {
+    if (entity->unk024 >= 84) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_062/nonmatchings/effect_062_18EC", func_801A2510);
 

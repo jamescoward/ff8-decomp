@@ -34,7 +34,7 @@ void func_801A299C(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseMo
                    s16 arg3, s16 arg4, s16 arg5) {
     func_801A299C_task *task;
 
-    task = effectSpawnTask(&D_801DC670, arg1, 0x504, arg0);
+    task = effectSpawnTask(&D_801DC670, arg1, sizeof(func_801A299C_task), arg0);
     task->unk74 = arg2;
     task->unk78 = arg3;
     task->unk80 = arg4;
@@ -45,7 +45,17 @@ INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_299C", func_801A2A14);
 
 INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_299C", func_801A2B38);
 
-INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_299C", func_801A2C58);
+void func_801A2C58(EffectEntity *entity) {
+    func_801A299C_task *task = (func_801A299C_task *)entity;
+    func_801A1CA0_arg2 req;
+
+    effectMatrixIdentity(&req.unk0);
+    req.unk0.t[0] = entity->pos.vx;
+    req.unk0.t[1] = entity->pos.vy;
+    req.unk0.t[2] = entity->pos.vz;
+    req.unk48 = D_801D2830;
+    effectPoseWalk(task->unk94, func_801A1CA0, (EffectDrawRequest *)&req);
+}
 
 void func_801A2CBC(EffectEntity *entity) {
     func_801A299C_task *task = (func_801A299C_task *)entity;

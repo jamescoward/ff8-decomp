@@ -20,6 +20,26 @@
 #include "battle/bc_object10.h"
 #include "effect/effect_097.h"
 
+/**
+ * The 0x540-byte task that func_8019B8E8 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
+ * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
+ * attachment and other fields.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad00[0x74];
+    /** 0x74 */ EffectPoseModel *unk74;
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
+    /** 0x80 */ s16 unk80;
+    /** 0x82 */ s16 unk82;
+    /** 0x84 */ u8 pad84[0x94 - 0x84];
+    /** 0x94 */ s32 unk94[299];
+} func_8019B8E8_task;
+
+static s32 func_8019B2C8(s32 *arg0, EffectPartFn arg1, EffectDrawRequest *arg2);
+
+void func_8019AAD8(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2);
+
 s32 func_8019B960(EffectEntity *entity);
 
 typedef struct {
@@ -557,13 +577,32 @@ noAnimKey:
     return frames - arg0[1];
 }
 
-INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019B8E8);
+void func_8019B8E8(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2,
+                   s16 arg3, s16 arg4, s16 arg5) {
+    func_8019B8E8_task *task;
+
+    task = effectSpawnTask(&D_801D013C, arg1, sizeof(func_8019B8E8_task), arg0);
+    task->unk74 = arg2;
+    task->unk78 = arg3;
+    task->unk80 = arg4;
+    task->unk82 = arg5;
+}
 
 INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019B960);
 
 INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019BA84);
 
-INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019BBA4);
+void func_8019BBA4(EffectEntity *entity) {
+    func_8019B8E8_task *task = (func_8019B8E8_task *)entity;
+    func_8019AAD8_arg2 req;
+
+    effectMatrixIdentity(&req.unk0);
+    req.unk0.t[0] = entity->pos.vx;
+    req.unk0.t[1] = entity->pos.vy;
+    req.unk0.t[2] = entity->pos.vz;
+    req.unk48 = D_801CAB5C;
+    func_8019B2C8(task->unk94, func_8019AAD8, (EffectDrawRequest *)&req);
+}
 
 INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019BC08);
 

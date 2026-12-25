@@ -5,6 +5,61 @@
 #include "common.h"
 #include "battle.h"
 #include "effect.h"
+#include "effect/effect_172.h"
+
+#define D_801D86A4_COUNT 100
+
+#define D_801C63F4_COUNT 100
+
+#define D_801C63D4_COUNT 1
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad4[0x14];
+} D_801D86A4_Entry;
+
+extern D_801D86A4_Entry D_801D86A4[D_801D86A4_COUNT];
+
+extern func_800B2A84_List D_801C7204;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+    /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
+} D_801C63F4_Node;
+
+extern D_801C63F4_Node D_801C63F4[D_801C63F4_COUNT];
+
+extern func_800B2A84_List D_801C63E4;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} D_801C63D4_Node;
+
+extern D_801C63D4_Node D_801C63D4[D_801C63D4_COUNT];
+
+extern s32 D_801C63CC;
+
+extern s32 D_801C63C8;
+
+extern EffectAnimSet *D_801C63C4;
+
+extern u8 D_801A25D0[];
+
+extern u8 D_801A246C[];
+
+s32 func_801A2400(D_801C63D4_Node *arg0);
+
+s32 func_801A21EC(D_801C63F4_Node *arg0);
 
 typedef struct {
     /** 0x00 */ func_800BB1B4_arg1 unk0;
@@ -14,7 +69,27 @@ typedef struct {
 
 s32 func_801A0FB0(EffectMesh *arg0, func_801A1234_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 
-INCLUDE_ASM("asm/ovl/effect_172/nonmatchings/effect_172", func_801A0000);
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    D_801C63D4_Node *task;
+    D_801C63F4_Node *node;
+    s32 i;
+
+    D_801C63C4 = arg0;
+    D_801C63C8 = arg0->anims->parts->half[0].unk0;
+    D_801C63CC = arg0->slot;
+    func_800B2A00(&D_801C63E4, D_801C63D4, sizeof(D_801C63D4_Node), D_801C63D4_COUNT);
+    task = func_800B2A84(&D_801C63E4, func_801A2400);
+    task->unkC = 0;
+    func_800B2A00(&D_801C7204, D_801C63F4, sizeof(D_801C63F4_Node), D_801C63F4_COUNT);
+    node = func_800B2A84(&D_801C7204, func_801A21EC);
+    node->unkC = 0;
+    for (i = 0; i < D_801D86A4_COUNT; i++) {
+        D_801D86A4[i].unk0 = 0;
+    }
+    func_800C3BE0(D_801A246C);
+    func_800BB084(D_801A25D0);
+    return &D_801C63E4;
+}
 
 INCLUDE_ASM("asm/ovl/effect_172/nonmatchings/effect_172", func_801A00F4);
 

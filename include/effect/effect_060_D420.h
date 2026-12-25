@@ -17,7 +17,7 @@ typedef struct {
     /** 0x40 */ s16 unk40;
     /** 0x42 */ s16 unk42;
     /** 0x44 */ s16 unk44;
-    /** 0x46 */ u8 pad46[0x48 - 0x46];
+    /** 0x46 */ s16 unk46;
     /** 0x48 */ s16 unk48;
     /** 0x4A */ u8 pad4A[0x4C - 0x4A];
     /** 0x4C */ s16 unk4C;
@@ -32,5 +32,18 @@ extern func_800B2A84_List D_801D92E0;
 extern u8 D_801AFCC4[];
 
 extern BattleSpriteAnim D_801AF804;
+
+// func_801AC6E8 reads its request as this record instead of an EffectDrawRequest: it
+// starts with a whole matrix, not a pointer to one.
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ u8 pad20[0x28];
+    /** 0x48 */ SVECTOR *unk48;
+    /** 0x4C */ u8 pad4C[0x14];
+} func_801AC6E8_arg2;
+
+extern SVECTOR D_801D92F0[];
+
+extern func_800B2A84_List D_801DB6E0;
 
 #endif /* EFFECT_EFFECT_060_D420_H */

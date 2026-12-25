@@ -341,7 +341,11 @@ void func_801A8E4C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A8E54);
 
-INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A8F98);
+void func_801A8F98(EffectEntity *entity) {
+    if (entity->unk024 >= 37) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A8FC4);
 
@@ -397,7 +401,11 @@ static void func_801A9CF0(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A9D4C);
+void func_801A9D4C(EffectEntity *entity) {
+    if (entity->unk024 >= 70) {
+        entity->pc++;
+    }
+}
 
 static void func_801A9D78(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;

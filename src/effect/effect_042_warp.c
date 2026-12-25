@@ -298,7 +298,11 @@ static void func_801A990C(EffectMesh *mesh, u32 *ot, s32 otShift,
 
 INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AA420);
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AA68C);
+static void func_801AA68C(EffectEntity *entity) {
+    entity->unk04C = &D_801AEA6C;
+    entity->unk052 = 15;
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AA6B0);
 

@@ -13,6 +13,25 @@
 #include "battle/bc_object10.h"
 #include "character.h"
 #include "effect/effect_080.h"
+#include "effect/lib/pose.h"
+#include "effect/lib/common.h"
+#include "effect/effect_080_C7FC.h"
+
+/**
+ * The 0x180-byte task that func_801AD638 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
+ * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
+ * attachment and other fields.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad00[0x74];
+    /** 0x74 */ EffectPoseModel *unk74;
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
+    /** 0x80 */ s16 unk80;
+    /** 0x82 */ s16 unk82;
+    /** 0x84 */ u8 pad84[0x94 - 0x84];
+    /** 0x94 */ s32 unk94[59];
+} func_801AD638_task;
 
 s32 func_801AD6B0(EffectEntity *entity);
 
@@ -105,13 +124,32 @@ void func_801AF760(void);
 
 void func_801AF3E8(void);
 
-INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801AD638);
+void func_801AD638(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2,
+                   s16 arg3, s16 arg4, s16 arg5) {
+    func_801AD638_task *task;
+
+    task = effectSpawnTask(&D_801DEC28, arg1, sizeof(func_801AD638_task), arg0);
+    task->unk74 = arg2;
+    task->unk78 = arg3;
+    task->unk80 = arg4;
+    task->unk82 = arg5;
+}
 
 INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801AD6B0);
 
 INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801AD7E0);
 
-INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801AD90C);
+void func_801AD90C(EffectEntity *entity) {
+    func_801AD638_task *task = (func_801AD638_task *)entity;
+    func_801AC900_arg2 req;
+
+    effectMatrixIdentity(&req.unk0);
+    req.unk0.t[0] = entity->pos.vx;
+    req.unk0.t[1] = entity->pos.vy;
+    req.unk0.t[2] = entity->pos.vz;
+    req.unk48 = D_801DB5E8;
+    effectPoseWalk(task->unk94, func_801AC900, (EffectDrawRequest *)&req);
+}
 
 INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801AD970);
 
@@ -553,7 +591,11 @@ void func_801B2444(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801B2488);
 
-INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801B24D4);
+static void func_801B24D4(EffectEntity *entity) {
+    if (D_801B3164->unk46 >= 45) {
+        entity->pc++;
+    }
+}
 
 void func_801B250C(EffectEntity *entity) {
     if (func_801A0350(2) != 0) {
@@ -567,7 +609,11 @@ void func_801B2550(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801B2594);
+static void func_801B2594(EffectEntity *entity) {
+    if (D_801B3164->unk46 >= 118) {
+        entity->pc++;
+    }
+}
 
 void func_801B25CC(EffectEntity *entity) {
     if (func_801A0350(3) != 0) {
