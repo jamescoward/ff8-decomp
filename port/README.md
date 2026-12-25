@@ -373,7 +373,7 @@ save from it, show on both screens.
 - Two arrows beside Back press L and R. They show only where the game uses those: for the next member or Guardian Force,
   the pages of a lesson, and the other letters for a name.
 - Back, at the foot of the screen, goes back in all of them, as B does. The buttons work as before.
-- Log, beside it, shows the log and the statistics, and hides them again. The log goes to the SD card all the time.
+- Log, small and dark at the right since it's for tests, shows the log and the statistics, and hides them again. The log goes to the SD card all the time.
 - Y in the start menu, or `--one-screen` in `run.txt`, turns all of this off: the menu is then on the upper screen,
   and the log on the lower one.
 
@@ -403,6 +403,11 @@ python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_lesson
 
 `menu=` in a fixture opens any other menu in their place, by its number in `include/menu.h`.
 
+The buttons look like the game's windows because the game draws them: when the first menu opens and nothing is shown yet,
+`port/include/port_touch_strip.h` has its window and letter functions draw them where the picture was, and the runtime
+keeps the pixels. Nothing of that is in the repository. Before the first menu, and if the game never gets that far, they
+are plain. The game has no setting for the colour of its windows, so there is none to follow.
+
 The arrows for L and R need no list of screens either: a patch marks each place where the game asks whether L is pressed.
 
 What each function of the game that this hooks into does, from its code, to be checked in the running game:
@@ -415,6 +420,9 @@ What each function of the game that this hooks into does, from its code, to be c
 | `func_801F1584` (menumain) | Reads the pad once for each picture, for all the menu's screens, then updates those that are open |
 | `func_801F12FC` (menumain) | Plays a recorded lesson in the menu. Triangle ends it, and Cross turns its pages |
 | `func_801F2458` (menumain) | Updates the main menu: its state is at `0x10`, the line the hand is on at `0x40`, the member at `0x43`, and the two members that change places at `0x30` and `0x31` |
+| `saveAndClearFramebuffer`, `0x80036254` | Keeps the picture in memory and clears it, before a menu opens |
+| `func_8002B898` and `func_8002B8BC` | Draw a window's frame, and what is in it |
+| `drawDecodedText`, `getNibbleValue` and `setMenuBrightness` | Draw a text, tell a letter's width, and set how bright both are |
 | `func_801F0954` (menumain) | Puts a hand in the list of those to draw, pointing at a place |
 | `func_801F09C4` (menumain) | The same for a hand that blinks, where an earlier choice was made |
 | `func_801F6768` (menumain) | Moves a cursor up and down among so many rows, and around at the ends |

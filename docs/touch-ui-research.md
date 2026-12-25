@@ -286,6 +286,8 @@ Decided by the owner on 24 December 2026:
 6. **The log and statistics** go behind a button, and are still saved to the SD card.
 7. **L and R** are two small arrows beside the Back button, shown only on screens where they do something (decided by the
    owner on 25 December 2026, as a simple solution for now).
+8. **Our own buttons** look like the game's windows, with its letters and colours. Log is a test tool, so it is smaller
+   and darker (decided by the owner on 25 December 2026).
 
 ## What is built
 

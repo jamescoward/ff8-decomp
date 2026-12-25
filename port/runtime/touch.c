@@ -30,9 +30,38 @@ static int tapped, tap_age, back, side, swiped;
 #define SWIPE 48
 
 int port_bottom_button_x(int button, int *width) {
-    static const short place[PORT_BUTTON_COUNT][2] = {{4, 96}, {108, 44}, {160, 44}, {220, 96}};
+    static const short place[PORT_BUTTON_COUNT][2] = {{4, 96}, {108, 44}, {160, 44}, {264, 52}};
     *width = place[button][1];
     return place[button][0];
+}
+
+/* What the game draws for them. The arrows are the platform's, since the game's letters have none that fit. Log is for
+ * tests, so it is small and dark. */
+#define BRIGHT 0x1000
+#define PRESSED 0x1400
+#define DARK 0x900
+static const PortStripButton strip_buttons[] = {
+    {0, 4, 1, 96, 22, "Back", BRIGHT, 0},   {0, 108, 1, 44, 22, "", BRIGHT, 0},
+    {0, 160, 1, 44, 22, "", BRIGHT, 0},     {0, 264, 4, 52, 18, "Log", DARK, 0},
+    {1, 4, 1, 96, 22, "Back", PRESSED, 1},  {1, 108, 1, 44, 22, "", PRESSED, 1},
+    {1, 160, 1, 44, 22, "", PRESSED, 1},    {1, 264, 4, 52, 18, "Log", BRIGHT, 1},
+    {2, 264, 4, 52, 18, "Close", BRIGHT, 0}, {3, 264, 4, 52, 18, "Close", PRESSED, 1},
+};
+static unsigned short strip_pixels[PORT_STRIP_ROWS * PORT_STRIP_H * PORT_STRIP_W];
+
+const PortStripButton *port_strip_buttons(int *count, unsigned short **pixels) {
+    *count = sizeof strip_buttons / sizeof *strip_buttons;
+    *pixels = strip_pixels;
+    return port_touch_on && !port_bottom.styled ? strip_buttons : NULL;
+}
+
+void port_strip_drawn(void) {
+    port_bottom.styled = 1;
+    plat_bottom_changed();
+}
+
+const unsigned short *port_bottom_strip(int log, int pressed) {
+    return port_bottom.styled ? strip_pixels + ((log ? 2 : 0) + (pressed ? 1 : 0)) * PORT_STRIP_H * PORT_STRIP_W : NULL;
 }
 
 static int shown(int button) {

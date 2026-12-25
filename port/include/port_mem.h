@@ -145,6 +145,18 @@ int port_touch_sides(int buttons);
 /* Whether Triangle comes from the Back button in this picture, for a screen that has another button for that. */
 int port_touch_went_back(void);
 
+/* The buttons below the menu, which the game draws (port_touch_strip.h) into rows of this size. The first returns them, or
+ * NULL when nobody needs them, and where their pixels go. The second says that those are there. */
+enum { PORT_STRIP_W = 320, PORT_STRIP_H = 24, PORT_STRIP_ROWS = 4 };
+typedef struct {
+    int row, x, y, w, h;
+    const char *text;
+    int brightness; /* 0x1000 is the menu's own */
+    int yellow;     /* the letters, not white */
+} PortStripButton;
+const PortStripButton *port_strip_buttons(int *count, unsigned short **pixels);
+void port_strip_drawn(void);
+
 /* The field is about to show a picture of this room: the log gets each room the player comes to. */
 void port_field_room(int room);
 
