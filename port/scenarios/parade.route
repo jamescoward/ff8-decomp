@@ -194,9 +194,8 @@ wait 200
 scene 200
 walk -4850 -29700
 wait 60
-scene 60
-walk -4850 -29700
-wait 150
+tap cross 2
+wait 100
 heal
 tap circle
 mode menu
@@ -375,9 +374,8 @@ wait 150
 # The gatehouse, and up two ladders to the switch.
 walk -582 670
 wait 60
-scene 60
-walk -582 670
-wait 150
+tap cross 2
+wait 100
 tap circle
 mode menu
 wait 150
