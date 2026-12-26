@@ -98,6 +98,18 @@ ff9-3ds (their `tools/` directories) may be adapted anywhere.
   thinks a function does into the notes in `agent/state/`, without suggesting names, for a person
   to verify in the running game.
 
+**Merging.** The owner decided on 26 December 2026 that a session merges its own pull requests:
+
+- Whoever opened a pull request follows it to the end: wait for the checks without polling, fix what fails, and squash-merge it
+  once "Checks (no disc)", "Verify (disc)", "Port (32-bit Linux)" and "Port (devkitARM)" have passed on its newest commit,
+  no other check has failed, and it has no conflict with `main`. The title is `<title> (#<n>)`, with a sentence or two of your own.
+- Base every branch on `main`. When one pull request needs another, say so in its text (`Depends on #123`) and keep it to two. Merge
+  the lower one first, merge `main` into the next, let its checks run again, then merge that.
+- Merge nobody else's. Leave to the owner whatever has the label `hold`, a sync with upstream, and a change to `.github/` or
+  to a check. A pull request that has to wait for a decision gets `hold` when it is opened, with the reason in its text.
+- The work is done when it is merged, or when its session has said what is left and why. A sweep twice a day merges
+  what a stopped session left behind, once nothing was pushed to it for three hours.
+
 ## Commands
 
 | Command | What it does |
