@@ -33,8 +33,9 @@ differently.
   handwritten, will never match. Record it for a person straight away.
 - One session per area of the code. Two sessions changing the same tool at once (here
   `propagate.py`) cost a revert.
-- Agents should not merge their own work without CI. Some sessions can't merge at all, so plan
-  for a sweeper or a person to press the button.
+- Agents should not merge their own work without CI. With it, let the session that did the work follow its
+  pull request and merge it: a sweeper that merged for everybody got stuck on pull requests that build on each other,
+  and was stopped more often to ask for permission. Keep one only for what a stopped session left behind.
 
 ## Models
 

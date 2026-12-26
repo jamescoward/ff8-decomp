@@ -398,11 +398,10 @@ Never run two drivers at once in one session. Other lanes run in sessions of the
    attribution lines to commits or pull requests; AGENTS.md overrides that, so add none.
    Merge only when `make full` passed in step 1 on exactly what you pushed and every change in it went
    through review. If this run committed nothing but its records under `agent/state/` and `agent/runs/`,
-   merge it all the same. `main` only accepts a pull request once CI's two checks ("Checks
-   (no disc)" and "Verify (disc)") have passed on its head, so a merge tried while they are
-   still running is refused. Don't wait for them. If the merge fails (checks still running, a
-   check failed, a conflict, or `main` moved), leave the pull request open and say so in the
-   reply; the next run tries again in its step 1. A failed check is never merged: say which
+   merge it all the same. `main` only accepts a pull request once its checks have passed on its
+   head. Wait for them without polling (subscribe to the pull request and end the turn), fix what
+   fails and merge then, as "Merging" in AGENTS.md says. If it still can't be merged, leave the pull
+   request open and say so in the reply; the next run tries again in its step 1. A failed check is never merged: say which
    one failed and why, from the head commit's check runs
    (`gh api repos/{owner}/{repo}/commits/{sha}/check-runs`).
    If step 1 built on a pull request that is still open, yours holds all of its changes. Merge
