@@ -703,6 +703,25 @@ cores with no GPU, 45 of them in the intro. The program sees the emulated consol
 slowly the emulator goes. Azahar doesn't model the GPU's speed or the CPU's caches, though, so frame
 rates in the log are not the console's.
 
+### Filming it
+
+`port/tools/film.py` records the 3DS program in Azahar with both screens and its sound, and cuts recordings into an mp4 for a
+phone. It plays a route of `play.py`, but from outside: Azahar's RPC server gives the program its buttons and stylus and
+reads its memory, so the program runs from its start menu as it does for a person. With `play.py --azahar` a battle
+shows 12 pictures a second and not 15, and the music goes on while the program waits for orders, so neither is
+of use in a film.
+
+```
+python3 port/tools/film.py record --disc DISC.cue --out build/port/film/battle --scenario FIXTURE ROUTE
+python3 port/tools/film.py sheet build/port/film/battle build/port/film/battle.png
+python3 port/tools/film.py cut build/port/film/list.txt build/port/film/film.mp4
+```
+
+`sheet` shows which frame is where, for the pieces that `cut` joins (`DIR FROM TO CAPTION` on each line of the list). The film has a ring where
+the stylus is, and captions above the upper screen. Its frames are the emulated console's own, so a slow
+machine only makes the recording take longer. It needs the 3DS program built, numpy and Pillow. A film holds the game's pictures
+and music: keep it in `build/`.
+
 ### Running it on a console
 
 `port/tools/hwrun.py` does on a real 3DS what `azahar.py` does in the emulator (task D5), for what the
