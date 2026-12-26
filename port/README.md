@@ -431,7 +431,7 @@ is touched as in the menus:
 - A card can also be dragged from the hand to its square. Dropped anywhere else, or on a card, it goes back. A dropped card
   is put down where it is, without its flight to the board. The rules, the opponent and the random numbers don't depend on that.
 - After the game a tap goes on, and picks the card to win or gives it back.
-- A touch on anything else, or while the opponent plays or cards move, does nothing.
+- A touch on anything else does nothing, nor does one that begins while the opponent plays or cards move.
 
 `port_touch_cards` works with the game's own cursors (`D_801D3340`), and presses a button only when the game waits for it in that
 very picture. The places come from `layoutCardSlot`, whose depth is the projection's distance, so one of its units is one pixel.

@@ -21,6 +21,7 @@
 #define PORT_CARDS_MIDDLE_X (TT_DRAW_W / 2) /* where layoutCardSlot's 0 is in the picture */
 #define PORT_CARDS_MIDDLE_Y (TT_SCREEN_H / 2)
 #define PORT_CARD_HALF 32
+#define PORT_CARDS_BETWEEN 4 /* the pictures between two of the game's questions in the same turn, at most */
 #define PORT_CARDS_GOAL_FRAMES 30 /* then a tap that the game can't take is forgotten */
 
 /* The list of cards that a hand is chosen from, as func_800A40F0 draws it in the window D_801D49C8.view. */
@@ -351,7 +352,7 @@ static int port_cards_pulled(int cursor) {
 }
 
 /* Returns whether the stylus carries a card, so that it does nothing else. */
-static int port_cards_drag(void) {
+static int port_cards_drag(int began) {
     const int cursor = port_cards_cursor();
     int x, y, square;
     const int down = port_touch_down(&x, &y);
@@ -374,7 +375,7 @@ static int port_cards_drag(void) {
             port_drag.state = PORT_DRAG_NONE;
         }
     }
-    if (port_drag.state == PORT_DRAG_NONE && down && port_cards_pulled(cursor)) {
+    if (port_drag.state == PORT_DRAG_NONE && down && began && port_cards_pulled(cursor)) {
         port_drag.state = PORT_DRAG_PICK;
         port_drag.waited = 0;
         if (cursor == TT_SUBSTATE_BOARD && D_801D3340[port_drag.seat + TT_SUBSTATE_HAND_P0].field2 == port_drag.row) {
@@ -419,6 +420,20 @@ static int port_cards_drag(void) {
     return 0;
 }
 
+/* Whether this touch began while the game was waiting for the player. One that began before, in the opponent's turn or
+ * while cards moved, does nothing until the stylus is lifted. */
+static int port_cards_began(int waits) {
+    static int down, busy, began;
+    int x, y;
+    const int was = down;
+    busy = waits ? 0 : busy + 1;
+    down = port_touch_down(&x, &y);
+    if (!was) {
+        began = busy < PORT_CARDS_BETWEEN;
+    }
+    return began;
+}
+
 /* updateCardSelectCursor has just played this card. */
 void port_touch_card_played(int entity) {
     TripleTriadCardObject *card = &g_tripleTriadCardHands[entity];
@@ -438,8 +453,9 @@ void port_touch_card_played(int entity) {
 
 void port_touch_cards(int buttons) {
     const int anywhere = port_touch_anywhere(), last = port_touch_button(), cursor = port_cards_cursor();
-    const int list = port_cards_list_open() && D_801D4AF6 > PORT_LIST_ROWS;
+    const int list_open = port_cards_list_open(), list = list_open && D_801D4AF6 > PORT_LIST_ROWS;
     Dialog *question = port_cards_question();
+    const int began = port_cards_began(anywhere || question || list_open || cursor != TT_SUBSTATE_NONE);
     int x, y, touch, way = port_touch_swipe(&x, &y);
     port_touch_cards_can(list, (g_tripleTriadInputFlags & TT_INPUT_DISABLED) || cursor == TT_SUBSTATE_HAND_P0 ||
                                    cursor == TT_SUBSTATE_HAND_P1 || cursor == TT_SUBSTATE_BOARD);
@@ -447,7 +463,7 @@ void port_touch_cards(int buttons) {
         port_cards_goal(PORT_GOAL_BUTTON, way < 0 ? PADLright : PADLleft, 0);
     }
     touch = port_touch_picture(&x, &y);
-    if (!port_cards_drag() && touch != PORT_TOUCH_NONE) {
+    if (!port_cards_drag(began) && began && touch != PORT_TOUCH_NONE) {
         port_cards_touch(x, y, touch == PORT_TOUCH_TAP, question, anywhere);
     }
     way = port_touch_back() | port_touch_rules();
