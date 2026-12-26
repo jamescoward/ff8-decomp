@@ -18,6 +18,7 @@
 int port_touch_on = 1;
 int port_cards_confirm;
 int port_battle_wide = 1;
+int port_junction_sorted;
 PortBottom port_bottom;
 
 enum { NOTHING, PICTURE, BUTTONS }; /* then the button's number */
@@ -30,6 +31,7 @@ static const unsigned short orders[PORT_BUTTON_COUNT] = {
     [PORT_BUTTON_BACK] = 0x0010, [PORT_BUTTON_NEXT] = 0x0020, [PORT_BUTTON_L] = 0x8000, [PORT_BUTTON_R] = 0x2000};
 
 static int title_came;
+static int square; /* the button for what Square does was touched */
 static int down, began, at_x, at_y;
 static int from_x, from_y;
 static int tapped, tap_age, back, side, swiped;
@@ -44,7 +46,7 @@ static int cards_turn, cards_waits, rules, place, button; /* in Triple Triad */
 
 int port_bottom_button_x(int button, int *width) {
     static const short place[PORT_BUTTON_COUNT][2] = {
-        {4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {4, 96}, {108, 96}, {208, 52}, {264, 52}};
+        {4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {4, 96}, {108, 96}, {208, 52}, {108, 96}, {108, 96}, {264, 52}};
     *width = place[button][1];
     return place[button][0];
 }
@@ -59,6 +61,8 @@ static const PortStripButton strip_buttons[] = {
     {0, 160, 1, 44, 22, "", BRIGHT, 0},     {0, 264, 4, 52, 18, "Log", DARK, 0},
     {1, 4, 1, 96, 22, "Back", PRESSED, 1},  {1, 108, 1, 44, 22, "", PRESSED, 1},
     {1, 160, 1, 44, 22, "", PRESSED, 1},    {1, 264, 4, 52, 18, "Log", BRIGHT, 1},
+    {2, 108, 1, 96, 22, "Remove", BRIGHT, 0}, {3, 108, 1, 96, 22, "Remove", PRESSED, 1},
+    {7, 4, 1, 96, 22, "Info", BRIGHT, 0},   {8, 4, 1, 96, 22, "Info", PRESSED, 1},
     {2, 264, 4, 52, 18, "Close", BRIGHT, 0}, {3, 264, 4, 52, 18, "Close", PRESSED, 1},
     {4, 108, 1, 96, 22, "Rules", BRIGHT, 0}, {5, 108, 1, 96, 22, "Rules", PRESSED, 1},
     {4, 208, 1, 52, 22, "Place", BRIGHT, 0}, {5, 208, 1, 52, 22, "Place", PRESSED, 1},
@@ -67,6 +71,7 @@ static const PortStripButton strip_buttons[] = {
     {6, 208, 1, 52, 22, "Escape", BRIGHT, 0}, {7, 208, 1, 52, 22, "Escape", PRESSED, 1},
     {8, PORT_FAILED_X, 1, PORT_FAILED_W, 22, "Autosave failed", BRIGHT, 1},
 };
+#define PORT_INFO_AT 104
 static unsigned short strip_pixels[PORT_STRIP_ROWS * PORT_STRIP_H * PORT_STRIP_W];
 
 const PortStripButton *port_strip_buttons(int *count, unsigned short **pixels) {
@@ -83,7 +88,11 @@ void port_strip_drawn(void) {
 const unsigned short *port_bottom_strip(int button) {
     const int others = button == PORT_BUTTON_RULES || button == PORT_BUTTON_PLACE || button == PORT_BUTTON_MENU;
     const int battle = button == PORT_BUTTON_NEXT || button == PORT_BUTTON_ESCAPE;
-    const int row = (battle ? 6 : others ? 4 : port_bottom.log ? 2 : 0) + (port_bottom.pressed == button);
+    const int row = (button == PORT_BUTTON_INFO ? 7 : battle ? 6 : others ? 4 : port_bottom.log || button == PORT_BUTTON_REMOVE ? 2 : 0) +
+                    (port_bottom.pressed == button);
+    if (button == PORT_BUTTON_INFO && port_bottom.styled) { /* there is only room for it more to the left */
+        return strip_pixels + row * PORT_STRIP_H * PORT_STRIP_W - PORT_INFO_AT;
+    }
     return port_bottom.styled ? strip_pixels + row * PORT_STRIP_H * PORT_STRIP_W : NULL;
 }
 
@@ -116,6 +125,9 @@ int port_button_shows(int button) {
     if (button == PORT_BUTTON_NEXT || button == PORT_BUTTON_ESCAPE || port_bottom.results) {
         return 0;
     }
+    if (button == PORT_BUTTON_REMOVE || button == PORT_BUTTON_INFO) {
+        return port_bottom.menu && !port_bottom.log && port_bottom.square == (button == PORT_BUTTON_REMOVE ? PORT_SQUARE_REMOVE : PORT_SQUARE_INFO);
+    }
     return port_bottom.menu && !port_bottom.log &&
            (button == PORT_BUTTON_BACK || (button == PORT_BUTTON_RULES   ? port_bottom.rules
                                          : button == PORT_BUTTON_PLACE ? port_bottom.place
@@ -143,7 +155,7 @@ static int can_swipe(void) {
 }
 
 void port_touch_vsync(int held, int x, int y) {
-    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Place", "Menu", "Next", "Escape", "Log"};
+    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Place", "Menu", "Next", "Escape", "Remove", "Info", "Log"};
     int target;
     if (!port_touch_on) {
         return;
@@ -187,6 +199,8 @@ void port_touch_vsync(int held, int x, int y) {
             side = 0x0004; /* L1 */
         } else if (began == BUTTONS + PORT_BUTTON_R) {
             side = 0x0008; /* R1 */
+        } else if (began == BUTTONS + PORT_BUTTON_REMOVE || began == BUTTONS + PORT_BUTTON_INFO) {
+            square = port_bottom.square;
         } else if (began == BUTTONS + PORT_BUTTON_RULES) {
             rules = 0x0020; /* Circle */
         } else if (began == BUTTONS + PORT_BUTTON_PLACE) {
@@ -230,6 +244,16 @@ int port_touch_side_pressed(void) {
     return pressed;
 }
 
+void port_touch_square_shows(int what) {
+    port_bottom.square = what;
+}
+
+int port_touch_square_pressed(void) {
+    int pressed = square;
+    square = PORT_SQUARE_NOTHING;
+    return pressed;
+}
+
 int port_touch_back(void) {
     int pressed = back ? 0x0010 : 0; /* Triangle, which goes back */
     back = 0;
@@ -238,6 +262,7 @@ int port_touch_back(void) {
 
 int port_touch_lesson(void) {
     int x, y, pressed = port_touch_back();
+    port_upper_frame();
     return port_touch_picture(&x, &y) == PORT_TOUCH_TAP ? pressed | 0x0040 : pressed;
 }
 
@@ -479,6 +504,40 @@ void port_layer_again(int layer) {
     plat_layer_again(layer);
 }
 
+int port_upper_shows(void) {
+    return port_bottom.menu && !port_bottom.cards && plat_layer_there();
+}
+
+static int upper_age; /* pictures since it was wanted last */
+
+int port_upper_show(void) {
+    const int there = port_bottom.above;
+    upper_age = 0;
+    port_bottom.above = 1;
+    plat_bottom_changed();
+    return there;
+}
+
+static const int *told;
+static int told_count;
+
+void port_upper_tell(const int *words, int count) {
+    told = words;
+    told_count = count;
+}
+
+int port_upper_told(const int **words) {
+    *words = told;
+    return port_bottom.above ? told_count : 0;
+}
+
+void port_upper_frame(void) {
+    if (port_bottom.above && ++upper_age > 2) {
+        port_bottom.above = 0;
+        plat_bottom_changed();
+    }
+}
+
 /* All menus go to the lower screen: the main one, and naming, shops, saving at a save point, the title and the lessons. */
 void port_menu_coming(void) {
     if (port_touch_on) {
@@ -527,8 +586,9 @@ int port_title_below(void) {
 void port_menu_close(void) {
     if (port_bottom.menu || port_bottom.title) {
         port_bottom.still = port_bottom.menu = port_bottom.title = 0;
-        port_bottom.results = port_bottom.sides = port_bottom.cards = port_bottom.rules = port_bottom.place = 0;
-        tapped = back = side = swiped = rules = place = button = 0;
+        port_bottom.above = port_bottom.results = port_bottom.sides = port_bottom.cards = 0;
+        port_bottom.rules = port_bottom.place = port_bottom.square = 0;
+        tapped = back = side = square = swiped = rules = place = button = 0;
         began = NOTHING;
         plat_bottom_changed();
     }

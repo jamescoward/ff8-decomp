@@ -113,6 +113,12 @@ static void draw_strip(void) {
             draw_arrow(PORT_BUTTON_L);
             draw_arrow(PORT_BUTTON_R);
         }
+        if (port_button_shows(PORT_BUTTON_REMOVE)) {
+            draw_button(PORT_BUTTON_REMOVE, "Remove", 1);
+        }
+        if (port_button_shows(PORT_BUTTON_INFO)) {
+            draw_button(PORT_BUTTON_INFO, "Info", 1);
+        }
         if (port_bottom.rules) {
             draw_button(PORT_BUTTON_RULES, "Rules", 2);
         }
@@ -160,10 +166,11 @@ void plat_bottom_changed(void) {
     Psyz_3dsSetLowerScreen(port_bottom.log    ? PSYZ_3DS_LOWER_LOG
                            : port_bottom.menu ? PSYZ_3DS_LOWER_DISPLAY
                                               : PSYZ_3DS_LOWER_PANEL);
-    for (layer = 0; layer < PORT_LAYER_COUNT; layer++) {
+    for (layer = 0; layer < PORT_LAYER_UPPER; layer++) {
         Psyz_3dsShowLayer(layer, port_map_shows() || port_battle_shows() || port_title_shows(), 0, 0);
     }
     Psyz_3dsHoldUpperScreen(port_bottom.still);
+    Psyz_3dsShowLayerAbove(port_bottom.above ? PORT_LAYER_UPPER : -1, 0, (240 - PORT_UPPER_H) / 2);
 }
 
 int plat_layer_begin(int layer, const void *from, const void *to) {
@@ -184,6 +191,10 @@ int plat_layer_there(void) {
 
 unsigned char *plat_lower_picture(void) {
     return NULL; /* it is on the screen */
+}
+
+unsigned char *plat_upper_picture(void) {
+    return NULL; /* so is this */
 }
 
 unsigned short *plat_upper_card(void) {

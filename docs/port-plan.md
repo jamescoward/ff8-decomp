@@ -545,6 +545,8 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    tried both on the console. One of them then goes.
    The world map's lower screen followed on the same day too: the game's own full map with what that marks, beside it what the room's map
    has, and no globe on the upper screen ("The world's map" in `port/README.md`).
+   The numbers beside the junction menu came the same evening ("The junction menu" in `port/README.md`, and "The junction menu on two
+   screens" below).
 2. **From NEW GAME to the end of the Dollet mission, at full speed and without a fault.** Track battles compares
    this stretch with the PS1, and also plays it in ways the routes don't: other doors, optional talks and card games,
    losing, saving and loading. Track speed keeps every room, battle and load in it inside its frame time,
@@ -945,6 +947,9 @@ then the port reads the discs as they are, which leaves fewer places for bugs.
    with what that stat would lose; and the junction slots below, with a preview of a whole set before it is loaded.
 
 Step 2 is meant for the January demo if there is time, before the battle model below. Step 3 can wait.
+
+So far (26 December 2026): steps 1 and 2 are done, and of step 3 the sorted spells, with a switch on the Extras page, and what another
+stat would lose, which is red on the top screen ("The junction menu" in `port/README.md`). The junction slots are not begun.
 
 **The battle model on the top screen** (the owner's idea, 25 December 2026, seen in the FF9 port's equipment menu). FF8 has no
 equipment menu: a character has one weapon, changed at the junk shop. So show the character's battle model, holding the weapon,

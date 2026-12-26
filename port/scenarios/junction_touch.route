@@ -1,0 +1,120 @@
+# The junction menu by touch: play.py --scenario port/scenarios/menus.txt port/scenarios/junction_touch.route, also with
+# --azahar. "hand" says where the game's hand has to be, and "junction" compares what the upper screen shows.
+wait 60
+tap circle
+wait 150
+touch 300 18
+wait 100
+touch 100 50
+wait 120
+hand 50 13
+upper junction-nothing
+# Auto: Atk.
+touch 155 19
+wait 60
+touch 135 19
+wait 100
+upper junction-full
+hand 143 13
+# Magic: the names above the slots bring the other two kinds in, a tap on the list goes to its spell, and what is there comes off.
+touch 75 19
+wait 60
+touch 192 19
+wait 60
+hand 40 148
+touch 50 132
+wait 100
+hand 40 148
+touch 80 180
+wait 60
+hand 90 63
+frame junction-status
+upper junction-status
+touch back
+wait 60
+hand 40 174
+touch remove
+wait 40
+touch 100 132
+wait 100
+touch 80 167
+wait 60
+hand 90 63
+touch back
+wait 60
+hand 40 161
+# The icons beside the stats do the same, and the stats have two columns.
+touch 50 132
+wait 100
+touch 120 132
+wait 120
+hand 40 161
+touch 330 153
+wait 100
+hand 40 161
+touch 120 132
+wait 100
+touch 230 193
+wait 60
+hand 90 63
+touch back
+wait 60
+hand 200 187
+touch 100 95
+wait 60
+hand 200 187
+upper junction-moved
+touch back
+wait 60
+# A Guardian Force: what it has learned, and taking it off.
+touch 155 19
+wait 60
+hand 212 63
+touch info
+wait 60
+frame junction-info
+touch 100 150
+wait 60
+frame junction-info-gone
+touch 250 70
+wait 60
+upper junction-forces
+# The menu asks for the automatic choice and the abilities next, as after every change of a Guardian Force.
+touch back
+wait 60
+hand 149 13
+touch back
+wait 60
+hand 126 13
+touch back
+wait 60
+hand 43 94
+touch back
+wait 60
+hand 50 13
+# Abilities: both windows of slots, the list from there, and taking one away.
+touch 205 19
+wait 60
+hand 43 94
+touch 100 172
+wait 60
+hand 220 66
+touch back
+wait 60
+hand 70 166
+touch 270 85
+wait 60
+frame junction-abilities
+touch remove
+wait 40
+touch 90 121
+wait 60
+hand 220 66
+touch back
+wait 60
+hand 43 120
+touch back
+wait 100
+# Everything at random, with the numbers checked.
+junction 12 3
+where

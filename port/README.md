@@ -391,6 +391,7 @@ dimmed. The logos, Game Over and the screen that asks for a disc are on the uppe
 - Log, small and dark at the right since it's for tests, shows the log and the statistics, and hides them again. The log goes to the SD card all the time.
 - While the player walks in a room, its map is there, with Menu in the place of Back ("The room's map", below).
 - In a battle the game's own windows are there, and all orders can be given with the stylus ("Battles", below).
+- Beside the junction menu, the upper screen shows all the character's numbers ("The junction menu", below).
 - Y in the start menu, or `--one-screen` in `run.txt`, turns all of this off: the menu is then on the upper screen,
   and the log on the lower one.
 
@@ -408,11 +409,12 @@ should be, or the d-pad is pressed for the screens that move the hand themselves
 Places come from where the game puts the hand and its windows. A screen with something else than rows, such as
 columns or a bar, says so in a patch of its own.
 
-`play.py` has `touch` and `hand` lines for this. Five routes go through the screens and fail when the hand isn't where it
+`play.py` has `touch` and `hand` lines for this. Six routes go through the screens and fail when the hand isn't where it
 should be, on the host and with `--azahar`. Run them after changing anything here:
 
 ```
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/menu_touch.route
+python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/junction_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus_world.txt port/scenarios/save_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_shop.txt port/scenarios/shop_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_name.txt port/scenarios/name_touch.route
@@ -427,6 +429,27 @@ keeps the pixels. Nothing of that is in the repository. Before the first menu, a
 are plain. The game has no setting for the colour of its windows, so there is none to follow.
 
 The arrows for L and R need no list of screens either: a patch marks each place where the game asks whether L is pressed.
+
+**The junction menu.** It is on the lower screen as the game draws it, and the upper one has every number of the character beside it, over
+the dimmed room: the stats with the spell on each and how many there are of it, the spells for and against elements and statuses, and
+what each element and status gets from them. While the hand points at a spell or a Guardian Force, what it would change is
+beside the stat of now, yellow with an arrow up or red with one down, as the game colours it. So is a spell that comes or goes, also one that
+is taken from another stat. The percentages show what they would become, as in the game's own windows for them. A stat that no Guardian Force has opened is grey.
+
+- The numbers are the game's. It keeps two sets for its own arrows, `g_junctionPreview` for now and `g_battleChars` for what
+  `previewJunctionChange` has just tried, and `port/include/port_junction.h` only reads those. It draws them with the game's windows, letters and
+  icons, in the third layer (below), and only again when one has changed.
+- The slots for the stats, elements and statuses are tapped, and so are the names above them and the icons beside the stats, which bring the
+  others in. A tap on the list beside them goes straight to that spell or ability. Tapping the spell that a stat has already takes it off, as
+  A does.
+- Remove, beside Back, takes away the spell or the ability that the hand is at, as Square does, and Info shows what the Guardian Force
+  has learned. They show only where they do something.
+- With "Sorted spells" on the Extras page the best for the stat come first in the list, by what the game says each would do.
+  For elements and statuses that is the sum of all of them. The spells that don't go there are last. The recorded lesson about junctions always has the original's order.
+- With the buttons it plays as in the original, and the game's memory is the same with and without the numbers above.
+
+`junction N SEED` in a route changes N things at random by touch, and fails unless every number is what the upper screen said before, and in the end
+what the game has for the next battle.
 
 **Triple Triad.** The game's picture has 224 lines there, and the first 8, which are empty, are left out. Everything in it
 is touched as in the menus:
@@ -478,7 +501,7 @@ floor changes, and the one with the arrow when that moves. The names of the plac
 memory in a menu, and the rooms use their place.
 
 `lower NAME` in a route of `play.py` writes a picture of it, after a line `extras map,exits`, also on the host, which has no such screen and draws it for
-that only. `--lower` has the host draw it all the time, to compare the game's memory with a run without it.
+that only. `upper NAME` is the same for the third layer. `--lower` has the host draw them all the time, to compare the game's memory with a run without it.
 
 **The world's map.** On the world map the lower screen has the game's own full map, the one that SELECT opens in the original, with
 the name of the region above it, and the party, the time, the gil and Menu where they are in a room.
@@ -508,7 +531,8 @@ python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus_world
 
 **Layers.** A layer is a picture over the lower screen that takes a part of what the game draws, while the rest goes to
 the upper screen as always (`port_layer_begin` in `port/include/port_mem.h`, `Psyz_3dsBeginLayer` in PSY-Z). It is only
-drawn again when that part has changed. There are two, for what stays and what moves.
+drawn again when that part has changed. There are two, for what stays and what moves, and
+a third that is over the dimmed picture on the upper screen while a menu is open (`port_upper_show`), 400 by 224.
 
 A layer only sees that its packets have changed, not a texture or a palette under them. Call `port_layer_again` when one of
 those is new. The map does so whenever it comes back. What is see-through mixes with black in a layer.
@@ -621,6 +645,9 @@ What each function of the game that this hooks into does, from its code, to be c
 | `func_801E592C` (menugf) | Puts the hand at one of the Guardian Forces' pictures, in two lines of eight |
 | `func_801E5800` (menupty), `func_801E7854` and `func_801E78BC` (menupty2) | Put the hand at a member, among the three who fight or the others |
 | `renderAbilityEntry`, `0x801E66F0` (menujnc2) | Puts the hand at a stat, on the left or the right |
+| `junctionMenuUpdate`, `0x801E7BA4` (menujnc2) | Updates the junction menu: state `0x18` is the slots for abilities and `0x1C` their list, `0x29` the Guardian Forces, `0x34` the slots for spells and `0x3B` their list, `0x46` what a Guardian Force has learned |
+| `previewJunctionChange` (menujnc2) | Works out the numbers with a change, puts the character back as they were, and leaves the numbers in `g_battleChars` |
+| `snapshotJunctionPreview` (menujnc2) | Works them out as things are, and keeps them in `g_junctionPreview` too |
 | `func_801E5D28` (menusts) | Moves the hand among the limit breaks, or the two rows with ON and OFF |
 | `func_801E59F8` (menucfg) | Updates Config: state 3 is the list, 7 gives the buttons their meaning until START |
 | `DrawHandPointer`, `0x801E2CE8`, and `DrawHandPointerAtMemoryCardBlock`, `0x801E2D78` (menusav) | Put the hand at a memory card, and at one of its blocks |
@@ -631,7 +658,7 @@ What each function of the game that this hooks into does, from its code, to be c
 What the port adds to the game can be switched off, on a second page of the game's own Config menu. L and R turn to it, or the two
 arrows beside Back, and L1 and R1 at the end of the help line show that it's there. In its first line, Original switches everything off, and
 Enhanced switches on what we suggest. Neither is lit when the switches below say something else. There is a switch each for
-autosaves, the map of a room and of the world, and a room's exits on it. With Original the lower screen shows only the game's own menus and windows.
+autosaves, the map of a room and of the world, a room's exits on it, and sorted spells in the junction menu. With Original the lower screen shows only the game's own menus and windows.
 
 Touch itself, and which screen something is on, have no switch. What is only there so that the owner can choose between two ways
 is in the start menu.

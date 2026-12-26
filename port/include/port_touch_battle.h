@@ -998,7 +998,7 @@ void port_battle_begin(void) {
     port_battle.goal = -1;
     port_battle_latched = 0;
     port_battle_forgotten = 1;
-    for (layer = 0; layer < PORT_LAYER_COUNT && port_battle_below(); layer++) {
+    for (layer = 0; layer < PORT_LAYER_UPPER && port_battle_below(); layer++) {
         if (port_layer_begin(layer, NULL, NULL) == 0) {
             port_layer_end();
         }

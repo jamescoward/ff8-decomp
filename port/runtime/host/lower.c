@@ -12,14 +12,16 @@
 
 #define DRAWN 0x8000 /* the bit that the GPU is told to set in what it draws, and that an empty layer hasn't */
 
-static unsigned short layers[PORT_LAYER_COUNT][PORT_BOTTOM_STRIP * PORT_BOTTOM_W];
-static unsigned short behind[PORT_BOTTOM_STRIP * PORT_BOTTOM_W];
+static unsigned short layers[PORT_LAYER_COUNT][PORT_UPPER_H * PORT_UPPER_W];
+static unsigned short behind[PORT_UPPER_H * PORT_UPPER_W];
 static int wanted, open_layer;
 static DRAWENV before;
 
-static RECT screen(void) {
+static RECT screen(int layer) {
+    const int upper = layer == PORT_LAYER_UPPER;
     RECT r;
-    setRECT(&r, 0, 0, PORT_BOTTOM_W, PORT_BOTTOM_STRIP); /* the game keeps palettes from line 224 on */
+    /* the game keeps palettes from line 224 on */
+    setRECT(&r, 0, 0, upper ? PORT_UPPER_W : PORT_BOTTOM_W, upper ? PORT_UPPER_H : PORT_BOTTOM_STRIP);
     return r;
 }
 
@@ -32,7 +34,7 @@ static void mark_drawn(int on) {
 
 int plat_layer_begin(int layer, const void *from, const void *to) {
     DRAWENV env;
-    RECT all = screen();
+    RECT all = screen(layer);
     if (!wanted || from) {
         return -1;
     }
@@ -40,7 +42,7 @@ int plat_layer_begin(int layer, const void *from, const void *to) {
     GetDrawEnv(&before);
     StoreImage(&all, (u_long *)behind);
     ClearImage(&all, 0, 0, 0);
-    SetDefDrawEnv(&env, 0, 0, PORT_BOTTOM_W, PORT_BOTTOM_STRIP);
+    SetDefDrawEnv(&env, 0, 0, all.w, all.h);
     env.dtd = 0;
     PutDrawEnv(&env);
     mark_drawn(1);
@@ -48,7 +50,7 @@ int plat_layer_begin(int layer, const void *from, const void *to) {
 }
 
 void plat_layer_end(void) {
-    RECT all = screen();
+    RECT all = screen(open_layer);
     mark_drawn(0);
     StoreImage(&all, (u_long *)layers[open_layer]);
     LoadImage(&all, (u_long *)behind);
@@ -79,7 +81,7 @@ unsigned char *plat_lower_picture(void) {
     for (y = 0; rgb && y < PORT_BOTTOM_H; y++) {
         for (x = 0; x < PORT_BOTTOM_W; x++) {
             unsigned short c = 0;
-            for (i = 0; (port_map_shows() || port_battle_shows() || port_title_shows()) && y < PORT_BOTTOM_STRIP && i < PORT_LAYER_COUNT; i++) {
+            for (i = 0; (port_map_shows() || port_battle_shows() || port_title_shows()) && y < PORT_BOTTOM_STRIP && i < PORT_LAYER_UPPER; i++) {
                 const unsigned short above = layers[i][y * PORT_BOTTOM_W + x];
                 c = above & DRAWN ? above : c;
             }
@@ -97,6 +99,21 @@ unsigned char *plat_lower_picture(void) {
             for (i = 0; i < 3; i++) {
                 rgb[(y * PORT_BOTTOM_W + x) * 3 + i] = (unsigned char)((c >> 5 * i & 31) << 3);
             }
+        }
+    }
+    return rgb;
+}
+
+unsigned char *plat_upper_picture(void) {
+    unsigned char *rgb = malloc(PORT_UPPER_W * PORT_UPPER_H * 3);
+    int at, i;
+    if (!wanted) {
+        plat_lower_always();
+    }
+    for (at = 0; rgb && at < PORT_UPPER_W * PORT_UPPER_H; at++) {
+        const unsigned short c = port_bottom.above ? layers[PORT_LAYER_UPPER][at] : 0;
+        for (i = 0; i < 3; i++) {
+            rgb[at * 3 + i] = (unsigned char)((c >> 5 * i & 31) << 3);
         }
     }
     return rgb;

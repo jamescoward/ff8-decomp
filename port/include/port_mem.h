@@ -150,8 +150,15 @@ void port_touch_side_arrows(void);
 void port_touch_number(void);
 void port_touch_values(int count, int at, int first, int last);
 void port_touch_claim(void);
+/* A part of the picture that the screen looks after itself, with a number for it, once for each picture; and which of those of the last
+ * picture the stylus is on now, or -1, and whether it is held there or was just lifted. */
+void port_touch_area(int number, int x, int y, int w, int h);
+int port_touch_area_hit(int *touch);
 /* A screen asks whether L is pressed, so L and R do something there: the arrows for them show. Returns buttons. */
 int port_touch_sides(int buttons);
+/* A screen would do that on Square: its button shows, beside Back. Returns PADRleft (Square) once after a tap on it, else 0. */
+enum { PORT_SQUARE_NOTHING, PORT_SQUARE_REMOVE, PORT_SQUARE_INFO };
+int port_touch_square(int what);
 /* Whether Triangle comes from the Back button in this picture, for a screen that has another button for that. */
 int port_touch_went_back(void);
 
@@ -187,11 +194,19 @@ void port_touch_cards_can(int turn, int rules, int place);
  * everything that port_layer_draw draws. It is only drawn when that isn't what it shows already. port_layer_begin returns
  * -1 when there is no lower screen: then everything stays in the PS1's picture. port_layer_again has a layer drawn the
  * next time in any case, for when a texture has changed. */
-enum { PORT_LAYER_STILL, PORT_LAYER_MOVING, PORT_LAYER_COUNT };
+enum { PORT_LAYER_STILL, PORT_LAYER_MOVING, PORT_LAYER_UPPER, PORT_LAYER_COUNT };
 int port_layer_begin(int layer, const void *from, const void *to);
 void port_layer_draw(void *list);
 void port_layer_end(void);
 void port_layer_again(int layer);
+/* The third layer is for the upper screen, over the dimmed room while a menu is open: so large, and in its middle. port_upper_shows
+ * says whether there is such a screen, with a menu. port_upper_show is called for each picture in which the layer is to be there, and
+ * returns whether it was already: when it isn't called any more, it goes. */
+enum { PORT_UPPER_W = 400, PORT_UPPER_H = 224 };
+int port_upper_shows(void);
+int port_upper_show(void);
+/* For tests: the numbers that the layer was drawn from last, which stay there (port/tools/play.py). */
+void port_upper_tell(const int *words, int count);
 
 /* The room's map on the lower screen (port_field_map.h, touch.c). The field's loop calls the first once for each
  * picture, with whether the player can walk, and whether there is no room to show, as in a movie. It returns 1 when
@@ -202,6 +217,8 @@ int port_field_shown(int room, int walks, int no_room, int *again);
 void port_field_left(int room_follows);
 int port_touch_menu_button(void);
 extern int port_map_show_exits;
+/* The extra that puts the best spells for a stat first in the junction menu (port_junction.h). */
+extern int port_junction_sorted;
 
 /* The extras (port/runtime/extras.c), for their page in Config (port_extras.h). Whether it can be opened; the switches, by
  * number: a name, a line of help, and whether one is on; whether all are as in the original (0), as Enhanced has them (1) or

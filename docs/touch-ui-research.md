@@ -401,6 +401,18 @@ The title (26 December 2026), as the owner found it wrong to see the same pictur
 in large windows over black. Loading is below alone, with the picture dimmed above, as the room is behind a menu. Nothing else
 showed the same on both screens: the logos, Game Over and the question for a disc are above only, and naming already keeps the room there.
 
+The junction menu (26 December 2026), the first of step 7: all the character's numbers are on the upper screen, now and with what the hand points
+at ("The junction menu" in [port/README.md](../port/README.md)). What came out otherwise than expected above, or needed deciding:
+
+- There is nothing to compute. The game has both sets of numbers in memory in every picture of that menu, for its own arrows.
+- Everything fits at once, at the size of the game's own letters: 9 stats, 10 more spells, and 41 percentages. The percentages have room for one number,
+  so they show what they would become, coloured, as the game's own windows do. The stats show both.
+- Three things didn't answer to the stylus: the slots for elements and statuses, whose columns scroll, those for abilities, and what is on Square. The first
+  two do now, and Square has a button that is called for what it does, Remove or Info.
+- A tap on the list of spells while the hand is still at the stats goes to that spell. The original needs A first.
+- The menu had to be asked for all 32 spells to sort them. That is only done when the stat changes, and has a switch, since the list looks different.
+- The lesson about junctions plays recorded buttons, so its list is never sorted.
+
 Still to come from step 5: the choices in a talk as buttons, and the log of what was said.
 
 Still open: **is the squeezed menu text good enough?** Only the prototype on the owner's console can answer this.
