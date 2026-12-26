@@ -7,10 +7,11 @@ extras off (docs/port-plan.md, "Autosave").
 
 DIR is another checkout with build/port/host/ff8 and build/port/psxrel.bin. Each fixture runs in both, once as it is and then
 --seeds times (default 2) with buttons at random, the same in both. At each frame of --frames (default 300,900,1800) psx_ram
-must be the same, word for word, but for the addresses of the same function, which differ between two builds, and the
-packets that wait to be drawn there. Exits with 1 and lists what differs otherwise.
+must be the same, word for word, but for the addresses of the same place in the same function, which differ between two
+builds, and PSY-Z's own buffers. Exits with 1 and lists what differs otherwise.
 """
 import argparse
+import bisect
 import concurrent.futures
 import os
 import struct
@@ -42,8 +43,15 @@ def main():
     for program in programs:
         syms = ram_diff.program_symbols(program)
         base = syms["psx_ram"]
-        names.append({a: n for n, a in syms.items() if not base <= a < base + ram_diff.RAM})
+        names.append(sorted((a, n) for n, a in syms.items() if not base <= a < base + ram_diff.RAM))
     owners = ram_diff.Owners(syms, base, ram_diff.names_of(programs[1], ["field", "menumain"]))
+
+    def place(which, address):
+        """The function that an address is in, and where in it."""
+        i = bisect.bisect_right(names[which], (address, "~")) - 1
+        if i < 0 or i == len(names[which]) - 1:
+            return which  # in none
+        return names[which][i][1], address - names[which][i][0]
 
     def run(job):
         which, fixture, seed = job
@@ -75,7 +83,7 @@ def main():
             a, b = (struct.unpack("<%dI" % (ram_diff.RAM // 4), open(p, "rb").read()) for p in paths)
             found = {}
             for at in range(KERNEL // 4, len(a)):
-                if a[at] != b[at] and (names[0].get(a[at], 0) != names[1].get(b[at], 1)):
+                if a[at] != b[at] and place(0, a[at]) != place(1, b[at]):
                     name = owners.name(at * 4)
                     found[name.split("+")[0]] = found.get(name.split("+")[0], 0) + 1
             print("%s: %s" % (what, " ".join("%s:%d" % x for x in found.items()) or "the same"))
