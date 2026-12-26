@@ -5,6 +5,7 @@
 #include "common.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
+#include "battle/bc_object14.h"
 #include "battle/bc_object16.h"
 #include "effect/effect_144.h"
 #include "effect/lib/emit_mode.h"
