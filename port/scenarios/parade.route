@@ -278,8 +278,49 @@ wait 60
 talk 400 762
 wait 100
 scene 100
-# Quistis's team has to go round the sewers to the gate. Two of them are nearly knocked out.
+# Quistis's team has to go round the sewers to the gate. Two of them are nearly knocked out, and the others don't need
+# their Guardian Forces for now: Ifrit goes back to Zell, and Shiva to Quistis.
 heal
+tap circle
+mode menu
+wait 150
+tap down 6
+wait 20
+tap cross
+wait 100
+tap triangle
+wait 40
+tap right
+wait 30
+tap cross
+wait 60
+tap cross
+wait 60
+tap right 2
+wait 30
+tap cross
+wait 100
+tap left
+wait 30
+tap cross
+wait 60
+tap left
+wait 30
+tap down
+wait 30
+tap cross
+wait 100
+frame ifrit-shiva-sewers
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 60
+battles down
 cross 1
 field 765
 wait 150
@@ -414,6 +455,73 @@ tap cross 2
 wait 60
 hold up 1000
 wait 100
-walk -1121 -1024
 wait 200
-talk 600 744
+scene 400
+wait 100
+walk -1121 -1024
+wait 300
+walk -1121 -1024
+tap cross
+story 390
+wait 300
+walk -1121 -1024
+tap cross
+# The gate traps the car. Irvine shoots, and Squall goes on alone. First everyone gets the Guardian Force back that the
+# other team had: Irvine Ifrit, Squall Shiva, and Rinoa Quezacotl.
+talk 3000 script-menu
+mode script-menu
+wait 300
+tap down 6
+wait 20
+tap cross
+wait 100
+tap triangle
+wait 40
+tap right
+wait 30
+tap cross
+wait 60
+tap cross
+wait 60
+tap right
+wait 30
+tap cross
+wait 100
+tap right
+wait 30
+tap cross
+wait 60
+tap left 2
+wait 30
+tap down
+wait 30
+tap cross
+wait 100
+tap down
+wait 30
+tap cross
+wait 60
+tap right 3
+wait 30
+tap cross
+wait 100
+frame party-edea
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+# Seifer, and then the sorceress.
+talk 3000 battle
+fight 900 down
+wait 100
+talk 3000 battle
+fight 900 down
+# The end of disc 1, and the save that disc 2 goes on from.
+talk 3000 menu
+wait 200
+frame disc-1-end

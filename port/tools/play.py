@@ -618,7 +618,6 @@ class Game:
                 if tries == 39:
                     raise
                 self.hold(0, 12)
-        self.wait_free(*way[0])
         # The second time round the corners that the player got caught on, and the third past somebody in the way.
         for near, skip in ((70, False), (20, False), (70, True)):
             if self.field() != field or self.fighting():
@@ -626,6 +625,8 @@ class Game:
             way = self.path(x, y)  # a scene may have moved the player
             for i, point in enumerate(way):
                 free = self.straight(*point, 35 if i == len(way) - 1 else near)
+                if not free and i == 0:
+                    raise Stop("the player can't move in field %d" % field)
                 if not free or self.field() != field or self.fighting():
                     return
                 if not skip and math.dist(self.place(), point) > 100:
