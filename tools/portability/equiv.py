@@ -81,7 +81,8 @@ The BIOS's `rand` leaves $a3 alone, and some callers in the effect overlays coun
 A call through a table of function pointers that the file declares goes by the table's type: with
 `void (*table[N])(void)`, what the argument registers hold isn't compared. A jump through the function's own
 jump table to somewhere outside the function means an index past the table's end, so the trial is skipped. A call
-through a pointer from the binary's own code or data outside every such table goes by the tables' type too, or is
+through a pointer from the binary's own code or data outside every such table, or from anywhere when all of the
+function's calls through pointers index such tables, goes by the tables' type too, or is
 skipped when the function indexes tables of different types.
 
 What it still can't see:
@@ -526,6 +527,7 @@ class Cpu:
 
     kept = {}  # {a handwritten callee's address: the caller-saved registers it leaves alone}
     tables = {}  # {a function pointer table's address: (its size in bytes, the arguments its type takes)}
+    only_tables = False  # whether every call through a pointer takes it from one of those tables
     max_steps = MAX_STEPS
     undefined_arg = None  # the register an `undefined-arg` option names
     acknowledged_args = {}  # for the C: the original's unset_args that the option covers, by (call, argument, target)
@@ -548,7 +550,7 @@ class Cpu:
             if start <= a < start + size:
                 return n
         # An index past the table's end still calls with the table's type.
-        if any(start <= a < start + len(data) for start, data in self.m.images):
+        if self.only_tables or any(start <= a < start + len(data) for start, data in self.m.images):
             counts = {n for _, n in self.tables.values()}
             if len(counts) == 1:
                 return counts.pop()
@@ -1011,6 +1013,14 @@ def table_addresses(images, lo, hi):
         if op in (0x09, 0x0D, 0x20, 0x21, 0x23, 0x24, 0x25, 0x22, 0x26, 0x0F) and rt in hi16:
             del hi16[rt]
     return out
+
+
+def calls_only_tables(images, lo, hi, tables):
+    """Whether each call through a pointer in [lo, hi) comes within 16 instructions of taking the address of one of
+    the tables. An index far past such a table's end reaches memory of any kind."""
+    calls = [a for a in range(lo, hi, 4) for v, d in images if v <= a < v + len(d) - 3
+             if struct.unpack_from("<I", d, a - v)[0] & 0xFC00003F == 0x09]
+    return bool(calls) and all(table_addresses(images, max(lo, a - 64), a) & set(tables) for a in calls)
 
 
 def constant_tables(binary, loaded, images, oaddr, osize, syms):
@@ -1550,6 +1560,7 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
     kept.update((syms[name], regs) for name, regs in BIOS_KEEPS.items() if name in syms)
     indexed = table_addresses(images, oaddr, oaddr + osize)
     tables = {a: table for a, table in function_tables(ipath_text, syms).items() if a in indexed}
+    only_tables = calls_only_tables(images, oaddr, oaddr + osize, tables)
     for name, a in dglobal.items():
         if any(syms.get(name) == start for start, _ in inline):
             stops.discard(a)
@@ -1612,6 +1623,7 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
             cpu.inline = inline
             cpu.kept = kept
         cpu.tables = tables
+        cpu.only_tables = only_tables
         cpu.code = code[which]
         cpu.call_limit = call_limit
         if again:
