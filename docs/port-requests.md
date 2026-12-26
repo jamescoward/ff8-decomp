@@ -837,6 +837,9 @@ owner approved `undefined-arg=s5` for this function on 2026-12-23.
 
 ## R35. The effects between NEW GAME and the end of the Dollet mission
 
+**Taken (26 December 2026):** the session on the branch `claude/demo-summons` has the three Guardian Forces (116, 185 and 201) and
+the white blocks (R38). Leave these to it, and take any of the others.
+
 The owner wants to show this stretch in late January 2027 (Phase E of `docs/port-plan.md`). It has 57 battles: 10 on the world
 map around Balamb, and the ones that the rooms and their scripts start in the Fire Cavern, the training centre and
 Dollet. These effects can show there, by the monsters' abilities and what the player can have by then, and each
@@ -896,6 +899,12 @@ traced, or compared with a build without the room's map.
 All of them come where something loads or starts. Other battles began with some 160 ms too, and the movie in room 323 with
 174.5. The first three have no `long picture` line of their own in the log, only the five-second line, and why wasn't looked at. So
 don't search for the longest by `long picture` alone. Over five seconds no room took more than 24.7 ms a picture of its 33.
+
+## R38. White blocks after an effect that was stopped
+
+Seen once on 26 December 2026, in the 3DS program in Azahar. Quezacotl's effect (116) stopped at `e116_func_801964F4`, which has
+no C. The effects after it in the same battle were drawn as white blocks: Squall's strikes, Draw (15) and Blizzard (144). Draw had
+looked right before. The session named at the top of R35 is looking for the cause.
 
 ## What the port should do with the unset values (R14, R15, R16, R30)
 
