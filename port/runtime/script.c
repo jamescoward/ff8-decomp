@@ -11,6 +11,8 @@
  *                          VBLANK:off lifts it. The host has no lower screen, but its menus answer the same
  *   --one-screen           the menu on the upper screen and the log on the lower one, without touch (touch.c)
  *   --no-exits             the room's map on the lower screen without its exits
+ *   --autosave             write autosaves, as when a person plays (autosave.c)
+ *   --autosave-ram FOLDER  write the game's memory there with each of them, and when one that was loaded has begun
  *   --frame VBLANK:FILE    write the frame shown at that vblank to FILE, a binary PPM
  *   --after-battle N       say how the fixture's battle ended, and end the program N vblanks after the
  *                          game has left it for the map, the field or, after a defeat, the intro
@@ -279,6 +281,10 @@ int port_script_option(const char *name, const char *value) {
         port_touch_on = 0;
         return 1;
     }
+    if (port_strcmp(name, "--autosave") == 0) {
+        port_autosave_on = 1;
+        return 1;
+    }
     if (port_strcmp(name, "--no-exits") == 0) {
         port_map_show_exits = 0;
         return 1;
@@ -299,6 +305,10 @@ int port_script_option(const char *name, const char *value) {
             return -1;
         }
         port_disc_background(speed);
+        return 2;
+    }
+    if (port_strcmp(name, "--autosave-ram") == 0) {
+        port_autosave_ram(value);
         return 2;
     }
     if (port_strcmp(name, "--pad") == 0) {

@@ -9,6 +9,8 @@
  * The disc's is on the game's core, above the game: it runs only to ask for a read and when one comes
  * back.
  *
+ * The autosaves' is on core 2 below the others, beside the thread that writes the log: it can wait.
+ *
  * Adapted from ff9-3ds port/3ds/async.c (https://github.com/maurizi/ff9-3ds, commit c38de6b),
  * GPL-3.0-or-later: its movie worker and I/O thread, without the old 3DS's share of core 1.
  */
@@ -28,9 +30,11 @@ static struct Worker {
     volatile u64 ticks;
 } workers[PORT_WORKER_COUNT];
 
+static const char *const names[PORT_WORKER_COUNT] = {"movie", "disc", "save"};
+
 static void worker_main(void *arg) {
     struct Worker *w = arg;
-    ctr_watch_thread(w == &workers[PORT_WORKER_DISC] ? "disc" : "movie");
+    ctr_watch_thread(names[w - workers]);
     while (1) {
         u64 start;
         LightEvent_Wait(&w->go);
@@ -77,9 +81,9 @@ static void start_worker(PortWorker worker) {
     if (worker == PORT_WORKER_DISC) {
         w->thread = threadCreate(worker_main, w, 8 * 1024, priority - 1, 0, false);
     } else if (ctr_is_new3ds()) {
-        w->thread = threadCreate(worker_main, w, 32 * 1024, priority, 2, false);
+        w->thread = threadCreate(worker_main, w, 32 * 1024, worker == PORT_WORKER_SAVE ? 0x3F : priority, 2, false);
     }
-    port_log("async: %s worker %s\n", worker == PORT_WORKER_DISC ? "disc" : "movie", w->thread ? "started" : "not started");
+    port_log("async: %s worker %s\n", names[worker], w->thread ? "started" : "not started");
     if (w->thread && !stops++) {
         atexit(stop_workers);
     }

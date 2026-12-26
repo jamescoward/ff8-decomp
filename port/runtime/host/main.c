@@ -114,6 +114,10 @@ uint64_t plat_ticks(void) {
     return (uint64_t)now.tv_sec * 1000000000u + (uint64_t)now.tv_nsec;
 }
 
+unsigned int plat_ms(uint64_t ticks) {
+    return (unsigned int)(ticks / 1000000);
+}
+
 /* A fixture has a clock of its own that goes by the vblanks the game waits for, so that two runs do the same
  * whatever else the machine is doing. The link wraps what PSY-Z takes the time from (port/Makefile):
  *   Psyz_OsNowUs       the root counters' time, and so the sound driver's tempo and the SPU's

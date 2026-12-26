@@ -1,0 +1,20 @@
+# Loading an autosave by touch: play.py --autosave-from FILE port/scenarios/autosave_touch.route
+wait 600
+tap cross 4
+wait 200
+touch 200 204
+wait 60
+hand 34 60
+frame list
+touch back
+wait 100
+frame title
+touch 200 204
+wait 60
+hand 34 60
+touch 200 85
+wait 400
+mode field
+wait 100
+where
+lower room

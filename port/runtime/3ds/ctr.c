@@ -354,6 +354,10 @@ uint64_t plat_ticks(void) {
     return svcGetSystemTick();
 }
 
+unsigned int plat_ms(uint64_t ticks) {
+    return (unsigned int)(ticks / (SYSCLOCK_ARM11 / 1000));
+}
+
 /* --- memory --------------------------------------------------------------------------------------- */
 
 extern char *fake_heap_start;

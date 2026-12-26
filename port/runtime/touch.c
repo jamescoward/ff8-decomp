@@ -59,6 +59,7 @@ static const PortStripButton strip_buttons[] = {
     {4, 4, 1, 96, 22, "Menu", BRIGHT, 0},    {5, 4, 1, 96, 22, "Menu", PRESSED, 1},
     {6, 104, 1, 76, 22, "Next", BRIGHT, 0},  {7, 104, 1, 76, 22, "Next", PRESSED, 1},
     {6, 184, 1, 76, 22, "Escape", BRIGHT, 0}, {7, 184, 1, 76, 22, "Escape", PRESSED, 1},
+    {8, PORT_FAILED_X, 1, PORT_FAILED_W, 22, "Autosave failed", BRIGHT, 1},
 };
 static unsigned short strip_pixels[PORT_STRIP_ROWS * PORT_STRIP_H * PORT_STRIP_W];
 
@@ -78,6 +79,18 @@ const unsigned short *port_bottom_strip(int button) {
     const int battle = button == PORT_BUTTON_NEXT || button == PORT_BUTTON_ESCAPE;
     const int row = (battle ? 6 : others ? 4 : port_bottom.log ? 2 : 0) + (port_bottom.pressed == button);
     return port_bottom.styled ? strip_pixels + row * PORT_STRIP_H * PORT_STRIP_W : NULL;
+}
+
+const unsigned short *port_bottom_failed(void) {
+    return port_bottom.styled ? strip_pixels + 8 * PORT_STRIP_H * PORT_STRIP_W : NULL;
+}
+
+/* For ten seconds in which the map shows, beside its button. */
+#define SAYS 600
+static int says;
+
+void port_touch_say_failed(void) {
+    says = SAYS;
 }
 
 int port_button_shows(int button) {
@@ -181,6 +194,8 @@ void port_touch_vsync(int held, int x, int y) {
             port_log("touch: %s at %d,%d\n", began == PICTURE ? "the menu" : names[began - BUTTONS], at_x, at_y);
         }
     }
+    port_bottom.failed = says > 0 && port_map_shows();
+    says -= port_bottom.failed;
     down = held;
     port_bottom.pressed = held && began >= BUTTONS && target == began ? began - BUTTONS : -1;
 }
