@@ -14,6 +14,8 @@
 #define PSX_RAM(type, addr) ((type *)PSX_ADDR(addr))
 #undef PSX_NULLABLE
 #define PSX_NULLABLE(p) PSX_NZ(p)
+#undef PSX_LINK_ADDR
+#define PSX_LINK_ADDR(p) ((u32)(p))
 #undef PSX_IS_PTR
 #define PSX_IS_PTR(v) ((u32)(v) - (u32)psx_ram < PSX_RAM_SIZE)
 
