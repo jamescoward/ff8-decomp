@@ -254,17 +254,19 @@ class Cards:
             raise self.stop("card %d isn't at square %d" % (card, square))
 
     def early(self):
-        """A touch that begins before the turn and ends in it does nothing."""
+        """A touch that begins before the turn and ends in it does nothing. It is on a card that the hand isn't at."""
+        pointed = lambda: self.game.read(self.at("D_801D3340") + 2 * 4 + 2, "h")[0]
+        row = 3 if pointed() == 4 else 4
         for _ in range(200):
             if self.cursor() == HAND or self.question() or self.game.mode() != CARD_GAME:
                 break
-            self.game.order("touch %d %d" % (332 * 5 // 6, 150 - AHEAD))
+            self.game.order("touch %d %d" % (332 * 5 // 6, 26 + 32 * row - AHEAD))
             self.game.hold(0, 4)
         self.game.hold(0, 10)
-        row = self.game.read(self.at("D_801D3340") + 2 * 4 + 2, "h")[0]
+        moved = pointed() == row
         self.game.order("touch -1 -1")
         self.game.hold(0, 6)
-        if self.cursor() == BOARD or row == 4 and self.turns < 2:
+        if self.cursor() == BOARD or moved or pointed() == row:
             raise self.stop("a touch from before the turn counted")
 
     def turn(self):
