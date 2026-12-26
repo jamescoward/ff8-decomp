@@ -39,7 +39,7 @@ def body(code):
 
 
 class EquivTest(unittest.TestCase):
-    def compare(self, orig, c, undefined_arg=None):
+    def compare(self, orig, c, undefined_arg=None, kept={}, tables={}, skipped=None):
         """The differences equiv.py finds between two functions, over a few trials."""
         images = {"orig": assemble(orig, ORIG), "c": assemble(c, equiv.DRAFT_BASE)}
         found = []
@@ -52,11 +52,20 @@ class EquivTest(unittest.TestCase):
                                 [0xA0000000 + i for i in range(4)])
                 if which == "orig":
                     cpu.undefined_arg = undefined_arg
+                    cpu.kept = kept
                 else:
                     cpu.acknowledged_args = runs[0][0].acknowledge()
-                cpu.run(start)
+                cpu.tables = tables
+                try:
+                    cpu.run(start)
+                except equiv.AddressError:
+                    cpu.events.append("address error")
                 runs.append((cpu, {k: v for k, v in mem.w.items() if not equiv.in_stack(k)}))
             (co, wo), (cd, wd) = runs
+            if "address error" in co.events:
+                if skipped is not None:
+                    skipped.append(seed)
+                continue
             found += equiv.differences(co, wo, cd, wd, True)[0]
         return found
 
@@ -105,6 +114,86 @@ class UndefinedArg(EquivTest):
 
     def test_the_c_passing_an_unset_register_still_differs(self):
         self.assertTrue(self.compare(self.C, self.ORIG, "s5"))
+
+
+class SavedElsewhere(EquivTest):
+    # Keeps $s0 in memory while it uses the register, and loads it back.
+    ORIG = ("lui $t7, %hi(global)\nsw $s0, %lo(global)($t7)\nli $s0, 5\nsw $s0, %lo(global + 4)($t7)\n"
+            "lw $s0, %lo(global)($t7)\njr $ra\nnop\n")
+    C = "lui $v1, %hi(global)\nli $v0, 5\nsw $v0, %lo(global + 4)($v1)\njr $ra\nnop\n"
+
+    def test_the_kept_register_is_left_out(self):
+        self.assertEqual(self.compare(self.ORIG, self.C), [])
+
+    def test_the_other_stores_still_count(self):
+        self.assertTrue(self.compare(self.ORIG, self.C.replace("li $v0, 5", "li $v0, 6")))
+
+    def test_a_register_that_is_not_loaded_back_still_differs(self):
+        self.assertTrue(self.compare(self.ORIG.replace("lw $s0", "lw $t0"), self.C))
+
+    def test_a_register_only_stored_still_differs(self):
+        orig = "lui $t7, %hi(global)\nsw $s0, %lo(global)($t7)\nli $v0, 5\nsw $v0, %lo(global + 4)($t7)\njr $ra\nnop\n"
+        self.assertTrue(self.compare(orig, self.C))
+
+    def test_a_store_of_the_c_there_still_differs(self):
+        self.assertTrue(self.compare(self.ORIG, self.C.replace("jr $ra", "sw $v0, %lo(global)($v1)\njr $ra")))
+
+    def test_a_word_written_again_still_differs(self):
+        orig = self.ORIG.replace("jr $ra", "sw $zero, %lo(global)($t7)\njr $ra")
+        self.assertTrue(self.compare(orig, self.C))
+
+
+class KeptRegister(EquivTest):
+    # Multiplies what the callee returns by an argument left in $a3 over the call.
+    ORIG = body("move $a3, $a0\njal callee\nnop\nmult $v0, $a3\nmflo $v0\nlui $v1, %hi(global)\nsw $v0, %lo(global)($v1)\n")
+    C = body("move $s5, $a0\njal callee\nnop\nmult $v0, $s5\nmflo $v0\nlui $v1, %hi(global)\nsw $v0, %lo(global)($v1)\n")
+
+    def test_differs_when_the_callee_may_change_it(self):
+        self.assertTrue(self.compare(self.ORIG, self.C))
+
+    def test_agrees_when_the_callee_leaves_it(self):
+        self.assertEqual(self.compare(self.ORIG, self.C, kept={CALLEE: {7}}), [])
+
+
+# Where the word after the 13 instructions of PointerTables' functions is.
+ORIG_TABLE, DRAFT_TABLE = ORIG + 13 * 4, equiv.DRAFT_BASE + 13 * 4
+
+
+class PointerTables(EquivTest):
+    # Calls through the word at the start of the table that follows the code.
+    ORIG = body("lui $t0, %hi(table)\nlw $v0, %lo(table)($t0)\nli $a1, 1\njalr $v0\nnop\n") + "table: .word callee, other\n"
+    C = ORIG.replace("li $a1, 1", "li $a1, 2")
+    TABLE = {ORIG_TABLE: (4, 0), DRAFT_TABLE: (4, 0)}
+
+    def test_differs_when_nothing_says_what_the_call_takes(self):
+        self.assertTrue(self.compare(self.ORIG, self.C))
+
+    def test_a_table_without_parameters_leaves_the_registers_out(self):
+        self.assertEqual(self.compare(self.ORIG, self.C, tables=self.TABLE), [])
+
+    def test_a_parameter_the_table_has_still_counts(self):
+        two = {a: (4, 2) for a in self.TABLE}
+        self.assertTrue(self.compare(self.ORIG, self.C, tables=two))
+
+    def test_another_entry_still_differs(self):
+        c = self.C.replace(".word callee, other", ".word other, callee")
+        self.assertTrue(self.compare(self.ORIG, c, tables=self.TABLE))
+
+    def test_past_the_end_of_the_table_is_skipped(self):
+        past = self.ORIG.replace("%lo(table)($t0)", "%lo(table + 4)($t0)")
+        skipped = []
+        self.assertEqual(self.compare(past, self.C, tables=self.TABLE, skipped=skipped), [])
+        self.assertEqual(len(skipped), 8)
+
+    def test_a_jump_past_a_jump_table_is_skipped(self):
+        jump = "lui $t0, %hi(table)\nlw $v0, %lo(table)($t0)\nnop\njr $v0\nnop\ntable: .word callee\n"
+        skipped = []
+        self.compare(jump, self.C, skipped=skipped)
+        self.assertEqual(len(skipped), 8)
+
+    def test_reads_the_declarations(self):
+        text = "extern void (*D_1[60])(void); extern s32 (*D_2[4])(s32, u8 *); void (*D_3[2])(); extern void (*D_4)(void);"
+        self.assertEqual(equiv.function_tables(text, {"D_1": 1, "D_2": 2, "D_3": 3, "D_4": 4}), {1: (240, 0), 2: (16, 2)})
 
 
 class Options(unittest.TestCase):
