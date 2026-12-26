@@ -262,8 +262,9 @@ wait 60
 talk 100 battle
 fight 900 down
 wait 100
-scene 600
+story 387
 wait 60
+scene 100
 # The hatch by the corridor leads into the clock.
 exit 746
 wait 200

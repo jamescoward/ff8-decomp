@@ -25,7 +25,8 @@ The lines:
                         field or mode is there
     scene N             tap Cross up to N times, until the player can move, a battle starts, or the field or the
                         mode changes. It tries a step now and then to find out
-    hear N              the same for a talk with somebody who would start it again: stop as soon as the game gives
+    story N             tap Cross until the scripts' variable 256, which says how far the story is, gets to N
+    hear N              the same as scene for a talk with somebody who would start it again: stop as soon as the game gives
                         the player control back. If the talk hasn't begun, turn each way and try again first
     cards HOW [AIM]     play Triple Triad to its end, from the field with an opponent beside the player, or from where a
                         game is: HOW is touch, drag, buttons or mixed, or confirm with card_confirm=1. With an AIM (won, lost, drawn or left), play for
@@ -685,6 +686,9 @@ class Game:
         """A byte variable of the field's script."""
         return self.read(self.at["g_gameState"] + SCRIPT_VARIABLES + number, "B")[0]
 
+    def story(self):
+        return self.read(self.at["g_gameState"] + SCRIPT_VARIABLES + 256, "H")[0]
+
     def lock(self, codes, guards):
         """The script asks for one digit after the other, 5 and 6 with two buttons. Nobody can climb up while a code
         is entered. A guard looks at the end of his walk whether somebody hangs there."""
@@ -1258,7 +1262,7 @@ def where(game):
     if game.mode() != MODES["field"]:
         return
     print("  player at %d %d, variable 256 is %d" % (
-        game.place() + game.read(game.at["g_gameState"] + SCRIPT_VARIABLES + 256, "H")))
+        game.place() + (game.story(),)))
     print("  exits: %s" % ", ".join("%d at %d %d" % (f, (p[0] + p[2]) / 2, (p[1] + p[3]) / 2) for f, p in game.exits()))
     for i in range(game.value("g_fieldLineCount", "B")):
         print("  line %d: %d %d to %d %d" % ((i,) + game.line(i)))
@@ -1296,6 +1300,9 @@ def do(game, line):
                 break
         else:
             raise Stop("the scene isn't over")
+    elif name == "story":
+        if not tap(game, BUTTONS["cross"], 1500, lambda: game.story() >= n[0]):
+            raise Stop("the story is at %d" % game.story())
     elif name == "hear":
         off = game.at["g_fieldContext"] + CONTEXT_CONTROL_OFF
         before = game.mode(), field
