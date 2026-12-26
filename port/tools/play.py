@@ -53,7 +53,9 @@ The lines:
     lock N GUARD GUARD  on the president's train, open a lock with N codes, and climb up when one of those two actors
                         is about to come by
     walk X Y            walk there, the way the field's walkmesh allows, and win the battles on the way
-    to ACTOR            walk up to that actor of the field and tap Cross, and win the battles on the way
+    to ACTOR [VARIABLE BIT]
+                        walk up to that actor of the field and tap Cross, and win the battles on the way. With a byte
+                        variable of the scripts, try again until it has that bit
     exit FIELD          walk out through the exit to that field, and win the battles on the way
     cross LINE          walk over that trigger line of the field's script, and win the battles on the way
     go X Y [N]          on the world map, walk there, for up to N vblanks (default 20000), and win the battles on the
@@ -610,19 +612,23 @@ class Game:
 
     def walk(self, x, y):
         field = self.field()
-        for tries in range(40):  # the room, or the player's place in it, may not be there yet
+        for tries in range(240):  # until the player moves, the room may not be there yet, or a scene goes on
+            u, v = self.place()
             try:
-                way = self.path(x, y)
-                break
+                a, b = self.path(x, y)[0]
+                self.hold(self.way(a - u, b - v), 2)
             except Stop:
-                if tries == 39:
+                if tries == 239:
                     raise
-                self.hold(0, 12)
+                self.hold(0, 2)
+                continue
+            if self.field() != field or self.fighting() or math.dist((u, v), self.place()) > 4:
+                break
         # The second time round the corners that the player got caught on, and the third past somebody in the way.
         for near, skip in ((70, False), (20, False), (70, True)):
             if self.field() != field or self.fighting():
                 return
-            way = self.path(x, y)  # a scene may have moved the player
+            way = self.path(x, y)
             for i, point in enumerate(way):
                 free = self.straight(*point, 35 if i == len(way) - 1 else near)
                 if not free and i == 0:
@@ -1256,6 +1262,27 @@ class JunctionPlayer:
         print("  junctions: %s; %d changes showed" % (", ".join("%d %s" % (n, k) for k, n in sorted(self.counts.items())), self.changed))
 
 
+def go_to(game, actor):
+    field = game.field()
+    while True:
+        try:
+            game.walk(*game.place(actor))
+        except Stop:
+            pass  # somebody is talking already, and Cross goes on with that
+        if not game.win():
+            break
+        if game.field() != field:  # the last press of the battle's results was enough
+            return
+    game.straight(*game.place(actor), 5)
+    left, still = math.inf, 0
+    while game.field() == field and still < 3:  # small steps, to end up close by and facing them
+        (x, y), (u, v) = game.place(actor), game.place()
+        still = 0 if math.dist((x, y), (u, v)) < left - 0.5 else still + 1
+        left = math.dist((x, y), (u, v))
+        game.hold(game.way(x - u, y - v) | BUTTONS["triangle"], 2)
+    tap(game, BUTTONS["cross"], 1)
+
+
 def where(game):
     print("  vblank %d, mode %d, field %d" % (game.vblank, game.mode(), game.field()))
     if game.mode() == MODES["world"]:
@@ -1356,24 +1383,15 @@ def do(game, line):
         while game.win():
             game.walk(*n)
     elif name == "to":
-        actor = game.value("g_fieldActors", "I") + n[0] * ACTOR_SIZE
-        while True:
-            try:
-                game.walk(*game.place(actor))
-            except Stop:
-                pass  # somebody is talking already, and Cross goes on with that
-            if not game.win():
+        for _ in range(8):
+            go_to(game, game.value("g_fieldActors", "I") + n[0] * ACTOR_SIZE)
+            if len(n) < 3:
                 break
-            if game.field() != field:  # the last press of the battle's results was enough
-                return
-        game.straight(*game.place(actor), 5)
-        left, still = math.inf, 0
-        while game.field() == field and still < 3:  # small steps, to end up close by and facing them
-            (x, y), (u, v) = game.place(actor), game.place()
-            still = 0 if math.dist((x, y), (u, v)) < left - 0.5 else still + 1
-            left = math.dist((x, y), (u, v))
-            game.hold(game.way(x - u, y - v) | BUTTONS["triangle"], 2)
-        tap(game, BUTTONS["cross"], 1)
+            game.hold(0, 60)
+            if game.variable(n[1]) & n[2]:
+                break
+        else:
+            raise Stop("nothing came of it")
     elif name == "exit":
         lines = [p for f, p in game.exits() if f == n[0]]
         if not lines:

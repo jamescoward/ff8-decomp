@@ -175,7 +175,7 @@ hold down 300
 walk -870 315
 tap cross
 wait 400
-to 4
+to 4 337 4
 wait 200
 cross 2
 field 762
@@ -324,19 +324,19 @@ battles down
 cross 1
 field 765
 wait 150
-to 3
+to 3 337 32
 wait 200
-to 4
+to 4 337 64
 wait 200
 cross 1
 field 763
 wait 150
-to 3
+to 3 369 2
 wait 200
 cross 0
 field 764
 wait 150
-to 4
+to 4 337 128
 wait 200
 walk 270 1400
 cross 4
@@ -345,10 +345,10 @@ wait 150
 cross 2
 field 765
 wait 150
-to 5
+to 5 338 1
 wait 200
 walk 285 300
-to 6
+to 6 338 2
 wait 200
 cross 3
 field 763
@@ -363,28 +363,28 @@ walk 480 650
 tap cross
 wait 450
 walk 270 40
-to 3
+to 3 338 4
 wait 200
 cross 3
 wait 150
-to 4
+to 4 338 8
 wait 200
 walk 480 650
 tap cross
 wait 450
 walk 270 40
-to 3
+to 3 338 16
 wait 200
 cross 3
 field 765
 wait 150
-to 7
+to 7 338 64
 wait 200
 walk 440 650
 tap cross
 wait 450
 walk 270 60
-to 8
+to 8 338 32
 wait 200
 cross 2
 field 762
@@ -392,10 +392,10 @@ wait 150
 cross 3
 field 764
 wait 150
-to 5
+to 6 339 1
 wait 200
 walk 950 660
-to 7
+to 7 339 2
 wait 200
 cross 3
 field 763
@@ -406,7 +406,7 @@ wait 150
 walk -870 330
 tap cross
 wait 450
-to 4
+to 4 339 4
 wait 200
 cross 2
 field 762
