@@ -603,6 +603,7 @@ the ones the story needs in the summary.
    first, and he was out of sight for his whole battle (29).
    It gives back the room it took in the scratchpad too, and the stage's tint. Summons take 0x180 bytes there, and
    after two or three stopped ones the battle wrote over its own flags and stood still (309).
+   Then it reads back the page of pictures that attacks and small spells share, which many effects replace while they run (R38).
 
    **Before each console kit, run all 343 effects once.** An effect that gains C gets further before it stops, and
    can then crash or leave something behind that it didn't before:
