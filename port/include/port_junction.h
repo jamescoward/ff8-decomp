@@ -163,7 +163,7 @@ static void port_junction_draw_spell(const PortJncSpell *s, s32 icon, s32 x, s32
 
 static void port_junction_kinds(const PortJunctionShown *s, s32 first, s32 count, s32 x) {
     s32 i;
-    port_junction_label(x + 32, 7, first ? ICON_JUNCTION_STATUS_ATTACK : ICON_JUNCTION_ELEMENTAL_ATTACK, 1);
+    port_junction_label(x + 31, 7, first ? ICON_JUNCTION_STATUS_ATTACK : ICON_JUNCTION_ELEMENTAL_ATTACK, 1);
     port_junction_label(x + 63, 7, first ? ICON_JUNCTION_STATUS_DEFENSE : ICON_JUNCTION_ELEMENTAL_DEFENSE, 1);
     for (i = 0; i < count; i++) {
         const s32 y = PORT_JNC_HEAD + i * PORT_JNC_LINE;
@@ -179,8 +179,8 @@ static void port_junction_kinds(const PortJunctionShown *s, s32 first, s32 count
                 value = func_801F510C(value);
             }
             if (!first || side || i != PORT_JNC_NO_ATTACK) {
-                port_junction_arrow(x + 17 + side * 31, y + 3, p);
-                port_map_number(x + 25 + side * 31, y + 3, value < 0 ? 0 : value, 3, 1, port_junction_colour(p));
+                port_junction_arrow(x + 16 + side * 32, y + 3, p);
+                port_map_number(x + 24 + side * 32, y + 3, value < 0 ? 0 : value, 3, 1, port_junction_colour(p));
             }
         }
         port_map_flush();
