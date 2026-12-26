@@ -837,6 +837,9 @@ owner approved `undefined-arg=s5` for this function on 2026-12-23.
 
 ## R35. The effects between NEW GAME and the end of the Dollet mission
 
+**Taken (26 December 2026):** the session on the branch `claude/demo-summons` has the three Guardian Forces (116, 185 and 201) and
+the white blocks (R38). Leave these to it, and take any of the others.
+
 The owner wants to show this stretch in late January 2027 (Phase E of `docs/port-plan.md`). It has 57 battles: 10 on the world
 map around Balamb, and the ones that the rooms and their scripts start in the Fire Cavern, the training centre and
 Dollet. These effects can show there, by the monsters' abilities and what the player can have by then, and each
@@ -901,8 +904,12 @@ don't search for the longest by `long picture` alone. Over five seconds no room 
 
 Found on 26 December 2026 with `817b48e`, on the host and in the 3DS program in Azahar. Quezacotl's effect (116) stops at
 `e116_func_801964F4`, which has no C. For the rest of that battle, parts of other effects are solid white or striped squares, where
-there should be a soft shape on nothing. The cause hasn't been looked for. It looks as if they are drawn with other
-textures or palettes than theirs, which 116 may have put in the video memory and would have taken out at its end.
+there should be a soft shape on nothing.
+
+**Solved on the same day.** Attacks, Draw and small spells share one page of pictures, file `0xA3`. Some 140 effects put their own over
+it and read the shared one again at their end, with `func_800B2FF8`. An effect that stops early never gets there, whichever it is. The port
+now does it for such an effect, once the effect's own last read is over, and the battle waits for it (`port_effect_textures` in
+`port/config/patches.txt`). With the fixture below, and 116 still stopping, dust, hits, slashes and Fire look right afterwards.
 
 **On the host**, with this fixture and the lower screen's layout as it is:
 

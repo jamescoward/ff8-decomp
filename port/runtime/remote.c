@@ -7,6 +7,7 @@
  *   run N            go on for N vblanks with the buttons held so far
  *   pad BUTTONS      hold BUTTONS on pad 1, libetc's PAD* bits
  *   touch X Y        hold the stylus at that pixel of the lower screen, 320 by 240; -1 -1 lifts it
+ *   extras WHICH     as --extras (script.c)
  *   hand             say "hand X Y", where the menu's hand points (touch_menu.c)
  *   sight            say "sight KIND STEADY", what can be touched in a battle (port_battle_sight, port_mem.h), and six
  *                    numbers for each area. KIND is -1 without a battle
@@ -106,6 +107,10 @@ static void take_orders(void) {
             touch_y = y;
         } else if (sscanf(line, "read %x %u", &a, &b) == 2) {
             send_ram(a, b);
+        } else if (port_strncmp(line, "extras ", 7) == 0) {
+            if (port_extras_option(line + 7) != 0) {
+                port_fatal("remote: no such %s", line);
+            }
         } else if (port_strcmp(line, "hand") == 0) {
             port_touch_last_hand(&x, &y);
             snprintf(line, sizeof line, "hand %d %d\n", x, y);

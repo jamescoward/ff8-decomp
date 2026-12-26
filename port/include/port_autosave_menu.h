@@ -29,6 +29,7 @@ static s32 port_autosave_title(void) {
     }
     row = port_autosaves && (port_autosave_left || port_autosave_after_defeat()) ? PORT_AUTOSAVE_ROW : 1;
     port_autosave_left = 0;
+    port_autosave_show(0);
     port_autosave_title_came();
     return row;
 }
@@ -51,17 +52,26 @@ static s32 port_autosave_shows(const SaveMenuCtx *ctx) {
     return ctx->titleCursor == PORT_AUTOSAVE_ROW && ctx->isLoading == 1;
 }
 
+/* The colour of the portraits: a memory card's list never fades, so the game draws its portraits as bright as always. */
+static u32 port_autosave_tint(void) {
+    const u32 tint = 0x64808080; /* DrawPortraitNormalTint's */
+    const s32 brightness = g_menuBrightness < ONE ? g_menuBrightness : ONE;
+    u32 faded = tint & COLOUR_WORD_CODE;
+    s32 shift;
+    for (shift = 0; shift < 24; shift += 8) {
+        faded |= ((tint >> shift & 0xFF) * brightness / ONE) << shift;
+    }
+    return faded;
+}
+
 /* The two states. Returns the next one. */
 static s32 port_autosave_update(SaveMenuCtx *ctx, s32 state, s32 repeat, s32 fresh) {
     s32 i;
     if (state == PORT_AUTOSAVE_OPEN) {
         for (i = 0; i < MEMORY_CARD_NUM_BLOCKS; i++) {
-            const PortAutosave *save = i < PORT_AUTOSAVES ? port_autosave_listed(i) : NULL;
-            g_memoryCardBlockStatus[i] = save ? BLOCK_FF8_SAVE : BLOCK_NO_CARD;
-            if (save) {
-                CopyBytes((u8 *)save->game, GetSaveBlockHeader(i), sizeof(SaveBlockHeader));
-            }
+            g_memoryCardBlockStatus[i] = i < port_autosaves ? BLOCK_FF8_SAVE : BLOCK_NO_CARD;
         }
+        port_autosave_show(1);
         ctx->selectedBlock = 0;
         ctx->pageSlide = 0;
         ctx->showProgress = 0;

@@ -93,11 +93,16 @@ int port_boost_open(void);
 int port_effect_monster(void);
 /* Take the character of a limit break out of the pose that the effect would have ended. Returns 0. */
 int port_effect_pose(void);
+/* The effect stopped at a function with no C, and the pictures that attacks share aren't read back yet. */
+extern int port_effect_stopped;
+/* Read them back, once the effect's own last read is over. Returns 1 until they are there. */
+int port_effect_textures(void);
 /* Whether the battle still has something to wait for: 0 after an effect that did it all. */
-#define PORT_EFFECT_HITS()                                                 \
-    (port_effect_cut && ((D_800F16A4->unk0[1] == 0xFE && port_boost_open()) || \
-                         port_effect_hits(D_800F16A4, (void (*)(void *))func_800BFE1C) || port_effect_monster() || \
-                         port_effect_pose()))
+#define PORT_EFFECT_HITS()                                                                              \
+    ((port_effect_stopped && port_effect_textures()) ||                                                 \
+     (port_effect_cut && ((D_800F16A4->unk0[1] == 0xFE && port_boost_open()) ||                         \
+                          port_effect_hits(D_800F16A4, (void (*)(void *))func_800BFE1C) || port_effect_monster() || \
+                          port_effect_pose())))
 
 /* A frame of the scenario's mode is about to start: called at the top of the mode's frame loop
  * (port/config/patches.txt), so the runtime can count the game's frames, which the PS1 and the port
@@ -193,6 +198,19 @@ int port_field_shown(int room, int walks, int no_room, int *again);
 void port_field_left(int room_follows);
 int port_touch_menu_button(void);
 extern int port_map_show_exits;
+
+/* The extras (port/runtime/extras.c), for their page in Config (port_extras.h). Whether it can be opened; the switches, by
+ * number: a name, a line of help, and whether one is on; whether all are as in the original (0), as Enhanced has them (1) or
+ * neither (-1); and that the page is left, so that the settings are written when they have changed. */
+int port_extras_there(void);
+int port_extras_count(void);
+const char *port_extras_name(int i);
+const char *port_extras_help(int i);
+int port_extras_on(int i);
+void port_extras_set(int i, int on);
+int port_extras_all(void);
+void port_extras_set_all(int enhanced);
+void port_extras_keep(void);
 unsigned char *port_place_name(int place);
 
 /* The memory for the lists that both this map and the world's are drawn from. There is only one for the two, since all of

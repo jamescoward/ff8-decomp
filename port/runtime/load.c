@@ -406,6 +406,7 @@ static const void *hits_done[MAX_HITS];
 static unsigned int nhits_done; /* since the action began */
 static uint64_t hits_ours;      /* a bit for each that port_effect_hits did */
 int port_effect_cut; /* the effect ended before its end */
+int port_effect_stopped; /* the pictures it may have replaced aren't back yet */
 /* The effect in memory was cut. In Zell's Duel and Irvine's Shot the battle calls its first function again for each
  * move or shot, which only gives the running effect more to do. After a cut nothing runs, and the battle would wait
  * for the end of it for good. */
@@ -550,6 +551,7 @@ int port_effect_run(int (*run)(void *), void *list) {
 void port_effect_missing(const char *name) {
     if (in_effect) {
         port_log("effect: it calls %s, which has no C yet, and ends there\n", name);
+        port_effect_stopped = 1;
         __builtin_longjmp(effect_out, 1);
     }
 }

@@ -1,0 +1,47 @@
+# The Extras page of Config, by touch and with the buttons: play.py --scenario port/scenarios/menus.txt
+# port/scenarios/extras_touch.route
+extras original
+wait 200
+tap circle
+wait 200
+touch 300 132
+wait 100
+frame config
+touch r
+wait 40
+hand 48 36
+frame original
+# Enhanced, a switch off, and the hand with the buttons.
+touch 285 40
+wait 20
+frame enhanced
+touch 215 72
+wait 20
+hand 48 68
+frame mixed
+tap down
+wait 10
+hand 48 84
+tap left
+wait 10
+tap right
+wait 10
+tap up 2
+wait 10
+hand 48 52
+# Original again, by any part of its word, and back to Config's own page.
+touch 200 40
+wait 20
+hand 48 36
+frame original2
+tap r1
+wait 40
+frame config2
+touch l
+wait 40
+touch back
+wait 100
+frame main
+touch back
+wait 100
+where

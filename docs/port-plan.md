@@ -421,6 +421,10 @@ want it as it was. It is a page of the game's own Config menu, in its style, and
 - A switch that is only there so that the owner can choose between two ways, such as the preview of a card in Triple Triad, doesn't
   belong here. It goes once the choice is made.
 
+So far (26 December 2026): built, with switches for autosaves, the maps of rooms and of the world, and a room's exits ("The Extras page" in `port/README.md`).
+Config had no line left, so it is a second page, behind L and R. Without settings the 3DS starts with Enhanced. What a new player
+gets, or is asked, is still for the owner to decide.
+
 **Autosave** comes straight after the touch menus (the owner's idea, 25 December 2026), before the smoother battles
 below, as it is small and helps testing too: after a crash on the console little is lost.
 
@@ -433,7 +437,7 @@ below, as it is small and helps testing too: after a crash on the console little
 - Write in the background, so that walking into a room doesn't stutter, and never leave half a file behind.
 - It can be switched off, and is off in the comparisons with the PS1.
 
-So far (26 December 2026): built, but for its switch, which comes with the Extras page ("Autosaves" in `port/README.md`). What came
+So far (26 December 2026): built ("Autosaves" in `port/README.md`). What came
 out of the questions above:
 
 - A save has all of `g_gameState`. That includes a running countdown and where it shows. It doesn't have the music, the sounds that
@@ -599,6 +603,7 @@ the ones the story needs in the summary.
    first, and he was out of sight for his whole battle (29).
    It gives back the room it took in the scratchpad too, and the stage's tint. Summons take 0x180 bytes there, and
    after two or three stopped ones the battle wrote over its own flags and stood still (309).
+   Then it reads back the page of pictures that attacks and small spells share, which many effects replace while they run (R38).
 
    **Before each console kit, run all 343 effects once.** An effect that gains C gets further before it stops, and
    can then crash or leave something behind that it didn't before:

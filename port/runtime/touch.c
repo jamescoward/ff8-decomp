@@ -305,7 +305,7 @@ int port_touch_menu_button(void) {
 
 /* --- the room's map ------------------------------------------------------------------------------- */
 
-int port_map_show_exits = 1;
+int port_map_on, port_map_show_exits;
 static int map_room = -1, map_again;
 
 int port_map_shows(void) {
@@ -336,7 +336,7 @@ void *port_map_list_memory(void) {
 /* Once it is there it stays while a scene plays, and goes for a movie, as it does for a battle and the world map. */
 int port_field_shown(int room, int walks, int no_room, int *again) {
     static int new_room = -1, walked, waited;
-    if (!port_touch_on || no_room) {
+    if (!port_touch_on || !port_map_on || no_room) {
         port_bottom.field = 0;
         return 0;
     }
