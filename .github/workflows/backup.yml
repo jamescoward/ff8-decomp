@@ -52,6 +52,12 @@ jobs:
             aws s3 cp --only-show-errors --endpoint-url "$ENDPOINT" "$file" "s3://$BUCKET/$name"
             aws s3 cp --only-show-errors --endpoint-url "$ENDPOINT" "s3://$BUCKET/$name" "check/$name"
             cmp "$file" "check/$name"
-            git clone -q --mirror "check/$name" "check/$name.git"
-            git -C "check/$name.git" fsck --connectivity-only
+            # Restored under another name: git would take NAME.bundle.git for the file NAME.bundle.
+            repo=${name%-????-??-??.bundle}
+            git clone -q --mirror "check/$name" "restored/$repo"
+            git -C "restored/$repo" fsck --connectivity-only
+            git -C "$repo.git" for-each-ref > refs
+            test -s refs
+            git -C "restored/$repo" for-each-ref | cmp - refs
+            echo "$name: $(wc -l < refs) branches, tags and pull requests"
           done
