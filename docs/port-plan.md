@@ -492,9 +492,9 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    using them: don't redesign a screen before then. These have sessions of their own, so the two tracks leave
    them alone.
 
-   After the menus, in this order (the owner, 25 December 2026): Triple Triad, the room map, autosave, the stats on
-   the top screen of the junction menu, and then the battle model in the status menu and at the junk shop. Each is
-   described further down. The demo doesn't wait for the last two. Faults found on the console come before all of these.
+   After the menus, in this order (the owner, 25 December 2026): Triple Triad, the room map, battles by touch (put
+   here on 26 December), autosave, the stats on the top screen of the junction menu, and then the battle model in the status
+   menu and at the junk shop. Battles are described in `docs/touch-ui-research.md` (decision 3), the others further down. The demo doesn't wait for the last two. Faults found on the console come before all of these.
 
    So far (24 December): the main menu is on the lower screen, with the room dimmed on the upper one. Its lines and
    party members answer to the stylus, and Back and Log are on the screen ("The menu on the lower screen" in

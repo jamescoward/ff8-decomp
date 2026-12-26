@@ -277,7 +277,11 @@ Decided by the owner on 24 December 2026:
 
 1. **The stylus for menus.** The game's own menus stay as they are, with their small rows.
 2. **All the menus first, then play.** That is steps 1 to 3 above.
-3. **Battle starts with the game's own windows** at the bottom. New large buttons can come later.
+3. **Battle starts with the game's own windows** at the bottom. New large buttons can come later. The party's names, HP and ATB
+   gauges go there with the commands, so that the upper screen shows only the fight. What belongs to a place in the
+   scene stays on top: damage numbers, the pointer over a target and the names of attacks. The timed moves (Squall's trigger,
+   Renzokuken, boosting a Guardian Force) stay on the buttons and the upper screen. Battles come straight after the
+   room map, whose UI layers they need (decided by the owner on 26 December 2026).
 4. **Going back** is a Back button on the screen, and B. This needs a change of buttons: PSY-Z's `3ds_input.c` maps them by
    position, so B is Cross, which confirms in FF8's menus, and X is Triangle, which goes back. In the menus A
    confirms and B goes back (decided by the owner on 24 December 2026). The prototype has to make sure
