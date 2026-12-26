@@ -3,12 +3,60 @@
  * @brief Sticky Web
  */
 #include "common.h"
-#include "battle/bc_object10.h"
+#include "effect.h"
 #include "battle/bc_object11.h"
 #include "effect/gte_func_801A00DC.h"
 #include "effect/gte_func_801A0774.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/inline_c.h"
+#include "effect/effect_153.h"
+
+#define D_801CFF40_COUNT 100
+#define D_801BEF30_COUNT 100
+#define D_801BEF10_COUNT 1
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad4[0x14];
+} D_801CFF40_Entry;
+
+extern D_801CFF40_Entry D_801CFF40[D_801CFF40_COUNT];
+
+extern func_800B2A84_List D_801BFD40;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+    /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
+} D_801BEF30_Node;
+
+extern D_801BEF30_Node D_801BEF30[D_801BEF30_COUNT];
+
+extern func_800B2A84_List D_801BEF20;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} D_801BEF10_Node;
+
+extern D_801BEF10_Node D_801BEF10[D_801BEF10_COUNT];
+
+extern s32 D_801BEF08;
+extern s32 D_801BEF04;
+extern EffectAnimSet *D_801BEF00;
+extern u8 D_801A3804[];
+extern u8 D_801A35B0[];
+
+s32 func_801A352C(D_801BEF10_Node *arg0);
+s32 func_801A31AC(D_801BEF30_Node *arg0);
 
 static void func_801A00F4(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
 
@@ -84,7 +132,27 @@ s32 func_801A195C(EffectMesh *arg0, func_801A1DC8_arg0 *arg1, u32 *arg2, s32 arg
 static void func_801A0BDC(func_801A1DC8_arg0 *arg0);
 POLY_FT3 *func_801A11C4(func_801A1DC8_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 
-INCLUDE_ASM("asm/ovl/effect_153/nonmatchings/effect_153", func_801A0000);
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    D_801BEF10_Node *task;
+    D_801BEF30_Node *node;
+    s32 i;
+
+    D_801BEF00 = arg0;
+    D_801BEF04 = arg0->anims->parts->half[0].unk0;
+    D_801BEF08 = arg0->slot;
+    func_800B2A00(&D_801BEF20, D_801BEF10, sizeof(D_801BEF10_Node), D_801BEF10_COUNT);
+    task = func_800B2A84(&D_801BEF20, func_801A352C);
+    task->unkC = 0;
+    func_800B2A00(&D_801BFD40, D_801BEF30, sizeof(D_801BEF30_Node), D_801BEF30_COUNT);
+    node = func_800B2A84(&D_801BFD40, func_801A31AC);
+    node->unkC = 0;
+    for (i = 0; i < D_801CFF40_COUNT; i++) {
+        D_801CFF40[i].unk0 = 0;
+    }
+    func_800C3BE0(D_801A35B0);
+    func_800BB084(D_801A3804);
+    return &D_801BEF20;
+}
 
 static void func_801A00F4(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2) {
     arg2->vx = arg0->vy * arg1->vz - arg1->vy * arg0->vz;
