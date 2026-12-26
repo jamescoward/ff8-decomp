@@ -573,8 +573,8 @@ Until then: a person or a one-off session writes them, as for R2.
 
 `func_800B3534` (`src/battle/bc_object9.c`) can't be written in C at all: it clears memory from its
 argument up to the stack pointer. The battle calls it on `0x801A0000` before it loads an effect
-there. The port replaces it (`port/config/overrides.txt`, `port/runtime/kernel.c`) and clears up to
-where the PS1's stack starts.
+there. The port replaces it (`port/config/overrides.txt`, `port/runtime/kernel.c`) and clears as far
+as the PS1 does, whose stack pointer is `0x801FFEE0` in that call.
 
 ## R26. `func_800DCC08` leaves RGBC different
 
