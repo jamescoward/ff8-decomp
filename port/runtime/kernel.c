@@ -16,9 +16,10 @@ void fli_func_800982D8(void) {}
 
 /* battle's func_800B3534 (src/battle/bc_object9.c) clears memory from dst up to the stack pointer, 16
  * bytes at a time. The battle calls it on 0x801A0000 before it loads an effect there. The port's stack
- * is the host's, so this one clears up to the memory the PS1's stack has. */
+ * is the host's, so this one clears as far as the PS1 does in that call, where the stack pointer is 0x801FFEE0. A
+ * summon's effect is copied down by 0x10000 with what follows it, and Shiva's uses some of that without setting it. */
 void bat_func_800B3534(void *dst) {
-    unsigned char *end = psx_ram + 0x1F8000;
+    unsigned char *end = psx_ram + 0x1FFEC0;
     if ((unsigned char *)dst < end) {
         port_zero(dst, (size_t)(end - (unsigned char *)dst));
     }
