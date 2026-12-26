@@ -297,6 +297,27 @@ src/menu/menugf/menugf.c | if (inputNew & PADL1) { | if (inputNew & port_touch_s
 src/menu/menusts/menusts.c | if (inputNew & PADL1) { | if (inputNew & port_touch_sides(PADL1)) { | 2
 src/menu/menujnc2/menujnc2.c | if (inputNew & PADL1) { | if (inputNew & port_touch_sides(PADL1)) { | 2
 src/menu/menumgc/menumgc.c | if (inputNew & PADL1) { | if (inputNew & port_touch_sides(PADL1)) { | 4
+# Square there, on the lower screen's strip: it takes away what the pointer is at, and tells what a Guardian Force has learned.
+src/menu/menujnc2/menujnc2.c |             if (inputNew & PADRleft) {\n                s32 e5 |             if (port_junction_remove_ability(ctx, inputNew) & PADRleft) {\n                s32 e5 | 1
+src/menu/menujnc2/menujnc2.c |                 if (inputNew & PADRleft) {\n                    ctx->statScale = 0x1000;\n |                 if (port_junction_remove_spell(ctx, inputNew) & PADRleft) {\n                    ctx->statScale = 0x1000;\n | 1
+src/menu/menujnc2/menujnc2.c |             } else if (inputNew & PADRleft) {\n                if (ctx->statSlot < |             } else if (port_junction_info(ctx, inputNew) & PADRleft) {\n                if (ctx->statSlot < | 1
+# The spells there, with the best for the stat first when the extra for that is on: which one a place in the list has.
+src/menu/menujnc2/menujnc2.c |             ctx->dataPtr2 = buildMagicAvailMask(ctx->charIdx, ctx->unk58);\n |             ctx->dataPtr2 = buildMagicAvailMask(ctx->charIdx, ctx->unk58);\n            port_junction_sort(ctx);\n | 4
+src/menu/menujnc2/menujnc2.c | .magic[ctx->unk50] | .magic[port_junction_at(ctx->unk50)] | 5
+src/menu/menujnc2/menujnc2.c | 1 << ctx->unk50 | 1 << port_junction_at(ctx->unk50) | 4
+src/menu/menujnc2/menujnc2.c |     slot = col * 4 + row;\n    magicId = |     slot = port_junction_at(col * 4 + row);\n    magicId = | 1
+# The stylus on the slots for spells, whose columns scroll.
+src/menu/menujnc2/menujnc2.c |             ctx->itemPtr = renderInnerPanel(0x26);\n            ctx->statScale += 0x100;\n |             ctx->itemPtr = renderInnerPanel(0x26);\n            port_junction_touch(ctx, &inputRepeat, &inputNew);\n            ctx->statScale += 0x100;\n | 1
+src/menu/menujnc2/menujnc2.c |         case 0x3B:\n        {\n            s32 col; s32 grp; s32 slot; s32 tmp;\n |         case 0x3B:\n        {\n            s32 col; s32 grp; s32 slot; s32 tmp;\n            port_junction_touch(ctx, &inputRepeat, &inputNew);\n | 1
+src/menu/menujnc2/menujnc2.c |             fr = func_801F6768(inputRepeat, ctx->unk5F, ctx->unk5E);\n |             port_junction_touch_ability(ctx, &inputRepeat, &inputNew);\n            fr = func_801F6768(inputRepeat, ctx->unk5F, ctx->unk5E);\n | 1
+src/menu/menujnc2/menujnc2.c |             ctx->itemPtr = getAbilityNamePtr(ctx->unk56, ctx->statByte[ctx->unk56]);\n            if (ctx->unk57 >= 0xC) {\n |             port_junction_touch_ability(ctx, &inputRepeat, &inputNew);\n            ctx->itemPtr = getAbilityNamePtr(ctx->unk56, ctx->statByte[ctx->unk56]);\n            if (ctx->unk57 >= 0xC) {\n | 1
+# A tap anywhere closes the window with what a Guardian Force has learned.
+src/menu/menujnc2/menujnc2.c |             ctx->unk64 += 0xAA;\n |             ctx->unk64 += 0xAA;\n            inputNew += port_junction_tapped(inputNew);\n | 1
+# The upper screen beside the junction menu: what is shown there, when it is drawn, and when the game has worked its numbers out.
+src/menu/menujnc2/menujnc2.c | #include "render.h"\n\n | #include "render.h"\n#include "port_junction.h"\n\n | 1
+src/menu/menujnc2/menujnc2.c |     setMenuBrightness(ctx->unk3A);\n |     setMenuBrightness(ctx->unk3A);\n    port_junction_draw(ctx);\n | 1
+src/menu/menujnc2/menujnc2.c |     CopyBytes((u8 *)&g_battleChars, (u8 *)&g_junctionPreview, sizeof(BattleCharData));\n |     CopyBytes((u8 *)&g_battleChars, (u8 *)&g_junctionPreview, sizeof(BattleCharData));\n    port_junction_worked_out(charIdx);\n | 1
+src/menu/menujnc2/menujnc2.c |     syncCharacterHp(charIdx);\n    func_801F5190(charIdx);\n |     syncCharacterHp(charIdx);\n    func_801F5190(charIdx);\n    port_junction_worked_out(charIdx);\n | 1
 src/menu/menujnc2/menujnc2.c | if (inputRepeat & PADL1) { | if (inputRepeat & port_touch_sides(PADL1)) { | 1
 src/menu/menumgc/menumgc.c | if (inputRepeat & PADL1) { | if (inputRepeat & port_touch_sides(PADL1)) { | 4
 src/menu/menumgc/menumgc.c | if (inputRepeat & (PADL1 | if (inputRepeat & port_touch_sides(PADL1 | 3

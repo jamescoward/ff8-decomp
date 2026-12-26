@@ -12,6 +12,8 @@
  *   sight            say "sight KIND STEADY", what can be touched in a battle (port_battle_sight, port_mem.h), and six
  *                    numbers for each area. KIND is -1 without a battle
  *   read ADDR LEN    say LEN bytes of the PS1's main RAM at ADDR, in hexadecimal on one line
+ *   upper            the same for what a menu has on the upper screen beside its own picture on the lower one
+ *   told             the numbers that this was drawn from (port_upper_tell, port_mem.h): "told" and then all of them
  *   lower            the same for the lower screen's map, as the 3DS would show it. The first time there is none yet:
  *                    from then on it is drawn, a few pictures later
  *   frame            say "frame WIDTH HEIGHT", and then the frame shown, 3 bytes for each pixel
@@ -64,9 +66,11 @@ static void send_ram(unsigned int addr, unsigned int len) {
     link->send(text, n);
 }
 
-static void send_frame(int lower) {
-    int w = PORT_BOTTOM_W, h = PORT_BOTTOM_H;
-    unsigned char *rgb = lower ? plat_lower_picture() : Psyz_VideoAllocCapturedFrame(&w, &h);
+enum { DISPLAY, LOWER, UPPER };
+
+static void send_frame(int which) {
+    int w = which == UPPER ? PORT_UPPER_W : PORT_BOTTOM_W, h = which == UPPER ? PORT_UPPER_H : PORT_BOTTOM_H;
+    unsigned char *rgb = which == UPPER ? plat_upper_picture() : which == LOWER ? plat_lower_picture() : Psyz_VideoAllocCapturedFrame(&w, &h);
     char text[32];
     snprintf(text, sizeof text, "frame %d %d\n", rgb ? w : 0, rgb ? h : 0);
     say(text);
@@ -74,6 +78,18 @@ static void send_frame(int lower) {
         link->send(rgb, (size_t)w * h * 3);
         free(rgb);
     }
+}
+
+static void send_told(void) {
+    char text[16];
+    const int *words;
+    int i, count = port_upper_told(&words);
+    say("told");
+    for (i = 0; i < count; i++) {
+        snprintf(text, sizeof text, " %d", words[i]);
+        say(text);
+    }
+    say("\n");
 }
 
 static void send_sight(void) {
@@ -115,12 +131,16 @@ static void take_orders(void) {
             port_touch_last_hand(&x, &y);
             snprintf(line, sizeof line, "hand %d %d\n", x, y);
             say(line);
+        } else if (port_strcmp(line, "told") == 0) {
+            send_told();
         } else if (port_strcmp(line, "sight") == 0) {
             send_sight();
         } else if (port_strcmp(line, "frame") == 0) {
-            send_frame(0);
+            send_frame(DISPLAY);
         } else if (port_strcmp(line, "lower") == 0) {
-            send_frame(1);
+            send_frame(LOWER);
+        } else if (port_strcmp(line, "upper") == 0) {
+            send_frame(UPPER);
         } else {
             port_fatal("remote: can't use %s", line);
         }

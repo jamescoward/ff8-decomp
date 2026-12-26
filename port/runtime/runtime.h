@@ -288,6 +288,8 @@ enum {
     PORT_BUTTON_MENU,
     PORT_BUTTON_NEXT,
     PORT_BUTTON_ESCAPE,
+    PORT_BUTTON_REMOVE,
+    PORT_BUTTON_INFO,
     PORT_BUTTON_LOG,
     PORT_BUTTON_COUNT
 };
@@ -298,6 +300,7 @@ typedef struct {
     int menu;    /* the game's menu, and Back */
     int title;   /* the title's lines in a layer, while its picture is on the upper screen */
     int sides;   /* the arrows that press L and R, where the menu uses those */
+    int square;  /* or the button for what Square does there (PORT_SQUARE_REMOVE and so on, port_mem.h) */
     int cards;   /* the menu is a game of Triple Triad */
     int rules;   /* and it would show the rules: the button for them */
     int place;   /* and a card lies on a square, until it is placed: the button for that */
@@ -311,6 +314,7 @@ typedef struct {
     int results; /* the menu is what a battle brought, where a tap goes on, without Back */
     int styled;  /* the game has drawn the buttons (port_bottom_strip) */
     int failed;  /* the last autosave couldn't be written: the port says so for a while */
+    int above;   /* the upper screen has the third layer over the room that it keeps */
     int log;     /* the log and the statistics in place of all that, until Log is touched again */
     int pressed; /* the button under the stylus, or -1 */
 } PortBottom;
@@ -330,6 +334,10 @@ int port_bottom_button_x(int button, int *width);
 void port_touch_vsync(int held, int x, int y);
 /* Say that an autosave couldn't be written. */
 void port_touch_say_failed(void);
+/* Whether the screen asks for Square, and what for, in place of what port_touch_square told. */
+void port_touch_square_shows(int what);
+/* That once, after a tap on its button. */
+int port_touch_square_pressed(void);
 /* L1 or R1 once after a tap on its arrow, else 0. */
 int port_touch_side_pressed(void);
 /* Whether a swipe that starts at that place of the menu's picture turns a page. */
@@ -350,6 +358,12 @@ int plat_layer_there(void);
  * this only, from the first call on. The caller frees it. */
 unsigned char *plat_lower_picture(void);
 void plat_lower_always(void);
+/* Another picture of a menu begins (port_upper_show, port_mem.h). */
+void port_upper_frame(void);
+/* What port_upper_tell told last. Returns how many, 0 without a layer. */
+int port_upper_told(const int **words);
+/* The same for the third layer, on the upper screen (port_upper_show, port_mem.h). It is black around it. */
+unsigned char *plat_upper_picture(void);
 /* The extra for the map of a room and of the world. */
 extern int port_map_on;
 /* Whether the map shows now. */

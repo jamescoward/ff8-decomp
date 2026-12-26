@@ -24,6 +24,7 @@ enum { UP = 0x1000, RIGHT = 0x2000, DOWN = 0x4000, LEFT = 0x8000, CROSS = 0x40, 
 #define LABEL_LEFT 6
 #define MAX_LABELS 35
 #define MAX_PLACES 8
+#define MAX_AREAS 16
 #define PLACE_W 60 /* how far a choice reaches when no other is beside it */
 /* The hand's picture is this far left of its place, on the window's frame. */
 #define HAND_W 26
@@ -80,7 +81,12 @@ static struct {
     int first_value, last_value; /* where those are, from the hand */
     int number;                  /* one is being chosen with the d-pad, and there is no hand */
     int skip;
+    int nareas;
+    struct {
+        int number, x, y, w, h;
+    } areas[MAX_AREAS];
     int sides; /* the screen has asked for L */
+    int square; /* and what Square does there */
     int claimed;
 } seen, shown; /* the picture on the way, and the last whole one */
 
@@ -119,6 +125,43 @@ static struct {
 int port_touch_sides(int buttons) {
     seen.sides = 1;
     return buttons;
+}
+
+/* Which area the stylus is on in this picture. */
+static int area_hit, area_touch;
+
+void port_touch_area(int number, int x, int y, int w, int h) {
+    if (seen.nareas < MAX_AREAS) {
+        seen.areas[seen.nareas].number = number;
+        seen.areas[seen.nareas].x = x;
+        seen.areas[seen.nareas].y = y;
+        seen.areas[seen.nareas].w = w;
+        seen.areas[seen.nareas++].h = h;
+    }
+}
+
+int port_touch_area_hit(int *touch) {
+    *touch = area_touch;
+    return area_touch == PORT_TOUCH_NONE ? -1 : area_hit;
+}
+
+static int find_area(int x, int y) {
+    int i;
+    for (i = 0; i < shown.nareas; i++) {
+        if (x >= shown.areas[i].x && x < shown.areas[i].x + shown.areas[i].w && y >= shown.areas[i].y && y < shown.areas[i].y + shown.areas[i].h) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static int square; /* its button was tapped */
+
+int port_touch_square(int what) {
+    const int pressed = what == square ? 0x0080 : 0;
+    seen.square = what ? what : seen.square;
+    square = PORT_SQUARE_NOTHING;
+    return what ? pressed : 0;
 }
 
 void port_touch_claim(void) {
@@ -584,6 +627,12 @@ static int decide(int buttons) {
     if (touch == PORT_TOUCH_HELD && refused && abs(x - refused_x) < 4 && abs(y - refused_y) < 4) {
         return 0;
     }
+    if (touch != PORT_TOUCH_NONE && find_area(x, y) >= 0) {
+        area_hit = shown.areas[find_area(x, y)].number;
+        area_touch = touch;
+        goal.on = 0;
+        return 0;
+    }
     way = touch != PORT_TOUCH_NONE ? page_arrow(x, y) : 0;
     if (way) {
         goal.on = 0;
@@ -617,9 +666,13 @@ int port_touch_went_back(void) {
 
 void port_touch_menu_frame(unsigned short *repeat, unsigned short *fresh) {
     int press = port_touch_back();
+    port_upper_frame();
     went_back = press;
     without_sides = seen.sides ? 0 : without_sides + 1;
-    port_bottom.sides = without_sides < SIDES_FRAMES;
+    port_bottom.sides = without_sides < SIDES_FRAMES && !seen.square;
+    port_touch_square_shows(seen.square);
+    area_touch = PORT_TOUCH_NONE;
+    square = port_touch_square_pressed();
     press |= port_touch_side_pressed();
     shown = seen;
     want.on = 0;

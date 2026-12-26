@@ -18,7 +18,7 @@ The lines:
     tap BUTTONS [N]     press and let go, N times
     touch X Y [X Y]     tap the menu on the lower screen there, in the game's own pixels, 384 by 216. With a second
                         place, the stylus goes there before it is lifted
-    touch back|l|r|rules|menu|log
+    touch back|l|r|rules|menu|log|remove|info
                         tap that button below it
     hand [X Y]          fail unless the menu's hand points there, as func_801F0954 is told. Alone, print the place
     talk N [FIELD|NAME] tap Cross up to N times, but stop when the field or the mode changes, or only once that
@@ -32,6 +32,9 @@ The lines:
                         that, and fail when it ends differently. Frames of its main moments go to DIR
     cards random N [SEED]
                         touch at random N times in games of cards, as somebody would who doesn't know them
+    junction N [SEED]   in the junction menu, change N things at random by touch: spells, Guardian Forces, abilities, the automatic
+                        choice, taking it all off, and the member. What the upper screen said it would become must be what it is then,
+                        in every number, and after leaving the menu what the game has for the battle
     battle ORDER...     from the start of a battle, win it with the stylus alone, as its windows on the lower screen allow:
                         these orders in turn, whoever is ready, and an attack from who can't: attack, magic, gf, item,
                         draw (to stock), cast (a drawn spell), limit. Fails when the game was given anything else. Its
@@ -74,6 +77,7 @@ The lines:
     where               print the field, the player's place, the exits and lines, and the actors
     lower NAME          write the room's map on the 3DS's lower screen to DIR/NAME.lower.ppm, 8 vblanks later. With
                         --azahar the same as frame
+    upper NAME          the same for what a menu shows on the upper screen, to DIR/NAME.upper.ppm
     frame NAME          write the frame shown to DIR/NAME.ppm, and with --azahar both screens to DIR/NAME.window.png
 
 The program's log goes to DIR/log, and its memory cards are DIR/bu00 and DIR/bu10. --card copies DIR's saves
@@ -126,6 +130,7 @@ CONTEXT_CONTROL_OFF = 0x15  # unk015. userControlOff can stay set when the playe
 TITLE_FIELD = 75  # the intro and Game Over
 PARTY, PARTY_LOCK, BATTLE_PARTY = 0xAF4, 0xD22, 0xD38  # in g_gameState (include/gamestate.h)
 GAME_STATE_SIZE = 0x13A0  # of g_gameState
+BATTLE_CHAR_SIZE = 0x1D0  # g_battleChars (include/battle.h)
 ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
 CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
 POTION, PHOENIX_DOWN, G_RETURNER = 1, 7, 39
@@ -429,13 +434,13 @@ class Game:
         if self.window:
             self.window(os.path.join(self.out, name + ".window.png"))
 
-    def lower(self, name):
+    def lower(self, name, which="lower"):
         if self.window:
             return self.frame(name)
-        self.order("lower")  # which has it drawn from here on
+        self.order(which)  # which has it drawn from here on
         self.answers.read(3 * operator.mul(*map(int, self.answer().split()[1:3])))
         self.run(8)
-        self.save_picture("lower", name + ".lower")
+        self.save_picture(which, name + "." + which)
 
     def save_picture(self, order, name):
         self.order(order)
@@ -907,6 +912,307 @@ def fight(game, times, other="none", flee=False):
     raise Stop("the battle isn't over")
 
 
+STATS, SLOTS, KINDS = 9, 10, 21  # port_junction.h
+JUNCTION_WORDS = 4 + 4 * (STATS + SLOTS) + 2 * STATS + 4 * KINDS
+
+
+class Junction:
+    """What the upper screen shows beside the junction menu (PortJunctionShown in port/include/port_junction.h)."""
+
+    def __init__(self, game):
+        game.order("told")
+        w = list(map(int, game.answer().split()[1:]))
+        if not w:
+            raise Stop("nothing on the upper screen")
+        self.character, self.level, self.hp = w[1:4]
+        self.spells = [tuple(w[4 + 4 * i:8 + 4 * i]) for i in range(STATS + SLOTS)]  # open, now, then, how many
+        pairs = w[4 + 4 * (STATS + SLOTS):JUNCTION_WORDS]
+        self.now, self.then = pairs[::2], pairs[1::2]
+        self.state, self.stat, self.spell, self.gf, self.page = w[JUNCTION_WORDS:JUNCTION_WORDS + 5]
+        self.order = w[JUNCTION_WORDS + 5:]
+
+    def became(self, before):
+        """Fail unless this has all that the one before said would come, and says nothing more."""
+        ways = [("shown before", before.then, self.now), ("shown now", self.now, self.then),
+                ("a spell before", [s[2] for s in before.spells], [s[1] for s in self.spells])]
+        for what, want, got in ways:
+            if want != got:
+                raise Stop("the numbers differ from what was %s: %s" % (what, [(i, a, b) for i, (a, b) in enumerate(zip(want, got)) if a != b]))
+
+
+class JunctionPlayer:
+    TOP = [(75, 19), (118, 19), (155, 19), (205, 19)]  # Junction, Off, Auto, Ability
+
+    def __init__(self, game, seed):
+        self.game, self.rng, self.counts, self.changed = game, random.Random(seed), {}, 0
+        game.lower("junction", "upper")  # which has it drawn from here on
+
+    def now(self):
+        return Junction(self.game)
+
+    def tap(self, x, y, wait=24):
+        self.game.touch((x, y))
+        self.game.run(wait)
+
+    def until(self, states, vblanks=200):
+        for _ in range(vblanks // 4):
+            now = self.now()
+            if now.state in states:
+                return now
+            if now.state == 0x2C:  # leaving with less HP than the character had: keep the changes, or undo them
+                x, y = self.game.hand()
+                yes = self.rng.randrange(2)
+                self.tap(x + 10, y + 6 - (13 if yes else 0), 60)
+                self.counts["kept with less HP" if yes else "undone"] = self.counts.get("kept with less HP" if yes else "undone", 0) + 1
+            self.game.run(4)
+        raise Stop("the junction menu is in state %#x, not in %s" % (now.state, [hex(s) for s in states]))
+
+    def top(self):
+        """Back to the first line, which may lead through what the game wants to be asked next."""
+        for _ in range(12):
+            now = self.until((0x3, 0xB, 0xF, 0x18, 0x1C, 0x26, 0x29, 0x34, 0x3B))
+            if now.state == 3:
+                return now
+            self.game.touch((50, 228))
+            self.game.run(30)
+        raise Stop("Back doesn't lead to the first line")
+
+    def stock(self, who):
+        raw = self.game.read(self.game.at["g_gameState"] + CHARACTERS + CHARACTER_SIZE * who + 0x10, "64B")
+        return [raw[i] if raw[i + 1] else 0 for i in range(0, 64, 2)]
+
+    def pointed(self, x, y):
+        """What is shown with the stylus held there."""
+        self.game.order("touch %d %d" % (x * 5 // 6, y))
+        self.game.hold(0, 16)
+        return self.now()
+
+    def lift(self, wait=30):
+        self.game.order("touch -1 -1")
+        self.game.hold(0, wait)
+
+    def check(self, kind, before, after):
+        after.became(before)
+        self.changed += before.now != after.now
+        self.counts[kind] = self.counts.get(kind, 0) + 1
+
+    def member(self):
+        before = self.top()
+        self.game.touch((self.rng.choice((156, 219)), 228))
+        self.game.run(60)
+        after = self.until((3,))
+        if self.game.members > 1 and after.character == before.character:
+            raise Stop("the arrow doesn't lead to another member")
+        if after.now != after.then:
+            raise Stop("a change is shown for another member before anything is pointed at")
+        self.counts["member"] = self.counts.get("member", 0) + 1
+
+    def force(self):
+        if self.top().state != 3:
+            return
+        self.tap(*self.TOP[0])
+        self.until((0x26,))
+        self.tap(155, 19)
+        self.until((0x29,))
+        for _ in range(self.rng.randrange(4)):
+            self.game.touch((366 - 14, 118))  # the arrow
+            self.game.run(30)
+        for _ in range(self.rng.randrange(1, 4)):
+            row = self.rng.randrange(4)
+            before = self.pointed(250, 70 + 13 * row)
+            self.lift(6)
+            now = self.now()
+            if now.state == 0x44:  # it is somebody else's
+                self.tap(250, 70)
+                now = self.until((0x29,))
+                if now.now != before.now:
+                    raise Stop("a Guardian Force of somebody else's changed something")
+            else:
+                self.game.run(24)
+                off = self.pointed(20, 40)  # nowhere: the hand stays, and points at taking it off, or on again
+                self.lift()
+                self.changed += before.now != off.now
+                for want, got in ((before.then, off.now), ([s[2] for s in before.spells], [s[1] for s in off.spells])):
+                    if want != got:
+                        raise Stop("a Guardian Force does something else than was shown: %s" % [(i, a, b) for i, (a, b) in enumerate(zip(want, got)) if a != b])
+                self.counts["force"] = self.counts.get("force", 0) + 1
+
+    def magic(self):
+        self.top()
+        self.tap(*self.TOP[0])
+        self.until((0x26,))
+        self.tap(192, 19)
+        if self.now().state == 0x26:
+            return  # nothing has been opened
+        for _ in range(self.rng.randrange(1, 5)):
+            self.until((0x34,))
+            column = self.rng.choice((0, 1, 2, 2, 3, 3))
+            if column < 2:
+                now = self.now()
+                page = min(now.stat // 5, 2)
+                if page != column:  # by the names above, or by the icons beside the stats
+                    if page == 2 and self.rng.randrange(2):
+                        self.tap((294, 330)[column], 152, 90)
+                    else:
+                        self.tap((50, 120)[[c for c in (0, 1, 2) if c != page].index(column)], 132, 90)
+                    if self.now().stat // 5 != column:
+                        raise Stop("column %d doesn't come" % column)
+                row, x = self.rng.randrange(5), 80
+            else:
+                now = self.now()
+                if now.stat // 5 < 2:
+                    self.tap(120, 132, 90)
+                row, x = self.rng.randrange(1 if column == 3 else 0, 5), 80 if column == 2 else 230
+            before = self.pointed(x, 155 + 13 * row)
+            if before.now != before.then:
+                raise Stop("a change is shown before a spell is pointed at")
+            self.lift()
+            now = self.now()
+            if now.state == 0x34:
+                continue  # it isn't open
+            if column < 4 and now.stat != column * 5 + row:
+                raise Stop("the hand is at slot %d, not %d" % (now.stat, column * 5 + row))
+            if self.rng.randrange(6) == 0:
+                self.game.touch((50, 228))
+                self.game.run(24)
+                if self.rng.randrange(2) and self.until((0x34,)).now != before.now:
+                    raise Stop("going back changed something")
+                continue
+            for _ in range(self.rng.randrange(8)):
+                self.game.touch((186, 116) if self.rng.randrange(3) else (86, 116))
+                self.game.run(24)
+            self.until((0x3B,))
+            row = self.rng.randrange(4)
+            before = self.pointed(120, 70 + 13 * row)
+            place = before.order[before.spell]
+            if before.spell % 4 != row:
+                raise Stop("the hand is at spell %d, not %d" % (before.spell, row))
+            spell = self.stock(before.character)[place]
+            same = any(s[1] == spell and s[2] == 0 for s in before.spells)
+            self.lift()
+            after = self.now()
+            if after.state == 0x3B:
+                if after.now != before.now:
+                    raise Stop("a spell that doesn't go there changed something")
+                self.game.touch((50, 228))
+                self.game.run(30)
+                continue
+            # the spell that is there already comes off, though the menu shows what it does while it is there
+            if [s[1] for s in before.spells] == [s[2] for s in before.spells]:
+                self.counts["off again"] = self.counts.get("off again", 0) + 1
+                if spell in [s[1] for s in after.spells]:
+                    raise Stop("the spell is still there")
+                continue
+            self.check("moved" if same else "spell", before, after)
+            if self.rng.randrange(5) == 0:
+                self.game.touch((187, 228))  # Remove
+                self.game.run(24)
+                after = self.now()
+                if spell in [s[1] for s in after.spells]:
+                    raise Stop("Remove left the spell there")
+                self.counts["remove"] = self.counts.get("remove", 0) + 1
+
+    def auto(self):
+        self.top()
+        self.tap(*self.TOP[2])
+        if self.now().state == 3:
+            return
+        self.until((0xB,))
+        self.tap(self.rng.choice((136, 170, 203)), 19, 60)
+        now = self.until((3, 0xB, 0x18))
+        if now.now != now.then:
+            raise Stop("the automatic choice is shown as a change")
+        self.counts["auto"] = self.counts.get("auto", 0) + 1
+
+    def off(self):
+        self.top()
+        self.tap(*self.TOP[1])
+        now = self.now()
+        if now.state == 3:
+            return
+        everything = self.rng.randrange(3) == 0
+        self.until((0xF,))
+        self.tap(158 if everything else 128, 19, 50)
+        if self.now().state != 0x12:
+            self.tap(158 if everything else 128, 19, 50)
+        self.until((0x12,))
+        x, y = self.game.hand()
+        yes = self.rng.randrange(3) > 0
+        self.tap(x + 10, y + 6 - (13 if yes else 0), 60)
+        now = self.top()
+        left = [s[1] for s in now.spells if s[1]]
+        if yes and left:
+            raise Stop("spells are left: %s" % left)
+        self.counts["off" if yes else "kept"] = self.counts.get("off" if yes else "kept", 0) + 1
+
+    def ability(self):
+        self.top()
+        self.tap(*self.TOP[3], 60)
+        if self.now().state == 3:
+            return
+        self.until((0x18,))
+        for _ in range(self.rng.randrange(1, 4)):
+            row = self.rng.randrange(5)
+            self.tap(90, 100 + 13 * row if row < 3 else 159 + 13 * (row - 3))
+            now = self.now()
+            if now.state == 0x18:
+                raise Stop("the slot for an ability doesn't answer")
+            self.tap(270, 72 + 13 * self.rng.randrange(4))
+            now = self.now()
+            if now.state == 0x1C:
+                self.game.touch((50, 228))
+                self.game.run(24)
+            elif self.rng.randrange(3) == 0:
+                self.game.touch((187, 228))  # Remove
+                self.game.run(24)
+                self.counts["ability off"] = self.counts.get("ability off", 0) + 1
+            now = self.until((0x18,))
+            if now.now != now.then:
+                raise Stop("an ability is shown as a change")
+            self.counts["ability"] = self.counts.get("ability", 0) + 1
+
+    def leave(self):
+        """Go out of the menu, and compare what it showed for each member with what the game then has for the battle."""
+        shown = {}
+        for _ in range(3):
+            now = self.top()
+            shown[now.character] = now.now
+            self.game.touch((219, 228))
+            self.game.run(60)
+        self.top()
+        self.game.touch((50, 228))
+        self.game.run(150)
+        party = self.game.read(self.game.at["g_gameState"] + BATTLE_PARTY, "3B")
+        for place, who in enumerate(party):
+            if who not in shown:
+                continue
+            raw = self.game.read(self.game.at["g_battleChars"] + BATTLE_CHAR_SIZE * place, "%dB" % BATTLE_CHAR_SIZE)
+            half = lambda at: raw[at] | raw[at + 1] << 8
+            want = [half(0x174)] + [raw[at] for at in (0x1BB, 0x1BC, 0x1BD, 0x1BE, 0x1BF, 0x1C1, 0x1C2, 0x1C0)]
+            want[6] = want[6] * 100 // 255  # evasion
+            states, more = half(0x1B4) & 0x7F, half(0x18C)
+            for bit, to in ((0x1, 7), (0x4, 8), (0x8, 9), (0x200, 10), (0x4000, 11), (0x8000, 12)):
+                states |= 1 << to if more & bit else 0
+            want += [raw[0x1C5] if raw[0x1C4] >> i & 1 else 0 for i in range(8)]
+            want += [half(0x1B6) - 100 if states >> i & 1 and i != 10 else 0 for i in range(13)]
+            want += [half(0x194 + 2 * i) for i in range(8)] + [raw[0x1A4 + i] - 100 for i in range(13)]
+            if want != shown[who]:
+                raise Stop("character %d has something else than was shown: %s" % (who, [(i, a, b) for i, (a, b) in enumerate(zip(want, shown[who])) if a != b]))
+            self.counts["member as in battle"] = self.counts.get("member as in battle", 0) + 1
+
+    def play(self, times):
+        jobs = [self.magic] * 6 + [self.force] * 4 + [self.member] * 2 + [self.auto, self.off, self.ability]
+        try:
+            for _ in range(times):
+                self.rng.choice(jobs)()
+            self.leave()
+        except Stop:
+            self.game.frame("junction-stopped")
+            self.game.lower("junction-stopped", "upper")
+            raise
+        print("  junctions: %s; %d changes showed" % (", ".join("%d %s" % (n, k) for k, n in sorted(self.counts.items())), self.changed))
+
+
 def where(game):
     print("  vblank %d, mode %d, field %d" % (game.vblank, game.mode(), game.field()))
     if game.mode() == MODES["world"]:
@@ -1065,7 +1371,10 @@ def do(game, line):
         where(game)
     elif name == "touch":
         game.touch(*({"back": [(50, 228)], "menu": [(50, 228)], "log": [(322, 228)], "l": [(156, 228)], "r": [(219, 228)],
-                      "rules": [(187, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
+                      "rules": [(187, 228)], "remove": [(187, 228)], "info": [(187, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
+    elif name == "junction":
+        game.members = 3
+        JunctionPlayer(game, n[1] if len(n) > 1 else 1).play(n[0])
     elif name == "hand":
         place = game.hand()
         if not n:
@@ -1077,8 +1386,8 @@ def do(game, line):
             game.order("extras " + words[0])
     elif name == "frame":
         game.frame(words[0])
-    elif name == "lower":
-        game.lower(words[0])
+    elif name in ("lower", "upper"):
+        game.lower(words[0], name)
     else:
         raise Stop("no such thing to do")
 

@@ -21,6 +21,7 @@ static const struct {
     {"autosave", "Autosave", "Save in every new room", &port_autosave_on, 1},
     {"map", "Map", "Show a map while you walk", &port_map_on, 1},
     {"exits", "Exits on the map", "Mark the ways out of the room", &port_map_show_exits, 1},
+    {"sorted", "Sorted spells", "Junction the best ones first", &port_junction_sorted, 1},
 };
 #define COUNT ((int)(sizeof extras / sizeof *extras))
 
