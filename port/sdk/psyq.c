@@ -58,6 +58,25 @@ long port_VectorNormal(VECTOR *v0, VECTOR *v1) {
     return squared;
 }
 
+/* SquareRoot0 with the PS1's result for a negative number, such as a squared distance that overflowed
+ * (port/config/patches.txt). The asm doesn't look at the sign, and reads libgte's square root table in front
+ * of its start, where main has the end of the sine table. */
+#define SQRT_TABLE 0x5760C /* in main RAM */
+
+long port_SquareRoot0(long a) {
+    if (a >= 0) {
+        return SquareRoot0(a);
+    }
+    D_W(30, (u32)a);
+    int zeros = (int)D_R(31), even = zeros & ~1;
+    if (zeros == 32) {
+        return 0;
+    }
+    int32_t at = even >= 24 ? (int32_t)((u32)a << (even - 24)) : (int32_t)a >> (24 - even);
+    const int16_t *table = (const int16_t *)(psx_ram + SQRT_TABLE);
+    return (long)(((u32)(int32_t)table[at - 64] << ((31 - even) >> 1)) >> 12);
+}
+
 /* ScaleMatrix and CompMatrix, with the two bytes after m the asm writes (port/config/patches.txt). */
 MATRIX *port_ScaleMatrix(MATRIX *m, VECTOR *v) {
     ScaleMatrix(m, v);

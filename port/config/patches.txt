@@ -115,6 +115,9 @@ src/world/we_object11.c |     u32 ot[0x202];\n |     static void *memory;\n    u
 # PSY-Z's VectorNormal returns nothing, and the battle uses the squared length the original leaves
 # in $v0 (port/sdk/psyq.c).
 include/psxsdk/libgte.h | s32 VectorNormal(VECTOR *v0, VECTOR *v1); | s32 port_VectorNormal(VECTOR *v0, VECTOR *v1);\n#define VectorNormal port_VectorNormal\n | 1
+# A squared distance can overflow to a negative number, for which PSY-Z's SquareRoot0 has its own answer
+# (port/sdk/psyq.c).
+include/psxsdk/libgte.h | s32 SquareRoot0(s32 a); | s32 port_SquareRoot0(s32 a);\n#define SquareRoot0 port_SquareRoot0\n | 1
 # The originals store the last element of the matrix with swc2 and sw, which write 32 bits: its sign
 # fills the two bytes after it. PSY-Z copies those bytes from its stack, or leaves them.
 include/psxsdk/libgte.h | MATRIX *ScaleMatrix(MATRIX *m, VECTOR *scale); | MATRIX *port_ScaleMatrix(MATRIX *m, VECTOR *scale);\n#define ScaleMatrix port_ScaleMatrix\n | 1
