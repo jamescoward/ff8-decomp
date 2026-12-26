@@ -433,6 +433,15 @@ extern unsigned char D_800EF738[TINTS][0x2C];
 #define TINT_LEVEL(i) (*(uint16_t *)(D_800EF738[i] + 2))
 static uint16_t tint_before[TINTS];
 
+/* The battle's own flags at 0x1F8003AE say whether its windows show, and take the orders to show and to hide them
+ * (func_800D056C). Many effects hide them and show them again at their end. One that is cut in between left the
+ * player without windows until another effect showed them. With ATB on Wait and a list open, nobody acted again. */
+#define WINDOWS (*(uint16_t *)(psx_scratchpad + 0x3AE))
+#define WINDOWS_SHOWN 0x40
+#define WINDOWS_SHOW 0x100
+#define WINDOWS_HIDE 0x200
+static int windows_before;
+
 static void enter_effect(void) {
     int i, c;
     scratch_before = D_800EEED8;
@@ -466,6 +475,9 @@ static void cut_effect(void) {
             FIGHTER_POS(i)[c] = (int16_t)(FIGHTER_POS(i)[c] - moved[i][c]);
             moved[i][c] = 0;
         }
+    }
+    if (windows_before) {
+        WINDOWS = (uint16_t)((WINDOWS | WINDOWS_SHOW) & ~WINDOWS_HIDE);
     }
     port_effect_cut = 1;
     effect_dead = 1;
@@ -525,6 +537,7 @@ void *port_effect_start(void *(*entry)(void *), void *effect, unsigned char *ove
     for (i = 0; i < TINTS; i++) {
         tint_before[i] = TINT_LEVEL(i);
     }
+    windows_before = (WINDOWS & (WINDOWS_SHOWN | WINDOWS_SHOW)) && !(WINDOWS & WINDOWS_HIDE);
     enter_effect();
     if (psx_ovl_resident[o->slot] == 0) {
         port_log("effect: one the port doesn't have, left out\n");

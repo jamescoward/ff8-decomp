@@ -8,13 +8,14 @@
 (docs/port-plan.md tasks D2 and D5). The host's renderer is the reference.
 
     render_compare.py --disc DISC [--scenario FIXTURE | --replay FRAME.gpu] [--pad VBLANK:BUTTONS]... --at VBLANK...
-                      [--name NAME] [--out build/port/render] [--threshold 1.0] [--seconds 300]
+                      [--late VBLANKS] [--name NAME] [--out build/port/render] [--threshold 1.0] [--seconds 300]
                       [--skip-host] [--skip-3ds] [--continue-missing]
 
 Runs the host program and port/tools/azahar.py (bash port/tools/setup_3ds.sh first) with the same
 fixture and --pad steps, and takes the frames shown at the --at vblanks. The 3DS's are read back
 from its copy of VRAM, so they show the renderer and not how the picture is scaled to the screen:
-OUT/NAME/3ds/VBLANK.window.png shows that.
+OUT/NAME/3ds/VBLANK.window.png shows that. The menus and a battle's windows are on the upper screen
+(--one-screen), as in the host's frames.
 
 Colours are compared as the PS1 holds them, 5 bits a channel: the two programs widen them to 8 bits
 differently. For each frame it prints the share of pixels that differ, the share where a channel
@@ -22,6 +23,9 @@ differs by more than one step, and the largest difference. OUT/NAME-VBLANK.png s
 frame, the 3DS's and their difference, eight times as bright, side by side. Exits 1 when a frame is
 missing or of another size, or when more than --threshold percent of its pixels differ by more than
 one step. --skip-host and --skip-3ds use the last run's frames.
+
+Two fights drift apart after a while, by whole pictures. Where both logs have an "effect: number N loads at vblank" line for the
+same effect, --late takes the 3DS's vblank less the host's, and its frames are taken that much later, or earlier.
 
 --replay draws a frame captured from the PS1 game (gpu_capture.py) instead of running the port, and also
 compares both pictures with the PS1 emulator's.
@@ -82,10 +86,10 @@ def commands(args, out):
     options += ["--scenario", args.scenario] if args.scenario else []
     options += ["--replay", args.replay] if args.replay else []
     options += ["--continue-missing"] if args.continue_missing else []
-    host, ctr = [args.host, "--software"] + options, [sys.executable, os.path.join(ROOT, "port", "tools", "azahar.py")] + options
+    host, ctr = [args.host, "--software"] + options, [sys.executable, os.path.join(ROOT, "port", "tools", "azahar.py"), "--one-screen"] + options
     for at in args.at:
         host += ["--frame", "%d:%s" % (at, os.path.join(out, "host", "%d.ppm" % at))]
-        ctr += ["--frame", str(at)]
+        ctr += ["--frame", "%d:%d" % (at + args.late, at)]
     host += ["--disc", args.disc, "--frames", str(max(args.at) + 1)]
     ctr += ["--disc", args.disc, "--out", os.path.join(out, "3ds"), "--seconds", str(args.seconds)]
     return [("host", host, args.seconds)] * (not args.skip_host) + [("3ds", ctr, args.seconds + 60)] * (not args.skip_3ds)
@@ -98,6 +102,7 @@ def main():
     ap.add_argument("--replay")
     ap.add_argument("--pad", action="append", default=[])
     ap.add_argument("--at", type=int, nargs="+", required=True)
+    ap.add_argument("--late", type=int, default=0)
     ap.add_argument("--out", default=os.path.join(ROOT, "build/port/render"))
     ap.add_argument("--name")
     ap.add_argument("--threshold", type=float, default=1.0)
