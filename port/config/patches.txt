@@ -380,3 +380,13 @@ src/menu/menusav/menusav.c | return func_801F0FEC(ot, prim, x, 187, text, color)
 src/menu/menusav/menusav.c |     if (g_memoryCardBlockStatus[0] != BLOCK_NO_CARD) {\n        cfg->iconType | if (g_memoryCardBlockStatus[0] != BLOCK_NO_CARD && !port_autosave_shows(ctx)) {\n        cfg->iconType | 1
 src/main.c |         IntroMain(INTRO_SCREEN_BOOT);\n |         if (!port_autosave_after_defeat()) {\n            IntroMain(INTRO_SCREEN_BOOT);\n        }\n | 1
 src/main.c | #include "common.h"\n | #include "common.h"\n#include "port_autosave.h"\n | 1
+
+# The world's map on the lower screen (port/include/port_world_map.h), once for each picture of WorldMain's loop. The upper
+# screen then has neither the globe nor the small map. Menu, below the map, is a press of Circle, and SELECT opens the
+# full map at once (func_8009DB88).
+src/world/we_object0.c | s32 WorldMain(void)\n{\n | #include "port_world_map.h"\n\ns32 WorldMain(void)\n{\n | 1
+src/world/we_object0.c |         if (D_800C4D28 == MAP_DISPLAY_GLOBE) {\n |         port_world_map();\n        if (port_world_below() && D_800C4D28 != MAP_DISPLAY_FULL) {\n        } else if (D_800C4D28 == MAP_DISPLAY_GLOBE) {\n | 1
+src/world/we_object0.c |     func_800A9E24(D_800D244C);\n    func_8009C6CC(30, 0); |     port_world_left(g_worldTransfer.mode == WORLD_EXIT_TO_MENU);\n    func_800A9E24(D_800D244C);\n    func_8009C6CC(30, 0); | 1
+src/world/we_object0.c |             if ((D_800D2278[padBank] & (D_800D2278[padBank] ^ D_800D2278[(padBank + 1) % 2]) & PADRright) != 0) {\n                if (((u32)D_800C4D38 < 0xA |             if (port_touch_menu_button() || (D_800D2278[padBank] & (D_800D2278[padBank] ^ D_800D2278[(padBank + 1) % 2]) & PADRright) != 0) {\n                if (((u32)D_800C4D38 < 0xA | 1
+src/world/we_object2.c |             s32 val6 = D_800C4D28 + 1;\n            s32 val7 = D_800C4D28 + 1;\n |             s32 val6 = port_world_select(D_800C4D28) + 1;\n            s32 val7 = val6;\n | 1
+src/world/we_object2.c |                 func_8009D8A8(8);\n                func_8009D8A8(3);\n            }\n |                 func_8009D8A8(8);\n                func_8009D8A8(3);\n            }\n            D_800C4D28 = port_world_selected(D_800C4D28);\n | 1

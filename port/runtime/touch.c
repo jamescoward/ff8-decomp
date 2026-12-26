@@ -103,7 +103,7 @@ int port_button_shows(int button) {
         return 1;
     }
     if (button == PORT_BUTTON_MENU) {
-        return port_map_shows();
+        return port_map_shows() && !port_bottom.no_menu;
     }
     if (port_battle_shows()) {
         return button == PORT_BUTTON_BACK     ? port_bottom.back
@@ -314,6 +314,17 @@ int port_map_shows(void) {
 
 void port_map_again(void) {
     map_again = 1;
+}
+
+int port_map_lost(void) {
+    const int lost = map_again;
+    map_again = 0;
+    return lost;
+}
+
+void *port_map_list_memory(void) {
+    static void *memory;
+    return port_list_memory(&memory, PORT_MAP_LIST_SIZE);
 }
 
 /* A room's map comes once the player has been free to walk there for so many pictures, half a second: a room often is
