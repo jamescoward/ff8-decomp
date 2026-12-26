@@ -12,6 +12,7 @@
 
 #define PORT_LAYOUT_STAYS 12 /* what was there stays for so many vblanks, until the next window is open */
 
+#define PORT_LAYOUT_NAME_END 118 /* where the names in the party's rows end, next to the HP */
 #define PORT_LAYOUT_BAR_X 182
 #define PORT_LAYOUT_BAR_W 124
 #define PORT_LAYOUT_BAR_H 5
@@ -169,9 +170,10 @@ static void port_layout_draw_member(const PortLayoutMember *m, s32 row, u32 colo
     s32 i;
     port_layout_window(0, y, PORT_LAYOUT_W, PORT_LAYOUT_PARTY, port_layout_shade(colour, m->active ? 0xB0 : 0x68));
     if (m->gf) {
-        port_layout_at = func_800CEE34(&port_layout_ot[1], port_layout_at, 30, y + 5, (u8 *)m->name, 7);
+        const s32 x = PORT_LAYOUT_NAME_END - (getTextSize((u8 *)m->name) & 0xFFFF); /* the width, in the low half */
+        port_layout_at = func_800CEE34(&port_layout_ot[1], port_layout_at, x, y + 5, (u8 *)m->name, 7);
     } else {
-        port_layout_icon(22, y + 3, ICON_PARTY_NAME_0 + m->name, colour, m->clut == 0xC0 ? 320 : 0);
+        port_layout_icon(PORT_LAYOUT_NAME_END - 96, y + 3, ICON_PARTY_NAME_0 + m->name, colour, m->clut == 0xC0 ? 320 : 0);
     }
     for (i = 0; i < 4; i++) {
         const s32 digit = m->digits >> i * 8 & 0xFF;
