@@ -884,6 +884,10 @@ The PS1's column is worked out from the asm and the data in `SLUS_008.92`, not s
 root to get an angle, so the angle differs too. What that changes on the screen hasn't been looked at. The runtime could do it the PS1's
 way by reading the table from `psx_ram`, which has main's data. PSY-Z can't, since what lies in front of the table is the game's own.
 
+Answered in the port on 26 December 2026: `port_SquareRoot0` (`port/sdk/psyq.c`) does what the asm does for a negative number, reading
+main's own data in `psx_ram`. In front of the square root table is the end of the sine table, which nothing changes. It gives the PS1's
+column for both numbers.
+
 ## R37. The longest single pictures at Dollet
 
 Found on 26 December 2026, for track speed, in Azahar with the 3DS program of `e5e0543`: `dollet.route` from `exit 340` on,
