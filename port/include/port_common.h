@@ -19,6 +19,16 @@
 #undef PSX_IS_PTR
 #define PSX_IS_PTR(v) ((u32)(v) - (u32)psx_ram < PSX_RAM_SIZE)
 
+/* A marked address (common.h). The port's addresses have the top bit clear, so here the mark is that bit set. */
+#undef PSX_KUSEG
+#define PSX_KUSEG(v) ((s32)((u32)(v) | 0x80000000u))
+#undef PSX_IS_KUSEG
+#define PSX_IS_KUSEG(v) ((s32)(v) < 0)
+#undef PSX_KUSEG_ADDR
+#define PSX_KUSEG_ADDR(v) ((s32)((u32)(v) & 0x7FFFFFFFu))
+#undef PSX_KUSEG_AS
+#define PSX_KUSEG_AS(v, from) ((v) != 0 && (s32)(from) < 0 ? PSX_KUSEG(v) : (s32)(v))
+
 /* PSY-Z runs the vblank handler from VSync(). */
 int VSync(int mode);
 #undef PSX_WAIT_INTERRUPT
