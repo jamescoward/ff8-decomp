@@ -1349,7 +1349,10 @@ def do(game, line):
             game.walk(*n)
     elif name == "to":
         actor = game.value("g_fieldActors", "I") + n[0] * ACTOR_SIZE
-        game.walk(*game.place(actor))
+        try:
+            game.walk(*game.place(actor))
+        except Stop:
+            pass  # somebody is talking already, and Cross goes on with that
         while game.win():
             if game.field() != field:  # the last press of the battle's results was enough
                 return
