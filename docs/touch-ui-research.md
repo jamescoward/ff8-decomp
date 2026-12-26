@@ -369,7 +369,14 @@ screens with what a battle has brought, over the fight's last picture. What came
 - It made pictures cheaper, not dearer: 16.6 ms in place of 17.3 in Azahar, over a small battle with three Guardian Forces, since a
   window that hasn't changed isn't drawn again.
 
-Its second half, the layout made for the lower screen, is not begun.
+Its second half (the same day) is the layout of decision 3, in the game's own windows, letters and colours. The start menu can put
+step 1's way back until the owner has tried both on the console. What the drawings above didn't say:
+
+- The screen has room for three rows of 22 lines for the party, and four of 37 below. A list shows two of the game's pages of four
+  entries side by side, so that no page of the game's is cut in two and the d-pad finds everything where the game thinks it is.
+- A tap on a ready member's row takes the place of Next, and the arrows for pages are where Next was.
+- The spells to draw stay on the left while Stock or Cast is chosen on the right.
+- It costs no more than step 1: 16.4 ms a picture in Azahar in the same battle, against 16.6 with the windows as they are and 17.3 before.
 
 Still to come from step 5: the choices in a talk as buttons, and the log of what was said.
 

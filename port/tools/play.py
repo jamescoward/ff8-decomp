@@ -225,6 +225,10 @@ class Game:
         if args.emulator:
             self.run(1200)  # the console's start takes that much longer than the port's
         self.by_touch = args.battles_by_touch
+        self.layout = 1  # of a battle's windows on the lower screen
+        if args.scenario:
+            with open(args.scenario) as f:
+                self.layout = 0 if "battle_layout=0" in f.read().split() else 1
         self.states = open(args.states, "w") if args.states else None
 
     def start_host(self, args):
