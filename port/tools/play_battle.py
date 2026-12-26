@@ -48,6 +48,7 @@ class Battle:
         self.taps = 0
         self.given, self.pictures, self.photos = {}, set(), photos
         self.mixed, self.pressed, self.ignored = False, 0, 0
+        self.flee = False
 
     # What there is
 
@@ -97,6 +98,8 @@ class Battle:
             if s.kind in kinds and (s.steady >= STEADY or empty > 30):
                 return s
             if not self.fighting() or s.kind == COMMANDS and s.steady > 40:
+                raise Closed
+            if self.flee and self.game.can_flee():
                 raise Closed
             if kinds == (COMMANDS,) and s.kind != NOTHING and s.steady > 40:
                 self.tap(*BACK)  # an order that was given up has left a list open
@@ -322,7 +325,7 @@ class Battle:
     def fight(self, orders, flee=False):
         """Give these orders in turn until the battle and its results are over, or escape when the battle lets the party.
         Returns the battle's result."""
-        i = 0
+        i, self.flee = 0, flee
         while self.fighting():
             if flee and self.game.can_flee():
                 if self.sight().kind != -1:
