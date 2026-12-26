@@ -900,6 +900,12 @@ All of them come where something loads or starts. Other battles began with some 
 174.5. The first three have no `long picture` line of their own in the log, only the five-second line, and why wasn't looked at. So
 don't search for the longest by `long picture` alone. Over five seconds no room took more than 24.7 ms a picture of its 33.
 
+## R38. White blocks after an effect that was stopped
+
+Seen once on 26 December 2026, in the 3DS program in Azahar. Quezacotl's effect (116) stopped at `e116_func_801964F4`, which has
+no C. The effects after it in the same battle were drawn as white blocks: Squall's strikes, Draw (15) and Blizzard (144). Draw had
+looked right before. The session named at the top of R35 is looking for the cause.
+
 ## What the port should do with the unset values (R14, R15, R16, R30)
 
 For each function that no defined C matches: whether the unset value can be used, from reading its callers,
@@ -954,9 +960,3 @@ These need nothing. The path is never taken, or nothing reads the value:
   `MENU_PARTY_JUNCTION`, `MENU_PET_SHOP` and `MENU_JUNCTION_TUTORIAL`. The calls that leave it out ask for a naming screen or the title.
 - `PrintDebugText`: the formats don't use the extra arguments.
 - `func_800AA034`: it never reads its fifth argument.
-
-## R38. White blocks after an effect that was stopped
-
-Seen once on 26 December 2026, in the 3DS program in Azahar. Quezacotl's effect (116) stopped at `e116_func_801964F4`, which has
-no C. The effects after it in the same battle were drawn as white blocks: Squall's strikes, Draw (15) and Blizzard (144). Draw had
-looked right before. The session named at the top of R35 is looking for the cause.
