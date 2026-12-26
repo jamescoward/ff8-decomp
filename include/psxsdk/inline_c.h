@@ -237,4 +237,28 @@
     :                                                    \
     : "r"(r0), "r"(r1), "r"(r2), "r"(r3))
 
+/* Load three bytes, a CVECTOR without its code, into IR1..IR3. */
+#define gte_ldcv(r0) __asm__ volatile (                  \
+    "lbu    $12, 0( %0 );"                               \
+    "lbu    $13, 1( %0 );"                               \
+    "lbu    $14, 2( %0 );"                               \
+    "mtc2   $12, $9;"                                    \
+    "mtc2   $13, $10;"                                   \
+    "mtc2   $14, $11"                                    \
+    :                                                    \
+    : "r"(r0)                                            \
+    : "$12", "$13", "$14")
+
+/* Store IR1..IR3 as three bytes, a CVECTOR without its code. */
+#define gte_stcv(r0) __asm__ volatile (                  \
+    "mfc2   $12, $9;"                                    \
+    "mfc2   $13, $10;"                                   \
+    "mfc2   $14, $11;"                                   \
+    "sb     $12, 0( %0 );"                               \
+    "sb     $13, 1( %0 );"                               \
+    "sb     $14, 2( %0 )"                                \
+    :                                                    \
+    : "r"(r0)                                            \
+    : "$12", "$13", "$14", "memory")
+
 #endif /* INLINE_C_H */
