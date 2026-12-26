@@ -42,6 +42,11 @@ jobs:
       - name: Save, and read back
         run: |
           : "${BUCKET:?set the secret BACKUP_BUCKET}"
+          # The disc's bucket is in R2's EU jurisdiction, which has an address of its own. The backup
+          # bucket may be outside it.
+          if ! aws s3 ls --endpoint-url "$ENDPOINT" "s3://$BUCKET" > /dev/null 2>&1; then
+            ENDPOINT=${ENDPOINT/.eu.r2./.r2.}
+          fi
           for file in out/*.bundle; do
             name=$(basename "$file")
             aws s3 cp --only-show-errors --endpoint-url "$ENDPOINT" "$file" "s3://$BUCKET/$name"
