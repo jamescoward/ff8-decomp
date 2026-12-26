@@ -886,7 +886,7 @@ def fight(game, times, other="none", flee=False):
     if game.by_touch:
         import play_battle
         by = play_battle.Battle(game, Stop, photos=False)
-        if by.fight(["attack"] if other == "none" else GF_FIRST, flee) == GAME_OVER:
+        if by.fight(["attack"] if other == "none" else ["gf"] if flee else GF_FIRST, flee) == GAME_OVER:
             raise Lost("the party lost the battle")
         return
     begun = False  # until then, the last battle's result is still there
