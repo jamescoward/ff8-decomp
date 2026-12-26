@@ -112,7 +112,7 @@ static void draw_strip(void) {
             draw_button(PORT_BUTTON_PLACE, "Place", 1);
         }
     }
-    if (port_map_shows()) {
+    if (port_button_shows(PORT_BUTTON_MENU)) {
         draw_button(PORT_BUTTON_MENU, "Menu", 2);
     }
     draw_button(PORT_BUTTON_LOG, port_bottom.log ? "Close" : "Log", 1);
