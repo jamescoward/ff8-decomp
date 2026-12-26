@@ -367,8 +367,11 @@ the opening movie, and its sound went on each time where it had stopped.
 
 The game's menus show on the lower screen as the game draws them: 384 pixels squeezed into 320, line for line. The
 upper screen keeps what it showed before, at half brightness: for most, the room the menu was opened from. Besides the
-main menu and the screens opened from it, these are naming, shops, a save point and lessons. The title, and loading a
-save from it, show on both screens.
+main menu and the screens opened from it, these are naming, shops, a save point and lessons.
+
+The title has only its picture on the upper screen, and only its lines on the lower one, each in a window that is large enough to tap
+(`port/include/port_title.h`). The lists of saves behind them are on the lower screen, and the upper one keeps the picture,
+dimmed. The logos, Game Over and the screen that asks for a disc are on the upper screen alone.
 
 - In the main menu the stylus moves the game's hand to a line, or to a member of the party where the game asks for one.
   Lifted there, it confirms, as A does.
@@ -937,7 +940,7 @@ screen, with the room dimmed on the top one. Is its text sharp and large enough 
 screens behind it answers to the stylus: touch a line, an entry at the top, a member, a picture. Hold it down and slide
 along a list. Turn the pages of a long list with the small arrows in its lower corners, or by sliding to the side. In
 Config, slide along the bars. Go back with Back and with B. Does anything do something else than you meant? Do the
-buttons still do all they did? The title shows on both screens, and names are given on the bottom one. Two arrows beside Back
+buttons still do all they did? The title has its picture on the top screen and its lines on the bottom one: are they easy to tap? Names are given on the bottom one too. Two arrows beside Back
 go to the next member where L and R do. Y in the start menu puts the menus back on the top screen.
 
 **New: autosaves.** Play the game itself, and walk through a few rooms. Does the picture stop for a moment when a new room has just

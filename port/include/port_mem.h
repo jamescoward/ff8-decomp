@@ -111,10 +111,14 @@ void port_scenario_frame(void);
 
 /* The menu on the lower screen of the 3DS (port/runtime/touch.c). The field and the world map call the first when
  * they are about to fade out for a menu, RunMenu (0x8003646C) the second when it opens one, and the third when it is
- * closed again. Behind the title there is nothing for the upper screen to keep, so it shows on both. */
+ * closed again. Behind the title there is nothing, so the upper screen has its picture (port_title.h). */
 void port_menu_coming(void);
 void port_menu_open(int behind);
 void port_menu_close(void);
+/* The title menu says for each picture whether it is the title itself that shows, or what opens from it, before it draws that.
+ * Returns 1 when it has just come. The second says that its lines are on the lower screen, not in the PS1's picture. */
+int port_title_now(int title);
+int port_title_below(void);
 /* The stylus on the game's menu, once for each picture: where it is, in the game's own pixels, and whether it is held
  * there or was just lifted. */
 enum { PORT_TOUCH_NONE, PORT_TOUCH_HELD, PORT_TOUCH_TAP };

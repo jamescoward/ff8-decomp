@@ -3,14 +3,18 @@ extras autosave,map,exits
 wait 600
 tap cross 4
 wait 200
-touch 200 204
+lower title
+# Beside the lines nothing happens.
+touch 20 52
+wait 60
+touch 192 164
 wait 60
 hand 34 60
 frame list
 touch back
 wait 100
 frame title
-touch 200 204
+touch 192 164
 wait 60
 hand 34 60
 touch 200 85

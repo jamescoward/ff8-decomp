@@ -29,6 +29,7 @@ enum { NOTHING, PICTURE, BUTTONS }; /* then the button's number */
 static const unsigned short orders[PORT_BUTTON_COUNT] = {
     [PORT_BUTTON_BACK] = 0x0010, [PORT_BUTTON_NEXT] = 0x0020, [PORT_BUTTON_L] = 0x8000, [PORT_BUTTON_R] = 0x2000};
 
+static int title_came;
 static int down, began, at_x, at_y;
 static int from_x, from_y;
 static int tapped, tap_age, back, side, swiped;
@@ -124,7 +125,7 @@ int port_button_shows(int button) {
 static int find(int x, int y) {
     int i;
     if (y < PORT_BOTTOM_STRIP) {
-        return (port_bottom.menu || port_bottom.battle) && !port_bottom.log ? PICTURE : NOTHING;
+        return (port_bottom.menu || port_bottom.title || port_bottom.battle) && !port_bottom.log ? PICTURE : NOTHING;
     }
     for (i = 0; i < PORT_BUTTON_COUNT; i++) {
         int width, left = port_bottom_button_x(i, &width);
@@ -488,8 +489,8 @@ void port_menu_coming(void) {
 
 void port_menu_open(int behind) {
     if (port_touch_on) {
-        port_bottom.still = behind;
-        port_bottom.menu = 1;
+        port_bottom.still = port_bottom.menu = behind;
+        port_bottom.title = title_came = !behind;
         plat_bottom_changed();
     }
 }
@@ -501,9 +502,31 @@ void port_cards_open(void) {
     }
 }
 
+int port_title_shows(void) {
+    return port_bottom.title && !port_bottom.log;
+}
+
+int port_title_now(int title) {
+    int came = title_came;
+    title_came = 0;
+    if (!port_touch_on || port_bottom.title == title) {
+        return came;
+    }
+    port_bottom.title = title;
+    port_bottom.menu = port_bottom.still = !title;
+    tapped = back = 0;
+    began = NOTHING;
+    plat_bottom_changed();
+    return title;
+}
+
+int port_title_below(void) {
+    return port_bottom.title && plat_layer_there();
+}
+
 void port_menu_close(void) {
-    if (port_bottom.menu) {
-        port_bottom.still = port_bottom.menu = 0;
+    if (port_bottom.menu || port_bottom.title) {
+        port_bottom.still = port_bottom.menu = port_bottom.title = 0;
         port_bottom.results = port_bottom.sides = port_bottom.cards = port_bottom.rules = port_bottom.place = 0;
         tapped = back = side = swiped = rules = place = button = 0;
         began = NOTHING;

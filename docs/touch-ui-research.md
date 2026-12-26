@@ -397,6 +397,10 @@ otherwise than expected above, or needed deciding:
   20.0). Coming out of a room takes no longer than before. Only the first time that the program uses the lower screen's layers takes 20 ms
   more, for one picture that is still black, when a saved game starts on the world map.
 
+The title (26 December 2026), as the owner found it wrong to see the same picture twice: the picture is above, and the lines are below
+in large windows over black. Loading is below alone, with the picture dimmed above, as the room is behind a menu. Nothing else
+showed the same on both screens: the logos, Game Over and the question for a disc are above only, and naming already keeps the room there.
+
 Still to come from step 5: the choices in a talk as buttons, and the log of what was said.
 
 Still open: **is the squeezed menu text good enough?** Only the prototype on the owner's console can answer this.
