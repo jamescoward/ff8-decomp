@@ -69,6 +69,8 @@ The lines:
     field ID [N]        wait up to N vblanks (default 600) for that field, and fail without it
     mode NAME [N]       the same for the game's mode: field, world, battle, results, menu, script-menu
     party ID...         fail unless these characters, by number, are the battle party
+    extras WHICH        from here on, have the port add this to the game: original, enhanced, or some of the switches in
+                        port/runtime/extras.c, such as map,exits. A route starts with original, as the PS1 is
     where               print the field, the player's place, the exits and lines, and the actors
     lower NAME          write the room's map on the 3DS's lower screen to DIR/NAME.lower.ppm, 8 vblanks later. With
                         --azahar the same as frame
@@ -1070,6 +1072,9 @@ def do(game, line):
             print("  the hand is at %d %d" % place)
         elif place != tuple(n):
             raise Stop("the hand is at %d %d" % place)
+    elif name == "extras":
+        if not game.ps1:
+            game.order("extras " + words[0])
     elif name == "frame":
         game.frame(words[0])
     elif name == "lower":

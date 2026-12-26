@@ -193,6 +193,19 @@ int port_field_shown(int room, int walks, int no_room, int *again);
 void port_field_left(int room_follows);
 int port_touch_menu_button(void);
 extern int port_map_show_exits;
+
+/* The extras (port/runtime/extras.c), for their page in Config (port_extras.h). Whether it can be opened; the switches, by
+ * number: a name, a line of help, and whether one is on; whether all are as in the original (0), as Enhanced has them (1) or
+ * neither (-1); and that the page is left, so that the settings are written when they have changed. */
+int port_extras_there(void);
+int port_extras_count(void);
+const char *port_extras_name(int i);
+const char *port_extras_help(int i);
+int port_extras_on(int i);
+void port_extras_set(int i, int on);
+int port_extras_all(void);
+void port_extras_set_all(int enhanced);
+void port_extras_keep(void);
 unsigned char *port_place_name(int place);
 
 /* The buttons below the menu, which the game draws (port_touch_strip.h) into rows of this size. The first returns them, or

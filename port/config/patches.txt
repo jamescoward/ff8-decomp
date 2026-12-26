@@ -283,6 +283,12 @@ src/menu/menushop/menushop.c |         xOffsets++;\n        count++;\n    }\n | 
 src/menu/menusav/menusav.c |     func_801F0954(1, brightness, x, row * 24 + 163); |     port_touch_cells(0, 24);\n    func_801F0954(1, brightness, x, port_autosave_row_y(row)); | 1
 # The tutorial's test: its answers are where the text has them.
 src/menu/menutest/menutest.c |     y += 0x23;\n    if (scroll < 0) scroll += 0x3F;\n |     y += 0x23;\n    for (v0 = 0; v0 < g_testChoiceCount; v0++) {\n        port_touch_place(v0, marks[v0].x + 0x22, marks[v0].y + 0x23);\n    }\n    if (scroll < 0) scroll += 0x3F;\n | 1
+# The extras, a second page of Config (port/include/port_extras.h).
+src/menu/menucfg/menucfg.c | void func_801E59F8(CfgContext *arg0) {\n | #include "port_extras.h"\n\nvoid func_801E59F8(CfgContext *arg0) {\n | 1
+src/menu/menucfg/menucfg.c |     case 3:\n        arg0->unk28 = func_801F6768(repeat, D_801E70EC, arg0->unk28);\n |     case 3:\n        if (port_extras_update(arg0, repeat, pressed)) {\n            break;\n        }\n        arg0->unk28 = func_801F6768(repeat, D_801E70EC, arg0->unk28);\n | 1
+src/menu/menucfg/menucfg.c |             func_801F0BB0();\n        }\n        func_801E58EC(1, arg0->unk28);\n |             func_801F0BB0();\n        }\n        func_801E58EC(1, port_extras_hand(arg0->unk28));\n | 1
+src/menu/menucfg/menucfg.c |     arg2 = func_801E698C(arg0, arg1, arg2, 24, y);\n |     arg2 = port_extras_draw(arg0, arg1, arg2, 24, y);\n | 1
+src/menu/menucfg/menucfg.c |     D_801E70EC = 0;\n    func_801F0948(0);\n |     D_801E70EC = 0;\n    port_extras_begin();\n    func_801F0948(0);\n | 1
 # The screens where L and R change the member, the page or the letters: asking for L shows the two arrows beside Back.
 src/menu/menugf/menugf.c | (inputRepeat & PADL1) && arg0->unk33 >= 2 | arg0->unk33 >= 2 && (inputRepeat & port_touch_sides(PADL1)) | 1
 src/menu/menusts/menusts.c | (inputNew & PADL1) && arg0->unk20->unk23 >= 2 | arg0->unk20->unk23 >= 2 && (inputNew & port_touch_sides(PADL1)) | 1
