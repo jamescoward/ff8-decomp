@@ -1,0 +1,9 @@
+# battle_touch.txt with the windows where the original has them, and not in the layout that fills the lower screen.
+kind=battle
+battle=0
+buffer=1
+kit=1
+party1=3
+party2=5
+seed=1
+battle_layout=0

@@ -17,6 +17,7 @@
 
 int port_touch_on = 1;
 int port_cards_confirm;
+int port_battle_wide = 1;
 PortBottom port_bottom;
 
 enum { NOTHING, PICTURE, BUTTONS }; /* then the button's number */
@@ -24,12 +25,16 @@ enum { NOTHING, PICTURE, BUTTONS }; /* then the button's number */
 /* The game's menu picture is 384 by 216, and the lower screen shows it 320 by 216. So is what shows of Triple Triad's. */
 #define PICTURE_W 384
 
+/* What buttons on the strip stand for in a battle: Triangle, Circle, and the d-pad's left and right. */
+static const unsigned short orders[PORT_BUTTON_COUNT] = {
+    [PORT_BUTTON_BACK] = 0x0010, [PORT_BUTTON_NEXT] = 0x0020, [PORT_BUTTON_L] = 0x8000, [PORT_BUTTON_R] = 0x2000};
+
 static int down, began, at_x, at_y;
 static int from_x, from_y;
 static int tapped, tap_age, back, side, swiped;
 
 static int menu, menu_age;    /* Menu was touched */
-static int order, order_age;  /* Back or Next was, in a battle: the button it stands for */
+static int order, order_age;  /* one of orders was, in a battle */
 
 static int cards_turn, cards_waits, rules, place, button; /* in Triple Triad */
 
@@ -38,7 +43,7 @@ static int cards_turn, cards_waits, rules, place, button; /* in Triple Triad */
 
 int port_bottom_button_x(int button, int *width) {
     static const short place[PORT_BUTTON_COUNT][2] = {
-        {4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {4, 96}, {104, 76}, {184, 76}, {264, 52}};
+        {4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {4, 96}, {108, 96}, {208, 52}, {264, 52}};
     *width = place[button][1];
     return place[button][0];
 }
@@ -57,8 +62,8 @@ static const PortStripButton strip_buttons[] = {
     {4, 108, 1, 96, 22, "Rules", BRIGHT, 0}, {5, 108, 1, 96, 22, "Rules", PRESSED, 1},
     {4, 208, 1, 52, 22, "Place", BRIGHT, 0}, {5, 208, 1, 52, 22, "Place", PRESSED, 1},
     {4, 4, 1, 96, 22, "Menu", BRIGHT, 0},    {5, 4, 1, 96, 22, "Menu", PRESSED, 1},
-    {6, 104, 1, 76, 22, "Next", BRIGHT, 0},  {7, 104, 1, 76, 22, "Next", PRESSED, 1},
-    {6, 184, 1, 76, 22, "Escape", BRIGHT, 0}, {7, 184, 1, 76, 22, "Escape", PRESSED, 1},
+    {6, 108, 1, 96, 22, "Next", BRIGHT, 0},  {7, 108, 1, 96, 22, "Next", PRESSED, 1},
+    {6, 208, 1, 52, 22, "Escape", BRIGHT, 0}, {7, 208, 1, 52, 22, "Escape", PRESSED, 1},
     {8, PORT_FAILED_X, 1, PORT_FAILED_W, 22, "Autosave failed", BRIGHT, 1},
 };
 static unsigned short strip_pixels[PORT_STRIP_ROWS * PORT_STRIP_H * PORT_STRIP_W];
@@ -104,6 +109,7 @@ int port_button_shows(int button) {
         return button == PORT_BUTTON_BACK     ? port_bottom.back
                : button == PORT_BUTTON_NEXT   ? port_bottom.next
                : button == PORT_BUTTON_ESCAPE ? port_bottom.escape
+               : button == PORT_BUTTON_L || button == PORT_BUTTON_R ? port_bottom.pages
                                               : 0;
     }
     if (button == PORT_BUTTON_NEXT || button == PORT_BUTTON_ESCAPE || port_bottom.results) {
@@ -171,8 +177,8 @@ void port_touch_vsync(int held, int x, int y) {
         if (began == PICTURE) {
             tapped = 1;
             tap_age = 0;
-        } else if (port_battle_shows() && (began == BUTTONS + PORT_BUTTON_BACK || began == BUTTONS + PORT_BUTTON_NEXT)) {
-            order = began == BUTTONS + PORT_BUTTON_BACK ? 0x0010 : 0x0020; /* Triangle and Circle */
+        } else if (port_battle_shows() && began >= BUTTONS && orders[began - BUTTONS]) {
+            order = orders[began - BUTTONS];
             order_age = 0;
         } else if (began == BUTTONS + PORT_BUTTON_BACK) {
             back = 1;
@@ -361,7 +367,7 @@ void port_battle_open(void) {
     if (port_touch_on) {
         port_bottom.field = 0;
         port_bottom.battle = 1;
-        port_battle_can(0, 0, 0);
+        port_battle_can(0, 0, 0, 0);
         port_battle_sight(0, 0, 0, NULL);
         order = 0;
         plat_bottom_changed();
@@ -371,12 +377,16 @@ void port_battle_open(void) {
 void port_battle_close(int results_follow) {
     port_bottom.battle = 0;
     port_bottom.still = port_bottom.still && results_follow;
-    port_battle_can(0, 0, 0);
+    port_battle_can(0, 0, 0, 0);
     plat_bottom_changed();
 }
 
 int port_battle_below(void) {
     return port_bottom.battle && plat_layer_there();
+}
+
+int port_battle_layout(void) {
+    return port_battle_wide && port_scenario.battle_layout != 0;
 }
 
 int port_battle_stylus(int *x, int *y) {
@@ -385,7 +395,8 @@ int port_battle_stylus(int *x, int *y) {
     return down && began == PICTURE && port_battle_shows();
 }
 
-void port_battle_can(int can_back, int can_next, int can_escape) {
+void port_battle_can(int can_back, int can_next, int sides, int can_escape) {
+    port_bottom.pages = sides;
     port_bottom.back = can_back;
     port_bottom.next = can_next;
     port_bottom.escape = can_escape;

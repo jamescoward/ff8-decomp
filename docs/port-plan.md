@@ -506,7 +506,8 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    them alone.
 
    After the menus, in this order (the owner, 25 December 2026): Triple Triad, the room map, battles by touch (put
-   here on 26 December), autosave, the stats on the top screen of the junction menu, and then the battle model in the status
+   here on 26 December), autosave, the world map on the lower screen (put here on 26 December, since the lower screen goes dark
+   there), the stats on the top screen of the junction menu, and then the battle model in the status
    menu and at the junk shop. Battles are described in `docs/touch-ui-research.md` (decision 3) and go in two steps, first the
    game's windows with touch, then a layout made for the lower screen. The others are described further down. The demo doesn't wait for the last two. Faults found on the console come before all of these.
 
@@ -524,7 +525,8 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    lower screen while the player walks, with a button for the menu ("The room's map" in `port/README.md`).
    Battles followed on the same day, in their first step: the game's own windows are on the lower screen and answer to the
    stylus, so that a whole battle can be played by touch, and so are the screens after it ("Battles" in `port/README.md`). The timed moves
-   stay on the buttons. The layout made for the lower screen comes next.
+   stay on the buttons. The layout made for the lower screen followed, with the first step's way behind a switch until the owner has
+   tried both on the console. One of them then goes.
 2. **From NEW GAME to the end of the Dollet mission, at full speed and without a fault.** Track battles compares
    this stretch with the PS1, and also plays it in ways the routes don't: other doors, optional talks and card games,
    losing, saving and loading. Track speed keeps every room, battle and load in it inside its frame time,
