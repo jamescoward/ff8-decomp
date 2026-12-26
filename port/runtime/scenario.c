@@ -61,14 +61,7 @@
 
 #include "runtime.h"
 
-PortScenario port_scenario = {
-    PORT_SCENARIO_NONE,  PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
-    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
-    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
-    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
-    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
-    PORT_SCENARIO_UNSET,
-};
+PortScenario port_scenario; /* clear_scenario sets what is unset */
 
 #define MAX_READS 512
 #define MAX_PADS 4096
@@ -103,6 +96,16 @@ static const struct {
     {"seed_rank", &port_scenario.seed_rank}, {"cards", &port_scenario.cards},
     {"card_rules", &port_scenario.card_rules}, {"card_trade", &port_scenario.card_trade}, {"card_game", &port_scenario.card_game},
 };
+
+/* No fixture yet. Before the program's main, since the game asks for these without a fixture too. */
+__attribute__((constructor)) static void clear_scenario(void) {
+    int *value = (int *)&port_scenario;
+    size_t i;
+    for (i = 0; i < sizeof port_scenario / sizeof *value; i++) {
+        value[i] = PORT_SCENARIO_UNSET;
+    }
+    port_scenario.kind = PORT_SCENARIO_NONE;
+}
 
 /* A whole decimal or 0x number, with an optional minus sign. Returns 0 when s isn't one. */
 static int parse_number(const char *s, int *out) {

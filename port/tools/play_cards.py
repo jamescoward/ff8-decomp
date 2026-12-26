@@ -192,6 +192,20 @@ class Cards:
                 best.append((score, row, square))
         return max(best)[1:]
 
+    def early(self):
+        """A touch that begins before the turn and ends in it does nothing."""
+        for _ in range(200):
+            if self.cursor() == HAND or self.question() or self.game.mode() != CARD_GAME:
+                break
+            self.game.order("touch %d %d" % (332 * 5 // 6, 150 - AHEAD))
+            self.game.hold(0, 4)
+        self.game.hold(0, 10)
+        row = self.game.read(self.at("D_801D3340") + 2 * 4 + 2, "h")[0]
+        self.game.order("touch -1 -1")
+        self.game.hold(0, 6)
+        if self.cursor() == BOARD or row == 4 and self.turns < 2:
+            raise self.stop("a touch from before the turn counted")
+
     def turn(self):
         row, square = self.choose()
         by = self.by()
@@ -285,6 +299,8 @@ class Cards:
             elif cursor == PRIZE:
                 picture("prize")
                 self.prize()
+            elif self.how == "touch" and 1 <= self.turns < 3 and self.get("g_cardFlipPhase", "i") == 0:
+                self.early()
             else:
                 self.idle()
         raise self.stop("the game of cards isn't over")

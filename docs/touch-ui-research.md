@@ -292,6 +292,10 @@ Decided by the owner on 24 December 2026:
    owner on 25 December 2026, as a simple solution for now).
 8. **Our own buttons** look like the game's windows, with its letters and colours. Log is a test tool, so it is smaller
    and darker (decided by the owner on 25 December 2026).
+9. **Placing a card in Triple Triad** takes no extra confirm: a tap on a card and a tap on a free square plays it. A dragged
+   card is played where it is let go over a free square, and goes back to the hand anywhere else. So a player who wants to think
+   holds the card over the board, or taps another one first. A second tap on the card, or a touch that began before the player's
+   turn, plays nothing. The buttons stay exactly as in the original (decided by the owner on 26 December 2026).
 
 ## What is built
 
