@@ -127,6 +127,8 @@ typedef struct {
     uint64_t ticks, longest, waited;
 } PortDiscLoad;
 void port_disc_load(PortDiscLoad *load);
+/* How long the game has waited for the disc since the start, in plat_ticks's. */
+uint64_t port_disc_waited(void);
 /* The blocks alone, from any thread. */
 uint32_t port_disc_reads(void);
 /* The platform's clock, in ticks of its own, and how many milliseconds so many are. */

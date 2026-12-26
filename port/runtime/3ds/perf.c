@@ -14,7 +14,7 @@
  * and what is left is the wait for the vblank. busy is the four together.
  *
  * The intro draws on the picture it shows, and never changes the buffer. After a quarter of a second without
- * a change, what counts is the time from one VSync to the next instead.
+ * a change, what counts is the time from one VSync to the next instead. So does a load that takes longer.
  */
 #include <3ds.h>
 #include <citro3d.h>
@@ -28,6 +28,7 @@
 enum { LIST, SHOW, GPU, IDLE, OWN, PARTS };
 typedef struct {
     u64 all, part[PARTS]; /* ticks. OWN is this file's own time, which counts nowhere */
+    u64 disc;             /* the wait for the disc, which is in the others too, mostly in the game's */
 } Times;
 typedef struct {
     Times sum, worst; /* the longest picture's */
@@ -39,6 +40,7 @@ typedef struct {
 static Times now_picture, at_vsync; /* at_vsync: now_picture at the last VSync */
 static Window second, beat, steps;  /* steps: the picture's time, split at its VSyncs */
 static u64 picture_start, vsync_start, second_start, beat_start;
+static u64 picture_disc, vsync_disc; /* port_disc_waited then */
 static void *game; /* the game's thread */
 static int drawing, in_vsync;
 static PrintConsole foot;
@@ -133,12 +135,14 @@ static void step_done(u64 now) {
     Times t;
     int i;
     t.all = now - vsync_start;
+    t.disc = port_disc_waited() - vsync_disc;
     for (i = 0; i < PARTS; i++) {
         t.part[i] = now_picture.part[i] - at_vsync.part[i];
     }
     add_span(&steps, &t, 0);
     at_vsync = now_picture;
     vsync_start = now;
+    vsync_disc = port_disc_waited();
 }
 
 static void next_picture(u64 now) {
@@ -146,33 +150,35 @@ static void next_picture(u64 now) {
     memset(&at_vsync, 0, sizeof at_vsync);
     memset(&steps, 0, sizeof steps);
     picture_start = vsync_start = now;
+    picture_disc = vsync_disc = port_disc_waited();
 }
 
 static u32 long_pictures; /* since the last line of log_beat */
 
 /* A picture that took longer than the game gives it, at most 20 lines in five seconds. The game shows a battle's
- * for four vblanks, a movie's for as many as it asks VSync for, and one of a field or the world map for two. */
+ * for four vblanks, a movie's for as many as it asks VSync for, and one of a field or the world map for two.
+ * While the picture doesn't change, it is the time between two VSyncs that is told, as "long wait". */
 static int vsync_asked;
 
-static void log_long(void) {
+static void log_long(const char *what, const Times *t) {
     const PsxOverlay *mode = psx_overlay_by_id(psx_ovl_resident[0]);
-    const Times *t = &now_picture;
     char text[200];
     int len, limit = (mode && port_strcmp(mode->path, "bin/battle/battle.ovl") == 0) || vsync_asked > 3 ? 67 : 34;
     vsync_asked = 0;
     if (busy(t) <= (u64)limit * (SYSCLOCK_ARM11 / 1000) || long_pictures++ >= 20) {
         return;
     }
-    len = snprintf(text, sizeof text, "long picture in %s: %.1f ms = game %.1f list %.1f show %.1f gpu %.1f\n",
+    len = snprintf(text, sizeof text, "long %s in %s: %.1f ms = game %.1f list %.1f show %.1f gpu %.1f, disc %.1f of it\n", what,
                    mode ? port_strrchr(mode->path, '/') + 1 : "start", ms(busy(t)),
-                   game_ms(t), ms(t->part[LIST]), ms(t->part[SHOW]), ms(t->part[GPU]));
+                   game_ms(t), ms(t->part[LIST]), ms(t->part[SHOW]), ms(t->part[GPU]), ms(t->disc));
     ctr_log_write(text, (size_t)len);
 }
 
 static void picture_done(void) {
     u64 now = svcGetSystemTick();
     now_picture.all = now - picture_start;
-    log_long();
+    now_picture.disc = port_disc_waited() - picture_disc;
+    log_long("picture", &now_picture);
     add_span(&second, &now_picture, 1);
     next_picture(now);
 }
@@ -371,6 +377,7 @@ void ctr_perf_vsync(void) {
     step_done(now);
     if (now - picture_start > SYSCLOCK_ARM11 / 4) {
         add_window(&second, &steps);
+        log_long("wait", &steps.worst);
         next_picture(now);
     }
     s = begin(OWN, 1);

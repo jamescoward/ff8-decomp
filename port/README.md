@@ -311,7 +311,9 @@ clock, the pads, HOME and sleep, and the data folder before `main` runs:
   the picture and waiting for the GPU; how long the GPU drew; how much of core 2 the SPU and the movies took;
   the sound buffers that came late; and the disc's reads. Free memory is logged at the start and
   every minute. A picture that took longer than the game gives it (34 ms in a field, 67 in a battle or a movie) gets
-  a `long picture` line of its own, so that the log says in which room it was. The waits for `play.py` count nowhere.
+  a `long picture` line of its own, so that the log says in which room it was. Where the picture doesn't change for a quarter of
+  a second, as in most loads, a `long wait` line has the longest time between two VSyncs instead. Both say how much of it was
+  waiting for the disc. The waits for `play.py` count nowhere.
 - `bottom.c` draws the lower screen while the game runs ("The menu on the lower screen", below). Without that, the
   log and the statistics have the lower screen to themselves.
 - When a person plays, `main.c` raises the vblank's interrupt for the vblanks that pass while the game works
