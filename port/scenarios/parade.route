@@ -277,7 +277,8 @@ wait 60
 talk 400 762
 wait 100
 scene 100
-# Quistis's team has to go round the sewers to the gate: room 0 of them, then on through the west.
+# Quistis's team has to go round the sewers to the gate. Two of them are nearly knocked out.
+heal
 cross 1
 field 765
 wait 150
