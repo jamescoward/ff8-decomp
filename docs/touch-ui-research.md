@@ -306,6 +306,9 @@ Decided by the owner on 24 December 2026:
    For comparison there is a second way behind a switch, off by default (L in the start menu): the card only lies on the square, a
    little larger, and can be moved, swapped or taken back, until it is tapped again or Place is touched. A places it too,
    B takes it back, and the d-pad goes on with the game's own pointer from there. It doesn't show which cards would turn.
+10. **The world map on the lower screen** is the game's own full map, with where the player is and looks, and beside it what the room's
+    map has: Menu, the party, time and gil. The upper screen shows only the world, without the globe in its corner. It marks only
+    what the original's map marks. Zooming and dragging come later (decided by the owner on 26 December 2026).
 
 ## What is built
 
