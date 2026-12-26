@@ -377,6 +377,9 @@ src/field/fe_object1.c |     g_fieldSoundBuffer = stageBase + size;\n |     g_fi
 src/field/fe_object11.c | #include "common.h"\n | #include "common.h"\n#include "port_autosave.h"\n | 1
 src/field/fe_object11.c |     t57 = g_previousGameMode;\n |     t57 = port_autosave_entering() ? port_autosave_entering()->from : g_previousGameMode;\n | 1
 # The title menu: port/include/port_autosave_menu.h. After Game Over it comes without the intro.
+src/menu/menusav/menusav.c | #include "common.h"\n | #include "common.h"\n#include "port_autosave.h"\n | 1
+src/menu/menusav/menusav.c |     return &SAVE_BLOCK_HEADERS[block];\n |     return port_autosave_header(block) ? port_autosave_header(block) : (void *)&SAVE_BLOCK_HEADERS[block];\n | 1
+src/menu/menusav/menusav.c |             prim = DrawPortraitNormalTint(ot, prim, id, px, py);\n |             prim = port_autosave_header(slot) ? DrawPortrait(ot, prim, id, px, py, port_autosave_tint()) : DrawPortraitNormalTint(ot, prim, id, px, py);\n | 1
 src/menu/menusav/menusav.c | static void DrawHandPointer(SaveMenuCtx *ctx, s32 slot, s32 column) {\n | #include "port_autosave_menu.h"\n\nstatic void DrawHandPointer(SaveMenuCtx *ctx, s32 slot, s32 column) {\n | 1
 src/menu/menusav/menusav.c |     case SAVE_MENU_INIT:\n | case PORT_AUTOSAVE_OPEN:\n    case PORT_AUTOSAVE_INPUT:\n        *stepPtr = port_autosave_update(ctx, state, inputRepeat, inputNew);\n        break;\n    case SAVE_MENU_INIT:\n | 1
 src/menu/menusav/menusav.c | func_801F6768(inputRepeat, 2, ctx->titleCursor); | func_801F6768(inputRepeat, port_autosave_rows(), ctx->titleCursor); | 1

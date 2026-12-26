@@ -37,6 +37,11 @@ void port_autosave_write(unsigned int seconds);
 /* The title menu. The first reads the files and returns how many can be loaded, the newest first. */
 int port_autosave_list(void);
 const PortAutosave *port_autosave_listed(int i);
+/* The list is on the screen, until the title comes back or a room begins. Meanwhile the second gives the start of the save in
+ * each of its rows, and NULL otherwise. The list of a memory card has these in the game's memory, where the menu loads its
+ * pictures while it closes. */
+void port_autosave_show(int on);
+void *port_autosave_header(int row);
 void port_autosave_load(int i);
 /* The one whose room the field is entering now, or NULL. */
 const PortAutosave *port_autosave_entering(void);

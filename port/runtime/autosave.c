@@ -62,7 +62,7 @@ static struct {
 static int looked;
 
 static PortAutosave listed[PORT_AUTOSAVES];
-static int nlisted;
+static int nlisted, showing;
 static PortAutosave loaded; /* the one that the title menu has loaded */
 static int loading, entering;
 static int after_defeat;
@@ -232,6 +232,7 @@ static void write_ram(int room, unsigned int pictures) {
 /* --- in a room ------------------------------------------------------------------------------------- */
 
 PortAutosave *port_autosave_door(int room, int how) {
+    showing = 0;
     entering = loading && how == PORT_AUTOSAVE_STARTED;
     loading = 0;
     if (how == PORT_AUTOSAVE_BACK) { /* what was taken at the door still holds */
@@ -312,6 +313,14 @@ int port_autosave_list(void) {
 
 const PortAutosave *port_autosave_listed(int i) {
     return i < nlisted ? &listed[i] : NULL;
+}
+
+void port_autosave_show(int on) {
+    showing = on;
+}
+
+void *port_autosave_header(int row) {
+    return showing && row < nlisted ? listed[row].game : NULL;
 }
 
 void port_autosave_load(int i) {
