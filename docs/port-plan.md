@@ -604,6 +604,9 @@ the ones the story needs in the summary.
    It gives back the room it took in the scratchpad too, and the stage's tint. Summons take 0x180 bytes there, and
    after two or three stopped ones the battle wrote over its own flags and stood still (309).
    Then it reads back the page of pictures that attacks and small spells share, which many effects replace while they run (R38).
+   Quezacotl and Shiva play to their end since 26 December 2026, and Ifrit does with #510. In Azahar the battle keeps its 15
+   pictures a second through all three. Its busiest pictures there take 45 ms of the 67 there are, which says nothing about the
+   console's GPU or caches.
 
    **Before each console kit, run all 343 effects once.** An effect that gains C gets further before it stops, and
    can then crash or leave something behind that it didn't before:

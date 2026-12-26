@@ -837,8 +837,10 @@ owner approved `undefined-arg=s5` for this function on 2026-12-23.
 
 ## R35. The effects between NEW GAME and the end of the Dollet mission
 
-**Taken (26 December 2026):** the session on the branch `claude/demo-summons` has the three Guardian Forces (116, 185 and 201) and
-the white blocks (R38). Leave these to it, and take any of the others.
+**The Guardian Forces (26 December 2026):** Quezacotl (116) and Shiva (185) play to their end, on the host and in Azahar, and look
+like the PS1 game. Ifrit (201) does too with #510, which waits for the owner. The other effects here are free to take. The new C
+of these three also fits other effects: Quezacotl's `func_801985E0` is the same function as 276's `func_801A48BC`, and most of
+Ifrit's have copies in the overlays that share his engine (201 to 270).
 
 The owner wants to show this stretch in late January 2027 (Phase E of `docs/port-plan.md`). It has 57 battles: 10 on the world
 map around Balamb, and the ones that the rooms and their scripts start in the Fire Cavern, the training centre and
@@ -848,9 +850,9 @@ without the rest of the effect. `agent/effects-seen.txt` puts them first, in thi
 
 | Shown by | Effect: functions with no C |
 |---|---|
-| The three Guardian Forces of this stretch | Ifrit 201: 15, Shiva 185: 1, Quezacotl 116: 5 |
+| The Guardian Force that is left of this stretch | Ifrit 201: 15 (#510) |
 | Elvoret and the robot, the two bosses at Dollet | 110: 5, 18: 16, 276: 2, 10: 13, 26: 40 |
-| Magic that can be drawn by then | Blizzard 144: 2, Sleep 145: 6, Protect 32: 15, Shell 33: 21 |
+| Magic that can be drawn by then | Sleep 145: 6, Protect 32: 15, Shell 33: 21 |
 | Monsters around Balamb | Caterchipillar 153: 10 and 154: 16, Bite Bug 234: 9 |
 | The Fire Cavern | Bomb 179: 9, 180: 12 and 235: 11, Red Bat 152: 13 |
 | The training centre | Grat 168: 13 and 169: 13, Granaldo 19: 32 |
@@ -863,7 +865,7 @@ With monsters of a higher level, 14, 102 to 105, 142 and 143 can show too. Those
 who can be drawn from Elvoret, can only be summoned at the very end of the stretch.
 
 These already play to their end: Fire (2), Thunder (3), Cure (1), Cura (25), Esuna (24), Blind (121) and Silence (122), and
-28, 51, 57, 109 and 120.
+28, 51, 57, 109 and 120, and Quezacotl (116) and Shiva (185). Blizzard (144) has all its C since #508, but nobody has watched it yet.
 
 ## R36. `SquareRoot0` of a negative number
 
