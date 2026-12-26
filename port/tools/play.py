@@ -1349,14 +1349,15 @@ def do(game, line):
             game.walk(*n)
     elif name == "to":
         actor = game.value("g_fieldActors", "I") + n[0] * ACTOR_SIZE
-        try:
-            game.walk(*game.place(actor))
-        except Stop:
-            pass  # somebody is talking already, and Cross goes on with that
-        while game.win():
+        while True:
+            try:
+                game.walk(*game.place(actor))
+            except Stop:
+                pass  # somebody is talking already, and Cross goes on with that
+            if not game.win():
+                break
             if game.field() != field:  # the last press of the battle's results was enough
                 return
-            game.walk(*game.place(actor))
         game.straight(*game.place(actor), 5)
         left = math.inf
         while game.field() == field and math.dist(game.place(actor), game.place()) < left - 1:  # face them, close by
