@@ -261,4 +261,18 @@
     : "r"(r0)                                            \
     : "$12", "$13", "$14", "memory")
 
+/* NCCS -- colour one normal (V0) with one light source, tinted by RGBC. */
+#define gte_nccs() __asm__ volatile (                    \
+    "nop;"                                               \
+    "nop;"                                               \
+    ".word  0x4B08041B"                                  \
+    : : )
+
+/* Store the depth cue, IR0. */
+#define gte_stdp(r0) __asm__ volatile (                  \
+    "swc2   $8, 0( %0 )"                                 \
+    :                                                    \
+    : "r"(r0)                                            \
+    : "memory")
+
 #endif /* INLINE_C_H */
