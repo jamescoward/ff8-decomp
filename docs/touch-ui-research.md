@@ -292,6 +292,10 @@ Decided by the owner on 24 December 2026:
    owner on 25 December 2026, as a simple solution for now).
 8. **Our own buttons** look like the game's windows, with its letters and colours. Log is a test tool, so it is smaller
    and darker (decided by the owner on 25 December 2026).
+9. **Placing a card in Triple Triad** takes no extra confirm: a tap on a card and a tap on a free square plays it. A dragged
+   card is played where it is let go over a free square, and goes back to the hand anywhere else. So a player who wants to think
+   holds the card over the board, or taps another one first. A second tap on the card, or a touch that began before the player's
+   turn, plays nothing. The buttons stay exactly as in the original (decided by the owner on 26 December 2026).
 
 ## What is built
 
@@ -311,7 +315,13 @@ and a screen only has to say what is unusual about it.
 | Shops, the junk shop, naming, save points, the party and its junctions, the title, lessons | Everything; they are on the lower screen too |
 | Exchanging magic, making things, shops | Choosing a number is dragging across or up and down it, and a tap confirms |
 | Where L and R do something | Two arrows beside Back press them (decision 7) |
+| Triple Triad | Everything; cards can be dragged too. Rules is beside Back |
 
-What comes next is step 4 of the order, Triple Triad.
+Step 4 (26 December 2026): Triple Triad, by tapping and by dragging, from the first question to the card won. The board is on
+the lower screen as the game draws it, and the upper one keeps the dimmed room. It went as
+"What FF9 doesn't have" expected: a tap sets the game's own cursor and confirms. Nothing of ff9-3ds's `tm_ui.c` was needed. The
+layout of `layoutCardSlot` is flat, so the touch areas need no projection after all.
+
+What comes next is step 5 of the order.
 
 Still open: **is the squeezed menu text good enough?** Only the prototype on the owner's console can answer this.

@@ -53,7 +53,7 @@ static void write_text(int x, int y, const char *text, int size, u16 colour) {
 /* A button as the game has drawn it, or, before its first menu, a plain one. */
 static void draw_button(int button, const char *text, int size) {
     const int pressed = port_bottom.pressed == button;
-    const u16 *drawn_strip = port_bottom_strip(port_bottom.log, pressed);
+    const u16 *drawn_strip = port_bottom_strip(button);
     int j, width, x = port_bottom_button_x(button, &width);
     if (drawn_strip) {
         for (j = 0; j < STRIP_H; j++) {
@@ -89,6 +89,9 @@ static void draw_strip(void) {
             draw_arrow(PORT_BUTTON_L);
             draw_arrow(PORT_BUTTON_R);
         }
+        if (port_bottom.rules) {
+            draw_button(PORT_BUTTON_RULES, "Rules", 2);
+        }
     }
     draw_button(PORT_BUTTON_LOG, port_bottom.log ? "Close" : "Log", 1);
 }
@@ -114,6 +117,11 @@ void plat_bottom_changed(void) {
     }
     drawn = port_bottom;
     draw_strip();
+    if (port_bottom.cards) {
+        Psyz_3dsSetLowerArea(0, -PORT_CARDS_ABOVE, PORT_BOTTOM_W, PORT_BOTTOM_STRIP + PORT_CARDS_ABOVE);
+    } else {
+        Psyz_3dsSetLowerArea(0, 0, PORT_BOTTOM_W, PORT_BOTTOM_STRIP);
+    }
     Psyz_3dsLoadPanel(0, PORT_BOTTOM_STRIP, PORT_BOTTOM_W, STRIP_H, strip[0]);
     Psyz_3dsSetLowerScreen(port_bottom.log    ? PSYZ_3DS_LOWER_LOG
                            : port_bottom.menu ? PSYZ_3DS_LOWER_DISPLAY
@@ -132,7 +140,6 @@ void ctr_bottom_start(void) {
         return;
     }
     Psyz_3dsSetLogBuffer(log_pixels);
-    Psyz_3dsSetLowerArea(0, 0, PORT_BOTTOM_W, PORT_BOTTOM_STRIP);
     port_bottom.pressed = -1;
     drawn.pressed = -2; /* nothing is drawn yet */
     plat_bottom_changed();

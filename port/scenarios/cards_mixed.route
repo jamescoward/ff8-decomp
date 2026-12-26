@@ -1,0 +1,4 @@
+# Triple Triad by touch, by dragging and with the buttons: play.py --scenario port/scenarios/menu_cards.txt port/scenarios/cards_mixed.route
+# A whole game in all three ways, which loses it and a card.
+cards mixed lost
+frame after

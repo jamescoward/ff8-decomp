@@ -1,0 +1,4 @@
+# Triple Triad by dragging: play.py --scenario port/scenarios/menu_cards.txt port/scenarios/cards_drag.route
+# A whole game with each card dragged to its square, and once beside the board, which puts it back.
+cards drag won
+frame after

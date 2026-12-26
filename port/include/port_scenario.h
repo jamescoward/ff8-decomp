@@ -32,6 +32,8 @@ typedef struct {
     int abilities;                /* 1 when a Guardian Force has learned the menu's abilities */
     int seed_rank;                /* Squall's as a SeeD */
     int cards;                    /* how many of each common card */
+    int card_rules, card_trade;   /* a game of cards: its rules, and who takes which cards after it */
+    int card_game;                /* field: 1 when Square starts one */
     int movie;                    /* the movie to play where the game plays the opening */
 } PortScenario;
 

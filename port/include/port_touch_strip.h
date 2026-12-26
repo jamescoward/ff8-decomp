@@ -8,6 +8,7 @@
 #ifndef PORT_TOUCH_STRIP_H
 #define PORT_TOUCH_STRIP_H
 
+#include "menu_tint.h"
 #include "psxsdk/libgpu.h"
 #include "ui/text.h"
 #include "ui/window.h"

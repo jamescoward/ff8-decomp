@@ -1,0 +1,4 @@
+# The other ends of a game of Triple Triad: play.py --scenario port/scenarios/menu_cards.txt port/scenarios/cards_ends.route
+# A draw, in which nobody takes a card. Leaving at the first question is "cards touch left".
+cards touch drawn
+frame after

@@ -18,7 +18,8 @@ The lines:
     tap BUTTONS [N]     press and let go, N times
     touch X Y [X Y]     tap the menu on the lower screen there, in the game's own pixels, 384 by 216. With a second
                         place, the stylus goes there before it is lifted
-    touch back|l|r|log  tap that button below it
+    touch back|l|r|rules|log
+                        tap that button below it
     hand [X Y]          fail unless the menu's hand points there, as func_801F0954 is told. Alone, print the place
     talk N [FIELD|NAME] tap Cross up to N times, but stop when the field or the mode changes, or only once that
                         field or mode is there
@@ -26,6 +27,11 @@ The lines:
                         mode changes. It tries a step now and then to find out
     hear N              the same for a talk with somebody who would start it again: stop as soon as the game gives
                         the player control back. If the talk hasn't begun, turn each way and try again first
+    cards HOW [AIM]     play Triple Triad to its end, from the field with an opponent beside the player, or from where a
+                        game is: HOW is touch, drag, buttons or mixed. With an AIM (won, lost, drawn or left), play for
+                        that, and fail when it ends differently. Frames of its main moments go to DIR
+    cards random N [SEED]
+                        touch at random N times in games of cards, as somebody would who doesn't know them
     choose ROW N        pick that row of a menu in the talk, counted from 0, and go through talk before and after it:
                         ROW times Down and then Cross, N times over, or until the field or the mode changes
     digits VARIABLE     answer three questions for a number's digits, the ones first, with a byte variable of the
@@ -54,7 +60,7 @@ The lines:
     mode NAME [N]       the same for the game's mode: field, world, battle, results, menu, script-menu
     party ID...         fail unless these characters, by number, are the battle party
     where               print the field, the player's place, the exits and lines, and the actors
-    frame NAME          write the frame shown to DIR/NAME.ppm
+    frame NAME          write the frame shown to DIR/NAME.ppm, and with --azahar both screens to DIR/NAME.window.png
 
 The program's log goes to DIR/log, and its memory cards are DIR/bu00 and DIR/bu10. --card copies DIR's saves
 into the first card before the start. Everything in --out comes from the game: keep it in build/. The game runs
@@ -91,7 +97,7 @@ BUTTONS = {"l2": 0x1, "r2": 0x2, "l1": 0x4, "r1": 0x8, "triangle": 0x10, "circle
 WAYS = [("up", 90), ("up+right", 45), ("right", 0), ("down+right", -45), ("down", -90), ("down+left", -135),
         ("left", 180), ("up+left", 135)]
 CODE_BUTTONS = [0x20, 0x40, 0x80, 0x10, 0x30, 0x50]  # for 1 to 6
-MODES = {"field": 1, "world": 2, "battle": 3, "results": 5, "menu": 6, "script-menu": 10}
+MODES = {"field": 1, "world": 2, "battle": 3, "results": 5, "menu": 6, "script-menu": 10, "cards": 8}
 
 # include/field.h and include/field/field_data.h
 ACTOR_SIZE, ACTOR_POS, ACTOR_TRIANGLE = 0x264, 0x190, 0x1FA
@@ -122,7 +128,7 @@ class Lost(Stop):
 
 def symbols():
     out = {}
-    for name in ("main", "field"):
+    for name in ("tripletriad", "main", "field"):
         with open(os.path.join(ROOT, "config", "symbols.%s.txt" % name)) as f:
             out.update((n, int(a, 16)) for n, a in re.findall(r"^(\w+) = 0x([0-9A-Fa-f]+);", f.read(), re.M))
     return out
@@ -193,6 +199,7 @@ class Game:
         self.flee = False
         self.turn = {}  # for the field, the angle between the pad's directions and the field's axes
         self.ps1 = args.emulator
+        self.window = None
         os.makedirs(self.out, exist_ok=True)
         if args.azahar:
             self.start_azahar(args)
@@ -243,7 +250,8 @@ class Game:
             f.write("127.0.0.1:%d\n" % server.getsockname()[1])
         if args.card:
             shutil.copytree(args.card, os.path.join(folder, "bu00"))
-        processes, _ = azahar.start_emulator(options)
+        processes, screen = azahar.start_emulator(options)
+        self.window = lambda path: azahar.window_shot(screen, path)
         self.program = processes[0]
         self.end = lambda: azahar.stop_emulator(processes, options, user, folder)
         try:
@@ -354,6 +362,8 @@ class Game:
             pixels = bytes((c >> shift & 31) << 3 for c in colours for shift in (0, 5, 10))
         with open(os.path.join(self.out, name + ".ppm"), "wb") as f:
             f.write(b"P6\n%d %d\n255\n" % (width, height) + pixels)
+        if self.window:
+            self.window(os.path.join(self.out, name + ".window.png"))
 
     def write_state(self, place, line):
         if self.states:
@@ -750,6 +760,22 @@ def tap(game, held, times, until=lambda: False):
     return until()
 
 
+def challenge(game):
+    """Wait until somebody stands or comes by beside the player, and challenge them to a game of cards."""
+    there = lambda: game.mode() == MODES["cards"]
+    for _ in range(600):
+        if there():
+            return
+        x, y = game.place()
+        near = [1 for a, b in game.others() if (a, b) != (x, y) and math.dist((a, b), (x, y)) < 250]
+        if near:
+            tap(game, BUTTONS["square"], 2, there)
+            tap(game, BUTTONS["cross"], 10, there)
+        else:
+            game.hold(0, 5)
+    raise Stop("nobody plays cards here")
+
+
 def wander(game, vblanks, seed):
     pick, end = random.Random(seed), game.vblank + vblanks
     ways = [buttons(name) for name, _ in WAYS]
@@ -854,6 +880,18 @@ def do(game, line):
             tap(game, BUTTONS["cross"], 1)
         else:
             raise Stop("the talk isn't over")
+    elif name == "cards":
+        import play_cards
+        aim = words[1] if len(words) > 1 else None
+        challenge(game)
+        if words[0] == "random":
+            play_cards.touch_at_random(game, n[0], n[1] if len(n) > 1 else 1)
+            return
+        end = play_cards.Cards(game, words[0], aim, Stop).play()
+        print("  %s" % end, flush=True)
+        game.await_("the mode", game.mode, MODES["field"], 600)
+        if aim not in (None, end):
+            raise Stop("the game was %s, not %s" % (end, aim))
     elif name == "choose":
         before = game.mode(), field
         for _ in range(n[1]):
@@ -934,7 +972,8 @@ def do(game, line):
     elif name == "where":
         where(game)
     elif name == "touch":
-        game.touch(*({"back": [(50, 228)], "log": [(322, 228)], "l": [(156, 228)], "r": [(219, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
+        game.touch(*({"back": [(50, 228)], "log": [(322, 228)], "l": [(156, 228)], "r": [(219, 228)],
+                      "rules": [(187, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
     elif name == "hand":
         place = game.hand()
         if not n:
