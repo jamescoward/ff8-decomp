@@ -277,11 +277,18 @@ Decided by the owner on 24 December 2026:
 
 1. **The stylus for menus.** The game's own menus stay as they are, with their small rows.
 2. **All the menus first, then play.** That is steps 1 to 3 above.
-3. **Battle starts with the game's own windows** at the bottom. New large buttons can come later. The party's names, HP and ATB
+3. **Battle starts with the game's own windows** at the bottom, and a layout made for that screen follows as a second step (below). The party's names, HP and ATB
    gauges go there with the commands, so that the upper screen shows only the fight. What belongs to a place in the
    scene stays on top: damage numbers, the pointer over a target and the names of attacks. The timed moves (Squall's trigger,
    Renzokuken, boosting a Guardian Force) stay on the buttons and the upper screen. Battles come straight after the
    room map, whose UI layers they need (decided by the owner on 26 December 2026).
+   - *First step:* the windows move as they are, and everything in them answers to touch, so that a whole battle can be played by
+     touch. It is merged before the second begins, and is enough for the demo if the second takes too long.
+   - *Second step:* the same windows, font, colours and words, laid out to fill the lower screen. The party is across the top, a
+     row each with name, HP and ATB bar, and whoever's turn it is stands out as in the original. The commands are below, large enough for a
+     thumb. Magic, items and Draw open as a list over the whole space. When a target is chosen, the enemies' names are buttons,
+     and the pointer still shows on the upper screen.
+   - The commands, their order and what the buttons do stay as in the original in both steps.
 4. **Going back** is a Back button on the screen, and B. This needs a change of buttons: PSY-Z's `3ds_input.c` maps them by
    position, so B is Cross, which confirms in FF8's menus, and X is Triangle, which goes back. In the menus A
    confirms and B goes back (decided by the owner on 24 December 2026). The prototype has to make sure
