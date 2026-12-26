@@ -38,6 +38,7 @@
 #define OP_RTPT 0x4A280030u
 #define OP_GPF1 0x4B98003Du
 #define OP_GPL1 0x4BA8003Eu
+#define OP_NCCS 0x4B08041Bu
 #define OP_NCCT 0x4B18043Fu
 
 /* Five words of a MATRIX's 3x3 into five control registers from `first` on. */
@@ -56,6 +57,7 @@ void port_gte_gpf1(void) { CMD(OP_GPF1); }
 void port_gte_gpl1(void) { CMD(OP_GPL1); }
 void port_gte_intpl(void) { CMD(OP_INTPL); }
 void port_gte_nclip(void) { Psyz_GteNclip(); }
+void port_gte_nccs(void) { CMD(OP_NCCS); }
 void port_gte_ncct(void) { CMD(OP_NCCT); }
 void port_gte_op0(void) { CMD(OP_OP0); }
 void port_gte_op12(void) { CMD(OP_OP12); }
@@ -235,6 +237,13 @@ void port_gte_ldsv(u32 v) {
     D_W(11, H(v, 4));
 }
 
+void port_gte_ldcv(u32 v) {
+    const u8 *c = P(u8, v);
+    D_W(9, c[0]);
+    D_W(10, c[1]);
+    D_W(11, c[2]);
+}
+
 void port_gte_ldclmv(u32 m) {
     Psyz_GteLdClmv(P(void, m));
 }
@@ -313,6 +322,14 @@ void port_gte_ldsz4(u32 sz0, u32 sz1, u32 sz2, u32 sz3) {
     port_gte_ldsz3(sz1, sz2, sz3);
 }
 
+void port_gte_stcv(u32 out) {
+    u8 *c = P(u8, out);
+    c[0] = (u8)D_R(9);
+    c[1] = (u8)D_R(10);
+    c[2] = (u8)D_R(11);
+}
+
+void port_gte_stdp(u32 out) { W(out, 0) = D_R(8); }
 void port_gte_stflg(u32 out) { W(out, 0) = C_R(31); }
 void port_gte_stlvnl(u32 out) {
     Psyz_GteStlvnl(P(VECTOR, out));
