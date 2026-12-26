@@ -179,10 +179,18 @@ class PointerTables(EquivTest):
         c = self.C.replace(".word callee, other", ".word other, callee")
         self.assertTrue(self.compare(self.ORIG, c, tables=self.TABLE))
 
-    def test_past_the_end_of_the_table_is_skipped(self):
+    def test_past_the_end_of_the_table_goes_by_its_type(self):
+        past, c = (asm.replace("%lo(table)($t0)", "%lo(table + 4)($t0)") for asm in (self.ORIG, self.C))
+        self.assertEqual(self.compare(past, c, tables=self.TABLE), [])
+        two = {a: (4, 2) for a in self.TABLE}
+        self.assertTrue(self.compare(past, c, tables=two))
+
+    def test_past_the_end_of_one_of_two_types_is_skipped(self):
         past = self.ORIG.replace("%lo(table)($t0)", "%lo(table + 4)($t0)")
         skipped = []
-        self.assertEqual(self.compare(past, self.C, tables=self.TABLE, skipped=skipped), [])
+        tables = dict(self.TABLE)
+        tables[0] = (4, 2)
+        self.assertEqual(self.compare(past, self.C, tables=tables, skipped=skipped), [])
         self.assertEqual(len(skipped), 8)
 
     def test_a_jump_past_a_jump_table_is_skipped(self):

@@ -80,8 +80,9 @@ The BIOS's `rand` leaves $a3 alone, and some callers in the effect overlays coun
 
 A call through a table of function pointers that the file declares goes by the table's type: with
 `void (*table[N])(void)`, what the argument registers hold isn't compared. A jump through the function's own
-jump table to somewhere outside the function means an index past the table's end, so the trial is skipped. So does
-a call through a pointer from the binary's own code or data outside every such table the function indexes.
+jump table to somewhere outside the function means an index past the table's end, so the trial is skipped. A call
+through a pointer from the binary's own code or data outside every such table goes by the tables' type too, or is
+skipped when the function indexes tables of different types.
 
 What it still can't see:
   - a path behind a specific value that isn't a global compared with a constant (see above): a
@@ -546,8 +547,12 @@ class Cpu:
         for start, (size, n) in self.tables.items():
             if start <= a < start + size:
                 return n
+        # An index past the table's end still calls with the table's type.
         if any(start <= a < start + len(data) for start, data in self.m.images):
-            raise AddressError("past the end of a table of functions")
+            counts = {n for _, n in self.tables.values()}
+            if len(counts) == 1:
+                return counts.pop()
+            raise AddressError("past the end of one of several tables of functions")
         return None
 
     def spilled(self):
