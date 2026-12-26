@@ -888,6 +888,15 @@ Config, slide along the bars. Go back with Back and with B. Does anything do som
 buttons still do all they did? The title shows on both screens, and names are given on the bottom one. Two arrows beside Back
 go to the next member where L and R do. Y in the start menu puts the menus back on the top screen.
 
+**New: autosaves.** Play the game itself, and walk through a few rooms. Does the picture stop for a moment when a new room has just
+come up? Then press HOME and close the program, start it again, and choose Autosave on the title: the rooms you were in last are there. Lose a
+battle: the title comes with its hand on Autosave. Switch the console off once while you walk into a room, too: at least the
+autosave before that has to load. If the card is full, "Autosave failed" shows beside Menu for ten seconds.
+
+**New: the Extras page.** In the menu, open Config and press R, or touch the arrow beside Back. Original switches off all that the port
+adds, and Enhanced switches it on again. Is it clear that the page is there, and what each switch does? The choice has to be
+the same after the next start.
+
 Touch Log to see the log, and Close to leave it. At its foot are the pictures shown in the last second, and how long the
 console was busy for each. Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is
 expected; press START and go on with the next test.
