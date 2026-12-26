@@ -19,7 +19,7 @@ MENU = 0x80103308  # D_80103308, the commands' window
 # Where the hand is, for each kind of window: D_80103308, and D_801032A0 as a list's and as Draw's
 CURSORS = {COMMANDS: MENU + 0x13, LIST: 0x801032BC, SPELLS: 0x801032A8, STOCK: 0x801032A9}
 BERSERK, CONFUSED = 0x20, 0x4000  # in a member's persistentStatus and battleStatus: then the game gives the orders
-GAME_OVER = 1  # g_battleConfig.result
+GAME_OVER, ESCAPED = 1, 2  # g_battleConfig.result
 GF_ARRIVES = 254  # what the game itself orders when a Guardian Force's countdown is over
 BATTLE, RESULTS, RENDER_RESULTS = 3, 5, 4  # g_gameMode and g_renderMode
 ENTITIES = 0x800ED158  # D_800ED148.entities
@@ -325,7 +325,7 @@ class Battle:
     def fight(self, orders, flee=False):
         """Give these orders in turn until the battle and its results are over, or escape when the battle lets the party.
         Returns the battle's result."""
-        i, self.flee = 0, flee
+        i, self.flee, result = 0, flee, 0
         while self.fighting():
             if flee and self.game.can_flee():
                 if self.sight().kind != -1:
@@ -338,14 +338,20 @@ class Battle:
             result = self.game.read(self.game.at["g_battleConfig"] + 7, "B")[0]
             if result == GAME_OVER and self.game.mode() not in (BATTLE, RESULTS):
                 return result
+        if result == ESCAPED and self.game.mode() not in (BATTLE, RESULTS):
+            self.done()  # at once, since whoever is behind the party doesn't wait
+            return result
         self.results()
         return self.game.read(self.game.at["g_battleConfig"] + 7, "B")[0]
+
+    def done(self):
+        print("  %d taps, %d of them for nothing, and %d buttons: %s" % (self.taps, self.ignored, self.pressed, self.given),
+              flush=True)
 
     def results(self):
         for _ in range(600):
             if self.game.mode() not in (BATTLE, RESULTS) and self.game.value("g_renderMode", "H") != RENDER_RESULTS:
-                print("  %d taps, %d of them for nothing, and %d buttons: %s" % (self.taps, self.ignored, self.pressed, self.given),
-                      flush=True)
+                self.done()
                 return
             self.tap(160, 100)
             self.game.hold(0, 6)
