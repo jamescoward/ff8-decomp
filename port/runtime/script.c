@@ -10,6 +10,7 @@
  *   --touch VBLANK:X,Y     from that vblank on, hold the stylus at that pixel of the lower screen (320 by 240).
  *                          VBLANK:off lifts it. The host has no lower screen, but its menus answer the same
  *   --one-screen           the menu on the upper screen and the log on the lower one, without touch (touch.c)
+ *   --no-exits             the room's map on the lower screen without its exits
  *   --frame VBLANK:FILE    write the frame shown at that vblank to FILE, a binary PPM
  *   --after-battle N       say how the fixture's battle ended, and end the program N vblanks after the
  *                          game has left it for the map, the field or, after a defeat, the intro
@@ -276,6 +277,10 @@ int port_script_option(const char *name, const char *value) {
     }
     if (port_strcmp(name, "--one-screen") == 0) {
         port_touch_on = 0;
+        return 1;
+    }
+    if (port_strcmp(name, "--no-exits") == 0) {
+        port_map_show_exits = 0;
         return 1;
     }
     if (!value) {

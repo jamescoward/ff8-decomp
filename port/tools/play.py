@@ -18,7 +18,7 @@ The lines:
     tap BUTTONS [N]     press and let go, N times
     touch X Y [X Y]     tap the menu on the lower screen there, in the game's own pixels, 384 by 216. With a second
                         place, the stylus goes there before it is lifted
-    touch back|l|r|rules|log
+    touch back|l|r|rules|menu|log
                         tap that button below it
     hand [X Y]          fail unless the menu's hand points there, as func_801F0954 is told. Alone, print the place
     talk N [FIELD|NAME] tap Cross up to N times, but stop when the field or the mode changes, or only once that
@@ -60,6 +60,8 @@ The lines:
     mode NAME [N]       the same for the game's mode: field, world, battle, results, menu, script-menu
     party ID...         fail unless these characters, by number, are the battle party
     where               print the field, the player's place, the exits and lines, and the actors
+    lower NAME          write the room's map on the 3DS's lower screen to DIR/NAME.lower.ppm, 8 vblanks later. With
+                        --azahar the same as frame
     frame NAME          write the frame shown to DIR/NAME.ppm, and with --azahar both screens to DIR/NAME.window.png
 
 The program's log goes to DIR/log, and its memory cards are DIR/bu00 and DIR/bu10. --card copies DIR's saves
@@ -354,7 +356,20 @@ class Game:
         return self.read(self.at[name], fmt)[0]
 
     def frame(self, name):
-        self.order("frame")
+        self.save_picture("frame", name)
+        if self.window:
+            self.window(os.path.join(self.out, name + ".window.png"))
+
+    def lower(self, name):
+        if self.window:
+            return self.frame(name)
+        self.order("lower")  # which has it drawn from here on
+        self.answers.read(3 * operator.mul(*map(int, self.answer().split()[1:3])))
+        self.run(8)
+        self.save_picture("lower", name + ".lower")
+
+    def save_picture(self, order, name):
+        self.order(order)
         width, height, size = map(int, (self.answer().split()[1:] + ["3"])[:3])
         pixels = self.answers.read(width * height * size)
         if size == 2:
@@ -362,8 +377,6 @@ class Game:
             pixels = bytes((c >> shift & 31) << 3 for c in colours for shift in (0, 5, 10))
         with open(os.path.join(self.out, name + ".ppm"), "wb") as f:
             f.write(b"P6\n%d %d\n255\n" % (width, height) + pixels)
-        if self.window:
-            self.window(os.path.join(self.out, name + ".window.png"))
 
     def write_state(self, place, line):
         if self.states:
@@ -972,7 +985,7 @@ def do(game, line):
     elif name == "where":
         where(game)
     elif name == "touch":
-        game.touch(*({"back": [(50, 228)], "log": [(322, 228)], "l": [(156, 228)], "r": [(219, 228)],
+        game.touch(*({"back": [(50, 228)], "menu": [(50, 228)], "log": [(322, 228)], "l": [(156, 228)], "r": [(219, 228)],
                       "rules": [(187, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
     elif name == "hand":
         place = game.hand()
@@ -982,6 +995,8 @@ def do(game, line):
             raise Stop("the hand is at %d %d" % place)
     elif name == "frame":
         game.frame(words[0])
+    elif name == "lower":
+        game.lower(words[0])
     else:
         raise Stop("no such thing to do")
 

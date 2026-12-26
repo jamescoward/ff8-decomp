@@ -654,6 +654,18 @@ void port_file_ptrs(void *p, unsigned int count) {
 int32_t cdReadSync(int32_t lba, uint32_t size, uint8_t *dest, void (*callback)(void));
 int32_t cdReadAsyncSync(int32_t lba, uint32_t size, void *dest, void (*callback)(void));
 
+unsigned char *port_overlay_file(const PsxOverlay *o, uint32_t *size) {
+    unsigned char *file = NULL;
+    *size = places[o - psx_overlays].size;
+    if (*size && !o->lzs) {
+        file = malloc(*size);
+    }
+    if (file) {
+        port_disc_read_bytes(places[o - psx_overlays].lba, file, *size);
+    }
+    return file;
+}
+
 void port_overlay_load(const char *name) {
     const PsxOverlay *o = psx_overlay_by_name(name);
     uint32_t lba, size;

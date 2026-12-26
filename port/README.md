@@ -384,6 +384,7 @@ save from it, show on both screens.
 - Triple Triad is on the lower screen too, and the chosen card is large on the upper one ("Triple Triad", below).
 - Back, at the foot of the screen, goes back in all of them, as B does. The buttons work as before.
 - Log, small and dark at the right since it's for tests, shows the log and the statistics, and hides them again. The log goes to the SD card all the time.
+- While the player walks in a room, its map is there, with Menu in the place of Back ("The room's map", below).
 - Y in the start menu, or `--one-screen` in `run.txt`, turns all of this off: the menu is then on the upper screen,
   and the log on the lower one.
 
@@ -450,11 +451,69 @@ python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_cards.
 `cards_drag.route`, `cards_mixed.route` and `cards_ends.route` drag, mix all three ways and lose, and end in a draw. A route with
 `cards random 900 SEED` touches the game at random.
 
+**The room's map.** While the player walks in a room, the lower screen shows its floor from above, and the player's
+arrow on it. The place's name is above the map, and beside it are the party's names and HP, the time played and the gil.
+Menu opens the menu, as X does.
+
+- Up on the map is away from the camera, or up in the picture. The room's camera gives the turn, not the one of a movie.
+- The map shows the part of the floor that the player can walk on, as large as fits. A gallery or a storey that isn't
+  connected to it comes when the player gets there. Higher parts are lighter and lie over lower ones.
+- A yellow bar is an exit of the room's own. A yellow dot is one that a script makes and tells the game about, so that
+  it can read the next room ahead (`opHandler_PREMAPJUMP`). An exit that only a script knows of isn't there. R in the
+  start menu, or `--no-exits`, hides them all.
+- The map comes when the player has been free to walk in a room for half a second. It stays while a scene plays there,
+  and through a door. A room that is only there for a scene has none. It goes for a movie, a battle, the world map, the
+  title and Game Over, and a menu or a game of cards takes its place.
+
+`port/include/port_field_map.h` draws it, with the game's own windows, letters and icons, and only reads the game's
+memory. It makes two layers (below): the one with the map again when a number, the place, an exit or the part of the
+floor changes, and the one with the arrow when that moves. The names of the places are in the menus' overlay, so
+`port/runtime/places.c` keeps a copy of them from the disc. The portraits are left out: they are only in the video
+memory in a menu, and the rooms use their place.
+
+`lower NAME` in a route of `play.py` writes a picture of it, also on the host, which has no such screen and draws it for
+that only. `--lower` has the host draw it all the time, to compare the game's memory with a run without it.
+
+**Layers.** A layer is a picture over the lower screen that takes a part of what the game draws, while the rest goes to
+the upper screen as always (`port_layer_begin` in `port/include/port_mem.h`, `Psyz_3dsBeginLayer` in PSY-Z). It is only
+drawn again when that part has changed. There are two, for what stays and what moves. The map uses them for lists of its
+own.
+
+Battles can use them for the game's own windows. At each vblank `func_800CF630` breaks into the picture of the fight and
+draws a list of its own over it (`ContinueDraw`). `func_800D60F4` puts the windows with the commands, and the party's
+names, HP and gauges, into that list, and returns where its packets end:
+
+- Note where they start and end around the call of `func_800D60F4`, and give the two to `port_layer_begin` just before
+  that `ContinueDraw`, with `port_layer_end` just after it. The hand, the pointer over a target and the damage numbers
+  are not among them and stay on the upper screen. This was tried in a build of its own, with nothing else changed, and
+  cost no time that could be measured.
+- Leave the layer alone at a vblank where the two are the same. The battle then draws no windows, and those from before
+  stay in its picture. An empty layer would show nothing.
+- A layer only sees that its packets have changed, not a texture or a palette under them. The battle draws the party's
+  names into a texture (`func_80037308`), so another party can have the same packets. Call `port_layer_again` when that
+  texture is loaded, at the start of a battle at least. The map does so whenever it comes back.
+- What is see-through mixes with black in a layer, not with the fight. The gauges come out darker so.
+- A layer leaves the drawing offset out, so the windows are at the same place whichever of its two pictures the battle
+  draws. `Psyz_3dsShowLayer` can move them on the lower screen. `PortBottom` needs a mode for battles, as `field` is the
+  map's.
+- The nine slots of `func_800D60F4` are at `D_80102E78`. One that belongs on the upper screen, such as the timed ones in
+  slot 6, needs its packets left out. A layer takes one stretch of memory at a time, so use a second layer, or draw that
+  slot after the others.
+
+A layout of the port's own for battles, which fills the lower screen (decision 3 in
+[docs/touch-ui-research.md](../docs/touch-ui-research.md)), can be drawn as the map is: a list of its own, with `NULL` for the
+packets, in one layer for what stays and one for what moves. The game's own windows then have to go. A third layer that
+takes their packets and is never shown does that (`PSYZ_3DS_LAYERS`).
+
 What each function of the game that this hooks into does, from its code, to be checked in the running game:
 
 | Function | What it does |
 |---|---|
 | `func_80099348` (field) | Runs the field, frame by frame, until something leaves it. It leaves for the main menu on Circle, or for the menu a script asks for |
+| `func_80099180` (field) | Reads the pad once for each picture of the field |
+| `opHandler_PREMAPJUMP` (field) | Notes an exit that a script makes among the room's own, with a point and the room behind it |
+| `func_801F6324` (menumain) | Finds the name of a place by its number, in the table at `D_801F8BB8` |
+| `func_800D60F4` (battle) | Draws the battle's windows, from the nine slots at `D_80102E78` |
 | `func_8009D3F4` (world map) | Leaves the world map for the main menu |
 | `RunMenu`, `0x8003646C` | Opens the menu with the number it is given, and returns once it is closed. 0 is the main menu |
 | `func_801F1584` (menumain) | Reads the pad once for each picture, for all the menu's screens, then updates those that are open |

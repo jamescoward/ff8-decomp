@@ -519,7 +519,10 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    through them.
    Since 26 December Triple Triad is there too, by tapping and by dragging a card to its square, with the chosen card large
    on the upper screen ("Triple Triad" in `port/README.md`). New layouts, a sheet of the rules, and the ideas for a card
-   scanner and a collection are not begun. Next is the room map.
+   scanner and a collection are not begun.
+   The room map followed on the same day: the room's floor, its exits, the player, the place, the party, the time and the gil on the
+   lower screen while the player walks, with a button for the menu ("The room's map" in `port/README.md`). The layers it is drawn in are made for
+   the battle's windows too, which come next.
 2. **From NEW GAME to the end of the Dollet mission, at full speed and without a fault.** Track battles compares
    this stretch with the PS1, and also plays it in ways the routes don't: other doors, optional talks and card games,
    losing, saving and loading. Track speed keeps every room, battle and load in it inside its frame time,

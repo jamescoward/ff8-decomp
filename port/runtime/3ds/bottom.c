@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
  * The lower screen while the game runs (port/runtime/touch.c, docs/touch-ui-research.md): the port's own buttons at
- * the foot, and above them the game's menu when it is open, or else nothing. PSY-Z draws those
- * (Psyz_3dsSetLowerScreen). The log and the statistics are written to memory all the time, and copied to the
- * screen while the Log button has them open.
+ * the foot, and above them the game's menu when it is open, the room's map while the player walks, or else nothing.
+ * PSY-Z draws those (Psyz_3dsSetLowerScreen, Psyz_3dsShowLayer). The log and the statistics are written to memory all
+ * the time, and copied to the screen while the Log button has them open.
  */
 #include <3ds.h>
 #include <stdlib.h>
@@ -96,6 +96,9 @@ static void draw_strip(void) {
             draw_button(PORT_BUTTON_PLACE, "Place", 1);
         }
     }
+    if (port_map_shows()) {
+        draw_button(PORT_BUTTON_MENU, "Menu", 2);
+    }
     draw_button(PORT_BUTTON_LOG, port_bottom.log ? "Close" : "Log", 1);
 }
 
@@ -115,6 +118,7 @@ static void show_log(void) {
 }
 
 void plat_bottom_changed(void) {
+    int layer;
     if (!log_pixels || memcmp(&drawn, &port_bottom, sizeof drawn) == 0) {
         return;
     }
@@ -129,7 +133,26 @@ void plat_bottom_changed(void) {
     Psyz_3dsSetLowerScreen(port_bottom.log    ? PSYZ_3DS_LOWER_LOG
                            : port_bottom.menu ? PSYZ_3DS_LOWER_DISPLAY
                                               : PSYZ_3DS_LOWER_PANEL);
+    for (layer = 0; layer < PORT_LAYER_COUNT; layer++) {
+        Psyz_3dsShowLayer(layer, port_map_shows(), 0, 0);
+    }
     Psyz_3dsHoldUpperScreen(port_bottom.still);
+}
+
+int plat_layer_begin(int layer, const void *from, const void *to) {
+    return log_pixels ? Psyz_3dsBeginLayer(layer, from, to) : -1;
+}
+
+void plat_layer_end(void) {
+    Psyz_3dsEndLayer();
+}
+
+void plat_layer_again(int layer) {
+    Psyz_3dsRedrawLayer(layer);
+}
+
+unsigned char *plat_lower_picture(void) {
+    return NULL; /* it is on the screen */
 }
 
 unsigned short *plat_upper_card(void) {

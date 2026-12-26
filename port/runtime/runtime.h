@@ -166,6 +166,8 @@ void psx_disc_changed(void);
 /* Load an overlay into its slot through the game's own loader (cdReadSync, or cdReadAsyncSync for
  * an LZS-packed file), from its place on the disc, before the game starts. */
 void port_overlay_load(const char *name);
+/* An overlay's file as it is on the disc in the drive, in memory that the caller frees. NULL when it is packed. */
+unsigned char *port_overlay_file(const PsxOverlay *o, uint32_t *size);
 
 /* --- scenario fixtures (scenario.c) -------------------------------------------------------------- */
 
@@ -254,7 +256,16 @@ extern int port_cards_confirm;
 #define PORT_BOTTOM_STRIP 216
 /* Triple Triad's picture has 8 lines more, and the first ones, with nothing in them, are left out. */
 #define PORT_CARDS_ABOVE 8
-enum { PORT_BUTTON_BACK, PORT_BUTTON_L, PORT_BUTTON_R, PORT_BUTTON_RULES, PORT_BUTTON_PLACE, PORT_BUTTON_LOG, PORT_BUTTON_COUNT };
+enum {
+    PORT_BUTTON_BACK,
+    PORT_BUTTON_L,
+    PORT_BUTTON_R,
+    PORT_BUTTON_RULES,
+    PORT_BUTTON_PLACE,
+    PORT_BUTTON_MENU,
+    PORT_BUTTON_LOG,
+    PORT_BUTTON_COUNT
+};
 
 /* What the platform shows there. */
 typedef struct {
@@ -264,6 +275,7 @@ typedef struct {
     int cards;   /* the menu is a game of Triple Triad */
     int rules;   /* and it would show the rules: the button for them */
     int place;   /* and a card lies on a square, until it is placed: the button for that */
+    int field;   /* the map of the room, and Menu, while no menu is open */
     int styled;  /* the game has drawn the buttons (port_bottom_strip) */
     int log;     /* the log and the statistics in place of all that, until Log is touched again */
     int pressed; /* the button under the stylus, or -1 */
@@ -272,6 +284,8 @@ extern PortBottom port_bottom;
 
 /* The strip in which the game has drawn that button as it is now, or NULL before the first menu. */
 const unsigned short *port_bottom_strip(int button);
+/* Whether it is there now. */
+int port_button_shows(int button);
 /* Where a button is in the strip: its left edge and its width. */
 int port_bottom_button_x(int button, int *width);
 /* The platform tells of the stylus after each vblank. It then draws port_bottom. */
@@ -286,6 +300,20 @@ void port_touch_last_hand(int *x, int *y);
  * pixels are there. */
 unsigned short *plat_upper_card(void);
 void plat_upper_card_drawn(void);
+/* port_layer_begin, port_layer_end and port_layer_again (port_mem.h). */
+int plat_layer_begin(int layer, const void *from, const void *to);
+void plat_layer_end(void);
+void plat_layer_again(int layer);
+/* What the lower screen shows, 3 bytes for each pixel, for tests, or NULL. The host has no such screen and draws it for
+ * this only, from the first call on. The caller frees it. */
+unsigned char *plat_lower_picture(void);
+void plat_lower_always(void);
+/* Whether the map shows now. */
+int port_map_shows(void);
+/* Have the map drawn from the beginning, for a platform that has lost it. */
+void port_map_again(void);
+/* Read the names of the places from the disc, before the game starts (places.c). */
+void port_places_load(void);
 /* The menu opens or closes: the platform draws port_bottom before it shows another picture. */
 void plat_bottom_changed(void);
 

@@ -29,6 +29,7 @@
  *              WAV file, and draw a captured frame (port/runtime/script.c)
  * --remote     another program holds the buttons and reads psx_ram, over two open file descriptors
  *              (port/runtime/remote.c, port/tools/play.py)
+ * --lower      draw the room's map of the 3DS's lower screen (lower.c), to see whether that changes the game's memory
  * --software   draw with PSY-Z's software renderer, which blends and dithers 15-bit pixels as the PS1
  *              does: the reference for the 3DS's renderer (port/tools/render_compare.py)
  * --watch-kernel
@@ -257,6 +258,8 @@ int main(int argc, char **argv) {
     for (i = 1; i < argc; i++) {
         if (port_strcmp(argv[i], "--disc") == 0 && i + 1 < argc && ndiscs < PORT_DISCS) {
             discs[ndiscs++] = argv[++i];
+        } else if (port_strcmp(argv[i], "--lower") == 0) {
+            plat_lower_always();
         } else if (port_strcmp(argv[i], "--psxrel") == 0 && i + 1 < argc) {
             psxrel = argv[++i];
         } else if (port_strcmp(argv[i], "--overlay") == 0 && i + 1 < argc && noverlays < 16) {
@@ -323,6 +326,7 @@ int main(int argc, char **argv) {
     }
     port_disc_insert(first_disc);
     psx_load_main();
+    port_places_load();
     give_psyz_the_reverb_presets();
     port_gpu_start();
     for (i = 0; i < noverlays; i++) {

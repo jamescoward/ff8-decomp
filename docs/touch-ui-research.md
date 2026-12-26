@@ -332,6 +332,25 @@ the lower screen as the game draws it, and the chosen card is large on the upper
 "What FF9 doesn't have" expected: a tap sets the game's own cursor and confirms. Nothing of ff9-3ds's `tm_ui.c` was needed. The
 layout of `layoutCardSlot` is flat, so the touch areas need no projection after all.
 
-What comes next is step 5 of the order.
+Step 5 (26 December 2026), but for the dialogue: UI layers and the field screen. While the player walks, the lower
+screen shows the room's floor from above with its exits and the player's arrow, the place, the party with its HP, the
+time and the gil, and a Menu button ("The room's map" in [port/README.md](../port/README.md)). What came out otherwise
+than expected above:
+
+- The place names didn't have to be loaded like in a menu: the port reads them from the menus' overlay on the disc once.
+  Portraits are left out. In a room, their place in the video memory has the characters' textures, and their palette
+  would lie in the second picture.
+- Some exits that scripts make are there after all, as dots, because the scripts tell the game where they are. Of the
+  131 rooms of Balamb, its Garden, the Fire Cavern, the trains and Dollet, 82 have exits of their own, and 44 have some
+  of these dots. In 76 a script can also lead somewhere that neither shows. That counts scenes that only the story
+  starts, so fewer doors are missing than that.
+- Rooms often have parts of the floor that aren't connected, so the map shows the player's part only.
+- While a scene plays the map stays. It goes dark only in rooms that have nowhere to walk.
+- Drawing and comparing cost 0.1 ms a picture in Azahar. ff9-3ds's `field_map.c` gave the turn of the map and the arrow.
+
+Layers also carry the battle's own windows to the lower screen, as tried in a build of its own. Step 6 can start with
+that.
+
+Still to come from step 5: the choices in a talk as buttons, and the log of what was said.
 
 Still open: **is the squeezed menu text good enough?** Only the prototype on the owner's console can answer this.
