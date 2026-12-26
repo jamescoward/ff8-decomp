@@ -1,0 +1,411 @@
+# The parade: the residence, the sewers, the gate, Seifer and Edea, to the end of disc 1 and its save. It goes on from
+# where caraway.route ends: play.py ... deling.route caraway.route parade.route
+saved
+battles down flee
+# The general shows the party the residence, the clock tower and the gate.
+exit 761
+wait 100
+scene 200
+exit 743
+wait 100
+talk 3000 728
+wait 100
+exit 729
+wait 100
+to 3
+wait 60
+talk 1000 740
+talk 3000 729
+wait 100
+scene 300
+# Back in his mansion two teams are made.
+exit 728
+wait 100
+exit 751
+wait 100
+exit 761
+wait 100
+scene 100
+exit 726
+wait 100
+scene 60
+walk 0 640
+field 723
+wait 100
+scene 600
+wait 60
+cross 0
+talk 1000 726
+wait 100
+scene 200
+wait 60
+# Zell's Ifrit is for Irvine, who has none.
+tap circle
+mode menu
+wait 150
+tap down 6
+wait 20
+tap cross
+wait 100
+tap triangle
+wait 40
+tap right
+wait 30
+tap cross
+wait 60
+tap cross
+wait 60
+tap right
+wait 30
+tap cross
+wait 100
+frame ifrit-irvine
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 60
+# To their places at the gate.
+exit 761
+wait 100
+scene 200
+exit 751
+wait 100
+scene 300
+exit 728
+wait 100
+scene 300
+wait 60
+exit 729
+wait 100
+scene 100
+to 5
+wait 60
+hear 100
+exit 728
+wait 100
+scene 100
+cross 0
+field 744
+wait 100
+scene 300
+# Quistis goes back to say sorry to Rinoa, and the general locks the three in.
+talk 300 729
+wait 100
+scene 300
+wait 300
+exit 751
+wait 100
+scene 100
+exit 761
+wait 100
+scene 100
+exit 726
+wait 100
+scene 100
+exit 721
+wait 100
+talk 1500 747
+# Rinoa climbs up to the sorceress over the crates behind the residence.
+wait 200
+scene 300
+walk -5932 -30251
+tap cross 2
+wait 250
+walk -5685 -30745
+tap cross 2
+wait 250
+walk -5335 -30837
+tap cross 2
+wait 250
+walk -5355 -31108
+tap cross 2
+wait 250
+walk -5254 -31256
+tap cross 2
+wait 500
+scene 30
+exit 748
+wait 100
+scene 60
+walk -2134 -29130
+tap cross 1
+wait 60
+hold up 300
+wait 200
+walk -2530 -29414
+tap cross 2
+field 767 1000
+wait 300
+scene 100
+to 1
+wait 100
+frame edea
+# The speech.
+talk 4000 724
+talk 1500 721
+wait 100
+scene 300
+wait 60
+# A glass from the cabinet belongs in the statue's hand, which opens the way to the sewers.
+walk -690 -250
+tap cross
+wait 400
+cross 0
+field 725
+wait 100
+scene 60
+walk -700 225
+tap cross
+wait 400
+scene 200
+exit 727
+wait 100
+walk -112 -313
+tap cross
+wait 60
+hold down 300
+wait 100
+hold down 300
+# The water wheels take the party over the canals, one way only.
+walk -870 315
+tap cross
+wait 400
+to 4
+wait 200
+cross 2
+field 762
+wait 100
+cross 4
+talk 3000 745
+# Squall and Irvine wait for the parade to go by, and slip in.
+wait 200
+scene 400
+cross 0
+wait 60
+scene 100
+cross 0
+field 747 3000
+wait 200
+scene 200
+walk -4850 -29700
+heal
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-residence
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+saved
+walk -5932 -30251
+tap cross 2
+wait 250
+walk -5685 -30745
+tap cross 2
+wait 250
+walk -5335 -30837
+tap cross 2
+wait 250
+walk -5355 -31108
+tap cross 2
+wait 250
+walk -5254 -31256
+tap cross 2
+wait 500
+scene 30
+exit 748
+wait 100
+scene 60
+walk -2134 -29130
+tap cross 1
+wait 60
+hold up 300
+wait 200
+walk -2530 -29414
+tap cross 2
+wait 400
+walk -1845 -30095
+tap cross 2
+wait 400
+exit 749
+wait 100
+scene 100
+exit 746
+wait 200
+exit 767
+wait 60
+# Two Iguions have Rinoa.
+talk 100 battle
+fight 900 down
+wait 100
+scene 600
+wait 60
+# The hatch by the corridor leads into the clock.
+exit 746
+wait 200
+to 3
+wait 60
+talk 100 716
+wait 200
+scene 200
+to 3
+wait 60
+talk 400 762
+wait 100
+scene 100
+# Quistis's team has to go round the sewers to the gate: room 0 of them, then on through the west.
+cross 1
+field 765
+wait 150
+to 3
+wait 200
+to 4
+wait 200
+cross 1
+field 763
+wait 150
+to 3
+wait 200
+cross 0
+field 764
+wait 150
+to 4
+wait 200
+walk 270 1400
+cross 4
+field 762
+wait 150
+cross 2
+field 765
+wait 150
+to 5
+wait 200
+walk 285 300
+to 6
+wait 200
+cross 3
+field 763
+wait 150
+cross 1
+field 766
+wait 150
+walk -965 290
+tap cross
+wait 450
+walk 480 650
+tap cross
+wait 450
+walk 270 40
+to 3
+wait 200
+cross 3
+wait 150
+to 4
+wait 200
+walk 480 650
+tap cross
+wait 450
+walk 270 40
+to 3
+wait 200
+cross 3
+field 765
+wait 150
+to 7
+wait 200
+walk 440 650
+tap cross
+wait 450
+walk 270 60
+to 8
+wait 200
+cross 2
+field 762
+wait 150
+cross 3
+field 764
+wait 150
+to 5
+wait 200
+walk 950 660
+to 7
+wait 200
+cross 3
+field 763
+wait 150
+cross 1
+field 764
+wait 150
+walk -870 330
+tap cross
+wait 450
+to 4
+wait 200
+cross 2
+field 762
+wait 150
+cross 1
+field 733
+wait 150
+# The gatehouse, and up two ladders to the switch.
+walk -582 670
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-gatehouse
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+saved
+walk -1300 640
+tap cross
+wait 60
+hold up 500
+wait 100
+walk -407 526
+tap cross 2
+wait 60
+tap cross 2
+wait 60
+hold up 1000
+wait 100
+walk -1121 -1024
+wait 200
+talk 600 744

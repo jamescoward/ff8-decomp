@@ -38,9 +38,8 @@ field 821
 wait 300
 scene 200
 # The car is the way to Deling City.
-walk -200 100
 to 3
-talk 40
+talk 40 757
 field 757 3000
 wait 60
 scene 300

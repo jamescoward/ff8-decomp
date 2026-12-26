@@ -802,7 +802,9 @@ the ones the story needs in the summary.
    train to Deling City and General Caraway's guard. `caraway.route` gets the student's number from the
    Tomb of the Unknown King and hears the general's plan. Each ends with a save, the last one in front of his
    mansion (field 726), with Selphie in the party, as Rinoa stays behind.
-   Next is the parade: the plan starts from here.
+   `parade.route` is the rest of disc 1: the general's plan, Rinoa at the residence, Quistis's team in the sewers, the Iguions, the
+   gate, Seifer and Edea. It ends with the save for disc 2.
+   Next is the start of disc 2, with that save and both discs.
 
    The train to Timber crashed the port: sounds given by their address were never stopped, so the next room was
    loaded over the train's.
@@ -821,6 +823,10 @@ the ones the story needs in the summary.
    - `scene N` presses Cross until the player can move again. Use it rather than guess how long a scene is.
    - `walk`, `exit` and `cross` go round people where the floor's triangles let them. Someone in a narrow place can
      still stop them, and `to ACTOR` too: walk to a place beside them first.
+   - `where` also prints the scripts' variable 256, which most rooms look at to see how far the story is. A
+     fixture's `field=` and `var256=` start close to a scene that way, to try it out before the real save gets there.
+   - With `--autosave`, `DIR/autosaves` has a save for each room. `--autosave-from` and `load_autosave.route` go on from one, much
+     quicker than from the last save point.
    - Heal and save at each save point (a Tent, in the menu there). The party of the exam is weak: in one try it
      died on the hill without that.
    - A GF who is knocked out stays so, and a Tent doesn't wake it. With Shiva at 0 HP the party lost to Elvoret

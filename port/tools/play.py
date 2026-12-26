@@ -52,7 +52,7 @@ The lines:
     lock N GUARD GUARD  on the president's train, open a lock with N codes, and climb up when one of those two actors
                         is about to come by
     walk X Y            walk there, the way the field's walkmesh allows, and win the battles on the way
-    to ACTOR            walk up to that actor of the field and tap Cross
+    to ACTOR            walk up to that actor of the field and tap Cross, and win the battles on the way
     exit FIELD          walk out through the exit to that field, and win the battles on the way
     cross LINE          walk over that trigger line of the field's script, and win the battles on the way
     go X Y [N]          on the world map, walk there, for up to N vblanks (default 20000), and win the battles on the
@@ -126,6 +126,8 @@ MODES = {"field": 1, "world": 2, "battle": 3, "results": 5, "menu": 6, "script-m
 ACTOR_SIZE, ACTOR_POS, ACTOR_TRIANGLE = 0x264, 0x190, 0x1FA
 LINE_SIZE, LINE_POINTS = 0x1A0, 0x188
 CONTEXT_PARTY = CONTEXT_PLAYER = 0x12
+CONTEXT_HEADING = 0x1A8  # unk1A8, how far the camera turns the pad's directions, 256 for a whole turn
+CONTEXT_LOCKS = 0x1B8  # statusBits, a bit for each of the first 512 triangles that nobody can walk on
 CONTEXT_CONTROL_OFF = 0x15  # unk015. userControlOff can stay set when the player is free again
 TITLE_FIELD = 75  # the intro and Game Over
 PARTY, PARTY_LOCK, BATTLE_PARTY = 0xAF4, 0xD22, 0xD38  # in g_gameState (include/gamestate.h)
@@ -214,6 +216,16 @@ def saves_on(card):
         yield frame[10:30].split(b"\0")[0].decode(), data
 
 
+def crosses(a, b, line):
+    """Whether the way from a to b goes over a line, given as x0, y0, x1, y1."""
+    c, d = line[:2], line[2:]
+
+    def side(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) > 0
+
+    return side(a, b, c) != side(a, b, d) and side(c, d, a) != side(c, d, b)
+
+
 class Game:
     def __init__(self, args):
         self.at = symbols()
@@ -221,7 +233,6 @@ class Game:
         self.vblank = 0
         self.battles = "none"
         self.flee = False
-        self.turn = {}  # for the field, the angle between the pad's directions and the field's axes
         self.ps1 = args.emulator
         self.window = None
         self.line_now, self.battles_line = ("", 0, ""), ""
@@ -505,7 +516,7 @@ class Game:
         return [[flat[i * 12 + c * 4:i * 12 + c * 4 + 2] for c in range(3)] for i in range(count)], near
 
     def path(self, x, y):
-        """Points on the way to the place, or to the nearest one that can be reached."""
+        """Points on the way to the place, or to the nearest one that can be reached, not through an exit if possible."""
         triangles, near = self.mesh()
         count = len(triangles)
         middle = [(sum(p[0] for p in t) / 3, sum(p[1] for p in t) / 3) for t in triangles]
@@ -514,6 +525,9 @@ class Game:
         if start >= count:
             raise Stop("the player isn't on the walkmesh")
         others = self.others()
+        bits = self.read(self.at["g_fieldContext"] + CONTEXT_LOCKS, "64B")
+        locked = {i for i in range(min(count, 512)) if bits[i // 8] >> i % 8 & 1}
+        exits = [line for _, line in self.exits()]
         queue, seen, best = [(0, start, self.place(), ())], set(), (math.inf, ())
         while queue:
             so_far, i, at, way = heapq.heappop(queue)
@@ -527,31 +541,36 @@ class Game:
                 j = near[i * 3 + side]
                 if 0 <= j < count and j not in seen:
                     a, b = triangles[i][side], triangles[i][(side + 1) % 3]
-                    door = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-                    cost = 200 if math.dist(a, b) < 60 else 0
+                    for share in (0.5, 0.15, 0.85, 0.5):
+                        door = a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share
+                        leaves = any(crosses(at, door, line) for line in exits)
+                        if not leaves:
+                            break
+                    cost = 5000 if leaves else 0
+                    cost += 200 if math.dist(a, b) < 60 else 0
+                    cost += 20000 if j in locked else 0  # a script may open it as the player comes near
                     cost += 600 if any(math.dist(door, other) < 110 for other in others) else 0
                     heapq.heappush(queue, (so_far + math.dist(at, door) + cost, j, door, way + (door,)))
         return best[1]
 
     def way(self, dx, dy):
         """The buttons for a direction in the field's axes."""
-        field = self.field()
-        if field not in self.turn:
-            self.turn.clear()  # a field can turn its camera, so it's found again each time one is entered
-            for name, angle in WAYS[::2] * 10:  # a scene can take a while to let go of the player
-                x, y = self.place()
-                self.hold(BUTTONS[name] | BUTTONS["triangle"], 8)  # walking, as the door may be just behind
-                self.hold(0, 4)
-                u, v = self.place()
-                if self.field() != field or self.fighting():
-                    return 0
-                if math.dist((x, y), (u, v)) > 8:
-                    self.turn[field] = round((math.degrees(math.atan2(v - y, u - x)) - angle) / 5) * 5
-                    break
-            else:
-                raise Stop("the player can't move in field %d" % field)
-        want = math.degrees(math.atan2(dy, dx)) - self.turn[field]
+        turn = self.read(self.at["g_fieldContext"] + CONTEXT_HEADING, "B")[0] * 360 / 256 + 180
+        want = math.degrees(math.atan2(dy, dx)) - turn
         return buttons(min(WAYS, key=lambda w: abs((w[1] - want + 180) % 360 - 180))[0])
+
+    def wait_free(self, x, y):
+        """Wait until the player can move, which a scene can take a while to allow. Tries steps towards the place, as
+        a door may be just behind, and later the other ways too."""
+        field = self.field()
+        for i in range(40):
+            u, v = self.place()
+            held = self.way(x - u, y - v) if i < 10 else buttons(WAYS[i % 4 * 2][0])
+            self.hold(held | BUTTONS["triangle"], 8)
+            self.hold(0, 4)
+            if self.field() != field or self.fighting() or math.dist((u, v), self.place()) > 8:
+                return
+        raise Stop("the player can't move in field %d" % field)
 
     def free(self):
         """Whether the player can move: tries a small step each way, walking, as an exit may be near. A
@@ -579,12 +598,10 @@ class Game:
                 break
             stuck = 0 if left < best - 2 else stuck + 1
             best = min(best, left)
-            if stuck == 15:  # a scene may have moved the player when the pad's directions were worked out
-                turn = self.turn.pop(field, None)
+            if stuck == 15:
                 try:
-                    self.way(1, 0)
+                    self.wait_free(x, y)
                 except Stop:
-                    self.turn[field] = turn
                     return False
             self.hold(self.way(x - u, y - v) | (BUTTONS["triangle"] if left < 150 else 0), 2)
         self.hold(0, 1)
@@ -592,12 +609,32 @@ class Game:
 
     def walk(self, x, y):
         field = self.field()
-        self.way(1, 0)
-        way = self.path(x, y) if self.field() == field and not self.fighting() else ()
-        for i, point in enumerate(way):
-            free = self.straight(*point, 35 if i == len(way) - 1 else 70)
-            if not free or self.field() != field or self.fighting():
+        for tries in range(40):  # the room, or the player's place in it, may not be there yet
+            try:
+                way = self.path(x, y)
                 break
+            except Stop:
+                if tries == 39:
+                    raise
+                self.hold(0, 12)
+        self.wait_free(*way[0])
+        for near in (70, 20):  # the second time round the corners that the player got caught on
+            if self.field() != field or self.fighting():
+                return
+            way = self.path(x, y)  # a scene may have moved the player
+            for i, point in enumerate(way):
+                free = self.straight(*point, 35 if i == len(way) - 1 else near)
+                if not free or self.field() != field or self.fighting():
+                    return
+                if math.dist(self.place(), point) > 100:
+                    break
+            else:
+                break
+        u, v = self.place()
+        for _ in range(45 if any(crosses((u, v), (x, y), line) for _, line in self.exits()) else 0):
+            if self.field() != field or self.fighting():
+                break
+            self.hold(self.way(x - u, y - v), 2)  # the place is behind an exit
 
     def side(self, line):
         """Which side of a line the player is on."""
@@ -1219,7 +1256,8 @@ def where(game):
         print("  player at %d %d" % game.world_place())
     if game.mode() != MODES["field"]:
         return
-    print("  player at %d %d" % game.place())
+    print("  player at %d %d, variable 256 is %d" % (
+        game.place() + game.read(game.at["g_gameState"] + SCRIPT_VARIABLES + 256, "H")))
     print("  exits: %s" % ", ".join("%d at %d %d" % (f, (p[0] + p[2]) / 2, (p[1] + p[3]) / 2) for f, p in game.exits()))
     for i in range(game.value("g_fieldLineCount", "B")):
         print("  line %d: %d %d to %d %d" % ((i,) + game.line(i)))
@@ -1233,7 +1271,7 @@ def do(game, line):
     name, *words = line.split()
     n = [int(w) for w in words if re.fullmatch(r"-?\d+", w)]
     field = game.field()
-    if name in ("walk", "exit", "cross"):
+    if name in ("walk", "exit", "cross", "to"):
         game.win()  # a fight that a scene has just started
     if name == "wait":
         game.hold(0, n[0])
@@ -1311,7 +1349,13 @@ def do(game, line):
     elif name == "to":
         actor = game.value("g_fieldActors", "I") + n[0] * ACTOR_SIZE
         game.walk(*game.place(actor))
+        while game.win():
+            if game.field() != field:  # the last press of the battle's results was enough
+                return
+            game.walk(*game.place(actor))
         game.straight(*game.place(actor), 5)
+        (x, y), (u, v) = game.place(actor), game.place()
+        game.hold(game.way(x - u, y - v), 6)  # face them
         tap(game, BUTTONS["cross"], 1)
     elif name == "exit":
         lines = [p for f, p in game.exits() if f == n[0]]
@@ -1325,7 +1369,6 @@ def do(game, line):
                 game.await_("field", game.field, n[0], 120)
                 break
             except Stop:
-                game.turn.pop(field, None)
                 if tries == 2 or game.field() != field:
                     raise
     elif name == "cross":
