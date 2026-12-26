@@ -8,6 +8,8 @@
  *   pad BUTTONS      hold BUTTONS on pad 1, libetc's PAD* bits
  *   touch X Y        hold the stylus at that pixel of the lower screen, 320 by 240; -1 -1 lifts it
  *   hand             say "hand X Y", where the menu's hand points (touch_menu.c)
+ *   sight            say "sight KIND STEADY", what can be touched in a battle (port_battle_sight, port_mem.h), and six
+ *                    numbers for each area. KIND is -1 without a battle
  *   read ADDR LEN    say LEN bytes of the PS1's main RAM at ADDR, in hexadecimal on one line
  *   lower            the same for the lower screen's map, as the 3DS would show it. The first time there is none yet:
  *                    from then on it is drawn, a few pictures later
@@ -73,6 +75,19 @@ static void send_frame(int lower) {
     }
 }
 
+static void send_sight(void) {
+    char text[64];
+    const short *areas;
+    int kind, steady, i, count = port_battle_last_sight(&kind, &steady, &areas);
+    snprintf(text, sizeof text, "sight %d %d", count < 0 ? -1 : kind, steady);
+    say(text);
+    for (i = 0; i < count * 6; i++) {
+        snprintf(text, sizeof text, " %d", areas[i]);
+        say(text);
+    }
+    say("\n");
+}
+
 /* Does what it is told until a run. */
 static void take_orders(void) {
     char line[64];
@@ -95,6 +110,8 @@ static void take_orders(void) {
             port_touch_last_hand(&x, &y);
             snprintf(line, sizeof line, "hand %d %d\n", x, y);
             say(line);
+        } else if (port_strcmp(line, "sight") == 0) {
+            send_sight();
         } else if (port_strcmp(line, "frame") == 0) {
             send_frame(0);
         } else if (port_strcmp(line, "lower") == 0) {

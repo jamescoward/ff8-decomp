@@ -35,6 +35,7 @@ typedef struct {
     int card_rules, card_trade;   /* a game of cards: its rules, and who takes which cards after it */
     int card_game;                /* field: 1 when Square starts one */
     int card_confirm;             /* 1 when a card put on a square by touch waits there to be placed */
+    int atb_wait;                 /* 1 when Config's ATB is on Wait */
     int movie;                    /* the movie to play where the game plays the opening */
 } PortScenario;
 

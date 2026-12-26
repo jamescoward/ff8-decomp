@@ -205,6 +205,9 @@ static void port_scenario_apply(void) {
     if (port_scenario.abilities == 1) {
         port_scenario_abilities();
     }
+    if (port_scenario.atb_wait != PORT_SCENARIO_UNSET) {
+        PORT_SCENARIO_SET(g_gameState.config.flags, (g_gameState.config.flags & ~CONFIG_ATB) | (port_scenario.atb_wait ? CONFIG_ATB : 0));
+    }
     PORT_SCENARIO_SET(*(u16 *)((u8 *)&g_gameState.fieldVars + 256), port_scenario.var256);
     switch (port_scenario.kind) {
     case PORT_SCENARIO_WORLD:

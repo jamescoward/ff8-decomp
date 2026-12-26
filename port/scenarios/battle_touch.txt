@@ -1,0 +1,8 @@
+# A battle for the stylus (battle_touch.route): the party has magic with two pages, a Guardian Force each, items and Draw.
+kind=battle
+battle=0
+buffer=1
+kit=1
+party1=3
+party2=5
+seed=1

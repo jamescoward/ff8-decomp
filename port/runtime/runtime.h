@@ -17,6 +17,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "port_battle.h"
 #include "port_mem.h"
 #include "port_scenario.h"
 
@@ -263,6 +264,8 @@ enum {
     PORT_BUTTON_RULES,
     PORT_BUTTON_PLACE,
     PORT_BUTTON_MENU,
+    PORT_BUTTON_NEXT,
+    PORT_BUTTON_ESCAPE,
     PORT_BUTTON_LOG,
     PORT_BUTTON_COUNT
 };
@@ -276,6 +279,11 @@ typedef struct {
     int rules;   /* and it would show the rules: the button for them */
     int place;   /* and a card lies on a square, until it is placed: the button for that */
     int field;   /* the map of the room, and Menu, while no menu is open */
+    int battle;  /* a battle's own windows, while no menu is open */
+    int back;    /* and Back would close one of them */
+    int next;    /* and another member of the party is ready too: Next */
+    int escape;  /* and the party can be given orders, so it can try to escape: Escape, which is held */
+    int results; /* the menu is what a battle brought, where a tap goes on, without Back */
     int styled;  /* the game has drawn the buttons (port_bottom_strip) */
     int log;     /* the log and the statistics in place of all that, until Log is touched again */
     int pressed; /* the button under the stylus, or -1 */
@@ -304,12 +312,18 @@ void plat_upper_card_drawn(void);
 int plat_layer_begin(int layer, const void *from, const void *to);
 void plat_layer_end(void);
 void plat_layer_again(int layer);
+/* Whether there is a lower screen, or a picture of one is wanted, so that a layer would be drawn. */
+int plat_layer_there(void);
 /* What the lower screen shows, 3 bytes for each pixel, for tests, or NULL. The host has no such screen and draws it for
  * this only, from the first call on. The caller frees it. */
 unsigned char *plat_lower_picture(void);
 void plat_lower_always(void);
 /* Whether the map shows now. */
 int port_map_shows(void);
+/* Whether a battle's windows show now. */
+int port_battle_shows(void);
+/* What port_battle_sight told last: count areas, or -1 without a battle. */
+int port_battle_last_sight(int *kind, int *steady, const short **areas);
 /* Have the map drawn from the beginning, for a platform that has lost it. */
 void port_map_again(void);
 /* Read the names of the places from the disc, before the game starts (places.c). */

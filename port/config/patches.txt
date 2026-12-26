@@ -331,3 +331,33 @@ src/field/fe_object1.c |         ClearImage(&g_drawEnvs[1].clip, 0, 0, 0);\n    
 src/field/fe_object1.c | if ((g_fieldContext.unk150 & 0x20) && func_800BE274() == 0 | if (((g_fieldContext.unk150 & 0x20) || port_touch_menu_button()) && func_800BE274() == 0 | 1
 src/field/fe_object1.c |             DrawOTag(&D_800C71E0->ot[0xFFF]);\n        }\n |             DrawOTag(&D_800C71E0->ot[0xFFF]);\n        }\n        port_field_map();\n | 1
 src/field/fe_object1.c |         func_80099348();\n        DrawSyncCallback(0);\n |         func_80099348();\n        port_field_left(g_fieldContext.mode == FIELD_MODE_FIELD || g_fieldContext.mode == FIELD_MODE_MENU);\n        DrawSyncCallback(0);\n | 1
+
+# A battle's own windows on the lower screen, and the stylus on them (port/include/port_touch_battle.h). func_800D5E48 updates
+# the nine slots, and func_800D60F4 draws them.
+src/battle/bc_object18.c | static s32 func_800D3344(D_80103420_Struct *arg0);\n | #include "port_touch_battle.h"\n\nstatic s32 func_800D3344(D_80103420_Struct *arg0);\n | 1
+src/battle/bc_object18.c |         if (entry[i].unk00 != NULL) {\n            entry[i].unk00(&entry[i]);\n        }\n |         port_battle_update(i);\n        if (entry[i].unk00 != NULL) {\n            entry[i].unk00(&entry[i]);\n        }\n        port_battle_updated();\n | 1
+src/battle/bc_object18.c |                 arg1 = entry[i].unk08(arg0, arg1, &entry[i], state);\n |                 TSPRT *from = arg1;\n                arg1 = entry[i].unk08(arg0, arg1, &entry[i], state);\n                port_battle_slot(i, from, arg1);\n | 1
+# What the others call (port/include/port_battle.h).
+src/battle/bc_object10.c | #include "battle.h"\n | #include "battle.h"\n#include "port_battle.h"\n | 1
+src/battle/bc_object16.c | #include "battle.h"\n | #include "battle.h"\n#include "port_battle.h"\n | 1
+src/battle/bc_object17.c | #include "battle.h"\n | #include "battle.h"\n#include "port_battle.h"\n | 1
+src/battle/bc_object20.c | #include "battle/bc_object8.h"\n | #include "battle/bc_object8.h"\n#include "port_battle.h"\n | 1
+src/game.c | #include "psxsdk/libgpu.h"\n | #include "psxsdk/libgpu.h"\n#include "port_battle.h"\n | 1
+src/battle_results/update.c | #include "battle_results/update.h"\n | #include "battle_results/update.h"\n#include "port_battle.h"\n | 1
+# func_800CF630 draws the two hands and the windows into a list of its own, over the picture of the fight.
+src/battle/bc_object16.c |             rec = &spad->unk48[i];\n            if (rec->unk10.bytes.unk2 != 0) {\n                flags = rec->unk10.word;\n |             rec = &spad->unk48[i];\n            port_battle_hand(i, prim);\n            if (rec->unk10.bytes.unk2 != 0) {\n                flags = rec->unk10.word;\n | 1
+src/battle/bc_object16.c |     if (spad->unk21 != 0) {\n        move = (DR_MOVE *)prim;\n        srcX = 0;\n |     port_battle_hand(2, prim);\n    if (spad->unk21 != 0) {\n        move = (DR_MOVE *)prim;\n        srcX = 0;\n | 1
+src/battle/bc_object16.c |     ContinueDraw(ot, cont);\n |     port_battle_layers(ot);\n    ContinueDraw(ot, cont);\n    port_battle_drawn();\n | 1
+# func_800D0760 puts a hand somewhere. func_800DB280 has it point at a target in the fight.
+src/battle/bc_object17.c |     if (arg3 & FUNC_800D0760_FLAG_2) {\n        if (arg2 != 0) {\n |     port_battle_hand_put((arg3 & FUNC_800D0760_FLAG_2) == 0);\n    if (arg3 & FUNC_800D0760_FLAG_2) {\n        if (arg2 != 0) {\n | 1
+src/battle/bc_object20.c | func_800D0760(label->unk04, label->unk06, toggle05, label->unk0C); | port_battle_hand_scene();\n                            func_800D0760(label->unk04, label->unk06, toggle05, label->unk0C); | 2
+# Where the windows begin and end, and the button for escaping. func_800CFFC4 reads the pad for them at each vblank.
+src/battle/bc_object17.c | void func_800D0FB0(void) {\n    func_800D0608_scratch *spad;\n\n | void func_800D0FB0(void) {\n    func_800D0608_scratch *spad;\n\n    port_battle_begin();\n | 1
+src/battle/bc_object17.c | void func_800D0B24(void) {\n    u8 *savedGp;\n    s32 i;\n\n | void func_800D0B24(void) {\n    u8 *savedGp;\n    s32 i;\n\n    port_battle_close(g_gameMode == GAME_MODE_BATTLE_RESULTS);\n | 1
+src/battle/bc_object17.c |     spad->unk10 = func_800CFF2C(0);\n |     spad->unk10 = func_800CFF2C(0);\n    spad->unk10 |= port_battle_escape();\n | 1
+# What the battle has brought, on the lower screen too, where a tap goes on. Before that func_800B8F98 fades the fight out,
+# whose picture the upper screen keeps.
+src/battle/bc_object10.c | void func_800B8F98(s32 a0) {\n | void func_800B8F98(s32 a0) {\n    port_battle_over(g_battleConfig.result == BATTLE_RESULT_WIN || g_battleConfig.result == BATTLE_RESULT_ESCAPED);\n | 1
+src/game.c |             startBattleResults();\n |             port_results_open();\n            startBattleResults();\n | 1
+src/game.c |     if (isResultsThreadDone() != 0) {\n |     if (isResultsThreadDone() != 0) {\n        port_results_close();\n | 1
+src/battle_results/update.c |     pressed = applyButtonRemapTranslation(GetNewlyPressedButtons(0, 0));\n |     pressed = applyButtonRemapTranslation(GetNewlyPressedButtons(0, 0));\n    pressed |= port_results_touch();\n | 1

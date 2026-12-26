@@ -326,6 +326,7 @@ and a screen only has to say what is unusual about it.
 | Exchanging magic, making things, shops | Choosing a number is dragging across or up and down it, and a tap confirms |
 | Where L and R do something | Two arrows beside Back press them (decision 7) |
 | Triple Triad | Everything; cards can be dragged too. Rules is beside Back |
+| Battles | Everything but the timed moves; Next and Escape are beside Back |
 
 Step 4 (26 December 2026): Triple Triad, by tapping and by dragging, from the first question to the card won. The board is on
 the lower screen as the game draws it, and the chosen card is large on the upper one, over the dimmed room. It went as
@@ -348,8 +349,24 @@ than expected above:
 - While a scene plays the map stays. It goes dark only in rooms that have nowhere to walk.
 - Drawing and comparing cost 0.1 ms a picture in Azahar. ff9-3ds's `field_map.c` gave the turn of the map and the arrow.
 
-Layers also carry the battle's own windows to the lower screen, as tried in a build of its own. Step 6 can start with
-that.
+Step 6 (26 December 2026), its first half: the battle's own windows are on the lower screen as they are, and a whole battle can be
+played with the stylus ("Battles" in [port/README.md](../port/README.md)): commands, magic with its pages, items, Guardian Forces,
+Draw with stock and cast, limit breaks and their lists, targets by name, the next member, Back, and escaping. So are the
+screens with what a battle has brought, over the fight's last picture. What came out otherwise than expected above:
+
+- The hand in the windows goes to the lower screen too. Only when it points at somebody in the fight does it stay above.
+- The names of the targets show below even when the player hasn't switched them on with L1, since they are what is touched. The
+  d-pad still moves the pointer in the fight as before.
+- Everything timed is in slot 6, which stays above and on the buttons. A normal attack's trigger seems to be the same function as
+  Renzokuken's gauge without its window (`func_800DDD70` with 0 as its argument; inferred).
+- The game's names for what a command does show only in the pause, so there is no help line to move.
+- See-through gauges got a dark grey behind them. Over black they would be much darker than in a fight.
+- A tap that comes as a window closes, or turns to another member, does nothing. After such a turn a new touch counts from half a
+  second on. This was tested on purpose, with the ATB on Active and on Wait.
+- It made pictures cheaper, not dearer: 16.6 ms in place of 17.3 in Azahar, over a small battle with three Guardian Forces, since a
+  window that hasn't changed isn't drawn again.
+
+Its second half, the layout made for the lower screen, is not begun.
 
 Still to come from step 5: the choices in a talk as buttons, and the log of what was said.
 
