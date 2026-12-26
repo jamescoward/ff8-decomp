@@ -215,7 +215,7 @@ Sizes are guesses: small is a pull request, medium a few, large many. They assum
 | Name entry | The game's, letters touched | Approach of `name_touch.c` | `func_801E9F94`: a grid 14 wide and 6 options | Small |
 | Battle commands, party, targets | New large buttons | Layout and structure of `battle_ui.c` | See below | Large |
 | Battle rewards | The game's at the bottom, the victory still running on top | The idea of the split | `updateResults` (`0x8003283C`) is its own 384 by 224 screen. Show it at the bottom over a frozen battle; the running victory pose is extra | Small, or medium with the pose |
-| World map | The game's full map, always on | The idea; zoom and names | The game has a small globe, a see-through map and a full map (`src/world/we_object0.c`, `D_800C4D28`). Draw the full one (`func_8009B954`, `func_8009C8E0`) for the bottom each time | Medium |
+| World map (built) | The game's full map, always on | The idea; zoom and names | The game has a small globe, a see-through map and a full map (`src/world/we_object0.c`, `D_800C4D28`). Draw the full one (`func_8009B954`, `func_8009C8E0`) for the bottom each time | Medium |
 | Triple Triad | The game's board at the bottom, the card large on top | Approach of `tm_ui.c` | See below | Medium |
 
 ### What FF9 doesn't have
@@ -377,6 +377,25 @@ step 1's way back until the owner has tried both on the console. What the drawin
 - A tap on a ready member's row takes the place of Next, and the arrows for pages are where Next was.
 - The spells to draw stay on the left while Stock or Cast is chosen on the right.
 - It costs no more than step 1: 16.4 ms a picture in Azahar in the same battle, against 16.6 with the windows as they are and 17.3 before.
+
+The world map (the same day), decision 10: the game's own full map is on the lower screen, with the region's name above it and the party, the
+time, the gil and Menu where they are in a room ("The world's map" in [port/README.md](../port/README.md)). What came out
+otherwise than expected above, or needed deciding:
+
+- The map's picture is in the video memory all the time there, since the small see-through map uses it too. Nothing had to be loaded or
+  kept.
+- `D_800C4D28` has four values, not three: none, globe, small map, full map. SELECT goes through them. While the lower screen has the
+  map the first three would look the same, so SELECT opens and closes the full one. That one still has the pointer, the places' names
+  and the Ragnarok's autopilot.
+- The full map's places are asked of the world's script, which is only safe because everything that it changes is put back.
+- The map is 200 by 150 in place of 256 by 192, so that the party keeps its place beside it. The arrows keep their size.
+- It goes while the Ragnarok or the Garden takes off or lands. The player's position isn't the player's then.
+- Over the sea the game's name for the region is "???", so the line above the map stays empty there.
+- In sixteen places, four of them just after flying over an edge of the world, the arrow is where the original's full map
+  has it, and points the same way.
+- It costs 0.1 to 0.3 ms a picture in Azahar, walking, turning and standing, over a picture without the globe (17.1 for 16.8, 19.2 for 19.1, 20.2 for
+  20.0). Coming out of a room takes no longer than before. Only the first time that the program uses the lower screen's layers takes 20 ms
+  more, for one picture that is still black, when a saved game starts on the world map.
 
 Still to come from step 5: the choices in a talk as buttons, and the log of what was said.
 

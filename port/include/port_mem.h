@@ -208,6 +208,22 @@ void port_extras_set_all(int enhanced);
 void port_extras_keep(void);
 unsigned char *port_place_name(int place);
 
+/* The memory for the lists that both this map and the world's are drawn from. There is only one for the two, since all of
+ * port_list_memory's is 32 KiB. */
+enum { PORT_MAP_LIST_SIZE = 0x1000 };
+void *port_map_list_memory(void);
+
+/* The world's map there (port_world_map.h, touch_world.c). WorldMain calls the first once for each picture, with whether
+ * the map is there now, and whether Menu would open the menu. It returns 1 when the map is to be drawn, and sets again when
+ * that means all of it. The second is for when the loop is over. The third says that the lower screen has the map, so that
+ * the upper one needs no globe. The last two are for SELECT, which goes from one of the game's own maps to the next: from
+ * which one it goes on, and which one there is afterwards. */
+int port_world_shown(int shows, int can_menu, int *again);
+void port_world_left(int menu_follows);
+int port_world_below(void);
+int port_world_select(int map);
+int port_world_selected(int map);
+
 /* The buttons below the menu, which the game draws (port_touch_strip.h) into rows of this size. The first returns them, or
  * NULL when nobody needs them, and where their pixels go. The second says that those are there. */
 enum { PORT_STRIP_W = 320, PORT_STRIP_H = 24, PORT_STRIP_ROWS = 9 };

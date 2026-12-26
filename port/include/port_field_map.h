@@ -12,34 +12,14 @@
 #ifndef PORT_FIELD_MAP_H
 #define PORT_FIELD_MAP_H
 
-#include "battle.h"
 #include "field.h"
 #include "field/fe_object1.h"
-#include "game.h"
-#include "gamestate.h"
-#include "menu_tint.h"
-#include "numstr.h"
-#include "psxsdk/libgpu.h"
-#include "ui/icon.h"
-#include "ui/text.h"
-#include "ui/window.h"
+#include "port_map_side.h"
 
-/* The windows: the place above the map, the party and the numbers beside it. */
-#define PORT_MAP_X 0
-#define PORT_MAP_Y 24
-#define PORT_MAP_W 210
-#define PORT_MAP_H 192
-#define PORT_SIDE_X PORT_MAP_W
-#define PORT_SCREEN_W 320
-#define PORT_SIDE_W (PORT_SCREEN_W - PORT_MAP_W)
-#define PORT_PARTY_H 132
-#define PORT_MAP_FRAME 4   /* a window's frame, which nothing is drawn on */
 #define PORT_MAP_MARGIN 14 /* around the floor, in the map's window */
 
 #define PORT_MAP_TITLE_ROOM 75 /* the field that the title and Game Over run in */
 
-#define PORT_MAP_LIST_SIZE 0x1000
-#define PORT_MAP_PACKET 0x40     /* the longest packet of the map itself, and more */
 #define PORT_MAP_TRIANGLES 0x400 /* the largest room has half as many */
 #define PORT_MAP_HEIGHTS 64      /* the floor is drawn in so many steps from the lowest triangle to the highest */
 
@@ -48,61 +28,18 @@ typedef struct {
     s32 mid_u, mid_v, scale;          /* what is in the middle, and pixels for each unit of the room, 65536 for 1 */
 } PortMapView;
 
-/* What the first layer shows. A word more than its fields need would be compared too, so there are only words. */
+/* What the first layer shows. Only words, as in PortMapBeside. */
 typedef struct {
-    s32 room, exits, place, minutes, gil; /* exits: a number made of where they are, or 0 when they don't show */
+    s32 room, exits; /* exits: a number made of where they are, or 0 when they don't show */
     s32 right_x, right_y;
-    s32 member[3], hp[3], max_hp[3], status[3];
+    PortMapBeside beside;
 } PortMapShown;
 
 typedef struct {
     s32 drawn, x, y, direction;
 } PortMapPlayer;
 
-static u32 *port_map_ot; /* the list: two entries, the first of them drawn first, and then its packets */
-static u8 *port_map_at;
-
 static u8 port_map_part[PORT_MAP_TRIANGLES]; /* the triangles of the floor that the map shows */
-
-static void port_map_list(void) {
-    static void *memory;
-    port_map_ot = port_list_memory(&memory, PORT_MAP_LIST_SIZE);
-    ClearOTag(port_map_ot, 2);
-    port_map_at = (u8 *)&port_map_ot[2];
-}
-
-static void port_map_flush(void) {
-    port_layer_draw(port_map_ot);
-    port_map_list();
-}
-
-/* Room for one more packet of the map's, whose lists are long: what there is goes off first when it is full. */
-static void *port_map_packet(s32 size) {
-    void *p;
-    if (port_map_at + PORT_MAP_PACKET > (u8 *)port_map_ot + PORT_MAP_LIST_SIZE) {
-        port_map_flush();
-    }
-    p = port_map_at;
-    port_map_at += size;
-    return p;
-}
-
-static void port_map_triangle(s32 entry, u32 colour, s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2) {
-    POLY_F3 *p = port_map_packet(sizeof *p);
-    *(u32 *)&p->r0 = colour;
-    setlen(p, 4);
-    setcode(p, 0x20);
-    setXY3(p, x0, y0, x1, y1, x2, y2);
-    addPrim(&port_map_ot[entry], p);
-}
-
-static void port_map_line(s32 entry, u32 colour, s32 x0, s32 y0, s32 x1, s32 y1) {
-    LINE_F2 *p = port_map_packet(sizeof *p);
-    *(u32 *)&p->r0 = colour;
-    setLineF2(p);
-    setXY2(p, x0, y0, x1, y1);
-    addPrim(&port_map_ot[entry], p);
-}
 
 static s32 port_map_root(u32 value) {
     u32 root = 0, bit = 1 << 15;
@@ -201,7 +138,6 @@ static void port_map_fit(PortMapView *map) {
     map->scale = across < up ? across : up;
 }
 
-#define PORT_MAP_RGB(r, g, b) ((u32)(r) | (u32)(g) << 8 | (u32)(b) << 16)
 #define PORT_MAP_EXIT PORT_MAP_RGB(232, 200, 56)
 
 /* The floor, the lowest parts first, so that a bridge lies over what is below it. Higher parts are a little lighter.
@@ -313,17 +249,6 @@ static void port_map_exits(const PortMapView *map) {
     }
 }
 
-/* From here on nothing is drawn on the frame of the map's window, or outside of it. */
-static void port_map_clip(void) {
-    DR_AREA *area = port_map_packet(sizeof *area);
-    RECT inside;
-    setRECT(&inside, PORT_MAP_X + PORT_MAP_FRAME, PORT_MAP_Y + PORT_MAP_FRAME, PORT_MAP_W - 2 * PORT_MAP_FRAME,
-            PORT_MAP_H - 2 * PORT_MAP_FRAME);
-    SetDrawArea(area, &inside);
-    addPrim(port_map_ot, area);
-    port_map_flush();
-}
-
 /* A script puts its exits among the others when it gets to it, some pictures after the room has come up. */
 static s32 port_map_exits_now(void) {
     const FieldGateway *g = g_curFieldInfo->gateways;
@@ -337,82 +262,6 @@ static s32 port_map_exits_now(void) {
     return sum ? sum : 1;
 }
 
-static void port_map_window(s32 x, s32 y, s32 w, s32 h) {
-    RECT r;
-    setRECT(&r, x, y, w, h);
-    port_map_at = (u8 *)func_8002B898(port_map_ot, (DR_AREA *)port_map_at, &r, g_menuTint[MENU_TINT_NORMAL]);
-    /* The background's pattern repeats, so it can be drawn in slices: PSY-Z then needs 32 lines of it, not all. */
-    for (; h > 0; h -= 32) {
-        r.h = h < 32 ? h : 32;
-        port_map_at = (u8 *)func_8002B8BC(port_map_ot, (DR_AREA *)port_map_at, &r, g_menuTint[MENU_TINT_NORMAL], 0);
-        r.y += 32;
-    }
-}
-
-static void port_map_text(s32 x, s32 y, u8 *text, s32 colour) {
-    u8 decoded[256];
-    decodeMessage(text, decoded, -1);
-    port_map_at = (u8 *)drawDecodedText((P_TAG *)&port_map_ot[1], (TSPRT *)port_map_at, x, y, decoded, colour);
-}
-
-static void port_map_digits(s32 x, s32 y, u8 *text, s32 colour) {
-    port_map_at = func_8002C56C(&port_map_ot[1], port_map_at, x, y, text, colour);
-}
-
-/* A number right-aligned in so many of the menu's digits, and at least the last `least` of them. */
-static void port_map_number(s32 x, s32 y, u32 value, s32 digits, s32 least, s32 colour) {
-    u8 text[12];
-    s32 i;
-    for (i = digits - 1; i >= 0; i--, value /= 10) {
-        if (value == 0 && i < digits - least) {
-            break;
-        }
-        text[i] = g_numberFormat.digits[0] + value % 10;
-    }
-    text[digits] = 0;
-    port_map_digits(x + (i + 1) * 8, y, &text[i + 1], colour);
-}
-
-/* One of the labels that the menus draw in the colour of the text beside them. */
-static void port_map_label(s32 x, s32 y, s32 icon, s32 colour) {
-    port_map_at = drawIconClut(&port_map_ot[1], port_map_at, icon, x, y, g_menuTint[MENU_TINT_NORMAL], colour * 64 + 2);
-}
-
-static void port_map_icon(s32 x, s32 y, s32 icon) {
-    port_map_at = drawIcon(&port_map_ot[1], port_map_at, icon, x, y, g_menuTint[MENU_TINT_NORMAL]);
-}
-
-static void port_map_beside(const PortMapShown *shown) {
-    s32 i;
-    static u8 slash[] = {0x2C, 0}, colon[] = {0x2D, 0}; /* the game's codes for the two */
-    const s32 x = PORT_SIDE_X + 8, bottom = PORT_MAP_Y + PORT_PARTY_H;
-    port_map_text(8, 6, port_place_name(shown->place), DIALOG_COLOR_WHITE);
-    port_map_flush();
-    for (i = 0; i < 3; i++) {
-        const s32 y = PORT_MAP_Y + 8 + i * 40;
-        if (shown->member[i] != PARTY_SLOT_EMPTY) {
-            /* the main menu's colours: func_801F5150 and func_801F3FB4 */
-            const s32 colour = shown->hp[i] <= 0                     ? DIALOG_COLOR_GRAY
-                               : shown->status[i] & 0xFE             ? 5
-                               : shown->hp[i] < shown->max_hp[i] / 4 ? DIALOG_COLOR_YELLOW
-                                                                     : DIALOG_COLOR_WHITE;
-            port_map_text(x, y, getCharName(shown->member[i]), colour);
-            port_map_number(x + 20, y + 16, shown->hp[i], 4, 1, colour);
-            port_map_digits(x + 53, y + 16, slash, colour);
-            port_map_number(x + 62, y + 16, shown->max_hp[i], 4, 1, colour);
-            port_map_label(x, y + 16, ICON_HP_YELLOW, colour);
-        }
-    }
-    port_map_flush();
-    port_map_label(x, bottom + 10, ICON_PLAY, DIALOG_COLOR_WHITE);
-    port_map_number(x + 32, bottom + 10, shown->minutes / 60, 3, 1, DIALOG_COLOR_WHITE);
-    port_map_digits(x + 56, bottom + 10, colon, DIALOG_COLOR_WHITE);
-    port_map_number(x + 62, bottom + 10, shown->minutes % 60, 2, 2, DIALOG_COLOR_WHITE);
-    port_map_number(x, bottom + 32, shown->gil, 8, 1, DIALOG_COLOR_WHITE);
-    port_map_icon(x + 66, bottom + 32, ICON_GIL);
-    port_map_flush();
-}
-
 /* The first layer. */
 static void port_map_draw(PortMapView *map, const PortMapShown *shown) {
     const s32 brightness = g_menuBrightness;
@@ -421,13 +270,8 @@ static void port_map_draw(PortMapView *map, const PortMapShown *shown) {
     }
     setMenuBrightness(0x1000);
     port_map_list();
-    port_map_window(0, 0, PORT_SCREEN_W, PORT_MAP_Y);
-    port_map_window(PORT_MAP_X, PORT_MAP_Y, PORT_MAP_W, PORT_MAP_H);
-    port_map_flush();
-    port_map_window(PORT_SIDE_X, PORT_MAP_Y, PORT_SIDE_W, PORT_PARTY_H);
-    port_map_window(PORT_SIDE_X, PORT_MAP_Y + PORT_PARTY_H, PORT_SIDE_W, PORT_MAP_H - PORT_PARTY_H);
-    port_map_flush();
-    port_map_beside(shown);
+    port_map_windows();
+    port_map_beside(&shown->beside);
     setMenuBrightness(brightness);
 
     port_map_clip();
@@ -470,16 +314,6 @@ static void port_map_draw_player(const PortMapView *map, const PortMapPlayer *pl
     port_layer_end();
 }
 
-static s32 port_map_same(const s32 *a, const s32 *b, s32 words) {
-    s32 i;
-    for (i = 0; i < words; i++) {
-        if (a[i] != b[i]) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
 /* Once for each picture of the field. */
 static void port_field_map(void) {
     static PortMapView map;
@@ -489,7 +323,7 @@ static void port_field_map(void) {
     PortMapPlayer player;
     PortMapView view;
     const Actor *actor;
-    s32 i, again;
+    s32 again;
     const s32 walks = g_fieldContext.unk015 == 0 && g_fieldContext.userControlOff == 0;
     const s32 no_room = g_fieldContext.entityIndex[0] == 0xFF || g_curFieldId == PORT_MAP_TITLE_ROOM || func_800BE274() != 0;
     if (!port_field_shown(g_curFieldId, walks, no_room, &again)) {
@@ -499,19 +333,9 @@ static void port_field_map(void) {
     port_map_turn(&view);
     now.room = g_curFieldId;
     now.exits = port_map_show_exits ? port_map_exits_now() : 0;
-    now.place = g_gameState.locationId;
-    now.minutes = g_gameState.mainData.playTimeSeconds / 60;
-    now.gil = g_gameState.mainData.partyLockFlag & PARTY_LOCK_LOCKED ? g_gameState.mainData.party.dreamGil
-                                                                     : g_gameState.mainData.party.gil;
     now.right_x = view.right_x;
     now.right_y = view.right_y;
-    for (i = 0; i < 3; i++) {
-        const s32 member = g_gameState.mainData.party.partyMembers[i];
-        now.member[i] = member;
-        now.hp[i] = member != PARTY_SLOT_EMPTY ? g_gameState.chars[member].currentHp : 0;
-        now.status[i] = member != PARTY_SLOT_EMPTY ? g_gameState.chars[member].statusFlags : 0;
-        now.max_hp[i] = member != PARTY_SLOT_EMPTY ? g_battleChars.chars[i].maxHp : 0;
-    }
+    port_map_beside_now(&now.beside, g_gameState.locationId);
     /* The player has gone to another part, by a ladder or a lift. A scene can also put them out of sight for a while. */
     again |= now.room != was.room || (walks && actor->triIdx < port_map_triangles() && !port_map_part[actor->triIdx]);
     if (again) {

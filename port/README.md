@@ -475,6 +475,32 @@ memory in a menu, and the rooms use their place.
 `lower NAME` in a route of `play.py` writes a picture of it, after a line `extras map,exits`, also on the host, which has no such screen and draws it for
 that only. `--lower` has the host draw it all the time, to compare the game's memory with a run without it.
 
+**The world's map.** On the world map the lower screen has the game's own full map, the one that SELECT opens in the original, with
+the name of the region above it, and the party, the time, the gil and Menu where they are in a room.
+
+- It marks what the original's full map marks: the places the player knows (yellow), the vehicles (red, blinking), where the
+  player is and looks, and where the camera looks. The arrows are as large as in the original, on a map 25/32 as large.
+- The upper screen has neither the globe nor the small see-through map meanwhile. SELECT opens the full map there at once, with
+  its pointer and the places' names, and closes it again. In the original it goes from no map to the globe, the small map
+  and the full one. In flight the full map is also where the Ragnarok's autopilot gets its goal.
+- It is there on foot, on a chocobo, in cars, trains and ships, and in flight, and while a train or a ship goes by itself. It goes while the
+  Ragnarok or the Garden takes off or lands, since the camera leaves the player then, and for battles. Menu shows only on foot, as
+  Circle opens the menu only there.
+- With the lower screen off (Y in the start menu), or while Log is open, all maps are as in the original.
+
+`port/include/port_world_map.h` draws it, and `port/runtime/touch_world.c` decides when it is there. The map's picture and the arrows are in the
+video memory all the time on the world map, for the small maps. Whether the player knows a place is up to the world's script, so
+the port asks it as the game does, for four places a picture. The first layer has the windows, the map and the places, the
+second the arrows and the vehicles, over a piece of the map of its own, since the arrow is see-through. When the world comes up, the first
+is drawn in three steps, one a picture, so that no picture has to decode all the textures. `port/include/port_map_side.h` has
+what this map and the room's have in common.
+
+`port/scenarios/world_map.route` goes through it, from the world into the menu, the full map and a room, and back:
+
+```
+python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus_world.txt port/scenarios/world_map.route
+```
+
 **Layers.** A layer is a picture over the lower screen that takes a part of what the game draws, while the rest goes to
 the upper screen as always (`port_layer_begin` in `port/include/port_mem.h`, `Psyz_3dsBeginLayer` in PSY-Z). It is only
 drawn again when that part has changed. There are two, for what stays and what moves.
@@ -553,6 +579,13 @@ What each function of the game that this hooks into does, from its code, to be c
 | `func_800B8F98` (battle) | Fades the fight's picture to black |
 | `startBattleResults` and `updateResults` | Begin and run the screens with what a battle has brought. Cross goes on |
 | `func_8009D3F4` (world map) | Leaves the world map for the main menu |
+| `func_8009B954` (world map) | Runs the full map: moves its pointer, marks the places and the vehicles, and names the place at the pointer |
+| `func_8009C8E0` (world map) | Draws the map's picture, for the full map and the small one |
+| `func_800AB540` (world map) | Draws the player's arrows on a map: where the player looks, and where the camera does |
+| `func_800A9F54` (world map) | Draws the globe |
+| `func_8009DB88` (world map) | Reads the pad for the player's movement, and SELECT, which changes `D_800C4D28`: 0 is no map, 1 the globe, 2 the small map, 3 the full one |
+| `func_800BEDF0` (world map) | Has the world's script say which place is at the full map's pointer |
+| `func_800A5E40` (world map) | Tells the region of a point, whose name is by its number in `D_800D228C` |
 | `RunMenu`, `0x8003646C` | Opens the menu with the number it is given, and returns once it is closed. 0 is the main menu |
 | `func_801F1584` (menumain) | Reads the pad once for each picture, for all the menu's screens, then updates those that are open |
 | `func_801F12FC` (menumain) | Plays a recorded lesson in the menu. Triangle ends it, and Cross turns its pages |
