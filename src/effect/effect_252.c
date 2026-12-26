@@ -5134,7 +5134,7 @@ void func_801AAA6C(void) {
     store:
         // unk0 holds addresses as s32. The match needs the sum in a local, with the offset first.
         value = D_801B8AB4[2] + (s32)D_801B8AB4;
-        D_801B8AB0->unk0[index] = value;
+        D_801B8AB0->unk0[index] = PSX_KUSEG_AS(value, D_801B8AB0->unk0[D_801B8A98->unk43]);
         D_801B8A94->unkF0.fields.unk0.word = index;
         func_801AAF98();
     }
@@ -5156,7 +5156,7 @@ void func_801AAB14(void) {
     } else {
     store:
         // unk0 holds addresses as s32. The match needs the sum in a local, with the offset first.
-        value = (D_801B8AB4[2] + (s32)D_801B8AB4) & ~D_801B8AB0_STRUCT_UNK0_FLAG_80000000;
+        value = PSX_KUSEG(D_801B8AB4[2] + (s32)D_801B8AB4);
         D_801B8AB0->unk0[index] = value;
         D_801B8A94->unkF0.fields.unk0.word = index;
         func_801AAF98();
@@ -5219,7 +5219,7 @@ void func_801AAC48(void) {
         // unk0 holds addresses as s32. The match needs the offset read into the local before the address is added.
         value = D_801B8AB4[1];
         value += (s32)D_801B8AB4;
-        entry->unk0[0] = value;
+        entry->unk0[0] = PSX_KUSEG_AS(value, D_801B8AB0->unk0[D_801B8A98->unk43]);
         D_801B8AA4->unk18++;
         func_801A0FB4(index);
         entry->unk50[3].word = D_801B8AB0->unk50[3].word;
@@ -6846,8 +6846,8 @@ next_entry:
         do {
             // unk0 holds addresses as s32.
             script = D_801B8AB0->unk0[D_801B8A98->unk43];
-            D_801B8AB4 = (s16 *)script;
-            if (script > 0) {
+            D_801B8AB4 = (s16 *)PSX_KUSEG_ADDR(script);
+            if (PSX_IS_KUSEG(script)) {
                 goto run_script;
             }
         script_done:
@@ -6875,7 +6875,7 @@ run_script:
         value = D_801B8A98->unk3E - D_801B8AB0->unkC8;
         D_801B8AB0->unkC[D_801B8A98->unk43] += value;
         D_801B8A98->unk3E = 0;
-        D_801B8AB0->unk0[D_801B8A98->unk43] = (s32)D_801B8AB4;
+        D_801B8AB0->unk0[D_801B8A98->unk43] = PSX_KUSEG_AS((s32)D_801B8AB4, D_801B8AB0->unk0[D_801B8A98->unk43]);
     }
     goto script_done;
 }
