@@ -13,11 +13,14 @@ void port_battle_begin(void);
 void port_battle_open(void);
 void port_battle_close(int results_follow);
 int port_battle_below(void);
+/* Which windows those are: 1 for the layout that fills the lower screen (port_battle_layout.h), 0 for the game's own, where
+ * they are in the original. */
+int port_battle_layout(void);
 /* The stylus on the windows, in the lower screen's own pixels: whether it is held since it came down there. */
 int port_battle_stylus(int *x, int *y);
-/* Which of the buttons below the windows do something now, and Back or Next once after a tap on it, as PADRup
- * (Triangle) and PADRright (Circle). */
-void port_battle_can(int back, int next, int escape);
+/* Which of the buttons below the windows do something now, and a button once after a tap on it: Back as PADRup (Triangle),
+ * Next as PADRright (Circle), and the arrows, which are sides, as PADLleft and PADLright. */
+void port_battle_can(int back, int next, int sides, int escape);
 int port_battle_button(void);
 /* What can be touched, for a program that plays the game (remote.c): the kind of window, for how many vblanks it has been
  * the same, and count areas of six numbers: what, which, x, y, width and height. */

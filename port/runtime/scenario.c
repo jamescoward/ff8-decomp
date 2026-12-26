@@ -30,6 +30,8 @@
  *   card_rules=N    the rules of a game of cards, TT_RULE_* (include/tripletriad.h), and card_trade=N who takes cards
  *                   after it: 0 nobody, 1 one card, 2 the difference, 3 those that changed sides, 4 all. In the port only
  *   card_game=1     field: Square starts a game of cards with nobody there. In the port only
+ *   battle_layout=0 a battle by touch has the game's own windows, where they are in the original, and not the layout that
+ *                   fills the lower screen (port_battle_wide)
  *   card_confirm=1  a card that is put on a square by touch waits there to be placed (port_cards_confirm)
  *   atb_wait=N      Config's ATB is on Wait (1), as in a new game, or on Active (0)
  *   seed_rank=N     Squall is a SeeD of that rank, 1 to 31
@@ -97,7 +99,7 @@ static const struct {
     {"menu_arg", &port_scenario.menu_arg}, {"abilities", &port_scenario.abilities},
     {"seed_rank", &port_scenario.seed_rank}, {"cards", &port_scenario.cards},
     {"card_rules", &port_scenario.card_rules}, {"card_trade", &port_scenario.card_trade}, {"card_game", &port_scenario.card_game}, {"card_confirm", &port_scenario.card_confirm},
-    {"atb_wait", &port_scenario.atb_wait},
+    {"atb_wait", &port_scenario.atb_wait}, {"battle_layout", &port_scenario.battle_layout},
 };
 
 /* No fixture yet. Before the program's main, since the game asks for these without a fixture too. */

@@ -65,9 +65,10 @@ static void draw(int chosen) {
         printf("%s %s\x1b[0m\n", i == chosen ? "\x1b[33m>" : " ", i ? tests[i - 1] : "The game");
     }
     printf("\nX: %s\n", ctr_flush_all ? "careful drawing is ON (slower)" : "careful drawing, if the picture was\nbroken last time");
-    printf("\nY: %s\n", port_touch_on ? "the menu is on the lower screen, with\ntouch" : "the menu is on the upper screen,\nwithout touch");
-    printf("\nL: %s\n", port_cards_confirm ? "a card put on a square waits for a\nsecond tap or Place" : "a card is played at once where it\nis put");
-    printf("\nR: %s\n", port_map_show_exits ? "the room's map shows the exits" : "the room's map without exits");
+    printf("Y: %s\n", port_touch_on ? "the menu is on the lower screen, with\ntouch" : "the menu is on the upper screen,\nwithout touch");
+    printf("L: %s\n", port_cards_confirm ? "a card put on a square waits for a\nsecond tap or Place" : "a card is played at once where it\nis put");
+    printf("R: %s\n", port_map_show_exits ? "the room's map shows the exits" : "the room's map without exits");
+    printf("Left: %s\n", port_battle_wide ? "a battle's windows fill the lower\nscreen" : "a battle's windows are where the\noriginal has them");
     printf("\n%s\n", ctr_is_new3ds() ? "New 3DS family: core 2 is there" : "An old 3DS: this is too slow for it");
     if (!exists("psxrel.bin")) {
         printf("\x1b[31mpsxrel.bin is missing\x1b[0m\n");
@@ -113,6 +114,10 @@ int ctr_menu(CtrStart *start) {
         }
         if (down & KEY_L) {
             port_cards_confirm = !port_cards_confirm;
+            draw(chosen);
+        }
+        if (down & KEY_LEFT) {
+            port_battle_wide = !port_battle_wide;
             draw(chosen);
         }
         if (down & (KEY_UP | KEY_DOWN)) {

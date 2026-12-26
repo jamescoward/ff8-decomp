@@ -1,0 +1,7 @@
+# A battle for the stylus: magic, items, a Guardian Force each, and Draw.
+kind=battle
+battle=48
+buffer=1
+kit=1
+party1=3
+party2=5
