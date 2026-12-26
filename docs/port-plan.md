@@ -421,7 +421,7 @@ want it as it was. It is a page of the game's own Config menu, in its style, and
 - A switch that is only there so that the owner can choose between two ways, such as the preview of a card in Triple Triad, doesn't
   belong here. It goes once the choice is made.
 
-So far (26 December 2026): built, with switches for autosaves, the room's map and its exits ("The Extras page" in `port/README.md`).
+So far (26 December 2026): built, with switches for autosaves, the maps of rooms and of the world, and a room's exits ("The Extras page" in `port/README.md`).
 Config had no line left, so it is a second page, behind L and R. Without settings the 3DS starts with Enhanced. What a new player
 gets, or is asked, is still for the owner to decide.
 

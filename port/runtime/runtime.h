@@ -349,7 +349,7 @@ int plat_layer_there(void);
  * this only, from the first call on. The caller frees it. */
 unsigned char *plat_lower_picture(void);
 void plat_lower_always(void);
-/* The extra for the room's map. */
+/* The extra for the map of a room and of the world. */
 extern int port_map_on;
 /* Whether the map shows now. */
 int port_map_shows(void);

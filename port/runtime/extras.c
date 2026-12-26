@@ -19,7 +19,7 @@ static const struct {
     int enhanced; /* what Enhanced makes it */
 } extras[] = {
     {"autosave", "Autosave", "Save in every new room", &port_autosave_on, 1},
-    {"map", "Room map", "Show the room you walk in", &port_map_on, 1},
+    {"map", "Map", "Show a map while you walk", &port_map_on, 1},
     {"exits", "Exits on the map", "Mark the ways out of the room", &port_map_show_exits, 1},
 };
 #define COUNT ((int)(sizeof extras / sizeof *extras))

@@ -626,7 +626,7 @@ What each function of the game that this hooks into does, from its code, to be c
 What the port adds to the game can be switched off, on a second page of the game's own Config menu. L and R turn to it, or the two
 arrows beside Back, and L1 and R1 at the end of the help line show that it's there. In its first line, Original switches everything off, and
 Enhanced switches on what we suggest. Neither is lit when the switches below say something else. There is a switch each for
-autosaves, the room's map, and the exits on it. With Original the lower screen shows only the game's own menus and windows.
+autosaves, the map of a room and of the world, and a room's exits on it. With Original the lower screen shows only the game's own menus and windows.
 
 Touch itself, and which screen something is on, have no switch. What is only there so that the owner can choose between two ways
 is in the start menu.
