@@ -221,7 +221,8 @@ def start_emulator(args):
     manager = subprocess.Popen(["openbox"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     with open(os.path.join(args.out, "azahar.out"), "wb") as out:
         # Azahar uses the "user" directory of the folder it starts in, when there is one.
-        azahar = subprocess.Popen([args.azahar, "-f", args.program], cwd=args.out, env=env, stdout=out,
+        dump = ["-d", args.dump] if getattr(args, "dump", None) else []  # film.py's
+        azahar = subprocess.Popen([args.azahar] + dump + ["-f", args.program], cwd=args.out, env=env, stdout=out,
                                   stderr=subprocess.STDOUT, start_new_session=True)
     return (azahar, manager, display), screen
 
