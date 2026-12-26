@@ -43,6 +43,11 @@ void plat_layer_end(void) {
     LoadImage(&all, (u_long *)behind);
 }
 
+void plat_layer_again(int layer) {
+    /* every layer that is drawn here is drawn whole */
+    (void)layer;
+}
+
 void plat_lower_always(void) {
     wanted = 1;
     port_map_again();

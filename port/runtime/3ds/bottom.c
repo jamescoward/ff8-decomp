@@ -147,6 +147,10 @@ void plat_layer_end(void) {
     Psyz_3dsEndLayer();
 }
 
+void plat_layer_again(int layer) {
+    Psyz_3dsRedrawLayer(layer);
+}
+
 unsigned char *plat_lower_picture(void) {
     return NULL; /* it is on the screen */
 }

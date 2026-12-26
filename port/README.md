@@ -489,6 +489,9 @@ names, HP and gauges, into that list, and returns where its packets end:
   cost no time that could be measured.
 - Leave the layer alone at a vblank where the two are the same. The battle then draws no windows, and those from before
   stay in its picture. An empty layer would show nothing.
+- A layer only sees that its packets have changed, not a texture or a palette under them. The battle draws the party's
+  names into a texture (`func_80037308`), so another party can have the same packets. Call `port_layer_again` when that
+  texture is loaded, at the start of a battle at least. The map does so whenever it comes back.
 - What is see-through mixes with black in a layer, not with the fight. The gauges come out darker so.
 - A layer leaves the drawing offset out, so the windows are at the same place whichever of its two pictures the battle
   draws. `Psyz_3dsShowLayer` can move them on the lower screen. `PortBottom` needs a mode for battles, as `field` is the
@@ -496,6 +499,11 @@ names, HP and gauges, into that list, and returns where its packets end:
 - The nine slots of `func_800D60F4` are at `D_80102E78`. One that belongs on the upper screen, such as the timed ones in
   slot 6, needs its packets left out. A layer takes one stretch of memory at a time, so use a second layer, or draw that
   slot after the others.
+
+A layout of the port's own for battles, which fills the lower screen (decision 3 in
+[docs/touch-ui-research.md](../docs/touch-ui-research.md)), can be drawn as the map is: a list of its own, with `NULL` for the
+packets, in one layer for what stays and one for what moves. The game's own windows then have to go. A third layer that
+takes their packets and is never shown does that (`PSYZ_3DS_LAYERS`).
 
 What each function of the game that this hooks into does, from its code, to be checked in the running game:
 

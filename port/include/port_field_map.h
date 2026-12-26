@@ -373,6 +373,11 @@ static void port_map_number(s32 x, s32 y, u32 value, s32 digits, s32 least, s32 
     port_map_digits(x + (i + 1) * 8, y, &text[i + 1], colour);
 }
 
+/* One of the labels that the menus draw in the colour of the text beside them. */
+static void port_map_label(s32 x, s32 y, s32 icon, s32 colour) {
+    port_map_at = drawIconClut(&port_map_ot[1], port_map_at, icon, x, y, g_menuTint[MENU_TINT_NORMAL], colour * 64 + 2);
+}
+
 static void port_map_icon(s32 x, s32 y, s32 icon) {
     port_map_at = drawIcon(&port_map_ot[1], port_map_at, icon, x, y, g_menuTint[MENU_TINT_NORMAL]);
 }
@@ -395,11 +400,11 @@ static void port_map_beside(const PortMapShown *shown) {
             port_map_number(x + 20, y + 16, shown->hp[i], 4, 1, colour);
             port_map_digits(x + 53, y + 16, slash, colour);
             port_map_number(x + 62, y + 16, shown->max_hp[i], 4, 1, colour);
-            port_map_icon(x, y + 16, ICON_HP);
+            port_map_label(x, y + 16, ICON_HP_YELLOW, colour);
         }
     }
     port_map_flush();
-    port_map_icon(x, bottom + 10, ICON_PLAY);
+    port_map_label(x, bottom + 10, ICON_PLAY, DIALOG_COLOR_WHITE);
     port_map_number(x + 32, bottom + 10, shown->minutes / 60, 3, 1, DIALOG_COLOR_WHITE);
     port_map_digits(x + 56, bottom + 10, colon, DIALOG_COLOR_WHITE);
     port_map_number(x + 62, bottom + 10, shown->minutes % 60, 2, 2, DIALOG_COLOR_WHITE);

@@ -300,9 +300,10 @@ void port_touch_last_hand(int *x, int *y);
  * pixels are there. */
 unsigned short *plat_upper_card(void);
 void plat_upper_card_drawn(void);
-/* port_layer_begin and port_layer_end (port_mem.h). */
+/* port_layer_begin, port_layer_end and port_layer_again (port_mem.h). */
 int plat_layer_begin(int layer, const void *from, const void *to);
 void plat_layer_end(void);
+void plat_layer_again(int layer);
 /* What the lower screen shows, 3 bytes for each pixel, for tests, or NULL. The host has no such screen and draws it for
  * this only, from the first call on. The caller frees it. */
 unsigned char *plat_lower_picture(void);

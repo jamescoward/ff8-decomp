@@ -298,6 +298,9 @@ int port_field_shown(int room, int walks, int no_room, int *again) {
         }
     }
     *again = map_again || !port_bottom.field;
+    if (*again) { /* a battle or a movie may have changed the letters */
+        port_layer_again(PORT_LAYER_STILL);
+    }
     map_again = 0;
     map_room = room;
     new_room = -1;
@@ -317,6 +320,10 @@ int port_layer_begin(int layer, const void *from, const void *to) {
 
 void port_layer_end(void) {
     plat_layer_end();
+}
+
+void port_layer_again(int layer) {
+    plat_layer_again(layer);
 }
 
 /* All menus go to the lower screen: the main one, and naming, shops, saving at a save point, the title and the lessons. */

@@ -176,11 +176,13 @@ void port_touch_cards_can(int turn, int rules, int place);
 /* Two pictures over the lower screen, for what the game's own functions draw there (3ds/bottom.c). Between the first and
  * port_layer_end, a layer takes the packets at from and up to to out of the display lists that are drawn, or, with NULL,
  * everything that port_layer_draw draws. It is only drawn when that isn't what it shows already. port_layer_begin returns
- * -1 when there is no lower screen: then everything stays in the PS1's picture. */
+ * -1 when there is no lower screen: then everything stays in the PS1's picture. port_layer_again has a layer drawn the
+ * next time in any case, for when a texture has changed. */
 enum { PORT_LAYER_STILL, PORT_LAYER_MOVING, PORT_LAYER_COUNT };
 int port_layer_begin(int layer, const void *from, const void *to);
 void port_layer_draw(void *list);
 void port_layer_end(void);
+void port_layer_again(int layer);
 
 /* The room's map on the lower screen (port_field_map.h, touch.c). The field's loop calls the first once for each
  * picture, with whether the player can walk, and whether there is no room to show, as in a movie. It returns 1 when
