@@ -93,19 +93,48 @@ s32 func_800D1334(void);
 /* --- what can be touched ---------------------------------------------------------------------------- */
 
 enum { PORT_NOTHING, PORT_COMMANDS, PORT_CASTS, PORT_LIST, PORT_SPELLS, PORT_STOCK, PORT_SLOTS, PORT_TARGETS, PORT_NOTICE };
-enum { PORT_ROW, PORT_LIMIT, PORT_PAGE_LEFT, PORT_PAGE_RIGHT, PORT_MEMBER, PORT_ANYWHERE };
+enum {
+    PORT_ROW,
+    PORT_LIMIT,
+    PORT_PAGE_LEFT,
+    PORT_PAGE_RIGHT,
+    PORT_MEMBER,
+    PORT_ANYWHERE,
+    PORT_SHOWN,     /* only to look at */
+    PORT_SHOWN_HERE /* and the cursor is, or was, there */
+};
 
 typedef struct {
     s16 what, which, x, y, w, h;
 } PortBattleArea;
 
+/* What port_battle_layout.h writes there. */
+typedef struct {
+    const u8 *name;
+    s16 number; /* or -1 */
+    u8 colour, mark;
+} PortBattleLabel;
+
 #define PORT_BATTLE_AREAS 16
 typedef struct {
     s32 kind, slot, count, pages;
-    u32 mark; /* made of everything that says what a row stands for */
+    u32 mark;   /* made of everything that says what a row stands for */
+    u32 cursor; /* the rows that the game's cursor is at, a bit for each */
+    s32 own;    /* the places are those of port_battle_layout.h */
+    s32 column, columns;
     PortBattleArea areas[PORT_BATTLE_AREAS];
+    PortBattleLabel labels[PORT_BATTLE_AREAS];
 } PortBattleSight;
 
+/* The layout of port_battle_layout.h: the party's three rows, and below them four lines, of one column or two. */
+#define PORT_LAYOUT_W 320
+#define PORT_LAYOUT_PARTY 22 /* the height of a member's row */
+#define PORT_LAYOUT_TOP (3 * PORT_LAYOUT_PARTY + 1)
+#define PORT_LAYOUT_LINE 37
+#define PORT_LAYOUT_LIMIT 84 /* the width of the arrow that brings a limit break in */
+
+/* 1 for the layout of port_battle_layout.h, 0 for the game's own windows, where they are in the original. */
+static s32 port_battle_own;
 static s32 port_battle_latched; /* the stylus has pushed the limit break into the commands' window */
 
 static void port_battle_area(PortBattleSight *s, s32 what, s32 which, s32 x, s32 y, s32 w, s32 h) {
@@ -117,6 +146,10 @@ static void port_battle_area(PortBattleSight *s, s32 what, s32 which, s32 x, s32
         a->h = h;
         a->what = what;
         a->which = which;
+        s->labels[s->count].name = NULL;
+        s->labels[s->count].number = -1;
+        s->labels[s->count].colour = 7;
+        s->labels[s->count].mark = 0;
         s->count++;
     }
 }
@@ -125,10 +158,40 @@ static void port_battle_mark(PortBattleSight *s, u32 value) {
     s->mark = (s->mark ^ value) * 0x01000193 + 1;
 }
 
+/* A line of the port's own layout. */
+static void port_battle_line(PortBattleSight *s, s32 what, s32 which, s32 line) {
+    const s32 w = PORT_LAYOUT_W / s->columns;
+    port_battle_area(s, what, which, s->column * w, PORT_LAYOUT_TOP + line * PORT_LAYOUT_LINE, w, PORT_LAYOUT_LINE);
+}
+
 /* A row that can be chosen. The first text line of a window is 7 pixels below its edge. */
 static void port_battle_row(PortBattleSight *s, s32 row, s32 value, s32 x, s32 y, s32 w) {
-    port_battle_area(s, PORT_ROW, value, x, y + 6 + row * PORT_BATTLE_ROW, w, PORT_BATTLE_ROW);
+    if (s->own) {
+        port_battle_line(s, PORT_ROW, value, row);
+    } else {
+        port_battle_area(s, PORT_ROW, value, x, y + 6 + row * PORT_BATTLE_ROW, w, PORT_BATTLE_ROW);
+    }
     port_battle_mark(s, row << 8 | value);
+}
+
+/* What is written on the area that came last. */
+static void port_battle_label(PortBattleSight *s, const u8 *name, s32 number, s32 colour, s32 mark) {
+    if (s->count) {
+        PortBattleLabel *l = &s->labels[s->count - 1];
+        l->name = name;
+        l->number = number;
+        l->colour = colour;
+        l->mark = mark;
+    }
+}
+
+/* What the game says when something can't be done, or isn't there. */
+static void port_battle_notice(PortBattleSight *s, const u8 *text) {
+    s->kind = PORT_NOTICE;
+    if (s->own) {
+        port_battle_line(s, PORT_SHOWN, 0, 1);
+        port_battle_label(s, text, -1, 7, 0);
+    }
 }
 
 static s32 port_battle_flags(const PortBattlePad *pad) {
@@ -144,27 +207,54 @@ static void port_battle_see_commands(PortBattleSight *s) {
     }
     if (c->unk2B == 7 && (c->unk1A == 0 || c->unk1A == D_80103308_UNK1A_UNK40)) {
         s->kind = PORT_COMMANDS;
+        s->cursor = 1 << c->unk13;
         port_battle_mark(s, c->unk1A);
         for (i = 0; i < 4; i++) {
             if (c->unk04[i].flags & BTL_CMD_LIMIT_READY && c->unk04[i].commandId != 0) {
-                port_battle_area(s, PORT_LIMIT, i, 22 + c->unk21 - 24, 158 + i * PORT_BATTLE_ROW, 36, PORT_BATTLE_ROW);
+                if (s->own) {
+                    port_battle_area(s, PORT_LIMIT, i, PORT_LAYOUT_W - PORT_LAYOUT_LIMIT, PORT_LAYOUT_TOP + i * PORT_LAYOUT_LINE,
+                                     PORT_LAYOUT_LIMIT, PORT_LAYOUT_LINE);
+                } else {
+                    port_battle_area(s, PORT_LIMIT, i, 22 + c->unk21 - 24, 158 + i * PORT_BATTLE_ROW, 36, PORT_BATTLE_ROW);
+                }
                 port_battle_mark(s, c->unk08->commandId);
             }
         }
         for (i = 0; i < 4; i++) {
+            const s32 limit = c->unk04[i].flags & BTL_CMD_LIMIT_READY;
             if (c->unk04[i].commandId != 0) {
                 port_battle_row(s, i, i, 22, 152, c->unk21);
+                s->areas[s->count - 1].w -= s->own && limit ? PORT_LAYOUT_LIMIT : 0;
+                port_battle_label(s, getBattleCommandName(limit && c->unk1A ? c->unk08->commandId : c->unk04[i].commandId), -1,
+                                  c->unk04[i].flags & BTL_CMD_UNAVAILABLE ? 0 : 7, 0);
                 port_battle_mark(s, c->unk04[i].commandId);
             }
         }
     } else if (c->unk2B == 11) {
         s->kind = PORT_CASTS;
+        s->cursor = 1 << D_80103420[c->unk14].unk54[c->unk1C];
         for (i = 0; i < c->unk1B; i++) {
             port_battle_row(s, i, i, c->unk1D, 216 - c->unk1F, c->unk1E);
+            port_battle_label(s, getBattleCommandName(c->unk0C[i].commandId), -1, 7, 0);
             port_battle_mark(s, c->unk0C[i].commandId);
         }
     } else if (c->unk2B == 16 || c->unk2B == 18) {
-        s->kind = PORT_NOTICE;
+        port_battle_notice(s, getMenuString(0x14));
+    }
+}
+
+/* The name of a list's entry, how many there are, and its colour, as func_800D6BAC and the others that draw one have it. */
+static void port_battle_list_label(PortBattleSight *s, const BattleCommandArgument *entry, s32 what, s32 count) {
+    const s32 cannot = entry->flags & BTL_CMD_ARG_UNAVAILABLE;
+    if (what == 1) {
+        port_battle_label(s, getMagicNamePtr(entry->id), cannot ? -1 : count, cannot ? 0 : 7, entry->flags & BTL_CMD_ARG_JUNCTIONED);
+    } else if (what == 2) {
+        port_battle_label(s, getItemName(entry->id), count, cannot ? 0 : 7, 0);
+    } else if (what == 3) {
+        const s32 low = g_battleChars.gfs[entry->id - BATTLE_GF_ID_BASE].flags & GF_STATS_LOW_HP;
+        port_battle_label(s, getMagicNamePtr(entry->id), g_battleChars.gfs[entry->id - BATTLE_GF_ID_BASE].hp, cannot ? 0 : low ? 2 : 7, 0);
+    } else {
+        port_battle_label(s, D_801032A0.unk04.fn(entry->id), D_801032A0.unk16 < 3 ? -1 : count, cannot ? 1 : 7, 0);
     }
 }
 
@@ -173,29 +263,35 @@ static void port_battle_see_list(PortBattleSight *s) {
     const D_801032A0_Struct *l = &D_801032A0;
     const s32 what = l->unk20.b.unk22, page = l->unk1C[l->unk24.b.unk26] / 4;
     const s32 x = l->unk2C, y = l->unk2E, w = what == 1 ? 124 : what == 2 ? 150 : l->unk20.b.unk23;
-    const BattleCommandArgument *entry;
+    const s32 first = s->own ? page / 2 * 8 : page * 4, rows = s->own ? 8 : l->unk15;
     s32 i;
     if (l->unk14 == 24) {
-        s->kind = PORT_NOTICE;
+        port_battle_notice(s, getMenuString(0x14));
         return;
     }
     if (l->unk14 != 4) {
         return;
     }
     s->kind = PORT_LIST;
-    s->pages = l->unk20.b.unk21;
-    port_battle_mark(s, page << 8 | l->unk24.b.unk26);
-    if (s->pages >= 2) { /* the arrows in the lower corners, over the last row's ends */
+    s->columns = s->own ? 2 : 1;
+    s->pages = s->own ? (l->unk20.b.unk21 + 1) / 2 : l->unk20.b.unk21;
+    s->cursor = 1 << l->unk1C[l->unk24.b.unk26] % 32;
+    port_battle_mark(s, first << 8 | l->unk24.b.unk26);
+    if (s->pages >= 2 && !s->own) { /* the arrows in the lower corners, over the last row's ends */
         port_battle_area(s, PORT_PAGE_LEFT, 0, x - 18, y + 44, 29, 28);
         port_battle_area(s, PORT_PAGE_RIGHT, 0, x + w - 12, y + 44, 29, 28);
     }
-    for (i = page * 4; i < page * 4 + l->unk15 && i < l->unk24.b.unk24; i++) {
-        s32 count;
-        entry = &l->unk00.fn(l->unk1B)[i];
-        count = entry->count - (what != 1 && what != 3 ? l->unk34[i] : 0);
+    for (i = first; i < first + rows && i < l->unk24.b.unk24; i++) {
+        const BattleCommandArgument *entry = &l->unk00.fn(l->unk1B)[i];
+        const s32 count = entry->count - (what != 1 && what != 3 ? l->unk34[i] : 0);
+        s->column = (i - first) / 4;
         if (!(entry->flags & BTL_CMD_ARG_EMPTY) && count > 0) {
             port_battle_row(s, i % 4, i, x, y, w);
+            port_battle_list_label(s, entry, what, count);
             port_battle_mark(s, entry->id);
+        } else if (s->own) { /* the d-pad goes there too */
+            port_battle_line(s, s->cursor >> i % 32 & 1 ? PORT_SHOWN_HERE : PORT_SHOWN, i, i % 4);
+            port_battle_label(s, (const u8 *)"", -1, 0, 0);
         }
     }
 }
@@ -204,24 +300,47 @@ static void port_battle_see_list(PortBattleSight *s) {
 static void port_battle_see_draw(PortBattleSight *s) {
     const PortBattleDraw *d = (const PortBattleDraw *)&D_801032A0;
     s32 i;
-    if (d->step == 14) {
-        s->kind = PORT_SPELLS;
+    s->columns = s->own ? 2 : 1;
+    if (d->step == 14 || (d->step == 23 && s->own)) {
         for (i = 0; i < (d->counts & 0xF); i++) {
-            if (d->spells[i].unk0 != 0) {
-                port_battle_row(s, i, i, d->spells_x, d->spells_y, d->spells_w);
-                port_battle_mark(s, d->spells[i].unk0);
+            const func_800D85B4_arg2 *spell = &d->spells[i];
+            if (spell->unk0 != 0) {
+                if (d->step == 14) {
+                    port_battle_row(s, i, i, d->spells_x, d->spells_y, d->spells_w);
+                } else {
+                    port_battle_line(s, i == d->spell ? PORT_SHOWN_HERE : PORT_SHOWN, i, i);
+                }
+                port_battle_label(s, spell->unk1 & 8 ? func_800AFFF4() : getMagicNamePtr(spell->unk0), -1, 7, spell->unk1 & 4);
+                port_battle_mark(s, spell->unk0);
             }
         }
+    }
+    if (d->step == 14) {
+        s->kind = PORT_SPELLS;
+        s->cursor = 1 << d->spell;
     } else if (d->step == 23) {
         s->kind = PORT_STOCK;
+        s->cursor = 1 << d->what;
+        s->column = 1;
         for (i = 0; i < 2; i++) {
             if (d->whats[i].commandId != 0) {
                 port_battle_row(s, i, i, d->what_x, d->what_y, d->what_w);
+                port_battle_label(s, getBattleCommandName(d->whats[i].commandId), -1, d->whats[i].flags & BTL_CMD_UNAVAILABLE ? 0 : 7, 0);
                 port_battle_mark(s, d->whats[i].commandId);
             }
         }
-    } else if (d->step == 37 || d->step == 40) {
-        s->kind = PORT_NOTICE;
+    } else if (d->step == 37 || d->step == 40) { /* as func_800D87E8 has it */
+        s->columns = 1;
+        port_battle_notice(s, D_801032A0.unk1A == 1 ? func_800B00A8() : D_801032A0.unk1A == 3 ? getMenuString(0x34) : func_800B00C8());
+    }
+}
+
+/* The row of a member of the party, from x on. */
+static void port_battle_party(PortBattleSight *s, s32 what, s32 i, s32 row, s32 x) {
+    if (s->own) {
+        port_battle_area(s, what, i, 0, row * PORT_LAYOUT_PARTY, PORT_LAYOUT_W, PORT_LAYOUT_PARTY);
+    } else {
+        port_battle_area(s, what, i, x, D_80103420[i].unkA, 316 - x, 15);
     }
 }
 
@@ -238,11 +357,14 @@ static void port_battle_see_targets(PortBattleSight *s) {
         can &= t->unk0C; /* only one can be it */
     }
     s->kind = PORT_TARGETS;
+    s->columns = s->own ? 2 : 1;
+    s->cursor = (t->unk04 & 0x30) == 0x10 ? t->unk0C : t->unk02 & (t->unk04 & 0x20 ? 0x7F : t->unk0E);
     port_battle_mark(s, t->unk02);
     for (i = 3; i < 7; i++) {
         if (t->unk02 >> i & 1) {
             if (can >> i & 1) {
                 port_battle_row(s, row, i, 18, t->unk14 + 2, t->unk10);
+                port_battle_label(s, D_801030F0[i].name, -1, 7, 0);
             }
             row++;
         }
@@ -250,8 +372,10 @@ static void port_battle_see_targets(PortBattleSight *s) {
     for (i = 0, row = 0; i < 3; i++) {
         if (D_80103420[i].unk49 == 1) {
             if (can >> i & 1) {
+                s->column = s->own;
                 port_battle_row(s, row, i, t->unk18, t->unk1A + 2, 92);
-                port_battle_area(s, PORT_ROW, i, 218, D_80103420[i].unkA, 98, 15); /* their HP, beside the names */
+                port_battle_label(s, D_801030F0[i].name, -1, 7, 0);
+                port_battle_party(s, PORT_ROW, i, row, 218); /* by the HP too, beside the names */
             }
             row++;
         }
@@ -262,9 +386,11 @@ static void port_battle_see(PortBattleSight *s) {
     const PortBattlePad *pad = PORT_BATTLE_PAD;
     const PortBattleSlot *slot = &((const PortBattleSlot *)D_80102E78)[2];
     const s32 step = ((const PortBattleDraw *)&D_801032A0)->step; /* which some of them have there */
-    s32 i;
+    s32 i, row;
     s->kind = PORT_NOTHING;
-    s->count = s->pages = 0;
+    s->own = port_battle_own;
+    s->count = s->pages = s->cursor = s->column = 0;
+    s->columns = 1;
     s->mark = D_80103308.unk14;
     s->slot = pad->unk2D == 2 ? 2 : 4;
     if (port_battle_flags(pad) != BATTLE_SCRATCH_UNK1E_FLAG_UNK40 || func_800DD238() != 0 || func_8009A2E0() != 0) {
@@ -276,8 +402,14 @@ static void port_battle_see(PortBattleSight *s) {
         if (slot->update == func_800E0BB0) { /* Slot */
             if (D_801032A0.unk08.bytes.unk0B == 2) {
                 s->kind = PORT_SLOTS;
+                s->cursor = 1 << D_801032A0.unk08.bytes.unk08;
+                if (s->own) {
+                    port_battle_line(s, PORT_SHOWN, 0, 0);
+                    port_battle_label(s, getMagicNamePtr(D_801032A0.unk0C.unk0[0]), D_801032A0.unk0C.unk0[1], 7, 0);
+                }
                 for (i = 0; i < 2; i++) {
-                    port_battle_row(s, i, i, 32, 178, 134);
+                    port_battle_row(s, i + s->own, i, 32, 178, 134); /* below the spell */
+                    port_battle_label(s, func_800E073C(D_801032A0.unk00.ptr[i + 1].id), -1, 7, 0);
                 }
                 port_battle_mark(s, D_801032A0.unk0C.unk0[0] << 8 | D_801032A0.unk0C.unk0[1]);
             }
@@ -298,9 +430,12 @@ static void port_battle_see(PortBattleSight *s) {
         }
     }
     if (s->kind != PORT_NOTHING && s->kind != PORT_TARGETS && s->kind != PORT_NOTICE) {
-        for (i = 0; i < 3; i++) { /* another member who is ready, which changes nothing for a touch on a row */
-            if (D_80103420[i].unk49 == 1 && i != D_80103308.unk14 && func_800D135C(i)) {
-                port_battle_area(s, PORT_MEMBER, i, 122, D_80103420[i].unkA, 194, 15);
+        for (i = row = 0; i < 3; i++) { /* another member who is ready, which changes nothing for a touch on a row */
+            if (D_80103420[i].unk49 == 1) {
+                if (i != D_80103308.unk14 && func_800D135C(i)) {
+                    port_battle_party(s, PORT_MEMBER, i, row, 122);
+                }
+                row++;
             }
         }
     }
@@ -315,7 +450,7 @@ static const PortBattleArea *port_battle_find(const PortBattleSight *s, s32 x, s
     }
     for (i = 0; i < s->count; i++) {
         const PortBattleArea *a = &s->areas[i];
-        if (x >= a->x && x < a->x + a->w && y >= a->y && y < a->y + a->h) {
+        if (a->what < PORT_SHOWN && x >= a->x && x < a->x + a->w && y >= a->y && y < a->y + a->h) {
             return a;
         }
     }
@@ -380,12 +515,30 @@ static struct {
     s32 seen;      /* in this vblank already */
     s32 down;      /* the stylus is there */
     s32 armed;     /* and lifting it does something */
+    s32 turns;     /* and drawing it to one side turns a page, from an empty place too */
     s32 what;      /* which began at one of PORT_ROW and so on */
     s32 from_x, from_y, x, y;
     s32 goal, goal_age; /* the member of the party to go to, or -1 */
     u16 held, repeated, pressed; /* the slot's buttons without these */
     s32 pressing;
 } port_battle = {.goal = -1};
+
+/* Turn a list's page: to the left or the right as the d-pad does it, or two of the game's pages at once where two of them
+ * are side by side. */
+static u32 port_battle_page(const PortBattleSight *s, s32 by) {
+    PortBattlePad *pad = PORT_BATTLE_PAD;
+    u8 *cursor = &D_801032A0.unk1C[D_801032A0.unk24.b.unk26];
+    if (!s->own) {
+        return by < 0 ? PADLleft : PADLright;
+    }
+    if (s->kind == PORT_LIST && s->pages >= 2) {
+        const s32 value = (*cursor / 8 + by + s->pages) % s->pages * 8 + *cursor % 8;
+        *cursor = value / 4 < D_801032A0.unk20.b.unk21 ? value : value - 4;
+        pad->unk28 = pad->unk29 = *cursor / 4;
+        func_800D11D4(6);
+    }
+    return 0;
+}
 
 /* The buttons that the stylus presses for the slot that is about to be updated: in the low half as a new press, in the
  * high half held. */
@@ -410,12 +563,14 @@ static u32 port_battle_follow(void) {
         port_battle.goal = pad->held ? -1 : port_battle.goal;
     }
     port_battle_can((pad->unk2D == 2 && able) || s->kind == PORT_CASTS || port_battle_latched,
-                    able && s->kind != PORT_NOTICE && func_800D1334() >= 2, port_battle_flags(pad) == BATTLE_SCRATCH_UNK1E_FLAG_UNK40);
+                    !s->own && able && s->kind != PORT_NOTICE && func_800D1334() >= 2,
+                    s->own && s->kind == PORT_LIST && s->pages >= 2, port_battle_flags(pad) == BATTLE_SCRATCH_UNK1E_FLAG_UNK40);
 
     if (port_battle.down) {
         if (!was_down) {
             a = port_battle.steady >= PORT_BATTLE_STEADY ? port_battle_find(s, x, y) : NULL;
             port_battle.armed = a != NULL;
+            port_battle.turns = port_battle.steady >= PORT_BATTLE_STEADY && s->pages >= 2;
             port_battle.what = a ? a->what : 0;
             port_battle.from_x = x;
             port_battle.from_y = y;
@@ -425,24 +580,29 @@ static u32 port_battle_follow(void) {
         port_battle.y = y;
     }
     if (port_battle.steady == 0) {
-        port_battle.armed = 0; /* something else is there now, or nothing */
+        port_battle.armed = port_battle.turns = 0; /* something else is there now, or nothing */
     }
     if (button && able) {
-        port_battle.armed = 0;
+        port_battle.armed = port_battle.turns = 0;
         port_battle.goal = -1;
         if (button == PADRup && port_battle_latched) {
             port_battle_latched = 0;
             func_800D11D4(3);
             return 0;
         }
+        if (button & (PADLleft | PADLright)) {
+            return port_battle_page(s, button == PADLleft ? -1 : 1);
+        }
         return button;
     }
-    if (port_battle.armed && port_battle.down) {
+    if (port_battle.turns && port_battle.down) {
         const s32 across = x - port_battle.from_x, along = y - port_battle.from_y;
-        if (s->pages >= 2 && abs(across) >= PORT_BATTLE_SWIPE && abs(along) <= abs(across) / 2) {
-            port_battle.armed = 0;
-            return across > 0 ? PADLleft : PADLright;
+        if (abs(across) >= PORT_BATTLE_SWIPE && abs(along) <= abs(across) / 2) {
+            port_battle.armed = port_battle.turns = 0;
+            return port_battle_page(s, across > 0 ? -1 : 1);
         }
+    }
+    if (port_battle.armed && port_battle.down) {
         a = port_battle_find(s, x, y);
         if (a && a->what == PORT_ROW && port_battle.what == PORT_ROW) {
             if (s->kind == PORT_COMMANDS && port_battle_latched && a->which != D_80103308.unk13) {
@@ -552,6 +712,12 @@ static u32 *port_battle_list;
 static s32 port_battle_list_used;
 static s32 port_battle_forgotten; /* the layers don't show what is kept */
 
+/* What is see-through in a gauge mixes with the fight behind it, and with black it would be much darker. So there is a
+ * dark grey behind each, like a dark part of the fight. */
+#define PORT_BATTLE_GREY 0x40
+
+#include "port_battle_layout.h"
+
 /* The pause, the timed moves and what isn't a window stay above. */
 static s32 port_battle_goes_below(s32 slot) {
     return slot != 6 && slot != 8;
@@ -647,9 +813,6 @@ static s32 port_battle_take(s32 which, const u32 *ot) {
     return port_battle_keep(&port_battle_kept[which]);
 }
 
-/* What is see-through in a gauge mixes with the fight behind it, and with black it would be much darker. So there is a
- * dark grey behind each, like a dark part of the fight. */
-#define PORT_BATTLE_GREY 0x40
 static s32 port_battle_backs(void) {
     const u32 grey = PORT_BATTLE_GREY * (PORT_BATTLE_PAD->colour & 0xFF) / 128;
     u32 *w = port_battle_new.words;
@@ -741,8 +904,13 @@ void port_battle_layers(unsigned int *ot) {
     s32 slot, entry, changed = 0, names;
     u32 *own;
     port_battle_ntaken = 0;
+    if (port_battle_own != port_battle_layout()) {
+        port_battle_own = !port_battle_own;
+        port_battle_forgotten = 1;
+        port_battle.steady = port_battle.armed = 0;
+    }
     if (!(pad->unk1E & BATTLE_SCRATCH_UNK1E_FLAG_UNK40)) { /* no windows, and func_800D5E48 isn't called */
-        port_battle_can(0, 0, 0);
+        port_battle_can(0, 0, 0, 0);
         port_battle.steady = 0;
         port_battle_sight(PORT_NOTHING, 0, 0, NULL);
     }
@@ -757,6 +925,13 @@ void port_battle_layers(unsigned int *ot) {
         if (port_battle_ranges[slot].from != port_battle_ranges[slot].to || pad->unk21 != 0 || port_battle_forgotten) {
             changed |= port_battle_take(slot, ot);
         }
+    }
+    if (port_battle_own) {
+        port_battle_take(PORT_BATTLE_HAND, ot);
+        port_battle_take(PORT_BATTLE_HAND + 1, ot);
+        port_layout_draw(port_battle_forgotten || pad->unk2C % 64 == 0);
+        port_battle_forgotten = 0;
+        return;
     }
     changed |= port_battle_backs();
     names = port_battle_names(&port_battle_kept[0], own);

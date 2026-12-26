@@ -11,7 +11,8 @@ NOTHING, COMMANDS, CASTS, LIST, SPELLS, STOCK, SLOTS, TARGETS, NOTICE = range(9)
 ROW, LIMIT, PAGE_LEFT, PAGE_RIGHT, MEMBER = range(5)
 KINDS = ["nothing", "commands", "casts", "list", "spells", "stock", "slots", "targets", "notice"]
 STEADY = 12
-BACK, NEXT, ESCAPE = (50, 228), (142, 228), (222, 228)
+BACK, NEXT, LEFT, RIGHT, ESCAPE = (50, 228), (180, 228), (130, 228), (182, 228), (234, 228)
+LIST_PAGES = 0x801032C1  # how many pages of four a list has, in D_801032A0
 CHARS, CHAR_SIZE = 0x80078720, 464  # g_battleChars, one member of the party
 STOCK_COMMAND = 10
 MENU = 0x80103308  # D_80103308, the commands' window
@@ -60,6 +61,10 @@ class Battle:
     def who(self):
         """The member whose commands show, or -1, and which command the hand is at."""
         return self.game.read(MENU + 0x14, "b")[0]
+
+    def wide(self):
+        """Whether the windows fill the lower screen, as battle_layout=0 turns off."""
+        return self.game.layout != 0
 
     # The stylus, in the lower screen's own pixels
 
@@ -143,12 +148,15 @@ class Battle:
     # The orders
 
     def give(self, order):
-        """Give the member whose turn it is that order, or an attack if they can't. Returns False when that wasn't
-        possible."""
-        try:
-            return self.try_to_give(order)
-        except Closed:
-            return False
+        """Give the member whose turn it is that order, or an attack if they can't."""
+        for order in (order, "attack"):
+            try:
+                if self.try_to_give(order):
+                    return
+            except Closed:
+                pass
+            if not self.fighting():
+                return
 
     def try_to_give(self, order):
         s = self.await_(COMMANDS, vblanks=12000)
@@ -200,12 +208,15 @@ class Battle:
         return area[1]
 
     def page(self, s):
-        """Turn a list's page, by an arrow or a swipe, there or back."""
-        arrows = s.rows(PAGE_LEFT) + s.rows(PAGE_RIGHT)
+        """Turn a list's page, by an arrow or a swipe, there or back. The arrows are the window's, or below it when it has
+        two of the game's pages side by side."""
+        arrows = [self.middle(a) for a in s.rows(PAGE_LEFT) + s.rows(PAGE_RIGHT)]
+        if not arrows and self.wide() and self.game.read(LIST_PAGES, "B")[0] > 2:
+            arrows = [LEFT, RIGHT]
         if not arrows:
             return s
         if self.pick.random() < 0.5:
-            self.tap(*self.middle(self.pick.choice(arrows)))
+            self.tap(*self.pick.choice(arrows))
         else:
             x = self.pick.choice([40, 140])
             self.drag((x, 175), (90, 178), (180 - x, 180))
@@ -234,7 +245,8 @@ class Battle:
                 self.choose(s, area[1])
                 return arguments[area[1]][0]
             s = self.page(s)
-        raise self.stop("nothing to choose from")
+        self.tap(*BACK)  # as with a Guardian Force that is knocked out
+        raise Closed
 
     def magic(self, s, who, row, _):
         self.choose(s, row)
@@ -312,7 +324,8 @@ class Battle:
                 self.game.hold(0, 20)
                 self.lift()
             else:
-                i += self.give(orders[i % len(orders)])
+                self.give(orders[i % len(orders)])
+                i += 1
             result = self.game.read(self.game.at["g_battleConfig"] + 7, "B")[0]
             if result == GAME_OVER and self.game.mode() not in (BATTLE, RESULTS):
                 return result
@@ -410,7 +423,7 @@ class Watch(Battle):
                     self.step(button)
                 continue
             elif what > 0.88:
-                place = pick.choice([BACK, NEXT, NEXT])
+                place = pick.choice([BACK, NEXT, LEFT, RIGHT])
             self.touch(*place)
             for _ in range(pick.choice([1, 2, 4, 4, 8, 20, 60])):
                 self.step()

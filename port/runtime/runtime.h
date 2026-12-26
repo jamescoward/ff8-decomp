@@ -250,6 +250,8 @@ void port_script_touch(int *held, int *x, int *y);
 extern int port_touch_on;
 /* 1: a card of Triple Triad put on a square waits there to be placed. Set in the start menu, or by a fixture. */
 extern int port_cards_confirm;
+/* 1: a battle's windows fill the lower screen (port_battle_layout.h). 0: they are where the original has them. */
+extern int port_battle_wide;
 
 #define PORT_BOTTOM_W 320
 #define PORT_BOTTOM_H 240
@@ -283,6 +285,7 @@ typedef struct {
     int back;    /* and Back would close one of them */
     int next;    /* and another member of the party is ready too: Next */
     int escape;  /* and the party can be given orders, so it can try to escape: Escape, which is held */
+    int pages;   /* and a list has more pages than are shown: the arrows, to turn them */
     int results; /* the menu is what a battle brought, where a tap goes on, without Back */
     int styled;  /* the game has drawn the buttons (port_bottom_strip) */
     int log;     /* the log and the statistics in place of all that, until Log is touched again */

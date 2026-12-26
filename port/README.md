@@ -482,19 +482,27 @@ drawn again when that part has changed. There are two, for what stays and what m
 A layer only sees that its packets have changed, not a texture or a palette under them. Call `port_layer_again` when one of
 those is new. The map does so whenever it comes back. What is see-through mixes with black in a layer.
 
-**Battles.** The windows that the game draws over a fight are on the lower screen as they are: the commands, the lists of magic,
-items and Guardian Forces, Draw, the party's names, HP and gauges, and the hand. The upper screen shows the fight, with the
+**Battles.** The windows that the game draws over a fight are on the lower screen: the commands, the lists of magic,
+items and Guardian Forces, Draw, the party's names, HP and gauges, and the hand. They are laid out to fill it, in the game's own
+windows, letters and colours. Left in the start menu, or `battle_layout=0` in a fixture, has them as the original draws them, at
+the size and in the places it has there. One of the two goes when the owner has tried both. The upper screen shows the fight, with the
 pointer over a target, the damage and the names of attacks. The timed moves stay up there, and on the buttons: Renzokuken,
 Squall's trigger, boosting a Guardian Force, Duel and Shot. So does the pause. The buttons do what they always did.
 
-- The stylus moves the hand to a line, and lifting it there confirms. A page turns with the arrows in a list's lower corners or a
-  swipe to the side. A tap ends a notice.
+- The stylus moves the hand to a line, and lifting it there confirms. A swipe to the side turns
+  a list's page, and so do the arrows: they are below the windows, or in the list's lower corners in the original's places. A tap
+  ends a notice.
+- In the layout the party has a row each at the top, and the one whose turn it is a brighter one. Below are four lines: the
+  commands, or a list with eight entries, which are two of the game's pages side by side. The d-pad goes from one to the other. The
+  spells to draw stay in view while Stock or Cast is chosen. Where the original covers the gauges with a small window, as when a
+  target is chosen, its highest HP or states are in the gauge's place in each row.
 - The blinking arrow at the end of a command's line brings the limit break in, as right on the d-pad does, but it stays there. A tap
   on the line then chooses it, and Back or the arrow puts it away.
 - A target is chosen by its name. Without the names (L1 in the original switches them on) the lower screen shows their windows
   all the same, and the d-pad still moves the pointer in the fight. A member of the party can also be touched by the HP.
-- Back goes back, Next goes to the next member who is ready, as the game's own button does, and holding Escape is
-  holding L2 and R2. Back and Next show only where they do something. A tap on the row of another member who is ready goes there too.
+- Back goes back, and holding Escape is holding L2 and R2. A tap on the row of another member who is ready goes to their commands. In
+  the original's places there is also Next, for the next member who is ready, as the game's own button does. A button shows only
+  where it does something.
 - What the battle has brought is on the lower screen too, over the fight's last picture, and a tap goes on.
 - Behind each gauge is a dark grey, since a see-through gauge over black would be much darker than in a fight.
 
@@ -505,7 +513,9 @@ member, that makes half a second. Whatever else changes under the stylus ends th
 
 `port/include/port_touch_battle.h` does all this. The game draws at each vblank only the windows that need it, so the file keeps the
 packets of each of the nine slots at `D_80102E78`, and draws them into the first layer when something in them is new. The two hands
-go into the second. With the stylus away, nothing in the game's memory differs from a run without the lower screen, also
+go into the second. The layout is drawn from the game's memory instead (`port/include/port_battle_layout.h`), with the gauges and
+the hand in the second layer, and the game's own packets are only taken out of the picture. With the stylus away, nothing in the
+game's memory differs from a run without the lower screen, also
 while `--lower` has the host draw it.
 
 `play.py` has the line `battle` for this, with the orders to give, and checks in the game's memory that each came out as meant.
@@ -513,15 +523,12 @@ while `--lower` has the host draw it.
 nobody gave:
 
 ```
-for r in "battle_touch battle_touch" "battle_limit battle_limit" "battle_active battle_late" "battle_wait battle_late" \
+for r in "battle_touch battle_touch" "battle_original battle_touch" "battle_limit battle_limit" \
+         "battle_active battle_late" "battle_wait battle_late" \
          "battle_active battle_random" "battle_wait battle_random" "battle_active battle_flee"; do set -- $r
     python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/$1.txt port/scenarios/$2.route
 done
 ```
-
-A layout of the port's own for battles, which fills the lower screen (decision 3 in
-[docs/touch-ui-research.md](../docs/touch-ui-research.md)), can be drawn as the map is: a list of its own, with `NULL` for the
-packets, in one layer for what stays and one for what moves.
 
 What each function of the game that this hooks into does, from its code, to be checked in the running game:
 
