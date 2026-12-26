@@ -901,6 +901,23 @@ All of them come where something loads or starts. Other battles began with some 
 174.5. The first three have no `long picture` line of their own in the log, only the five-second line, and why wasn't looked at. So
 don't search for the longest by `long picture` alone. Over five seconds no room took more than 24.7 ms a picture of its 33.
 
+Answered: most of it is the disc, where the game does nothing but wait for a file, as on the PS1. The first three had no line because the
+log only looked at whole pictures, and a load shows none for longer than a quarter of a second. It has a `long wait` line for
+those now, and both lines say how much was waiting for the disc. In Azahar, started from fixtures:
+
+| Load | Time | Of it, waiting for the disc |
+|---|---|---|
+| The world map after a battle | 302.8 ms | 265.6 |
+| The world map from a room | 111.2 | 73.2 |
+| Room 145, its longest wait | 183.4 | 160.6 |
+| Room 309, its longest wait | 177.2 and 175.0 in two runs | 161.4 and 159.3 |
+| Room 123, its longest wait | 101.8 | 91.9 |
+| A battle on stage 6 | 159.3 | 122.7 |
+
+What is left after the disc is 10 to 38 ms, for unpacking and setting up. The game polls for the file in a loop without VSync in these
+places, so nothing on the screen is held up that would move on the PS1. Not started again: room 123 after the world map, and the
+menu at the save point in 309, which didn't open when that room was started on its own.
+
 ## R38. White blocks in a battle after Quezacotl's effect has stopped
 
 Found on 26 December 2026 with `817b48e`, on the host and in the 3DS program in Azahar. Quezacotl's effect (116) stops at

@@ -198,6 +198,10 @@ uint32_t port_disc_reads(void) {
     return load.reads;
 }
 
+uint64_t port_disc_waited(void) {
+    return load.waited;
+}
+
 static uint32_t read_sectors(uint32_t lba, uint32_t count, unsigned char *out) {
     uint64_t start = plat_ticks();
     if (fseek(disc, (long)lba * (long)raw_size, SEEK_SET) != 0 || fread(out, raw_size, count, disc) != count) {
