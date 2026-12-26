@@ -72,6 +72,19 @@ A handwritten callee in the same file can leave some caller-saved registers alon
 caller can count on that (a loop counter in $t9). The original keeps those registers over such a call;
 the C, which a compiler wrote, never does.
 
+A handwritten function can keep a saved register in memory that isn't its stack, such as a scratch block, and
+load it back before it returns. The C has no register to keep there, so the word is left out when it still holds
+the register's starting value, the register was loaded back from it, and the C wrote nothing there.
+
+The BIOS's `rand` leaves $a3 alone, and some callers in the effect overlays count on that (BIOS_KEEPS).
+
+A call through a table of function pointers that the file declares goes by the table's type: with
+`void (*table[N])(void)`, what the argument registers hold isn't compared. A jump through the function's own
+jump table to somewhere outside the function means an index past the table's end, so the trial is skipped. A call
+through a pointer from the binary's own code or data outside every such table, or from anywhere when all of the
+function's calls through pointers index such tables, goes by the tables' type too, or is
+skipped when the function indexes tables of different types.
+
 What it still can't see:
   - a path behind a specific value that isn't a global compared with a constant (see above): a
     switch case, a field reached through a pointer, a value a callee returns, a flag combination.
@@ -238,6 +251,16 @@ def in_stack(a):
     return STACK_TOP - 0x10000 <= a < STACK_TOP + 16
 
 
+def function_tables(ipath_text, syms):
+    """{address: (size in bytes, number of arguments)} of the arrays of function pointers the file declares
+    with a size and a parameter list."""
+    out = {}
+    for name, count, args in re.findall(r"\(\s*\*\s*(\w+)\s*\[\s*(\d+)\s*\]\s*\)\s*\(([^()]*)\)\s*;", ipath_text):
+        if name in syms and args.strip() and "..." not in args:
+            out[syms[name]] = (4 * int(count), 0 if args.strip() == "void" else args.count(",") + 1)
+    return out
+
+
 def leftover(v, i):
     """Whether argument register i holds what nobody set: its value at entry when the prototype
     has fewer arguments, or what the last external call left in it."""
@@ -397,6 +420,9 @@ REG_NAMES = ["zero", "at", "v0", "v1", "a0", "a1", "a2", "a3", "t0", "t1", "t2",
 # The saved registers: each starts a trial holding a value of its own, so a return of one of
 # them, unchanged, is a return of what the caller left there.
 LEFTOVER_REGS = list(range(16, 24))
+# What the BIOS's functions leave alone although a C function wouldn't have to. Some callers in the effect
+# overlays multiply rand's result by an argument they left in $a3 over the call.
+BIOS_KEEPS = {"rand": {7}}
 CALLER_SAVED = [1] + list(range(4, 16)) + [24, 25]
 # GTE commands, by funct, that read each data register as a value (see gte-ignore): RGBC is read
 # by NCCS, NCCT, NCDS, NCDT, CC, CDP, DPCS and DCPL.
@@ -463,6 +489,8 @@ class Cpu:
         self.seen = set()
         self.code = {}  # address -> decode()'s answer. Trials that run the same code share it.
         self.by_pointer = False  # whether the last jump was through a register
+        self.loaded_from = None  # where the last word loaded came from
+        self.restored = {}  # {a saved register whose starting value was loaded back: from where}
 
     def gte_cmd(self, word):
         self.gtelog.append((word, tuple(self.g)))
@@ -498,10 +526,43 @@ class Cpu:
                 if reg == self.undefined_arg}
 
     kept = {}  # {a handwritten callee's address: the caller-saved registers it leaves alone}
+    tables = {}  # {a function pointer table's address: (its size in bytes, the arguments its type takes)}
+    only_tables = False  # whether every call through a pointer takes it from one of those tables
     max_steps = MAX_STEPS
     undefined_arg = None  # the register an `undefined-arg` option names
     acknowledged_args = {}  # for the C: the original's unset_args that the option covers, by (call, argument, target)
     call_limit = None  # set for a function that never returns: stop at this many external calls
+
+    def outside_table(self, target):
+        """Whether a jump goes to a word that was read from the function's own code or jump tables and that
+        isn't in the function: an index past the end of a jump table, which has no state to compare."""
+        a = self.loaded_from
+        return (a is not None and self.lo <= a < self.hi and self.m.base_word(a) == target and
+                not self.lo <= target < self.hi)
+
+    def table_args(self, target):
+        """How many arguments a call through a pointer takes, when the pointer came from a table that the
+        file declares and the function indexes: the table's type says so. None otherwise."""
+        a = self.loaded_from
+        if a is None or not self.tables or self.m.read(a, 4) != target:
+            return None
+        for start, (size, n) in self.tables.items():
+            if start <= a < start + size:
+                return n
+        # An index past the table's end still calls with the table's type.
+        if self.only_tables or any(start <= a < start + len(data) for start, data in self.m.images):
+            counts = {n for _, n in self.tables.values()}
+            if len(counts) == 1:
+                return counts.pop()
+            raise AddressError("past the end of one of several tables of functions")
+        return None
+
+    def spilled(self):
+        """The words outside the stack that the function only used to keep a saved register in: they hold the
+        register's starting value, and the register was loaded back from there."""
+        return {a for reg, a in self.restored.items()
+                if not in_stack(a) and self.entry.get(self.m.read(a, 4)) == reg and
+                self.r[REG_NAMES.index(reg)] == self.m.read(a, 4)}
 
     def decode(self, pc):
         """The instruction at pc as (op, rs, rt, rd, x), or None outside the code that runs in place.
@@ -535,7 +596,7 @@ class Cpu:
         name = self.names.get(target, f"0x{target:08X}")
         # A call through a pointer goes by the pointer's type, not by whichever function the
         # pointer happens to hold: a random one can name a function with other parameters.
-        n, _ = (None, False) if self.by_pointer else self.protos.get(name, (None, False))
+        n, _ = (self.table_args(target), False) if self.by_pointer else self.protos.get(name, (None, False))
         words = [self.r[4], self.r[5], self.r[6], self.r[7]]
         sp = self.r[29]
         # With no prototype to go by (a call through a pointer, mostly), all four argument
@@ -614,6 +675,8 @@ class Cpu:
                 elif op == 0x6A: v = int(s32(a) < s32(b))
                 elif op == 0x6B: v = int(a < b)
                 elif op == 0x48:
+                    if rs != 31 and self.outside_table(a):
+                        raise AddressError(f"past the end of a jump table at {pc:08X}")
                     delay = a
                     self.by_pointer = True
                     v = None
@@ -666,6 +729,8 @@ class Cpu:
                 if addr & 3:
                     raise AddressError(f"unaligned load at {pc:08X}")
                 v = read(addr, 4)
+                self.loaded_from = addr
+                if v in self.entry: self.restored[REG_NAMES[rt]] = addr
                 if rt: r[rt] = v
             elif op == 0x09 or op == 0x08:
                 if rt: r[rt] = (r[rs] + x) & MASK
@@ -948,6 +1013,14 @@ def table_addresses(images, lo, hi):
         if op in (0x09, 0x0D, 0x20, 0x21, 0x23, 0x24, 0x25, 0x22, 0x26, 0x0F) and rt in hi16:
             del hi16[rt]
     return out
+
+
+def calls_only_tables(images, lo, hi, tables):
+    """Whether each call through a pointer in [lo, hi) comes within 16 instructions of taking the address of one of
+    the tables. An index far past such a table's end reaches memory of any kind."""
+    calls = [a for a in range(lo, hi, 4) for v, d in images if v <= a < v + len(d) - 3
+             if struct.unpack_from("<I", d, a - v)[0] & 0xFC00003F == 0x09]
+    return bool(calls) and all(table_addresses(images, max(lo, a - 64), a) & set(tables) for a in calls)
 
 
 def constant_tables(binary, loaded, images, oaddr, osize, syms):
@@ -1395,6 +1468,9 @@ def differences(co, wo, cd, wd, is_void, acknowledged=None):
             i, co.calls[i][0], " and ".join(
                 what for what, k in (("the stores made", 0), ("the GTE registers", 1))
                 if co.at_call[i][k] != cd.at_call[i][k])))
+    for a in co.spilled():
+        if not any(a + i in wd for i in range(4)):
+            wo = {k: v for k, v in wo.items() if not a <= k < a + 4}
     if wo != wd:
         ks = sorted(k for k in set(wo) | set(wd) if wo.get(k) != wd.get(k))
         diffs.append("%d memory bytes differ, first at %08X: orig %s, C %s" % (
@@ -1481,6 +1557,10 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
     inline = at_callees(images, oaddr, oaddr + osize, sorted(set(syms.values())))
     kept = {syms[name]: kept_registers(images, sorted(set(syms.values())), syms[name])
             for name in handwritten(src) if name in syms}
+    kept.update((syms[name], regs) for name, regs in BIOS_KEEPS.items() if name in syms)
+    indexed = table_addresses(images, oaddr, oaddr + osize)
+    tables = {a: table for a, table in function_tables(ipath_text, syms).items() if a in indexed}
+    only_tables = calls_only_tables(images, oaddr, oaddr + osize, tables)
     for name, a in dglobal.items():
         if any(syms.get(name) == start for start, _ in inline):
             stops.discard(a)
@@ -1542,6 +1622,8 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
             cpu.undefined_arg = opts.get("undefined-arg")
             cpu.inline = inline
             cpu.kept = kept
+        cpu.tables = tables
+        cpu.only_tables = only_tables
         cpu.code = code[which]
         cpu.call_limit = call_limit
         if again:
