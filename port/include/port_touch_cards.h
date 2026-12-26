@@ -451,6 +451,64 @@ void port_touch_card_played(int entity) {
     port_drag.state = PORT_DRAG_NONE;
 }
 
+#define PORT_CARD_SCALE (PORT_UPPER_CARD / (2 * PORT_CARD_HALF))
+#define PORT_CARD_LIST_SIZE 0x200
+
+static int port_cards_large = -1; /* the card on the upper screen, and whose it is in TT_OWNER_MASK's bit above the number */
+
+/* The card that the game's cursor is on, or that is chosen, or -1. */
+static int port_cards_chosen(void) {
+    const int cursor = port_cards_cursor();
+    int seat, found;
+    if (cursor == TT_SUBSTATE_CONFIG_A || cursor == TT_SUBSTATE_CONFIG_B) {
+        const ActiveObj *card = &g_activeCardObjs[D_801D3340[cursor].field0];
+        return card->cardId | (card->fieldA & TT_OWNER_MASK) << 8;
+    }
+    if (cursor != TT_SUBSTATE_NONE) {
+        seat = cursor == TT_SUBSTATE_BOARD ? port_cards_seat() : cursor - TT_SUBSTATE_HAND_P0;
+        found = findCardSlot(seat, 0, D_801D3340[seat + TT_SUBSTATE_HAND_P0].field2);
+        return found < 0 ? -1 : g_tripleTriadCardHands[found].cardId | (g_tripleTriadCardHands[found].initFlags & TT_OWNER_MASK) << 8;
+    }
+    return port_cards_list_open() && g_cardDisplaySlot >= 0 && g_cardDisplaySlot < 0x100 ? g_cardDisplaySlot | TT_OWNER_MASK << 8 : -1;
+}
+
+/* The game draws it as it does all cards, three times as large, where the background will cover it at once. It shows one
+ * picture later, since drawing and showing it together take longer than a picture has. */
+void port_touch_card_picture(void) {
+    static void *memory;
+    static int drawn;
+    unsigned short *pixels = port_upper_card();
+    const int card = pixels ? port_cards_chosen() : -1;
+    MATRIX m = {{{PORT_CARD_SCALE * ONE, 0, 0}, {0, PORT_CARD_SCALE * ONE, 0}, {0, 0, ONE}}, {0, 0, TT_PROJ_DIST}};
+    u32 *ot;
+    RECT at;
+    if (drawn) {
+        drawn = 0;
+        port_upper_card_drawn();
+        return;
+    }
+    if (!pixels) {
+        port_cards_large = -1;
+    }
+    if (card < 0 || card == port_cards_large) {
+        return;
+    }
+    port_cards_large = card;
+    setRECT(&at, g_ttDrawEnvs[g_drawBufferIndex].clip.x + PORT_CARDS_MIDDLE_X - PORT_UPPER_CARD / 2, PORT_CARDS_MIDDLE_Y - PORT_UPPER_CARD / 2,
+            PORT_UPPER_CARD, PORT_UPPER_CARD);
+    ot = port_list_memory(&memory, PORT_CARD_LIST_SIZE);
+    ClearOTag(ot, 2);
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+    drawTriadCard(card & 0xFF, (card >> 8) | TT_USE_STATS | TT_SHOW_ELEMENT, ot, ot + 2);
+    ClearImage(&at, 0, 0, 0);
+    DrawOTag(ot);
+    DrawSync(0);
+    StoreImage(&at, (u32 *)pixels);
+    DrawSync(0);
+    drawn = 1;
+}
+
 void port_touch_cards(int buttons) {
     const int anywhere = port_touch_anywhere(), last = port_touch_button(), cursor = port_cards_cursor();
     const int list_open = port_cards_list_open(), list = list_open && D_801D4AF6 > PORT_LIST_ROWS;

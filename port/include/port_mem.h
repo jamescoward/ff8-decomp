@@ -155,6 +155,13 @@ int port_touch_button(void);
 void port_touch_press(int button);
 /* Whether the stylus is held since it came down on the picture, wherever it is now, and where that is. */
 int port_touch_down(int *x, int *y);
+/* The chosen card, large, on the upper screen. flipBuffers calls the first while nothing is drawn yet, to draw one
+ * that is new where the next picture will be. port_upper_card has room for its pixels, or is NULL when nobody shows
+ * them, and port_upper_card_drawn shows them. */
+void port_touch_card_picture(void);
+enum { PORT_UPPER_CARD = 192 }; /* its width and height */
+unsigned short *port_upper_card(void);
+void port_upper_card_drawn(void);
 /* The game waits for any button in this picture. Returns 0. The second says whether it did since the last call. */
 int port_touch_waits(void);
 int port_touch_anywhere(void);

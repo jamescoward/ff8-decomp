@@ -183,6 +183,16 @@ int port_touch_down(int *x, int *y) {
     return down && began == PICTURE;
 }
 
+unsigned short *port_upper_card(void) {
+    return port_bottom.cards ? plat_upper_card() : NULL;
+}
+
+void port_upper_card_drawn(void) {
+    if (port_bottom.cards) {
+        plat_upper_card_drawn();
+    }
+}
+
 int port_touch_button(void) {
     return button;
 }
