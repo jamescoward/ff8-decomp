@@ -2911,6 +2911,11 @@ void func_80194B68(s16 *arg0) {
     s32 depth;
     s32 flags;
     s32 type;
+    s32 mode;
+    s32 bias;
+    s32 scaleX;
+    s32 scaleY;
+    s32 scaleZ;
 
     view->unk60 = (void *)D_801B1860->unk7C;
     view->unk50 = D_801B1874->unk8C.pad | 0xE1000200;
@@ -2990,7 +2995,12 @@ void func_80194B68(s16 *arg0) {
     out = view->unk7C;
     cues = view->unk88;
     count = view->unk68->unk18;
-    if ((view->unk40 | view->unk44 | view->unk48) == 0) {
+    mode = view->unk90 & 0x60;
+    bias = view->unk94;
+    scaleX = view->unk40;
+    scaleY = view->unk44;
+    scaleZ = view->unk48;
+    if ((scaleX | scaleY | scaleZ) == 0) {
         if (!(D_801B1874->unk4C & 0x2)) {
             do {
                 vert = *source++;
@@ -3001,11 +3011,11 @@ void func_80194B68(s16 *arg0) {
                 gte_stsz(&depth);
                 gte_stdp(cues);
                 gte_stflg(&flags);
-                if (view->unk90 & 0x60) {
-                    if (view->unk90 & 0x20) {
-                        depth = view->unk94;
+                if (mode) {
+                    if (mode & 0x20) {
+                        depth = bias;
                     } else {
-                        depth = (depth >> 2) + view->unk94;
+                        depth = (depth >> 2) + bias;
                     }
                 } else {
                     depth >>= 2;
@@ -3036,11 +3046,11 @@ void func_80194B68(s16 *arg0) {
                 }
                 out->unk4.half.unk2 = flags;
                 gte_stsz(&depth);
-                if (view->unk90 & 0x60) {
-                    if (view->unk90 & 0x20) {
-                        depth = view->unk94;
+                if (mode) {
+                    if (mode & 0x20) {
+                        depth = bias;
                     } else {
-                        depth = (depth >> 2) + view->unk94;
+                        depth = (depth >> 2) + bias;
                     }
                 } else {
                     depth >>= 2;
@@ -3052,9 +3062,9 @@ void func_80194B68(s16 *arg0) {
         }
     } else {
         do {
-            vert.vx = source->vx * view->unk40 >> 12;
-            vert.vy = source->vy * view->unk44 >> 12;
-            *(s32 *)&vert.vz = source->vz * view->unk48 >> 12;
+            vert.vx = source->vx * scaleX >> 12;
+            vert.vy = source->vy * scaleY >> 12;
+            *(s32 *)&vert.vz = source->vz * scaleZ >> 12;
             source++;
             gte_ldv0(&vert);
             gte_rtps();
@@ -3062,16 +3072,18 @@ void func_80194B68(s16 *arg0) {
             gte_stsz(&depth);
             gte_stdp(cues);
             gte_stflg(&flags);
-            if (view->unk90 & 0x60) {
-                if (view->unk90 & 0x20) {
-                    depth = view->unk94;
+            if (mode) {
+                if (mode & 0x20) {
+                    depth = bias;
                 } else {
-                    depth = (depth >> 2) + view->unk94;
+                    depth = (depth >> 2) + bias;
                 }
             } else {
                 depth >>= 2;
             }
-            out->unk4.word = flags << 4;
+            // the original keeps this where the x scale was, so every later vertex uses it as its scale
+            scaleX = flags << 4;
+            out->unk4.word = scaleX;
             out->unk4.half.unk0 = depth;
             out++;
             cues++;
@@ -3584,9 +3596,10 @@ void func_80195E34(void) {
         colour = record->unk0 | 0x2C000000 | view->unk8C;
         gte_ldrgb(&colour);
         gte_nccs();
-        gte_strgb(&poly->r0);
         addPrim(ot, poly);
-        poly = (POLY_FT4 *)PSX_LINK_ADDR(poly) + 1;
+        poly = (POLY_FT4 *)PSX_LINK_ADDR(poly);
+        gte_strgb(&poly->r0);
+        poly++;
     } while (record++, --count > 0);
     view->unk60 = poly;
 }
