@@ -10,7 +10,8 @@
  *   --touch VBLANK:X,Y     from that vblank on, hold the stylus at that pixel of the lower screen (320 by 240).
  *                          VBLANK:off lifts it. The host has no lower screen, but its menus answer the same
  *   --one-screen           the menu on the upper screen and the log on the lower one, without touch (touch.c)
- *   --no-exits             the room's map on the lower screen without its exits
+ *   --extras WHICH         what the port adds to the game (extras.c): original, enhanced, or some of the switches, such as
+ *                          map,exits. player: as extras.txt says, as when a person plays. Without this none of it is there, nor its page in Config
  *   --autosave             write autosaves, as when a person plays (autosave.c)
  *   --autosave-ram FOLDER  write the game's memory there with each of them, and when one that was loaded has begun
  *   --frame VBLANK:FILE    write the frame shown at that vblank to FILE, a binary PPM
@@ -282,15 +283,14 @@ int port_script_option(const char *name, const char *value) {
         return 1;
     }
     if (port_strcmp(name, "--autosave") == 0) {
-        port_autosave_on = 1;
-        return 1;
-    }
-    if (port_strcmp(name, "--no-exits") == 0) {
-        port_map_show_exits = 0;
+        port_autosave_ask();
         return 1;
     }
     if (!value) {
         return 0;
+    }
+    if (port_strcmp(name, "--extras") == 0) {
+        return port_extras_option(value) == 0 ? 2 : -1;
     }
     if (port_strcmp(name, "--touch") == 0) {
         return parse_touch(value) == 0 ? 2 : -1;

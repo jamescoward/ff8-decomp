@@ -460,8 +460,8 @@ Menu opens the menu, as X does.
 - The map shows the part of the floor that the player can walk on, as large as fits. A gallery or a storey that isn't
   connected to it comes when the player gets there. Higher parts are lighter and lie over lower ones.
 - A yellow bar is an exit of the room's own. A yellow dot is one that a script makes and tells the game about, so that
-  it can read the next room ahead (`opHandler_PREMAPJUMP`). An exit that only a script knows of isn't there. R in the
-  start menu, or `--no-exits`, hides them all.
+  it can read the next room ahead (`opHandler_PREMAPJUMP`). An exit that only a script knows of isn't there. The map and its
+  exits each have a switch on the Extras page (below).
 - The map comes when the player has been free to walk in a room for half a second. It stays while a scene plays there,
   and through a door. A room that is only there for a scene has none. It goes for a movie, a battle, the world map, the
   title and Game Over, and a menu or a game of cards takes its place.
@@ -472,7 +472,7 @@ floor changes, and the one with the arrow when that moves. The names of the plac
 `port/runtime/places.c` keeps a copy of them from the disc. The portraits are left out: they are only in the video
 memory in a menu, and the rooms use their place.
 
-`lower NAME` in a route of `play.py` writes a picture of it, also on the host, which has no such screen and draws it for
+`lower NAME` in a route of `play.py` writes a picture of it, after a line `extras map,exits`, also on the host, which has no such screen and draws it for
 that only. `--lower` has the host draw it all the time, to compare the game's memory with a run without it.
 
 **The world's map.** On the world map the lower screen has the game's own full map, the one that SELECT opens in the original, with
@@ -621,6 +621,30 @@ What each function of the game that this hooks into does, from its code, to be c
 | `DrawHandPointer`, `0x801E2CE8`, and `DrawHandPointerAtMemoryCardBlock`, `0x801E2D78` (menusav) | Put the hand at a memory card, and at one of its blocks |
 | `func_801E5E90` (menushop), `func_801E6748` (menuext) and `magicMenuUpdate`, `0x801E6FDC` (menumgc) | Update a shop, the making of things, and the magic screen. A number is chosen in state 12, 41 and `0x3F` |
 
+### The Extras page
+
+What the port adds to the game can be switched off, on a second page of the game's own Config menu. L and R turn to it, or the two
+arrows beside Back, and L1 and R1 at the end of the help line show that it's there. In its first line, Original switches everything off, and
+Enhanced switches on what we suggest. Neither is lit when the switches below say something else. There is a switch each for
+autosaves, the map of a room and of the world, and a room's exits on it. With Original the lower screen shows only the game's own menus and windows.
+
+Touch itself, and which screen something is on, have no switch. What is only there so that the owner can choose between two ways
+is in the start menu.
+
+- The settings are in `extras.txt` in the data folder, and never in a save. A new file is written whole before it takes the place of the
+  old one. When there is none, a player on the 3DS starts with Enhanced for now.
+- A new extra is one line in the list in `port/runtime/extras.c`, with the variable that it switches.
+  `port/include/port_extras.h` draws the page and has its buttons.
+- **Scripted runs and all comparisons with the PS1 have none of this**, not even the page, unless they ask: with `--extras original`,
+  `enhanced`, or some of the switches, such as `--extras map,exits`, or with a line `extras map,exits` in a route of `play.py`. That is the program's own default, so
+  nobody has to remember it. A fixture that a person starts from the start menu has that person's settings, but never writes autosaves.
+
+`extras_touch.route` goes through the page:
+
+```
+python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/extras_touch.route
+```
+
 ### Autosaves
 
 When the player comes into a new room and has been free to walk there for half a second, the game is saved to `autosave/` in the
@@ -656,7 +680,7 @@ lower screen says "Autosave failed" for ten seconds, once in a session. The log 
 
 After Game Over the title comes at once, without the intro, and its hand is on Autosave.
 
-`--autosave` switches it on in a scripted run, on the host too. `play.py --autosave` keeps each one it makes, with the game's memory
+It has a switch on the Extras page (above). `--autosave` switches it on in a scripted run, on the host and in a fixture too. `play.py --autosave` keeps each one it makes, with the game's memory
 and the line of the route to go on with, and `autosave_check.py` loads them all, compares the memory, and goes on playing from each:
 
 ```
@@ -685,7 +709,7 @@ software drivers, devkitPro in `/opt/devkitpro` when it isn't there (out of the 
 image, without Docker, as devkitPro's own server isn't reachable from everywhere), and a pinned
 Azahar in `emu/azahar/`. The disc has to be extracted and split (`make setup`), for `psxrel.bin`.
 
-`--build` runs `make port-3ds` first. `--touch` and `--one-screen` are as above. The harness makes `psxrel.bin` when the link changed, puts the
+`--build` runs `make port-3ds` first. `--touch`, `--one-screen` and `--extras` are as above. The harness makes `psxrel.bin` when the link changed, puts the
 program's data folder on an SD card of its own (the disc is a link, not a copy) and writes the
 options as `run.txt`. `--frame VBLANK[:NAME]`, `--pad`, `--frames`, `--wav` and `--continue-missing`
 mean the same as on the host, and vblanks count from the scenario's start. Everything lands in
@@ -896,6 +920,15 @@ along a list. Turn the pages of a long list with the small arrows in its lower c
 Config, slide along the bars. Go back with Back and with B. Does anything do something else than you meant? Do the
 buttons still do all they did? The title shows on both screens, and names are given on the bottom one. Two arrows beside Back
 go to the next member where L and R do. Y in the start menu puts the menus back on the top screen.
+
+**New: autosaves.** Play the game itself, and walk through a few rooms. Does the picture stop for a moment when a new room has just
+come up? Then press HOME and close the program, start it again, and choose Autosave on the title: the rooms you were in last are there. Lose a
+battle: the title comes with its hand on Autosave. Switch the console off once while you walk into a room, too: at least the
+autosave before that has to load. If the card is full, "Autosave failed" shows beside Menu for ten seconds.
+
+**New: the Extras page.** In the menu, open Config and press R, or touch the arrow beside Back. Original switches off all that the port
+adds, and Enhanced switches it on again. Is it clear that the page is there, and what each switch does? The choice has to be
+the same after the next start.
 
 Touch Log to see the log, and Close to leave it. At its foot are the pictures shown in the last second, and how long the
 console was busy for each. Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is

@@ -1,5 +1,6 @@
 # The world's map on the lower screen, from menus_world.txt or any fixture outside Balamb Garden's gate: Menu below it and back,
 # the original's full map on SELECT, into the Garden, whose room's map takes its place, and out again.
+extras map,exits
 wait 100
 lower world
 touch menu

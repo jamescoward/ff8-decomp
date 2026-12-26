@@ -8,7 +8,7 @@
 static int before_full = -1; /* which of the game's own maps SELECT left for the full one */
 
 int port_world_shown(int shows, int can_menu, int *again) {
-    if (!port_touch_on || !shows) {
+    if (!port_touch_on || !port_map_on || !shows) {
         port_bottom.field = 0;
         return 0;
     }

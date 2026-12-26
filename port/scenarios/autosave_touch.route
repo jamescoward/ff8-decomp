@@ -1,4 +1,5 @@
 # Loading an autosave by touch: play.py --autosave-from FILE port/scenarios/autosave_touch.route
+extras autosave,map,exits
 wait 600
 tap cross 4
 wait 200
