@@ -58,6 +58,10 @@ typedef union {
  * RAM addresses (0x80xxxxxx) are negative as s32. */
 #define PSX_IS_PTR(v) ((s32)(v) < 0)
 
+/* A pointer cut down to the 24 bits of a primitive's link, where the original goes on with it. Without its top
+ * byte it still reaches the same RAM on the PS1. */
+#define PSX_LINK_ADDR(p) ((u32)(p) & 0xFFFFFF)
+
 /* An address as a number, with its top bit cleared. The same RAM answers there on the PS1, and some scripts use that
  * bit as a mark. PSX_IS_KUSEG tells a marked address from a plain one or 0, PSX_KUSEG_ADDR gives the address to
  * use, and PSX_KUSEG_AS is for an address computed from one that has the mark or not, as @p from does. */
