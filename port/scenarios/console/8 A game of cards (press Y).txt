@@ -1,0 +1,10 @@
+# Triple Triad by touch: Balamb Garden's hall, with three of each common card. The winner takes one.
+kind=field
+field=165
+seed=1
+x=-912
+y=-6268
+triangle=170
+cards=3
+card_game=1
+card_trade=1

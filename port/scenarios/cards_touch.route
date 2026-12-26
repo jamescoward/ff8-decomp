@@ -1,0 +1,5 @@
+# Triple Triad by touch: play.py --scenario port/scenarios/menu_cards.txt port/scenarios/cards_touch.route
+# A whole game: the rules, the list of cards, the hand and the board, and the card won. Between its turns the picture is
+# tapped where nothing is, and once a square before a card, another card first, and Back.
+cards touch won
+frame after

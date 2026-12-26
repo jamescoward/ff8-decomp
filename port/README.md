@@ -381,13 +381,15 @@ save from it, show on both screens.
 - Letters are touched in the screen for names, and Back takes one away, as B does. A tap turns a page or a lesson on.
 - Two arrows beside Back press L and R. They show only where the game uses those: for the next member or Guardian Force,
   the pages of a lesson, and the other letters for a name.
+- Triple Triad is on the lower screen too ("Triple Triad", below).
 - Back, at the foot of the screen, goes back in all of them, as B does. The buttons work as before.
 - Log, small and dark at the right since it's for tests, shows the log and the statistics, and hides them again. The log goes to the SD card all the time.
 - Y in the start menu, or `--one-screen` in `run.txt`, turns all of this off: the menu is then on the upper screen,
   and the log on the lower one.
 
 `port/runtime/touch.c` follows the stylus, `port/include/port_touch_menu.h` moves the main menu's cursor,
-`port/include/port_touch_naming.h` that of the letters, `port/runtime/touch_menu.c` that of all the other screens, and
+`port/include/port_touch_naming.h` that of the letters, `port/include/port_touch_cards.h` those of Triple Triad,
+`port/runtime/touch_menu.c` that of all the other screens, and
 `port/runtime/3ds/bottom.c` draws the buttons. PSY-Z puts the picture there (`Psyz_3dsSetLowerScreen` and
 `Psyz_3dsHoldUpperScreen`), and the patches at the end of `port/config/patches.txt` connect the game. `--touch
 VBLANK:X,Y` holds the stylus in a scripted run and `--touch VBLANK:off` lifts it, also on the host, whose menus answer
@@ -419,6 +421,30 @@ are plain. The game has no setting for the colour of its windows, so there is no
 
 The arrows for L and R need no list of screens either: a patch marks each place where the game asks whether L is pressed.
 
+**Triple Triad.** The game's picture has 224 lines there, and the first 8, which are empty, are left out. Everything in it
+is touched as in the menus:
+
+- An answer is tapped. In the list of cards a tap takes one, the arrows in the lower corners or a swipe turn the pages, and a
+  tap on the last card taken, or Back, gives it back.
+- In a turn, a tap on a card chooses it and a tap on a square puts it there. Back, or a tap on another card, chooses again.
+  Rules, beside Back, shows the game's own window with them, as X does. It is there only when the game would show it.
+- A card can also be dragged from the hand to its square. Dropped anywhere else, or on a card, it goes back. A dropped card
+  is put down where it is, without its flight to the board. The rules, the opponent and the random numbers don't depend on that.
+- After the game a tap goes on, and picks the card to win or gives it back.
+- A touch on anything else, or while the opponent plays or cards move, does nothing.
+
+`port_touch_cards` works with the game's own cursors (`D_801D3340`), and presses a button only when the game waits for it in that
+very picture. The places come from `layoutCardSlot`, whose depth is the projection's distance, so one of its units is one pixel.
+
+`play.py` has a line for this, `cards`, which plays a game against what the game's memory says and checks each touch:
+
+```
+python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_cards.txt port/scenarios/cards_touch.route
+```
+
+`cards_drag.route`, `cards_mixed.route` and `cards_ends.route` drag, mix all three ways and lose, and end in a draw. A route with
+`cards random 900 SEED` touches the game at random.
+
 What each function of the game that this hooks into does, from its code, to be checked in the running game:
 
 | Function | What it does |
@@ -429,6 +455,11 @@ What each function of the game that this hooks into does, from its code, to be c
 | `func_801F1584` (menumain) | Reads the pad once for each picture, for all the menu's screens, then updates those that are open |
 | `func_801F12FC` (menumain) | Plays a recorded lesson in the menu. Triangle ends it, and Cross turns its pages |
 | `func_801F2458` (menumain) | Updates the main menu: its state is at `0x10`, the line the hand is on at `0x40`, the member at `0x43`, and the two members that change places at `0x30` and `0x31` |
+| `tripleTriadMainLoop` (tripletriad) | Runs a game of cards, picture by picture, from the first question until it is over |
+| `readPads`, `0x800A2BD8` (tripletriad) | Reads the pad once for each picture of it |
+| `updateCardSelectCursor`, `0x8009BDC0` (tripletriad) | Asks for a card and then a square, and plays the card |
+| `flipBuffers` (tripletriad) | Shows the picture that is done, and starts the next one with its background |
+| `processBattleAnimFrames` | Reads the pad for the messages, those with a question among them |
 | `saveAndClearFramebuffer`, `0x80036254` | Keeps the picture in memory and clears it, before a menu opens |
 | `func_8002B898` and `func_8002B8BC` | Draw a window's frame, and what is in it |
 | `drawDecodedText`, `getNibbleValue` and `setMenuBrightness` | Draw a text, tell a letter's width, and set how bright both are |
@@ -671,6 +702,7 @@ seconds or more each:
 | 5 The opening movie | Does the sound stay with the picture, and does either stutter? | 15 |
 | 6 The ride over the sea | Only look, for the 10 seconds it lasts: does the boat go smoothly from start to end? | 30 |
 | 7 The menus | Press X: Squall has a full party, every item, spell and Guardian Force. Try every line of the menu with the stylus alone. Nothing can be saved here, so nothing is lost. | |
+| 8 A game of cards | Press Y in the hall: a game starts, and another one after it. Play it with the stylus alone, then with the buttons. Tap a card and then a square. Drag a card to a square, and once beside the board. Is a card easy to hit, and does it stay under the stylus? The winner takes a card. | 60 |
 | The game | Let the logos and the staff credits play for a minute: do the fades look jerky? Then press A once for the title menu, then Up for NEW GAME and A, and play as far as it goes. | |
 
 The menus are the new part. Open the main one with X in test 7, and in the game: it should come up on the bottom

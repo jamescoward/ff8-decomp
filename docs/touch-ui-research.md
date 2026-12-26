@@ -311,7 +311,13 @@ and a screen only has to say what is unusual about it.
 | Shops, the junk shop, naming, save points, the party and its junctions, the title, lessons | Everything; they are on the lower screen too |
 | Exchanging magic, making things, shops | Choosing a number is dragging across or up and down it, and a tap confirms |
 | Where L and R do something | Two arrows beside Back press them (decision 7) |
+| Triple Triad | Everything; cards can be dragged too. Rules is beside Back |
 
-What comes next is step 4 of the order, Triple Triad.
+Step 4 (26 December 2026): Triple Triad, by tapping and by dragging, from the first question to the card won. The board is on
+the lower screen as the game draws it, and the upper one keeps the dimmed room. It went as
+"What FF9 doesn't have" expected: a tap sets the game's own cursor and confirms. Nothing of ff9-3ds's `tm_ui.c` was needed. The
+layout of `layoutCardSlot` is flat, so the touch areas need no projection after all.
+
+What comes next is step 5 of the order.
 
 Still open: **is the squeezed menu text good enough?** Only the prototype on the owner's console can answer this.

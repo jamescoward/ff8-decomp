@@ -146,9 +146,26 @@ int port_touch_sides(int buttons);
 /* Whether Triangle comes from the Back button in this picture, for a screen that has another button for that. */
 int port_touch_went_back(void);
 
+/* Triple Triad on the lower screen (port_touch_cards.h). tripleTriadMainLoop calls the first when a game
+ * begins, and port_menu_close when it is over; readPads calls the second once for each picture, with the buttons held. */
+void port_cards_open(void);
+void port_touch_cards(int buttons);
+/* The button that the stylus presses in this picture of a game, in libetc's PAD* bits, or 0; and what sets it. */
+int port_touch_button(void);
+void port_touch_press(int button);
+/* Whether the stylus is held since it came down on the picture, wherever it is now, and where that is. */
+int port_touch_down(int *x, int *y);
+/* The game waits for any button in this picture. Returns 0. The second says whether it did since the last call. */
+int port_touch_waits(void);
+int port_touch_anywhere(void);
+/* PADRright (Circle) once after a tap on the button Rules, else 0. */
+int port_touch_rules(void);
+/* Whether a swipe turns pages now, and whether the game would show the rules, so that the button for them shows. */
+void port_touch_cards_can(int turn, int rules);
+
 /* The buttons below the menu, which the game draws (port_touch_strip.h) into rows of this size. The first returns them, or
  * NULL when nobody needs them, and where their pixels go. The second says that those are there. */
-enum { PORT_STRIP_W = 320, PORT_STRIP_H = 24, PORT_STRIP_ROWS = 4 };
+enum { PORT_STRIP_W = 320, PORT_STRIP_H = 24, PORT_STRIP_ROWS = 6 };
 typedef struct {
     int row, x, y, w, h;
     const char *text;

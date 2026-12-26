@@ -502,7 +502,9 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    whether the squeezed text is readable.
    Since 25 December those screens answer to the stylus too, and shops, naming, save points, the title and lessons are
    on the lower screen with them (`port/runtime/touch_menu.c`). The five `*_touch.route` files in `port/scenarios/` go
-   through them. Next is Triple Triad.
+   through them.
+   Since 26 December Triple Triad is there too, by tapping and by dragging a card to its square ("Triple Triad" in `port/README.md`). New layouts, a sheet of the rules, and the ideas for a card
+   scanner and a collection are not begun. Next is the room map.
 2. **From NEW GAME to the end of the Dollet mission, at full speed and without a fault.** Track battles compares
    this stretch with the PS1, and also plays it in ways the routes don't: other doors, optional talks and card games,
    losing, saving and loading. Track speed keeps every room, battle and load in it inside its frame time,

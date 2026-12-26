@@ -300,3 +300,23 @@ src/menu/menuitem/entity_naming.c | if (cfgFlags & PADL1) { | if (cfgFlags & por
 # The ground under a point on the world map: leave the polygons beside it without the GTE (port_world.h).
 src/world/we_object10.c | #ifdef NON_MATCHING\ns32 func_800BF024(WorldBlockPolygon *cand, | #include "port_world.h"\n#ifdef NON_MATCHING\ns32 func_800BF024(WorldBlockPolygon *cand, | 1
 src/world/we_object10.c |     s32 res;\n\n    work.vx = point->vx - v2->vx; |     s32 res;\n\n    if (port_world_outside(point, v0, v1, v2)) {\n        return 0;\n    }\n    work.vx = point->vx - v2->vx; | 1
+
+# Triple Triad on the lower screen (port/include/port_touch_cards.h): from the field's leaving for it, as for a menu, until
+# tripleTriadMainLoop is over. The buttons below are drawn while the game shows nothing yet. A fixture can choose the rules.
+src/field/fe_object1.c |             g_fieldContext.spawnTriIdx = g_fieldActors[D_8005F148].triIdx;\n            func_8009912C();\n            mode = g_fieldContext.mode; |             g_fieldContext.spawnTriIdx = g_fieldActors[D_8005F148].triIdx;\n            if (g_fieldContext.mode == FIELD_MODE_CARD_GAME) {\n                port_menu_coming();\n            }\n            func_8009912C();\n            mode = g_fieldContext.mode; | 1
+src/tripletriad/be_object1.c | s32 tripleTriadMainLoop(void) {\n    s32 i;\n\n    initTripleTriad();\n | #include "port_touch_strip.h"\n#include "port_scenario_cards.h"\n\ns32 tripleTriadMainLoop(void) {\n    s32 i;\n\n    port_scenario_card_rules();\n    port_cards_open();\n    initTripleTriad();\n    port_touch_strip();\n | 1
+src/tripletriad/be_object1.c |     clearAllDialogs();\n    g_gameMode = GAME_MODE_EXIT;\n |     clearAllDialogs();\n    port_menu_close();\n    g_gameMode = GAME_MODE_EXIT;\n | 1
+src/field/fe_object1.c | #include "cdread.h"\n | #include "cdread.h"\n#include "port_scenario_cards.h"\n | 1
+src/field/fe_object1.c |         renderBattleDisplayList((s32 *)D_800C71E0->ot);\n\n        if (g_fieldContext.mode == FIELD_MODE_DISC_CHANGE) { |         renderBattleDisplayList((s32 *)D_800C71E0->ot);\n\n        port_scenario_card_game();\n        if (g_fieldContext.mode == FIELD_MODE_DISC_CHANGE) { | 1
+# readPads (0x800A2BD8) reads the pad once for each picture, and the messages read it again (processBattleAnimFrames): both
+# get the button that the stylus presses.
+src/tripletriad/be_object2.c | #include "tripletriad/be_object4.h"\n | #include "tripletriad/be_object4.h"\n#include "port_touch_cards.h"\n | 1
+src/tripletriad/be_object4.c |     RecordGamePadInput();\n\n |     RecordGamePadInput();\n    port_touch_cards(GetPressedButtons(0, 0));\n\n | 1
+src/tripletriad/be_object4.c |     padRaw = applyButtonRemapTranslation(GetPressedButtons(0, 0));\n |     padRaw = applyButtonRemapTranslation(GetPressedButtons(0, 0));\n    padRaw |= port_touch_button();\n | 1
+src/ui/display.c |         upperBits = (u16)applyButtonRemapTranslation(GetNewlyPressedButtons(0, 0) & 0xFFFF) << 16;\n |         upperBits = (u16)applyButtonRemapTranslation(GetNewlyPressedButtons(0, 0) & 0xFFFF) << 16;\n        param |= port_touch_button();\n        upperBits |= port_touch_button() << 16;\n | 1
+# A card that was dragged to its square is only put down there.
+src/tripletriad/be_object2.c |                     commitCardToBoard(&g_tripleTriadBoard, entIdx, D_801D335C.field0, D_801D335C.field2);\n |                     commitCardToBoard(&g_tripleTriadBoard, entIdx, D_801D335C.field0, D_801D335C.field2);\n                    port_touch_card_played(entIdx);\n | 1
+# Where it waits for any button: after the result, and between the cards won or lost.
+src/tripletriad/be_object1b.c | if (g_padPressed[2] == 0) return 0;\n                func_800A2054(3); | if (g_padPressed[2] == 0 && !port_touch_waits()) return 0;\n                func_800A2054(3); | 1
+src/tripletriad/be_object3.c | g_padPressed[1]) != 0) { | g_padPressed[1]) != 0 || port_touch_waits()) { | 2
+src/tripletriad/be_object3.c | if (g_padPressed[2] == 0) {\n                        return 0; | if (g_padPressed[2] == 0 && !port_touch_waits()) {\n                        return 0; | 1

@@ -1,0 +1,10 @@
+# Like cards.txt, but nobody presses anything, and the winner takes a card: for the routes that play cards by touch.
+kind=field
+field=165
+seed=1
+x=-2765
+y=-5421
+triangle=212
+facing=192
+cards=3
+card_trade=1
