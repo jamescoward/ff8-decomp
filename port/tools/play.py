@@ -1358,8 +1358,11 @@ def do(game, line):
                 return
             game.walk(*game.place(actor))
         game.straight(*game.place(actor), 5)
-        (x, y), (u, v) = game.place(actor), game.place()
-        game.hold(game.way(x - u, y - v), 6)  # face them
+        left = math.inf
+        while game.field() == field and math.dist(game.place(actor), game.place()) < left - 1:  # face them, close by
+            (x, y), (u, v) = game.place(actor), game.place()
+            left = math.dist((x, y), (u, v))
+            game.hold(game.way(x - u, y - v), 6)
         tap(game, BUTTONS["cross"], 1)
     elif name == "exit":
         lines = [p for f, p in game.exits() if f == n[0]]
