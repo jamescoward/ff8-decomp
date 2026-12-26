@@ -837,6 +837,9 @@ owner approved `undefined-arg=s5` for this function on 2026-12-23.
 
 ## R35. The effects between NEW GAME and the end of the Dollet mission
 
+**Taken (26 December 2026):** the session on the branch `claude/demo-summons` has the three Guardian Forces (116, 185 and 201) and
+the white blocks (R38). Leave these to it, and take any of the others.
+
 The owner wants to show this stretch in late January 2027 (Phase E of `docs/port-plan.md`). It has 57 battles: 10 on the world
 map around Balamb, and the ones that the rooms and their scripts start in the Fire Cavern, the training centre and
 Dollet. These effects can show there, by the monsters' abilities and what the player can have by then, and each
