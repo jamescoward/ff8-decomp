@@ -14,6 +14,7 @@
 #include "effect/gte_func_8019A970.h"
 #include "effect/gte_func_801A00DC.h"
 #include "effect/gte_func_801A0774.h"
+#include "effect/gte_func_801A2144.h"
 #include "effect/gte_func_801ABBD8.h"
 #include "effect/lib/emit_mode.h"
 #include "peripherals/vibration.h"
@@ -510,7 +511,8 @@ typedef struct {
     /** 0x04 */ SVECTOR *unk4;
     /** 0x08 */ u16 unk8;
     /** 0x0A */ u16 unkA;
-    /** 0x0C */ u8 padC[0x10 - 0xC];
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
     /** 0x10 */ CVECTOR unk10;
     /** 0x14 */ u32 unk14;
     /** 0x18 */ s16 unk18;
@@ -1838,7 +1840,64 @@ POLY_FT3 *func_80192FCC(func_80193BD0_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 
     return arg0->unk44;
 }
 
+#ifdef NON_MATCHING
+s32 func_80193764(EffectMesh *arg0, func_80193BD0_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4) {
+    EffectJoint *joints;
+    MATRIX *mtx;
+    SVECTOR *out;
+    u32 *offsets;
+    s16 *cursor;
+    s32 partCount;
+    s32 jointCount;
+    s32 vertCount;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    gte_func_801A0774(&arg1->unkB8);
+    for (i = 0; i < D_801AFDA4_COUNT; i++) {
+        arg1->unkC8.ptrs[i] = &arg1->unk58[D_801AFDA4[i]];
+    }
+    joints = arg0->skeleton->joints;
+    offsets = arg0->parts;
+    partCount = *offsets++;
+    for (i = 0; i < partCount; i++) {
+        cursor = (s16 *)((u8 *)arg0->parts + *offsets++);
+        if (arg1->unk14 & (1 << i)) {
+            jointCount = *cursor++;
+            out = arg1->unk4;
+            for (j = 0; j < jointCount; j++) {
+                mtx = &joints[*cursor++].mtx;
+                gte_SetRotMatrix(mtx);
+                gte_SetTransMatrix(mtx);
+                vertCount = *cursor++;
+                for (k = 0; k < vertCount; k++) {
+                    gte_func_801A2144_ld(cursor);
+                    gte_rt();
+                    gte_stsv(out);
+                    cursor += 3;
+                    out++;
+                }
+            }
+            // The address is rounded up as an integer; pointers are 32 bits wide here.
+            cursor = (s16 *)(((u32)cursor + 3) & ~3);
+            arg1->unk8 = *cursor++;
+            arg1->unkA = *cursor++;
+            arg1->unkC = *cursor++;
+            arg1->unkE = *cursor;
+            cursor += 3;
+            arg1->unk0 = (EffectMeshTri *)cursor;
+            gte_SetRotMatrix(D_801B0F7C);
+            gte_SetTransMatrix(D_801B0F7C);
+            // The packet pointer is passed around as a word.
+            arg4 = (s32)func_80192FCC(arg1, arg2, arg3, (POLY_FT3 *)arg4);
+        }
+    }
+    return arg4;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193764);
+#endif
 
 static void func_80193A20(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1) {
     struct EffectAttachment *attach = &arg1->unk060;
