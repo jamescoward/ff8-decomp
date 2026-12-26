@@ -805,6 +805,7 @@ seconds or more each:
 | 6 The ride over the sea | Only look, for the 10 seconds it lasts: does the boat go smoothly from start to end? | 30 |
 | 7 The menus | Press X: Squall has a full party, every item, spell and Guardian Force. Try every line of the menu with the stylus alone. Nothing can be saved here, so nothing is lost. | |
 | 8 A game of cards | Press Y in the hall: a game starts, and another one after it. Play it with the stylus alone, then with the buttons. Tap a card and then a square. Drag a card to a square, and once beside the board. Is a card easy to hit, and does it stay under the stylus? Is the card on the upper screen good to look at, and does the picture stop for a moment when another is chosen? The winner takes a card. | 60 |
+| 9 A battle by touch | Play it with the stylus alone: attack, magic, an item, a Guardian Force, Draw, and a tap on the row of another member who is ready. Is each line easy to hit and to read? Does a tap ever do nothing, or something else than you meant? Then start it again after Left in the start menu, which has the windows where the original has them. Which of the two do you like better? | |
 | The game | Let the logos and the staff credits play for a minute: do the fades look jerky? Then press A once for the title menu, then Up for NEW GAME and A, and play as far as it goes. | |
 
 The menus are the new part. Open the main one with X in test 7, and in the game: it should come up on the bottom

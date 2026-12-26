@@ -98,6 +98,8 @@ class Battle:
                 return s
             if not self.fighting() or s.kind == COMMANDS and s.steady > 40:
                 raise Closed
+            if kinds == (COMMANDS,) and s.kind != NOTHING and s.steady > 40:
+                self.tap(*BACK)  # an order that was given up has left a list open
             self.step()
         raise self.stop("no %s, but %s" % (" or ".join(KINDS[k] for k in kinds), KINDS[s.kind]))
 
@@ -188,6 +190,10 @@ class Battle:
                 self.ignored += 1  # who can be a target had just changed, and then a touch does nothing
                 self.tap(*BACK)
                 return False
+            for _ in range(120):  # the last enemy may have fallen just before
+                if not self.fighting():
+                    return False
+                self.step()
             raise self.stop("%s for member %d gave %s, not %s" % (order, who, given, what))
         print("  %s of member %d: %s" % (order, who, given), flush=True)
         self.given[order] = self.given.get(order, 0) + 1
