@@ -296,6 +296,7 @@ enum {
 typedef struct {
     int still;   /* the upper screen keeps the room the menu is opened from, dimmed */
     int menu;    /* the game's menu, and Back */
+    int title;   /* the title's lines in a layer, while its picture is on the upper screen */
     int sides;   /* the arrows that press L and R, where the menu uses those */
     int cards;   /* the menu is a game of Triple Triad */
     int rules;   /* and it would show the rules: the button for them */
@@ -353,6 +354,8 @@ void plat_lower_always(void);
 extern int port_map_on;
 /* Whether the map shows now. */
 int port_map_shows(void);
+/* Whether the title's lines show now. */
+int port_title_shows(void);
 /* Whether a battle's windows show now. */
 int port_battle_shows(void);
 /* What port_battle_sight told last: count areas, or -1 without a battle. */

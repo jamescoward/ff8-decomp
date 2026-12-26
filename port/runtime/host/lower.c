@@ -79,7 +79,7 @@ unsigned char *plat_lower_picture(void) {
     for (y = 0; rgb && y < PORT_BOTTOM_H; y++) {
         for (x = 0; x < PORT_BOTTOM_W; x++) {
             unsigned short c = 0;
-            for (i = 0; (port_map_shows() || port_battle_shows()) && y < PORT_BOTTOM_STRIP && i < PORT_LAYER_COUNT; i++) {
+            for (i = 0; (port_map_shows() || port_battle_shows() || port_title_shows()) && y < PORT_BOTTOM_STRIP && i < PORT_LAYER_COUNT; i++) {
                 const unsigned short above = layers[i][y * PORT_BOTTOM_W + x];
                 c = above & DRAWN ? above : c;
             }

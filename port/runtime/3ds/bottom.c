@@ -161,7 +161,7 @@ void plat_bottom_changed(void) {
                            : port_bottom.menu ? PSYZ_3DS_LOWER_DISPLAY
                                               : PSYZ_3DS_LOWER_PANEL);
     for (layer = 0; layer < PORT_LAYER_COUNT; layer++) {
-        Psyz_3dsShowLayer(layer, port_map_shows() || port_battle_shows(), 0, 0);
+        Psyz_3dsShowLayer(layer, port_map_shows() || port_battle_shows() || port_title_shows(), 0, 0);
     }
     Psyz_3dsHoldUpperScreen(port_bottom.still);
 }
