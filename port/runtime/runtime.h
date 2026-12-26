@@ -278,7 +278,8 @@ typedef struct {
     int cards;   /* the menu is a game of Triple Triad */
     int rules;   /* and it would show the rules: the button for them */
     int place;   /* and a card lies on a square, until it is placed: the button for that */
-    int field;   /* the map of the room, and Menu, while no menu is open */
+    int field;   /* the map of the room or of the world, and Menu, while no menu is open */
+    int no_menu; /* but Menu would do nothing: in a car, say */
     int battle;  /* a battle's own windows, while no menu is open */
     int back;    /* and Back would close one of them */
     int next;    /* and another member of the party is ready too: Next */
@@ -326,6 +327,8 @@ int port_battle_shows(void);
 int port_battle_last_sight(int *kind, int *steady, const short **areas);
 /* Have the map drawn from the beginning, for a platform that has lost it. */
 void port_map_again(void);
+/* Whether it was, since this was asked last. */
+int port_map_lost(void);
 /* Read the names of the places from the disc, before the game starts (places.c). */
 void port_places_load(void);
 /* The menu opens or closes: the platform draws port_bottom before it shows another picture. */
