@@ -880,6 +880,23 @@ The PS1's column is worked out from the asm and the data in `SLUS_008.92`, not s
 root to get an angle, so the angle differs too. What that changes on the screen hasn't been looked at. The runtime could do it the PS1's
 way by reading the table from `psx_ram`, which has main's data. PSY-Z can't, since what lies in front of the table is the game's own.
 
+## R37. The longest single pictures at Dollet
+
+Found on 26 December 2026, for track speed, in Azahar with the 3DS program of `e5e0543`: `dollet.route` from `exit 340` on,
+and `tower.route`, each from a save. The times are the "worst" of `perf.c`'s lines, in ms, split as there. None of these was
+traced, or compared with a build without the room's map.
+
+| Where | Route line, vblank | Time | The game's part | Drawing | Showing |
+|---|---|---|---|---|---|
+| Room 123, as the field loads after the world map | `tower.route`, `field 123`, before 88796 | 371.0 | 370.5 | 0.1 | 0.4 |
+| The menu opened at the save point in room 309, soon after `menusav.ovl` loads | `dollet.route`, after `tap circle`, 52007 | 306.9 | 306.5 | 0.0 | 0.4 |
+| The world map, as it loads after a battle, twice | `tower.route`, among the `go` lines, after 95971 and 98410 | 302.3, 302.2 | 301.2 | 0.7 | 0.4 |
+| The battle that starts in room 321, on stage 1 | `tower.route`, before 67674 | 164.3 | 156.0 | 0.2 | 8.0 |
+
+All of them come where something loads or starts. Other battles began with some 160 ms too, and the movie in room 323 with
+174.5. The first three have no `long picture` line of their own in the log, only the five-second line, and why wasn't looked at. So
+don't search for the longest by `long picture` alone. Over five seconds no room took more than 24.7 ms a picture of its 33.
+
 ## What the port should do with the unset values (R14, R15, R16, R30)
 
 For each function that no defined C matches: whether the unset value can be used, from reading its callers,
