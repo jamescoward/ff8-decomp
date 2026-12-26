@@ -311,7 +311,7 @@ src/field/fe_object1.c |         renderBattleDisplayList((s32 *)D_800C71E0->ot);
 # readPads (0x800A2BD8) reads the pad once for each picture, and the messages read it again (processBattleAnimFrames): both
 # get the button that the stylus presses.
 src/tripletriad/be_object2.c | #include "tripletriad/be_object4.h"\n | #include "tripletriad/be_object4.h"\n#include "port_touch_cards.h"\n | 1
-src/tripletriad/be_object4.c |     RecordGamePadInput();\n\n |     RecordGamePadInput();\n    port_touch_cards(GetPressedButtons(0, 0));\n\n | 1
+src/tripletriad/be_object4.c |     RecordGamePadInput();\n\n |     RecordGamePadInput();\n    port_touch_cards(applyButtonRemapTranslation(GetPressedButtons(0, 0)));\n\n | 1
 src/tripletriad/be_object4.c |     padRaw = applyButtonRemapTranslation(GetPressedButtons(0, 0));\n |     padRaw = applyButtonRemapTranslation(GetPressedButtons(0, 0));\n    padRaw |= port_touch_button();\n | 1
 src/ui/display.c |         upperBits = (u16)applyButtonRemapTranslation(GetNewlyPressedButtons(0, 0) & 0xFFFF) << 16;\n |         upperBits = (u16)applyButtonRemapTranslation(GetNewlyPressedButtons(0, 0) & 0xFFFF) << 16;\n        param |= port_touch_button();\n        upperBits |= port_touch_button() << 16;\n | 1
 # A card that was dragged to its square is only put down there.

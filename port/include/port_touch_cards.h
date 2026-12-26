@@ -42,7 +42,11 @@
 #define PORT_DRAG_NEARER 64 /* a card in the air is a little larger */
 #define PORT_DRAG_SORT 5 /* in front of the other cards, and behind the hand and the messages */
 
-enum { PORT_DRAG_NONE, PORT_DRAG_PICK, PORT_DRAG_FOLLOW, PORT_DRAG_DROP, PORT_DRAG_BACK };
+enum { PORT_DRAG_NONE, PORT_DRAG_PICK, PORT_DRAG_FOLLOW, PORT_DRAG_DROP, PORT_DRAG_BACK, PORT_DRAG_LIE };
+
+/* PORT_DRAG_LIE: with port_touch_confirm, a card that is put on a square only lies there, a little in the air, until it is
+ * tapped after so many pictures, or Place or the button that confirms is pressed. */
+#define PORT_LIE_FRAMES 30
 
 static struct {
     int state, waited, seat, row;
@@ -182,6 +186,31 @@ static int port_cards_answer_at(const Dialog *d, int x, int y) {
     return x >= d->rect.x && x < d->rect.x + d->rect.w && line >= d->firstChoice && line <= d->lastChoice ? line : -1;
 }
 
+static void port_cards_let_go(TripleTriadCardObject *card);
+
+/* Let the chosen card lie on that square. */
+static void port_cards_lie(int square) {
+    const int seat = port_cards_seat(), row = D_801D3340[seat + TT_SUBSTATE_HAND_P0].field2;
+    const int entity = findCardSlot(seat, 0, row);
+    if (entity < 0) {
+        return;
+    }
+    if (port_drag.state != PORT_DRAG_NONE) {
+        port_cards_let_go(port_drag.card);
+    }
+    port_cards_point_square(square);
+    port_drag.state = PORT_DRAG_LIE;
+    port_drag.waited = 0;
+    port_drag.seat = seat;
+    port_drag.row = row;
+    port_drag.card = &g_tripleTriadCardHands[entity];
+}
+
+static int port_cards_lies_at(int square) {
+    return port_drag.state == PORT_DRAG_LIE && D_801D3340[TT_SUBSTATE_BOARD].field0 == square % 3 &&
+           D_801D3340[TT_SUBSTATE_BOARD].field2 == square / 3;
+}
+
 /* The stylus is at x, y: the cursor goes there, and when it is lifted that is the goal. */
 static void port_cards_touch(int x, int y, int tap, Dialog *question, int anywhere) {
     const int cursor = port_cards_cursor();
@@ -213,7 +242,17 @@ static void port_cards_touch(int x, int y, int tap, Dialog *question, int anywhe
     } else if (cursor == TT_SUBSTATE_BOARD) {
         seat = port_cards_seat();
         at = port_cards_square_at(x, y);
-        if (at >= 0) {
+        if (at >= 0 && port_touch_confirm()) {
+            if (tap && !port_cards_lies_at(at)) {
+                if (findCardSlot(TT_GROUP_BOARD, at % 3, at / 3) >= 0) {
+                    playTriadSfx(0x10); /* as the game does for a square that is taken */
+                } else {
+                    port_cards_lie(at);
+                }
+            } else if (tap && port_drag.waited >= PORT_LIE_FRAMES) {
+                port_cards_goal(PORT_GOAL_BOARD, at, 0);
+            }
+        } else if (at >= 0) {
             port_cards_point_square(at);
             if (tap) {
                 port_cards_goal(PORT_GOAL_BOARD, at, 0);
@@ -316,15 +355,15 @@ static void port_cards_let_go(TripleTriadCardObject *card) {
     card->offX = card->offY = card->offZ = card->offSort = 0;
 }
 
-/* The card is under the stylus. updateCardObject adds the offsets to its place in the hand, from which a chosen card
+/* The card is at that place in the picture, a little nearer. updateCardObject adds the offsets to its place in the hand, from which a chosen card
  * already stands out a little. */
-static void port_cards_carry(void) {
+static void port_cards_carry(int x, int y) {
     TripleTriadCardObject *card = port_drag.card;
     const int out = (rsin(card->angle / 4) * 12) >> 12, nearer = TT_PROJ_DIST - PORT_DRAG_NEARER;
     SVECTOR at;
     layoutCardSlot(&card->groupId, &at);
-    card->offX = (port_drag.x - PORT_CARDS_MIDDLE_X) * nearer / TT_PROJ_DIST - at.vx + (card->groupId == TT_GROUP_CPU_HAND ? -out : out);
-    card->offY = (port_drag.y - PORT_CARDS_MIDDLE_Y) * nearer / TT_PROJ_DIST - at.vy;
+    card->offX = (x - PORT_CARDS_MIDDLE_X) * nearer / TT_PROJ_DIST - at.vx + (card->groupId == TT_GROUP_CPU_HAND ? -out : out);
+    card->offY = (y - PORT_CARDS_MIDDLE_Y) * nearer / TT_PROJ_DIST - at.vy;
     card->offZ = -PORT_DRAG_NEARER;
     card->offSort = PORT_DRAG_SORT - at.pad;
 }
@@ -332,6 +371,10 @@ static void port_cards_carry(void) {
 /* Whether the stylus has pulled a card out of the hand. */
 static int port_cards_pulled(int cursor) {
     int seat, row;
+    if (port_drag.state == PORT_DRAG_LIE && port_cards_lies_at(port_cards_square_at(port_drag.from_x, port_drag.from_y))) {
+        const int across = port_drag.x - port_drag.from_x, down = port_drag.y - port_drag.from_y;
+        return across * across + down * down >= PORT_DRAG_START * PORT_DRAG_START;
+    }
     if (cursor == TT_SUBSTATE_HAND_P0 || cursor == TT_SUBSTATE_HAND_P1) {
         seat = cursor - TT_SUBSTATE_HAND_P0;
         row = D_801D3340[cursor].field2; /* it may have slid along the hand before */
@@ -344,6 +387,9 @@ static int port_cards_pulled(int cursor) {
     if (port_cards_hand_at(seat, port_drag.from_x, port_drag.from_y) < 0 || row < 0 || findCardSlot(seat, 0, row) < 0 ||
         (seat ? port_drag.from_x - port_drag.x : port_drag.x - port_drag.from_x) < PORT_DRAG_START) {
         return 0;
+    }
+    if (port_drag.state != PORT_DRAG_NONE) {
+        port_cards_let_go(port_drag.card);
     }
     port_drag.seat = seat;
     port_drag.row = row;
@@ -375,7 +421,7 @@ static int port_cards_drag(int began) {
             port_drag.state = PORT_DRAG_NONE;
         }
     }
-    if (port_drag.state == PORT_DRAG_NONE && down && began && port_cards_pulled(cursor)) {
+    if ((port_drag.state == PORT_DRAG_NONE || port_drag.state == PORT_DRAG_LIE) && down && began && port_cards_pulled(cursor)) {
         port_drag.state = PORT_DRAG_PICK;
         port_drag.waited = 0;
         if (cursor == TT_SUBSTATE_BOARD && D_801D3340[port_drag.seat + TT_SUBSTATE_HAND_P0].field2 == port_drag.row) {
@@ -391,14 +437,14 @@ static int port_cards_drag(int began) {
     }
     switch (port_drag.state) {
     case PORT_DRAG_PICK:
-        port_cards_carry();
+        port_cards_carry(port_drag.x, port_drag.y);
         return 1;
     case PORT_DRAG_FOLLOW:
         if (cursor != TT_SUBSTATE_BOARD) {
             port_drag.state = PORT_DRAG_BACK;
             return 1;
         }
-        port_cards_carry();
+        port_cards_carry(port_drag.x, port_drag.y);
         square = port_cards_square_at(port_drag.x, port_drag.y);
         if (square >= 0 && findCardSlot(TT_GROUP_BOARD, square % 3, square / 3) >= 0) {
             square = -1;
@@ -406,11 +452,24 @@ static int port_cards_drag(int began) {
         if (square >= 0) {
             port_cards_point_square(square);
         }
-        if (!down) {
+        if (!down && square >= 0 && port_touch_confirm()) {
+            port_cards_lie(square);
+        } else if (!down) {
             port_drag.state = square >= 0 ? PORT_DRAG_DROP : PORT_DRAG_BACK;
             port_cards_goal(square >= 0 ? PORT_GOAL_BOARD : PORT_GOAL_BUTTON, square >= 0 ? square : PADRup, 0);
         }
         return 1;
+    case PORT_DRAG_LIE: /* taps still do what they do, and the game may show the rules */
+        if (cursor == TT_SUBSTATE_HAND_P0 + port_drag.seat) {
+            port_drag.state = PORT_DRAG_BACK;
+            return 0;
+        }
+        if (cursor == TT_SUBSTATE_BOARD) {
+            port_drag.waited++;
+        }
+        port_cards_carry(PORT_CARDS_MIDDLE_X + (D_801D3340[TT_SUBSTATE_BOARD].field0 - 1) * 2 * PORT_CARD_HALF,
+                         PORT_CARDS_MIDDLE_Y + (D_801D3340[TT_SUBSTATE_BOARD].field2 - 1) * 2 * PORT_CARD_HALF);
+        return 0;
     case PORT_DRAG_DROP:
         if (port_goal.kind == PORT_GOAL_NONE && cursor != TT_SUBSTATE_NONE) {
             port_drag.state = PORT_DRAG_BACK; /* the game didn't take it */
@@ -441,7 +500,7 @@ void port_touch_card_played(int entity) {
         return;
     }
     port_cards_let_go(port_drag.card);
-    if (port_drag.state == PORT_DRAG_DROP && port_drag.card == card) {
+    if ((port_drag.state == PORT_DRAG_DROP || port_drag.state == PORT_DRAG_LIE) && port_drag.card == card) {
         card->posData[1] = 0;
         *(Tetra4 *)&card->groupId = *(Tetra4 *)&card->param0;
         card->offSort = -9;
@@ -516,7 +575,11 @@ void port_touch_cards(int buttons) {
     const int began = port_cards_began(anywhere || question || list_open || cursor != TT_SUBSTATE_NONE);
     int x, y, touch, way = port_touch_swipe(&x, &y);
     port_touch_cards_can(list, (g_tripleTriadInputFlags & TT_INPUT_DISABLED) || cursor == TT_SUBSTATE_HAND_P0 ||
-                                   cursor == TT_SUBSTATE_HAND_P1 || cursor == TT_SUBSTATE_BOARD);
+                                   cursor == TT_SUBSTATE_HAND_P1 || cursor == TT_SUBSTATE_BOARD,
+                         port_drag.state == PORT_DRAG_LIE);
+    if (port_touch_place_pressed() && port_drag.state == PORT_DRAG_LIE) {
+        port_cards_goal(PORT_GOAL_BOARD, D_801D3340[TT_SUBSTATE_BOARD].field0 + 3 * D_801D3340[TT_SUBSTATE_BOARD].field2, 0);
+    }
     if (way && list) {
         port_cards_goal(PORT_GOAL_BUTTON, way < 0 ? PADLright : PADLleft, 0);
     }
@@ -530,7 +593,8 @@ void port_touch_cards(int buttons) {
     }
     if (buttons) {
         port_goal.kind = PORT_GOAL_NONE; /* the pad comes first */
-        if (port_drag.state != PORT_DRAG_NONE) {
+        if (port_drag.state != PORT_DRAG_NONE &&
+            !(port_drag.state == PORT_DRAG_LIE && !(buttons & ~(PADRdown | PADRleft)))) { /* those play the card that lies there */
             port_drag.state = PORT_DRAG_BACK;
         }
     }

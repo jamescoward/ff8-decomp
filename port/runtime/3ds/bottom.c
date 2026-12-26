@@ -92,6 +92,9 @@ static void draw_strip(void) {
         if (port_bottom.rules) {
             draw_button(PORT_BUTTON_RULES, "Rules", 2);
         }
+        if (port_bottom.place) {
+            draw_button(PORT_BUTTON_PLACE, "Place", 1);
+        }
     }
     draw_button(PORT_BUTTON_LOG, port_bottom.log ? "Close" : "Log", 1);
 }

@@ -192,6 +192,67 @@ class Cards:
                 best.append((score, row, square))
         return max(best)[1:]
 
+    def on_board(self, card):
+        return any(c == card and group == 2 for c, _, group, _, _ in self.hands())
+
+    def turn_in_two_steps(self):
+        """With card_confirm=1: move the card about, swap it, take it back, and place it by a tap, Place or A."""
+        row, square = self.choose()
+        self.turns += 1
+        card = [c for c in self.hands() if c[2] == 1 and c[4] == row][0][0]
+        taken = [c[3] + 3 * c[4] for c in self.hands() if c[2] == 2]
+        free = [s for s in range(9) if s not in taken]
+        middle = lambda s: (128 + s % 3 * 64, 48 + s // 3 * 64)
+        count = len(taken)
+
+        def still():
+            if self.cursor() != BOARD or len([c for c in self.hands() if c[2] == 2]) != count:
+                raise self.stop("a card was placed without a confirm")
+
+        others = [c[4] for c in self.hands() if c[2] == 1 and c[4] != row]
+        if others:  # another card first, on a few squares, and swapped for the right one
+            self.tap(332, 26 + 32 * others[0])
+            for s in free[:3]:
+                self.tap(*middle(s))
+                self.tap(*middle(s))  # a quick second tap is no confirm
+                still()
+        x, y = 332, 26 + 32 * row
+        self.tap(x, y)
+        self.game.hold(0, 12)
+        if self.turns % 2:
+            self.tap(*middle(free[0]))
+            self.game.touch((128, 224 + 8))
+            still()
+        else:
+            to = middle(free[0])
+            self.game.touch((x, y - AHEAD), (290, y - AHEAD), (to[0], to[1] - AHEAD))
+            still()
+            self.game.touch((to[0], to[1] - AHEAD), (to[0] + 20, to[1] - AHEAD), (30, 100))  # off the board, back to the hand
+            self.game.hold(0, 12)
+            if self.cursor() != HAND:
+                raise self.stop("the card isn't back in the hand")
+            self.tap(x, y)
+        if self.turns == 1:
+            self.game.frame("cards-lying")
+            self.game.touch((50, 228))  # Back
+            self.game.hold(0, 12)
+            if self.cursor() != HAND:
+                raise self.stop("Back didn't take the card back")
+            self.tap(x, y)
+        self.tap(*middle(square))
+        still()
+        how = self.turns % 3
+        if how == 0:
+            self.press(0x40)
+        elif how == 1:
+            self.game.touch((281, 228))  # Place
+        else:
+            self.game.hold(0, 40)
+            self.tap(*middle(square))
+        self.game.hold(0, 12)
+        if not any(c == card and group == 2 and column + 3 * r == square for c, _, group, column, r in self.hands()):
+            raise self.stop("card %d isn't at square %d" % (card, square))
+
     def early(self):
         """A touch that begins before the turn and ends in it does nothing."""
         for _ in range(200):
@@ -207,6 +268,9 @@ class Cards:
             raise self.stop("a touch from before the turn counted")
 
     def turn(self):
+        if self.how == "confirm":
+            self.turn_in_two_steps()
+            return
         row, square = self.choose()
         by = self.by()
         self.turns += 1

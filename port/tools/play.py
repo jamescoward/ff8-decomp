@@ -28,7 +28,7 @@ The lines:
     hear N              the same for a talk with somebody who would start it again: stop as soon as the game gives
                         the player control back. If the talk hasn't begun, turn each way and try again first
     cards HOW [AIM]     play Triple Triad to its end, from the field with an opponent beside the player, or from where a
-                        game is: HOW is touch, drag, buttons or mixed. With an AIM (won, lost, drawn or left), play for
+                        game is: HOW is touch, drag, buttons or mixed, or confirm with card_confirm=1. With an AIM (won, lost, drawn or left), play for
                         that, and fail when it ends differently. Frames of its main moments go to DIR
     cards random N [SEED]
                         touch at random N times in games of cards, as somebody would who doesn't know them

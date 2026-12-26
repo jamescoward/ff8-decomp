@@ -167,8 +167,11 @@ int port_touch_waits(void);
 int port_touch_anywhere(void);
 /* PADRright (Circle) once after a tap on the button Rules, else 0. */
 int port_touch_rules(void);
-/* Whether a swipe turns pages now, and whether the game would show the rules, so that the button for them shows. */
-void port_touch_cards_can(int turn, int rules);
+/* Whether a card that is put on a square waits there for a second tap, or for the button Place, which this one tells of once. */
+int port_touch_confirm(void);
+int port_touch_place_pressed(void);
+/* Whether a swipe turns pages now, and whether the buttons for the rules and for placing a card show. */
+void port_touch_cards_can(int turn, int rules, int place);
 
 /* The buttons below the menu, which the game draws (port_touch_strip.h) into rows of this size. The first returns them, or
  * NULL when nobody needs them, and where their pixels go. The second says that those are there. */
