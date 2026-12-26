@@ -837,8 +837,8 @@ owner approved `undefined-arg=s5` for this function on 2026-12-23.
 
 ## R35. The effects between NEW GAME and the end of the Dollet mission
 
-**The Guardian Forces (26 December 2026):** Quezacotl (116) and Shiva (185) play to their end, on the host and in Azahar, and look
-like the PS1 game. Ifrit (201) does too with #510, which waits for the owner. The other effects here are free to take. The new C
+**The Guardian Forces (26 December 2026):** Quezacotl (116), Shiva (185) and Ifrit (201) play to their end, on the host and in
+Azahar, and look like the PS1 game. The other effects here are free to take. The new C
 of these three also fits other effects: Quezacotl's `func_801985E0` is the same function as 276's `func_801A48BC`, and most of
 Ifrit's have copies in the overlays that share his engine (201 to 270).
 
@@ -850,7 +850,6 @@ without the rest of the effect. `agent/effects-seen.txt` puts them first, in thi
 
 | Shown by | Effect: functions with no C |
 |---|---|
-| The Guardian Force that is left of this stretch | Ifrit 201: 15 (#510) |
 | Elvoret and the robot, the two bosses at Dollet | 110: 5, 18: 16, 276: 2, 10: 13, 26: 40 |
 | Magic that can be drawn by then | Sleep 145: 6, Protect 32: 15, Shell 33: 21 |
 | Monsters around Balamb | Caterchipillar 153: 10 and 154: 16, Bite Bug 234: 9 |
@@ -865,7 +864,7 @@ With monsters of a higher level, 14, 102 to 105, 142 and 143 can show too. Those
 who can be drawn from Elvoret, can only be summoned at the very end of the stretch.
 
 These already play to their end: Fire (2), Thunder (3), Cure (1), Cura (25), Esuna (24), Blind (121) and Silence (122), and
-28, 51, 57, 109 and 120, and Quezacotl (116) and Shiva (185). Blizzard (144) has all its C since #508, but nobody has watched it yet.
+28, 51, 57, 109 and 120, and the Guardian Forces Quezacotl (116), Shiva (185) and Ifrit (201). Blizzard (144) has all its C since #508, but nobody has watched it yet.
 
 ## R36. `SquareRoot0` of a negative number
 
