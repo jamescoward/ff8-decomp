@@ -897,6 +897,44 @@ All of them come where something loads or starts. Other battles began with some 
 174.5. The first three have no `long picture` line of their own in the log, only the five-second line, and why wasn't looked at. So
 don't search for the longest by `long picture` alone. Over five seconds no room took more than 24.7 ms a picture of its 33.
 
+## R38. White blocks in a battle after Quezacotl's effect has stopped
+
+Found on 26 December 2026 with `817b48e`, on the host and in the 3DS program in Azahar. Quezacotl's effect (116) stops at
+`e116_func_801964F4`, which has no C. For the rest of that battle, parts of other effects are solid white or striped squares, where
+there should be a soft shape on nothing. The cause hasn't been looked for. It looks as if they are drawn with other
+textures or palettes than theirs, which 116 may have put in the video memory and would have taken out at its end.
+
+**On the host**, with this fixture and the lower screen's layout as it is:
+
+```
+kind=battle
+battle=29
+buffer=1
+kit=1
+party1=3
+party2=1
+seed=5
+```
+
+1. An attack by Zell: the dust at his feet and around the hit is soft. Draw, and the monster's Thunder (3), look right too.
+2. GF by Squall, who has Quezacotl. The log says `effect: number 116 loads`, then `it calls e116_func_801964F4, which has no C yet,
+   and ends there`.
+3. Attacks again: Zell's and Squall's dust is now white squares, some of them striped, and so is the hit. The monster's Fire (2), which has all its C,
+   begins as a light blue and white block.
+
+**In the 3DS program**, from a save on the world map outside Balamb Garden (where `newgame.route` ends), with Quezacotl junctioned to
+Quistis and Shiva to Squall: a battle with two Fastitocalon on the beach. What loaded, from the log:
+
+| Effect | Where | How it looked |
+|---|---|---|
+| 15, Draw | slot 1, `0x801A0000` | right |
+| 116, Quezacotl | slot 1, `0x80190000`; it was read to `0x801A0000` first and not relocated there | right until it stops |
+| none, Squall's attack | | white squares where he runs and hits, one in orange and white as large as he is |
+| 15, Draw | slot 1, `0x801A0000` | the light is a striped white square, twice as high as Quistis |
+| 144, Blizzard | slot 1, `0x801A0000`; it stops too, at `e144_func_801A1698` | the same, smaller |
+
+Shiva's effect (185) stops at `e185_func_80193764`. Whether it leaves the same behind wasn't seen: that battle ended with it.
+
 ## What the port should do with the unset values (R14, R15, R16, R30)
 
 For each function that no defined C matches: whether the unset value can be used, from reading its callers,
