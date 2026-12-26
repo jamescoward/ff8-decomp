@@ -93,11 +93,16 @@ int port_boost_open(void);
 int port_effect_monster(void);
 /* Take the character of a limit break out of the pose that the effect would have ended. Returns 0. */
 int port_effect_pose(void);
+/* The effect stopped at a function with no C, and the pictures that attacks share aren't read back yet. */
+extern int port_effect_stopped;
+/* Read them back, once the effect's own last read is over. Returns 1 until they are there. */
+int port_effect_textures(void);
 /* Whether the battle still has something to wait for: 0 after an effect that did it all. */
-#define PORT_EFFECT_HITS()                                                 \
-    (port_effect_cut && ((D_800F16A4->unk0[1] == 0xFE && port_boost_open()) || \
-                         port_effect_hits(D_800F16A4, (void (*)(void *))func_800BFE1C) || port_effect_monster() || \
-                         port_effect_pose()))
+#define PORT_EFFECT_HITS()                                                                              \
+    ((port_effect_stopped && port_effect_textures()) ||                                                 \
+     (port_effect_cut && ((D_800F16A4->unk0[1] == 0xFE && port_boost_open()) ||                         \
+                          port_effect_hits(D_800F16A4, (void (*)(void *))func_800BFE1C) || port_effect_monster() || \
+                          port_effect_pose())))
 
 /* A frame of the scenario's mode is about to start: called at the top of the mode's frame loop
  * (port/config/patches.txt), so the runtime can count the game's frames, which the PS1 and the port

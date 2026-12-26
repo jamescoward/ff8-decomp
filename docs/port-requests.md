@@ -901,8 +901,12 @@ don't search for the longest by `long picture` alone. Over five seconds no room 
 
 Found on 26 December 2026 with `817b48e`, on the host and in the 3DS program in Azahar. Quezacotl's effect (116) stops at
 `e116_func_801964F4`, which has no C. For the rest of that battle, parts of other effects are solid white or striped squares, where
-there should be a soft shape on nothing. The cause hasn't been looked for. It looks as if they are drawn with other
-textures or palettes than theirs, which 116 may have put in the video memory and would have taken out at its end.
+there should be a soft shape on nothing.
+
+**Solved on the same day.** Attacks, Draw and small spells share one page of pictures, file `0xA3`. Some 140 effects put their own over
+it and read the shared one again at their end, with `func_800B2FF8`. An effect that stops early never gets there, whichever it is. The port
+now does it for such an effect, once the effect's own last read is over, and the battle waits for it (`port_effect_textures` in
+`port/config/patches.txt`). With the fixture below, and 116 still stopping, dust, hits, slashes and Fire look right afterwards.
 
 **On the host**, with this fixture and the lower screen's layout as it is:
 
