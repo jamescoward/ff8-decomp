@@ -279,6 +279,10 @@ int port_touch_side_pressed(void);
 int port_touch_can_swipe(int x, int y);
 /* Where the menu's hand pointed last (touch_menu.c). */
 void port_touch_last_hand(int *x, int *y);
+/* Room for the card on the upper screen (port_upper_card, port_mem.h), or NULL when there is no such screen; and its
+ * pixels are there. */
+unsigned short *plat_upper_card(void);
+void plat_upper_card_drawn(void);
 /* The menu opens or closes: the platform draws port_bottom before it shows another picture. */
 void plat_bottom_changed(void);
 

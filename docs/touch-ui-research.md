@@ -314,7 +314,7 @@ and a screen only has to say what is unusual about it.
 | Triple Triad | Everything; cards can be dragged too. Rules is beside Back |
 
 Step 4 (26 December 2026): Triple Triad, by tapping and by dragging, from the first question to the card won. The board is on
-the lower screen as the game draws it, and the upper one keeps the dimmed room. It went as
+the lower screen as the game draws it, and the chosen card is large on the upper one, over the dimmed room. It went as
 "What FF9 doesn't have" expected: a tap sets the game's own cursor and confirms. Nothing of ff9-3ds's `tm_ui.c` was needed. The
 layout of `layoutCardSlot` is flat, so the touch areas need no projection after all.
 

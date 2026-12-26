@@ -230,6 +230,13 @@ static void usage(void) {
 }
 
 /* There is no lower screen: --touch reaches the menus all the same. */
+unsigned short *plat_upper_card(void) {
+    return NULL; /* there is one picture here, the PS1's */
+}
+
+void plat_upper_card_drawn(void) {
+}
+
 void plat_bottom_changed(void) {
 }
 

@@ -129,6 +129,18 @@ void plat_bottom_changed(void) {
     Psyz_3dsHoldUpperScreen(port_bottom.still);
 }
 
+unsigned short *plat_upper_card(void) {
+    static u16 *pixels;
+    if (!pixels && log_pixels) {
+        pixels = malloc(PORT_UPPER_CARD * PORT_UPPER_CARD * sizeof *pixels);
+    }
+    return pixels;
+}
+
+void plat_upper_card_drawn(void) {
+    Psyz_3dsDrawUpper((400 - PORT_UPPER_CARD) / 2, (240 - PORT_UPPER_CARD) / 2, PORT_UPPER_CARD, PORT_UPPER_CARD, plat_upper_card());
+}
+
 void ctr_bottom_start(void) {
     if (!port_touch_on) {
         return;

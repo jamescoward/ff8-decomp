@@ -316,6 +316,8 @@ src/tripletriad/be_object4.c |     padRaw = applyButtonRemapTranslation(GetPress
 src/ui/display.c |         upperBits = (u16)applyButtonRemapTranslation(GetNewlyPressedButtons(0, 0) & 0xFFFF) << 16;\n |         upperBits = (u16)applyButtonRemapTranslation(GetNewlyPressedButtons(0, 0) & 0xFFFF) << 16;\n        param |= port_touch_button();\n        upperBits |= port_touch_button() << 16;\n | 1
 # A card that was dragged to its square is only put down there.
 src/tripletriad/be_object2.c |                     commitCardToBoard(&g_tripleTriadBoard, entIdx, D_801D335C.field0, D_801D335C.field2);\n |                     commitCardToBoard(&g_tripleTriadBoard, entIdx, D_801D335C.field0, D_801D335C.field2);\n                    port_touch_card_played(entIdx);\n | 1
+# The chosen card for the upper screen is drawn where flipBuffers is about to load the background.
+src/tripletriad/be_object1.c |     PutDispEnv(&g_ttDispEnvs[g_drawBufferIndex]);\n    flushVramTransfers();\n |     PutDispEnv(&g_ttDispEnvs[g_drawBufferIndex]);\n    port_touch_card_picture();\n    flushVramTransfers();\n | 1
 # Where it waits for any button: after the result, and between the cards won or lost.
 src/tripletriad/be_object1b.c | if (g_padPressed[2] == 0) return 0;\n                func_800A2054(3); | if (g_padPressed[2] == 0 && !port_touch_waits()) return 0;\n                func_800A2054(3); | 1
 src/tripletriad/be_object3.c | g_padPressed[1]) != 0) { | g_padPressed[1]) != 0 || port_touch_waits()) { | 2
