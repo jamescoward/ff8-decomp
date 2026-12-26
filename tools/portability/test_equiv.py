@@ -198,7 +198,7 @@ class PointerTables(EquivTest):
         other = "lw $v0, 0($a0)\nnop\njalr $v0\nnop\n"
         for asm, found in ((code, True), (code + "nop\n" * 16 + other, False), ("nop\n", False)):
             start, data = assemble(asm + "table: .word 0\n", ORIG)
-            table = start + len(data) - 8  # the word before the padding
+            table = start + 4 * asm.count("\n")
             self.assertEqual(equiv.calls_only_tables([(start, data)], start, table, {table: (4, 0)}), found)
 
     def test_a_jump_past_a_jump_table_is_skipped(self):
