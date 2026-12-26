@@ -11,6 +11,7 @@
  *                  (port/runtime/disc.c). With an argument (3dslink ff8.3dsx -a DISC), only that one
  *   psxrel.bin     the relocation tables made for this build (port/README.md)
  *   bu00/, bu10/   the memory cards (PSY-Z)
+ *   autosave/      the last rooms the player came into (port/runtime/autosave.c)
  *   ff8.log        what the program logs, written at each start; the bottom screen shows it too
  *   scenario.txt   optional: a fixture to start in (port/runtime/scenario.c, port/scenarios/)
  *   run.txt        optional: a scripted run, one option on each line (port/runtime/script.c)
@@ -248,6 +249,10 @@ int main(int argc, char **argv) {
     }
     if (file_exists(script)) {
         port_script_load(script);
+    }
+    /* Not in a fixture: nobody wants to come back to one, and it would push the player's own out. */
+    if (!port_remote_active() && !port_script_active()) {
+        port_autosave_on = 1;
     }
     if (port_remote_active() || !port_script_repeats()) {
         port_disc_background(0);

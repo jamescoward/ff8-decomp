@@ -50,6 +50,7 @@ extern uint16_t psx_ovl_resident[PSX_SLOT_COUNT];
 typedef enum {
     PORT_WORKER_MOVIE, /* decoding: on a core of its own */
     PORT_WORKER_DISC,  /* reading ahead: it mostly waits for the card */
+    PORT_WORKER_SAVE,  /* writing an autosave, when nothing else is to do */
     PORT_WORKER_COUNT
 } PortWorker;
 
@@ -128,8 +129,16 @@ typedef struct {
 void port_disc_load(PortDiscLoad *load);
 /* The blocks alone, from any thread. */
 uint32_t port_disc_reads(void);
-/* The platform's clock, in ticks of its own. */
+/* The platform's clock, in ticks of its own, and how many milliseconds so many are. */
 uint64_t plat_ticks(void);
+unsigned int plat_ms(uint64_t ticks);
+
+/* --- autosaves (autosave.c, port_autosave.h) ------------------------------------------------------ */
+
+/* 1 when a person plays the game itself, or with --autosave. Set before the game starts. */
+extern int port_autosave_on;
+/* For tests: write psx_ram to a file in that folder with each autosave, and once after one is loaded. */
+void port_autosave_ram(const char *folder);
 
 /* --- relocation and loading (load.c) ------------------------------------------------------------- */
 
@@ -289,6 +298,7 @@ typedef struct {
     int pages;   /* and a list has more pages than are shown: the arrows, to turn them */
     int results; /* the menu is what a battle brought, where a tap goes on, without Back */
     int styled;  /* the game has drawn the buttons (port_bottom_strip) */
+    int failed;  /* the last autosave couldn't be written: the port says so for a while */
     int log;     /* the log and the statistics in place of all that, until Log is touched again */
     int pressed; /* the button under the stylus, or -1 */
 } PortBottom;
@@ -296,12 +306,18 @@ extern PortBottom port_bottom;
 
 /* The strip in which the game has drawn that button as it is now, or NULL before the first menu. */
 const unsigned short *port_bottom_strip(int button);
+/* The same for what it says when an autosave couldn't be written, beside Menu. */
+#define PORT_FAILED_X 104
+#define PORT_FAILED_W 156
+const unsigned short *port_bottom_failed(void);
 /* Whether it is there now. */
 int port_button_shows(int button);
 /* Where a button is in the strip: its left edge and its width. */
 int port_bottom_button_x(int button, int *width);
 /* The platform tells of the stylus after each vblank. It then draws port_bottom. */
 void port_touch_vsync(int held, int x, int y);
+/* Say that an autosave couldn't be written. */
+void port_touch_say_failed(void);
 /* L1 or R1 once after a tap on its arrow, else 0. */
 int port_touch_side_pressed(void);
 /* Whether a swipe that starts at that place of the menu's picture turns a page. */

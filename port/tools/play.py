@@ -3,7 +3,7 @@
 """Play the game on the host program from a route: a list of things to do, each a line.
 
     play.py --disc DISC [--out DIR] [--card DIR] [--scenario FILE] [--states FILE] [--real-time] [--program FILE]
-            [--psxrel FILE] [--battles-by-touch] ROUTE...
+            [--psxrel FILE] [--battles-by-touch] [--autosave] [--autosave-from FILE] ROUTE...
     play.py --disc DISC [--out DIR] [--card DIR] [--scenario FILE] --azahar ROUTE...
     play.py --disc DISC.cue [--out DIR] [--card DIR] [--states FILE] --emulator ROUTE...
 
@@ -82,6 +82,9 @@ as fast as it can without --real-time. --azahar plays the 3DS program instead, i
 same. Its memory card is DIR/card.mcd, with --card's saves on it, and its saves are in DIR/bu00 at the end.
 --scenario FILE starts in that fixture (port/scenarios/) in place of the intro.
 --battles-by-touch gives all orders in the routes' battles with the stylus, as the line "battle" does, and nothing else.
+--autosave (also with --azahar) has the port write autosaves (port/runtime/autosave.c), and keeps each of them in DIR/autosaves with the game's
+memory. DIR/autosaves/list says for each the room, and the route and the line to go on with after loading it. ROUTE@LINE
+starts a route at that line, ROUTE@LINE-LAST also ends it after the other, and --autosave-from FILE gives the program that one to load, for load_autosave.route.
 --states FILE writes down g_gameState after each line, for play_compare.py.
 Exits with 1 when a line fails or the program stops.
 """
@@ -214,6 +217,9 @@ class Game:
         self.turn = {}  # for the field, the angle between the pad's directions and the field's axes
         self.ps1 = args.emulator
         self.window = None
+        self.line_now, self.battles_line = ("", 0, ""), ""
+        self.came, self.kept = None, {}
+        self.autosave = args.autosave
         os.makedirs(self.out, exist_ok=True)
         if args.azahar:
             self.start_azahar(args)
@@ -236,12 +242,15 @@ class Game:
             shutil.rmtree(os.path.join(self.out, card), ignore_errors=True)
         if args.card:
             shutil.copytree(args.card, os.path.join(self.out, "bu00"))
+        self.start_autosaves(args, self.out)
         orders, self.orders = os.pipe()
         self.answers, answers = os.pipe()
         command = [os.path.abspath(args.program), "--disc", os.path.abspath(args.disc), "--psxrel",
                    os.path.abspath(args.psxrel), "--software", "--remote", "%d:%d" % (orders, answers)]
         if args.scenario:
             command += ["--scenario", os.path.abspath(args.scenario)]
+        if args.autosave:
+            command += ["--autosave", "--autosave-ram", "autosaves"]
         with open(os.path.join(self.out, "log"), "w") as log:
             self.program = subprocess.Popen(command + ["--no-wait"] * (not args.real_time), cwd=self.out, stdout=log,
                                             stderr=subprocess.STDOUT, pass_fds=(orders, answers))
@@ -254,6 +263,15 @@ class Game:
             self.program.wait()
 
         self.end = end
+
+    def start_autosaves(self, args, data):
+        self.autosaves = os.path.join(data, "autosave")
+        for folder in (self.autosaves, os.path.join(self.out, "autosaves")):
+            shutil.rmtree(folder, ignore_errors=True)
+            if args.autosave:
+                os.mkdir(folder)
+        if args.autosave_from:
+            shutil.copy(args.autosave_from, os.path.join(self.autosaves, "1.sav"))
 
     def start_azahar(self, args):
         """The 3DS program connects to this one, which its remote.txt names."""
@@ -269,6 +287,10 @@ class Game:
             f.write("127.0.0.1:%d\n" % server.getsockname()[1])
         if args.card:
             shutil.copytree(args.card, os.path.join(folder, "bu00"))
+        self.start_autosaves(args, folder)
+        if args.autosave:
+            with open(os.path.join(folder, "run.txt"), "w") as f:
+                f.write("--autosave\n")
         processes, screen = azahar.start_emulator(options)
         self.window = lambda path: azahar.window_shot(screen, path)
         self.program = processes[0]
@@ -347,6 +369,34 @@ class Game:
             vblanks *= 2
         self.order("run %d" % vblanks)
         self.vblank = int(self.answer().split()[1])
+        if self.autosave:
+            self.keep_autosaves()
+
+    def keep_autosaves(self):
+        """Copy the new ones, and note where in the route the player came through the door."""
+        now = self.mode(), self.field()
+        if now != self.came:
+            self.came, self.door = now, self.line_now
+        for name in ("1.sav", "2.sav", "3.sav"):
+            try:
+                with open(os.path.join(self.autosaves, name), "rb") as f:
+                    data = f.read()
+            except FileNotFoundError:
+                continue
+            if len(data) < 20:
+                continue  # it is being written
+            sequence, room = struct.unpack("<I4xI", data[8:20])
+            if self.kept.setdefault(name, 0) == sequence:
+                continue
+            self.kept[name] = sequence
+            route, number, line = self.door
+            # a talk or a scene can go on in the new room, and a door is the end of the others
+            again = self.door == self.line_now and line.split()[:1] and line.split()[0] in ("talk", "scene", "hold", "tap", "wait")
+            copy = "%03d-%d.sav" % (sequence, room)
+            with open(os.path.join(self.out, "autosaves", copy), "wb") as f:
+                f.write(data)
+            with open(os.path.join(self.out, "autosaves", "list"), "a") as f:
+                f.write("\t".join([copy, str(room), "%s@%d" % (route, number + (not again)), self.battles_line]) + "\n")
 
     def hold(self, held, vblanks):
         self.order("pad %x" % held)
@@ -1000,6 +1050,7 @@ def do(game, line):
     elif name == "battles":
         buttons(words[0])
         game.battles, game.flee = words[0], "flee" in words
+        game.battles_line = line
     elif name == "field":
         game.await_("field", game.field, n[0], n[1] if len(n) > 1 else 600)
     elif name == "mode":
@@ -1038,20 +1089,23 @@ def load_again(game):
                 do(game, line)
 
 
-def play(game, route, lines):
+def play(game, route, lines, first=1, last=None):
     """Do a route's lines. "saved" marks where to go on from after a lost battle, with the save made before it."""
     read, number, saved, tries = [], 0, 0, 0
     while True:
+        if number == last:
+            return
         if number == len(read):
             line = lines.readline()
             if not line:
                 return
-            read.append(line.split("#")[0].strip())
+            read.append(line.split("#")[0].strip() if len(read) + 1 >= first else "")
         line = read[number]
         number += 1
         if not line:
             continue
         print("%6d %s" % (game.vblank, line), flush=True)
+        game.line_now = route, number, line
         try:
             if line == "saved":
                 saved, tries = number, 5
@@ -1078,6 +1132,8 @@ def main():
     ap.add_argument("--card")
     ap.add_argument("--states")
     ap.add_argument("--scenario")
+    ap.add_argument("--autosave", action="store_true")
+    ap.add_argument("--autosave-from")
     ap.add_argument("--real-time", action="store_true")
     ap.add_argument("--battles-by-touch", action="store_true")
     ap.add_argument("--azahar", action="store_true")
@@ -1086,13 +1142,16 @@ def main():
     ap.add_argument("--psxrel", default="build/port/psxrel.bin")
     ap.add_argument("route", nargs="+")
     args = ap.parse_args()
+    args.autosave |= args.autosave_from is not None
     # A run ended from outside (timeout) stops the program too.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
     game = Game(args)
     try:
         for route in args.route:
+            route, _, first = route.partition("@")
+            first, _, last = first.partition("-")
             with sys.stdin if route == "-" else open(route) as f:
-                play(game, route, f)
+                play(game, route, f, int(first or 1), int(last) if last else None)
         print("play: reached the end at vblank %d" % game.vblank)
     finally:
         game.end()

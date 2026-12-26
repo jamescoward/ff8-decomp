@@ -216,7 +216,7 @@ comma := ,
 $(eval $(call target_rules,host))
 $(eval $(call target_rules,3ds))
 
-$(PORT_OUT)/host/rt/%.o: port/runtime/%.c $(wildcard port/runtime/*.h) port/include/port_mem.h port/Makefile $(host_PSYZ)/stamp
+$(PORT_OUT)/host/rt/%.o: port/runtime/%.c $(wildcard port/runtime/*.h) port/include/port_mem.h port/include/port_autosave.h port/Makefile $(host_PSYZ)/stamp
 	@mkdir -p $(dir $@)
 	@$(host_CC) $(host_ARCH) $(RT_CFLAGS) $(PSYZ_CFLAGS) -c $< -o $@
 $(PORT_OUT)/host/rt/sdk/%.o: port/sdk/%.c $(wildcard port/sdk/*.h port/runtime/*.h) port/Makefile $(host_PSYZ)/stamp
@@ -249,7 +249,7 @@ $(3ds_PSYZ)/stamp: FORCE
 $(3ds_SDK_LIBS): $(3ds_PSYZ)/stamp
 	@:
 
-$(PORT_OUT)/3ds/rt/%.o: port/runtime/%.c $(wildcard port/runtime/*.h port/runtime/3ds/*.h port/runtime/3ds/include/*.h) port/include/port_mem.h port/Makefile $(3ds_PSYZ)/stamp
+$(PORT_OUT)/3ds/rt/%.o: port/runtime/%.c $(wildcard port/runtime/*.h port/runtime/3ds/*.h port/runtime/3ds/include/*.h) port/include/port_mem.h port/include/port_autosave.h port/Makefile $(3ds_PSYZ)/stamp
 	@mkdir -p $(dir $@)
 	@$(3ds_CC) $(3ds_ARCH) $(3ds_RT_CFLAGS) $(RT_CFLAGS) $(PSYZ_CFLAGS) -c $< -o $@
 $(PORT_OUT)/3ds/rt/sdk/%.o: port/sdk/%.c $(wildcard port/sdk/*.h port/runtime/*.h port/runtime/3ds/include/*.h) port/Makefile $(3ds_PSYZ)/stamp

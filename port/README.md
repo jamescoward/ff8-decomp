@@ -333,7 +333,7 @@ called doesn't matter, and an argument, `3dslink ff8.3dsx -a DISC`, is used alon
 `psxrel.bin` made for the 3DS's link: `python3 port/tools/gen_relocs.py
 build/port/3ds/gen/linkinfo.json build/port/3ds/psxrel.bin build/port/3ds/relocs.txt`. The host's
 `psxrel.bin` is refused, since the two links differ. PSY-Z keeps the memory cards there (`bu00/`,
-`bu10/`), and the program writes `ff8.log` at each start. Sound needs the DSP's firmware in
+`bu10/`), the autosaves are in `autosave/` ("Autosaves", below), and the program writes `ff8.log` at each start. Sound needs the DSP's firmware in
 `sdmc:/3ds/dspfirm.cdc`, which the DSP1 homebrew dumps from the console; without it the game runs silent.
 With a `tests` folder of fixtures there, and none of the files below, a menu on the bottom screen asks what to
 start, and each start's log goes to `logs/` instead. The Circle Pad counts as the d-pad.
@@ -620,6 +620,54 @@ What each function of the game that this hooks into does, from its code, to be c
 | `func_801E59F8` (menucfg) | Updates Config: state 3 is the list, 7 gives the buttons their meaning until START |
 | `DrawHandPointer`, `0x801E2CE8`, and `DrawHandPointerAtMemoryCardBlock`, `0x801E2D78` (menusav) | Put the hand at a memory card, and at one of its blocks |
 | `func_801E5E90` (menushop), `func_801E6748` (menuext) and `magicMenuUpdate`, `0x801E6FDC` (menumgc) | Update a shop, the making of things, and the magic screen. A number is chosen in state 12, 41 and `0x3F` |
+
+### Autosaves
+
+When the player comes into a new room and has been free to walk there for half a second, the game is saved to `autosave/` in the
+data folder. The last three are kept. The title menu lists them behind a third line, Autosave, with the newest at the top. The
+memory cards are never touched.
+
+**What is saved** is the game as it was at the room's door, before any script of the room ran. Loading it is walking through that
+door again. So it is never the middle of a scene: one that plays when the player comes in plays again.
+
+- A save of the game's own (`GameState`, 0x13A0 bytes) has the story and the scripts' variables, the party and all it owns, cards, the play
+  time, a countdown that is running and where it shows, the world map's vehicles, and the room with the player's place in it.
+- It doesn't have the music, the sounds and the piece of music that a script has loaded, or whether the player came from a room or
+  the world map, which a script can ask for (`field57`). Most rooms rely on the music of the room before. The autosave
+  has these beside the save, and `port_autosave_sound` brings them back before the room's scripts run.
+- Where people stand, scripts and their temporary variables don't matter, because the room begins with them anew. The other two members
+  stand on the player until the first steps, as after every load.
+
+The PS1 can load in any room too, but only saves where a save point is. There the scripts begin a second time with what they have
+changed already. Taking the state from the door avoids that everywhere.
+
+**Where nothing is saved:**
+
+- a room where the player is never free for half a second, which is only there for a scene;
+- with less than two minutes left on a countdown (the Fire Cavern, Dollet), which would bring the player back too late for good;
+- on the world map, which the player can save on, and in a fixture, whose saves would push the player's own out.
+
+Two rooms within a minute of play share a place, so that going to and fro doesn't leave three that are the same.
+
+**The files** (`port/runtime/autosave.c`): a thread writes `new.sav`, has it flushed to the card, and reads it back. Then it deletes
+the oldest one, and renames the new one to its name. When the console goes off in between, the others are whole, and `new.sav` is loaded
+too when it is. Each has a checksum, and a damaged one is passed over. When one can't be written, the game goes on, and the
+lower screen says "Autosave failed" for ten seconds, once in a session. The log says why.
+
+After Game Over the title comes at once, without the intro, and its hand is on Autosave.
+
+`--autosave` switches it on in a scripted run, on the host too. `play.py --autosave` keeps each one it makes, with the game's memory
+and the line of the route to go on with, and `autosave_check.py` loads them all, compares the memory, and goes on playing from each:
+
+```
+python3 port/tools/play.py --disc DISC.cue --autosave --out build/port/played port/scenarios/newgame.route port/scenarios/firecavern.route
+python3 port/tools/autosave_check.py --disc DISC.cue build/port/played
+python3 port/tools/autosave_plug.py
+python3 port/tools/play.py --disc DISC.cue --autosave-from build/port/played/autosaves/NAME.sav port/scenarios/autosave_touch.route
+```
+
+`same_ram.py --other CHECKOUT` compares the memory of two builds in the same fixtures, such as `main`'s and a branch's.
+`autosave_plug.py` ends the writing thousands of times at random moments, and fills the disk. The last loads one by touch.
 
 ### Running it in the emulator
 

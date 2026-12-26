@@ -213,7 +213,7 @@ int port_world_selected(int map);
 
 /* The buttons below the menu, which the game draws (port_touch_strip.h) into rows of this size. The first returns them, or
  * NULL when nobody needs them, and where their pixels go. The second says that those are there. */
-enum { PORT_STRIP_W = 320, PORT_STRIP_H = 24, PORT_STRIP_ROWS = 8 };
+enum { PORT_STRIP_W = 320, PORT_STRIP_H = 24, PORT_STRIP_ROWS = 9 };
 typedef struct {
     int row, x, y, w, h;
     const char *text;

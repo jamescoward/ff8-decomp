@@ -84,7 +84,7 @@ src/field/fe_object1.c | while (UpdateCdRead() != CD_READ_IDLE);\n\n    g_curFie
 # A scenario fixture changes where a new game goes, once the title menu has set one up
 # (port/include/port_scenario_main.h, docs/port-plan.md task C7). The title menu's hand starts on
 # Continue, and on NEW GAME when the runtime is pressing Cross to get to a fixture.
-src/menu/menusav/menusav.c | ctx->titleCursor = one; | ctx->titleCursor = port_scenario_waiting() ? 0 : one; | 1
+src/menu/menusav/menusav.c | ctx->titleCursor = one; | ctx->titleCursor = port_autosave_title(); | 1
 src/main.c | static CdFileDesc g_fileTableDesc[] = {{IMG_TOC_SECTOR, IMG_TOC_SIZE}};\n | static CdFileDesc g_fileTableDesc[] = {{IMG_TOC_SECTOR, IMG_TOC_SIZE}};\n#include "port_scenario_main.h"\n | 1
 src/main.c | IntroMain(INTRO_SCREEN_INSERT_DISC);\n            ReloadDiscTables();\n        }\n | IntroMain(INTRO_SCREEN_INSERT_DISC);\n            ReloadDiscTables();\n        }\n        port_scenario_apply();\n | 1
 
@@ -280,7 +280,7 @@ src/menu/menuitem/entity_naming.c |     charGrid = &D_801EB320[s->charGridIndex]
 src/menu/menushop/menushop.c |     case 3:\n        if (btnFlags & PADLright) { |     case 3:\n        s->selectedMenuOption = port_touch_label(7, s->selectedMenuOption);\n        if (btnFlags & PADLright) { | 1
 src/menu/menushop/menushop.c |         xOffsets++;\n        count++;\n    }\n |         xOffsets++;\n        count++;\n    }\n    port_touch_labels(xOffsets - count - 1, count);\n | 1
 # The title's two rows, further apart than most.
-src/menu/menusav/menusav.c |     func_801F0954(1, brightness, x, row * 24 + 163); |     port_touch_cells(0, 24);\n    func_801F0954(1, brightness, x, row * 24 + 163); | 1
+src/menu/menusav/menusav.c |     func_801F0954(1, brightness, x, row * 24 + 163); |     port_touch_cells(0, 24);\n    func_801F0954(1, brightness, x, port_autosave_row_y(row)); | 1
 # The tutorial's test: its answers are where the text has them.
 src/menu/menutest/menutest.c |     y += 0x23;\n    if (scroll < 0) scroll += 0x3F;\n |     y += 0x23;\n    for (v0 = 0; v0 < g_testChoiceCount; v0++) {\n        port_touch_place(v0, marks[v0].x + 0x22, marks[v0].y + 0x23);\n    }\n    if (scroll < 0) scroll += 0x3F;\n | 1
 # The screens where L and R change the member, the page or the letters: asking for L shows the two arrows beside Back.
@@ -361,6 +361,25 @@ src/battle/bc_object10.c | void func_800B8F98(s32 a0) {\n | void func_800B8F98(s
 src/game.c |             startBattleResults();\n |             port_results_open();\n            startBattleResults();\n | 1
 src/game.c |     if (isResultsThreadDone() != 0) {\n |     if (isResultsThreadDone() != 0) {\n        port_results_close();\n | 1
 src/battle_results/update.c |     pressed = applyButtonRemapTranslation(GetNewlyPressedButtons(0, 0));\n |     pressed = applyButtonRemapTranslation(GetNewlyPressedButtons(0, 0));\n    pressed |= port_results_touch();\n | 1
+
+# Autosaves (port/runtime/autosave.c). At a room's door, before it is loaded: port/include/port_autosave_field.h.
+src/field/fe_object1.c | s32 *func_800983F0(void) {\n    u8 *stageBase;\n | #include "port_autosave_field.h"\n\ns32 *func_800983F0(void) {\n    u8 *stageBase;\n | 1
+src/field/fe_object1.c |     while (1) {\n        if (g_previousGameMode != GAME_MODE_MENU) {\n            func_800A7194();\n |     while (1) {\n        port_autosave_at_door();\n        if (g_previousGameMode != GAME_MODE_MENU) {\n            func_800A7194();\n | 1
+src/field/fe_object1.c |         port_field_map();\n |         port_field_map();\n        port_autosave_picture();\n | 1
+# What a save of the game's own doesn't bring back: the sound, and the mode the player came from, which scripts can ask for.
+src/field/fe_object1.c |     g_fieldSoundBuffer = stageBase + size;\n |     g_fieldSoundBuffer = stageBase + size;\n    port_autosave_sound();\n | 1
+src/field/fe_object11.c | #include "common.h"\n | #include "common.h"\n#include "port_autosave.h"\n | 1
+src/field/fe_object11.c |     t57 = g_previousGameMode;\n |     t57 = port_autosave_entering() ? port_autosave_entering()->from : g_previousGameMode;\n | 1
+# The title menu: port/include/port_autosave_menu.h. After Game Over it comes without the intro.
+src/menu/menusav/menusav.c | static void DrawHandPointer(SaveMenuCtx *ctx, s32 slot, s32 column) {\n | #include "port_autosave_menu.h"\n\nstatic void DrawHandPointer(SaveMenuCtx *ctx, s32 slot, s32 column) {\n | 1
+src/menu/menusav/menusav.c |     case SAVE_MENU_INIT:\n | case PORT_AUTOSAVE_OPEN:\n    case PORT_AUTOSAVE_INPUT:\n        *stepPtr = port_autosave_update(ctx, state, inputRepeat, inputNew);\n        break;\n    case SAVE_MENU_INIT:\n | 1
+src/menu/menusav/menusav.c | func_801F6768(inputRepeat, 2, ctx->titleCursor); | func_801F6768(inputRepeat, port_autosave_rows(), ctx->titleCursor); | 1
+src/menu/menusav/menusav.c |             if (ctx->titleCursor != 0) {\n                if (slotAvailable != 0) {\n |             if (ctx->titleCursor == PORT_AUTOSAVE_ROW) {\n                sendSpuCommand(2);\n                WaitForMemoryCardsIdle();\n                *stepPtr = PORT_AUTOSAVE_OPEN;\n            } else if (ctx->titleCursor != 0) {\n                if (slotAvailable != 0) {\n | 1
+src/menu/menusav/menusav.c | func_801F0FEC(ot, prim, x, 163, GetSaveMenuLabel(SAVE_TEXT_NEW_GAME), color); | port_autosave_draw_title(ot, prim, x);\n    prim = func_801F0FEC(ot, prim, x, port_autosave_row_y(0), GetSaveMenuLabel(SAVE_TEXT_NEW_GAME), color); | 1
+src/menu/menusav/menusav.c | return func_801F0FEC(ot, prim, x, 187, text, color); | return func_801F0FEC(ot, prim, x, port_autosave_row_y(1), text, color); | 1
+src/menu/menusav/menusav.c |     if (g_memoryCardBlockStatus[0] != BLOCK_NO_CARD) {\n        cfg->iconType | if (g_memoryCardBlockStatus[0] != BLOCK_NO_CARD && !port_autosave_shows(ctx)) {\n        cfg->iconType | 1
+src/main.c |         IntroMain(INTRO_SCREEN_BOOT);\n |         if (!port_autosave_after_defeat()) {\n            IntroMain(INTRO_SCREEN_BOOT);\n        }\n | 1
+src/main.c | #include "common.h"\n | #include "common.h"\n#include "port_autosave.h"\n | 1
 
 # The world's map on the lower screen (port/include/port_world_map.h), once for each picture of WorldMain's loop. The upper
 # screen then has neither the globe nor the small map. Menu, below the map, is a press of Circle, and SELECT opens the

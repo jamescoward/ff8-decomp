@@ -68,6 +68,14 @@ static void draw_button(int button, const char *text, int size) {
                pressed ? RGB(0, 0, 0) : RGB(28, 28, 28));
 }
 
+static void draw_failed(void) {
+    const u16 *text = port_bottom_failed();
+    int j;
+    for (j = 0; text && j < STRIP_H; j++) {
+        memcpy(&strip[j][PORT_FAILED_X], &text[j * PORT_STRIP_W + PORT_FAILED_X], PORT_FAILED_W * sizeof **strip);
+    }
+}
+
 /* An arrow to the left or the right, on a button like the others, in the colours of the game's letters: white or
  * yellow, with a dark edge below. */
 static void draw_arrow(int button) {
@@ -114,6 +122,9 @@ static void draw_strip(void) {
     }
     if (port_button_shows(PORT_BUTTON_MENU)) {
         draw_button(PORT_BUTTON_MENU, "Menu", 2);
+        if (port_bottom.failed) {
+            draw_failed();
+        }
     }
     draw_button(PORT_BUTTON_LOG, port_bottom.log ? "Close" : "Log", 1);
 }

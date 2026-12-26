@@ -90,6 +90,10 @@ unsigned char *plat_lower_picture(void) {
                     c = port_bottom_strip(button)[(y - PORT_BOTTOM_STRIP) * PORT_STRIP_W + x];
                 }
             }
+            if (y >= PORT_BOTTOM_STRIP && port_bottom.failed && port_bottom_failed() && x >= PORT_FAILED_X
+                && x < PORT_FAILED_X + PORT_FAILED_W) {
+                c = port_bottom_failed()[(y - PORT_BOTTOM_STRIP) * PORT_STRIP_W + x];
+            }
             for (i = 0; i < 3; i++) {
                 rgb[(y * PORT_BOTTOM_W + x) * 3 + i] = (unsigned char)((c >> 5 * i & 31) << 3);
             }
