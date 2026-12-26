@@ -408,6 +408,19 @@ Stereoscopic 3D, the dual-screen UI and touch come after the game runs at full s
 `docs/ui-design.md` and its GTE depth capture (`docs/design.md` section 4.3) are the reference
 for those.
 
+**An Extras page** (the owner's idea, 26 December 2026): one place to switch off what the port adds to the game, for those who
+want it as it was. It is a page of the game's own Config menu, in its style, and answers to touch. Build it with autosave, the first thing that needs it.
+
+- Two choices at the top set everything at once. *Original* turns every extra off, and the second screen then shows only the game's
+  own menus. *Enhanced* turns on the set we suggest. Below them, each extra has a switch.
+- What gets a switch: whatever tells the player something the game doesn't (hints about cards, an enemy's weaknesses, warnings
+  about the story), and whatever changes how it plays (autosave, junction slots, smoother battles). Each has its own.
+- What doesn't: where things are shown, touch itself, and mended faults.
+- The settings are stored outside the game's save, so that a save still loads on the PS1.
+- Every check that compares the port with the PS1 runs with *Original*, whatever a player gets by default.
+- A switch that is only there so that the owner can choose between two ways, such as the preview of a card in Triple Triad, doesn't
+  belong here. It goes once the choice is made.
+
 **Autosave** comes straight after the touch menus (the owner's idea, 25 December 2026), before the smoother battles
 below, as it is small and helps testing too: after a crash on the console little is lost.
 
