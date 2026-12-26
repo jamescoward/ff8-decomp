@@ -29,6 +29,7 @@ PROGRAM = r"""
 #include "port_autosave.h"
 #include "runtime.h"
 unsigned char psx_ram[4];
+PortScenario port_scenario;
 void port_log(const char *fmt, ...) { va_list a; va_start(a, fmt); vfprintf(stderr, fmt, a); va_end(a); }
 void port_fatal(const char *fmt, ...) { (void)fmt; abort(); }
 uint64_t plat_ticks(void) { return 0; }

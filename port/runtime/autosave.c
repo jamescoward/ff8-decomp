@@ -34,6 +34,7 @@ static const char *const names[FILES] = {FOLDER "/1.sav", FOLDER "/2.sav", FOLDE
 #define FREE_FOR 15
 
 int port_autosave_on;
+static int asked; /* in a fixture too */
 static const char *ram_folder; /* --autosave-ram */
 
 #define MAGIC 0x53413846u /* "F8AS" */
@@ -61,7 +62,7 @@ static struct {
 static int looked;
 
 static PortAutosave listed[PORT_AUTOSAVES];
-static int nlisted;
+static int nlisted, showing;
 static PortAutosave loaded; /* the one that the title menu has loaded */
 static int loading, entering;
 static int after_defeat;
@@ -126,18 +127,25 @@ static int newest(int n) {
     return -1;
 }
 
-static int put(const char *name, const File *from) {
+int port_file_put(const char *name, const void *data, size_t size) {
     FILE *f = fopen(name, "wb");
     int ok;
-    if (!f && errno == ENOENT) {
-        mkdir(FOLDER, 0777);
-        f = fopen(name, "wb");
-    }
     if (!f) {
         return -1;
     }
-    ok = fwrite(from, 1, sizeof *from, f) == sizeof *from && fflush(f) == 0 && fsync(fileno(f)) == 0;
+    ok = fwrite(data, 1, size, f) == size && fflush(f) == 0 && fsync(fileno(f)) == 0;
     return fclose(f) == 0 && ok ? 0 : -1;
+}
+
+static int put(const char *name, const File *from) {
+    if (port_file_put(name, from, sizeof *from) == 0) {
+        return 0;
+    }
+    if (errno != ENOENT) {
+        return -1;
+    }
+    mkdir(FOLDER, 0777);
+    return port_file_put(name, from, sizeof *from);
 }
 
 /* The place for the next one: that of the newest when it is too close to the one before it, else that of the oldest. */
@@ -201,6 +209,10 @@ static void write_it(void *arg) {
     busy = 0;
 }
 
+void port_autosave_ask(void) {
+    port_autosave_on = asked = 1;
+}
+
 void port_autosave_ram(const char *folder) {
     ram_folder = folder;
 }
@@ -220,6 +232,7 @@ static void write_ram(int room, unsigned int pictures) {
 /* --- in a room ------------------------------------------------------------------------------------- */
 
 PortAutosave *port_autosave_door(int room, int how) {
+    showing = 0;
     entering = loading && how == PORT_AUTOSAVE_STARTED;
     loading = 0;
     if (how == PORT_AUTOSAVE_BACK) { /* what was taken at the door still holds */
@@ -231,7 +244,8 @@ PortAutosave *port_autosave_door(int room, int how) {
     }
     walked = walked_most = pictures = 0;
     door_room = -1;
-    if (!port_autosave_on || how != PORT_AUTOSAVE_THROUGH) {
+    /* Nobody wants to come back to a fixture, and it would push the player's own out. */
+    if (!port_autosave_on || how != PORT_AUTOSAVE_THROUGH || (port_scenario.kind != PORT_SCENARIO_NONE && !asked)) {
         return NULL;
     }
     door_room = room;
@@ -299,6 +313,14 @@ int port_autosave_list(void) {
 
 const PortAutosave *port_autosave_listed(int i) {
     return i < nlisted ? &listed[i] : NULL;
+}
+
+void port_autosave_show(int on) {
+    showing = on;
+}
+
+void *port_autosave_header(int row) {
+    return showing && row < nlisted ? listed[row].game : NULL;
 }
 
 void port_autosave_load(int i) {

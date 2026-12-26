@@ -133,10 +133,21 @@ uint32_t port_disc_reads(void);
 uint64_t plat_ticks(void);
 unsigned int plat_ms(uint64_t ticks);
 
+/* --- the extras (extras.c, port_mem.h) ------------------------------------------------------------ */
+
+/* What the player has chosen, or Enhanced when there is nothing yet. Without this call the game is as the original, and has no
+ * page for them: so it is in a scripted run. */
+void port_extras_load(void);
+/* --extras. Returns -1 for a name that isn't one. */
+int port_extras_option(const char *value);
+
 /* --- autosaves (autosave.c, port_autosave.h) ------------------------------------------------------ */
 
-/* 1 when a person plays the game itself, or with --autosave. Set before the game starts. */
+/* The extra for them. In a fixture none are written unless it asks, with --autosave. */
 extern int port_autosave_on;
+void port_autosave_ask(void);
+/* Write a new file, whole or not at all. Returns 0 when it is there. */
+int port_file_put(const char *name, const void *data, size_t size);
 /* For tests: write psx_ram to a file in that folder with each autosave, and once after one is loaded. */
 void port_autosave_ram(const char *folder);
 
@@ -338,6 +349,8 @@ int plat_layer_there(void);
  * this only, from the first call on. The caller frees it. */
 unsigned char *plat_lower_picture(void);
 void plat_lower_always(void);
+/* The extra for the map of a room and of the world. */
+extern int port_map_on;
 /* Whether the map shows now. */
 int port_map_shows(void);
 /* Whether a battle's windows show now. */
