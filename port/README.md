@@ -385,6 +385,7 @@ save from it, show on both screens.
 - Back, at the foot of the screen, goes back in all of them, as B does. The buttons work as before.
 - Log, small and dark at the right since it's for tests, shows the log and the statistics, and hides them again. The log goes to the SD card all the time.
 - While the player walks in a room, its map is there, with Menu in the place of Back ("The room's map", below).
+- In a battle the game's own windows are there, and all orders can be given with the stylus ("Battles", below).
 - Y in the start menu, or `--one-screen` in `run.txt`, turns all of this off: the menu is then on the upper screen,
   and the log on the lower one.
 
@@ -476,34 +477,51 @@ that only. `--lower` has the host draw it all the time, to compare the game's me
 
 **Layers.** A layer is a picture over the lower screen that takes a part of what the game draws, while the rest goes to
 the upper screen as always (`port_layer_begin` in `port/include/port_mem.h`, `Psyz_3dsBeginLayer` in PSY-Z). It is only
-drawn again when that part has changed. There are two, for what stays and what moves. The map uses them for lists of its
-own.
+drawn again when that part has changed. There are two, for what stays and what moves.
 
-Battles can use them for the game's own windows. At each vblank `func_800CF630` breaks into the picture of the fight and
-draws a list of its own over it (`ContinueDraw`). `func_800D60F4` puts the windows with the commands, and the party's
-names, HP and gauges, into that list, and returns where its packets end:
+A layer only sees that its packets have changed, not a texture or a palette under them. Call `port_layer_again` when one of
+those is new. The map does so whenever it comes back. What is see-through mixes with black in a layer.
 
-- Note where they start and end around the call of `func_800D60F4`, and give the two to `port_layer_begin` just before
-  that `ContinueDraw`, with `port_layer_end` just after it. The hand, the pointer over a target and the damage numbers
-  are not among them and stay on the upper screen. This was tried in a build of its own, with nothing else changed, and
-  cost no time that could be measured.
-- Leave the layer alone at a vblank where the two are the same. The battle then draws no windows, and those from before
-  stay in its picture. An empty layer would show nothing.
-- A layer only sees that its packets have changed, not a texture or a palette under them. The battle draws the party's
-  names into a texture (`func_80037308`), so another party can have the same packets. Call `port_layer_again` when that
-  texture is loaded, at the start of a battle at least. The map does so whenever it comes back.
-- What is see-through mixes with black in a layer, not with the fight. The gauges come out darker so.
-- A layer leaves the drawing offset out, so the windows are at the same place whichever of its two pictures the battle
-  draws. `Psyz_3dsShowLayer` can move them on the lower screen. `PortBottom` needs a mode for battles, as `field` is the
-  map's.
-- The nine slots of `func_800D60F4` are at `D_80102E78`. One that belongs on the upper screen, such as the timed ones in
-  slot 6, needs its packets left out. A layer takes one stretch of memory at a time, so use a second layer, or draw that
-  slot after the others.
+**Battles.** The windows that the game draws over a fight are on the lower screen as they are: the commands, the lists of magic,
+items and Guardian Forces, Draw, the party's names, HP and gauges, and the hand. The upper screen shows the fight, with the
+pointer over a target, the damage and the names of attacks. The timed moves stay up there, and on the buttons: Renzokuken,
+Squall's trigger, boosting a Guardian Force, Duel and Shot. So does the pause. The buttons do what they always did.
+
+- The stylus moves the hand to a line, and lifting it there confirms. A page turns with the arrows in a list's lower corners or a
+  swipe to the side. A tap ends a notice.
+- The blinking arrow at the end of a command's line brings the limit break in, as right on the d-pad does, but it stays there. A tap
+  on the line then chooses it, and Back or the arrow puts it away.
+- A target is chosen by its name. Without the names (L1 in the original switches them on) the lower screen shows their windows
+  all the same, and the d-pad still moves the pointer in the fight. A member of the party can also be touched by the HP.
+- Back goes back, Next goes to the next member who is ready, as the game's own button does, and holding Escape is
+  holding L2 and R2. Back and Next show only where they do something. A tap on the row of another member who is ready goes there too.
+- What the battle has brought is on the lower screen too, over the fight's last picture, and a tap goes on.
+- Behind each gauge is a dark grey, since a see-through gauge over black would be much darker than in a fight.
+
+A fight doesn't wait for the stylus, so a touch must not reach a window that it wasn't meant for. `port_battle_follow` looks at what
+can be chosen just before the one function runs that would do it, and only that function gets the button. A touch counts only
+when the same things could be chosen for 12 vblanks before it began, and until it ends. After the window has turned to another
+member, that makes half a second. Whatever else changes under the stylus ends the touch: a target that is gone, a spell that is used up.
+
+`port/include/port_touch_battle.h` does all this. The game draws at each vblank only the windows that need it, so the file keeps the
+packets of each of the nine slots at `D_80102E78`, and draws them into the first layer when something in them is new. The two hands
+go into the second. With the stylus away, nothing in the game's memory differs from a run without the lower screen, also
+while `--lower` has the host draw it.
+
+`play.py` has the line `battle` for this, with the orders to give, and checks in the game's memory that each came out as meant.
+`--battles-by-touch` does the same with the battles of any other route. `battle late` and `battle random` look for orders that
+nobody gave:
+
+```
+for r in "battle_touch battle_touch" "battle_limit battle_limit" "battle_active battle_late" "battle_wait battle_late" \
+         "battle_active battle_random" "battle_wait battle_random" "battle_active battle_flee"; do set -- $r
+    python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/$1.txt port/scenarios/$2.route
+done
+```
 
 A layout of the port's own for battles, which fills the lower screen (decision 3 in
 [docs/touch-ui-research.md](../docs/touch-ui-research.md)), can be drawn as the map is: a list of its own, with `NULL` for the
-packets, in one layer for what stays and one for what moves. The game's own windows then have to go. A third layer that
-takes their packets and is never shown does that (`PSYZ_3DS_LAYERS`).
+packets, in one layer for what stays and one for what moves.
 
 What each function of the game that this hooks into does, from its code, to be checked in the running game:
 
@@ -513,7 +531,20 @@ What each function of the game that this hooks into does, from its code, to be c
 | `func_80099180` (field) | Reads the pad once for each picture of the field |
 | `opHandler_PREMAPJUMP` (field) | Notes an exit that a script makes among the room's own, with a point and the room behind it |
 | `func_801F6324` (menumain) | Finds the name of a place by its number, in the table at `D_801F8BB8` |
-| `func_800D60F4` (battle) | Draws the battle's windows, from the nine slots at `D_80102E78` |
+| `func_800D5E48` (battle) | Updates the battle's windows at each vblank: the nine slots at `D_80102E78`, one function each |
+| `func_800D60F4` (battle) | Draws them: each slot has a function for that too |
+| `func_800CF630` (battle) | Draws the list with the windows and the two hands over the picture of the fight |
+| `func_800D0760` (battle) | Puts one of the two hands somewhere, or both away |
+| `func_800D475C` (battle) | Slot 4: the commands of the member whose turn it is, whose state is at `D_80103308`. In state 7 it waits for a command, in 11 for how often to use it |
+| `func_800D90B4` (battle) | Slot 2: a list of magic, items, Guardian Forces or a limit break's choices, from `D_801032A0`. State 4 is the list, 9 the target |
+| `func_800D72C8` (battle) | Slot 2 for Draw: 3 is the target, 14 the spells, 23 whether to stock or cast, 28 the cast spell's target |
+| `func_800D636C` (battle) | Slot 2 for a command that only needs a target |
+| `func_800E0BB0` (battle) | Slot 2 for Slot: another spell, or cast this one |
+| `func_800DB280` (battle) | Chooses a target, from the names in `D_801030F0`. Its state is at `D_80103248`: who it is, as a bit, at `0x0C` |
+| `func_800CFFC4` (battle) | Reads the pad for the battle at each vblank, and then updates the windows |
+| `func_800D0FB0` and `func_800D0B24` (battle) | Begin and end the battle's windows |
+| `func_800B8F98` (battle) | Fades the fight's picture to black |
+| `startBattleResults` and `updateResults` | Begin and run the screens with what a battle has brought. Cross goes on |
 | `func_8009D3F4` (world map) | Leaves the world map for the main menu |
 | `RunMenu`, `0x8003646C` | Opens the menu with the number it is given, and returns once it is closed. 0 is the main menu |
 | `func_801F1584` (menumain) | Reads the pad once for each picture, for all the menu's screens, then updates those that are open |

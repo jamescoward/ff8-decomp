@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
- * What the 3DS shows on its lower screen in a room, for tests on the host, which has no such screen (port_layer_begin,
- * port_mem.h). Each layer is drawn into the video memory for a moment, read back, and what was there is put back. That is
+ * What the 3DS shows on its lower screen in a room or a battle, for tests on the host, which has no such screen
+ * (port_layer_begin, port_mem.h). Each layer is drawn into the video memory for a moment, read back, and what was there is put back. That is
  * slow, so nothing is drawn before somebody asks for a picture. Packets that the game itself draws stay in its picture.
  */
 #include <stdlib.h>
@@ -10,16 +10,24 @@
 
 #include "../runtime.h"
 
-#define EMPTY 0x7C1F /* a pixel that no layer has, in a colour the game doesn't use */
+#define DRAWN 0x8000 /* the bit that the GPU is told to set in what it draws, and that an empty layer hasn't */
 
 static unsigned short layers[PORT_LAYER_COUNT][PORT_BOTTOM_STRIP * PORT_BOTTOM_W];
 static unsigned short behind[PORT_BOTTOM_STRIP * PORT_BOTTOM_W];
 static int wanted, open_layer;
+static DRAWENV before;
 
 static RECT screen(void) {
     RECT r;
     setRECT(&r, 0, 0, PORT_BOTTOM_W, PORT_BOTTOM_STRIP); /* the game keeps palettes from line 224 on */
     return r;
+}
+
+/* What is see-through mixes with black in a layer, as on the 3DS. */
+static void mark_drawn(int on) {
+    DR_STP mark;
+    SetDrawStp(&mark, on);
+    DrawPrim(&mark);
 }
 
 int plat_layer_begin(int layer, const void *from, const void *to) {
@@ -29,18 +37,27 @@ int plat_layer_begin(int layer, const void *from, const void *to) {
         return -1;
     }
     open_layer = layer;
+    GetDrawEnv(&before);
     StoreImage(&all, (u_long *)behind);
-    ClearImage(&all, 248, 0, 248);
+    ClearImage(&all, 0, 0, 0);
     SetDefDrawEnv(&env, 0, 0, PORT_BOTTOM_W, PORT_BOTTOM_STRIP);
     env.dtd = 0;
     PutDrawEnv(&env);
+    mark_drawn(1);
     return 0;
 }
 
 void plat_layer_end(void) {
     RECT all = screen();
+    mark_drawn(0);
     StoreImage(&all, (u_long *)layers[open_layer]);
     LoadImage(&all, (u_long *)behind);
+    before.isbg = 0; /* the battle draws a layer in the middle of its picture, and goes on with that */
+    PutDrawEnv(&before);
+}
+
+int plat_layer_there(void) {
+    return wanted;
 }
 
 void plat_layer_again(int layer) {
@@ -62,9 +79,9 @@ unsigned char *plat_lower_picture(void) {
     for (y = 0; rgb && y < PORT_BOTTOM_H; y++) {
         for (x = 0; x < PORT_BOTTOM_W; x++) {
             unsigned short c = 0;
-            for (i = 0; port_map_shows() && y < PORT_BOTTOM_STRIP && i < PORT_LAYER_COUNT; i++) {
+            for (i = 0; (port_map_shows() || port_battle_shows()) && y < PORT_BOTTOM_STRIP && i < PORT_LAYER_COUNT; i++) {
                 const unsigned short above = layers[i][y * PORT_BOTTOM_W + x];
-                c = (above & 0x7FFF) != EMPTY ? above : c;
+                c = above & DRAWN ? above : c;
             }
             for (button = 0; button < PORT_BUTTON_COUNT; button++) {
                 left = port_bottom_button_x(button, &width);

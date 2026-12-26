@@ -3,7 +3,7 @@
 """Play the game on the host program from a route: a list of things to do, each a line.
 
     play.py --disc DISC [--out DIR] [--card DIR] [--scenario FILE] [--states FILE] [--real-time] [--program FILE]
-            [--psxrel FILE] ROUTE...
+            [--psxrel FILE] [--battles-by-touch] ROUTE...
     play.py --disc DISC [--out DIR] [--card DIR] [--scenario FILE] --azahar ROUTE...
     play.py --disc DISC.cue [--out DIR] [--card DIR] [--states FILE] --emulator ROUTE...
 
@@ -32,6 +32,16 @@ The lines:
                         that, and fail when it ends differently. Frames of its main moments go to DIR
     cards random N [SEED]
                         touch at random N times in games of cards, as somebody would who doesn't know them
+    battle ORDER...     from the start of a battle, win it with the stylus alone, as its windows on the lower screen allow:
+                        these orders in turn, whoever is ready, and an attack from who can't: attack, magic, gf, item,
+                        draw (to stock), cast (a drawn spell), limit. Fails when the game was given anything else. Its
+                        windows go to DIR
+    battle mixed ORDER...
+                        the same with the d-pad and Cross for about half of it
+    battle flee         escape by touch
+    battle late         touch windows a little after they have closed or turned to another member, which must do nothing
+    battle random N [SEED]
+                        touch at random N times, and fail on an order that no touch was for
     choose ROW N        pick that row of a menu in the talk, counted from 0, and go through talk before and after it:
                         ROW times Down and then Cross, N times over, or until the field or the mode changes
     digits VARIABLE     answer three questions for a number's digits, the ones first, with a byte variable of the
@@ -71,6 +81,7 @@ as fast as it can without --real-time. --azahar plays the 3DS program instead, i
 --emulator plays the PS1 game itself, in PCSX-Redux (bash tools/emu/setup.sh), to see whether the port does the
 same. Its memory card is DIR/card.mcd, with --card's saves on it, and its saves are in DIR/bu00 at the end.
 --scenario FILE starts in that fixture (port/scenarios/) in place of the intro.
+--battles-by-touch gives all orders in the routes' battles with the stylus, as the line "battle" does, and nothing else.
 --states FILE writes down g_gameState after each line, for play_compare.py.
 Exits with 1 when a line fails or the program stops.
 """
@@ -98,6 +109,7 @@ BUTTONS = {"l2": 0x1, "r2": 0x2, "l1": 0x4, "r1": 0x8, "triangle": 0x10, "circle
            "left": 0x8000, "none": 0}
 WAYS = [("up", 90), ("up+right", 45), ("right", 0), ("down+right", -45), ("down", -90), ("down+left", -135),
         ("left", 180), ("up+left", 135)]
+GF_FIRST = ["gf", "gf", "draw", "gf", "magic", "attack", "gf", "item"]  # orders for the battles of a route by touch
 CODE_BUTTONS = [0x20, 0x40, 0x80, 0x10, 0x30, 0x50]  # for 1 to 6
 MODES = {"field": 1, "world": 2, "battle": 3, "results": 5, "menu": 6, "script-menu": 10, "cards": 8}
 
@@ -212,6 +224,7 @@ class Game:
         self.answer()
         if args.emulator:
             self.run(1200)  # the console's start takes that much longer than the port's
+        self.by_touch = args.battles_by_touch
         self.states = open(args.states, "w") if args.states else None
 
     def start_host(self, args):
@@ -814,6 +827,12 @@ def wander(game, vblanks, seed):
 
 
 def fight(game, times, other="none", flee=False):
+    if game.by_touch:
+        import play_battle
+        by = play_battle.Battle(game, Stop, photos=False)
+        if by.fight(["attack"] if other == "none" else GF_FIRST, flee) == GAME_OVER:
+            raise Lost("the party lost the battle")
+        return
     begun = False  # until then, the last battle's result is still there
     for i in range(times):
         over = game.read(game.at["g_battleConfig"] + BATTLE_RESULT, "B")[0] == GAME_OVER
@@ -905,6 +924,9 @@ def do(game, line):
         game.await_("the mode", game.mode, MODES["field"], 600)
         if aim not in (None, end):
             raise Stop("the game was %s, not %s" % (end, aim))
+    elif name == "battle":
+        import play_battle
+        play_battle.play(game, words, Stop)
     elif name == "choose":
         before = game.mode(), field
         for _ in range(n[1]):
@@ -1053,6 +1075,7 @@ def main():
     ap.add_argument("--states")
     ap.add_argument("--scenario")
     ap.add_argument("--real-time", action="store_true")
+    ap.add_argument("--battles-by-touch", action="store_true")
     ap.add_argument("--azahar", action="store_true")
     ap.add_argument("--emulator", action="store_true")
     ap.add_argument("--program", default="build/port/host/ff8")

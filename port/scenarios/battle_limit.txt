@@ -1,0 +1,8 @@
+# Everybody has 1 HP, so limit breaks come often: Renzokuken, and Quistis's Blue Magic with its list.
+kind=battle
+battle=48
+buffer=1
+kit=2
+party1=1
+party2=3
+seed=1

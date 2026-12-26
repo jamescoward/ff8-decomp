@@ -1,0 +1,9 @@
+# A strong party against two monsters, with the ATB on Wait.
+kind=battle
+battle=48
+buffer=1
+kit=3
+party1=3
+party2=5
+atb_wait=1
+seed=1

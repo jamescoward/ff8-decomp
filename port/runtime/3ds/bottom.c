@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
  * The lower screen while the game runs (port/runtime/touch.c, docs/touch-ui-research.md): the port's own buttons at
- * the foot, and above them the game's menu when it is open, the room's map while the player walks, or else nothing.
+ * the foot, and above them the game's menu when it is open, the room's map while the player walks, a battle's windows, or
+ * else nothing.
  * PSY-Z draws those (Psyz_3dsSetLowerScreen, Psyz_3dsShowLayer). The log and the statistics are written to memory all
  * the time, and copied to the screen while the Log button has them open.
  */
@@ -83,7 +84,18 @@ static void draw_arrow(int button) {
 
 static void draw_strip(void) {
     memset(strip, 0, sizeof strip);
-    if (port_bottom.menu && !port_bottom.log) {
+    if (port_battle_shows()) {
+        if (port_bottom.back) {
+            draw_button(PORT_BUTTON_BACK, "Back", 2);
+        }
+        if (port_bottom.next) {
+            draw_button(PORT_BUTTON_NEXT, "Next", 1);
+        }
+        if (port_bottom.escape) {
+            draw_button(PORT_BUTTON_ESCAPE, "Escape", 1);
+        }
+    }
+    if (port_bottom.menu && !port_bottom.log && !port_bottom.results) {
         draw_button(PORT_BUTTON_BACK, "Back", 2);
         if (port_bottom.sides) {
             draw_arrow(PORT_BUTTON_L);
@@ -134,7 +146,7 @@ void plat_bottom_changed(void) {
                            : port_bottom.menu ? PSYZ_3DS_LOWER_DISPLAY
                                               : PSYZ_3DS_LOWER_PANEL);
     for (layer = 0; layer < PORT_LAYER_COUNT; layer++) {
-        Psyz_3dsShowLayer(layer, port_map_shows(), 0, 0);
+        Psyz_3dsShowLayer(layer, port_map_shows() || port_battle_shows(), 0, 0);
     }
     Psyz_3dsHoldUpperScreen(port_bottom.still);
 }
@@ -149,6 +161,10 @@ void plat_layer_end(void) {
 
 void plat_layer_again(int layer) {
     Psyz_3dsRedrawLayer(layer);
+}
+
+int plat_layer_there(void) {
+    return log_pixels != NULL;
 }
 
 unsigned char *plat_lower_picture(void) {
