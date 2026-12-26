@@ -433,6 +433,18 @@ below, as it is small and helps testing too: after a crash on the console little
 - Write in the background, so that walking into a room doesn't stutter, and never leave half a file behind.
 - It can be switched off, and is off in the comparisons with the PS1.
 
+So far (26 December 2026): built, but for its switch, which comes with the Extras page ("Autosaves" in `port/README.md`). What came
+out of the questions above:
+
+- A save has all of `g_gameState`. That includes a running countdown and where it shows. It doesn't have the music, the sounds that
+  scripts have loaded, where people stand, or how far a script has got.
+- So what is saved is the state from the room's door, before its scripts run, and it is written once the player can walk. Loading
+  it walks through that door again, and a scene that plays there plays again. The sound and the mode the player came from are kept beside it.
+- From NEW GAME to the night of the ball that made 94 autosaves in 54 rooms. All were loaded and played on from, twelve of them
+  as far as the next real save. In the game's own state only the clock and a few moving things differed from the run that made them.
+- Nothing is saved in 19 rooms, because the player is never free there: 74, 90, 177, 178, 180, 181, 220, 221, 223, 229, 234, 235, 260,
+  261, 262, 311, 313, 314 and 324. Nor with less than two minutes left in the Fire Cavern and at Dollet.
+
 Smoother battles come after the touch menus (the owner, on 24 December 2026). Battles draw 15 pictures a second,
 as on the PS1, and use 12 to 14 of their 67 ms on the console. The first goal is 30, as an experiment that can be
 switched off:
