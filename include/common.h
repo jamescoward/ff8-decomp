@@ -58,6 +58,14 @@ typedef union {
  * RAM addresses (0x80xxxxxx) are negative as s32. */
 #define PSX_IS_PTR(v) ((s32)(v) < 0)
 
+/* An address as a number, with its top bit cleared. The same RAM answers there on the PS1, and some scripts use that
+ * bit as a mark. PSX_IS_KUSEG tells a marked address from a plain one or 0, PSX_KUSEG_ADDR gives the address to
+ * use, and PSX_KUSEG_AS is for an address computed from one that has the mark or not, as @p from does. */
+#define PSX_KUSEG(v) ((v) & ~0x80000000)
+#define PSX_IS_KUSEG(v) ((v) > 0)
+#define PSX_KUSEG_ADDR(v) (v)
+#define PSX_KUSEG_AS(v, from) (v)
+
 /* The body of a loop that waits for an interrupt handler to change a variable. The port has no
  * interrupts, so it runs the handlers here. */
 #define PSX_WAIT_INTERRUPT()
