@@ -173,6 +173,26 @@ int port_touch_place_pressed(void);
 /* Whether a swipe turns pages now, and whether the buttons for the rules and for placing a card show. */
 void port_touch_cards_can(int turn, int rules, int place);
 
+/* Two pictures over the lower screen, for what the game's own functions draw there (3ds/bottom.c). Between the first and
+ * port_layer_end, a layer takes the packets at from and up to to out of the display lists that are drawn, or, with NULL,
+ * everything that port_layer_draw draws. It is only drawn when that isn't what it shows already. port_layer_begin returns
+ * -1 when there is no lower screen: then everything stays in the PS1's picture. */
+enum { PORT_LAYER_STILL, PORT_LAYER_MOVING, PORT_LAYER_COUNT };
+int port_layer_begin(int layer, const void *from, const void *to);
+void port_layer_draw(void *list);
+void port_layer_end(void);
+
+/* The room's map on the lower screen (port_field_map.h, touch.c). The field's loop calls the first once for each
+ * picture, with whether the player can walk, and whether there is no room to show, as in a movie. It returns 1 when
+ * the map is to be drawn, and sets again when that means all of it. The loop calls the second when it is over, with
+ * whether another room follows, and the third to know if Menu was touched, which opens the menu as Circle does. The
+ * place's name is in the game's letters. */
+int port_field_shown(int room, int walks, int no_room, int *again);
+void port_field_left(int room_follows);
+int port_touch_menu_button(void);
+extern int port_map_show_exits;
+unsigned char *port_place_name(int place);
+
 /* The buttons below the menu, which the game draws (port_touch_strip.h) into rows of this size. The first returns them, or
  * NULL when nobody needs them, and where their pixels go. The second says that those are there. */
 enum { PORT_STRIP_W = 320, PORT_STRIP_H = 24, PORT_STRIP_ROWS = 6 };

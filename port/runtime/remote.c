@@ -9,6 +9,8 @@
  *   touch X Y        hold the stylus at that pixel of the lower screen, 320 by 240; -1 -1 lifts it
  *   hand             say "hand X Y", where the menu's hand points (touch_menu.c)
  *   read ADDR LEN    say LEN bytes of the PS1's main RAM at ADDR, in hexadecimal on one line
+ *   lower            the same for the lower screen's map, as the 3DS would show it. The first time there is none yet:
+ *                    from then on it is drawn, a few pictures later
  *   frame            say "frame WIDTH HEIGHT", and then the frame shown, 3 bytes for each pixel
  *
  * The end of the link ends the program with status 0.
@@ -59,9 +61,9 @@ static void send_ram(unsigned int addr, unsigned int len) {
     link->send(text, n);
 }
 
-static void send_frame(void) {
-    int w = 0, h = 0;
-    unsigned char *rgb = Psyz_VideoAllocCapturedFrame(&w, &h);
+static void send_frame(int lower) {
+    int w = PORT_BOTTOM_W, h = PORT_BOTTOM_H;
+    unsigned char *rgb = lower ? plat_lower_picture() : Psyz_VideoAllocCapturedFrame(&w, &h);
     char text[32];
     snprintf(text, sizeof text, "frame %d %d\n", rgb ? w : 0, rgb ? h : 0);
     say(text);
@@ -94,7 +96,9 @@ static void take_orders(void) {
             snprintf(line, sizeof line, "hand %d %d\n", x, y);
             say(line);
         } else if (port_strcmp(line, "frame") == 0) {
-            send_frame();
+            send_frame(0);
+        } else if (port_strcmp(line, "lower") == 0) {
+            send_frame(1);
         } else {
             port_fatal("remote: can't use %s", line);
         }

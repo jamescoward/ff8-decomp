@@ -2,7 +2,8 @@
 /*
  * The lower screen's touch (docs/touch-ui-research.md): what the stylus does with the port's own buttons at the
  * foot of the screen, and with the game's picture above them, which the game asks for itself
- * (port_touch_picture and port_touch_back, port_mem.h). The platform draws the screen (3ds/bottom.c).
+ * (port_touch_picture and port_touch_back, port_mem.h). Also when the room's map shows (port_field_map.h). The platform
+ * draws the screen (3ds/bottom.c).
  *
  * A tap counts when the stylus is lifted where it still is on the same thing.
  */
@@ -27,13 +28,15 @@ static int down, began, at_x, at_y;
 static int from_x, from_y;
 static int tapped, tap_age, back, side, swiped;
 
+static int menu, menu_age;    /* Menu was touched */
+
 static int cards_turn, cards_waits, rules, place, button; /* in Triple Triad */
 
 /* So many pixels to one side, and at most half as many up or down, turn a page. */
 #define SWIPE 48
 
 int port_bottom_button_x(int button, int *width) {
-    static const short place[PORT_BUTTON_COUNT][2] = {{4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {264, 52}};
+    static const short place[PORT_BUTTON_COUNT][2] = {{4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {4, 96}, {264, 52}};
     *width = place[button][1];
     return place[button][0];
 }
@@ -51,6 +54,7 @@ static const PortStripButton strip_buttons[] = {
     {2, 264, 4, 52, 18, "Close", BRIGHT, 0}, {3, 264, 4, 52, 18, "Close", PRESSED, 1},
     {4, 108, 1, 96, 22, "Rules", BRIGHT, 0}, {5, 108, 1, 96, 22, "Rules", PRESSED, 1},
     {4, 208, 1, 52, 22, "Place", BRIGHT, 0}, {5, 208, 1, 52, 22, "Place", PRESSED, 1},
+    {4, 4, 1, 96, 22, "Menu", BRIGHT, 0},    {5, 4, 1, 96, 22, "Menu", PRESSED, 1},
 };
 static unsigned short strip_pixels[PORT_STRIP_ROWS * PORT_STRIP_H * PORT_STRIP_W];
 
@@ -66,13 +70,17 @@ void port_strip_drawn(void) {
 }
 
 const unsigned short *port_bottom_strip(int button) {
-    const int row = (button == PORT_BUTTON_RULES || button == PORT_BUTTON_PLACE ? 4 : port_bottom.log ? 2 : 0) + (port_bottom.pressed == button);
+    const int others = button == PORT_BUTTON_RULES || button == PORT_BUTTON_PLACE || button == PORT_BUTTON_MENU;
+    const int row = (others ? 4 : port_bottom.log ? 2 : 0) + (port_bottom.pressed == button);
     return port_bottom.styled ? strip_pixels + row * PORT_STRIP_H * PORT_STRIP_W : NULL;
 }
 
-static int shown(int button) {
+int port_button_shows(int button) {
     if (button == PORT_BUTTON_LOG) {
         return 1;
+    }
+    if (button == PORT_BUTTON_MENU) {
+        return port_map_shows();
     }
     return port_bottom.menu && !port_bottom.log &&
            (button == PORT_BUTTON_BACK || (button == PORT_BUTTON_RULES   ? port_bottom.rules
@@ -87,7 +95,7 @@ static int find(int x, int y) {
     }
     for (i = 0; i < PORT_BUTTON_COUNT; i++) {
         int width, left = port_bottom_button_x(i, &width);
-        if (shown(i) && x >= left && x < left + width) {
+        if (port_button_shows(i) && x >= left && x < left + width) {
             return BUTTONS + i;
         }
     }
@@ -99,7 +107,7 @@ static int can_swipe(void) {
 }
 
 void port_touch_vsync(int held, int x, int y) {
-    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Place", "Log"};
+    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Place", "Menu", "Log"};
     int target;
     if (!port_touch_on) {
         return;
@@ -108,6 +116,9 @@ void port_touch_vsync(int held, int x, int y) {
     port_remote_touch(&held, &x, &y);
     if (tapped && ++tap_age > STALE) {
         tapped = 0;
+    }
+    if (menu && ++menu_age > STALE) {
+        menu = 0; /* the player couldn't open it just then */
     }
     if (held) {
         at_x = x;
@@ -138,6 +149,9 @@ void port_touch_vsync(int held, int x, int y) {
             rules = 0x0020; /* Circle */
         } else if (began == BUTTONS + PORT_BUTTON_PLACE) {
             place = 1;
+        } else if (began == BUTTONS + PORT_BUTTON_MENU) {
+            menu = 1;
+            menu_age = 0;
         } else if (began == BUTTONS + PORT_BUTTON_LOG) {
             port_bottom.log = !port_bottom.log;
         }
@@ -238,6 +252,71 @@ void port_touch_cards_can(int turn, int show_rules, int show_place) {
     cards_turn = turn;
     port_bottom.rules = show_rules;
     port_bottom.place = show_place;
+}
+
+int port_touch_menu_button(void) {
+    int pressed = menu;
+    menu = 0;
+    return pressed;
+}
+
+/* --- the room's map ------------------------------------------------------------------------------- */
+
+int port_map_show_exits = 1;
+static int map_room = -1, map_again;
+
+int port_map_shows(void) {
+    return port_bottom.field && !port_bottom.menu && !port_bottom.log;
+}
+
+void port_map_again(void) {
+    map_again = 1;
+}
+
+/* A room's map comes once the player has been free to walk there for so many pictures, half a second: a room often is
+ * free for a moment before its script begins a scene, and one that is only for a scene has no floor worth showing.
+ * Behind a door the last room's map stays until then, but no longer than two seconds. */
+#define WALKED 15
+#define WAITED 60
+
+/* Once it is there it stays while a scene plays, and goes for a movie, as it does for a battle and the world map. */
+int port_field_shown(int room, int walks, int no_room, int *again) {
+    static int new_room = -1, walked, waited;
+    if (!port_touch_on || no_room) {
+        port_bottom.field = 0;
+        return 0;
+    }
+    if (room != map_room) {
+        if (room != new_room) {
+            new_room = room;
+            walked = waited = 0;
+        }
+        walked = walks ? walked + 1 : 0;
+        if (walked < WALKED) {
+            port_bottom.field = port_bottom.field && ++waited < WAITED;
+            return 0;
+        }
+    }
+    *again = map_again || !port_bottom.field;
+    map_again = 0;
+    map_room = room;
+    new_room = -1;
+    port_bottom.field = 1;
+    return 1;
+}
+
+void port_field_left(int room_follows) {
+    if (!room_follows) {
+        port_bottom.field = 0;
+    }
+}
+
+int port_layer_begin(int layer, const void *from, const void *to) {
+    return port_touch_on ? plat_layer_begin(layer, from, to) : -1;
+}
+
+void port_layer_end(void) {
+    plat_layer_end();
 }
 
 /* All menus go to the lower screen: the main one, and naming, shops, saving at a save point, the title and the lessons. */

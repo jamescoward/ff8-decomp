@@ -322,3 +322,12 @@ src/tripletriad/be_object1.c |     PutDispEnv(&g_ttDispEnvs[g_drawBufferIndex]);
 src/tripletriad/be_object1b.c | if (g_padPressed[2] == 0) return 0;\n                func_800A2054(3); | if (g_padPressed[2] == 0 && !port_touch_waits()) return 0;\n                func_800A2054(3); | 1
 src/tripletriad/be_object3.c | g_padPressed[1]) != 0) { | g_padPressed[1]) != 0 || port_touch_waits()) { | 2
 src/tripletriad/be_object3.c | if (g_padPressed[2] == 0) {\n                        return 0; | if (g_padPressed[2] == 0 && !port_touch_waits()) {\n                        return 0; | 1
+
+# The room's map on the lower screen (port/include/port_field_map.h): after each picture of the field's loop,
+# func_80099348, and when it is over. Menu, below the map, is a press of Circle. The buttons are drawn as in
+# saveAndClearFramebuffer, but in the first room already, while both of its pictures are black.
+src/field/fe_object1.c | void func_80099348(void) {\n | #include "port_field_map.h"\n#include "port_touch_strip.h"\n\nvoid func_80099348(void) {\n | 1
+src/field/fe_object1.c |         ClearImage(&g_drawEnvs[1].clip, 0, 0, 0);\n    } else {\n        g_fieldContext.unk1A5 = 0;\n |         ClearImage(&g_drawEnvs[1].clip, 0, 0, 0);\n        port_touch_strip();\n    } else {\n        g_fieldContext.unk1A5 = 0;\n | 1
+src/field/fe_object1.c | if ((g_fieldContext.unk150 & 0x20) && func_800BE274() == 0 | if (((g_fieldContext.unk150 & 0x20) || port_touch_menu_button()) && func_800BE274() == 0 | 1
+src/field/fe_object1.c |             DrawOTag(&D_800C71E0->ot[0xFFF]);\n        }\n |             DrawOTag(&D_800C71E0->ot[0xFFF]);\n        }\n        port_field_map();\n | 1
+src/field/fe_object1.c |         func_80099348();\n        DrawSyncCallback(0);\n |         func_80099348();\n        port_field_left(g_fieldContext.mode == FIELD_MODE_FIELD || g_fieldContext.mode == FIELD_MODE_MENU);\n        DrawSyncCallback(0);\n | 1

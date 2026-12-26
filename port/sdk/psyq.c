@@ -220,6 +220,11 @@ void *port_list_memory(void **kept, unsigned int size) {
     return *kept;
 }
 
+/* port_mem.h */
+void port_layer_draw(void *list) {
+    DrawOTag(list);
+}
+
 void SetDrawStp(DR_STP *p, int pbw) {
     setlen(p, 2);
     p->code[0] = pbw ? 0xE6000001 : 0xE6000000;

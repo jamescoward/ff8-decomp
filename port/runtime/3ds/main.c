@@ -260,6 +260,7 @@ int main(int argc, char **argv) {
     }
     port_disc_insert(disc);
     psx_load_main();
+    port_places_load();
     give_psyz_the_reverb_presets();
     port_gpu_start();
     Psyz_SetVSyncCb(on_vsync);
