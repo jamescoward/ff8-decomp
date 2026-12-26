@@ -1367,11 +1367,12 @@ def do(game, line):
             if game.field() != field:  # the last press of the battle's results was enough
                 return
         game.straight(*game.place(actor), 5)
-        left = math.inf
-        while game.field() == field and math.dist(game.place(actor), game.place()) < left - 1:  # face them, close by
+        left, still = math.inf, 0
+        while game.field() == field and still < 3:  # small steps, to end up close by and facing them
             (x, y), (u, v) = game.place(actor), game.place()
+            still = 0 if math.dist((x, y), (u, v)) < left - 0.5 else still + 1
             left = math.dist((x, y), (u, v))
-            game.hold(game.way(x - u, y - v), 6)
+            game.hold(game.way(x - u, y - v) | BUTTONS["triangle"], 2)
         tap(game, BUTTONS["cross"], 1)
     elif name == "exit":
         lines = [p for f, p in game.exits() if f == n[0]]
