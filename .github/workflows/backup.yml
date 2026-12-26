@@ -1,0 +1,57 @@
+name: Backup
+
+# Saves both repositories, with all their branches and history, to private storage once a week. The
+# files hold only what is in git, nothing from the disc. Restore one with: git clone --mirror FILE
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+
+jobs:
+  backup:
+    name: Save both repositories
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # A key of its own, which reaches only the backup bucket.
+      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      BUCKET: ${{ secrets.BACKUP_BUCKET }}
+    steps:
+      - name: Bundle
+        run: |
+          day=$(date -u +%Y-%m-%d)
+          mkdir out check
+          for repo in ff8-decomp psyz; do
+            git clone -q --mirror "https://github.com/jamescoward/$repo.git" "$repo.git"
+            git -C "$repo.git" bundle create "$PWD/out/$repo-$day.bundle" --all
+          done
+          ls -l out
+
+      - name: Save, and read back
+        run: |
+          : "${BUCKET:?set the secret BACKUP_BUCKET}"
+          # The disc's bucket is in R2's EU jurisdiction, which has an address of its own. The backup
+          # bucket may be outside it.
+          if ! aws s3 ls --endpoint-url "$ENDPOINT" "s3://$BUCKET" > /dev/null 2>&1; then
+            ENDPOINT=${ENDPOINT/.eu.r2./.r2.}
+          fi
+          for file in out/*.bundle; do
+            name=$(basename "$file")
+            aws s3 cp --only-show-errors --endpoint-url "$ENDPOINT" "$file" "s3://$BUCKET/$name"
+            aws s3 cp --only-show-errors --endpoint-url "$ENDPOINT" "s3://$BUCKET/$name" "check/$name"
+            cmp "$file" "check/$name"
+            git clone -q --mirror "check/$name" "check/$name.git"
+            git -C "check/$name.git" fsck --connectivity-only
+          done
