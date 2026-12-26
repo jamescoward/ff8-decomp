@@ -48,6 +48,17 @@ differently.
   functions and most small effect functions matched at a few cents each.
 - What counts is cost per match, not cost per attempt.
 
+## Comparing a port with the original
+
+- "It's only random" has to be shown. Give both sides the same seed at the same moment, log who calls `rand`, and compare
+  the lists. Shiva's ice shards looked like chance. The lists agreed for 2,536 calls and then parted, at a real fault.
+- The same goes for a camera or an enemy's choice. Give both sides the same history first, such as how often each fighter has
+  acted. Then what still differs is a fault. The camera after Shiva agreed as soon as the enemy had attacked as often.
+- Memory that a program doesn't set is part of what it does. Where the original clears memory "up to the stack pointer",
+  measure where that is, and don't stop at a round number.
+- A check that skips a case can hide a mistake. When a tool learns to look at something it skipped, run it again on what
+  had passed.
+
 ## Quota
 
 - Set a daily budget per lane. The weekly allowance ran out early because one lane (the core
