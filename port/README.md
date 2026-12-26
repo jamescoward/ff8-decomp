@@ -633,6 +633,7 @@ python3 port/tools/autosave_plug.py
 python3 port/tools/play.py --disc DISC.cue --autosave-from build/port/played/autosaves/NAME.sav port/scenarios/autosave_touch.route
 ```
 
+`same_ram.py --other CHECKOUT` compares the memory of two builds in the same fixtures, such as `main`'s and a branch's.
 `autosave_plug.py` ends the writing thousands of times at random moments, and fills the disk. The last loads one by touch.
 
 ### Running it in the emulator

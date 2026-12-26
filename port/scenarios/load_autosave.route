@@ -7,4 +7,3 @@ tap cross
 wait 60
 tap cross
 wait 400
-mode field
