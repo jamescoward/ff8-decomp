@@ -616,7 +616,8 @@ class Game:
             u, v = self.place()
             try:
                 a, b = self.path(x, y)[0]
-                self.hold(self.way(a - u, b - v), 2)
+                # Somebody may stand right in front of the player, so later the other ways too.
+                self.hold(self.way(a - u, b - v) if tries < 60 else buttons(WAYS[tries // 10 % 4 * 2][0]), 2)
             except Stop:
                 if tries == 239:
                     raise
@@ -624,6 +625,8 @@ class Game:
                 continue
             if self.field() != field or self.fighting() or math.dist((u, v), self.place()) > 4:
                 break
+        else:
+            raise Stop("the player can't move in field %d" % field)
         # The second time round the corners that the player got caught on, and the third past somebody in the way.
         for near, skip in ((70, False), (20, False), (70, True)):
             if self.field() != field or self.fighting():
@@ -631,8 +634,6 @@ class Game:
             way = self.path(x, y)
             for i, point in enumerate(way):
                 free = self.straight(*point, 35 if i == len(way) - 1 else near)
-                if not free and i == 0:
-                    raise Stop("the player can't move in field %d" % field)
                 if not free or self.field() != field or self.fighting():
                     return
                 if not skip and math.dist(self.place(), point) > 100:
