@@ -296,6 +296,9 @@ Decided by the owner on 24 December 2026:
    card is played where it is let go over a free square, and goes back to the hand anywhere else. So a player who wants to think
    holds the card over the board, or taps another one first. A second tap on the card, or a touch that began before the player's
    turn, plays nothing. The buttons stay exactly as in the original (decided by the owner on 26 December 2026).
+   For comparison there is a second way behind a switch, off by default (L in the start menu): the card only lies on the square, a
+   little larger, and can be moved, swapped or taken back, until it is tapped again or Place is touched. A places it too,
+   B takes it back, and the d-pad goes on with the game's own pointer from there. It doesn't show which cards would turn.
 
 ## What is built
 

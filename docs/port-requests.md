@@ -312,6 +312,11 @@ compared; the port copies whatever its own stack holds. The world map does it tw
 `D_800C9748`, and `func_800B881C` (`src/world/we_object7.c`) copies a struct whose last byte
 nothing set into `D_800DC9B8` and `D_800DCAC8`.
 
+Back in the field after a game of Triple Triad, `ram_compare.py --frame 4500 port/scenarios/cards.txt` finds 54 bytes in 26
+ranges that `cards.ram_diff.txt` doesn't list, since that file is for frame 1800. Ten ranges are the clocks that
+`field.ram_diff.txt` lists for this room. The other 16, two bytes each from `0x8013031E` to `0x80152D86`, look like the halfword
+above: they lie 8 bytes apart in the models' data, and again 0x98 further on, in the copies. Each one's origin was not traced.
+
 None of the values `func_801E5928` leaves unset reaches the screen or the save. Only `func_801E5D28` reads
 them: `unkE`, `unk10`, `unk12` and `unk9` for types 0 and 1 alone (Squall and Zell, whose cases set all
 four), and `unk18` times a column that is always 0 for Rinoa's type 2.

@@ -15,6 +15,7 @@
 #define STALE 10
 
 int port_touch_on = 1;
+int port_cards_confirm;
 PortBottom port_bottom;
 
 enum { NOTHING, PICTURE, BUTTONS }; /* then the button's number */
@@ -26,13 +27,13 @@ static int down, began, at_x, at_y;
 static int from_x, from_y;
 static int tapped, tap_age, back, side, swiped;
 
-static int cards_turn, cards_waits, rules, button; /* in Triple Triad */
+static int cards_turn, cards_waits, rules, place, button; /* in Triple Triad */
 
 /* So many pixels to one side, and at most half as many up or down, turn a page. */
 #define SWIPE 48
 
 int port_bottom_button_x(int button, int *width) {
-    static const short place[PORT_BUTTON_COUNT][2] = {{4, 96}, {108, 44}, {160, 44}, {108, 96}, {264, 52}};
+    static const short place[PORT_BUTTON_COUNT][2] = {{4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {264, 52}};
     *width = place[button][1];
     return place[button][0];
 }
@@ -49,6 +50,7 @@ static const PortStripButton strip_buttons[] = {
     {1, 160, 1, 44, 22, "", PRESSED, 1},    {1, 264, 4, 52, 18, "Log", BRIGHT, 1},
     {2, 264, 4, 52, 18, "Close", BRIGHT, 0}, {3, 264, 4, 52, 18, "Close", PRESSED, 1},
     {4, 108, 1, 96, 22, "Rules", BRIGHT, 0}, {5, 108, 1, 96, 22, "Rules", PRESSED, 1},
+    {4, 208, 1, 52, 22, "Place", BRIGHT, 0}, {5, 208, 1, 52, 22, "Place", PRESSED, 1},
 };
 static unsigned short strip_pixels[PORT_STRIP_ROWS * PORT_STRIP_H * PORT_STRIP_W];
 
@@ -64,7 +66,7 @@ void port_strip_drawn(void) {
 }
 
 const unsigned short *port_bottom_strip(int button) {
-    const int row = (button == PORT_BUTTON_RULES ? 4 : port_bottom.log ? 2 : 0) + (port_bottom.pressed == button);
+    const int row = (button == PORT_BUTTON_RULES || button == PORT_BUTTON_PLACE ? 4 : port_bottom.log ? 2 : 0) + (port_bottom.pressed == button);
     return port_bottom.styled ? strip_pixels + row * PORT_STRIP_H * PORT_STRIP_W : NULL;
 }
 
@@ -73,7 +75,9 @@ static int shown(int button) {
         return 1;
     }
     return port_bottom.menu && !port_bottom.log &&
-           (button == PORT_BUTTON_BACK || (button == PORT_BUTTON_RULES ? port_bottom.rules : port_bottom.sides));
+           (button == PORT_BUTTON_BACK || (button == PORT_BUTTON_RULES   ? port_bottom.rules
+                                         : button == PORT_BUTTON_PLACE ? port_bottom.place
+                                                                       : port_bottom.sides));
 }
 
 static int find(int x, int y) {
@@ -95,7 +99,7 @@ static int can_swipe(void) {
 }
 
 void port_touch_vsync(int held, int x, int y) {
-    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Log"};
+    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Place", "Log"};
     int target;
     if (!port_touch_on) {
         return;
@@ -132,6 +136,8 @@ void port_touch_vsync(int held, int x, int y) {
             side = 0x0008; /* R1 */
         } else if (began == BUTTONS + PORT_BUTTON_RULES) {
             rules = 0x0020; /* Circle */
+        } else if (began == BUTTONS + PORT_BUTTON_PLACE) {
+            place = 1;
         } else if (began == BUTTONS + PORT_BUTTON_LOG) {
             port_bottom.log = !port_bottom.log;
         }
@@ -218,9 +224,20 @@ int port_touch_rules(void) {
     return pressed;
 }
 
-void port_touch_cards_can(int turn, int show_rules) {
+int port_touch_confirm(void) {
+    return port_cards_confirm || port_scenario.card_confirm == 1;
+}
+
+int port_touch_place_pressed(void) {
+    int pressed = place;
+    place = 0;
+    return pressed;
+}
+
+void port_touch_cards_can(int turn, int show_rules, int show_place) {
     cards_turn = turn;
     port_bottom.rules = show_rules;
+    port_bottom.place = show_place;
 }
 
 /* All menus go to the lower screen: the main one, and naming, shops, saving at a save point, the title and the lessons. */
@@ -249,8 +266,8 @@ void port_cards_open(void) {
 void port_menu_close(void) {
     if (port_bottom.menu) {
         port_bottom.still = port_bottom.menu = 0;
-        port_bottom.sides = port_bottom.cards = port_bottom.rules = 0;
-        tapped = back = side = swiped = rules = button = 0;
+        port_bottom.sides = port_bottom.cards = port_bottom.rules = port_bottom.place = 0;
+        tapped = back = side = swiped = rules = place = button = 0;
         began = NOTHING;
         plat_bottom_changed();
     }

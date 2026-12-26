@@ -1,0 +1,4 @@
+# Triple Triad with the second way to place a card: play.py --scenario port/scenarios/menu_cards_confirm.txt port/scenarios/cards_confirm.route
+# Cards are laid on squares, moved, swapped and taken back, and placed by a second tap, by Place and by A.
+cards confirm
+frame after

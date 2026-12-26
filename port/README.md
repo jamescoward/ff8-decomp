@@ -430,6 +430,9 @@ is touched as in the menus:
   Rules, beside Back, shows the game's own window with them, as X does. It is there only when the game would show it.
 - A card can also be dragged from the hand to its square. Dropped anywhere else, or on a card, it goes back. A dropped card
   is put down where it is, without its flight to the board. The rules, the opponent and the random numbers don't depend on that.
+- L in the start menu, or `card_confirm=1` in a fixture, has a card that is put on a square only lie there, a little larger. It
+  can be moved, swapped or taken back, until it is tapped again or Place, beside Rules, is touched. A second tap within half a
+  second doesn't count. A places it as well, and the d-pad goes on with the game's own pointer.
 - After the game a tap goes on, and picks the card to win or gives it back.
 - A touch on anything else does nothing, nor does one that begins while the opponent plays or cards move.
 

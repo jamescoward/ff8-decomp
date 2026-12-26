@@ -1,0 +1,11 @@
+# Like menu_cards.txt, with the second way to place a card: it lies on its square until it is confirmed.
+kind=field
+field=165
+seed=1
+x=-2765
+y=-5421
+triangle=212
+facing=192
+cards=3
+card_trade=1
+card_confirm=1

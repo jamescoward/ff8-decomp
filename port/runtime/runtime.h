@@ -245,6 +245,8 @@ void port_script_touch(int *held, int *x, int *y);
 
 /* 0: the PS1's one picture, on the upper screen, and the log on the lower one. Set before the game starts. */
 extern int port_touch_on;
+/* 1: a card of Triple Triad put on a square waits there to be placed. Set in the start menu, or by a fixture. */
+extern int port_cards_confirm;
 
 #define PORT_BOTTOM_W 320
 #define PORT_BOTTOM_H 240
@@ -252,7 +254,7 @@ extern int port_touch_on;
 #define PORT_BOTTOM_STRIP 216
 /* Triple Triad's picture has 8 lines more, and the first ones, with nothing in them, are left out. */
 #define PORT_CARDS_ABOVE 8
-enum { PORT_BUTTON_BACK, PORT_BUTTON_L, PORT_BUTTON_R, PORT_BUTTON_RULES, PORT_BUTTON_LOG, PORT_BUTTON_COUNT };
+enum { PORT_BUTTON_BACK, PORT_BUTTON_L, PORT_BUTTON_R, PORT_BUTTON_RULES, PORT_BUTTON_PLACE, PORT_BUTTON_LOG, PORT_BUTTON_COUNT };
 
 /* What the platform shows there. */
 typedef struct {
@@ -261,6 +263,7 @@ typedef struct {
     int sides;   /* the arrows that press L and R, where the menu uses those */
     int cards;   /* the menu is a game of Triple Triad */
     int rules;   /* and it would show the rules: the button for them */
+    int place;   /* and a card lies on a square, until it is placed: the button for that */
     int styled;  /* the game has drawn the buttons (port_bottom_strip) */
     int log;     /* the log and the statistics in place of all that, until Log is touched again */
     int pressed; /* the button under the stylus, or -1 */
