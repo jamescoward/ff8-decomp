@@ -3,8 +3,14 @@
  * @brief Ultra Waves (Quistis)
  */
 #include "common.h"
-#include "battle/bc_object10.h"
+#include "effect.h"
+#include "effect/effect_184.h"
 #include "battle/bc_object14.h"
+
+#define FUNC_801A1F7C_COUNT 35
+#define D_801A8D4C_COUNT 2
+#define D_801A8D7C_COUNT 100
+#define D_801DE67C_COUNT 100
 
 extern u8 *D_801C1B9C;
 
@@ -12,7 +18,15 @@ extern func_800B2A84_List D_801A9B8C;
 
 extern func_800B2A84_List D_801A8D6C;
 
-#define FUNC_801A1F7C_COUNT 35
+extern EffectAnimSet *D_801A8D40;
+
+extern s32 D_801A8D44;
+
+extern s32 D_801A8D48;
+
+extern u8 D_801A2934[];
+
+extern u8 D_801A460C[];
 
 extern u32 D_801A8B50[];
 
@@ -49,9 +63,44 @@ typedef struct {
     /** 0x0E */ s16 unkE;
 } D_801A8D6C_Node;
 
+extern D_801A8D6C_Node D_801A8D4C[D_801A8D4C_COUNT];
+
+extern D_801A9B8C_Node D_801A8D7C[D_801A8D7C_COUNT];
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ u8 pad2[0x16];
+} D_801DE67C_Entry;
+
+extern D_801DE67C_Entry D_801DE67C[D_801DE67C_COUNT];
+
 static s32 func_801A2840(D_801A8D6C_Node *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_184/nonmatchings/effect_184", func_801A0000);
+static s32 func_801A2898(D_801A8D6C_Node *arg0);
+
+s32 func_801A2518(D_801A9B8C_Node *arg0);
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    D_801A8D6C_Node *task;
+    D_801A9B8C_Node *node;
+    s32 i;
+
+    D_801A8D40 = arg0;
+    D_801A8D44 = arg0->anims->parts->half[0].unk0;
+    D_801A8D48 = arg0->slot;
+    func_800B2A00(&D_801A8D6C, D_801A8D4C, sizeof(D_801A8D6C_Node), D_801A8D4C_COUNT);
+    task = func_800B2A84(&D_801A8D6C, func_801A2898);
+    task->unkC = 0;
+    func_800B2A00(&D_801A9B8C, D_801A8D7C, sizeof(D_801A9B8C_Node), D_801A8D7C_COUNT);
+    node = func_800B2A84(&D_801A9B8C, func_801A2518);
+    node->unkC = 0;
+    for (i = 0; i < D_801DE67C_COUNT; i++) {
+        D_801DE67C[i].unk0 = 0;
+    }
+    func_800C3BE0(D_801A2934);
+    func_800BB084(D_801A460C);
+    return &D_801A8D6C;
+}
 
 INCLUDE_ASM("asm/ovl/effect_184/nonmatchings/effect_184", func_801A00F4);
 
