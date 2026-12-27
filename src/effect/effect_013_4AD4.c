@@ -337,7 +337,15 @@ static void func_801A604C(EffectEntity *arg0) {
     arg0->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A60FC);
+void func_801A60FC(EffectEntity *arg0) {
+    EffectRender *render = &D_801DE760;
+
+    render->unk0CE += 0x200;
+    if (render->unk0CE >= 0x1000) {
+        render->unk0CE = 0x1000;
+        arg0->pc++;
+    }
+}
 
 void func_801A6144(EffectEntity *entity) {
     if (entity->unk024 >= 28) {
