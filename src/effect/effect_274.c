@@ -10,10 +10,10 @@
 
 extern s32 D_801D3A34[];
 
-static void func_801A0000(EffectAnimSet *arg0, s32 arg1, s32 arg2, s32 arg3);
+static func_800B2A84_List *func_801A0000(EffectAnimSet *arg0);
 
-static void func_801A0000(EffectAnimSet *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    func_801A86F8(arg0, arg1, arg2, arg3);
+static func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    return func_801A86F8(arg0);
 }
 
 void func_801A0020(void) {
