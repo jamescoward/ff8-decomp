@@ -27,7 +27,7 @@ enum { PORT_NEW_GAME_ASK = 0x68 }; /* a state of the save menu, beside those in 
 
 static const char port_ask_question[] = "How do you want to play?", port_ask_later[] = "You can change this later in Config";
 static const char *const port_ask_name[2] = {"Original", "Enhanced"};
-static const char *const port_ask_help[2] = {"The game as it was", "With autosaves and maps and more"};
+static const char *const port_ask_help[2] = {"The game as it was", "With autosaves, maps and more"};
 static s32 port_asking, port_ask_choice;
 
 /* In the place of port_autosave_title, as the title begins. */

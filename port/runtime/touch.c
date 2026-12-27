@@ -118,9 +118,6 @@ int port_button_shows(int button) {
     if (port_title_shows()) {
         return button == PORT_BUTTON_BACK && port_bottom.asks;
     }
-    if (port_title_shows()) {
-        return button == PORT_BUTTON_BACK && port_bottom.asks;
-    }
     if (port_battle_shows()) {
         return button == PORT_BUTTON_BACK     ? port_bottom.back
                : button == PORT_BUTTON_NEXT   ? port_bottom.next
@@ -583,13 +580,6 @@ int port_title_now(int title) {
     began = NOTHING;
     plat_bottom_changed();
     return title;
-}
-
-void port_touch_ask(int on) {
-    if (port_touch_on) {
-        port_bottom.asks = on;
-        plat_bottom_changed();
-    }
 }
 
 void port_touch_ask(int on) {

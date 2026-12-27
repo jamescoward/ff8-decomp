@@ -239,7 +239,7 @@ void port_extras_keep(void);
 int port_extras_asks(void);
 int port_extras_chosen(void);
 void port_extras_answer(int enhanced);
-/* A text of the port's in the game's code for letters: letters, spaces and question marks. Returns to. */
+/* A text of the port's in the game's code for letters: letters, spaces, commas and question marks. Returns to. */
 unsigned char *port_letters(unsigned char *to, const char *from);
 unsigned char *port_place_name(int place);
 

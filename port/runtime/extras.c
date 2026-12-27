@@ -101,7 +101,7 @@ unsigned char *port_letters(unsigned char *to, const char *from) {
     int i;
     for (i = 0; from[i]; i++) {
         const char c = from[i];
-        to[i] = c >= 'a' ? c - 'a' + 0x5F : c >= 'A' ? c - 'A' + 0x45 : c == '?' ? 0x2F : 0x20;
+        to[i] = c >= 'a' ? c - 'a' + 0x5F : c >= 'A' ? c - 'A' + 0x45 : c == '?' ? 0x2F : c == ',' ? 0x3C : 0x20;
     }
     to[i] = 0;
     return to;
