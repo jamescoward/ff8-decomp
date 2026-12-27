@@ -1,0 +1,164 @@
+{
+ "asm/ovl/effect_163/nonmatchings/effect_163/func_801B23E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Registers the func_801B1CB4 task in the D_801EFA18 task list, clears the task's count field at offset 0x0C, and zeroes the first word of each of the seven 0x14-byte entries in D_801EFA98."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_163/nonmatchings/effect_163/func_801B2644": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It allocates a task from the D_801EFA18 list with func_801B2430 as callback, fetches an animation frame through func_800B3960 for the current battle effect slot, zeros the task's vertical offset, and sets several task fields to 0x2800 and 0x355."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_163/nonmatchings/effect_163/func_801B42A4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Allocates a task from the D_801EFA18 pool with func_801B3BA8 as its callback, then sets the task's fields at offsets 0xC and 0x1C to 0 and 0x14. Its only caller runs it during the effect's update."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_163/nonmatchings/effect_163/func_801B44A0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Creates a task node in D_801EFA18 running func_801B42D8, initializes its position from D_800EF2D0[D_801EEBD0] via func_800B3960, zeroes vy, and sets several fields from rand() and fixed values (unk1C = 0xC00, unk20 = unk22 = 0x1AA, unk1A = -(rand() % 40 + 0x50))."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_163/nonmatchings/effect_163/func_801B4B18": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Allocates an entry through func_800B2A84 for the D_801EFA18 list with func_801B458C as its callback, sets its unkC and the vy of its unk10 vector to zero, and reads a point from the battle slot at D_800EF2D0[D_801EEBD0] with func_800B3960 into unk10."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_163/nonmatchings/effect_163/func_801B585C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Allocates a task node from the D_801EFA18 list with func_801B5158 as its callback, clears its counter, and initializes the node's 0xE flag, 0xC field, and SVECTOR at 0x10 from D_800EF2D0 indexed by D_801EEBCC plus D_801EFDAC. It then copies that SVECTOR to D_801EFA30; it is called from func_801B6F84."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_163/nonmatchings/effect_163/func_801B5EDC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Allocates a task node for effect_163 through the D_801EFA18 pool with func_801B5D58 as its callback, copies the SVECTOR at D_801EFA30 into the node's position, and fills several angle and scale fields with values derived from rand()."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_163/nonmatchings/effect_163/func_801B64F4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Allocates a task from D_801EFA18 using func_801B6378 as its step callback, clears its unkC field, copies the global SVECTOR D_801EFA30 into unk10, sets unk18 to rand() % 4096, and sets both unk1C and unk1E to (rand() % 768 + 0x1400) / 3."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_163/nonmatchings/effect_163/func_801B7530": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Selects D_801EFA28 or D_801EFA28 + 0x10000 depending on bit 0 of arg0->unkC, stores it in D_801EFA2C, and checks the task list D_801EFA18 with func_800B2B68. If that count is zero, it allocates a node from D_801EEBF8 with func_800B2A84, clears its unkC and unkE fields, increments arg0->unkC, and returns 2 when the count was zero and 0 otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ }
+}

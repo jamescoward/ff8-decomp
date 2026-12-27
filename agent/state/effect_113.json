@@ -7,5 +7,23 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_113/nonmatchings/effect_113_1B90/func_801A1F30": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-26",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Converts an SVECTOR of three angles into an SVECTOR using rcos and rsin, combining the x and z angles into a scaled sine and cosine term and then rotating that with the y angle, all fixed-point scaled by 12 bits."
+  ],
+  "status": "matched",
+  "updated": "2026-12-26"
  }
 }

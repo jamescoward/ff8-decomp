@@ -1,0 +1,74 @@
+{
+ "asm/ovl/effect_071/nonmatchings/effect_071_9AE0/func_801A9EAC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Opcode handler for an effect entity that marks it done, stores a 0x800 value in its rotation vector, copies the vector at 0x74 into its position, assigns the D_801D43D0 sprite animation, sets its scale vector to 0x400/0x400/0x1000, and advances pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_071/nonmatchings/effect_071_9AE0/func_801AA5D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Selects the battle slot D_800EF2D0[entity->unk02C], passes it to func_800B3B54 with globals D_801D9348 and D_801D4D6C and to func_800C2AB0 with argument 3, then increments entity->pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_071/nonmatchings/effect_071_9AE0/func_801AA6C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Once the entity's s16 at 0x24 reaches 18, it spawns two tasks from the D_801D7C88 pool using handler func_801AA0A0 and stride 0x94, setting the s16 at 0x90 of each spawned task to 0x40 and -0x40; it then sets the entity's stop flag and advances its pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_071/nonmatchings/effect_071_9AE0/func_801AA81C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Starts a child effect script using the pose tables at D_801D9368 with stop frame 18 and parameter 45, spawns a task from the D_801D7C88 pool using func_801AA770 with stride 148 attached to the entity, then increments the entity's script counter byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ }
+}
