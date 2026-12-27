@@ -20,7 +20,16 @@ extern s32 D_801D3634;
 
 static void func_801A1D94(s32 arg0);
 
-INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A152C);
+void func_801A152C(BattleEffectSlot *arg0, SVECTOR *arg1) {
+    SVECTOR pt1;
+    SVECTOR pt2;
+
+    func_800B3960(arg0, 0xF1, 0, &pt1);
+    func_800B3960(arg0, 0xF0, 0, &pt2);
+    arg1->vx = (pt1.vx + pt2.vx) >> 1;
+    arg1->vy = (pt1.vy + pt2.vy) >> 1;
+    arg1->vz = (pt1.vz + pt2.vz) >> 1;
+}
 
 void func_801A15C8(s16 arg0, MATRIX *arg1, s16 arg2) {
     s32 sine = rsin(arg0) * arg2 >> 12;
