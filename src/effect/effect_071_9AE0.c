@@ -27,6 +27,8 @@ void func_801A9AE0(EffectEntity *entity);
 
 s32 func_801AA954(EffectEntity *entity);
 
+s32 func_801AA0A0(EffectEntity *entity);
+
 // EffectEntity's unk030 is an SVECTOR, but this function reads a VECTOR there,
 // and its unk074 and pad076 are one SVECTOR.
 typedef struct {
@@ -44,6 +46,12 @@ typedef struct {
     /** 0x50 */ u8 pad50[0x74 - 0x50];
     /** 0x74 */ SVECTOR unk74;
 } func_801A9EAC_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x90];
+    /** 0x90 */ s16 unk90;
+    /** 0x92 */ u8 pad92[2];
+} func_801AA6C4_task;
 
 INCLUDE_ASM("asm/ovl/effect_071/nonmatchings/effect_071_9AE0", func_801A9AE0);
 
@@ -109,7 +117,18 @@ void func_801AA66C(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_071/nonmatchings/effect_071_9AE0", func_801AA6C4);
+void func_801AA6C4(EffectEntity *entity) {
+    func_801AA6C4_task *task;
+
+    if (entity->unk024 >= 18) {
+        task = effectSpawnTask(&D_801D7C88, func_801AA0A0, sizeof(func_801AA6C4_task), entity);
+        task->unk90 = 0x40;
+        task = effectSpawnTask(&D_801D7C88, func_801AA0A0, sizeof(func_801AA6C4_task), entity);
+        task->unk90 = -0x40;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801AA768(EffectEntity *entity) {
 }
