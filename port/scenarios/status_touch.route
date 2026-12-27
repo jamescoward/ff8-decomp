@@ -1,0 +1,51 @@
+# The battle model on the upper screen in the status menu: play.py --scenario port/scenarios/menus.txt port/scenarios/status_touch.route,
+# also with --azahar. Each "model" line says which character has to be there, with which weapon.
+wait 60
+tap circle
+wait 150
+touch 300 60
+wait 100
+touch 100 50
+wait 120
+model 0 6
+upper status
+frame status
+# A drag to the side turns it, and is no tap: a tap goes to the next page, where the model stays.
+touch 100 120 180 120
+wait 10
+model turned
+upper status-dragged
+# Left and right on the buttons do as well.
+hold right 20
+wait 4
+model turned
+upper status-held
+touch 100 100
+wait 60
+model
+# On the last page left and right are the hand's.
+touch 100 100
+wait 60
+touch 100 100
+wait 60
+model
+hold right 10
+wait 20
+# The other members, by the arrows.
+touch 60 100
+wait 20
+touch back
+wait 60
+touch r
+wait 60
+model 3 18
+upper status-next
+touch r
+wait 60
+model 5 27
+touch l
+wait 60
+model 3 18
+touch back
+wait 120
+upper closed

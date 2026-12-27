@@ -4,8 +4,10 @@
 
     field_script.py ROOM...      rooms by number (726) or by the name of their files (glfury1)
     field_script.py --rooms      the number and the name of every room on disc 1
+    field_script.py --disc FILE ROOM...
+                                 the same for a room of another disc, from its .cue or raw .bin, by number only
 
-It reads disc 1's files as "make extract" unpacks them (rom/SLUS-00892). For each room it prints the exits, the number
+Without --disc it reads disc 1's files as "make extract" unpacks them (rom/SLUS-00892). For each room it prints the exits, the number
 of lines and actors, and then every script, one instruction a line. Behind an instruction that shows text comes that
 text, after its number, for each value on the stack that could be one. Nothing here is the PS1's order of things: a
 script runs when the game or another script asks for it. Script 0 sets its owner up, 1 runs all the time, and 2 when the
@@ -28,6 +30,8 @@ FIELD_DATA = 0x800E1000  # where the game unpacks a room's .dat (include/field/f
 INFO, MESSAGES, PARTICLES, SCRIPT, END = 0, 8, 9, 10, 11  # words of FieldData
 GATEWAYS, GATEWAY_SIZE, UNUSED = 0x64, 0x20, (0x7FFF, 0xFFFF)
 FIELD_BASE, FILES, ROOMS = 0x80098000, 0x800C0900, 0x800C2568  # the field's overlay: its files, and a room's place there
+FIELD_ENTRY = 2  # the field's overlay in the archive's table of contents
+ROOMS_CODE = 271  # the word of that overlay where it loads the address ROOMS, which each disc has elsewhere
 CAL = "ADD SUB MUL DIV MOD NEG EQ GT GE LT LE NE AND OR EOR NOT RSH LSH".split()
 MARKS = {0x20: " ", 0x2D: ":", 0x2E: "!", 0x2F: "?", 0x32: "-", 0x36: "'", 0x38: "(", 0x39: ")", 0x3B: ".", 0x3C: ",",
          0x3E: '"', 0x3F: '"', 0x43: "'"}
@@ -98,12 +102,47 @@ def rooms():
     return {room: files[at - start] for room, at in found if at - start in files}
 
 
-def show(name, names):
+def data_on_disc1(name):
     paths = glob.glob(os.path.join(MAPS, "*", name, name + ".dat"))
     if not paths:
         sys.exit("no room %s in %s" % (name, MAPS))
     with open(paths[0], "rb") as f:
-        data = unpack(f.read())
+        return unpack(f.read())
+
+
+class Disc:
+    """The rooms of any disc of the game, from its image with 2352 bytes a sector."""
+
+    def __init__(self, path):
+        if path.lower().endswith(".cue"):
+            with open(path, errors="replace") as f:
+                path = os.path.join(os.path.dirname(path), re.search(r'FILE\s+"([^"]+)"', f.read())[1])
+        self.image = open(path, "rb")
+        root = struct.unpack_from("<I", self.read(16, 2048), 158)[0]  # in the volume's description
+        listing = self.read(root, 2048)
+        name = re.search(rb"FF8DISC\d\.IMG", listing)
+        start = struct.unpack_from("<I", listing, name.start() - 31)[0]
+        self.overlay = unpack(self.read(*struct.unpack_from("<II", self.read(start, 2048), FIELD_ENTRY * 8)))
+        high, low = struct.unpack_from("<Hxxh", self.overlay, ROOMS_CODE * 4)
+        self.rooms = (high << 16) + low
+
+    def read(self, sector, size):
+        out = b""
+        while len(out) < size:
+            self.image.seek(sector * 2352 + 24)
+            out += self.image.read(2048)
+            sector += 1
+        return out  # in whole sectors, as a packed file can be a few bytes longer than its entry says
+
+    def data(self, room):
+        place = struct.unpack_from("<H", self.overlay, self.rooms - FIELD_BASE + room * 2)[0] if 72 <= room < 982 else 0
+        if not place:
+            sys.exit("room %d isn't on this disc" % room)
+        # each room has three files, of which the second is its .dat
+        return unpack(self.read(*struct.unpack_from("<II", self.overlay, FILES - FIELD_BASE + place * 24 + 8)))
+
+
+def show(name, data, names):
     at = [word - FIELD_DATA for word in struct.unpack_from("<12I", data)]
     print("room %s" % name)
     for i in range(12):
@@ -154,17 +193,22 @@ def show(name, names):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--rooms", action="store_true")
+    ap.add_argument("--disc")
     ap.add_argument("room", nargs="*")
     args = ap.parse_args()
-    numbers = rooms() if args.rooms or any(room.isdigit() for room in args.room) else {}
+    disc = Disc(args.disc) if args.disc else None
+    if disc and not all(room.isdigit() for room in args.room):
+        ap.error("with --disc, rooms go by number")
+    numbers = rooms() if not disc and (args.rooms or any(room.isdigit() for room in args.room)) else {}
     if args.rooms:
         for number, name in numbers.items():
             print(number, name)
     for room in args.room:
-        if room.isdigit() and int(room) not in numbers:
+        if not disc and room.isdigit() and int(room) not in numbers:
             sys.exit("room %s isn't on disc 1" % room)
         try:
-            show(numbers[int(room)] if room.isdigit() else room, opcodes())
+            name = numbers[int(room)] if room.isdigit() and not disc else room
+            show(name, disc.data(int(room)) if disc else data_on_disc1(name), opcodes())
         except (IndexError, struct.error):
             print("room %s has a file that can't be read, as some of the test rooms do" % room)
 

@@ -119,6 +119,9 @@ void port_disc_read_raw(uint32_t lba, void *dst);
  * so many KB a second, for tests, or 0. */
 void port_disc_background(int speed);
 int port_disc_ready(uint32_t lba, uint32_t count, uint32_t total);
+/* Read something for the port itself while the game runs. Call it again and again, with what is still missing: it returns how many
+ * sectors have come to dst now, often 0. The game's own reads go first. Without port_disc_background all are read at once. */
+uint32_t port_disc_aside(uint32_t lba, uint32_t count, void *dst);
 
 /* What the disc has cost since the start: the blocks and bytes read, the time they took, and
  * how long the game waited for them; and the longest read since the last call. In plat_ticks. */
@@ -191,6 +194,8 @@ void psx_disc_changed(void);
 void port_overlay_load(const char *name);
 /* An overlay's file as it is on the disc in the drive, in memory that the caller frees. NULL when it is packed. */
 unsigned char *port_overlay_file(const PsxOverlay *o, uint32_t *size);
+/* The bytes of one that isn't packed that would be at that address, from the disc. Returns 0 when it has none there. */
+int port_overlay_part(const PsxOverlay *o, uint32_t vram, void *dst, uint32_t size);
 
 /* --- scenario fixtures (scenario.c) -------------------------------------------------------------- */
 
@@ -335,6 +340,8 @@ int port_button_shows(int button);
 int port_bottom_button_x(int button, int *width);
 /* The platform tells of the stylus after each vblank. It then draws port_bottom. */
 void port_touch_vsync(int held, int x, int y);
+/* How many vblanks it has told of, also when a person plays and there is no script to count them. */
+extern unsigned int port_touch_vblanks;
 /* Say that an autosave couldn't be written. */
 void port_touch_say_failed(void);
 /* Whether the screen asks for Square, and what for, in place of what port_touch_square told. */
@@ -351,6 +358,10 @@ void port_touch_last_hand(int *x, int *y);
  * pixels are there. */
 unsigned short *plat_upper_card(void);
 void plat_upper_card_drawn(void);
+/* The model that model.c has drawn, over the third layer, there: 0 is where it lets that through. NULL takes it away. */
+void plat_upper_model(int x, int y, int w, int h, const unsigned short *pixels);
+/* Another picture of a menu begins (port_model_show, port_mem.h). */
+void port_model_frame(void);
 /* port_layer_begin, port_layer_end and port_layer_again (port_mem.h). */
 int plat_layer_begin(int layer, const void *from, const void *to);
 void plat_layer_end(void);

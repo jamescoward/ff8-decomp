@@ -432,3 +432,7 @@ src/menu/menusav/menusav.c |     x = 0;\n    y = 0;\n    ty = 256;\n |     x = 0
 src/menu/menusav/menusav.c |         slotAvailable = IsAnyMemoryCardInserted(ctx);\n |         slotAvailable = IsAnyMemoryCardInserted(ctx);\n        inputNew = port_title_touch(ctx, inputNew);\n | 1
 # NEW GAME asks how to play first, when a person plays.
 src/menu/menusav/menusav.c |                 *stepPtr = SAVE_MENU_START_NEW_GAME;\n |                 *stepPtr = port_new_game();\n | 1
+
+# The character of the status screen on the upper screen, as in a battle (port/include/port_model.h).
+src/menu/menusts/menusts.c | #include "psxsdk/libetc.h"\n\n | #include "psxsdk/libetc.h"\n#include "port_model.h"\n\n | 1
+src/menu/menusts/menusts.c |     setMenuBrightness(arg0->unk2A);\n |     setMenuBrightness(arg0->unk2A);\n    port_model_draw(arg0->unk36, D_801E9EE4.weaponId, arg0->unk2A, arg0->unk39 != 3);\n | 1

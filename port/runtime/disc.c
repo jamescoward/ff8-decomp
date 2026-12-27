@@ -9,6 +9,7 @@
  * dumps are), or an .iso of 2048-byte sectors. Which one a .bin is comes from its size.
  */
 #include <stdio.h>
+#include <stdlib.h>
 #include <time.h>
 
 #include "runtime.h"
@@ -40,6 +41,14 @@ static struct {
     volatile int running, stop, failed;
     unsigned char data[AHEAD * 2352];
 } ahead;
+
+/* And what the port reads for itself then (port_disc_aside), a block at a time, so that the game never waits for more than that. */
+static struct {
+    uint32_t lba, count, tries;
+    unsigned char *data;
+    volatile int running;
+} aside;
+static volatile int reading_block; /* the worker is busy with one of blocks */
 
 static int has_file_system(void);
 
@@ -105,6 +114,7 @@ static int open_image(const char *path) {
     wait_worker(); /* it may be reading ahead from the image before */
     blocks[0].count = blocks[1].count = 0;
     ahead.count = ahead.filled = 0;
+    aside.lba = aside.count = aside.tries = 0;
     if (disc) {
         fclose(disc);
     }
@@ -220,6 +230,8 @@ static uint32_t read_sectors(uint32_t lba, uint32_t count, unsigned char *out) {
 static void read_block(void *arg) {
     Block *b = arg;
     b->count = read_sectors(b->lba, b->count, b->data);
+    __sync_synchronize();
+    reading_block = 0;
 }
 
 static int background, kb_a_second;
@@ -282,6 +294,51 @@ int port_disc_ready(uint32_t lba, uint32_t count, uint32_t total) {
     return 0;
 }
 
+static void read_aside(void *arg) {
+    (void)arg;
+    aside.count = read_sectors(aside.lba, aside.count, aside.data);
+    __sync_synchronize();
+    aside.running = 0;
+}
+
+/* The worker is only given work when it has none, since plat_async waits for that. */
+uint32_t port_disc_aside(uint32_t lba, uint32_t count, void *dst) {
+    unsigned char *out = dst;
+    uint32_t i, n;
+    if (!disc || lba >= sectors || count > sectors - lba) {
+        return 0;
+    }
+    if (!background) {
+        port_disc_read(lba, dst, count);
+        return count;
+    }
+    if (aside.running) {
+        return 0;
+    }
+    if (aside.lba == lba && aside.count) {
+        n = aside.count < count ? aside.count : count;
+        for (i = 0; i < n; i++) {
+            port_copy(out + i * PORT_SECTOR, aside.data + i * raw_size + data_at, PORT_SECTOR);
+        }
+        aside.lba = aside.count = aside.tries = 0;
+        return n;
+    }
+    if (!aside.data) {
+        aside.data = malloc(BLOCK * 2352);
+    }
+    aside.tries = aside.lba == lba ? aside.tries + 1 : 0; /* it is the same again only after a read that failed */
+    if (!aside.data || ahead.running || reading_block || aside.tries > 3) {
+        return 0;
+    }
+    aside.lba = lba;
+    aside.count = count < BLOCK ? count : BLOCK;
+    aside.running = 1;
+    if (!plat_async(PORT_WORKER_DISC, read_aside, NULL)) {
+        read_aside(NULL);
+    }
+    return 0;
+}
+
 static void place_block(Block *b, uint32_t lba, uint32_t count) {
     b->lba = lba;
     b->count = lba >= sectors ? 0 : sectors - lba < count ? sectors - lba : count;
@@ -320,8 +377,10 @@ static const unsigned char *sector_at(uint32_t lba) {
         wait_worker();
         load.waited += plat_ticks() - start;
         place_block(next, b->lba + b->count, BLOCK);
+        reading_block = next->count != 0;
         if (next->count && !plat_async(PORT_WORKER_DISC, read_block, next)) {
             next->count = 0;
+            reading_block = 0;
         }
     }
     return b->data + (lba - b->lba) * raw_size;
