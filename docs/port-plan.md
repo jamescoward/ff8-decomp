@@ -1044,6 +1044,17 @@ effects"). Showing the demo in January as work in progress is something else.
 4. The owner has played a good part of it. Tests find what is broken, not what is annoying.
 5. A few other people have tried it on their own consoles, with their own discs.
 
+**A website that builds the game** (the owner, on 27 December 2026) belongs to this too, once the game plays through: so that people can make
+the game from their own discs without a terminal. It makes the one data file described above, or an installable app that holds it.
+
+- A static page, for example on GitHub Pages, with no server behind it. The discs are read in the browser on the player's own
+  computer and never uploaded, and the page holds nothing from the discs.
+- The steps: drop in the four discs, choose the app or the file for the Homebrew Launcher, build, copy one file to the SD card.
+- It checks each disc at once and says in plain words what is wrong and what to do: another region's version, a damaged copy, the
+  same disc twice, a card that is too small. Try it on somebody who has never used a terminal.
+- ff9-3ds has one that runs its Python builder in the browser (`builder/web/`), and an app that does the same. It is GPL, like `port/`, so
+  it can be built on, with credit. Find out which browsers can write a file of over 1 GB, and say so on the page.
+
 That is also a good moment to give the port a repository of its own, with the decompilation as a submodule, as ff9-3ds has it. Until the
 effects are done, too many changes touch both sides. So keep `port/` apart as it is now.
 
