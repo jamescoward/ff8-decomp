@@ -1031,9 +1031,16 @@ the original menus work with touch and the owner has tried them.
 Boosting a Guardian Force and Renzokuken stay on the top screen and the buttons: the player has to watch the prompt, and at the
 bottom that would mean missing the action.
 
-**After the demo's features** (the owner, on 27 December 2026) the work goes back to the decompilation. First every battle
-effect plays to its end, with C that behaves the same where it doesn't match. After that the NON_MATCHING functions become real
-matches, in the background. The test player goes on through discs 2 to 4 meanwhile.
+**After the demo's features** (the owner, on 27 December 2026) the work goes in this order:
+
+1. The features already queued: the battle model, the report on the SeeD exam and the junction slots.
+2. A first test on the console, early, for real frame times and for faults that only show there. Then smoother battles.
+3. Every battle effect plays. Functions are matched as before, but one that won't match after a proper, short attempt gets C that
+   behaves the same, and the run moves on. Runs finish whole effects, those met earliest in the story first.
+4. The test player goes through discs 2 to 4, at the same time as step 3.
+5. The sweep of the whole game on a console, and mending what it finds.
+6. The port is announced to the public, when the list below is done.
+7. The NON_MATCHING functions become real matches, in the background, before and after the announcement. It doesn't wait for them.
 
 **Before the port is announced to the public** (the owner, on 27 December 2026: "confident the game is playable with no missing
 effects"). Showing the demo in January as work in progress is something else.
