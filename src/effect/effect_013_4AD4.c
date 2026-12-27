@@ -367,7 +367,17 @@ static s32 func_801A5E38(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A5ED8);
+void func_801A5ED8(EffectEntity *entity) {
+    func_801A5D90_arg0 *task;
+
+    if (entity->unk024 < 9) {
+        effectSpawnTask(&D_801D8960, func_801A55C8, 0x68, entity);
+        task = (func_801A5D90_arg0 *)effectSpawnTask(&D_801D8960, func_801A55C8, 0x68, entity);
+        task->unk62 = entity->unk024;
+    } else {
+        entity->pc++;
+    }
+}
 
 void func_801A5F70(EffectEntity *entity) {
     if (entity->unk024 >= 0x11) {
