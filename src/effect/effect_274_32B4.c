@@ -16,6 +16,7 @@ typedef struct {
 } func_801A5048_arg0;
 
 extern s32 D_801D4A8C;
+extern s32 D_801D3A54;
 
 void func_801A4370(s32 arg0);
 
@@ -145,7 +146,12 @@ static s32 func_801A472C(void) {
     return D_801D4A8C;
 }
 
-INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A4758);
+s32 func_801A4758(s32 arg0) {
+    s32 old = D_801D3A54;
+
+    D_801D3A54 = old + arg0;
+    return old;
+}
 
 INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A4770);
 
