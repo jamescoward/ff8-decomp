@@ -25,6 +25,24 @@ void func_801A9AE0(EffectEntity *entity);
 
 s32 func_801AA954(EffectEntity *entity);
 
+// EffectEntity's unk030 is an SVECTOR, but this function reads a VECTOR there,
+// and its unk074 and pad076 are one SVECTOR.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1C];
+    /** 0x1C */ SVECTOR pos;
+    /** 0x24 */ u8 pad24[0x26 - 0x24];
+    /** 0x26 */ u16 flags;
+    /** 0x28 */ u8 pad28[0x29 - 0x28];
+    /** 0x29 */ u8 pc;
+    /** 0x2A */ u8 pad2A[0x30 - 0x2A];
+    /** 0x30 */ VECTOR unk30;
+    /** 0x40 */ CVECTOR unk40;
+    /** 0x44 */ SVECTOR unk44;
+    /** 0x4C */ BattleSpriteAnim *unk4C;
+    /** 0x50 */ u8 pad50[0x74 - 0x50];
+    /** 0x74 */ SVECTOR unk74;
+} func_801A9EAC_arg0;
+
 INCLUDE_ASM("asm/ovl/effect_071/nonmatchings/effect_071_9AE0", func_801A9AE0);
 
 INCLUDE_ASM("asm/ovl/effect_071/nonmatchings/effect_071_9AE0", func_801A9B54);
@@ -50,7 +68,18 @@ static s32 func_801A9C54(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_071/nonmatchings/effect_071_9AE0", func_801A9CFC);
 
-INCLUDE_ASM("asm/ovl/effect_071/nonmatchings/effect_071_9AE0", func_801A9EAC);
+void func_801A9EAC(EffectEntity *entity) {
+    func_801A9EAC_arg0 *arg0 = (func_801A9EAC_arg0 *)entity;
+
+    arg0->flags |= EFFECT_FLAG_DONE;
+    arg0->unk44.vy = 0x800;
+    arg0->pos = arg0->unk74;
+    arg0->unk4C = &D_801D43D0;
+    arg0->unk30.vx = 0x400;
+    arg0->unk30.vy = 0x400;
+    arg0->unk30.vz = 0x1000;
+    arg0->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_071/nonmatchings/effect_071_9AE0", func_801A9F10);
 
