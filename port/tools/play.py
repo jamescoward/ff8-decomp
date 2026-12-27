@@ -518,8 +518,9 @@ class Game:
         flat, near = self.read(corners, "%dh" % (count * 12)), self.read(links, "%dh" % (count * 3))
         return [[flat[i * 12 + c * 4:i * 12 + c * 4 + 2] for c in range(3)] for i in range(count)], near
 
-    def path(self, x, y):
-        """Points on the way to the place, or to the nearest one that can be reached, not through an exit if possible."""
+    def path(self, x, y, avoid=()):
+        """Points on the way to the place, or to the nearest one that can be reached. Not through an exit or by the places
+        to avoid, if possible."""
         triangles, near = self.mesh()
         count = len(triangles)
         middle = [(sum(p[0] for p in t) / 3, sum(p[1] for p in t) / 3) for t in triangles]
@@ -552,6 +553,7 @@ class Game:
                     cost = 5000 if leaves else 0
                     cost += 200 if math.dist(a, b) < 60 else 0
                     cost += 20000 if j in locked else 0  # a script may open it as the player comes near
+                    cost += 5000 if any(math.dist(door, spot) < 150 for spot in avoid) else 0
                     cost += 600 if any(math.dist(door, other) < 110 for other in others) else 0
                     heapq.heappush(queue, (so_far + math.dist(at, door) + cost, j, door, way + (door,)))
         return best[1]
@@ -627,16 +629,20 @@ class Game:
                 break
         else:
             raise Stop("the player can't move in field %d" % field)
-        # The second time round the corners that the player got caught on, and the third past somebody in the way.
-        for near, skip in ((70, False), (20, False), (70, True)):
+        # First round the corners that the player gets caught on, then another way, as a car is wider than a person, and
+        # at last straight on past somebody.
+        avoid = []
+        for near, skip in ((70, False), (20, False), (70, False), (70, False), (70, True)):
             if self.field() != field or self.fighting():
                 return
-            way = self.path(x, y)
+            way = self.path(x, y, avoid)
             for i, point in enumerate(way):
                 free = self.straight(*point, 35 if i == len(way) - 1 else near)
                 if not free or self.field() != field or self.fighting():
                     return
                 if not skip and math.dist(self.place(), point) > 100:
+                    if near == 20 or avoid:
+                        avoid.append(point)
                     break
             else:
                 break

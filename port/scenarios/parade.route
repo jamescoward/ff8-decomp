@@ -522,6 +522,14 @@ wait 100
 talk 3000 battle
 fight 900 down
 # The end of disc 1, and the save that disc 2 goes on from.
-talk 3000 menu
+talk 3000 script-menu
+wait 300
+tap cross
 wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
 frame disc-1-end
