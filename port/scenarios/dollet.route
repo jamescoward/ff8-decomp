@@ -87,7 +87,7 @@ exit 344
 wait 60
 talk 20
 exit 330
-# The square: a fight by the fountain, one in the eastern street, and back to Seifer.
+# The square: a fight by the fountain, one on the way to the eastern street, and back to Seifer.
 wait 60
 talk 60
 mode battle
@@ -95,8 +95,6 @@ fight 900 down
 wait 100
 scene 100
 to 4
-mode battle
-fight 900 down
 wait 100
 scene 100
 to 2

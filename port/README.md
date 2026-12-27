@@ -144,8 +144,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   `port/scenarios/firecavern.route` after it goes on to the Fire Cavern, beats Ifrit, comes back out and saves. It
   can also start from a save on the world map: `--card DIR port/scenarios/load.route port/scenarios/firecavern.route`.
   `exam.route`, `dollet.route`, `tower.route`, `seed.route`, `training.route`, `timber.route`, `dream.route`,
-  `president.route`, `broadcast.route`, `mine.route`, `galbadia.route`, `deling.route` and `caraway.route` follow, to
-  Deling City (`docs/port-plan.md`, Phase E item 5). From `tower.route` on, each
+  `president.route`, `broadcast.route`, `mine.route`, `galbadia.route`, `deling.route`, `caraway.route` and
+  `parade.route` follow, to the end of disc 1 (`docs/port-plan.md`, Phase E item 5). From `tower.route` on, each
   starts from the save that the one before it ends with, so it can also start with `--card` and `load.route`.
   `python3 port/tools/field_script.py 726` prints a room's script, with its exits and texts: which doors and people a route has
   to use, and what the story waits for. Disc 1's rooms only.

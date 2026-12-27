@@ -99,7 +99,7 @@ wait 60
 to 3
 talk 3000 script-menu
 mode script-menu
-wait 100
+wait 300
 tap down 2
 wait 30
 tap cross
