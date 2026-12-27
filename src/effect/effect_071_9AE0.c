@@ -8,6 +8,7 @@
 #include "effect/effect_071_9AE0.h"
 #include "effect/effect_071_9500.h"
 #include "effect/lib/sprite.h"
+#include "effect/lib/tables.h"
 
 void func_801AA768(EffectEntity *entity);
 
@@ -124,7 +125,11 @@ static s32 func_801AA770(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_071/nonmatchings/effect_071_9AE0", func_801AA81C);
+void func_801AA81C(EffectEntity *entity) {
+    effectStartChildScript(entity, func_801A9824, &D_801D9368, 18, 45, 0);
+    effectSpawnTask(&D_801D7C88, func_801AA770, 148, entity);
+    entity->pc++;
+}
 
 static void func_801AA890(EffectEntity *entity) {
     if (entity->unk024 == 10) {
