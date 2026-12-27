@@ -62,8 +62,19 @@ typedef struct {
 } func_801B1BE8_unk078;
 
 static void func_801B1B30(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
+static void func_801B23E0(void);
+
+#define D_801EFA98_COUNT 7
 
 extern func_800B2A84_List D_801EFA18;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ SVECTOR unk4;
+    /** 0x0C */ SVECTOR unkC;
+} D_801EFA98_entry;
+
+extern D_801EFA98_entry D_801EFA98[D_801EFA98_COUNT];
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -77,6 +88,7 @@ typedef struct {
     /** 0x20 */ s16 unk20;
 } D_801EFA18_Node;
 
+s32 func_801B1CB4(D_801EFA18_Node *arg0);
 s32 func_801B3BA8(D_801EFA18_Node *arg0);
 
 typedef struct {
@@ -749,7 +761,16 @@ static void func_801B1BE8(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTO
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B1CB4);
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B23E0);
+static void func_801B23E0(void) {
+    D_801EFA18_Node *task;
+    s32 i;
+
+    task = func_800B2A84(&D_801EFA18, func_801B1CB4);
+    task->unkC = 0;
+    for (i = 0; i < D_801EFA98_COUNT; i++) {
+        D_801EFA98[i].unk0 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B2430);
 
