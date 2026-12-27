@@ -550,8 +550,8 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    has, and no globe on the upper screen ("The world's map" in `port/README.md`).
    The numbers beside the junction menu came the same evening ("The junction menu" in `port/README.md`, and "The junction menu on two
    screens" below).
-   The battle model followed on 27 December, above the status menu and the junk shop ("The battle model" in `port/README.md`). The report on
-   the SeeD exam and the junction slots are next.
+   The battle model followed on 27 December, above the status menu and the junk shop ("The battle model" in `port/README.md`).
+   The report on the SeeD exam came after it ("The report on the SeeD exam" there, and `docs/seed-exam.md`). The junction slots are next.
 2. **From NEW GAME to the end of the Dollet mission, at full speed and without a fault.** Track battles compares
    this stretch with the PS1, and also plays it in ways the routes don't: other doors, optional talks and card games,
    losing, saving and loading. Track speed keeps every room, battle and load in it inside its frame time,
@@ -1039,6 +1039,9 @@ each in the code or the scripts first:
 
 1. The SeeD exam: after Dollet, a report in the style of Garden that shows what was marked and why the rank is what it is. It
    falls at the end of the demo's stretch, but the demo doesn't wait for it.
+   So far (27 December 2026): built, with a switch on the Extras page. It shows with the game's own result, and later behind Report in the main
+   menu. [docs/seed-exam.md](seed-exam.md) has how the exam is marked, from the scripts. What the game never tells: Judgment is
+   the time left in the Fire Cavern, where less is better, and showing the gunblade in the Garden before the exam costs a whole rank.
 2. Guardian Forces to draw from bosses: "???" and a glow in the Draw list of the battle screen.
 3. The point of no return: a warning before places and side quests close for good.
 4. Guardian Force compatibility: an arrow up or down when a spell or item changes it.

@@ -14,6 +14,7 @@
  *   read ADDR LEN    say LEN bytes of the PS1's main RAM at ADDR, in hexadecimal on one line
  *   upper            the same for what a menu has on the upper screen beside its own picture on the lower one
  *   told             the numbers that this was drawn from (port_upper_tell, port_mem.h): "told" and then all of them
+ *   exam             the same for the report on the SeeD exam (port_exam_told, runtime.h)
  *   lower            the same for the lower screen's map, as the 3DS would show it. The first time there is none yet:
  *                    from then on it is drawn, a few pictures later
  *   frame            say "frame WIDTH HEIGHT", and then the frame shown, 3 bytes for each pixel
@@ -80,10 +81,10 @@ static void send_frame(int which) {
     }
 }
 
-static void send_told(void) {
+static void send_told(int exam) {
     char text[16];
     const int *words;
-    int i, count = port_upper_told(&words);
+    int i, count = exam ? port_exam_told(&words) : port_upper_told(&words);
     say("told");
     for (i = 0; i < count; i++) {
         snprintf(text, sizeof text, " %d", words[i]);
@@ -132,7 +133,9 @@ static void take_orders(void) {
             snprintf(line, sizeof line, "hand %d %d\n", x, y);
             say(line);
         } else if (port_strcmp(line, "told") == 0) {
-            send_told();
+            send_told(0);
+        } else if (port_strcmp(line, "exam") == 0) {
+            send_told(1);
         } else if (port_strcmp(line, "sight") == 0) {
             send_sight();
         } else if (port_strcmp(line, "frame") == 0) {

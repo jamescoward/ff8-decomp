@@ -50,7 +50,7 @@ static int cards_turn, cards_waits, rules, place, button; /* in Triple Triad */
 
 int port_bottom_button_x(int button, int *width) {
     static const short place[PORT_BUTTON_COUNT][2] = {
-        {4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {4, 96}, {108, 96}, {208, 52}, {108, 96}, {108, 96}, {264, 52}};
+        {4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {4, 96}, {108, 96}, {208, 52}, {108, 96}, {108, 96}, {108, 96}, {264, 52}};
     *width = place[button][1];
     return place[button][0];
 }
@@ -68,6 +68,7 @@ static const PortStripButton strip_buttons[] = {
     {2, 108, 1, 96, 22, "Remove", BRIGHT, 0}, {3, 108, 1, 96, 22, "Remove", PRESSED, 1},
     {7, 4, 1, 96, 22, "Info", BRIGHT, 0},   {8, 4, 1, 96, 22, "Info", PRESSED, 1},
     {2, 264, 4, 52, 18, "Close", BRIGHT, 0}, {3, 264, 4, 52, 18, "Close", PRESSED, 1},
+    {2, 4, 1, 96, 22, "Report", BRIGHT, 0}, {3, 4, 1, 96, 22, "Report", PRESSED, 1},
     {4, 108, 1, 96, 22, "Rules", BRIGHT, 0}, {5, 108, 1, 96, 22, "Rules", PRESSED, 1},
     {4, 208, 1, 52, 22, "Place", BRIGHT, 0}, {5, 208, 1, 52, 22, "Place", PRESSED, 1},
     {4, 4, 1, 96, 22, "Menu", BRIGHT, 0},    {5, 4, 1, 96, 22, "Menu", PRESSED, 1},
@@ -75,7 +76,7 @@ static const PortStripButton strip_buttons[] = {
     {6, 208, 1, 52, 22, "Escape", BRIGHT, 0}, {7, 208, 1, 52, 22, "Escape", PRESSED, 1},
     {8, PORT_FAILED_X, 1, PORT_FAILED_W, 22, "Autosave failed", BRIGHT, 1},
 };
-#define PORT_INFO_AT 104
+#define PORT_INFO_AT 104 /* these two are drawn so far to the left of their place */
 static unsigned short strip_pixels[PORT_STRIP_ROWS * PORT_STRIP_H * PORT_STRIP_W];
 
 const PortStripButton *port_strip_buttons(int *count, unsigned short **pixels) {
@@ -92,9 +93,13 @@ void port_strip_drawn(void) {
 const unsigned short *port_bottom_strip(int button) {
     const int others = button == PORT_BUTTON_RULES || button == PORT_BUTTON_PLACE || button == PORT_BUTTON_MENU;
     const int battle = button == PORT_BUTTON_NEXT || button == PORT_BUTTON_ESCAPE;
-    const int row = (button == PORT_BUTTON_INFO ? 7 : battle ? 6 : others ? 4 : port_bottom.log || button == PORT_BUTTON_REMOVE ? 2 : 0) +
+    const int row = (button == PORT_BUTTON_INFO                           ? 7
+                     : battle                                             ? 6
+                     : others                                             ? 4
+                     : port_bottom.log || button == PORT_BUTTON_REMOVE || button == PORT_BUTTON_REPORT ? 2
+                                                                          : 0) +
                     (port_bottom.pressed == button);
-    if (button == PORT_BUTTON_INFO && port_bottom.styled) { /* there is only room for it more to the left */
+    if ((button == PORT_BUTTON_INFO || button == PORT_BUTTON_REPORT) && port_bottom.styled) {
         return strip_pixels + row * PORT_STRIP_H * PORT_STRIP_W - PORT_INFO_AT;
     }
     return port_bottom.styled ? strip_pixels + row * PORT_STRIP_H * PORT_STRIP_W : NULL;
@@ -116,6 +121,9 @@ int port_button_shows(int button) {
     if (button == PORT_BUTTON_LOG) {
         return 1;
     }
+    if (port_report_shows()) {
+        return button == PORT_BUTTON_BACK;
+    }
     if (button == PORT_BUTTON_MENU) {
         return port_map_shows() && !port_bottom.no_menu;
     }
@@ -132,8 +140,11 @@ int port_button_shows(int button) {
     if (button == PORT_BUTTON_NEXT || button == PORT_BUTTON_ESCAPE || port_bottom.results) {
         return 0;
     }
-    if (button == PORT_BUTTON_REMOVE || button == PORT_BUTTON_INFO) {
-        return port_bottom.menu && !port_bottom.log && port_bottom.square == (button == PORT_BUTTON_REMOVE ? PORT_SQUARE_REMOVE : PORT_SQUARE_INFO);
+    if (button == PORT_BUTTON_REMOVE || button == PORT_BUTTON_INFO || button == PORT_BUTTON_REPORT) {
+        return port_bottom.menu && !port_bottom.log &&
+               port_bottom.square == (button == PORT_BUTTON_REMOVE ? PORT_SQUARE_REMOVE
+                                      : button == PORT_BUTTON_INFO ? PORT_SQUARE_INFO
+                                                                   : PORT_SQUARE_REPORT);
     }
     return port_bottom.menu && !port_bottom.log &&
            (button == PORT_BUTTON_BACK || (button == PORT_BUTTON_RULES   ? port_bottom.rules
@@ -164,7 +175,7 @@ static int can_swipe(void) {
 unsigned int port_touch_vblanks;
 
 void port_touch_vsync(int held, int x, int y) {
-    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Place", "Menu", "Next", "Escape", "Remove", "Info", "Log"};
+    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Place", "Menu", "Next", "Escape", "Remove", "Info", "Report", "Log"};
     int target;
     port_touch_vblanks++;
     if (!port_touch_on) {
@@ -220,7 +231,7 @@ void port_touch_vsync(int held, int x, int y) {
             side = 0x0004; /* L1 */
         } else if (began == BUTTONS + PORT_BUTTON_R) {
             side = 0x0008; /* R1 */
-        } else if (began == BUTTONS + PORT_BUTTON_REMOVE || began == BUTTONS + PORT_BUTTON_INFO) {
+        } else if (began == BUTTONS + PORT_BUTTON_REMOVE || began == BUTTONS + PORT_BUTTON_INFO || began == BUTTONS + PORT_BUTTON_REPORT) {
             square = port_bottom.square;
         } else if (began == BUTTONS + PORT_BUTTON_RULES) {
             rules = 0x0020; /* Circle */
@@ -363,7 +374,7 @@ int port_map_on, port_map_show_exits;
 static int map_room = -1, map_again;
 
 int port_map_shows(void) {
-    return port_bottom.field && !port_bottom.menu && !port_bottom.log;
+    return port_bottom.field && !port_bottom.menu && !port_bottom.log && !port_bottom.report;
 }
 
 void port_map_again(void) {
@@ -418,6 +429,7 @@ int port_field_shown(int room, int walks, int no_room, int *again) {
 
 void port_field_left(int room_follows) {
     if (!room_follows) {
+        port_report_close();
         port_bottom.field = 0;
     }
 }
@@ -520,6 +532,10 @@ void port_results_close(void) {
     }
 }
 
+int port_layer_shows(int layer) {
+    return port_report_shows() ? layer == PORT_LAYER_STILL : port_map_shows() || port_battle_shows() || port_title_shows();
+}
+
 int port_layer_begin(int layer, const void *from, const void *to) {
     return port_touch_on ? plat_layer_begin(layer, from, to) : -1;
 }
@@ -576,6 +592,7 @@ void port_menu_coming(void) {
 }
 
 void port_menu_open(int behind) {
+    port_report_close();
     if (port_touch_on) {
         port_bottom.still = port_bottom.menu = behind;
         port_bottom.title = title_came = !behind;
@@ -620,6 +637,7 @@ int port_title_below(void) {
 }
 
 void port_menu_close(void) {
+    port_report_close();
     if (port_bottom.menu || port_bottom.title) {
         port_bottom.still = port_bottom.menu = port_bottom.title = port_bottom.asks = 0;
         port_bottom.above = port_bottom.results = port_bottom.sides = port_bottom.cards = 0;

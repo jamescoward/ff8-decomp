@@ -14,7 +14,9 @@
 
 #include "field.h"
 #include "field/fe_object1.h"
+#include "port_exam.h"
 #include "port_map_side.h"
+#include "ui/dialog.h"
 
 #define PORT_MAP_MARGIN 14 /* around the floor, in the map's window */
 
@@ -314,6 +316,18 @@ static void port_map_draw_player(const PortMapView *map, const PortMapPlayer *pl
     port_layer_end();
 }
 
+/* Whether the report on the SeeD exam is there, in the place of the map. */
+static s32 port_field_exam(s32 walks, s32 no_room) {
+    PortExam exam;
+    s32 shows;
+    port_exam_read(&exam);
+    shows = port_exam_field(g_curFieldId, getOpenDialogScale(0) != 0, walks, no_room, &exam);
+    if (shows == PORT_EXAM_NEW) {
+        port_exam_draw(&exam);
+    }
+    return shows != PORT_EXAM_NONE;
+}
+
 /* Once for each picture of the field. */
 static void port_field_map(void) {
     static PortMapView map;
@@ -326,7 +340,7 @@ static void port_field_map(void) {
     s32 again;
     const s32 walks = g_fieldContext.unk015 == 0 && g_fieldContext.userControlOff == 0;
     const s32 no_room = g_fieldContext.entityIndex[0] == 0xFF || g_curFieldId == PORT_MAP_TITLE_ROOM || func_800BE274() != 0;
-    if (!port_field_shown(g_curFieldId, walks, no_room, &again)) {
+    if (port_field_exam(walks, no_room) || !port_field_shown(g_curFieldId, walks, no_room, &again)) {
         return;
     }
     actor = &g_fieldActors[g_fieldContext.entityIndex[0]];

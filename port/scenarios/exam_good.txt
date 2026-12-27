@@ -1,0 +1,10 @@
+# The room with the result of the SeeD exam, after one that went as well as it can: 26 minutes left at the shore, 5 seconds to spare in
+# the Fire Cavern, 90 enemies beaten, the robot too, and nothing deducted. The scripts' variables are in docs/seed-exam.md.
+kind=field
+field=223
+x=0
+y=0
+triangle=0
+var256=145
+vars=724:24,725:6,732:5,726:90,729:0,728:0,530:64
+seed=1

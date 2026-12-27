@@ -44,6 +44,9 @@ extern PortScenario port_scenario;
 
 /* The fixture set size bytes of the game's at p, in psx_ram. */
 void port_scenario_set(const void *p, unsigned int size);
+/* vars=: puts those bytes into the field scripts' variables, of which there are so many. */
+#define PORT_SCENARIO_VARS 1280
+void port_scenario_vars(unsigned char *variables);
 /* The game's main has applied the fixture and is about to enter its mode. */
 void port_scenario_started(void);
 
