@@ -82,7 +82,9 @@ functions under 0x100 bytes, first those in the effects the January demo shows.
   reason was a parameter with a name of its own. The others were a second view of memory that has a type, a raw offset, a flag
   with no name and a pointer stored as a number.
 - The orchestrator found one fault that review had let through: effect 274's entry function was `void`, but the battle uses
-  what it returns. It matched all the same. It also replaced a node struct that `bc_object9.h` already has.
+  what it returns. It matched all the same. That function also passes on three arguments nobody reads. They stay, because
+  `arg_check.py` asks for them by mistake: effect 274 also has a static library function called `func_801A0020`, at 0x801A0058,
+  and the check takes it for the overlay's own function of that name. A person can decide whether to teach it the difference. It also replaced a node struct that `bc_object9.h` already has.
 - Cost: Flash $1.12 and review with its fixes $11.63, so $0.019 and $0.194 per function tried, and $0.22 in all per matched function.
 - Copies: 23 in 6 effect overlays. The copy step drops comments, so the orchestrator put three back in effect 022.
 - The container restarted once in the middle. Nothing was lost but the record of `func_801A7CE4`, which was written by hand.
