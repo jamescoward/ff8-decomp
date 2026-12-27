@@ -9,6 +9,8 @@
 
 extern u8 *D_801DE428[];
 
+void func_801A8F94(EffectEntity *arg0);
+
 void func_801A8AF4(EffectEntity *arg0);
 
 void func_801A8A8C(EffectEntity *arg0);
@@ -558,7 +560,12 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A8DD8);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A8E80);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A8F94);
+void func_801A8F94(EffectEntity *arg0) {
+    if (arg0->wait == 0) {
+        arg0->flags |= EFFECT_FLAG_STOP;
+        arg0->pc++;
+    }
+}
 
 void func_801A8FC4(void) {
 }
