@@ -39,6 +39,7 @@ typedef struct {
 extern D_801D3A84_Struct *D_801D3A84;
 
 void func_801A44A4(void);
+void *func_801A69E4(func_801A6EF4_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 
 INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A32B4);
 
@@ -214,7 +215,13 @@ INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A6934);
 
 INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A69E4);
 
-INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A6EF4);
+void *func_801A6EF4(func_801A6EF4_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    s32 *file = arg0->unk0;
+
+    file = (s32 *)((u8 *)file + file[0]);
+    arg0->unk24 = file + 2;
+    return func_801A69E4(arg0, arg1, arg2, arg3);
+}
 
 INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A6F2C);
 
