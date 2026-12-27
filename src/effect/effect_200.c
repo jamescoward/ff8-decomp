@@ -4,11 +4,15 @@
  */
 #include "common.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object14.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/libcd.h"
+#include "psxsdk/libc.h"
 #include "psxsdk/inline_c.h"
 
 extern s32 D_801B52B8;
+
+extern s32 D_801B3D4C;
 
 extern func_800B2A84_List D_801B3D74;
 
@@ -112,6 +116,7 @@ typedef struct {
 extern D_801B5344_Node D_801B5344[D_801B5344_COUNT];
 
 void func_801A6EEC(D_801B52A4_Node *arg0);
+void func_801A75A8(D_801B52A4_Node *arg0);
 void func_801A8928(D_801B52A4_Node *arg0);
 
 static s32 func_801AAE7C(D_801B52A4_Node *arg0);
@@ -899,7 +904,17 @@ static void func_801A7558(void) {
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A75A8);
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A7760);
+void func_801A7760(void) {
+    D_801B52A4_Node *task;
+
+    task = func_800B2A84(&D_801B52A4, func_801A75A8);
+    task->unkC = 0;
+    func_800C6DEC(&D_800EF2D0[D_801B3D4C], &task->unk10);
+    task->unk10.vy = 0;
+    task->unk18 = rand() % 2048;
+    task->unk1C = 3584;
+    task->unk20 = 6912;
+}
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A7804);
 
