@@ -194,6 +194,10 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   opens the menu at random. Battles are fought with random commands, and the port gets the frames in which the PS1 had
   its files, as in `reads=`. It prints what differs for each data symbol, without what is known to be harmless, and how to read that is at the
   top of the script.
+- `python3 port/tools/effect_compare.py --disc DISC.cue 276` plays a battle effect in the port and in the PS1 emulator, in
+  place of the monsters' own (`effect=` in a fixture, which the emulator follows too), and puts their pictures from the
+  effect's start on in one image, the port's above the PS1's. It takes a minute or two for each effect. With `--natural` and a
+  `--fixture` it compares an effect where the fight itself shows it.
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z

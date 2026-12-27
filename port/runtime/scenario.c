@@ -253,7 +253,7 @@ static struct {
 static unsigned int nram_dumps, ram_dump_step, game_frames;
 
 /* The file lists what the emulator needs to start the same scenario (tools/emu/scenario.lua):
- * "seed N", "pad FRAME BUTTONS", and "ADDRESS HEXBYTES" with the PS1's address for each variable the fixture set. */
+ * "seed N", "effect N ADDRESS MONSTERS", "pad FRAME BUTTONS", and "ADDRESS HEXBYTES" with the PS1's address for each variable the fixture set. */
 void port_scenario_write_pokes(const char *path) {
     pokes = fopen(path, "w");
     if (!pokes) {
@@ -296,6 +296,14 @@ void port_scenario_started(void) {
         }
         if (port_scenario.disc > 1) {
             fprintf(pokes, "disc %d\n", port_scenario.disc);
+        }
+        if (port_scenario.effect != PORT_SCENARIO_UNSET) {
+            char name[16];
+            const PsxOverlay *effect;
+            snprintf(name, sizeof name, "mag%03d", port_scenario.effect);
+            effect = psx_overlay_by_name(name);
+            fprintf(pokes, "effect %d %08X %d\n", port_scenario.effect, effect ? effect->vram : 0,
+                    port_scenario.effect_monsters == 1);
         }
         for (i = 0; i < npads; i++) {
             fprintf(pokes, "pad %u %u\n", pads[i].frame, pads[i].buttons);
