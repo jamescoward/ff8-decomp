@@ -17,6 +17,8 @@ typedef struct {
 
 extern s32 D_801D4A8C;
 extern s32 D_801D3A54;
+extern BattleEffectSlot *D_801D4A94;
+extern func_800B2A84_List D_801D4AA8;
 
 void func_801A4370(s32 arg0);
 
@@ -196,7 +198,20 @@ s32 func_801A5048(func_801A5048_arg0 *arg0) {
     return arg0->unkC.pad >= 8 ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A50EC);
+void func_801A50EC(s32 arg0, s32 arg1) {
+    SVECTOR pos;
+    func_801A5048_arg0 *task;
+
+    func_800B3960(D_801D4A94, arg0, 0, &pos);
+    pos.pad = 0;
+    task = func_800B2A84(&D_801D4AA8, func_801A5048);
+    if (task != NULL) {
+        task->unkC = pos;
+        if (arg1 == 0) {
+            task->unkC.vz -= 128;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A5184);
 
