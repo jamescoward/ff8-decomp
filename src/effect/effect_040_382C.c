@@ -7,6 +7,8 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_040_382C.h"
 
+extern u8 *D_801DE428[];
+
 void func_801A8AF4(EffectEntity *arg0);
 
 void func_801A8A8C(EffectEntity *arg0);
@@ -636,4 +638,6 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801AA07C);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801AA0C4);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801AA0F4);
+u8 *func_801AA0F4(s32 arg0, s32 arg1) {
+    return D_801DE428[arg1 & 0xFF];
+}
