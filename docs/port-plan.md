@@ -1035,6 +1035,18 @@ bottom that would mean missing the action.
 effect plays to its end, with C that behaves the same where it doesn't match. After that the NON_MATCHING functions become real
 matches, in the background. The test player goes on through discs 2 to 4 meanwhile.
 
+**Before the port is announced to the public** (the owner, on 27 December 2026: "confident the game is playable with no missing
+effects"). Showing the demo in January as work in progress is something else.
+
+1. Every battle effect plays to its end and has been compared with the PS1, not only run without a crash.
+2. The test player finishes the story, through all four discs.
+3. The sweep of the whole game on a console is clean: every room, battle and menu.
+4. The owner has played a good part of it. Tests find what is broken, not what is annoying.
+5. A few other people have tried it on their own consoles, with their own discs.
+
+That is also a good moment to give the port a repository of its own, with the decompilation as a submodule, as ff9-3ds has it. Until the
+effects are done, too many changes touch both sides. So keep `port/` apart as it is now.
+
 **A trial of naming by agents** (the owner, on 27 December 2026), once the effects are well under way, in January. Until the
 owner has decided on its result, the naming rules in `AGENTS.md` stay as they are, and nothing gets a name from it.
 
