@@ -8,6 +8,7 @@
 #include "battle/bc_object11.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/inline_c.h"
+#include "psxsdk/libc.h"
 
 extern u8 *D_801EFA28;
 extern u8 *D_801EFA2C;
@@ -100,6 +101,7 @@ s32 func_801B2430(D_801EFA18_Node *arg0);
 s32 func_801B3BA8(D_801EFA18_Node *arg0);
 s32 func_801B458C(D_801EFA18_Node *arg0);
 s32 func_801B5158(D_801EFA18_Node *arg0);
+s32 func_801B6378(D_801EFA18_Node *arg0);
 
 typedef struct {
     /** 0x00 */ u32 tag;
@@ -857,7 +859,15 @@ INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B61B0);
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B6378);
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B64F4);
+void func_801B64F4(void) {
+    D_801EFA18_Node *task;
+
+    task = func_800B2A84(&D_801EFA18, func_801B6378);
+    task->unkC = 0;
+    task->unk10 = D_801EFA30;
+    task->unk18 = rand() % 4096;
+    task->unk1C = task->unk1E = (rand() % 768 + 0x1400) / 3;
+}
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B65D4);
 
