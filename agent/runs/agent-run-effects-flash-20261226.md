@@ -62,3 +62,29 @@
 | 2026-12-27 | asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801AA0C4 | 9 effect | 0x30 | deepseek-v4.1-flash | 2 | yes | 0 | matched | 0 | 0 | Returns the comFileId byte of the BattleEntity selected by the low eight bits of arg0 from D_800ED148.entities. commit a7e40e5. review: The function is a plain indexed read through an existing struct field, in the same style as its neighbour `func_801AA0F4`.. cost: pi $0.0192, review $0.0876 |
 | 2026-12-27 | asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A48DC | 9 effect | 0x34 | deepseek-v4.1-flash | 1 | yes | 0 | matched | 1 | 0 | If the global s16 D_801DAC1C equals 1, sets the stop flag (bit 0) on the entity's flags and increments the entity's pc byte. commit 7a3c7a8. Opus fixed review findings before review accepted it (permuter/_pi/func_801A48DC-round1-fix.log). review: The C is simple and natural. It uses the existing `EffectEntity` fields and flag, and the new extern follows the file's existing pattern.. cost: pi $0.0138, review $0.4429 |
 | 2026-12-27 | asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A4268 | 9 effect | 0x34 | deepseek-v4.1-flash | 1 | yes | 0 | stuck | 1 | 0 | matches, but review needs a change outside its overlay: include/effect.h, in `EffectEntity` make `unk038` a union of `SVECTOR sv` and `s32 word`, and make `unk048` a union of the existing `u8[4]` and an `s16` member, then update the existing users of both fields in the other overlays. Review said: The match itself looks fine, but the view needs another pass: 1. The comment on `func_801A4268_arg0` is wrong. It says the function writes words at 0x38 and 0x48, but `unk48` is declared `s16`, so the write at 0x48 is a halfword. Correct it to say a word at 0x38 and a halfword at 0x48. 2. The view redeclares members that aren't in conflict (0x20, `flags` at 0x26, `pc` at 0x29), and the function reaches them through the cast pointer. Its own comment only justifies 0x38 and 0x48. Write the others through `entity->` with `EffectEntity`'s existing fields, and drop them from the view. 3. 0x48 is only a byte array in `EffectEntity`, so it isn't clearly being read as two different things. Give it a typed placeholder field or union member in `EffectEntity` instead of a view. 4. For 0x38, a word over an `SVECTOR` is a real reinterpretation. Prefer a union member in `EffectEntity` (`word` / `sv`), which would remove the private struct and the cast entirely. If the shared header can't be changed, keep a view that covers only the conflicting offsets, with the corrected comment. If using `entity->` for the other fields breaks the match, say so in that comment. VERDICT: reject. cost: pi $0.0145, review $0.5049 |
+
+## Run summary
+
+The daily run with DeepSeek Flash as the only worker (`--tries 2`, 40 minutes a function, no larger model), on effect
+functions under 0x100 bytes, first those in the effects the January demo shows.
+
+- Functions: 60 tried, 58 matched, 2 stuck, none blocked, all under 0x100 bytes. 60 was the limit; it took 2.8 hours, about 2.7
+  minutes a function. They are in effects 153 (1), 113 (1), 013 (19, one stuck), 106 (4), 160 (1), 163 (9), 071 (4), 184 (1),
+  274 (8), 200 (5) and 040 (7, one stuck). The rest of effect 040 and what follows it in the demo's list is next.
+- Hint: every worker got the same short text, which repeats the rules review sends work back for most often. That is why
+  each row says "hint given: yes". There were no hint rounds.
+- Left out: functions whose twins have only NON_MATCHING C, `func_801A6590` in effect 276 and `func_801A3D50` in effect 234
+  among them, and functions with GTE instructions.
+- Stuck: `func_801A5838` in effect 013 and `func_801A4268` in effect 040 match, but review wants fields of `EffectEntity`
+  (`include/effect.h`) changed. The first only needs padding turned into a field.
+- Shared header: `func_801A59A0` turned padding of `EffectEntity` into the field `unk066`.
+- Review: it sent 13 of the 60 functions back. Opus fixed 11 of them, and the other two are the stuck ones above. The most common
+  reason was a parameter with a name of its own. The others were a second view of memory that has a type, a raw offset, a flag
+  with no name and a pointer stored as a number.
+- The orchestrator found one fault that review had let through: effect 274's entry function was `void`, but the battle uses
+  what it returns. It matched all the same. It also replaced a node struct that `bc_object9.h` already has.
+- Cost: Flash $1.12 and review with its fixes $11.63, so $0.019 and $0.194 per function tried, and $0.22 in all per matched function.
+- Copies: 23 in 6 effect overlays. The copy step drops comments, so the orchestrator put three back in effect 022.
+- The container restarted once in the middle. Nothing was lost but the record of `func_801A7CE4`, which was written by hand.
+- Port: its host build failed at the `port/psyz` submodule, which this session can't read, so the trace is the one from
+  `main`. No function on the port's path is without C, and none of this run's functions was on it.
