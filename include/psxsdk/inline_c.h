@@ -10,6 +10,19 @@
  * ".word 0x0000117f" is for Sony's assembler.
  */
 
+/* Load the second or the third vertex (V1, V2), as gte_ldv0 in libgte.h does the first. */
+#define gte_ldv1(r0) __asm__ volatile (                  \
+    "lwc2   $2, 0( %0 );"                                \
+    "lwc2   $3, 4( %0 )"                                 \
+    :                                                    \
+    : "r"( r0 ) )
+
+#define gte_ldv2(r0) __asm__ volatile (                  \
+    "lwc2   $4, 0( %0 );"                                \
+    "lwc2   $5, 4( %0 )"                                 \
+    :                                                    \
+    : "r"( r0 ) )
+
 /* Load the 3x3 of a MATRIX into the light matrix (L11..L33). */
 #define gte_SetLightMatrix(r0) __asm__ volatile (        \
     "lw     $12, 0( %0 );"                               \
