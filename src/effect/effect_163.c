@@ -11,7 +11,10 @@
 
 extern u8 *D_801EFA28;
 extern u8 *D_801EFA2C;
+extern SVECTOR D_801EFA30;
+extern s32 D_801EEBCC;
 extern s32 D_801EEBD0;
+extern u16 D_801EFDAC[];
 
 typedef struct {
     /** 0x00 */ s32 *unk0;
@@ -96,6 +99,7 @@ s32 func_801B1CB4(D_801EFA18_Node *arg0);
 s32 func_801B2430(D_801EFA18_Node *arg0);
 s32 func_801B3BA8(D_801EFA18_Node *arg0);
 s32 func_801B458C(D_801EFA18_Node *arg0);
+s32 func_801B5158(D_801EFA18_Node *arg0);
 
 typedef struct {
     /** 0x00 */ u32 tag;
@@ -829,7 +833,17 @@ INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B4B90);
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B5158);
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B585C);
+static void func_801B585C(void) {
+    D_801EFA18_Node *task;
+
+    task = func_800B2A84(&D_801EFA18, func_801B5158);
+    task->unkE = 1;
+    task->unkC = 0;
+    task->unk10.vx = D_800EF2D0[D_801EEBCC].pos.vx;
+    task->unk10.vy = 0;
+    task->unk10.vz = D_801EFDAC[0];
+    D_801EFA30 = task->unk10;
+}
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B5900);
 
