@@ -294,7 +294,7 @@ typedef struct EffectEntity {
                                           this and @c unk063. */
     /* 0x63 */ u8 unk063;
     /* 0x64 */ u8 pad064[2];
-    /* 0x66 */ s16 unk66;
+    /* 0x66 */ s16 unk066;
     /* 0x68 */ s16 unk068;
     /** 0x6A */ s16 unk06A;
     /* 0x6C */ s16 unk06C;
