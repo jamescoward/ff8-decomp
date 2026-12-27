@@ -43,6 +43,17 @@ their work.
 - [splat](https://github.com/ethteck/splat)
 - [decomp.me](https://decomp.me/)
 
+The native port owes a great deal to three projects:
+
+- [ff9-3ds](https://github.com/maurizi/ff9-3ds) by maurizi, a native 3DS port of Final Fantasy IX.
+  The port's memory design, sound, movie decoding and several of its tools are adapted from it.
+- [ff9-decomp](https://github.com/maurizi/ff9-decomp) by maurizi, where several of the portability
+  tools come from.
+- [PSY-Z](https://github.com/Xeeynamo/psyz) by Xeeynamo and its contributors, which stands in for
+  Sony's SDK. The port's 3DS renderer is built on it.
+
+[port/README.md](port/README.md) lists the code taken from other projects, file by file.
+
 ## License
 
 The decompilation (`src/`, `include/`, `config/`) and the tools are released under CC0 1.0
