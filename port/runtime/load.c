@@ -538,6 +538,7 @@ void *port_effect_start(void *(*entry)(void *), void *effect, unsigned char *ove
         tint_before[i] = TINT_LEVEL(i);
     }
     windows_before = (WINDOWS & (WINDOWS_SHOWN | WINDOWS_SHOW)) && !(WINDOWS & WINDOWS_HIDE);
+    port_log("effect: it starts in frame %u, at vblank %u\n", port_scenario_frames(), port_script_vblank());
     enter_effect();
     if (psx_ovl_resident[o->slot] == 0) {
         port_log("effect: one the port doesn't have, left out\n");
