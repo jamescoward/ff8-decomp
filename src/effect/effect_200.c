@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object12b.h"
 #include "battle/bc_object14.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/libcd.h"
@@ -984,7 +985,13 @@ INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801AA3F4);
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801AA598);
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801AA800);
+void func_801AA800(void) {
+    s32 i;
+
+    for (i = 0; i < D_801B3D44->unk4->unk10; i++) {
+        func_800C2AB0(&D_800EF2D0[D_801B3D44->unk4->unk8[i].half[0].unk0], 5);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801AA8CC);
 
