@@ -15,7 +15,7 @@ void func_801A4E44(EffectEntity *entity);
 
 extern EffectRenderPart D_801D8970;
 
-extern s32 D_801D89A0;
+extern EffectMeshVertex D_801D89A0[];
 
 extern s32 D_801DA8E0;
 

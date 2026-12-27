@@ -407,7 +407,7 @@ static s32 func_801A5FAC(EffectEntity *entity) {
 static void func_801A604C(EffectEntity *arg0) {
     BattleEffectSlot *slot = &D_800EF2D0[arg0->unk02D];
 
-    func_801A10D8(&D_801DE760, &D_801DA8E0, &D_801D8970, &D_801D89A0, slot, arg0->unk02D);
+    func_801A10D8(&D_801DE760, &D_801DA8E0, &D_801D8970, D_801D89A0, slot, arg0->unk02D);
     arg0->flags |= EFFECT_FLAG_UNK08;
     slot->flags |= BATTLE_SLOT_FLAG_UNK04;
     arg0->pc++;
