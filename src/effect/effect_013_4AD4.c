@@ -3,6 +3,7 @@
  * @brief Dark Mist/Poison Mist
  */
 #include "common.h"
+#include "psxsdk/libc.h"
 #include "effect/effect_013_4AD4.h"
 #include "effect.h"
 #include "effect/lib/step.h"
@@ -276,7 +277,25 @@ static s32 func_801A53EC(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A5494);
+void func_801A5494(EffectEntity *entity) {
+    s32 roll;
+    s16 base;
+
+    entity->unk04C = &D_801A7118;
+    entity->unk052 = 9;
+    entity->unk054 = 0;
+    effectSlotAnchor0(entity, &entity->pos);
+    roll = rand();
+    base = entity->pos.vx - 0x100;
+    entity->pos.vx = base + roll % 512;
+    roll = rand();
+    base = entity->pos.vz - 0x100;
+    entity->pos.vz = base + roll % 512;
+    roll = rand();
+    base = entity->pos.vy - 0x300;
+    entity->pos.vy = base + roll % 512;
+    entity->pc++;
+}
 
 static void func_801A5578(EffectEntity *entity) {
     if (effectStepCounter(entity) != 0) {
