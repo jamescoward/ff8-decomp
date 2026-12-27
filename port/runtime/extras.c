@@ -29,7 +29,9 @@ static const struct {
 #define NEW_NAME "extras.new"
 
 static int there; /* the page is */
-static int kept[COUNT];
+static int asks;  /* a new game begins with the question */
+static int chosen = 1; /* Enhanced or Original, whichever the player took last */
+static int kept[COUNT], kept_chosen;
 static char text[COUNT * 32 + 64];
 
 int port_extras_there(void) {
@@ -59,6 +61,7 @@ void port_extras_set(int i, int on) {
 
 void port_extras_set_all(int enhanced) {
     int i;
+    chosen = enhanced;
     for (i = 0; i < COUNT; i++) {
         *extras[i].on = enhanced && extras[i].enhanced;
     }
@@ -74,10 +77,40 @@ int port_extras_all(void) {
     return original ? 0 : enhanced ? 1 : -1;
 }
 
+/* With single switches set by hand it is what they were set from. */
+int port_extras_chosen(void) {
+    const int all = port_extras_all();
+    if (all >= 0) {
+        chosen = all;
+    }
+    return chosen;
+}
+
+int port_extras_asks(void) {
+    return asks && !port_scenario_waiting(); /* the runtime itself starts a new game for a fixture */
+}
+
+void port_extras_answer(int enhanced) {
+    if (enhanced != port_extras_chosen()) {
+        port_extras_set_all(enhanced);
+    }
+    port_extras_keep();
+}
+
+unsigned char *port_letters(unsigned char *to, const char *from) {
+    int i;
+    for (i = 0; from[i]; i++) {
+        const char c = from[i];
+        to[i] = c >= 'a' ? c - 'a' + 0x5F : c >= 'A' ? c - 'A' + 0x45 : c == '?' ? 0x2F : 0x20;
+    }
+    to[i] = 0;
+    return to;
+}
+
 /* --- the file -------------------------------------------------------------------------------------- */
 
-/* A line for each switch, and first the choice at the top, for the switches that a later version adds: they are off for
- * a player who chose Original, and as in Enhanced for everybody else. */
+/* A line for each switch, and first which of the two the player chose last. That also goes for the switches that a later
+ * version adds. */
 static int read_file(const char *name) {
     char line[64];
     FILE *f = fopen(name, "r");
@@ -111,13 +144,14 @@ static void remember(void) {
     for (i = 0; i < COUNT; i++) {
         kept[i] = *extras[i].on;
     }
+    kept_chosen = port_extras_chosen();
 }
 
 void port_extras_load(void) {
     if (there) {
         return; /* run.txt has said what to play with */
     }
-    there = 1;
+    there = asks = 1;
     if (!read_file(FILE_NAME) && !read_file(NEW_NAME)) {
         port_extras_set_all(1); /* what a new player gets */
     }
@@ -138,8 +172,7 @@ static void write_it(void *arg) {
 }
 
 void port_extras_keep(void) {
-    const int all = port_extras_all();
-    int i, n, changed = 0;
+    int i, n, changed = kept_chosen != port_extras_chosen();
     for (i = 0; i < COUNT; i++) {
         changed |= kept[i] != *extras[i].on;
     }
@@ -147,7 +180,7 @@ void port_extras_keep(void) {
         return;
     }
     plat_async_wait(PORT_WORKER_SAVE);
-    n = snprintf(text, sizeof text, "all=%s\n", all == 0 ? "original" : all == 1 ? "enhanced" : "own");
+    n = snprintf(text, sizeof text, "all=%s\n", chosen ? "enhanced" : "original");
     for (i = 0; i < COUNT; i++) {
         n += snprintf(text + n, sizeof text - n, "%s=%d\n", extras[i].key, *extras[i].on);
     }
@@ -167,6 +200,7 @@ int port_extras_option(const char *value) {
         return 0;
     }
     there = 1;
+    asks = 0;
     port_extras_set_all(port_strcmp(value, "enhanced") == 0);
     if (port_strcmp(value, "enhanced") == 0 || port_strcmp(value, "original") == 0) {
         return 0;

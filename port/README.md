@@ -666,16 +666,21 @@ Touch itself, and which screen something is on, have no switch. What is only the
 is in the start menu.
 
 - The settings are in `extras.txt` in the data folder, and never in a save. A new file is written whole before it takes the place of the
-  old one. When there is none, a player on the 3DS starts with Enhanced for now.
+  old one. When there is none, they are those of Enhanced.
+- **NEW GAME asks first**: Original or Enhanced, in large windows on the lower screen, or below the title's picture with one screen
+  (`port/include/port_title.h`). B or Back goes back to the title. The hand is on the last choice, and on Enhanced the first time. The answer does
+  what the first line of the page does, but the same choice as before leaves the switches alone that the player has set by hand. Continue
+  and Autosave don't ask, and neither does a scripted run, unless a line `extras player` in its route has it play as a person does.
 - A new extra is one line in the list in `port/runtime/extras.c`, with the variable that it switches.
   `port/include/port_extras.h` draws the page and has its buttons.
 - **Scripted runs and all comparisons with the PS1 have none of this**, not even the page, unless they ask: with `--extras original`,
   `enhanced`, or some of the switches, such as `--extras map,exits`, or with a line `extras map,exits` in a route of `play.py`. That is the program's own default, so
   nobody has to remember it. A fixture that a person starts from the start menu has that person's settings, but never writes autosaves.
 
-`extras_touch.route` goes through the page:
+`extras_touch.route` goes through the page, and `new_game_touch.route` through the question:
 
 ```
+python3 port/tools/play.py --disc DISC.cue port/scenarios/new_game_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/extras_touch.route
 ```
 
@@ -978,6 +983,8 @@ go to the next member where L and R do. Y in the start menu puts the menus back 
 come up? Then press HOME and close the program, start it again, and choose Autosave on the title: the rooms you were in last are there. Lose a
 battle: the title comes with its hand on Autosave. Switch the console off once while you walk into a room, too: at least the
 autosave before that has to load. If the card is full, "Autosave failed" shows beside Menu for ten seconds.
+
+**New: a question.** NEW GAME asks whether to play the original or the enhanced game. Is it clear what the two mean?
 
 **New: the Extras page.** In the menu, open Config and press R, or touch the arrow beside Back. Original switches off all that the port
 adds, and Enhanced switches it on again. Is it clear that the page is there, and what each switch does? The choice has to be

@@ -21,17 +21,6 @@ static struct {
 
 #define PORT_EXTRAS_TEXT 48
 
-/* A text of the port's in the game's code for letters. */
-static u8 *port_extras_text(u8 *to, const char *from) {
-    s32 i;
-    for (i = 0; from[i] && i < PORT_EXTRAS_TEXT - 1; i++) {
-        const char c = from[i];
-        to[i] = c >= 'a' ? c - 'a' + 0x5F : c >= 'A' ? c - 'A' + 0x45 : 0x20;
-    }
-    to[i] = 0;
-    return to;
-}
-
 static void port_extras_begin(void) {
     port_extras.open = port_extras.slide = port_extras.row = 0;
 }
@@ -60,7 +49,7 @@ static s32 port_extras_update(CfgContext *config, s32 repeat, s32 pressed) {
     func_801E58EC(1, port_extras.row);
     if (port_extras.row == 0) {
         const s32 all = port_extras_all();
-        config->unk20 = port_extras_text(help, "Switch all of them at once");
+        config->unk20 = port_letters(help, "Switch all of them at once");
         port_touch_values(3, all < 0 ? 1 : all * 2, PORT_EXTRAS_LEFT - 8, PORT_EXTRAS_RIGHT - 8);
         if ((repeat & (PADLleft | PADLright)) && all != ((repeat & PADLright) != 0)) {
             sendSpuCommand(2);
@@ -68,7 +57,7 @@ static s32 port_extras_update(CfgContext *config, s32 repeat, s32 pressed) {
         }
     } else {
         const s32 extra = port_extras.row - 1, on = port_extras_on(extra);
-        config->unk20 = port_extras_text(help, port_extras_help(extra));
+        config->unk20 = port_letters(help, port_extras_help(extra));
         port_touch_values(2, on, PORT_EXTRAS_LEFT - 8, PORT_EXTRAS_RIGHT - 8);
         if (repeat & (on ? PADLleft : PADLright)) {
             sendSpuCommand(2);
@@ -90,9 +79,9 @@ static s32 port_extras_hand(s32 row) {
 
 static void *port_extras_row(void *ot, void *prim, s32 x, s32 y, const char *name, const char *left, const char *right, s32 which) {
     u8 text[PORT_EXTRAS_TEXT];
-    prim = func_801F0FEC(ot, prim, x + PORT_EXTRAS_LEFT, y, port_extras_text(text, left), which == 0 ? DIALOG_COLOR_WHITE : 1);
-    prim = func_801F0FEC(ot, prim, x + PORT_EXTRAS_RIGHT, y, port_extras_text(text, right), which == 1 ? DIALOG_COLOR_WHITE : 1);
-    return func_801F0FEC(ot, prim, x + 24, y, port_extras_text(text, name), DIALOG_COLOR_WHITE);
+    prim = func_801F0FEC(ot, prim, x + PORT_EXTRAS_LEFT, y, port_letters(text, left), which == 0 ? DIALOG_COLOR_WHITE : 1);
+    prim = func_801F0FEC(ot, prim, x + PORT_EXTRAS_RIGHT, y, port_letters(text, right), which == 1 ? DIALOG_COLOR_WHITE : 1);
+    return func_801F0FEC(ot, prim, x + 24, y, port_letters(text, name), DIALOG_COLOR_WHITE);
 }
 
 static void *port_extras_page(void *ot, void *prim, s32 x, s32 y) {

@@ -422,8 +422,9 @@ want it as it was. It is a page of the game's own Config menu, in its style, and
   belong here. It goes once the choice is made.
 
 So far (26 December 2026): built, with switches for autosaves, the maps of rooms and of the world, and a room's exits ("The Extras page" in `port/README.md`).
-Config had no line left, so it is a second page, behind L and R. Without settings the 3DS starts with Enhanced. What a new player
-gets, or is asked, is still for the owner to decide.
+Config had no line left, so it is a second page, behind L and R. NEW GAME asks
+which of Original and Enhanced it is to be (the owner's decision of 27 December 2026), with the last choice under the hand, and Enhanced
+the first time. Loading a save doesn't ask.
 
 **Autosave** comes straight after the touch menus (the owner's idea, 25 December 2026), before the smoother battles
 below, as it is small and helps testing too: after a crash on the console little is lost.

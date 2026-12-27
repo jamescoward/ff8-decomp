@@ -126,6 +126,9 @@ static void draw_strip(void) {
             draw_button(PORT_BUTTON_PLACE, "Place", 1);
         }
     }
+    if (port_title_shows() && port_bottom.asks) {
+        draw_button(PORT_BUTTON_BACK, "Back", 2);
+    }
     if (port_button_shows(PORT_BUTTON_MENU)) {
         draw_button(PORT_BUTTON_MENU, "Menu", 2);
         if (port_bottom.failed) {

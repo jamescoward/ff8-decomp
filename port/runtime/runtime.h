@@ -301,6 +301,7 @@ typedef struct {
     int still;   /* the upper screen keeps the room the menu is opened from, dimmed */
     int menu;    /* the game's menu, and Back */
     int title;   /* the title's lines in a layer, while its picture is on the upper screen */
+    int asks;    /* the question at a new game in the place of the title's lines, and Back */
     int sides;   /* the arrows that press L and R, where the menu uses those */
     int square;  /* or the button for what Square does there (PORT_SQUARE_REMOVE and so on, port_mem.h) */
     int cards;   /* the menu is a game of Triple Triad */
