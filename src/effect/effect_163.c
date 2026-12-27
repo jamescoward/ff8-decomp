@@ -87,9 +87,11 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
     /** 0x1E */ s16 unk1E;
     /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
 } D_801EFA18_Node;
 
 s32 func_801B1CB4(D_801EFA18_Node *arg0);
+s32 func_801B2430(D_801EFA18_Node *arg0);
 s32 func_801B3BA8(D_801EFA18_Node *arg0);
 s32 func_801B458C(D_801EFA18_Node *arg0);
 
@@ -776,7 +778,17 @@ static void func_801B23E0(void) {
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B2430);
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B2644);
+static void func_801B2644(void) {
+    D_801EFA18_Node *task;
+
+    task = func_800B2A84(&D_801EFA18, func_801B2430);
+    task->unkC = 0;
+    func_800B3960(&D_800EF2D0[D_801EEBD0], FUNC_800B3960_UNK_F1, 0, &task->unk10);
+    task->unk1C = 0x2800;
+    task->unk20 = 0x2800;
+    task->unk10.vy = 0;
+    task->unk22 = 0x355;
+}
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B26D0);
 
