@@ -8,17 +8,29 @@
 #include "effect.h"
 #include "effect/effect_106_152C.h"
 
+#define FUNC_801A1FC4_FLAG_2 0x2
+
 extern BattleSpritePrim *D_801D3638;
 
 extern BattleSpriteAnim D_801AA444;
 
-s32 func_801A1FC4(void);
+static s32 func_801A1FC4(void);
 
 extern DVECTOR D_801AD544[];
 
 extern s32 D_801D3634;
 
 static void func_801A1D94(s32 arg0);
+
+typedef struct func_801A1FC4_node {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ struct func_801A1FC4_node *unk4;
+    /** 0x08 */ s32 (*unk8)(struct func_801A1FC4_node *);
+} func_801A1FC4_node;
+
+extern func_801A1FC4_node *D_801AD514;
+extern func_801A1FC4_node *D_801AD518;
 
 void func_801A152C(BattleEffectSlot *arg0, SVECTOR *arg1) {
     SVECTOR pt1;
@@ -106,7 +118,28 @@ static s32 func_801A1DA0(void) {
 
 INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A1DCC);
 
-INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A1FC4);
+static s32 func_801A1FC4(void) {
+    func_801A1FC4_node *node = D_801AD514;
+    func_801A1FC4_node *last = NULL;
+    s32 count = 0;
+
+    while (node != NULL) {
+        if (node->unk8(node) & FUNC_801A1FC4_FLAG_2) {
+            node->unk0 = 0;
+            if (last != NULL) {
+                last->unk4 = node->unk4;
+            } else {
+                D_801AD514 = node->unk4;
+            }
+        } else {
+            last = node;
+            count++;
+        }
+        node = node->unk4;
+    }
+    D_801AD518 = last;
+    return count;
+}
 
 s32 func_801A2074(void) {
     BattleSpritePrim *work;
