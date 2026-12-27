@@ -3,6 +3,7 @@
  * @brief Dark Mist/Poison Mist
  */
 #include "common.h"
+#include "psxsdk/libgpu.h"
 #include "effect/effect_013_0BBC.h"
 #include "effect/lib/common.h"
 
@@ -10,6 +11,7 @@ extern MATRIX D_801DE880[];
 
 static void func_801A0DAC(s32 *arg0);
 static void func_801A0D00(EffectSkeletonRef *ref, EffectPose *pose);
+static void func_801A1194(EffectRender *arg0, SVECTOR *arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7);
 
 INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_0BBC", func_801A0BBC);
 
@@ -82,7 +84,25 @@ void func_801A10D8(EffectRender *arg0, s32 *arg1, EffectRenderPart *arg2, Effect
     arg2->unk024 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_0BBC", func_801A1194);
+static void func_801A1194(EffectRender *arg0, SVECTOR *arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7) {
+    POLY_FT3 poly;
+
+    arg0->unk0DC = arg1->vx;
+    arg0->unk0DE = arg1->vy;
+    arg0->unk0E0 = arg1->vz;
+    setPolyFT3(&poly);
+    setSemiTrans(&poly, 1);
+    setShadeTex(&poly, 1);
+    poly.tpage = getTPage(1, 1, arg2, arg3);
+    poly.clut = getClut(arg4, arg5);
+    arg0->tpage = poly.tpage;
+    arg0->clut = poly.clut;
+    arg0->unk0E4 = arg6;
+    arg0->unk0E6 = arg7;
+    // The u coordinate within the page, doubled for the 8bpp texture.
+    arg0->unk0E8 = (arg2 - (arg2 & ~0x3F)) * 2;
+    arg0->unk0EA = arg3 & 0xFF;
+}
 
 INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_0BBC", func_801A125C);
 
