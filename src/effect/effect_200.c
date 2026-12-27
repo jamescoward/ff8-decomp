@@ -102,7 +102,19 @@ typedef struct {
     /** 0x20 */ s16 unk20;
 } D_801B52A4_Node;
 
+#define D_801B5344_COUNT 6
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad4[0x14 - 0x4];
+} D_801B5344_Node;
+
+extern D_801B5344_Node D_801B5344[D_801B5344_COUNT];
+
+void func_801A6EEC(D_801B52A4_Node *arg0);
+
 static s32 func_801AAE7C(D_801B52A4_Node *arg0);
+static void func_801A7558(void);
 
 typedef struct {
     /** 0x00 */ u32 tag;
@@ -873,7 +885,16 @@ static void func_801A6E20(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTO
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A6EEC);
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A7558);
+static void func_801A7558(void) {
+    D_801B52A4_Node *task;
+    s32 i;
+
+    task = func_800B2A84(&D_801B52A4, func_801A6EEC);
+    task->unkC = 0;
+    for (i = 0; i < D_801B5344_COUNT; i++) {
+        D_801B5344[i].unk0 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A75A8);
 
