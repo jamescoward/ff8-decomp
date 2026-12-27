@@ -112,6 +112,7 @@ typedef struct {
 extern D_801B5344_Node D_801B5344[D_801B5344_COUNT];
 
 void func_801A6EEC(D_801B52A4_Node *arg0);
+void func_801A8928(D_801B52A4_Node *arg0);
 
 static s32 func_801AAE7C(D_801B52A4_Node *arg0);
 static void func_801A7558(void);
@@ -914,7 +915,17 @@ INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A8400);
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A8928);
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A8AB4);
+void func_801A8AB4(void) {
+    D_801B52A4_Node *task;
+
+    task = func_800B2A84(&D_801B52A4, func_801A8928);
+    task->unk10.vx = -310;
+    task->unk10.vy = -200;
+    task->unk10.vz = -350;
+    task->unkC = 0;
+    task->unk1E = 1280;
+    task->unk1C = 1280;
+}
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A8B04);
 
