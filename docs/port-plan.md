@@ -606,6 +606,8 @@ the ones the story needs in the summary.
    It gives back the room it took in the scratchpad too, and the stage's tint. Summons take 0x180 bytes there, and
    after two or three stopped ones the battle wrote over its own flags and stood still (309).
    Then it reads back the page of pictures that attacks and small spells share, which many effects replace while they run (R38).
+   And it shows the battle's windows again, which 59 effects hide while they run (`func_800D056C`). With ATB on Wait and a list open, the
+   battle stood still for good without them (effect 211).
    Quezacotl, Shiva and Ifrit play to their end since 26 December 2026. In Azahar the battle keeps its 15
    pictures a second through all three. Its busiest pictures there take 45 ms of the 67 there are, which says nothing about the
    console's GPU or caches.
@@ -732,6 +734,16 @@ the ones the story needs in the summary.
    each. At most 1% of the pixels are more than one step away on 158 of them, and the rest is a fighter a frame apart or rounding.
    Only stage 45 read back, once for each picture: it tints a palette with the mask bit forced. The CPU does
    that now (jamescoward/psyz#55).
+   Of the 61 effects whose code changed after that, 56 were compared on 26 December. The summons that play to their end, Quezacotl,
+   Shiva and Ifrit, look right in 16 pictures each, and the others in eight, from where they load on. What differs is edges, rounding and
+   how far the fight has got. Effects 6 and 202 to 206 stop before they draw anything of their own. In 75, 233, 249 and 264 nothing in the
+   battle could show the effect, and 211 was left out, as its battle can stop for good. `render_compare.py` now has a battle's windows
+   where the host has them, and `--late` for two fights that have drifted apart.
+   The demo's stretch was played again in Azahar on 26 December with all the extras on and its battles by touch, from NEW GAME to the
+   robot's chase after Elvoret. The last part of `tower.route` wasn't reached. No five seconds took more than 23 ms a picture of 33 in a
+   room, 20 of 33 on the world map or 44 of 67 in a battle. The longest stalls without the disc were the saves, at 260 to 320 ms. PSY-Z
+   looked files up on the SD card far too often, and a save takes at most 122 now. The list of saves opens in 69 ms with 15 on the
+   card, where it took 430 (R37 in `docs/port-requests.md`). On a console, look at the `long wait` lines around a save.
 3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
 
    So far: done. All 163 stages are split and have C.

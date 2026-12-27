@@ -919,8 +919,12 @@ those now, and both lines say how much was waiting for the disc. In Azahar, star
 | A battle on stage 6 | 159.3 | 122.7 |
 
 What is left after the disc is 10 to 38 ms, for unpacking and setting up. The game polls for the file in a loop without VSync in these
-places, so nothing on the screen is held up that would move on the PS1. Not started again: room 123 after the world map, and the
-menu at the save point in 309, which didn't open when that room was started on its own.
+places, so nothing on the screen is held up that would move on the PS1. Not started again: room 123 after the world map.
+
+The menu at the save point was something else: the save itself. PSY-Z looked at the SD card four times for each file it opened, and a save
+opens its file four times. In Azahar the game stood still for 258 to 336 ms while it wrote a save, with nothing of it for the disc. PSY-Z
+opens with one look now (jamescoward/psyz#60), which leaves 93 to 140 ms. The list of saves
+took 430 ms to open with 15 saves on the card, as PSY-Z looked each up for its size. It takes 69 now (jamescoward/psyz#61). A console's SD card hasn't been measured.
 
 ## R38. White blocks in a battle after Quezacotl's effect has stopped
 
