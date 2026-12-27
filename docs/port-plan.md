@@ -818,7 +818,10 @@ the ones the story needs in the summary.
    mansion (field 726), with Selphie in the party, as Rinoa stays behind.
    `parade.route` is the rest of disc 1: the general's plan, Rinoa at the residence, Quistis's team in the sewers, the Iguions, the
    gate, Seifer and Edea. It ends with the save for disc 2.
-   Next is the start of disc 2, with that save and both discs.
+   Next is the start of disc 2, with that save and both discs. **Taken** on the night of 27 December 2026: the session on
+   branch `claude/port-story-disc2` plays disc 2's story with `play.py`, so no other session should start on it. The next
+   port session on battles takes effect 101, which leaves a battle standing still, and the bosses of Dollet instead (effects
+   276, 110, 18, 10 and 26, see R35 in `docs/port-requests.md`).
 
    The train to Timber crashed the port: sounds given by their address were never stopped, so the next room was
    loaded over the train's.
