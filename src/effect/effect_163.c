@@ -10,6 +10,7 @@
 #include "psxsdk/inline_c.h"
 
 extern u8 *D_801EFA28;
+extern u8 *D_801EFA2C;
 extern s32 D_801EEBD0;
 
 typedef struct {
@@ -68,6 +69,7 @@ static void func_801B23E0(void);
 #define D_801EFA98_COUNT 7
 
 extern func_800B2A84_List D_801EFA18;
+extern func_800B2A84_List D_801EEBF8;
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -859,4 +861,17 @@ static s32 func_801B74D8(D_801EFA18_Node *arg0) {
     return (arg0->unkE != 0) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B7530);
+static s32 func_801B7530(D_801EFA18_Node *arg0) {
+    D_801EFA18_Node *task;
+    s32 count;
+
+    D_801EFA2C = (arg0->unkC & 1) ? D_801EFA28 + 0x10000 : D_801EFA28;
+    count = func_800B2B68(&D_801EFA18);
+    if (count == 0) {
+        task = func_800B2A84(&D_801EEBF8, func_801B74D8);
+        task->unkC = 0;
+        task->unkE = 0;
+    }
+    arg0->unkC++;
+    return (count == 0) * 2;
+}
