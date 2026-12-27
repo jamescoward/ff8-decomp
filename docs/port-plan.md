@@ -626,6 +626,20 @@ the ones the story needs in the summary.
    waits there for what only a limit break's effect does. For an effect that has just gained C, also compare the
    battle's memory before it and after it stops: the fighters, the scratchpad's pointer `D_800EEED8`, tints and flags.
    It takes one to two hours.
+
+   **Open: effect 101 leaves the battle standing still.** This is for the next session on battles. In the run of
+   27 December 2026 (main at `f65bb5f1`) it did so with both seeds that played it:
+   `python3 port/tools/soak.py --disc DISC.cue --kind effect --fight 60 --seed 2 --frames 20000 101`, and the same
+   with `--seed 4`. Seeds 3 and 5 never play it. Battle 147 has a monster (entity 4) use command 8: ability 120 with
+   seed 2, where 101 takes the place of effect 48 at vblank 2470, and ability 121 with seed 4, in place of effect 49 at
+   vblank 2606. With seed 2 the effect takes Squall away, and they never come back. The gauges of both characters fill up,
+   but no command window opens, and no other effect loads until the run ends at vblank 20000.
+   Ruled out: the effect isn't stopped and doesn't hang. All of its functions are in C, its task runs 55 times
+   and ends. Its C is also older than the summons and the agent work of 26 and 27 December. Not known: whether it
+   also happens with the attack that 101 belongs to, or only because the run put it in place of another. Find that
+   attack first, and compare with the PS1.
+   In the same run 280 crashed with seed 2 only because it took the place of effect 223, which hits ten times: 280 has
+   room for three. 217 and 307 didn't end within 20000 vblanks, but effects were still loading near the end.
    In a limit break it also ends the character's pose, which goes round until the effect takes over: the next
    action waited for it for good. Every kind of limit break now goes on, but for the pictures of its effect.
    Zell's Duel and Irvine's Shot call the first function of their effect again for each move or shot. When the effect was
