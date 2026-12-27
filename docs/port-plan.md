@@ -550,6 +550,8 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    has, and no globe on the upper screen ("The world's map" in `port/README.md`).
    The numbers beside the junction menu came the same evening ("The junction menu" in `port/README.md`, and "The junction menu on two
    screens" below).
+   The battle model followed on 27 December, above the status menu and the junk shop ("The battle model" in `port/README.md`). The report on
+   the SeeD exam and the junction slots are next.
 2. **From NEW GAME to the end of the Dollet mission, at full speed and without a fault.** Track battles compares
    this stretch with the PS1, and also plays it in ways the routes don't: other doors, optional talks and card games,
    losing, saving and loading. Track speed keeps every room, battle and load in it inside its frame time,
@@ -833,7 +835,10 @@ the ones the story needs in the summary.
    mansion (field 726), with Selphie in the party, as Rinoa stays behind.
    `parade.route` is the rest of disc 1: the general's plan, Rinoa at the residence, Quistis's team in the sewers, the Iguions, the
    gate, Seifer and Edea. It ends with the save for disc 2.
-   Next is the start of disc 2, with that save and both discs.
+   Next is the start of disc 2, with that save and both discs. **Taken** on the night of 27 December 2026: the session on
+   branch `claude/port-story-disc2` plays disc 2's story with `play.py`, so no other session should start on it. The next
+   port session on battles takes effect 101, which leaves a battle standing still, and the bosses of Dollet instead (effects
+   276, 110, 18, 10 and 26, see R35 in `docs/port-requests.md`).
 
    The train to Timber crashed the port: sounds given by their address were never stopped, so the next room was
    loaded over the train's.
