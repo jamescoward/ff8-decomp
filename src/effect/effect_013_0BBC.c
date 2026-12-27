@@ -5,11 +5,26 @@
 #include "common.h"
 #include "effect/effect_013_0BBC.h"
 
+extern MATRIX D_801DE880[];
+
 static void func_801A0DAC(s32 *arg0);
+static void func_801A0D00(EffectSkeletonRef *ref, EffectPose *pose);
 
 INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_0BBC", func_801A0BBC);
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_0BBC", func_801A0D00);
+static void func_801A0D00(EffectSkeletonRef *ref, EffectPose *pose) {
+    MATRIX *offset = D_801DE880;
+    EffectSkeleton *skeleton = ref->mesh->skeleton;
+    EffectJoint *joint = skeleton->joints;
+    s32 i;
+
+    for (i = 0; i < skeleton->count; i++) {
+        CompMatrix(&pose->world, &joint->mtx, offset);
+        CompMatrix(&pose->view, &joint->mtx, &joint->mtx);
+        joint++;
+        offset++;
+    }
+}
 
 static void func_801A0DAC(s32 *arg0) {
     s32 *base;
