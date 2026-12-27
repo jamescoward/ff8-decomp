@@ -372,7 +372,7 @@ static s32 func_801A5CE8(EffectEntity *entity) {
 void func_801A5D90(EffectEntity *entity) {
     func_801A5D90_arg0 *task;
 
-    if (entity->unk024 < 0x11) {
+    if (entity->unk024 < 17) {
         task = (func_801A5D90_arg0 *)effectSpawnTask(&D_801D8960, func_801A53EC, 0x68, entity);
         task->unk62 = entity->unk024;
     } else {
