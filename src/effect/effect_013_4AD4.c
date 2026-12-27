@@ -79,7 +79,7 @@ s32 func_801A4C14(EffectEntity *entity);
 
 s32 func_801A6200(EffectEntity *arg0);
 
-// EffectEntity has SVECTORs at 0x30, 0x38 and 0x40, but this script uses 0x30 as a VECTOR and 0x40 as a colour.
+// EffectEntity has SVECTORs at 0x30, 0x38 and 0x40, but this script uses 0x30 as a VECTOR, 0x40 as a colour and 0x44 as an SVECTOR.
 typedef struct {
     /** 0x00 */ u8 pad0[0x26];
     /** 0x26 */ u16 flags;
@@ -88,7 +88,7 @@ typedef struct {
     /** 0x2A */ u8 pad2A[0x30 - 0x2A];
     /** 0x30 */ VECTOR unk30;
     /** 0x40 */ CVECTOR unk40;
-    /** 0x44 */ u8 pad44[0x4C - 0x44];
+    /** 0x44 */ SVECTOR unk44;
     /** 0x4C */ BattleSpriteAnim *unk4C;
     /** 0x50 */ u8 pad50[0x54 - 0x50];
     /** 0x54 */ s16 unk54;
@@ -175,7 +175,26 @@ void func_801A4C0C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A4C14);
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A4D88);
+void func_801A4D88(EffectEntity *entity) {
+    func_801A4B04_arg0 *arg0 = (func_801A4B04_arg0 *)entity;
+    BattleEffectSlot *slot = &D_800EF2D0[entity->animSet->slot];
+
+    arg0->unk44.vy = slot->facing;
+    arg0->unk44.vx = 0x100;
+    entity->unk05A = 0x400;
+    entity->unk05E = 0x2C0;
+    entity->unk05C = 0x800;
+    entity->unk050 = 0;
+    arg0->unk40.r = 0;
+    arg0->unk40.g = 0;
+    arg0->unk40.b = 0;
+    arg0->unk30.vx = 0;
+    arg0->unk30.vy = 0;
+    arg0->unk30.vz = 0;
+    entity->unk04C = &D_801A9FB8;
+    func_800B3960(slot, 0xF0, entity->unk05A, &entity->pos);
+    entity->pc++;
+}
 
 void func_801A4E44(EffectEntity *entity) {
     entity->unk050 += entity->unk05E;

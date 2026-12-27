@@ -33,4 +33,8 @@ extern u8 D_801A6C28[];
 
 extern BattleSpriteAnim D_801A8910;
 
+extern BattleSpriteAnim D_801A9FB8;
+
+void func_801A4D88(EffectEntity *entity);
+
 #endif /* EFFECT_EFFECT_013_4AD4_H */
