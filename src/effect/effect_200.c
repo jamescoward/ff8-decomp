@@ -93,6 +93,8 @@ s32 func_801A41D0(func_801A41D0_arg0 *arg0);
 extern s32 D_801B7358;
 
 extern func_800B2A84_List D_801B52A4;
+extern s32 D_801B3C80[7];
+extern D_800F1698_Struct *D_801B3D44;
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -104,6 +106,7 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
     /** 0x1E */ s16 unk1E;
     /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
 } D_801B52A4_Node;
 
 #define D_801B5344_COUNT 6
@@ -118,6 +121,8 @@ extern D_801B5344_Node D_801B5344[D_801B5344_COUNT];
 void func_801A6EEC(D_801B52A4_Node *arg0);
 void func_801A75A8(D_801B52A4_Node *arg0);
 void func_801A8928(D_801B52A4_Node *arg0);
+s32 func_801A5A1C(D_801B52A4_Node *arg0);
+s32 func_801A5E90(D_801B52A4_Node *arg0);
 
 static s32 func_801AAE7C(D_801B52A4_Node *arg0);
 static void func_801A7558(void);
@@ -834,7 +839,26 @@ INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A5A1C);
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A5E90);
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A62D4);
+void func_801A62D4(void) {
+    D_801B52A4_Node *task;
+    s32 i;
+
+    for (i = 0; i < 7; i++) {
+        D_801B3C80[i] = 1;
+    }
+    if (D_801B3D44->unk4->unk10 >= 2) {
+        task = func_800B2A84(&D_801B52A4, func_801A5A1C);
+        task->unkC = 0;
+        task->unkE = 0;
+        task->unk22 = 0;
+    } else {
+        task = func_800B2A84(&D_801B52A4, func_801A5E90);
+        task->unkC = 0;
+        task->unkE = 0;
+        task->unk20 = D_801B3D44->unk4->unk8->half[0].unk0;
+        task->unk22 = 0;
+    }
+}
 
 static void func_801A63A0(s32 (*arg0)(D_801B52A4_Node *)) {
     D_801B52A4_Node *task;
