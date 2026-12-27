@@ -119,6 +119,8 @@ void port_menu_close(void);
  * Returns 1 when it has just come. The second says that its lines are on the lower screen, not in the PS1's picture. */
 int port_title_now(int title);
 int port_title_below(void);
+/* The question at a new game is there, or gone: Back is below it. */
+void port_touch_ask(int on);
 /* The stylus on the game's menu, once for each picture: where it is, in the game's own pixels, and whether it is held
  * there or was just lifted. */
 enum { PORT_TOUCH_NONE, PORT_TOUCH_HELD, PORT_TOUCH_TAP };
@@ -232,6 +234,13 @@ void port_extras_set(int i, int on);
 int port_extras_all(void);
 void port_extras_set_all(int enhanced);
 void port_extras_keep(void);
+/* The question at a new game (port_title.h): whether it is asked, which is only when a person plays, which of the two the
+ * player chose last, 1 for Enhanced, and the answer. The same as last time leaves switches alone that were set by hand. */
+int port_extras_asks(void);
+int port_extras_chosen(void);
+void port_extras_answer(int enhanced);
+/* A text of the port's in the game's code for letters: letters, spaces, commas and question marks. Returns to. */
+unsigned char *port_letters(unsigned char *to, const char *from);
 unsigned char *port_place_name(int place);
 
 /* The memory for the lists that both this map and the world's are drawn from. There is only one for the two, since all of

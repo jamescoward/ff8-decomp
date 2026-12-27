@@ -84,7 +84,7 @@ src/field/fe_object1.c | while (UpdateCdRead() != CD_READ_IDLE);\n\n    g_curFie
 # A scenario fixture changes where a new game goes, once the title menu has set one up
 # (port/include/port_scenario_main.h, docs/port-plan.md task C7). The title menu's hand starts on
 # Continue, and on NEW GAME when the runtime is pressing Cross to get to a fixture.
-src/menu/menusav/menusav.c | ctx->titleCursor = one; | ctx->titleCursor = port_autosave_title(); | 1
+src/menu/menusav/menusav.c | ctx->titleCursor = one; | ctx->titleCursor = port_title_begin(); | 1
 src/main.c | static CdFileDesc g_fileTableDesc[] = {{IMG_TOC_SECTOR, IMG_TOC_SIZE}};\n | static CdFileDesc g_fileTableDesc[] = {{IMG_TOC_SECTOR, IMG_TOC_SIZE}};\n#include "port_scenario_main.h"\n | 1
 src/main.c | IntroMain(INTRO_SCREEN_INSERT_DISC);\n            ReloadDiscTables();\n        }\n | IntroMain(INTRO_SCREEN_INSERT_DISC);\n            ReloadDiscTables();\n        }\n        port_scenario_apply();\n | 1
 
@@ -284,7 +284,7 @@ src/menu/menuitem/entity_naming.c |     charGrid = &D_801EB320[s->charGridIndex]
 src/menu/menushop/menushop.c |     case 3:\n        if (btnFlags & PADLright) { |     case 3:\n        s->selectedMenuOption = port_touch_label(7, s->selectedMenuOption);\n        if (btnFlags & PADLright) { | 1
 src/menu/menushop/menushop.c |         xOffsets++;\n        count++;\n    }\n |         xOffsets++;\n        count++;\n    }\n    port_touch_labels(xOffsets - count - 1, count);\n | 1
 # The title's two rows, further apart than most.
-src/menu/menusav/menusav.c |     func_801F0954(1, brightness, x, row * 24 + 163); |     port_touch_cells(0, 24);\n    if (!port_title_below()) {\n        func_801F0954(1, brightness, x, port_autosave_row_y(row));\n    } | 1
+src/menu/menusav/menusav.c |     func_801F0954(1, brightness, x, row * 24 + 163); |     port_touch_cells(0, 24);\n    if (!port_title_below() && !port_asking) {\n        func_801F0954(1, brightness, x, port_autosave_row_y(row));\n    } | 1
 # The tutorial's test: its answers are where the text has them.
 src/menu/menutest/menutest.c |     y += 0x23;\n    if (scroll < 0) scroll += 0x3F;\n |     y += 0x23;\n    for (v0 = 0; v0 < g_testChoiceCount; v0++) {\n        port_touch_place(v0, marks[v0].x + 0x22, marks[v0].y + 0x23);\n    }\n    if (scroll < 0) scroll += 0x3F;\n | 1
 # The extras, a second page of Config (port/include/port_extras.h).
@@ -406,7 +406,7 @@ src/menu/menusav/menusav.c | #include "common.h"\n | #include "common.h"\n#inclu
 src/menu/menusav/menusav.c |     return &SAVE_BLOCK_HEADERS[block];\n |     return port_autosave_header(block) ? port_autosave_header(block) : (void *)&SAVE_BLOCK_HEADERS[block];\n | 1
 src/menu/menusav/menusav.c |             prim = DrawPortraitNormalTint(ot, prim, id, px, py);\n |             prim = port_autosave_header(slot) ? DrawPortrait(ot, prim, id, px, py, port_autosave_tint()) : DrawPortraitNormalTint(ot, prim, id, px, py);\n | 1
 src/menu/menusav/menusav.c | static void DrawHandPointer(SaveMenuCtx *ctx, s32 slot, s32 column) {\n | #include "port_autosave_menu.h"\n#include "port_title.h"\n\nstatic void DrawHandPointer(SaveMenuCtx *ctx, s32 slot, s32 column) {\n | 1
-src/menu/menusav/menusav.c |     case SAVE_MENU_INIT:\n | case PORT_AUTOSAVE_OPEN:\n    case PORT_AUTOSAVE_INPUT:\n        *stepPtr = port_autosave_update(ctx, state, inputRepeat, inputNew);\n        break;\n    case SAVE_MENU_INIT:\n | 1
+src/menu/menusav/menusav.c |     case SAVE_MENU_INIT:\n | case PORT_NEW_GAME_ASK:\n        *stepPtr = port_ask_update(ctx, inputRepeat, inputNew);\n        break;\n    case PORT_AUTOSAVE_OPEN:\n    case PORT_AUTOSAVE_INPUT:\n        *stepPtr = port_autosave_update(ctx, state, inputRepeat, inputNew);\n        break;\n    case SAVE_MENU_INIT:\n | 1
 src/menu/menusav/menusav.c | func_801F6768(inputRepeat, 2, ctx->titleCursor); | func_801F6768(inputRepeat, port_autosave_rows(), ctx->titleCursor); | 1
 src/menu/menusav/menusav.c |             if (ctx->titleCursor != 0) {\n                if (slotAvailable != 0) {\n |             if (ctx->titleCursor == PORT_AUTOSAVE_ROW) {\n                sendSpuCommand(2);\n                WaitForMemoryCardsIdle();\n                *stepPtr = PORT_AUTOSAVE_OPEN;\n            } else if (ctx->titleCursor != 0) {\n                if (slotAvailable != 0) {\n | 1
 src/menu/menusav/menusav.c | func_801F0FEC(ot, prim, x, 163, GetSaveMenuLabel(SAVE_TEXT_NEW_GAME), color); | port_autosave_draw_title(ot, prim, x);\n    prim = func_801F0FEC(ot, prim, x, port_autosave_row_y(0), GetSaveMenuLabel(SAVE_TEXT_NEW_GAME), color); | 1
@@ -427,6 +427,8 @@ src/world/we_object2.c |                 func_8009D8A8(8);\n                func
 
 # The title: its picture on the upper screen, its lines on the lower one (port/include/port_title.h).
 src/menu/menusav/menusav.c |     s32 y;\n\n    if (ctx->brightness != 0) {\n |     s32 y;\n\n    port_title_picture(ctx);\n    if (ctx->brightness != 0) {\n | 1
-src/menu/menusav/menusav.c |             prim = DrawTitleNewGameContinue(ctx, ot, prim);\n |             if (!port_title_below()) {\n                prim = DrawTitleNewGameContinue(ctx, ot, prim);\n            }\n | 1
+src/menu/menusav/menusav.c |             prim = DrawTitleNewGameContinue(ctx, ot, prim);\n |             if (!port_title_below()) {\n                prim = port_asking ? port_ask_draw(ot, prim) : DrawTitleNewGameContinue(ctx, ot, prim);\n            }\n | 1
 src/menu/menusav/menusav.c |     x = 0;\n    y = 0;\n    ty = 256;\n |     x = 0;\n    y = port_title_below() ? PORT_TITLE_ART_Y : 0;\n    ty = 256;\n | 1
 src/menu/menusav/menusav.c |         slotAvailable = IsAnyMemoryCardInserted(ctx);\n |         slotAvailable = IsAnyMemoryCardInserted(ctx);\n        inputNew = port_title_touch(ctx, inputNew);\n | 1
+# NEW GAME asks how to play first, when a person plays.
+src/menu/menusav/menusav.c |                 *stepPtr = SAVE_MENU_START_NEW_GAME;\n |                 *stepPtr = port_new_game();\n | 1

@@ -1,0 +1,21 @@
+# The question at a new game, by touch and with the buttons: play.py port/scenarios/new_game_touch.route
+extras player
+wait 600
+tap cross 4
+wait 200
+touch 192 80
+wait 30
+lower ask
+frame ask
+# Back, as B, and again with the buttons. The first time the hand is on Enhanced.
+touch back
+wait 30
+lower title
+tap cross
+wait 30
+tap up
+wait 10
+lower original
+tap cross
+field 74 2000
+wait 60

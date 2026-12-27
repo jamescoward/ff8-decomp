@@ -115,6 +115,9 @@ int port_button_shows(int button) {
     if (button == PORT_BUTTON_MENU) {
         return port_map_shows() && !port_bottom.no_menu;
     }
+    if (port_title_shows()) {
+        return button == PORT_BUTTON_BACK && port_bottom.asks;
+    }
     if (port_battle_shows()) {
         return button == PORT_BUTTON_BACK     ? port_bottom.back
                : button == PORT_BUTTON_NEXT   ? port_bottom.next
@@ -579,13 +582,20 @@ int port_title_now(int title) {
     return title;
 }
 
+void port_touch_ask(int on) {
+    if (port_touch_on) {
+        port_bottom.asks = on;
+        plat_bottom_changed();
+    }
+}
+
 int port_title_below(void) {
     return port_bottom.title && plat_layer_there();
 }
 
 void port_menu_close(void) {
     if (port_bottom.menu || port_bottom.title) {
-        port_bottom.still = port_bottom.menu = port_bottom.title = 0;
+        port_bottom.still = port_bottom.menu = port_bottom.title = port_bottom.asks = 0;
         port_bottom.above = port_bottom.results = port_bottom.sides = port_bottom.cards = 0;
         port_bottom.rules = port_bottom.place = port_bottom.square = 0;
         tapped = back = side = square = swiped = rules = place = button = 0;
