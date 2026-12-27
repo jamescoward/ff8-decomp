@@ -25,6 +25,8 @@ extern func_800B2A84_List D_801D4C60;
 
 extern func_800B2A84_List D_801D3980;
 
+extern func_800B2A84_List D_801D8960;
+
 extern u8 D_801A6C28[];
 
 extern BattleSpriteAnim D_801A8910;

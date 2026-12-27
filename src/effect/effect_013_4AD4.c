@@ -95,6 +95,12 @@ typedef struct {
     /** 0x56 */ s16 unk56;
 } func_801A4B04_arg0;
 
+// The spawned script uses 0x62 as a halfword where EffectEntity has a byte array.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x62];
+    /** 0x62 */ u16 unk62;
+} func_801A5D90_arg0;
+
 static void func_801A4AD4(EffectEntity *entity) {
     entity->unk050++;
     if (entity->unk052 < entity->unk050) {
@@ -287,7 +293,16 @@ static s32 func_801A5CE8(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A5D90);
+void func_801A5D90(EffectEntity *entity) {
+    func_801A5D90_arg0 *task;
+
+    if (entity->unk024 < 0x11) {
+        task = (func_801A5D90_arg0 *)effectSpawnTask(&D_801D8960, func_801A53EC, 0x68, entity);
+        task->unk62 = entity->unk024;
+    } else {
+        entity->pc++;
+    }
+}
 
 void func_801A5DFC(EffectEntity *entity) {
     if (entity->unk024 >= 0x11) {
