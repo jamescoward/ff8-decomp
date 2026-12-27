@@ -118,8 +118,8 @@ talk 20
 field 738 3000
 wait 300
 scene 400
-to 1
-wait 60
+# Two talks with Julia. Variable 1025 is 1 after the first.
+to 1 1025 1
 scene 400
 wait 200
 walk -150 -650
