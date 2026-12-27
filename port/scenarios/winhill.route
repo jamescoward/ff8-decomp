@@ -1,0 +1,90 @@
+# Disc 2 begins with Laguna's third dream, in Winhill. It goes on from where parade.route ends, with both discs:
+# play.py --disc DISC1.cue --disc DISC2.cue ... --card DIR load.route winhill.route
+field 648 3000
+wait 100
+scene 400
+# Ellone fetches Laguna from his room to the pub, where Kiros waits at the bar. Two are enough against monsters that
+# are met at every corner, so they run away.
+battles down flee
+exit 646
+wait 100
+scene 300
+exit 669
+wait 100
+scene 300
+cross 0
+wait 100
+hear 60
+exit 654
+wait 100
+scene 600
+to 1
+wait 30
+talk 100 656
+wait 100
+# They talk about old times, until Laguna has had enough.
+talk 40
+choose 3 12
+wait 100
+hear 60
+# On patrol through the village: to the square, over the bridge, to the shop, and back again.
+exit 669
+wait 100
+hear 60
+cross 1
+wait 100
+hear 60
+exit 644
+wait 100
+hear 60
+exit 667
+wait 100
+hear 60
+exit 665
+wait 100
+hear 60
+cross 1
+wait 100
+hear 60
+exit 667
+wait 100
+hear 60
+cross 0
+wait 100
+hear 60
+exit 644
+wait 100
+hear 60
+cross 0
+talk 300 669
+wait 100
+hear 60
+# Raine wants to hear about it, upstairs in the pub, and has something to say about him.
+exit 654
+wait 100
+hear 60
+exit 657
+wait 100
+scene 1000
+hear 60
+to 3 387 2
+hear 60
+var 387 26
+exit 654
+wait 100
+hear 60
+exit 669
+wait 100
+hear 60
+exit 646
+wait 100
+hear 60
+exit 648
+wait 100
+hear 60
+# The save point is beside his bed.
+walk 316 -350
+wait 60
+tap cross 2
+wait 60
+save saved-winhill

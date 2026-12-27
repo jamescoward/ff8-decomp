@@ -1,0 +1,59 @@
+# The battle model above the junk shop: play.py --scenario port/scenarios/menu_junk.txt port/scenarios/junk_touch.route, also with --azahar.
+# Each "model" line says which character has to be there with which weapon, by the game's numbers: the one they have, or the one the hand is at.
+wait 60
+tap circle
+wait 150
+hand 36 80
+model 0 6
+upper junk
+frame junk
+touch 60 85
+wait 120
+hand 169 79
+model 0 0
+upper junk-revolver
+frame junk-revolver
+# The stylus on another row, and left and right, which turn the model.
+touch 220 98
+wait 60
+model 0 1
+hold right 20
+wait 4
+model turned
+upper junk-turned
+# Yes: he has it now.
+touch 195 135
+wait 90
+touch back
+wait 60
+model 0 1
+frame junk-bought
+# The buttons go through the list and the others as well.
+tap down 3
+wait 60
+model 3 18
+tap cross
+wait 60
+model 3 15
+tap down
+wait 60
+model 3 16
+upper junk-quistis
+tap triangle
+wait 60
+tap down 2
+wait 60
+model 5 27
+upper junk-selphie
+tap up
+wait 60
+model 4 19
+tap up 2
+wait 60
+model 2 11
+tap up
+wait 60
+model 1 7
+upper junk-zell
+touch back
+wait 120

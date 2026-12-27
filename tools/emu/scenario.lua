@@ -14,6 +14,8 @@
 --                       whether it is the one a new game wants, too
 --   pad FRAME BUTTONS   hold these buttons on pad 1 from that frame on, counted as EMU_RAM_AT counts
 --                       them, as the game's pad word has them (0x0040 Cross, 0x1000 Up, 0 none)
+--   effect N AT MONSTERS  show battle effect N, which runs at the address AT, in place of every action's, or of the
+--                       monsters' only when MONSTERS is 1, as the port does (port_effect_load)
 -- They are applied where main is about to enter the first mode of a new game, which is where
 -- the port applies the fixture.
 -- EMU_MARK is "ADDRESS SIGNATURE [LEAD],...": a function each mode calls first thing in each frame, and the
@@ -28,6 +30,8 @@
 -- port (port_scenario_seed).
 -- EMU_SHOTS, when set, names a directory: each of those frames is also written there as
 -- fFRAME.raw, a screenshot in the form drive.lua writes (tools/emu/run.py turns it into a PNG).
+-- EMU_EFFECT_SHOTS, when set, is "N OFFSET,OFFSET,...": the first time battle effect N runs, take a screenshot that
+-- many frames after its start, into EMU_SHOTS, and quit after the last one.
 local ffi = require('ffi')
 local mem = ffi.cast('uint8_t*', PCSX.getMemPtr())
 
@@ -53,7 +57,9 @@ local function matches(a, sig)
   return true
 end
 
-local pokes, pads, seed, disc = {}, {}, nil, nil
+local function rd32(a) return rd8(a) + rd8(a + 1) * 0x100 + rd8(a + 2) * 0x10000 + rd8(a + 3) * 0x1000000 end
+
+local pokes, pads, seed, disc, forced = {}, {}, nil, nil, nil
 for line in io.lines(os.getenv('EMU_SCENARIO')) do
   local addr, bytes = line:match('^(%x%x%x%x%x%x%x%x)%s+(%x+)')
   if addr then
@@ -62,6 +68,9 @@ for line in io.lines(os.getenv('EMU_SCENARIO')) do
     seed = tonumber(line:match('^seed%s+(%d+)'))
   elseif line:match('^disc%s') then
     disc = tonumber(line:match('^disc%s+(%d+)'))
+  elseif line:match('^effect%s') then
+    local number, at, monsters = line:match('^effect%s+(%d+)%s+(%x+)%s+(%d)')
+    forced = { number = tonumber(number), at = tonumber(at, 16), monsters = monsters == '1' }
   elseif line:match('^pad%s') then
     local frame, buttons = line:match('^pad%s+(%d+)%s+(%d+)')
     pads[#pads + 1] = { frame = tonumber(frame), buttons = tonumber(buttons) }
@@ -159,6 +168,53 @@ for addr, sig in (os.getenv('EMU_SEED_AT') or ''):gmatch('(%x+)%s+(%x+)') do
   end)
 end
 
+-- The battle loads each effect with func_800BD5B0, which takes its number. D_800F16A4 points at the action: who does
+-- it, and the command. A summon's effect only takes the place of a summon's, one that runs at 0x801B0000 can take
+-- the place of any, and Duel, Shot and Blue Magic keep theirs.
+local EFFECT_LOAD, EFFECT_LOAD_SIG, ACTION = 0x800BD5B0, 'e0ffbd271400b1af21888000', 0x800F16A4
+local KEEPS_ITS_EFFECT = { [11] = true, [14] = true, [15] = true }
+local SUMMON, AT_801B0000, FIRST_MONSTER = 0xFE, 250, 3
+local wanted, offsets = (os.getenv('EMU_EFFECT_SHOTS') or ''):match('(%d+)%s+(.+)')
+local shotAt, loaded, effectStart, nextShot = {}, nil, nil, 1
+wanted = tonumber(wanted)
+for offset in (offsets or ''):gmatch('%d+') do shotAt[#shotAt + 1] = tonumber(offset) end
+
+local function takeShot(name)
+  local s = PCSX.GPU.takeScreenShot()
+  local sf = io.open(shots .. '/' .. name .. '.raw', 'wb')
+  sf:write(tostring(s.data))
+  sf:close()
+  print(string.format('SHOT %s %d %d', name, s.width, s.height))
+end
+
+if forced or wanted then
+  scenarioEffect = PCSX.addBreakpoint(EFFECT_LOAD, 'Exec', 4, 'scenario effect', function()
+    if state < 2 or not matches(EFFECT_LOAD, EFFECT_LOAD_SIG) then return true end
+    local regs, action = PCSX.getRegisters(), rd32(ACTION)
+    local entity, command = rd8(action), rd8(action + 1)
+    local number = regs.GPR.n.a0
+    if forced and (forced.at == 0x80190000) == (command == SUMMON) and not KEEPS_ITS_EFFECT[command] and
+        (command ~= AT_801B0000 or forced.at == 0x801B0000) and (not forced.monsters or entity >= FIRST_MONSTER) then
+      number = forced.number
+      regs.GPR.n.a0 = number
+    end
+    loaded = number
+    print(string.format('EFFECT %d loads in frame %d, entity %d, command %d', number, frames, entity, command))
+    return true
+  end)
+  scenarioEffectStarts = {}
+  for _, at in ipairs({ 0x801A0000, 0x80190000, 0x801B0000 }) do
+    scenarioEffectStarts[#scenarioEffectStarts + 1] = PCSX.addBreakpoint(at, 'Exec', 4, 'effect start', function()
+      if state == 2 and loaded then
+        print(string.format('EFFECT %d starts in frame %d', loaded, frames))
+        if loaded == wanted and not effectStart then effectStart = frames end
+        loaded = nil
+      end
+      return true
+    end)
+  end
+end
+
 scenarioMarks = {}
 for addr, markSig, lead in (os.getenv('EMU_MARK') or ''):gmatch('(%x+)%s+(%x+)%s*(%d*)') do
   local markAddr = tonumber(addr, 16)
@@ -170,20 +226,18 @@ for addr, markSig, lead in (os.getenv('EMU_MARK') or ''):gmatch('(%x+)%s+(%x+)%s
       hold(pads[nextPad].buttons)
       nextPad = nextPad + 1
     end
+    while effectStart and shotAt[nextShot] and frames >= effectStart + shotAt[nextShot] do
+      takeShot(string.format('f%05d', shotAt[nextShot]))
+      nextShot = nextShot + 1
+      if not shotAt[nextShot] and #dumps == 0 then PCSX.quit(0) end
+    end
     local d = dumps[nextDump]
     if d and frames == d.frame then
       local f = io.open(d.path, 'wb')
       f:write(ffi.string(mem, 0x200000))
       f:close()
       print(string.format('SCENARIO frame %d at vsync %d written to %s', frames, vsyncs, d.path))
-      if shots then
-        local s = PCSX.GPU.takeScreenShot()
-        local name = string.format('f%05d', frames)
-        local sf = io.open(shots .. '/' .. name .. '.raw', 'wb')
-        sf:write(tostring(s.data))
-        sf:close()
-        print(string.format('SHOT %s %d %d', name, s.width, s.height))
-      end
+      if shots then takeShot(string.format('f%05d', frames)) end
       nextDump = nextDump + 1
       if nextDump > #dumps then PCSX.quit(0) end
     end

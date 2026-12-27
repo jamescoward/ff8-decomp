@@ -1,0 +1,10 @@
+# Like menus.txt, but the menu button opens a junk shop: its number is the 32nd of the field shops.
+kind=field
+field=145
+party1=3
+party2=5
+kit=4
+seed=2
+menu=23
+menu_arg=32
+members=0x3F

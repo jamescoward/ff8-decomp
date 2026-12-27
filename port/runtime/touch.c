@@ -36,6 +36,10 @@ static int down, began, at_x, at_y;
 static int from_x, from_y;
 static int tapped, tap_age, back, side, swiped;
 
+/* So far to the side is a drag where the screen asks for those (port_touch_drag), and no longer a tap that shook. */
+#define DRAG 8
+static int drag_asked, dragging, drag_from, dragged;
+
 static int menu, menu_age;    /* Menu was touched */
 static int order, order_age;  /* one of orders was, in a battle */
 
@@ -157,9 +161,12 @@ static int can_swipe(void) {
                                                    : port_touch_can_swipe(from_x * PICTURE_W / PORT_BOTTOM_W, from_y);
 }
 
+unsigned int port_touch_vblanks;
+
 void port_touch_vsync(int held, int x, int y) {
     static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Place", "Menu", "Next", "Escape", "Remove", "Info", "Log"};
     int target;
+    port_touch_vblanks++;
     if (!port_touch_on) {
         return;
     }
@@ -182,12 +189,23 @@ void port_touch_vsync(int held, int x, int y) {
             from_x = x;
             from_y = y;
         }
+        if (drag_asked && began == PICTURE && abs(x - from_x) >= DRAG && abs(x - from_x) > abs(y - from_y)) {
+            dragging = 1;
+            drag_from = from_x;
+            began = NOTHING;
+        }
+        if (dragging) {
+            dragged += x - drag_from;
+            drag_from = x;
+        }
         if (began == PICTURE && abs(x - from_x) >= SWIPE && abs(y - from_y) <= abs(x - from_x) / 2 && can_swipe()) {
             swiped = x - from_x;
             began = NOTHING; /* lifting the stylus is no tap then */
             port_log("touch: a swipe to the %s from %d,%d\n", swiped < 0 ? "left" : "right", from_x, from_y);
         }
     }
+    dragging = dragging && held;
+    drag_asked -= drag_asked > 0;
     target = find(at_x, at_y);
     if (down && !held && target == began) {
         if (began == PICTURE) {
@@ -231,6 +249,13 @@ int port_touch_picture(int *x, int *y) {
     *x = at_x * PICTURE_W / PORT_BOTTOM_W;
     *y = at_y + (port_bottom.cards ? PORT_CARDS_ABOVE : 0);
     return touch;
+}
+
+int port_touch_drag(void) {
+    const int by = dragged;
+    drag_asked = STALE;
+    dragged = 0;
+    return by;
 }
 
 int port_touch_swipe(int *x, int *y) {
@@ -535,6 +560,7 @@ int port_upper_told(const int **words) {
 }
 
 void port_upper_frame(void) {
+    port_model_frame();
     if (port_bottom.above && ++upper_age > 2) {
         port_bottom.above = 0;
         plat_bottom_changed();

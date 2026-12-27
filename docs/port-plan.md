@@ -550,6 +550,8 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    has, and no globe on the upper screen ("The world's map" in `port/README.md`).
    The numbers beside the junction menu came the same evening ("The junction menu" in `port/README.md`, and "The junction menu on two
    screens" below).
+   The battle model followed on 27 December, above the status menu and the junk shop ("The battle model" in `port/README.md`). The report on
+   the SeeD exam and the junction slots are next.
 2. **From NEW GAME to the end of the Dollet mission, at full speed and without a fault.** Track battles compares
    this stretch with the PS1, and also plays it in ways the routes don't: other doors, optional talks and card games,
    losing, saving and loading. Track speed keeps every room, battle and load in it inside its frame time,
@@ -639,17 +641,11 @@ the ones the story needs in the summary.
    The 3DS program does the same in Azahar: a win with limit breaks back to the world map, a loss back to the
    title, and the Fake President becoming Gerogero.
 
-   **Open: effect 101 leaves the battle standing still.** This is for the next session on battles. In the run of
-   27 December 2026 (main at `f65bb5f1`) it did so with both seeds that played it:
-   `python3 port/tools/soak.py --disc DISC.cue --kind effect --fight 60 --seed 2 --frames 20000 101`, and the same
-   with `--seed 4`. Seeds 3 and 5 never play it. Battle 147 has a monster (entity 4) use command 8: ability 120 with
-   seed 2, where 101 takes the place of effect 48 at vblank 2470, and ability 121 with seed 4, in place of effect 49 at
-   vblank 2606. With seed 2 the effect takes Squall away, and they never come back. The gauges of both characters fill up,
-   but no command window opens, and no other effect loads until the run ends at vblank 20000.
-   Ruled out: the effect isn't stopped and doesn't hang. All of its functions are in C, its task runs 55 times
-   and ends. Its C is also older than the summons and the agent work of 26 and 27 December. Not known: whether it
-   also happens with the attack that 101 belongs to, or only because the run put it in place of another. Find that
-   attack first, and compare with the PS1.
+   Effect 101 leaves the battle standing still in such a run, and that is no fault either. It belongs to one attack only, 290, with
+   which monster 109 calls the next monster 110 into battle 431. The effect hides its target, who is the newcomer there, and
+   the newcomer's own animation 14 shows it again. In battle 147 the target is Squall, who has nothing that
+   does so and stays hidden, and the battle waits for that turn for good. In battle 431 the port and the PS1 had the same fighters
+   with the same flags in every frame compared around two such calls, and the battle goes on to its end (27 December 2026).
    In the same run 280 crashed with seed 2 only because it took the place of effect 223, which hits ten times: 280 has
    room for three. 217 and 307 didn't end within 20000 vblanks, but effects were still loading near the end.
 
@@ -833,7 +829,8 @@ the ones the story needs in the summary.
    mansion (field 726), with Selphie in the party, as Rinoa stays behind.
    `parade.route` is the rest of disc 1: the general's plan, Rinoa at the residence, Quistis's team in the sewers, the Iguions, the
    gate, Seifer and Edea. It ends with the save for disc 2.
-   Next is the start of disc 2, with that save and both discs. **Taken** on the night of 27 December 2026: the session on
+   `winhill.route` begins disc 2 with that save and both discs: the change of discs and Laguna's third dream, to the save
+   beside his bed (field 648). **Taken** on the night of 27 December 2026: the session on
    branch `claude/port-story-disc2` plays disc 2's story with `play.py`, so no other session should start on it. The next
    port session on battles takes effect 101, which leaves a battle standing still, and the bosses of Dollet instead (effects
    276, 110, 18, 10 and 26, see R35 in `docs/port-requests.md`).
@@ -843,6 +840,10 @@ the ones the story needs in the summary.
 
    What the next route needs to know:
 
+   - Walking keeps off the scripts' trigger lines where it can. One of them can lead out of the room, as on the way through
+     Balamb Garden in `exam.route`, where it depended on who stood in the way.
+   - `equip`, `save`, `back` and `var` do what older routes spell out press by press. After a talk that matters, check with
+     `var` that it counted.
    - To go on without playing the start again, give the save of an earlier run (`--card`, a folder with only that
      file from its `bu00`) and `load.route` before your own.
    - A `-` as the last route reads lines by hand, and `where` and `frame` say where the game is. That is the
@@ -999,6 +1000,11 @@ stats, if there is room. To work out:
   without disturbing the memory the game uses.
 - Start with a model that stands still, then its idle animation, then turning it with the Circle Pad or the stylus.
 - Look at how ff9-3ds does it first. It comes after the stats on the top screen.
+
+So far (27 December 2026): the status menu has it, animated and with the turning ("The battle model" in `port/README.md`). All
+characters, clothes and weapons work. The port reads the files into memory of its own and draws the model itself, so neither the game's
+memory nor its video memory is touched. The junk shop has it too, with the weapon that the hand is at. Beside the junction stats there is no room: they
+fill the top screen.
 
 **More for the second screen** (the owner's list, 25 December 2026), after the January demo and in this order. Most of it shows what
 the game already keeps but hides, so read the game's own values and don't keep a second copy.

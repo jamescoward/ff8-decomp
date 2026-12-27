@@ -26,6 +26,14 @@
 #define FUNC_801A3A78_FLAG_8 0x8
 #define FUNC_801A3A78_FLAG_10 0x10
 
+#define FUNC_801A693C_FLAG_2 0x2
+#define FUNC_801A693C_FLAG_4 0x4
+#define FUNC_801A693C_FLAG_8 0x8
+#define FUNC_801A693C_FLAG_10 0x10
+#define FUNC_801A693C_FLAG_20 0x20
+#define FUNC_801A693C_FLAG_40 0x40
+#define FUNC_801A693C_FLAG_80 0x80
+
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
@@ -247,7 +255,13 @@ extern func_800B2A84_List D_801A972C;
 extern func_800B2A84_List D_801A973C;
 extern u8 D_801AA184[][128];
 extern u8 D_801A9068[];
+extern u8 D_801A9248[];
 extern u8 D_801A9598[];
+extern func_801A5924_arg0 D_801A9EE4;
+extern func_801A5924_arg0 D_801A9F64;
+extern func_801A5924_arg0 D_801A9FE4;
+extern func_801A5924_arg0 D_801AA064;
+extern func_801A5924_arg0 D_801AA0E4;
 extern func_800B2A84_List D_801A974C;
 extern SVECTOR D_801A975C[7];
 extern u16 D_801AE104[];
@@ -778,7 +792,82 @@ void func_801A4674(func_801A4460_arg0 *arg0) {
 INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A4674);
 #endif
 
+#ifdef NON_MATCHING
+void func_801A48BC(EffectJoint *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3) {
+    SVECTOR corners[3];
+    VECTOR edge0;
+    VECTOR edge1;
+    VECTOR normal;
+    VECTOR squares;
+    s32 zeros;
+    MATRIX *mtx;
+    s32 largest;
+    s32 length;
+    s32 shift;
+    s32 half;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        mtx = &arg0[arg1[i].pad].mtx;
+        gte_SetRotMatrix(mtx);
+        gte_SetTransMatrix(mtx);
+        gte_ldv0(&arg1[i]);
+        gte_rt();
+        gte_stsv(&corners[i]);
+    }
+    edge0.vx = corners[0].vx - corners[1].vx;
+    edge0.vy = corners[0].vy - corners[1].vy;
+    edge0.vz = corners[0].vz - corners[1].vz;
+    edge1.vx = corners[2].vx - corners[0].vx;
+    edge1.vy = corners[2].vy - corners[0].vy;
+    edge1.vz = corners[2].vz - corners[0].vz;
+    gte_ldopv1(&edge0);
+    gte_ldopv2(&edge1);
+    gte_op0();
+    gte_stlvnl(&normal);
+    largest = ABS(normal.vx);
+    if (largest < ABS(normal.vy)) {
+        largest = ABS(normal.vy);
+    }
+    if (largest < ABS(normal.vz)) {
+        largest = ABS(normal.vz);
+    }
+    gte_ldlzc(largest);
+    // The middle of the three corners: 21845 is a third of 65536.
+    arg2->vx = ((corners[0].vx + corners[1].vx + corners[2].vx) * 21845) >> 16;
+    arg2->vy = ((corners[0].vy + corners[1].vy + corners[2].vy) * 21845) >> 16;
+    arg2->vz = ((corners[0].vz + corners[1].vz + corners[2].vz) * 21845) >> 16;
+    gte_stlzc(&zeros);
+    if (zeros < 18) {
+        zeros = 18 - zeros;
+        normal.vx >>= zeros;
+        normal.vy >>= zeros;
+        normal.vz >>= zeros;
+    }
+    gte_ldlvl(&normal);
+    gte_SQR(0);
+    gte_stlvnl(&squares);
+    length = squares.vx + squares.vy + squares.vz;
+    gte_ldlzc(length);
+    gte_nop();
+    gte_nop();
+    gte_stlzc(&zeros);
+    zeros &= ~1;
+    shift = zeros - 24;
+    half = (31 - zeros) >> 1;
+    if (shift <= 0) {
+        shift = length >> (24 - zeros);
+    } else {
+        shift = length << shift;
+    }
+    length = (D_801AE104[shift] << half) >> 12;
+    arg3->vx = (normal.vx << 12) / length;
+    arg3->vy = (normal.vy << 12) / length;
+    arg3->vz = (normal.vz << 12) / length;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A48BC);
+#endif
 
 s32 func_801A4C64(void) {
 
@@ -1383,7 +1472,177 @@ POLY_F4 *func_801A6880(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
     return arg4 + 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A693C);
+s32 func_801A693C(func_801A596C_arg0 *arg0) {
+    SVECTOR *pos;
+    func_801A596C_ret *entry;
+    func_801A596C_ret_unk24 *corner;
+    POLY_FT4 *poly;
+    MATRIX unused; // never used, but the stack frame only matches the original with it
+    s32 clip;
+    u32 time;
+    u32 level;
+    s32 i;
+
+    if (arg0->unkC >= 144) {
+        return 2;
+    }
+    SetRotMatrix(&D_800F02C8);
+    SetTransMatrix(&D_800F02C8);
+    pos = func_800B3698(sizeof(SVECTOR));
+    for (entry = arg0->unk54, i = 127; i != -1; entry++, i--) {
+        poly = D_801D6B48;
+        if (entry->unk6 == 0) {
+            continue;
+        }
+        pos->vx = entry->unk0 + entry->unk24[0].unk0;
+        pos->vy = entry->unk2 + entry->unk24[0].unk2;
+        pos->vz = entry->unk4 + entry->unk24[0].unk4;
+        gte_ldv0(pos);
+        pos->vx = entry->unk0 + entry->unk24[1].unk0;
+        pos->vy = entry->unk2 + entry->unk24[1].unk2;
+        pos->vz = entry->unk4 + entry->unk24[1].unk4;
+        gte_ldv1(pos);
+        pos->vx = entry->unk0 + entry->unk24[2].unk0;
+        pos->vy = entry->unk2 + entry->unk24[2].unk2;
+        pos->vz = entry->unk4 + entry->unk24[2].unk4;
+        gte_ldv2(pos);
+        gte_rtpt();
+        *(s32 *)&poly->u0 = *(s32 *)entry->unk3C;
+        *(s32 *)&poly->u1 = *(s32 *)entry->unk40;
+        *(u16 *)&poly->u2 = *(u16 *)entry->unk44;
+        gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
+        // Read unsigned, a point left of the screen or above it is past the other edge too.
+        clip = (u16)poly->x0 > 320;
+        if ((u16)poly->x1 > 320) {
+            clip |= FUNC_801A693C_FLAG_2;
+        }
+        if ((u16)poly->x2 > 320) {
+            clip |= FUNC_801A693C_FLAG_4;
+        }
+        if ((u16)poly->y0 > 216) {
+            clip |= FUNC_801A693C_FLAG_10;
+        }
+        if ((u16)poly->y1 > 216) {
+            clip |= FUNC_801A693C_FLAG_20;
+        }
+        if ((u16)poly->y2 > 216) {
+            clip |= FUNC_801A693C_FLAG_40;
+        }
+        if (entry->unk6 == 2) {
+            pos->vx = entry->unk0 + entry->unk24[3].unk0;
+            pos->vy = entry->unk2 + entry->unk24[3].unk2;
+            pos->vz = entry->unk4 + entry->unk24[3].unk4;
+            gte_ldv0(pos);
+            gte_rtps();
+            *(u16 *)&poly->u3 = *(u16 *)entry->unk46;
+            gte_stsxy(&poly->x3);
+            gte_avsz4();
+            if ((u16)poly->x3 > 320) {
+                clip |= FUNC_801A693C_FLAG_8;
+            }
+            if ((u16)poly->y3 > 216) {
+                clip |= FUNC_801A693C_FLAG_80;
+            }
+            if ((clip & 0xF) == 0xF || (clip & 0xF0) == 0xF0) {
+                continue;
+            }
+            gte_stotz(pos);
+            if (pos->vx <= 0) {
+                continue;
+            }
+            setlen(poly, 9);
+            *(s32 *)&poly->r0 = 0x2CF0F0F0;
+            D_801D6B48 = (POLY_FT4 *)D_801D6B48 + 1;
+        } else {
+            gte_avsz3();
+            if ((clip & 7) == 7 || (clip & 0x70) == 0x70) {
+                continue;
+            }
+            setlen(poly, 7);
+            *(s32 *)&poly->r0 = 0x24F0F0F0;
+            gte_stotz(pos);
+            if (pos->vx <= 0) {
+                continue;
+            }
+            D_801D6B48 = (POLY_FT3 *)D_801D6B48 + 1;
+        }
+        addPrim(&D_800FA5E8->unk0000[pos->vx >> 2], poly);
+    }
+    func_800B36B8(sizeof(SVECTOR));
+    time = arg0->unkC - 100;
+    if (time < 16) {
+        level = (time << 12) / 16;
+        D_801D6B48 = func_801A6880(255, 255, 255, level, D_801D6B48);
+    }
+    time = arg0->unkC - 124;
+    // The match needs the two tests apart.
+    if (time < 1000) {
+        if (time < 20) {
+            D_801D6B48 = func_801A6880(255, 255, 255, ONE - (time << 12) / 20, D_801D6B48);
+        }
+    }
+    if (arg0->unkC >= 116 && arg0->unkC < 124) {
+        D_801D6B48 = func_801A6880(255, 255, 255, ONE, D_801D6B48);
+    }
+    if (arg0->unkC < 109) {
+        func_801A3BC0(D_801D6B28, arg0->unkE);
+    }
+    D_801D6B28->flags |= BATTLE_SLOT_FLAG_UNK04;
+    if (arg0->unkC == 0) {
+        func_800C4764(D_801A9248, 0, 128);
+    } else if (arg0->unkC == 140) {
+        stopVibration(arg0->unk4C);
+    }
+    for (i = 128, entry = arg0->unk54; i != 0; entry++, i--) {
+        if (entry->unk6 == 0) {
+            continue;
+        }
+        if (--entry->unkE == 0) {
+remove:
+            entry->unk6 = 0;
+            arg0->unk50 = entry;
+            continue;
+        }
+        gte_SetRotMatrix(entry->unk10);
+        gte_ldv0(&entry->unk24[0]);
+        gte_mvmva(1, 0, 0, 3, 0);
+        gte_stsv(&entry->unk24[0]);
+        corner = &entry->unk24[1];
+        gte_func_801A459C(corner);
+        gte_mvmva(1, 0, 0, 3, 0);
+        // The original compares the first vector, a word and a halfword at a time.
+        if (*(s32 *)&entry->unk24[0] == 0 && entry->unk24[0].unk4 == 0) {
+            goto remove;
+        }
+        gte_stsv(corner);
+        gte_ldv0(&entry->unk24[2]);
+        gte_mvmva(1, 0, 0, 3, 0);
+        gte_stsv(&entry->unk24[2]);
+        gte_func_801A459C(&entry->unk24[3]);
+        gte_mvmva(1, 0, 0, 3, 0);
+        gte_stsv(&entry->unk24[3]);
+        entry->unk0 += entry->unk8;
+        entry->unk2 += entry->unkA;
+        entry->unk4 += entry->unkC;
+        entry->unkA += 30;
+        if (entry->unk2 >= 0) {
+            entry->unkA = -entry->unkA;
+        }
+    }
+    if (arg0->unkC == 0) {
+        func_801A5924(&D_801AA064);
+    } else if (arg0->unkC == 12) {
+        func_801A5924(&D_801A9F64);
+    } else if (arg0->unkC == 38) {
+        func_801A5924(&D_801A9EE4);
+    } else if (arg0->unkC == 50) {
+        func_801A5924(&D_801A9FE4);
+    } else if (arg0->unkC == 65) {
+        func_801A5924(&D_801AA0E4);
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 s32 func_801A70CC(func_801A70CC_arg0 *arg0) {
     func_801A596C_arg0 *task;

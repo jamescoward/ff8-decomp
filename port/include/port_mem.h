@@ -125,6 +125,9 @@ void port_touch_ask(int on);
  * there or was just lifted. */
 enum { PORT_TOUCH_NONE, PORT_TOUCH_HELD, PORT_TOUCH_TAP };
 int port_touch_picture(int *x, int *y);
+/* For a screen in which a drag to the side, wherever it begins on the menu's picture, does something: how many of the lower screen's pixels
+ * the stylus has gone to the right since the last call. Lifting it is then no tap, and there is no swipe. Once for each picture. */
+int port_touch_drag(void);
 /* libetc's PADRup (Triangle) once after a tap on the Back button, else 0. */
 int port_touch_back(void);
 /* That, or PADRdown (Cross) once after a tap on the menu's picture. */
@@ -209,6 +212,16 @@ int port_upper_shows(void);
 int port_upper_show(void);
 /* For tests: the numbers that the layer was drawn from last, which stay there (port/tools/play.py). */
 void port_upper_tell(const int *words, int count);
+/* A character as in a battle, over the third layer (port/runtime/model.c): the game's number of the character, of the clothes and of the
+ * weapon, counted from the character's first; where, on that layer, at most so large; and how bright, 0x1000 at most. Once for each
+ * picture in which the model is to be there. Returns 0 while it is still being read, and -1 when there is none. */
+enum { PORT_MODEL_W = 192, PORT_MODEL_H = 224 };
+int port_model_show(int character, int variant, int weapon, int x, int y, int w, int h, int brightness);
+/* Turn it to the side, 0x1000 all the way around. The second says how far it is turned, and the third which step of its
+ * animation it shows, for tests. */
+void port_model_turn(int by);
+int port_model_turned(void);
+int port_model_step(void);
 
 /* The room's map on the lower screen (port_field_map.h, touch.c). The field's loop calls the first once for each
  * picture, with whether the player can walk, and whether there is no room to show, as in a movie. It returns 1 when
