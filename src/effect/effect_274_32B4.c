@@ -154,7 +154,10 @@ s32 func_801A4758(s32 arg0) {
     return old;
 }
 
-INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A4770);
+static void func_801A4770(s32 arg0, s32 arg1, SVECTOR *arg2, SVECTOR *arg3) {
+    arg3->vx = arg2->vx - ((rsin(arg0) * arg1) >> 12);
+    arg3->vz = arg2->vz - ((rcos(arg0) * arg1) >> 12);
+}
 
 void func_801A47F4(MATRIX *arg0) {
     ApplyMatrixLV(&D_800F02C8, (VECTOR *)arg0->t, (VECTOR *)arg0->t);
