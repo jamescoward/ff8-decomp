@@ -320,10 +320,12 @@ wait 60
 tap triangle
 mode field
 wait 60
+# The team is weak, so it heals in each room of the sewers.
 battles down
 cross 1
 field 765
 wait 150
+heal
 to 3 337 32
 wait 200
 to 4 337 64
@@ -331,20 +333,24 @@ wait 200
 cross 1
 field 763
 wait 150
+heal
 to 3 369 2
 wait 200
 cross 0
 field 764
 wait 150
+heal
 to 4 337 128
 wait 200
 walk 270 1400
 cross 4
 field 762
 wait 150
+heal
 cross 2
 field 765
 wait 150
+heal
 to 5 338 1
 wait 200
 walk 285 300
@@ -353,9 +359,11 @@ wait 200
 cross 3
 field 763
 wait 150
+heal
 cross 1
 field 766
 wait 150
+heal
 walk -965 290
 tap cross
 wait 450
@@ -378,6 +386,7 @@ wait 200
 cross 3
 field 765
 wait 150
+heal
 to 7 338 64
 wait 200
 walk 440 650
@@ -389,9 +398,11 @@ wait 200
 cross 2
 field 762
 wait 150
+heal
 cross 3
 field 764
 wait 150
+heal
 to 6 339 1
 wait 200
 walk 950 660
@@ -400,9 +411,11 @@ wait 200
 cross 3
 field 763
 wait 150
+heal
 cross 1
 field 764
 wait 150
+heal
 walk -870 330
 tap cross
 wait 450
@@ -411,6 +424,7 @@ wait 200
 cross 2
 field 762
 wait 150
+heal
 cross 1
 field 733
 wait 150
