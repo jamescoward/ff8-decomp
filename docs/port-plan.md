@@ -613,6 +613,11 @@ the ones the story needs in the summary.
    Then it reads back the page of pictures that attacks and small spells share, which many effects replace while they run (R38).
    And it shows the battle's windows again, which 59 effects hide while they run (`func_800D056C`). With ATB on Wait and a list open, the
    battle stood still for good without them (effect 211).
+   The bosses of the Dollet mission play to their end since 27 December 2026: Elvoret blowing Biggs and Wedge away (110) and his
+   death (18), the robot's Ray-Bomb (10), its charge (26) and its explosion (276). `effect_compare.py` puts an effect of the
+   port next to the PS1's, and all five look the same there. So do Fire, Thunder, Blizzard, Cure, Cura, Esuna, Blind, Silence, 28, 57,
+   109 and 120, eight pictures each. That was in battle 9 in place of the robot's attack, where the camera often misses the target:
+   compare those again in a fight that shows them well (`--battle`) before calling them done.
    Quezacotl, Shiva and Ifrit play to their end since 26 December 2026. In Azahar the battle keeps its 15
    pictures a second through all three. Its busiest pictures there take 45 ms of the 67 there are, which says nothing about the
    console's GPU or caches.
@@ -831,9 +836,9 @@ the ones the story needs in the summary.
    gate, Seifer and Edea. It ends with the save for disc 2.
    `winhill.route` begins disc 2 with that save and both discs: the change of discs and Laguna's third dream, to the save
    beside his bed (field 648). **Taken** on the night of 27 December 2026: the session on
-   branch `claude/port-story-disc2` plays disc 2's story with `play.py`, so no other session should start on it. The next
-   port session on battles takes effect 101, which leaves a battle standing still, and the bosses of Dollet instead (effects
-   276, 110, 18, 10 and 26, see R35 in `docs/port-requests.md`).
+   branch `claude/port-story-disc2` plays disc 2's story with `play.py`, so no other session should start on it. Effect
+   101 and the bosses of Dollet are done (item 1). The next port session on battles takes the rest of R35 in
+   `docs/port-requests.md`, the effects around Balamb and in the Fire Cavern first.
 
    The train to Timber crashed the port: sounds given by their address were never stopped, so the next room was
    loaded over the train's.

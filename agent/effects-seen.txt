@@ -67,7 +67,7 @@
 185 0 first # Shiva's summon. A new game gets Shiva together with Quezacotl.
 116 0 first # Quezacotl's summon. A new game gets Quezacotl in the classroom, and a run from NEW GAME stopped here first: `func_80190000`.
 110 0 first # runs just before 17 in the Dollet tower.
-18 0 first # Elvoret's death in the Dollet tower on disc 1.
+18 0 # Elvoret's death. Plays to its end. Leave the two functions that are left: nothing calls `func_801A22E8`, and `func_801B0E04` waits for the owner (R39 in docs/port-requests.md).
 276 0 first # the robot that chases the party down from the Dollet tower: one of its attacks.
 144 4 first # Blizzard. Fire, Thunder and Cure have all their C.
 111 4 first

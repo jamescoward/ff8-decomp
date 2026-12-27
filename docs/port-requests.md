@@ -850,7 +850,6 @@ without the rest of the effect. `agent/effects-seen.txt` puts them first, in thi
 
 | Shown by | Effect: functions with no C |
 |---|---|
-| Elvoret and the robot, the two bosses at Dollet | 110: 5, 18: 16, 276: 2, 10: 13, 26: 40 |
 | Magic that can be drawn by then | Sleep 145: 6, Protect 32: 15, Shell 33: 21 |
 | Monsters around Balamb | Caterchipillar 153: 10 and 154: 16, Bite Bug 234: 9 |
 | The Fire Cavern | Bomb 179: 9, 180: 12 and 235: 11, Red Bat 152: 13 |
@@ -863,8 +862,12 @@ A route from NEW GAME to the comm tower, played as in `port/scenarios/`, showed 
 With monsters of a higher level, 14, 102 to 105, 142 and 143 can show too. Those two aren't split yet. Siren (95: 179),
 who can be drawn from Elvoret, can only be summoned at the very end of the stretch.
 
+**The two bosses at Dollet (27 December 2026):** Elvoret and the robot are done. 110, 18, 276, 10 and 26 play to their end and look like
+the PS1 game. Before starting on another effect, look for its functions among the ones that have C: most of 18 was Ifrit's code
+with other addresses, and two of 110 were effect 213's.
+
 These already play to their end: Fire (2), Thunder (3), Cure (1), Cura (25), Esuna (24), Blind (121) and Silence (122), and
-28, 51, 57, 109 and 120, and the Guardian Forces Quezacotl (116), Shiva (185) and Ifrit (201). Blizzard (144) has all its C since #508, but nobody has watched it yet.
+28, 51, 57, 109 and 120, and the Guardian Forces Quezacotl (116), Shiva (185) and Ifrit (201). Blizzard (144) does too, and looks like the PS1 game.
 
 ## R36. `SquareRoot0` of a negative number
 
