@@ -143,7 +143,7 @@ field 767 1000
 wait 300
 scene 100
 to 1
-wait 100
+hear 400
 frame edea
 # The speech.
 talk 4000 724
