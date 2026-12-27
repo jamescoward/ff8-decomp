@@ -8,8 +8,14 @@
 #include "battle/bc_object11.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/inline_c.h"
+#include "psxsdk/libc.h"
 
 extern u8 *D_801EFA28;
+extern u8 *D_801EFA2C;
+extern SVECTOR D_801EFA30;
+extern s32 D_801EEBCC;
+extern s32 D_801EEBD0;
+extern u16 D_801EFDAC[];
 
 typedef struct {
     /** 0x00 */ s32 *unk0;
@@ -62,8 +68,20 @@ typedef struct {
 } func_801B1BE8_unk078;
 
 static void func_801B1B30(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
+static void func_801B23E0(void);
+
+#define D_801EFA98_COUNT 7
 
 extern func_800B2A84_List D_801EFA18;
+extern func_800B2A84_List D_801EEBF8;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ SVECTOR unk4;
+    /** 0x0C */ SVECTOR unkC;
+} D_801EFA98_entry;
+
+extern D_801EFA98_entry D_801EFA98[D_801EFA98_COUNT];
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -75,7 +93,17 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
     /** 0x1E */ s16 unk1E;
     /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
 } D_801EFA18_Node;
+
+s32 func_801B1CB4(D_801EFA18_Node *arg0);
+s32 func_801B5D58(D_801EFA18_Node *arg0);
+s32 func_801B2430(D_801EFA18_Node *arg0);
+s32 func_801B3BA8(D_801EFA18_Node *arg0);
+s32 func_801B42D8(D_801EFA18_Node *arg0);
+s32 func_801B458C(D_801EFA18_Node *arg0);
+s32 func_801B5158(D_801EFA18_Node *arg0);
+s32 func_801B6378(D_801EFA18_Node *arg0);
 
 typedef struct {
     /** 0x00 */ u32 tag;
@@ -747,11 +775,30 @@ static void func_801B1BE8(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTO
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B1CB4);
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B23E0);
+static void func_801B23E0(void) {
+    D_801EFA18_Node *task;
+    s32 i;
+
+    task = func_800B2A84(&D_801EFA18, func_801B1CB4);
+    task->unkC = 0;
+    for (i = 0; i < D_801EFA98_COUNT; i++) {
+        D_801EFA98[i].unk0 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B2430);
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B2644);
+static void func_801B2644(void) {
+    D_801EFA18_Node *task;
+
+    task = func_800B2A84(&D_801EFA18, func_801B2430);
+    task->unkC = 0;
+    func_800B3960(&D_800EF2D0[D_801EEBD0], FUNC_800B3960_UNK_F1, 0, &task->unk10);
+    task->unk1C = 0x2800;
+    task->unk20 = 0x2800;
+    task->unk10.vy = 0;
+    task->unk22 = 0x355;
+}
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B26D0);
 
@@ -763,27 +810,70 @@ INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B35D4);
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B3BA8);
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B42A4);
+static void func_801B42A4(void) {
+    D_801EFA18_Node *task;
+
+    task = func_800B2A84(&D_801EFA18, func_801B3BA8);
+    task->unkC = 0;
+    task->unk1C = 20;
+}
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B42D8);
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B44A0);
+static void func_801B44A0(void) {
+    D_801EFA18_Node *task;
+
+    task = func_800B2A84(&D_801EFA18, func_801B42D8);
+    task->unkC = 0;
+    func_800B3960(&D_800EF2D0[D_801EEBD0], FUNC_800B3960_UNK_F1, 0, &task->unk10);
+    task->unk10.vy = 0;
+    task->unk18 = rand() % 4096;
+    task->unk1A = -(rand() % 40 + 0x50);
+    task->unk1C = 0xC00;
+    task->unk20 = task->unk22 = 0x1AA;
+}
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B458C);
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B4B18);
+static void func_801B4B18(void) {
+    D_801EFA18_Node *task;
+
+    task = func_800B2A84(&D_801EFA18, func_801B458C);
+    task->unkC = 0;
+    func_800B3960(&D_800EF2D0[D_801EEBD0], FUNC_800B3960_UNK_F1, 0, &task->unk10);
+    task->unk10.vy = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B4B90);
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B5158);
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B585C);
+static void func_801B585C(void) {
+    D_801EFA18_Node *task;
+
+    task = func_800B2A84(&D_801EFA18, func_801B5158);
+    task->unkE = 1;
+    task->unkC = 0;
+    task->unk10.vx = D_800EF2D0[D_801EEBCC].pos.vx;
+    task->unk10.vy = 0;
+    task->unk10.vz = D_801EFDAC[0];
+    D_801EFA30 = task->unk10;
+}
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B5900);
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B5D58);
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B5EDC);
+static void func_801B5EDC(void) {
+    D_801EFA18_Node *task;
+
+    task = func_800B2A84(&D_801EFA18, func_801B5D58);
+    task->unkC = 0;
+    task->unk10 = D_801EFA30;
+    task->unk18 = rand() % 4096;
+    task->unk1C = rand() % 512 + 0xE00;
+    task->unk20 = task->unk22 = (rand() % 1024 + 0x1400) / 3;
+}
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B5FD0);
 
@@ -791,7 +881,15 @@ INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B61B0);
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B6378);
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B64F4);
+void func_801B64F4(void) {
+    D_801EFA18_Node *task;
+
+    task = func_800B2A84(&D_801EFA18, func_801B6378);
+    task->unkC = 0;
+    task->unk10 = D_801EFA30;
+    task->unk18 = rand() % 4096;
+    task->unk1C = task->unk1E = (rand() % 768 + 0x1400) / 3;
+}
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B65D4);
 
@@ -809,4 +907,17 @@ static s32 func_801B74D8(D_801EFA18_Node *arg0) {
     return (arg0->unkE != 0) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B7530);
+static s32 func_801B7530(D_801EFA18_Node *arg0) {
+    D_801EFA18_Node *task;
+    s32 count;
+
+    D_801EFA2C = (arg0->unkC & 1) ? D_801EFA28 + 0x10000 : D_801EFA28;
+    count = func_800B2B68(&D_801EFA18);
+    if (count == 0) {
+        task = func_800B2A84(&D_801EEBF8, func_801B74D8);
+        task->unkC = 0;
+        task->unkE = 0;
+    }
+    arg0->unkC++;
+    return (count == 0) * 2;
+}

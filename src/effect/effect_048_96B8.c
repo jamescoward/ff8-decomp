@@ -8,6 +8,11 @@
 #include "effect/effect_048_96B8.h"
 #include "effect/lib/tint.h"
 #include "effect/lib/particle.h"
+#include "effect/lib/tables.h"
+
+static s32 func_801A9FF8(EffectEntity *entity);
+
+static s32 func_801A9F34(EffectEntity *entity);
 
 void func_801A96B8(EffectDrawScript *script);
 
@@ -203,7 +208,11 @@ static s32 func_801A9FF8(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_048/nonmatchings/effect_048_96B8", func_801AA090);
+void func_801AA090(EffectEntity *entity) {
+    effectStartChildScript(entity, func_801A9F34, &D_801B3160, 15, 40, 0);
+    effectSpawnTask(&D_801E1050, func_801A9FF8, 88, entity);
+    entity->pc++;
+}
 
 static void func_801AA104(EffectEntity *entity) {
     if (entity->unk024 == 28) {

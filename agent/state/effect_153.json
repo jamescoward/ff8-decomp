@@ -1,4 +1,22 @@
 {
+ "asm/ovl/effect_153/nonmatchings/effect_153/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-26",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Stores the animation set pointer, the first part value and the slot into globals, initializes two task pools and takes their first task, clears an array of 100 entries, calls the model and TIM setup functions, and returns the first pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-26"
+ },
  "asm/ovl/effect_153/nonmatchings/effect_153/func_801A195C": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `addi`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"

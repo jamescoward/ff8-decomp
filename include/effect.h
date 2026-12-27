@@ -293,7 +293,8 @@ typedef struct EffectEntity {
     /* 0x60 */ u8 unk060[0x63 - 0x60]; /**< func_801A3C14 aims an SVECTOR across
                                           this and @c unk063. */
     /* 0x63 */ u8 unk063;
-    /* 0x64 */ u8 pad064[0x68 - 0x64];
+    /* 0x64 */ u8 pad064[2];
+    /* 0x66 */ s16 unk066;
     /* 0x68 */ s16 unk068;
     /** 0x6A */ s16 unk06A;
     /* 0x6C */ s16 unk06C;

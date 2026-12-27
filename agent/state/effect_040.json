@@ -1,0 +1,128 @@
+{
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A4268": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/effect.h, in `EffectEntity` make `unk038` a union of `SVECTOR sv` and `s32 word`, and make `unk048` a union of the existing `u8[4]` and an `s16` member, then update the existing users of both fields in the other overlays. Review said: The match itself looks fine, but the view needs another pass: 1. The comment on `func_801A4268_arg0` is wrong. It says the function writes words at 0x38 and 0x48, but `unk48` is declared `s16`, so the write at 0x48 is a halfword. Correct it to say a word at 0x38 and a halfword at 0x48. 2. The view redeclares members that aren't in conflict (0x20, `flags` at 0x26, `pc` at 0x29), and the function reaches them through the cast pointer. Its own comment only justifies 0x38 and 0x48. Write the others through `entity->` with `EffectEntity`'s existing fields, and drop them from the view. 3. 0x48 is only a byte array in `EffectEntity`, so it isn't clearly being read as two different things. Give it a typed placeholder field or union member in `EffectEntity` instead of a view. 4. For 0x38, a word over an `SVECTOR` is a real reinterpretation. Prefer a union member in `EffectEntity` (`word` / `sv`), which would remove the private struct and the cast entirely. If the shared header can't be changed, keep a view that covers only the conflicting offsets, with the corrected comment. If using `entity->` for the other fields breaks the match, say so in that comment. VERDICT: reject"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A48DC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "If the global s16 D_801DAC1C equals 1, sets the stop flag (bit 0) on the entity's flags and increments the entity's pc byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A59A0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Increments the effect entity's opcode byte at offset 0x29 by one and clears its 16-bit field at offset 0x66 to zero. It is referenced from the effect opcode handler table in the same overlay."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A8F94": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "If the effect entity's wait counter is zero, this handler sets bit 0 of the entity's flags field and advances its pc to the next opcode."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A99A8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Returns the sum of the first argument's low 16 bits (as an integer) and the second argument. It is called by func_801AA040 with a u16 loaded from a table plus a global pointer/offset."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801AA0C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Returns the comFileId byte of the BattleEntity selected by the low eight bits of arg0 from D_800ED148.entities."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801AA0F4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Masks its second argument to 8 bits and returns the pointer stored at that index in the global table D_801DE428. Its callers pass bytes read from two fields of an entity and pass the returned pointer to setDialogMessage."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ }
+}

@@ -8,17 +8,33 @@
 #include "effect.h"
 #include "effect/effect_106_152C.h"
 
+#define FUNC_801A1FC4_FLAG_2 0x2
+
 extern BattleSpritePrim *D_801D3638;
 
 extern BattleSpriteAnim D_801AA444;
 
-s32 func_801A1FC4(void);
+static s32 func_801A1FC4(void);
 
 extern DVECTOR D_801AD544[];
 
 extern s32 D_801D3634;
 
-INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A152C);
+static void func_801A1D94(s32 arg0);
+
+extern func_800B2A84_Node *D_801AD514;
+extern func_800B2A84_Node *D_801AD518;
+
+void func_801A152C(BattleEffectSlot *arg0, SVECTOR *arg1) {
+    SVECTOR pt1;
+    SVECTOR pt2;
+
+    func_800B3960(arg0, 0xF1, 0, &pt1);
+    func_800B3960(arg0, 0xF0, 0, &pt2);
+    arg1->vx = (pt1.vx + pt2.vx) >> 1;
+    arg1->vy = (pt1.vy + pt2.vy) >> 1;
+    arg1->vz = (pt1.vz + pt2.vz) >> 1;
+}
 
 void func_801A15C8(s16 arg0, MATRIX *arg1, s16 arg2) {
     s32 sine = rsin(arg0) * arg2 >> 12;
@@ -83,7 +99,9 @@ void func_801A1D14(SVECTOR *arg0, SVECTOR *arg1, s32 arg2) {
     arg1->vz = arg0->vz;
 }
 
-INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A1D94);
+static void func_801A1D94(s32 arg0) {
+    D_801D3634 = arg0;
+}
 
 static s32 func_801A1DA0(void) {
 
@@ -93,7 +111,28 @@ static s32 func_801A1DA0(void) {
 
 INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A1DCC);
 
-INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A1FC4);
+static s32 func_801A1FC4(void) {
+    func_800B2A84_Node *node = D_801AD514;
+    func_800B2A84_Node *last = NULL;
+    s32 count = 0;
+
+    while (node != NULL) {
+        if (node->unk8(node) & FUNC_801A1FC4_FLAG_2) {
+            node->unk0 = 0;
+            if (last != NULL) {
+                last->unk4 = node->unk4;
+            } else {
+                D_801AD514 = node->unk4;
+            }
+        } else {
+            last = node;
+            count++;
+        }
+        node = node->unk4;
+    }
+    D_801AD518 = last;
+    return count;
+}
 
 s32 func_801A2074(void) {
     BattleSpritePrim *work;

@@ -18,5 +18,23 @@
   ],
   "status": "matched",
   "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_160/nonmatchings/effect_160_251C/func_801A4FE8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Pool task callback that selects one of two 0x8000-byte buffers from D_801A5064 based on bit 0 of its state counter, stores that address in D_801D1A6C, queries D_801D1A58 via func_800B2B68, calls func_801A4C64, advances the counter, and returns 2 when the query count is zero or 0 otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
  }
 }

@@ -37,11 +37,28 @@ extern u8 D_801A3B98[];
 
 s32 func_801A25F0(func_801A25F0_arg0 *arg0);
 
+static void func_801A1F30(SVECTOR *arg0, SVECTOR *arg1);
+
 INCLUDE_ASM("asm/ovl/effect_113/nonmatchings/effect_113_1B90", func_801A1B90);
 
 INCLUDE_ASM("asm/ovl/effect_113/nonmatchings/effect_113_1B90", func_801A1CE4);
 
-INCLUDE_ASM("asm/ovl/effect_113/nonmatchings/effect_113_1B90", func_801A1F30);
+static void func_801A1F30(SVECTOR *arg0, SVECTOR *arg1) {
+    s32 cosA;
+    s32 sinA;
+    s32 sinB;
+    s32 cosB;
+    s32 temp;
+
+    cosA = rcos(arg0->vx);
+    sinA = -rsin(arg0->vx);
+    temp = (-rsin(arg0->vz) * sinA) >> 12;
+    arg1->vy = (rcos(arg0->vz) * sinA) >> 12;
+    sinB = -rsin(arg0->vy);
+    cosB = -rcos(arg0->vy);
+    arg1->vx = ((cosB * temp) + (sinB * cosA)) >> 12;
+    arg1->vz = ((cosB * cosA) - (sinB * temp)) >> 12;
+}
 
 INCLUDE_ASM("asm/ovl/effect_113/nonmatchings/effect_113_1B90", func_801A202C);
 

@@ -13,6 +13,15 @@
 #include "effect/gte_func_801A0774.h"
 #include "psxsdk/inline_c.h"
 
+#define D_801F1840_COUNT 6
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad4[0x14 - 0x4];
+} D_801F1840_Node;
+
+extern D_801F1840_Node D_801F1840[D_801F1840_COUNT];
+
 extern u8 *D_801F1780;
 
 static void func_801B1F08(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
@@ -58,6 +67,8 @@ typedef struct {
     /** 0x1E */ s16 unk1E;
     /** 0x20 */ s16 unk20;
 } D_801F1770_Node;
+
+void func_801B5B1C(D_801F1770_Node *arg0);
 
 extern MATRIX *D_801F4028;
 
@@ -786,7 +797,16 @@ static void func_801B5A50(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTO
 
 INCLUDE_ASM("asm/ovl/effect_165/nonmatchings/effect_165", func_801B5B1C);
 
-INCLUDE_ASM("asm/ovl/effect_165/nonmatchings/effect_165", func_801B6188);
+static void func_801B6188(void) {
+    D_801F1770_Node *task;
+    s32 i;
+
+    task = func_800B2A84(&D_801F1770, func_801B5B1C);
+    task->unkC = 0;
+    for (i = 0; i < D_801F1840_COUNT; i++) {
+        D_801F1840[i].unk0 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_165/nonmatchings/effect_165", func_801B61D8);
 

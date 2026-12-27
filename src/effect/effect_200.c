@@ -4,11 +4,16 @@
  */
 #include "common.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object12b.h"
+#include "battle/bc_object14.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/libcd.h"
+#include "psxsdk/libc.h"
 #include "psxsdk/inline_c.h"
 
 extern s32 D_801B52B8;
+
+extern s32 D_801B3D4C;
 
 extern func_800B2A84_List D_801B3D74;
 
@@ -89,6 +94,8 @@ s32 func_801A41D0(func_801A41D0_arg0 *arg0);
 extern s32 D_801B7358;
 
 extern func_800B2A84_List D_801B52A4;
+extern s32 D_801B3C80[7];
+extern D_800F1698_Struct *D_801B3D44;
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -100,9 +107,26 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
     /** 0x1E */ s16 unk1E;
     /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
 } D_801B52A4_Node;
 
+#define D_801B5344_COUNT 6
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad4[0x14 - 0x4];
+} D_801B5344_Node;
+
+extern D_801B5344_Node D_801B5344[D_801B5344_COUNT];
+
+void func_801A6EEC(D_801B52A4_Node *arg0);
+void func_801A75A8(D_801B52A4_Node *arg0);
+void func_801A8928(D_801B52A4_Node *arg0);
+s32 func_801A5A1C(D_801B52A4_Node *arg0);
+s32 func_801A5E90(D_801B52A4_Node *arg0);
+
 static s32 func_801AAE7C(D_801B52A4_Node *arg0);
+static void func_801A7558(void);
 
 typedef struct {
     /** 0x00 */ u32 tag;
@@ -816,7 +840,26 @@ INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A5A1C);
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A5E90);
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A62D4);
+void func_801A62D4(void) {
+    D_801B52A4_Node *task;
+    s32 i;
+
+    for (i = 0; i < 7; i++) {
+        D_801B3C80[i] = 1;
+    }
+    if (D_801B3D44->unk4->unk10 >= 2) {
+        task = func_800B2A84(&D_801B52A4, func_801A5A1C);
+        task->unkC = 0;
+        task->unkE = 0;
+        task->unk22 = 0;
+    } else {
+        task = func_800B2A84(&D_801B52A4, func_801A5E90);
+        task->unkC = 0;
+        task->unkE = 0;
+        task->unk20 = D_801B3D44->unk4->unk8->half[0].unk0;
+        task->unk22 = 0;
+    }
+}
 
 static void func_801A63A0(s32 (*arg0)(D_801B52A4_Node *)) {
     D_801B52A4_Node *task;
@@ -873,11 +916,30 @@ static void func_801A6E20(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTO
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A6EEC);
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A7558);
+static void func_801A7558(void) {
+    D_801B52A4_Node *task;
+    s32 i;
+
+    task = func_800B2A84(&D_801B52A4, func_801A6EEC);
+    task->unkC = 0;
+    for (i = 0; i < D_801B5344_COUNT; i++) {
+        D_801B5344[i].unk0 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A75A8);
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A7760);
+void func_801A7760(void) {
+    D_801B52A4_Node *task;
+
+    task = func_800B2A84(&D_801B52A4, func_801A75A8);
+    task->unkC = 0;
+    func_800C6DEC(&D_800EF2D0[D_801B3D4C], &task->unk10);
+    task->unk10.vy = 0;
+    task->unk18 = rand() % 2048;
+    task->unk1C = 3584;
+    task->unk20 = 6912;
+}
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A7804);
 
@@ -893,7 +955,17 @@ INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A8400);
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A8928);
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A8AB4);
+void func_801A8AB4(void) {
+    D_801B52A4_Node *task;
+
+    task = func_800B2A84(&D_801B52A4, func_801A8928);
+    task->unk10.vx = -310;
+    task->unk10.vy = -200;
+    task->unk10.vz = -350;
+    task->unkC = 0;
+    task->unk1E = 1280;
+    task->unk1C = 1280;
+}
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A8B04);
 
@@ -913,7 +985,13 @@ INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801AA3F4);
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801AA598);
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801AA800);
+void func_801AA800(void) {
+    s32 i;
+
+    for (i = 0; i < D_801B3D44->unk4->unk10; i++) {
+        func_800C2AB0(&D_800EF2D0[D_801B3D44->unk4->unk8[i].half[0].unk0], 5);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801AA8CC);
 

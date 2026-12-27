@@ -10,6 +10,25 @@
 #include "psxsdk/inline_c.h"
 #include "effect/lib/emit_common.h"
 
+extern u8 *D_801AE740;
+
+extern func_800B2A84_List D_801AE72C;
+
+extern func_800B2A84_List D_801AD90C;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+    /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
+} D_801AE72C_Node;
+
 typedef struct {
     /** 0x00 */ BattleEffectPrim unk0;
     /** 0x58 */ u32 unk58;
@@ -53,6 +72,8 @@ typedef struct {
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
 } D_801AD90C_Node;
+
+static s32 func_801A78F8(D_801AD90C_Node *arg0);
 
 extern u8 *D_801AE73C;
 
@@ -213,4 +234,17 @@ static s32 func_801A78F8(D_801AD90C_Node *arg0) {
     return (arg0->unkE != 0) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_209/nonmatchings/effect_209", func_801A7950);
+static s32 func_801A7950(D_801AE72C_Node *arg0) {
+    D_801AE72C_Node *task;
+    s32 count;
+
+    D_801AE740 = (arg0->unkC & 1) ? D_801AE73C + 0x10000 : D_801AE73C;
+    count = func_800B2B68(&D_801AE72C);
+    if (count == 0) {
+        task = func_800B2A84(&D_801AD90C, func_801A78F8);
+        task->unkC = 0;
+        task->unkE = 0;
+    }
+    arg0->unkC++;
+    return (count == 0) * 2;
+}
