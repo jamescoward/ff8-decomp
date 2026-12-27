@@ -6,6 +6,8 @@
 #include "battle.h"
 #include "effect.h"
 #include "battle/bc_object1.h"
+#include "battle/bc_object11.h"
+#include "battle/bc_object13.h"
 #include "effect/effect_274_32B4.h"
 
 extern BattleSpriteAnim D_801AD714;
@@ -20,7 +22,7 @@ extern s32 D_801D3A54;
 extern BattleEffectSlot *D_801D4A94;
 extern func_800B2A84_List D_801D4AA8;
 
-void func_801A4370(s32 arg0);
+static void func_801A4370(s32 arg0);
 
 typedef struct {
     /** 0x00 */ s16 unk0;
@@ -37,6 +39,11 @@ typedef struct {
     /** 0x05 */ u8 pad5[3];
     /** 0x08 */ D_801D3A84_Entry unk8[0];
 } D_801D3A84_Struct;
+
+typedef struct {
+    /** 0x0000 */ u8 unk0[0x4220];
+    /** 0x4220 */ u8 unk4220[1];
+} func_801A4370_data;
 
 extern D_801D3A84_Struct *D_801D3A84;
 
@@ -69,7 +76,27 @@ void func_801A4338(D_801D3A84_Struct *arg0) {
     D_801D3A84->unk2 = 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A4370);
+static void func_801A4370(s32 arg0) {
+    D_801D3A84_Entry *entry = &D_801D3A84->unk8[D_801D3A84->unk4];
+
+    if (entry->unk0 < 3) {
+        func_800BB084(entry->unk4);
+        D_801D3A84->unk1 = entry->unk0;
+    } else if (entry->unk0 < 5) {
+        D_801D3A84->unk2 = 0;
+        func_800C49A8(entry->unk4, &D_801D3A84->unk2);
+        D_801D3A84->unk1 = entry->unk0 - 3;
+    } else if (entry->unk0 == 0x10) {
+        func_800BB084(entry->unk4);
+        // Only entries with unk0 == 0x10 point to two images, one after the other.
+        func_800BB084(((func_801A4370_data *)entry->unk4)->unk4220);
+        D_801D3A84->unk1 = 0;
+    } else {
+        D_801D3A84->unk1 = 0;
+    }
+    D_801D3A84->unk4++;
+    D_801D3A84->unk0 = 0;
+}
 
 void func_801A446C(s16 arg0, u8 *arg1, s16 arg2) {
     D_801D3A84_Struct *queue = D_801D3A84;
