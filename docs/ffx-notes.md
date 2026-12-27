@@ -135,6 +135,19 @@ One round:
 4. Keep the change if it is faster by more than the runs differ among themselves, and the picture holds. Otherwise undo it.
    Write down what was tried either way, so that no later round tries it again.
 
+**In batches, to save quota** (the owner, 27 December 2026). The slow part is the console's, so no agent waits for it:
+
+1. A session reads a short table of the last results, chooses what to try next, and builds a batch, some ten versions, each
+   with one change.
+2. It leaves the builds with a list of what to measure in the private storage that the Mac reads, and ends.
+3. The Mac runs the whole batch on the console, overnight for example, and puts back the times, the pictures and a table.
+4. The next session starts from that table, and opens logs and pictures only where something is odd. That is one or two short
+   sessions a day.
+
+Every version's pictures are compared with the reference too, or a loop after milliseconds will learn to leave things out.
+The first renderer, before any loop, will cost far more than the loop. FF8 tries all of this first: the same storage, Mac and
+rules, for battles at 30 pictures a second (`docs/port-plan.md`).
+
 What keeps it honest:
 
 - **The time comes from the console.** Azahar's times are only a guide, and a loop would learn the emulator's quirks. Azahar
