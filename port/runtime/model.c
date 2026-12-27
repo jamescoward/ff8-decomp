@@ -310,7 +310,7 @@ typedef struct {
 } Corner;
 
 static unsigned short *canvas; /* rows of width; 0 is where nothing is drawn */
-static int canvas_w, canvas_h;
+static int canvas_x, canvas_y, canvas_w, canvas_h; /* only the part of the picture that the model is in, so that less is copied */
 
 /* The window behind the model, as the game draws it: a grey that gets lighter from left to right, and then stays so. What is
  * see-through mixes with that where nothing else is behind it. Only Edea's veil is. */
@@ -371,7 +371,7 @@ static void draw_triangle(const Corner *a, const Corner *b, const Corner *c, con
                 const unsigned colour = t->palette[t->texels[tv * t->w + tu]];
                 if (colour) {
                     if (glows && colour & 0x8000) {
-                        blend(&to[x], colour, x);
+                        blend(&to[x], colour, canvas_x + x);
                     } else {
                         to[x] = (unsigned short)(colour | 0x8000);
                     }
@@ -596,28 +596,54 @@ static void look_at_model(View *view, int w, int h) {
     }
 }
 
-static void draw_model(unsigned short *pixels, int w, int h, int turned) {
+/* The part of a picture w by h that all the points are in. */
+static void find_canvas(int w, int h, int points) {
+    float left = (float)w, top = (float)h, right = 0, bottom = 0;
+    int i;
+    for (i = 0; i < points; i++) {
+        const Point *p = &drawing.points[i];
+        left = p->x < left ? p->x : left;
+        right = p->x > right ? p->x : right;
+        top = p->y < top ? p->y : top;
+        bottom = p->y > bottom ? p->y : bottom;
+    }
+    canvas_x = left > 0 ? (int)left : 0;
+    canvas_y = top > 0 ? (int)top : 0;
+    canvas_w = (right < (float)w ? (int)right + 1 : w) - canvas_x;
+    canvas_h = (bottom < (float)h ? (int)bottom + 1 : h) - canvas_y;
+    for (i = 0; i < points; i++) {
+        drawing.points[i].x -= (float)canvas_x;
+        drawing.points[i].y -= (float)canvas_y;
+    }
+}
+
+/* Returns 0 when nothing is in the picture. */
+static int draw_model(unsigned short *pixels, int w, int h, int turned) {
     const int16_t angle[3] = {0, (int16_t)turned, 0};
+    uint32_t polygons_at[sizeof model.meshes / sizeof *model.meshes];
+    int first[sizeof model.meshes / sizeof *model.meshes + 1] = {0};
     View view;
-    int i, points = 0;
+    int i, count;
+    turn_matrix(view.turned, angle);
+    look_at_model(&view, w, h);
+    for (count = 0; count < model.mesh_count; count++) {
+        first[count + 1] = place_points(&model.meshes[count], &view, first[count], &polygons_at[count]);
+        if (first[count + 1] < 0) {
+            break;
+        }
+    }
+    find_canvas(w, h, first[count]);
+    if (canvas_w <= 0 || canvas_h <= 0) {
+        return 0;
+    }
     canvas = pixels;
-    canvas_w = w;
-    canvas_h = h;
-    port_zero(pixels, (size_t)(w * h) * sizeof *pixels);
+    port_zero(pixels, (size_t)(canvas_w * canvas_h) * sizeof *pixels);
     for (i = 0; i < ORDERS; i++) {
         orders[i] = -1;
     }
     drawing.count = 0;
-    turn_matrix(view.turned, angle);
-    look_at_model(&view, w, h);
-    for (i = 0; i < model.mesh_count; i++) {
-        uint32_t at;
-        const int end = place_points(&model.meshes[i], &view, points, &at);
-        if (end < 0) {
-            break;
-        }
-        sort_polygons(&model.meshes[i], at, &drawing.points[points], end - points);
-        points = end;
+    for (i = 0; i < count; i++) {
+        sort_polygons(&model.meshes[i], polygons_at[i], &drawing.points[first[i]], first[i + 1] - first[i]);
     }
     for (i = ORDERS - 1; i >= 0; i--) {
         int p;
@@ -625,6 +651,7 @@ static void draw_model(unsigned short *pixels, int w, int h, int turned) {
             draw_polygon(p);
         }
     }
+    return 1;
 }
 
 /* --- showing it ------------------------------------------------------------------------------------ */
@@ -864,9 +891,10 @@ int port_model_show(int character, int variant, int weapon, int x, int y, int w,
     }
     if (new_picture || turned != turned_drawn || !shown) {
         turned_drawn = turned;
-        draw_model(pixels, w, h, turned);
-        plat_upper_model(x, y, w, h, pixels);
-        shown = 1;
+        if (draw_model(pixels, w, h, turned)) {
+            plat_upper_model(x + canvas_x, y + canvas_y, canvas_w, canvas_h, pixels);
+            shown = 1;
+        }
     }
     return 1;
 }
