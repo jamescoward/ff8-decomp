@@ -550,6 +550,8 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    has, and no globe on the upper screen ("The world's map" in `port/README.md`).
    The numbers beside the junction menu came the same evening ("The junction menu" in `port/README.md`, and "The junction menu on two
    screens" below).
+   The battle model followed on 27 December, above the status menu and the junk shop ("The battle model" in `port/README.md`). The report on
+   the SeeD exam and the junction slots are next.
 2. **From NEW GAME to the end of the Dollet mission, at full speed and without a fault.** Track battles compares
    this stretch with the PS1, and also plays it in ways the routes don't: other doors, optional talks and card games,
    losing, saving and loading. Track speed keeps every room, battle and load in it inside its frame time,
@@ -1007,7 +1009,7 @@ stats, if there is room. To work out:
 
 So far (27 December 2026): the status menu has it, animated and with the turning ("The battle model" in `port/README.md`). All
 characters, clothes and weapons work. The port reads the files into memory of its own and draws the model itself, so neither the game's
-memory nor its video memory is touched. The junk shop comes next. Beside the junction stats there is no room: they
+memory nor its video memory is touched. The junk shop has it too, with the weapon that the hand is at. Beside the junction stats there is no room: they
 fill the top screen.
 
 **More for the second screen** (the owner's list, 25 December 2026), after the January demo and in this order. Most of it shows what

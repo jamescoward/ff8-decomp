@@ -436,3 +436,6 @@ src/menu/menusav/menusav.c |                 *stepPtr = SAVE_MENU_START_NEW_GAME
 # The character of the status screen on the upper screen, as in a battle (port/include/port_model.h).
 src/menu/menusts/menusts.c | #include "psxsdk/libetc.h"\n\n | #include "psxsdk/libetc.h"\n#include "port_model.h"\n\n | 1
 src/menu/menusts/menusts.c |     setMenuBrightness(arg0->unk2A);\n |     setMenuBrightness(arg0->unk2A);\n    port_model_draw(arg0->unk36, D_801E9EE4.weaponId, arg0->unk2A, arg0->unk39 != 3);\n | 1
+# The same at the junk shop, with the weapon that the hand is at, before it is bought.
+src/menu/menushop/menushop2.c | #include "render.h"\n\n | #include "render.h"\n#include "port_model.h"\n\n | 1
+src/menu/menushop/menushop2.c |     setMenuBrightness(s->menuColorIntensity);\n |     setMenuBrightness(s->menuColorIntensity);\n    if (!(s->menuPhase & 2)) {\n        const s32 who = findNthSetBit(s->availableCharactersMask, s->selCharacterIndex);\n        const s32 weapon = s->menuPhase & 1 ? D_801EB150[s->selWeaponIndex] & 0x3F : s->equippedWeapons[s->selCharacterIndex];\n        port_model_draw(who, weapon, s->menuColorIntensity, 1);\n    }\n | 1
