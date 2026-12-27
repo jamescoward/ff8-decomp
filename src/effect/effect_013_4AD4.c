@@ -101,6 +101,22 @@ typedef struct {
     /** 0x62 */ u16 unk62;
 } func_801A5D90_arg0;
 
+// This script uses 0x60 as a halfword where EffectEntity has a byte array.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1C];
+    /** 0x1C */ SVECTOR pos;
+    /** 0x24 */ s16 unk024;
+    /** 0x26 */ u16 flags;
+    /** 0x28 */ u8 wait;
+    /** 0x29 */ u8 pc;
+    /** 0x2A */ u8 pad2A[0x58 - 0x2A];
+    /** 0x58 */ s16 unk058;
+    /** 0x5A */ s16 unk05A;
+    /** 0x5C */ s16 unk05C;
+    /** 0x5E */ u8 pad5E[2];
+    /** 0x60 */ s16 unk060;
+} func_801A5158_arg0;
+
 static void func_801A4AD4(EffectEntity *entity) {
     entity->unk050++;
     if (entity->unk052 < entity->unk050) {
@@ -181,7 +197,18 @@ INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A4EC0);
 
 INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A4FFC);
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A5158);
+void func_801A5158(EffectEntity *entity) {
+    func_801A5158_arg0 *arg0 = (func_801A5158_arg0 *)entity;
+
+    arg0->pos.vx += arg0->unk058;
+    arg0->pos.vy += arg0->unk05A;
+    arg0->pos.vz += arg0->unk05C;
+    effectStepCounter(entity);
+    if (arg0->unk024 > arg0->unk060) {
+        arg0->flags |= EFFECT_FLAG_STOP;
+        arg0->pc++;
+    }
+}
 
 void func_801A51E4(EffectEntity *entity) {
 }
