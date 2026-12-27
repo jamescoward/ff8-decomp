@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "battle/bc_object12b.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_071_9AE0.h"
 #include "effect/effect_071_9500.h"
@@ -16,7 +17,7 @@ void func_801AA6C4(EffectEntity *entity);
 
 void func_801AA66C(EffectEntity *entity);
 
-void func_801AA5D4(EffectEntity *entity);
+static void func_801AA5D4(EffectEntity *entity);
 
 void func_801A9C4C(EffectEntity *entity);
 
@@ -95,7 +96,11 @@ void func_801AA098(void) {
 
 INCLUDE_ASM("asm/ovl/effect_071/nonmatchings/effect_071_9AE0", func_801AA0A0);
 
-INCLUDE_ASM("asm/ovl/effect_071/nonmatchings/effect_071_9AE0", func_801AA5D4);
+static void func_801AA5D4(EffectEntity *entity) {
+    func_800B3B54(&D_800EF2D0[entity->unk02C], &D_801D9348, &D_801D4D6C);
+    func_800C2AB0(&D_800EF2D0[entity->unk02C], 3);
+    entity->pc++;
+}
 
 void func_801AA66C(EffectEntity *entity) {
     if (entity->unk024 >= 0xE) {
