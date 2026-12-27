@@ -144,6 +144,18 @@ One round:
 4. The next session starts from that table, and opens logs and pictures only where something is odd. That is one or two short
    sessions a day.
 
+At some 30 seconds a test, a night has room for about 1,000. To make more of it: leave out in the cloud what crashes or draws
+wrong in the emulator, put several versions in one build and switch between them while it runs, and try a change on a
+few typical scenes before the whole set.
+
+What may change is decided in three layers (the owner, 27 December 2026):
+
+1. **What nobody can see**, such as a better order of drawing. It helps every scene and needs no decision.
+2. **Rules for the whole game**, such as halving textures or simpler models for characters far away. The owner decides each once.
+3. **Scene by scene**, only for those still too slow after that: pictures from before and after with the time saved, and the owner
+   chooses what may go. How many scenes end up here decides how long the work takes, so time one quiet scene and one busy
+   one in the graphics test.
+
 Every version's pictures are compared with the reference too, or a loop after milliseconds will learn to leave things out.
 The first renderer, before any loop, will cost far more than the loop. FF8 tries all of this first: the same storage, Mac and
 rules, for battles at 30 pictures a second (`docs/port-plan.md`).
