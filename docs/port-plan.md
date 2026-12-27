@@ -463,8 +463,10 @@ switched off:
   as Squall's trigger.
 - It has to stay inside the frame time in the busiest battles, measured on the console.
 
-If that works, the world map is next. 60 is for later: on the averages of the first console test there is hardly any
-time left for it on the world map and in battles.
+The order (the owner, on 27 December 2026): battles from 15 to 30, then rooms from 30 to 60, then the world map. Going from 15
+to 30 is the one that players will notice most. It starts once the owner has set up testing on the console, with new times for
+battles, since touch, the new layout and whole summons came after the first test. On its averages rooms have plenty of time left
+for 60, the world map only just, and battles hardly any.
 
 **A console that cloud sessions can use** (the owner's idea, 25 December 2026), once the owner has tried `port/tools/hwrun.py` by
 hand and the console starts itself again reliably. The console stays at home on its charger, and a computer there passes jobs on:
@@ -524,7 +526,7 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    After the menus, in this order (the owner, 25 December 2026): Triple Triad, the room map, battles by touch (put
    here on 26 December), autosave, the world map on the lower screen (put here on 26 December, since the lower screen goes dark
    there), the stats on the top screen of the junction menu, and then the battle model in the status
-   menu and at the junk shop. Battles are described in `docs/touch-ui-research.md` (decision 3) and go in two steps, first the
+   menu and at the junk shop. On 27 December the owner added two after it: the report on the SeeD exam and the junction slots. Battles are described in `docs/touch-ui-research.md` (decision 3) and go in two steps, first the
    game's windows with touch, then a layout made for the lower screen. The others are described further down. The demo doesn't wait for the last two. Faults found on the console come before all of these.
 
    So far (24 December): the main menu is on the lower screen, with the room dimmed on the upper one. Its lines and
@@ -1028,6 +1030,23 @@ the original menus work with touch and the owner has tried them.
 
 Boosting a Guardian Force and Renzokuken stay on the top screen and the buttons: the player has to watch the prompt, and at the
 bottom that would mean missing the action.
+
+**After the demo's features** (the owner, on 27 December 2026) the work goes back to the decompilation. First every battle
+effect plays to its end, with C that behaves the same where it doesn't match. After that the NON_MATCHING functions become real
+matches, in the background. The test player goes on through discs 2 to 4 meanwhile.
+
+**A trial of naming by agents** (the owner, on 27 December 2026), once the effects are well under way, in January. Until the
+owner has decided on its result, the naming rules in `AGENTS.md` stay as they are, and nothing gets a name from it.
+
+1. Take some 30 functions that people have named, and hide the names from the agent: in the code, the symbols, the
+   notes, the documents and the history.
+2. The agent reads the code, then shows what the function does in the running game, for example by changing a value and
+   looking at the result. It gives a name, its evidence and how sure it is.
+3. Another agent compares the answers with the real names. Count the right, the wrong and the unsure ones, and above all the
+   wrong ones that it was sure of: a wrong name is worse than none.
+4. If that goes well, the same with 30 functions that have no name, with a person checking some of them in the game.
+
+Then the owner decides whether the rules change for this fork, and whether the loop for FF7 (`docs/ff7-notes.md`) names functions from the start.
 
 **Chocobo World** (the owner, on 25 December 2026) is wanted, but only once the whole game plays through and everything above it
 works. The US version still has the code that sends Boko out, brings him home and reads his save data (`src/menu/`, the save
