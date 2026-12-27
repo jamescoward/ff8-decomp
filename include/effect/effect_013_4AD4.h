@@ -9,6 +9,8 @@ void func_801A55C0(EffectEntity *entity);
 
 void func_801A4B04(EffectEntity *entity);
 
+void func_801A4BB8(EffectEntity *entity);
+
 extern EffectRenderPart D_801D8970;
 
 extern s32 D_801D89A0;

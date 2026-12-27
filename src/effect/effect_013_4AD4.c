@@ -81,7 +81,9 @@ s32 func_801A6200(EffectEntity *arg0);
 
 // EffectEntity has SVECTORs at 0x30, 0x38 and 0x40, but this script uses 0x30 as a VECTOR and 0x40 as a colour.
 typedef struct {
-    /** 0x00 */ u8 pad0[0x29];
+    /** 0x00 */ u8 pad0[0x26];
+    /** 0x26 */ u16 flags;
+    /** 0x28 */ u8 pad28;
     /** 0x29 */ u8 pc;
     /** 0x2A */ u8 pad2A[0x30 - 0x2A];
     /** 0x30 */ VECTOR unk30;
@@ -133,7 +135,18 @@ void func_801A4B8C(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A4BB8);
+void func_801A4BB8(EffectEntity *entity) {
+    func_801A4B04_arg0 *arg0 = (func_801A4B04_arg0 *)entity;
+
+    arg0->unk54 += 0x200;
+    arg0->unk56 += 0x100;
+    if (arg0->unk54 >= 0x1000) {
+        arg0->unk54 = 0x1000;
+        arg0->unk56 = 0x1000;
+        arg0->flags |= EFFECT_FLAG_STOP;
+        arg0->pc++;
+    }
+}
 
 void func_801A4C0C(void) {
 }
