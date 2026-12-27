@@ -1,0 +1,92 @@
+{
+ "asm/ovl/effect_200/nonmatchings/effect_200/func_801A62D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets seven consecutive words starting at D_801B3C80 to 1, then branches on the byte at offset 0x10 of the structure pointed to by D_801B3D44->unk4. Allocates a task from D_801B52A4 with one of two handlers, clears its unkC, unkE and unk22 fields, and in the lower-value branch also copies the byte at D_801B3D44->unk4->unk8 into unk20."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_200/nonmatchings/effect_200/func_801A7558": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Allocates a task from the D_801B52A4 list with func_801A6EEC as its callback or handler, clears its unkC field, and resets the first word of all six D_801B5344 entries."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_200/nonmatchings/effect_200/func_801A7760": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Allocates and initializes a task node from the D_801B52A4 pool with handler func_801A75A8. It centers the node's position on the battle slot indexed by D_801B3D4C, clears the center's vertical component, sets a random value modulo 2048, and sets two fixed fields to 3584 and 6912."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_200/nonmatchings/effect_200/func_801A8AB4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Allocates a task from the D_801B52A4 list with func_801A8928 as its callback, then initializes the task's rotation vector to (-310, -200, -350) and sets unkC to 0 and unk1C/unk1E to 1280."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_200/nonmatchings/effect_200/func_801AA800": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Iterates over the entries of the battle object attached to D_801B3D44 and calls func_800C2AB0 for each entry's half[0].unk0-indexed battle effect slot with argument 5."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
+ }
+}
