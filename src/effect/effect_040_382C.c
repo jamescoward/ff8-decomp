@@ -643,7 +643,9 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801AA040);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801AA07C);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801AA0C4);
+static u8 func_801AA0C4(s32 arg0) {
+    return D_800ED148.entities[arg0 & 0xFF].comFileId;
+}
 
 u8 *func_801AA0F4(s32 arg0, s32 arg1) {
     return D_801DE428[arg1 & 0xFF];
