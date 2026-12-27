@@ -833,7 +833,8 @@ the ones the story needs in the summary.
    mansion (field 726), with Selphie in the party, as Rinoa stays behind.
    `parade.route` is the rest of disc 1: the general's plan, Rinoa at the residence, Quistis's team in the sewers, the Iguions, the
    gate, Seifer and Edea. It ends with the save for disc 2.
-   Next is the start of disc 2, with that save and both discs. **Taken** on the night of 27 December 2026: the session on
+   `winhill.route` begins disc 2 with that save and both discs: the change of discs and Laguna's third dream, to the save
+   beside his bed (field 648). **Taken** on the night of 27 December 2026: the session on
    branch `claude/port-story-disc2` plays disc 2's story with `play.py`, so no other session should start on it. The next
    port session on battles takes effect 101, which leaves a battle standing still, and the bosses of Dollet instead (effects
    276, 110, 18, 10 and 26, see R35 in `docs/port-requests.md`).
@@ -843,6 +844,10 @@ the ones the story needs in the summary.
 
    What the next route needs to know:
 
+   - Walking keeps off the scripts' trigger lines where it can. One of them can lead out of the room, as on the way through
+     Balamb Garden in `exam.route`, where it depended on who stood in the way.
+   - `equip`, `save`, `back` and `var` do what older routes spell out press by press. After a talk that matters, check with
+     `var` that it counted.
    - To go on without playing the start again, give the save of an earlier run (`--card`, a folder with only that
      file from its `bu00`) and `load.route` before your own.
    - A `-` as the last route reads lines by hand, and `where` and `frame` say where the game is. That is the

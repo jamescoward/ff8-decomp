@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Play the game on the host program from a route: a list of things to do, each a line.
 
-    play.py --disc DISC [--out DIR] [--card DIR] [--scenario FILE] [--states FILE] [--real-time] [--program FILE]
+    play.py --disc DISC [--disc DISC]... [--out DIR] [--card DIR] [--scenario FILE] [--states FILE] [--real-time] [--program FILE]
             [--psxrel FILE] [--battles-by-touch] [--autosave] [--autosave-from FILE] ROUTE...
-    play.py --disc DISC [--out DIR] [--card DIR] [--scenario FILE] --azahar ROUTE...
+    play.py --disc DISC [--disc DISC]... [--out DIR] [--card DIR] [--scenario FILE] --azahar ROUTE...
     play.py --disc DISC.cue [--out DIR] [--card DIR] [--states FILE] --emulator ROUTE...
 
 A route that is "-" is read from standard input, and goes on after a line that fails. Movies and loading take
@@ -56,8 +56,11 @@ The lines:
     to ACTOR [VARIABLE BIT]
                         walk up to that actor of the field and tap Cross, and win the battles on the way. With a byte
                         variable of the scripts, try again until it has that bit
-    exit FIELD          walk out through the exit to that field, and win the battles on the way
-    cross LINE          walk over that trigger line of the field's script, and win the battles on the way
+    exit FIELD [N]      walk out through the exit to that field, and win the battles on the way. When there are several, N
+                        says which, from 0, in the order "where" lists them
+    cross LINE [VARIABLE VALUE]
+                        walk over that trigger line of the field's script, and win the battles on the way. With a byte
+                        variable of the scripts, until it has that value, for stairs that lead into the same room
     go X Y [N]          on the world map, walk there, for up to N vblanks (default 20000), and win the battles on the
                         way
     drive X Y [N]       the same in a car
@@ -70,6 +73,12 @@ The lines:
                         from here on, win the battles met on the way with that button, as fight does, or escape
     heal                use G-Returners, Phoenix Downs and Potions from the menu until the GFs are awake and the
                         party's HP is full, or none is left
+    equip ROW GF...     in the main menu, with the hand on Junction, give the member in that row, counted from 0, those of these
+                        Guardian Forces, by number and in order, that nobody has, the magic for attack, and GF as the
+                        second command. Fails when it doesn't come to that
+    back                go back with Triangle until the menu is closed
+    save [NAME]         save the game from the menu, at a save point or on the world map, over the save the hand is on, and take a
+                        frame of it. "saved" is meant for the line after it
     saved               the game has just been saved: when the party loses a battle after this line, load that save
                         and go on from here, up to 5 times
     field ID [N]        wait up to N vblanks (default 600) for that field, and fail without it
@@ -77,6 +86,7 @@ The lines:
     party ID...         fail unless these characters, by number, are the battle party
     extras WHICH        from here on, have the port add this to the game: original, enhanced, or some of the switches in
                         port/runtime/extras.c, such as map,exits. A route starts with original, as the PS1 is
+    var N [VALUE]       print a byte variable of the scripts, or fail unless it is at least VALUE
     where               print the field, the player's place, the exits and lines, and the actors
     lower NAME          write the room's map on the 3DS's lower screen to DIR/NAME.lower.ppm, 8 vblanks later. With
                         --azahar the same as frame
@@ -85,10 +95,10 @@ The lines:
 
 The program's log goes to DIR/log, and its memory cards are DIR/bu00 and DIR/bu10. --card copies DIR's saves
 into the first card before the start. Everything in --out comes from the game: keep it in build/. The game runs
-as fast as it can without --real-time. --azahar plays the 3DS program instead, in the emulator
+as fast as it can without --real-time. With several discs, the port changes them when the game asks. --azahar plays the 3DS program instead, in the emulator
 (port/tools/azahar.py): there everything is in DIR/user, and DIR/game.log is the program's log at the end.
 --emulator plays the PS1 game itself, in PCSX-Redux (bash tools/emu/setup.sh), to see whether the port does the
-same. Its memory card is DIR/card.mcd, with --card's saves on it, and its saves are in DIR/bu00 at the end.
+same. It can't change discs, so give it the one that the route starts on. Its memory card is DIR/card.mcd, with --card's saves on it, and its saves are in DIR/bu00 at the end.
 --scenario FILE starts in that fixture (port/scenarios/) in place of the intro.
 --battles-by-touch gives all orders in the routes' battles with the stylus, as the line "battle" does, and nothing else.
 --autosave (also with --azahar) has the port write autosaves (port/runtime/autosave.c), and keeps each of them in DIR/autosaves with the game's
@@ -138,6 +148,7 @@ GAME_STATE_SIZE = 0x13A0  # of g_gameState
 BATTLE_CHAR_SIZE = 0x1D0  # g_battleChars (include/battle.h)
 ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
 CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
+COMMANDS, JUNCTIONED_GFS, GF_COMMAND = 0x50, 0x58, 21  # in a character
 POTION, PHOENIX_DOWN, G_RETURNER = 1, 7, 39
 GFS, GF_SIZE, GF_EXISTS, GF_HP = 0x50, 0x44, 0x11, 0x12  # in g_gameState
 SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
@@ -238,6 +249,7 @@ class Game:
         self.flee = False
         self.ps1 = args.emulator
         self.window = None
+        self.arrived = lambda: False
         self.line_now, self.battles_line = ("", 0, ""), ""
         self.came, self.kept = None, {}
         self.autosave = args.autosave
@@ -266,8 +278,10 @@ class Game:
         self.start_autosaves(args, self.out)
         orders, self.orders = os.pipe()
         self.answers, answers = os.pipe()
-        command = [os.path.abspath(args.program), "--disc", os.path.abspath(args.disc), "--psxrel",
-                   os.path.abspath(args.psxrel), "--software", "--remote", "%d:%d" % (orders, answers)]
+        command = [os.path.abspath(args.program), "--psxrel", os.path.abspath(args.psxrel), "--software", "--remote",
+                   "%d:%d" % (orders, answers)]
+        for disc in args.disc:
+            command += ["--disc", os.path.abspath(disc)]
         if args.scenario:
             command += ["--scenario", os.path.abspath(args.scenario)]
         if args.autosave:
@@ -300,7 +314,7 @@ class Game:
         server = socket.create_server(("127.0.0.1", 0))
         server.settimeout(120)
         options = argparse.Namespace(
-            disc=[os.path.abspath(args.disc)], program=os.path.join(ROOT, "build", "port", "3ds", "ff8.3dsx"),
+            disc=[os.path.abspath(disc) for disc in args.disc], program=os.path.join(ROOT, "build", "port", "3ds", "ff8.3dsx"),
             out=self.out, data=[], scenario=args.scenario, replay=None, frames=0, renderer="vulkan", azahar=azahar.AZAHAR)
         user = os.path.join(self.out, "user")
         folder = azahar.make_sd_card(options, user)
@@ -337,7 +351,7 @@ class Game:
         with open(os.path.join(self.out, "log"), "w") as log:
             self.program = subprocess.Popen(
                 [EMULATOR, "-no-ui", "-safe", "-testmode", "-noupdate", "-softgpu", "-memcard1=" + card, "-iso",
-                 os.path.abspath(args.disc), "-run", "-dofile", os.path.join(ROOT, "port", "tools", "play_emu.lua")],
+                 os.path.abspath(args.disc[0]), "-run", "-dofile", os.path.join(ROOT, "port", "tools", "play_emu.lua")],
                 cwd=self.out, stdout=log, stderr=subprocess.STDOUT,
                 env=dict(os.environ, PLAY_ORDERS=orders, PLAY_ANSWERS=answers))
         # An end of a pipe that is opened normally would wait for good for an emulator that didn't start.
@@ -519,8 +533,8 @@ class Game:
         return [[flat[i * 12 + c * 4:i * 12 + c * 4 + 2] for c in range(3)] for i in range(count)], near
 
     def path(self, x, y, avoid=()):
-        """Points on the way to the place, or to the nearest one that can be reached. Not through an exit or by the places
-        to avoid, if possible."""
+        """Points on the way to the place, or to the nearest one that can be reached. Not through an exit, over a line of the
+        scripts, which can be a way out too, or by the places to avoid, if possible."""
         triangles, near = self.mesh()
         count = len(triangles)
         middle = [(sum(p[0] for p in t) / 3, sum(p[1] for p in t) / 3) for t in triangles]
@@ -532,6 +546,7 @@ class Game:
         bits = self.read(self.at["g_fieldContext"] + CONTEXT_LOCKS, "64B")
         locked = {i for i in range(min(count, 512)) if bits[i // 8] >> i % 8 & 1}
         exits = [line for _, line in self.exits()]
+        lines = [self.line(i) for i in range(self.value("g_fieldLineCount", "B"))]
         queue, seen, best = [(0, start, self.place(), ())], set(), (math.inf, ())
         while queue:
             so_far, i, at, way = heapq.heappop(queue)
@@ -551,6 +566,7 @@ class Game:
                         if not leaves:
                             break
                     cost = 5000 if leaves else 0
+                    cost += 1500 if any(crosses(at, door, line) for line in lines) else 0
                     cost += 200 if math.dist(a, b) < 60 else 0
                     cost += 20000 if j in locked else 0  # a script may open it as the player comes near
                     cost += 5000 if any(math.dist(door, spot) < 150 for spot in avoid) else 0
@@ -592,11 +608,15 @@ class Game:
                 return True
         return False
 
+    def left(self, field):
+        """Whether the way has ended, in another room, a battle, or on another floor of the same room (arrived)."""
+        return self.field() != field or self.fighting() or self.arrived()
+
     def straight(self, x, y, near):
         """Walk in a straight line until within near of the place, or stuck, or in another field. Returns False
         when a scene holds the player."""
         field, best, stuck = self.field(), math.inf, 0
-        while stuck < 30 and self.field() == field and not self.fighting():
+        while stuck < 30 and not self.left(field):
             u, v = self.place()
             left = math.dist((x, y), (u, v))
             if left < near:
@@ -625,7 +645,7 @@ class Game:
                     raise
                 self.hold(0, 2)
                 continue
-            if self.field() != field or self.fighting() or math.dist((u, v), self.place()) > 4:
+            if self.left(field) or math.dist((u, v), self.place()) > 4:
                 break
         else:
             raise Stop("the player can't move in field %d" % field)
@@ -633,12 +653,12 @@ class Game:
         # at last straight on past somebody.
         avoid = []
         for near, skip in ((70, False), (20, False), (70, False), (70, False), (70, True)):
-            if self.field() != field or self.fighting():
+            if self.left(field):
                 return
             way = self.path(x, y, avoid)
             for i, point in enumerate(way):
                 free = self.straight(*point, 35 if i == len(way) - 1 else near)
-                if not free or self.field() != field or self.fighting():
+                if not free or self.left(field):
                     return
                 if not skip and math.dist(self.place(), point) > 100:
                     if near == 20 or avoid:
@@ -648,7 +668,7 @@ class Game:
                 break
         u, v = self.place()
         for _ in range(45 if any(crosses((u, v), (x, y), line) for _, line in self.exits()) else 0):
-            if self.field() != field or self.fighting():
+            if self.left(field):
                 break
             self.hold(self.way(x - u, y - v), 2)  # the place is behind an exit
 
@@ -678,9 +698,13 @@ class Game:
         length = math.hypot(nx, ny) or 1
         if (u - x) * nx + (v - y) * ny > 0:
             nx, ny = -nx, -ny
-        self.walk(x - nx / length * 90, y - ny / length * 90)
+        try:
+            self.walk(x - nx / length * 90, y - ny / length * 90)
+        except Stop:
+            if not self.left(field):
+                raise  # otherwise a battle has just taken the room's place in memory
         for _ in range(45):
-            if self.field() != field or self.fighting():
+            if self.left(field):
                 break
             self.hold(self.way(nx, ny), 2)
         self.hold(0, 1)
@@ -798,6 +822,76 @@ class Game:
             self.hold(0, 60)
         self.await_("the mode", self.mode, mode, 300)
         self.hold(0, 20)
+
+    def save(self, name):
+        mode = self.mode()
+        tap(self, BUTTONS["circle"], 1)
+        self.await_("the mode", self.mode, MODES["menu"], 300)
+        self.hold(0, 150)
+        tap(self, BUTTONS["up"], 1)  # to Save, the last one
+        self.hold(0, 20)
+        for wait in (200, 200, 60):  # the menu, the slot and the block
+            tap(self, BUTTONS["cross"], 1)
+            self.hold(0, wait)
+        tap(self, BUTTONS["up"], 1)
+        self.hold(0, 20)
+        tap(self, BUTTONS["cross"], 1)
+        self.hold(0, 250)
+        if name:
+            self.frame(name)
+        self.back()
+        self.await_("the mode", self.mode, mode, 300)
+        self.hold(0, 100)
+
+    def equip(self, row, gfs):
+        def press(button, times=1, wait=60):
+            for _ in range(times):
+                tap(self, BUTTONS[button], 1)
+                self.hold(0, wait)
+
+        def member(gf):
+            """Who has a Guardian Force, or None."""
+            has = [i for i in range(8) if self.read(characters + i * CHARACTER_SIZE + JUNCTIONED_GFS, "H")[0] >> gf & 1]
+            return has[0] if has else None
+
+        state = self.at["g_gameState"]
+        characters = state + CHARACTERS
+        have = [i for i in range(16) if self.read(state + GFS + i * GF_SIZE + GF_EXISTS, "B")[0] & 1]
+        free = [gf for gf in gfs if gf in have and member(gf) is None]
+        if not free:
+            raise Stop("none of them is free")
+        press("cross")
+        press("down", row, 20)
+        press("cross", wait=100)
+        press("cross", 2)
+        at = 0
+        for gf in free:
+            press("down", have.index(gf) - at, 20)
+            press("cross")
+            at = have.index(gf)
+        press("triangle", 2)
+        press("right", 2, 20)
+        press("cross", 2)  # Auto, for attack
+        press("right", 1, 20)
+        press("cross")
+        press("down", 1, 20)
+        press("cross")
+        self.frame("equip-%d" % row)
+        press("triangle", 2)  # and only now the game writes it down
+        who = {member(gf) for gf in free}
+        if len(who) != 1 or None in who:
+            raise Stop("the Guardian Forces are with %s" % who)
+        command = self.read(characters + who.pop() * CHARACTER_SIZE + COMMANDS, "B")[0]
+        if command != GF_COMMAND:
+            raise Stop("the second command is %d" % command)
+
+    def back(self):
+        for _ in range(10):
+            if self.mode() not in (MODES["menu"], MODES["script-menu"]):
+                return
+            tap(self, BUTTONS["triangle"], 1)
+            self.hold(0, 60)
+        raise Stop("the menu doesn't close")
 
     def loaded(self):
         """Whether the field's or the world map's data is there. The battle results use the same memory."""
@@ -1403,10 +1497,12 @@ def do(game, line):
         lines = [p for f, p in game.exits() if f == n[0]]
         if not lines:
             raise Stop("field %d has no exit to %d" % (field, n[0]))
+        way = lines[n[1] if len(n) > 1 else 0]
         for tries in range(3):
-            game.over(lines[0])
+            game.over(way)
             while game.win():
-                game.over(lines[0])
+                if game.field() == field:
+                    game.over(way)
             try:
                 game.await_("field", game.field, n[0], 120)
                 break
@@ -1414,6 +1510,19 @@ def do(game, line):
                 if tries == 2 or game.field() != field:
                     raise
     elif name == "cross":
+        if len(n) > 1:
+            game.arrived = lambda: game.variable(n[1]) == n[2]
+            try:
+                for _ in range(12):
+                    game.over(game.line(n[0]))
+                    game.win()
+                    if game.arrived():
+                        break
+                else:
+                    raise Stop("variable %d is %d" % (n[1], game.variable(n[1])))
+            finally:
+                game.arrived = lambda: False
+            return
         line = game.line(n[0])
         start = game.side(line)
         game.over(line)
@@ -1440,6 +1549,12 @@ def do(game, line):
         fight(game, n[0], *(words[1:] or ["none"]), flee=True)
     elif name == "heal":
         game.heal()
+    elif name == "equip":
+        game.equip(n[0], n[1:])
+    elif name == "back":
+        game.back()
+    elif name == "save":
+        game.save(words[0] if words else None)
     elif name == "battles":
         buttons(words[0])
         game.battles, game.flee = words[0], "flee" in words
@@ -1452,6 +1567,11 @@ def do(game, line):
         party = [c for c in game.read(game.at["g_gameState"] + BATTLE_PARTY, "3B") if c != 0xFF]
         if sorted(party) != sorted(n):
             raise Stop("the party is %s" % " ".join(str(c) for c in party))
+    elif name == "var":
+        if len(n) < 2:
+            print("  variable %d is %d" % (n[0], game.variable(n[0])))
+        elif game.variable(n[0]) < n[1]:
+            raise Stop("variable %d is %d" % (n[0], game.variable(n[0])))
     elif name == "where":
         where(game)
     elif name == "touch":
@@ -1526,7 +1646,7 @@ def play(game, route, lines, first=1, last=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--disc", required=True)
+    ap.add_argument("--disc", action="append", required=True)
     ap.add_argument("--out", default="build/port/play")
     ap.add_argument("--card")
     ap.add_argument("--states")
@@ -1541,6 +1661,8 @@ def main():
     ap.add_argument("--psxrel", default="build/port/psxrel.bin")
     ap.add_argument("route", nargs="+")
     args = ap.parse_args()
+    if args.emulator and len(args.disc) > 1:
+        ap.error("the emulator can't change discs: give it one")
     args.autosave |= args.autosave_from is not None
     # A run ended from outside (timeout) stops the program too.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
