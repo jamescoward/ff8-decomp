@@ -504,10 +504,25 @@ void func_801A62EC(EffectEntity *arg0) {
     }
 }
 
-void func_801A6360(void) {
+void func_801A6360(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A6368);
+static s32 func_801A6368(EffectEntity *entity) {
+    EffectHandler handlers[2] = { func_801A62EC, func_801A6360 };
+    BattleEffectSlot *slot = &D_800EF2D0[entity->animSet->slot];
+
+    func_800B3960(slot, 0xF0, 0x400, &entity->pos);
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801A6438(EffectEntity *entity) {
     entity->pc++;
