@@ -200,6 +200,10 @@ unsigned char *plat_upper_picture(void) {
     return NULL; /* so is this */
 }
 
+void plat_upper_model(int x, int y, int w, int h, const unsigned short *pixels) {
+    Psyz_3dsDrawAbove(x, y + (240 - PORT_UPPER_H) / 2, w, h, pixels);
+}
+
 unsigned short *plat_upper_card(void) {
     static u16 *pixels;
     if (!pixels && log_pixels) {

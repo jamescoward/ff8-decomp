@@ -683,6 +683,23 @@ unsigned char *port_overlay_file(const PsxOverlay *o, uint32_t *size) {
     return file;
 }
 
+int port_overlay_part(const PsxOverlay *o, uint32_t vram, void *dst, uint32_t size) {
+    const uint32_t lba = places[o - psx_overlays].lba, whole = places[o - psx_overlays].size;
+    const uint32_t from = vram - o->vram;
+    unsigned char sector[PORT_SECTOR], *out = dst;
+    uint32_t i;
+    if (o->lzs || size > whole || from > whole - size) {
+        return 0;
+    }
+    for (i = 0; i < size; i++) {
+        if (i == 0 || (from + i) % PORT_SECTOR == 0) {
+            port_disc_read(lba + (from + i) / PORT_SECTOR, sector, 1);
+        }
+        out[i] = sector[(from + i) % PORT_SECTOR];
+    }
+    return 1;
+}
+
 void port_overlay_load(const char *name) {
     const PsxOverlay *o = psx_overlay_by_name(name);
     uint32_t lba, size;

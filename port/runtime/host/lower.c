@@ -104,6 +104,19 @@ unsigned char *plat_lower_picture(void) {
     return rgb;
 }
 
+static struct {
+    int x, y, w, h;
+    const unsigned short *pixels;
+} upper_model;
+
+void plat_upper_model(int x, int y, int w, int h, const unsigned short *pixels) {
+    upper_model.x = x;
+    upper_model.y = y;
+    upper_model.w = w;
+    upper_model.h = h;
+    upper_model.pixels = pixels;
+}
+
 unsigned char *plat_upper_picture(void) {
     unsigned char *rgb = malloc(PORT_UPPER_W * PORT_UPPER_H * 3);
     int at, i;
@@ -111,7 +124,12 @@ unsigned char *plat_upper_picture(void) {
         plat_lower_always();
     }
     for (at = 0; rgb && at < PORT_UPPER_W * PORT_UPPER_H; at++) {
-        const unsigned short c = port_bottom.above ? layers[PORT_LAYER_UPPER][at] : 0;
+        const int x = at % PORT_UPPER_W - upper_model.x, y = at / PORT_UPPER_W - upper_model.y;
+        unsigned short c = port_bottom.above ? layers[PORT_LAYER_UPPER][at] : 0;
+        if (port_bottom.above && upper_model.pixels && x >= 0 && x < upper_model.w && y >= 0 && y < upper_model.h &&
+            upper_model.pixels[y * upper_model.w + x]) {
+            c = upper_model.pixels[y * upper_model.w + x];
+        }
         for (i = 0; i < 3; i++) {
             rgb[at * 3 + i] = (unsigned char)((c >> 5 * i & 31) << 3);
         }
