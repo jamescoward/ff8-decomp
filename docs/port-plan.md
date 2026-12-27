@@ -626,6 +626,18 @@ the ones the story needs in the summary.
    waits there for what only a limit break's effect does. For an effect that has just gained C, also compare the
    battle's memory before it and after it stops: the fighters, the scratchpad's pointer `D_800EEED8`, tints and flags.
    It takes one to two hours.
+   In a limit break it also ends the character's pose, which goes round until the effect takes over: the next
+   action waited for it for good. Every kind of limit break now goes on, but for the pictures of its effect.
+   Zell's Duel and Irvine's Shot call the first function of their effect again for each move or shot. When the effect was
+   stopped before, each of these calls counts as over at once. The battle used to wait for the first of them for good.
+   A battle on every stage but one, 162 in all, has been won on the host with random buttons and weakened
+   monsters, and goes back to the world map. Losses and escapes work too, tried on a few.
+   All 281 different sets of monsters were won that way too, a few only after another start. Battle 510, a later
+   part of the last boss's fight, can stop for good when started on its own, and does so on the PS1 too: the
+   boss loads a monster into a place that is still taken. Battles started from a field go back to that field.
+   The effects were also tried in fights they don't belong to, and none leaves a battle stuck.
+   The 3DS program does the same in Azahar: a win with limit breaks back to the world map, a loss back to the
+   title, and the Fake President becoming Gerogero.
 
    **Open: effect 101 leaves the battle standing still.** This is for the next session on battles. In the run of
    27 December 2026 (main at `f65bb5f1`) it did so with both seeds that played it:
@@ -640,18 +652,6 @@ the ones the story needs in the summary.
    attack first, and compare with the PS1.
    In the same run 280 crashed with seed 2 only because it took the place of effect 223, which hits ten times: 280 has
    room for three. 217 and 307 didn't end within 20000 vblanks, but effects were still loading near the end.
-   In a limit break it also ends the character's pose, which goes round until the effect takes over: the next
-   action waited for it for good. Every kind of limit break now goes on, but for the pictures of its effect.
-   Zell's Duel and Irvine's Shot call the first function of their effect again for each move or shot. When the effect was
-   stopped before, each of these calls counts as over at once. The battle used to wait for the first of them for good.
-   A battle on every stage but one, 162 in all, has been won on the host with random buttons and weakened
-   monsters, and goes back to the world map. Losses and escapes work too, tried on a few.
-   All 281 different sets of monsters were won that way too, a few only after another start. Battle 510, a later
-   part of the last boss's fight, can stop for good when started on its own, and does so on the PS1 too: the
-   boss loads a monster into a place that is still taken. Battles started from a field go back to that field.
-   The effects were also tried in fights they don't belong to, and none leaves a battle stuck.
-   The 3DS program does the same in Azahar: a win with limit breaks back to the world map, a loss back to the
-   title, and the Fake President becoming Gerogero.
 
    Battle 832 can stop for good on the PS1 too, so it's nothing to fix. It's a copy of battle 104
    whose second form is monster 142, with 10 HP. When its turn comes it uses ability 0x83 (effect 289), and
