@@ -79,6 +79,20 @@ s32 func_801A4C14(EffectEntity *entity);
 
 s32 func_801A6200(EffectEntity *arg0);
 
+// EffectEntity has SVECTORs at 0x30, 0x38 and 0x40, but this script uses 0x30 as a VECTOR and 0x40 as a colour.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x29];
+    /** 0x29 */ u8 pc;
+    /** 0x2A */ u8 pad2A[0x30 - 0x2A];
+    /** 0x30 */ VECTOR unk30;
+    /** 0x40 */ CVECTOR unk40;
+    /** 0x44 */ u8 pad44[0x4C - 0x44];
+    /** 0x4C */ BattleSpriteAnim *unk4C;
+    /** 0x50 */ u8 pad50[0x54 - 0x50];
+    /** 0x54 */ s16 unk54;
+    /** 0x56 */ s16 unk56;
+} func_801A4B04_arg0;
+
 static void func_801A4AD4(EffectEntity *entity) {
     entity->unk050++;
     if (entity->unk052 < entity->unk050) {
@@ -86,7 +100,20 @@ static void func_801A4AD4(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A4B04);
+void func_801A4B04(EffectEntity *entity) {
+    func_801A4B04_arg0 *arg0 = (func_801A4B04_arg0 *)entity;
+
+    arg0->unk54 = 0x1000;
+    arg0->unk56 = 0x1000;
+    arg0->unk30.vx = 0x1000;
+    arg0->unk30.vy = 0x1000;
+    arg0->unk30.vz = 0x1000;
+    arg0->unk40.r = 0;
+    arg0->unk40.g = 0;
+    arg0->unk40.b = 0;
+    arg0->unk4C = &D_801A8910;
+    arg0->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A4B48);
 

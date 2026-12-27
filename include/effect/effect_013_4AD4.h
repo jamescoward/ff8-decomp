@@ -7,6 +7,8 @@
 
 void func_801A55C0(EffectEntity *entity);
 
+void func_801A4B04(EffectEntity *entity);
+
 extern EffectRenderPart D_801D8970;
 
 extern s32 D_801D89A0;
@@ -22,5 +24,7 @@ extern func_800B2A84_List D_801D4C60;
 extern func_800B2A84_List D_801D3980;
 
 extern u8 D_801A6C28[];
+
+extern BattleSpriteAnim D_801A8910;
 
 #endif /* EFFECT_EFFECT_013_4AD4_H */
