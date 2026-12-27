@@ -91,12 +91,12 @@ static void *port_ask_text(void *ot, void *prim, s32 width, s32 y, const char *l
 /* On the PS1's one picture, below the title's, as its lines are there. */
 static void *port_ask_draw(void *ot, void *prim) {
     s32 row;
-    prim = port_ask_text(ot, prim, 384, 147, port_ask_question, 0);
+    prim = port_ask_text(ot, prim, 384, 141, port_ask_question, 0);
     for (row = 0; row < 2; row++) {
-        prim = port_ask_text(ot, prim, 384, 164 + row * 16, port_ask_name[row], row == port_ask_choice);
+        prim = port_ask_text(ot, prim, 384, 156 + row * 15, port_ask_name[row], row == port_ask_choice);
     }
-    prim = port_ask_text(ot, prim, 384, 197, port_ask_help[port_ask_choice], 0);
-    return port_ask_text(ot, prim, 384, 211, port_ask_later, 0);
+    prim = port_ask_text(ot, prim, 384, 186, port_ask_help[port_ask_choice], 0);
+    return port_ask_text(ot, prim, 384, 201, port_ask_later, 0);
 }
 
 /* A window on the lower screen with one line or two. */
