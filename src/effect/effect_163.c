@@ -99,6 +99,7 @@ typedef struct {
 s32 func_801B1CB4(D_801EFA18_Node *arg0);
 s32 func_801B2430(D_801EFA18_Node *arg0);
 s32 func_801B3BA8(D_801EFA18_Node *arg0);
+s32 func_801B42D8(D_801EFA18_Node *arg0);
 s32 func_801B458C(D_801EFA18_Node *arg0);
 s32 func_801B5158(D_801EFA18_Node *arg0);
 s32 func_801B6378(D_801EFA18_Node *arg0);
@@ -818,7 +819,18 @@ static void func_801B42A4(void) {
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B42D8);
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B44A0);
+static void func_801B44A0(void) {
+    D_801EFA18_Node *task;
+
+    task = func_800B2A84(&D_801EFA18, func_801B42D8);
+    task->unkC = 0;
+    func_800B3960(&D_800EF2D0[D_801EEBD0], FUNC_800B3960_UNK_F1, 0, &task->unk10);
+    task->unk10.vy = 0;
+    task->unk18 = rand() % 4096;
+    task->unk1A = -(rand() % 40 + 0x50);
+    task->unk1C = 0xC00;
+    task->unk20 = task->unk22 = 0x1AA;
+}
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B458C);
 
