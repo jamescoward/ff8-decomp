@@ -18,6 +18,8 @@ extern DVECTOR D_801AD544[];
 
 extern s32 D_801D3634;
 
+static void func_801A1D94(s32 arg0);
+
 INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A152C);
 
 void func_801A15C8(s16 arg0, MATRIX *arg1, s16 arg2) {
@@ -83,7 +85,9 @@ void func_801A1D14(SVECTOR *arg0, SVECTOR *arg1, s32 arg2) {
     arg1->vz = arg0->vz;
 }
 
-INCLUDE_ASM("asm/ovl/effect_106/nonmatchings/effect_106_152C", func_801A1D94);
+static void func_801A1D94(s32 arg0) {
+    D_801D3634 = arg0;
+}
 
 static s32 func_801A1DA0(void) {
 
