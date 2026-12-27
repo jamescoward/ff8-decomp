@@ -394,7 +394,8 @@ dimmed. The logos, Game Over and the screen that asks for a disc are on the uppe
 - While the player walks in a room, its map is there, with Menu in the place of Back ("The room's map", below).
 - In a battle the game's own windows are there, and all orders can be given with the stylus ("Battles", below).
 - Beside the junction menu, the upper screen shows all the character's numbers ("The junction menu", below).
-- Beside the status menu, it shows the character with their weapon, as in a battle ("The battle model", below).
+- Beside the status menu, it shows the character with their weapon, as in a battle, and at the junk shop with the weapon that the hand is
+  at ("The battle model", below).
 - Y in the start menu, or `--one-screen` in `run.txt`, turns all of this off: the menu is then on the upper screen,
   and the log on the lower one.
 
@@ -412,7 +413,7 @@ should be, or the d-pad is pressed for the screens that move the hand themselves
 Places come from where the game puts the hand and its windows. A screen with something else than rows, such as
 columns or a bar, says so in a patch of its own.
 
-`play.py` has `touch` and `hand` lines for this. Seven routes go through the screens and fail when the hand isn't where it
+`play.py` has `touch` and `hand` lines for this. Eight routes go through the screens and fail when the hand isn't where it
 should be, on the host and with `--azahar`. Run them after changing anything here:
 
 ```
@@ -421,6 +422,7 @@ python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt p
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/status_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus_world.txt port/scenarios/save_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_shop.txt port/scenarios/shop_touch.route
+python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_junk.txt port/scenarios/junk_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_name.txt port/scenarios/name_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_lessons.txt port/scenarios/lessons_touch.route
 ```
@@ -456,7 +458,8 @@ is taken from another stat. The percentages show what they would become, as in t
 what the game has for the next battle.
 
 **The battle model.** While the status menu is on the lower screen, the upper one has the character as a battle draws them, with the
-weapon and the clothes they have now, waiting as they do between two orders. Their name and the weapon's are above.
+weapon and the clothes they have now, waiting as they do between two orders. Their name and the weapon's are above. At the junk shop it is the
+character that the hand is at, and then the same with each weapon in the list, before it is bought.
 
 - Left and right turn it, on the Circle Pad and the d-pad, and so does a drag to the side anywhere on the lower screen. In the original neither
   does anything there. On the page with the limit breaks they are the hand's, as always, and the model only stands there.
@@ -474,11 +477,12 @@ shows all of the model at every step, so it comes a little nearer or goes furthe
 What is see-through, which is only Edea's veil, is mixed with the grey that the window has there, not with its real pixels.
 
 `upper NAME` in a route of `play.py` writes a picture of it, and `model CHARACTER WEAPON` fails when it isn't that one, or doesn't move.
-`status_touch.route` goes through it.
+`status_touch.route` and `junk_touch.route` go through it.
 
 | Function | What it does |
 |---|---|
 | `func_801E62A8` (menusts) | Updates the status menu: `unk39` is the page, 3 the one with the limit breaks |
+| `func_801E9684` (menushop) | Draws the junk shop: `menuPhase` is 0 for choosing a character, and 1 for the weapon |
 | `func_800BAAC8` (battle) | Has the files for a character or a monster read, by one of the functions after it |
 | `func_800B9BF8` and `func_800B9F34` (battle) | Read a body: the skeleton, the polygons, the animations and the textures. The second is Edea's |
 | `func_800BA2D0` and `func_800BA640` (battle) | Read a weapon with a skeleton of its own, and one that is a second part of the body, for Zell and Kiros |

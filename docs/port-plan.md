@@ -999,7 +999,7 @@ stats, if there is room. To work out:
 
 So far (27 December 2026): the status menu has it, animated and with the turning ("The battle model" in `port/README.md`). All
 characters, clothes and weapons work. The port reads the files into memory of its own and draws the model itself, so neither the game's
-memory nor its video memory is touched. The junk shop comes next. Beside the junction stats there is no room: they
+memory nor its video memory is touched. The junk shop has it too, with the weapon that the hand is at. Beside the junction stats there is no room: they
 fill the top screen.
 
 **More for the second screen** (the owner's list, 25 December 2026), after the January demo and in this order. Most of it shows what
