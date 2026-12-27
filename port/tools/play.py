@@ -36,6 +36,10 @@ The lines:
     junction N [SEED]   in the junction menu, change N things at random by touch: spells, Guardian Forces, abilities, the automatic
                         choice, taking it all off, and the member. What the upper screen said it would become must be what it is then,
                         in every number, and after leaving the menu what the game has for the battle
+    model [CHARACTER WEAPON]
+                        fail unless the upper screen shows that character's battle model with that weapon, by the game's numbers,
+                        drawn and moving. Alone, print which it is and how far it is turned
+    model turned        fail unless it has been turned since the last such line
     battle ORDER...     from the start of a battle, win it with the stylus alone, as its windows on the lower screen allow:
                         these orders in turn, whoever is ready, and an attack from who can't: attack, magic, gf, item,
                         draw (to stock), cast (a drawn spell), limit. Fails when the game was given anything else. Its
@@ -968,6 +972,34 @@ def fight(game, times, other="none", flee=False):
     raise Stop("the battle isn't over")
 
 
+def model_told(game):
+    """What the upper screen shows of a battle model: PortModelShown in port/include/port_model.h and what follows it."""
+    game.order("told")
+    w = list(map(int, game.answer().split()[1:]))
+    if len(w) != 7:
+        raise Stop("no model on the upper screen")
+    return w
+
+
+def show_model(game, words):
+    if not game.window:
+        game.lower("model", "upper")  # which has it drawn from here on
+    _, character, _, weapon, ready, step, turned = model_told(game)
+    before, game.model_turned = getattr(game, "model_turned", turned), turned
+    if not words:
+        print("  character %d with weapon %d, turned %d" % (character, weapon, turned))
+    elif words[0] == "turned":
+        if turned == before:
+            raise Stop("the model is still turned %d" % turned)
+    elif [character, weapon] != [int(w) for w in words]:
+        raise Stop("the model is of character %d with weapon %d" % (character, weapon))
+    if ready != 1:
+        raise Stop("the model isn't there: %d" % ready)
+    game.run(8)
+    if model_told(game)[5] == step:
+        raise Stop("the model stands still")
+
+
 STATS, SLOTS, KINDS = 9, 10, 21  # port_junction.h
 JUNCTION_WORDS = 4 + 4 * (STATS + SLOTS) + 2 * STATS + 4 * KINDS
 
@@ -1460,6 +1492,8 @@ def do(game, line):
     elif name == "junction":
         game.members = 3
         JunctionPlayer(game, n[1] if len(n) > 1 else 1).play(n[0])
+    elif name == "model":
+        show_model(game, words)
     elif name == "hand":
         place = game.hand()
         if not n:

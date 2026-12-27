@@ -1000,6 +1000,11 @@ stats, if there is room. To work out:
 - Start with a model that stands still, then its idle animation, then turning it with the Circle Pad or the stylus.
 - Look at how ff9-3ds does it first. It comes after the stats on the top screen.
 
+So far (27 December 2026): the status menu has it, animated and with the turning ("The battle model" in `port/README.md`). All
+characters, clothes and weapons work. The port reads the files into memory of its own and draws the model itself, so neither the game's
+memory nor its video memory is touched. The junk shop comes next. Beside the junction stats there is no room: they
+fill the top screen.
+
 **More for the second screen** (the owner's list, 25 December 2026), after the January demo and in this order. Most of it shows what
 the game already keeps but hides, so read the game's own values and don't keep a second copy.
 

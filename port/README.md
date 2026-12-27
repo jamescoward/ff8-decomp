@@ -394,6 +394,7 @@ dimmed. The logos, Game Over and the screen that asks for a disc are on the uppe
 - While the player walks in a room, its map is there, with Menu in the place of Back ("The room's map", below).
 - In a battle the game's own windows are there, and all orders can be given with the stylus ("Battles", below).
 - Beside the junction menu, the upper screen shows all the character's numbers ("The junction menu", below).
+- Beside the status menu, it shows the character with their weapon, as in a battle ("The battle model", below).
 - Y in the start menu, or `--one-screen` in `run.txt`, turns all of this off: the menu is then on the upper screen,
   and the log on the lower one.
 
@@ -411,12 +412,13 @@ should be, or the d-pad is pressed for the screens that move the hand themselves
 Places come from where the game puts the hand and its windows. A screen with something else than rows, such as
 columns or a bar, says so in a patch of its own.
 
-`play.py` has `touch` and `hand` lines for this. Six routes go through the screens and fail when the hand isn't where it
+`play.py` has `touch` and `hand` lines for this. Seven routes go through the screens and fail when the hand isn't where it
 should be, on the host and with `--azahar`. Run them after changing anything here:
 
 ```
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/menu_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/junction_touch.route
+python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/status_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus_world.txt port/scenarios/save_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_shop.txt port/scenarios/shop_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_name.txt port/scenarios/name_touch.route
@@ -452,6 +454,37 @@ is taken from another stat. The percentages show what they would become, as in t
 
 `junction N SEED` in a route changes N things at random by touch, and fails unless every number is what the upper screen said before, and in the end
 what the game has for the next battle.
+
+**The battle model.** While the status menu is on the lower screen, the upper one has the character as a battle draws them, with the
+weapon and the clothes they have now, waiting as they do between two orders. Their name and the weapon's are above.
+
+- Left and right turn it, on the Circle Pad and the d-pad, and so does a drag to the side anywhere on the lower screen. In the original neither
+  does anything there. On the page with the limit breaks they are the hand's, as always, and the model only stands there.
+- All eleven characters and their weapons work. Zell's and Kiros's are on their own bodies, and Edea has none.
+- It is part of the two screens and has no switch. With one screen it isn't there.
+- With the model shown or not, the game's memory is the same as without this, from a room and from the world map.
+
+`port/runtime/model.c` does this with memory of its own, since neither the battle's code nor its files are in memory in a menu, and the video
+memory has no room for the textures. It reads the body and the weapon from the disc: which files these are is in the battle's overlay. The disc's worker brings them,
+64 KB at a time, so that the menu goes on meanwhile. The last 14 files are kept. Then it goes through the animation's steps, 15 a second, puts the bones and the polygons where
+the battle's own functions would, in the same order, and draws them into a picture of 192 by 191 pixels, without the GPU. PSY-Z shows
+that over the third layer (`Psyz_3dsDrawAbove`), which has the window and the names (`port/include/port_model.h`). The camera is where it
+shows all of the model at every step, so it comes a little nearer or goes further away as a long weapon turns.
+
+What is see-through, which is only Edea's veil, is mixed with the grey that the window has there, not with its real pixels.
+
+`upper NAME` in a route of `play.py` writes a picture of it, and `model CHARACTER WEAPON` fails when it isn't that one, or doesn't move.
+`status_touch.route` goes through it.
+
+| Function | What it does |
+|---|---|
+| `func_801E62A8` (menusts) | Updates the status menu: `unk39` is the page, 3 the one with the limit breaks |
+| `func_800BAAC8` (battle) | Has the files for a character or a monster read, by one of the functions after it |
+| `func_800B9BF8` and `func_800B9F34` (battle) | Read a body: the skeleton, the polygons, the animations and the textures. The second is Edea's |
+| `func_800BA2D0` and `func_800BA640` (battle) | Read a weapon with a skeleton of its own, and one that is a second part of the body, for Zell and Kiros |
+| `func_800BCA3C` (battle) | Goes one step on in an animation, which is packed as the differences to the step before |
+| `func_800BC420` (battle) | Works out where each bone is |
+| `func_800BB1B4` and `func_800BB3F8` (battle) | Put a mesh's points and polygons on the screen |
 
 **Triple Triad.** The game's picture has 224 lines there, and the first 8, which are empty, are left out. Everything in it
 is touched as in the menus:
@@ -1180,6 +1213,8 @@ code from Mednafen). When you copy or adapt a file from another project:
 - `port/runtime/3ds/spu_client.c` and `port/runtime/3ds/audio.c`: adapted from ff9-3ds
   `port/3ds/spu_client.c`, `port/include/spu7.h` and `port/3ds/audio.c` (commit `c38de6b`),
   GPL-3.0-or-later.
+- `port/runtime/model.c`: new, but that a menu shows the battle's model with its weapon, in memory of the port's own and read by the disc's
+  worker, follows ff9-3ds `port/game/model_view.c` (commit `c7566b9`), GPL-3.0-or-later.
 - `port/spu/`: from ff9-3ds `port/psx/spu_*.c`, `port/psx/spu_*.h` and `port/include/psx_spu*.h`
   (commit `c38de6b`), GPL-3.0-or-later. Each file says what was changed.
 - `port/tools/azahar.py`: written new, but the way it runs Azahar (a display of its own, a portable
