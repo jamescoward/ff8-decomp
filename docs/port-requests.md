@@ -968,6 +968,20 @@ Quistis and Shiva to Squall: a battle with two Fastitocalon on the beach. What l
 
 Shiva's effect (185) stops at `e185_func_80193764`. Whether it leaves the same behind wasn't seen: that battle ended with it.
 
+## R39. `func_801B0E04` of effect 18, Elvoret's death
+
+Found on 27 December 2026. The effect calls it at its start, and it is the last of its functions that the port needs C for. It is the
+same code as Ifrit's `func_8019CEF4`: it calls `func_801B1050` with nothing set in `$a0`. That function returns its argument
+only when `D_801DF300` isn't 0, and `func_801B0E04` has just checked that it is. So the value never matters.
+
+With `s32 func_801B1050(s32 arg0)`, which matches, no C for `func_801B0E04` can leave the argument unset, and `equiv.py` rightly says
+that a 0 there isn't what the original passes. Without the argument, as in Ifrit's `func_8019D140`, both match, but the
+portability checks report the unset result. For Ifrit the owner accepted that in `config/portability/arg_check.txt`.
+
+For now `src/` keeps the asm, and `port/config/patches.txt` has the C for the port, with a 0. **For the owner:** may effect 18 have the
+same two lines in `arg_check.txt` as effect 201? Then the function matches and the patch goes. `func_801A22E8` is left
+in effect 18 too. Nothing calls it, and it writes through a register that it never sets.
+
 ## What the port should do with the unset values (R14, R15, R16, R30)
 
 For each function that no defined C matches: whether the unset value can be used, from reading its callers,
