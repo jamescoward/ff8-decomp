@@ -23,4 +23,6 @@ void func_801A8D44(EffectEntity *entity);
 
 void func_801A8980(EffectEntity *entity);
 
+void func_801A9800(EffectEntity *arg0);
+
 #endif /* EFFECT_EFFECT_040_382C_H */

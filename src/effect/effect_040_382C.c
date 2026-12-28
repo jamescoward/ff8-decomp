@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "battle/bc_object17.h"
 #include "ui/dialog.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_040_382C.h"
@@ -1010,7 +1011,13 @@ static void func_801A97B0(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A9800);
+void func_801A9800(EffectEntity *arg0) {
+    if (arg0->unk05E == 0) {
+        func_800D056C(1);
+        arg0->flags |= EFFECT_FLAG_STOP;
+        arg0->pc++;
+    }
+}
 
 void func_801A9854(void) {
 }
