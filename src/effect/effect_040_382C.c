@@ -439,7 +439,31 @@ static void func_801A382C(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A385C);
+void func_801A385C(EffectEntity *arg0, s16 arg1) {
+    MATRIX mtx;
+    VECTOR scale;
+    BattleSpritePrim *prim;
+
+    if (arg0->flags & EFFECT_FLAG_DONE) {
+        return;
+    }
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    scale.vz = arg1;
+    scale.vy = arg1;
+    scale.vx = arg1;
+    effectMatrixIdentity(&mtx);
+    ScaleMatrix(&mtx, &scale);
+    mtx.t[0] = arg0->pos.vx;
+    mtx.t[1] = arg0->pos.vy;
+    mtx.t[2] = arg0->pos.vz;
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim->anim = arg0->unk04C;
+    prim->frame = arg0->unk050;
+    prim->flags = 0;
+    g_effectPrimCursor = func_800C9E10(prim, D_800FA5E8->ot, 2, g_effectPrimCursor);
+    func_800B36B8(sizeof(BattleSpritePrim));
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A3940);
 
