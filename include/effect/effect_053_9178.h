@@ -1,5 +1,5 @@
-#ifndef EFFECT_EFFECT_053_8D4C_H
-#define EFFECT_EFFECT_053_8D4C_H
+#ifndef EFFECT_EFFECT_053_9178_H
+#define EFFECT_EFFECT_053_9178_H
 
 #include "common.h"
 #include "effect/lib/particle.h"
@@ -12,12 +12,11 @@ extern EffectPoseTables D_801AAA68;
 
 extern func_800B2A84_List D_801D6308;
 
+extern u8 *D_801D5348;
+
 extern func_800B2A84_List D_801D55D8;
 
 extern u8 D_801A9C18[];
-
-extern u16 D_801D55F8;
-extern u16 D_801D55FA;
 
 extern void *D_801D60AC;
 
@@ -31,4 +30,4 @@ extern void *D_801D60BC;
 
 s32 func_801A9984(EffectEntity *entity);
 
-#endif /* EFFECT_EFFECT_053_8D4C_H */
+#endif /* EFFECT_EFFECT_053_9178_H */
