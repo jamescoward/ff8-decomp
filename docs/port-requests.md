@@ -986,7 +986,7 @@ The Bite Bug's attack (effect 234) has the same function as `func_801AD0D0`, wit
 
 ## R40. The effects of disc 2
 
-The test player went through disc 2 from Laguna's dream in Winhill to Trabia Garden in the night of 27 December 2026
+The test player went through disc 2, from Laguna's dream in Winhill to Edea in Galbadia Garden, in the night of 27 December 2026
 (`docs/port-plan.md`, Phase E item 5). These effects showed there and stopped at a function with no C. The battles go on without
 them. They stand in the order in which the story meets them first. The second column has the functions
 with no C on 28 December, counted over all files of the effect.
@@ -1005,6 +1005,9 @@ with no C on 28 December, counted over all files of the effect.
 | Master NORG (field 189) | 22: 46, 23: 27, 103: 27, 123: 1 |
 | Fishermans Horizon (fields 626 and 629), the soldiers and the tank in its last form | 190: 15, 249: 10, 298: 32 |
 | Raijin and Fujin in Balamb (field 109) | 322: 5 |
+| The soldiers in the battle of the two Gardens (fields 185 and 233) | 107: 13, 123: 1 |
+| Edea with Seifer in the master's room and the hall of Galbadia Garden (fields 715 and 688) | 14: 46, 102: 9, 104: 43, 123: 1, 207: 1, 251: 19 |
+| Rinoa's limit break | 71: 19 |
 
 Protect (32), 106 and 111 showed there, too, and have all their C since. 241 to 249 belong to the same machine and share
 much of their code. Phoenix Down is the one that the player sees most.

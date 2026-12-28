@@ -1,0 +1,384 @@
+# From the save in Squall's room, where garden.route ends: Master NORG, the White SeeDs' ship, and Fishermans Horizon, where the
+# Galbadian army looks for Ellone. It ends in the room again, before the concert.
+saved
+battles down flee
+# Rinoa wants to be shown round. The cafeteria is enough.
+cross 1
+wait 200
+through 200
+cross 6
+wait 100
+through 300
+cross 9
+wait 100
+through 100
+cross 2
+wait 200
+through 200
+story 575
+wait 60
+through 100
+# Down to the first basement. The headmaster is thrown out just then.
+exit 172
+wait 100
+through 100
+cross 0
+wait 200
+through 100
+story 600
+cross 2
+wait 200
+through 300
+to 4
+talk 10
+through 200
+cross 2
+wait 200
+through 300
+talk 900 battle
+boss
+story 610
+tap cross 20
+field 191 3000
+wait 100
+through 200
+frame norg
+# The headmaster is in the infirmary, and has an answer to everything.
+exit 192
+wait 100
+through 100
+cross 3
+wait 200
+through 100
+cross 3
+wait 100
+through 100
+exit 168
+wait 100
+through 100
+cross 4
+wait 100
+through 200
+to 4
+ask 1
+wait 60
+through 300
+story 612
+wait 100
+through 200
+cross 1
+wait 100
+through 300
+to 3
+ask 0 20
+wait 60
+through 300
+to 3
+ask 1 20
+wait 60
+through 300
+to 3
+ask 2 20
+wait 60
+through 300
+to 3
+ask 3 20
+wait 60
+through 300
+to 3
+ask 4 20
+wait 60
+through 300
+cross 0
+wait 100
+through 200
+cross 0
+wait 100
+through 200
+cross 2
+wait 100
+through 200
+cross 0
+wait 200
+through 200
+story 614
+# A ship lies beside the deck on the second floor. It belongs to the White SeeDs, who look for Ellone.
+cross 1
+wait 100
+through 100
+exit 172
+wait 100
+through 100
+cross 0
+wait 60
+ask 1 20
+wait 300
+through 60
+cross 1
+wait 100
+through 100
+exit 143
+wait 100
+through 200
+cross 2
+wait 100
+through 300
+story 615
+wait 200
+through 300
+wait 200
+through 300
+frame white-seeds
+to 8
+talk 30
+through 200
+to 4
+talk 30
+through 200
+cross 0
+wait 100
+through 200
+story 616
+wait 100
+through 200
+# She is in the library.
+cross 0
+wait 100
+through 100
+exit 137
+wait 150
+through 100
+cross 0
+wait 60
+ask 0 20
+wait 300
+through 60
+cross 2
+wait 100
+through 100
+exit 171
+wait 100
+through 100
+cross 3
+wait 100
+through 100
+cross 5
+wait 100
+through 200
+story 618
+story 630
+story 632
+wait 200
+through 300
+# The Garden runs into Fishermans Horizon.
+cross 1
+wait 100
+through 200
+cross 8
+story 638
+wait 200
+through 300
+to 1
+talk 30
+through 200
+walk 5 1350
+tap cross
+field 254
+story 639
+wait 100
+through 100
+cross 0
+wait 200
+through 100
+cross 0
+wait 60
+ask 1 20
+wait 300
+through 60
+cross 1
+wait 100
+through 100
+exit 143
+wait 100
+through 100
+cross 2
+wait 200
+through 300
+story 640
+wait 100
+through 200
+frame horizon
+exit 630
+wait 200
+through 300
+cross 1
+wait 100
+through 300
+# The way round the tower, and the lift.
+cross 7
+talk 60 600
+wait 300
+through 200
+exit 610
+wait 100
+through 200
+exit 619
+wait 100
+through 200
+exit 632
+wait 100
+through 200
+exit 636
+wait 100
+through 200
+exit 637
+wait 100
+through 300
+cross 0
+story 641
+wait 100
+through 400
+frame mayor
+exit 636
+wait 100
+through 200
+cross 0
+wait 100
+through 200
+cross 0
+wait 100
+through 300
+story 642
+wait 100
+through 300
+cross 0
+story 643
+wait 100
+through 300
+exit 610
+wait 100
+through 300
+cross 0
+story 646
+wait 100
+through 300
+# The mayor goes to talk to the soldiers at the station.
+exit 612
+wait 100
+through 200
+exit 626
+wait 100
+through 200
+cross 4
+wait 60
+cross 3
+wait 100
+through 300
+story 647
+wait 200
+through 300
+heal
+cross 0
+talk 300 battle
+boss
+story 648
+talk 400 battle
+boss
+story 651
+wait 200
+through 400
+wait 200
+through 400
+frame friends
+heal
+exit 626
+wait 100
+through 200
+exit 612
+wait 100
+through 200
+exit 610
+wait 100
+through 200
+exit 600
+wait 100
+through 200
+to 3
+wait 20
+to 3
+field 625
+wait 300
+through 200
+to 1
+wait 30
+through 300
+story 655
+through 300
+exit 630
+wait 100
+through 200
+cross 0
+wait 100
+through 100
+walk -2300 -50
+wait 60
+through 300
+exit 143
+wait 100
+through 200
+# Selphie sits by what is left of her stage.
+cross 0
+wait 100
+through 100
+exit 137
+wait 150
+through 100
+cross 0
+wait 300
+through 100
+cross 3
+wait 100
+through 100
+exit 168
+wait 100
+through 100
+cross 3
+wait 100
+through 200
+cross 1
+wait 100
+through 300
+to 2
+talk 20
+story 659
+story 670
+story 692
+wait 200
+through 300
+# Irvine gives everyone an instrument: guitar, violin, flute and tap.
+to 4
+ask 0 20
+wait 100
+ask 4 20
+wait 200
+ask 0 20
+wait 100
+ask 5 20
+wait 200
+to 7
+ask 0 20
+wait 100
+ask 7 20
+wait 200
+to 4
+ask 0 20
+story 710
+wait 200
+through 300
+frame night
+walk 73 690
+wait 60
+tap cross 2
+wait 60
+heal
+save saved-horizon

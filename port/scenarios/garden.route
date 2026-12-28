@@ -2,6 +2,22 @@
 # him, and the shelter under the Garden makes it fly.
 saved
 battles down flee
+# The clock of the battles runs on while somebody chooses, so it goes at its slowest from here on (Config, in the menu).
+tap circle
+mode menu
+wait 150
+tap down 8
+wait 60
+tap cross
+wait 150
+tap down 6
+wait 30
+tap left 4
+wait 30
+frame slow
+back
+mode world
+wait 60
 # Squall has a Guardian Force for himself. Quistis and Rinoa can only fight.
 tap circle
 mode menu
@@ -32,7 +48,8 @@ through 60
 to 5
 talk 30 script-menu
 wait 200
-buy 0 30 1 8 2 6
+sell 16 15 9 4
+buy 0 20 1 24 2 20
 exit 102
 wait 100
 through 60
