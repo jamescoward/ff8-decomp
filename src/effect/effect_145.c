@@ -5,6 +5,16 @@
 #include "common.h"
 #include "battle.h"
 #include "effect.h"
+#include "battle/bc_object14.h"
+#include "battle/bc_object16.h"
+#include "effect/gte_func_801A2144.h"
+#include "psxsdk/inline_c.h"
+#include "psxsdk/libc.h"
+
+#define D_801CD880_COUNT 3
+#define D_801CD880_ENTRIES 3
+#define D_801CD8F0_ROWS 6
+#define D_801CDB80_COUNT 40
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -20,6 +30,7 @@ typedef struct {
     /** 0x10 */ SVECTOR unk10;
     /** 0x18 */ SVECTOR unk18;
     /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
 } func_801A296C_arg0;
 
 typedef struct {
@@ -30,9 +41,24 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ func_800BB1B4_arg1 unk0;
-    /** 0x2C */ u8 pad2C[0xBC - 0x2C];
+    /** 0x2C */ u8 pad2C[0x48 - 0x2C];
+    /** 0x48 */ s32 unk48;
+    /** 0x4C */ u8 pad4C[0x50 - 0x4C];
+    /** 0x50 */ s32 unk50;
+    /** 0x54 */ u8 pad54[0x58 - 0x54];
+    /** 0x58 */ SVECTOR unk58[4];
+    /** 0x78 */ VECTOR unk78;
+    /** 0x88 */ VECTOR unk88;
+    /** 0x98 */ u8 pad98[0xA8 - 0x98];
+    /** 0xA8 */ VECTOR unkA8;
+    /** 0xB8 */ CVECTOR unkB8;
     /** 0xBC */ MATRIX unkBC;
-} func_801A1440_arg0;
+} func_801A1440_arg0; /* 0xDC */
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ SVECTOR unk4;
+} D_801CD880_Entry;
 
 extern u8 *D_800F085C; // bc_object10.h declares battle's own func_801A0000, which clashes with the function here
 extern u8 D_801A3358[];
@@ -48,7 +74,11 @@ extern func_801A296C_arg0 D_801BCA50[100];
 extern func_800B2A84_List D_801BD860;
 extern u8 D_801BD870[2][0x8000];
 extern void *D_801CD870;
-extern D_801CDB80_entry D_801CDB80[40];
+extern D_801CD880_Entry D_801CD880[D_801CD880_COUNT][D_801CD880_ENTRIES];
+extern D_801CD880_Entry D_801CD8F0[D_801CD880_COUNT][D_801CD8F0_ROWS][D_801CD880_ENTRIES];
+extern D_801CDB80_entry D_801CDB80[D_801CDB80_COUNT];
+extern s32 D_801BC430[];
+extern u8 D_801BC8C8[];
 
 s32 func_801A119C(EffectMesh *arg0, func_801A1440_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 s32 func_801A296C(func_801A296C_arg0 *arg0);
@@ -75,7 +105,7 @@ static void *func_801A0000(EffectAnimSet *arg0) {
     child->unkC = 0;
     child->unkE = 0;
     child->unk20 = D_801BCA20->anims->parts->half[0].unk0;
-    for (i = 0; i < 40; i++) {
+    for (i = 0; i < D_801CDB80_COUNT; i++) {
         D_801CDB80[i].unk0 = -1;
     }
     if (!(D_801BCA20->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
@@ -87,7 +117,53 @@ static void *func_801A0000(EffectAnimSet *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A0138);
 
-INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A0ED0);
+void *func_801A0ED0(func_801A1440_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    EffectMeshTri *tri = (EffectMeshTri *)arg0->unk0.unk00;
+    EffectMeshQuad *quad;
+    SVECTOR *verts = (SVECTOR *)arg0->unk0.unk04;
+    POLY_FT3 *ft3 = arg3;
+    POLY_FT4 *ft4;
+    s32 uv23;
+    s32 i;
+
+    for (i = 0; i < arg0->unk0.unk08; tri++, i++) {
+        gte_ldv3(&verts[tri->idx0 & EFFECT_MESH_INDEX_MASK], &verts[tri->idx1 & EFFECT_MESH_INDEX_MASK], &verts[tri->idx2 & EFFECT_MESH_INDEX_MASK]);
+        gte_rtpt();
+        ft3->tag = EFFECT_PRIM_TAG(POLY_FT3);
+        *(u32 *)&ft3->r0 = EFFECT_PRIM_CODE(0x24) | 0x808080;
+        *(u32 *)&ft3->u0 = tri->uv0;
+        *(u32 *)&ft3->u1 = *(u32 *)&tri->uv1;
+        gte_stsxy3(&ft3->x0, &ft3->x1, &ft3->x2);
+        gte_avsz3();
+        // Read through the word at idx2: the match needs it, or gcc bases the record pointer on uv2.
+        *(s32 *)&ft3->u2 = *(s32 *)&tri->idx2 >> 16;
+        gte_stotz(&arg0->unk50);
+        addPrim(&arg1[arg0->unk50 >> arg2], ft3);
+        ft3++;
+    }
+    quad = (EffectMeshQuad *)tri;
+    ft4 = (POLY_FT4 *)ft3;
+    for (i = 0; i < arg0->unk0.unk0A; quad++, i++) {
+        gte_ldv3(&verts[quad->idx0 & EFFECT_MESH_INDEX_MASK], &verts[quad->idx1 & EFFECT_MESH_INDEX_MASK], &verts[quad->idx2 & EFFECT_MESH_INDEX_MASK]);
+        gte_rtpt();
+        ft4->tag = EFFECT_PRIM_TAG(POLY_FT4);
+        *(u32 *)&ft4->r0 = EFFECT_PRIM_CODE(0x2C) | 0x808080;
+        *(u32 *)&ft4->u0 = quad->uv0;
+        *(u32 *)&ft4->u1 = *(u32 *)&quad->uv1;
+        gte_stsxy3(&ft4->x0, &ft4->x1, &ft4->x2);
+        gte_ldv0(&verts[quad->idx3 & EFFECT_MESH_INDEX_MASK]);
+        gte_rtps();
+        uv23 = *(s32 *)&quad->uv2;
+        *(s32 *)&ft4->u2 = uv23;
+        *(s32 *)&ft4->u3 = uv23 >> 16;
+        gte_stsxy(&ft4->x3);
+        gte_avsz4();
+        gte_stotz(&arg0->unk50);
+        addPrim(&arg1[arg0->unk50 >> arg2], ft4);
+        ft4++;
+    }
+    return ft4;
+}
 
 INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A119C);
 
@@ -151,11 +227,384 @@ static s32 func_801A15D4(func_801A296C_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A174C);
+static s32 func_801A174C(func_801A296C_arg0 *arg0) {
+    SVECTOR rot;
+    SVECTOR pos;
+    MATRIX m;
+    MATRIX m2;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+    func_801A296C_arg0 *puff;
+    s32 i;
+    s32 k;
 
-INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A1FCC);
+    rot.vx = 0;
+    rot.vy = arg0->unk22;
+    rot.vz = 0;
+    RotMatrix(&rot, &m);
+    m.t[0] = arg0->unk10.vx;
+    m.t[1] = arg0->unk10.vy;
+    m.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vz = scale.vy = arg0->unk20;
+    ScaleMatrix(&m, &scale);
+    pos.vx = m.t[0];
+    pos.vy = m.t[1];
+    pos.vz = m.t[2];
+    CompMatrix(&D_800F02C8, &m, &m);
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_801BC430;
+    prim->unk08.bytes.bgR = prim->unk08.bytes.bgG = prim->unk08.bytes.bgB = 0;
+    prim->flags = 0;
+    if (arg0->unkC >= 14) {
+        prim->depth = (arg0->unkC - 14) << 10;
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+    D_801CD870 = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801CD870);
+    prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    k = arg0->unkC - 1;
+    if (k < 0) {
+        k = 0;
+    } else {
+        k %= D_801CD880_ENTRIES;
+    }
+    for (i = 0; i < D_801CD880_ENTRIES; i++) {
+        if (D_801CD8F0[arg0->unkE][arg0->unk10.pad][k].unk0 == 0) {
+            break;
+        }
+        rot.vx = 0;
+        rot.vy = D_801CD8F0[arg0->unkE][arg0->unk10.pad][k].unk4.pad;
+        rot.vz = 0;
+        RotMatrix(&rot, &m);
+        m.t[0] = D_801CD8F0[arg0->unkE][arg0->unk10.pad][k].unk4.vx;
+        m.t[1] = D_801CD8F0[arg0->unkE][arg0->unk10.pad][k].unk4.vy;
+        m.t[2] = D_801CD8F0[arg0->unkE][arg0->unk10.pad][k].unk4.vz;
+        k--;
+        scale.vx = scale.vy = scale.vz = arg0->unk20;
+        ScaleMatrix(&m, &scale);
+        CompMatrix(&D_800F02C8, &m, &m2);
+        SetRotMatrix(&m2);
+        SetTransMatrix(&m2);
+        prim->depth = (i << 9) + 0x580;
+        D_801CD870 = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801CD870);
+        if (k < 0) {
+            k = D_801CD880_ENTRIES - 1;
+        }
+    }
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    k = arg0->unkC % D_801CD880_ENTRIES;
+    D_801CD8F0[arg0->unkE][arg0->unk10.pad][k].unk0 = 1;
+    D_801CD8F0[arg0->unkE][arg0->unk10.pad][k].unk4 = pos;
+    D_801CD8F0[arg0->unkE][arg0->unk10.pad][k].unk4.pad = arg0->unk22;
+    arg0->unk10.vx += arg0->unk18.vx;
+    arg0->unk18.vx -= arg0->unk18.vx >> 6;
+    arg0->unk10.vy += arg0->unk18.vy;
+    arg0->unk18.vy += arg0->unk18.pad;
+    arg0->unk18.pad += arg0->unk18.pad >> 5;
+    if (arg0->unk10.vy > 0) {
+        arg0->unk10.vy = 0;
+        arg0->unk18.vy = -(rand() % 80 + 130);
+        arg0->unk18.pad = rand() % 60 + 50;
+        arg0->unk22 += rand() % 2048;
+    }
+    arg0->unk10.vz += arg0->unk18.vz;
+    arg0->unk18.vz -= arg0->unk18.vz >> 6;
+    if (arg0->unkC >= 2 && arg0->unkC < 19) {
+        for (k = 0; k < 1; k++) {
+            puff = func_800B2A84(&D_801BD860, func_801A15D4);
+            puff->unkC = 0;
+            puff->unkE = k + rand() % 3;
+            puff->unk10 = pos;
+            puff->unk10.vx += rand() % 280 - 140;
+            puff->unk10.vy += rand() % 280 - 93;
+            puff->unk10.vz += rand() % 280 - 140;
+            puff->unk18.vx = rand() % 100 - 50;
+            puff->unk18.vy = rand() % 60 - 10;
+            puff->unk18.vz = rand() % 100 - 50;
+            puff->unk20 = rand() % 1536 + 0xA00;
+        }
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 17) * 2;
+}
 
-INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A296C);
+static s32 func_801A1FCC(func_801A296C_arg0 *arg0) {
+    SVECTOR rot;
+    SVECTOR dir;
+    SVECTOR pos;
+    MATRIX m;
+    MATRIX m2;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+    BattleEffectSlot *slot;
+    func_801A1440_arg0 *work;
+    func_801A296C_arg0 *puff;
+    s32 depth;
+    s32 target;
+    s32 i;
+    s32 k;
+
+    target = D_801BCA20->anims[arg0->unkE].parts->half[0].unk0;
+    dir.vx = 0;
+    dir.vy = 0;
+    dir.vz = -arg0->unk20;
+    rot.vx = 0;
+    rot.vy = arg0->unk18.vz;
+    rot.vz = 0;
+    RotMatrix(&rot, &m);
+    ApplyMatrixSV(&m, &dir, &dir);
+    rot.vx = 0;
+    rot.vy = arg0->unk18.vx;
+    rot.vz = 0;
+    RotMatrix(&rot, &m);
+    m.t[0] = arg0->unk10.vx + dir.vx;
+    m.t[1] = arg0->unk10.vy;
+    m.t[2] = arg0->unk10.vz + dir.vz;
+    scale.vx = scale.vy = scale.vz = 864;
+    ScaleMatrix(&m, &scale);
+    pos.vx = m.t[0];
+    pos.vy = m.t[1];
+    pos.vz = m.t[2];
+    CompMatrix(&D_800F02C8, &m, &m2);
+    SetRotMatrix(&m2);
+    SetTransMatrix(&m2);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_801BC430;
+    prim->unk08.bytes.bgR = prim->unk08.bytes.bgG = prim->unk08.bytes.bgB = 0;
+    prim->depth = 0;
+    prim->flags = 0;
+    if (arg0->unkC < 8) {
+        prim->depth = ONE - (arg0->unkC << 9);
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+    pos.pad = prim->depth;
+    D_801CD870 = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801CD870);
+    m.m[0][1] = m.m[1][1] = m.m[2][1] = 0;
+    m.t[1] = 0;
+    CompMatrix(&D_800F02C8, &m, &m2);
+    SetRotMatrix(&m2);
+    SetTransMatrix(&m2);
+    if (prim->depth == 0) {
+        k = arg0->unk10.vy;
+        if (k < -2000) {
+            k = -2000;
+        }
+        k = k * ONE / -2000;
+        prim->depth = k * ONE >> 12;
+    }
+    prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    depth = prim->depth;
+    D_801CD870 = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801CD870);
+    k = arg0->unkC - 1;
+    if (k < 0) {
+        k = 0;
+    } else {
+        k %= D_801CD880_ENTRIES;
+    }
+    for (i = 0; i < D_801CD880_ENTRIES; i++) {
+        if (D_801CD880[arg0->unkE][k].unk0 == 0) {
+            break;
+        }
+        rot.vx = 0;
+        rot.vy = D_801CD880[arg0->unkE][k].unk4.pad;
+        rot.vz = 0;
+        RotMatrix(&rot, &m);
+        m.t[0] = D_801CD880[arg0->unkE][k].unk4.vx;
+        m.t[1] = D_801CD880[arg0->unkE][k].unk4.vy;
+        m.t[2] = D_801CD880[arg0->unkE][k].unk4.vz;
+        k--;
+        scale.vx = scale.vy = scale.vz = 864;
+        ScaleMatrix(&m, &scale);
+        CompMatrix(&D_800F02C8, &m, &m2);
+        SetRotMatrix(&m2);
+        SetTransMatrix(&m2);
+        prim->depth = (i << 9) + 0x580;
+        D_801CD870 = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801CD870);
+        m.m[0][1] = m.m[1][1] = m.m[2][1] = 0;
+        m.t[1] = 0;
+        CompMatrix(&D_800F02C8, &m, &m2);
+        SetRotMatrix(&m2);
+        SetTransMatrix(&m2);
+        prim->depth = depth;
+        D_801CD870 = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801CD870);
+        if (k < 0) {
+            k = D_801CD880_ENTRIES - 1;
+        }
+    }
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (arg0->unkC < 26) {
+        slot = &D_800EF2D0[target];
+        slot->flags |= BATTLE_SLOT_FLAG_UNK04;
+        work = func_800B3698(sizeof(func_801A1440_arg0));
+        work->unkA8.vx = pos.vx;
+        work->unkA8.vy = pos.vy;
+        work->unkA8.vz = pos.vz;
+        work->unkA8.pad = 490000;
+        work->unkB8.r = 160;
+        work->unkB8.g = 176;
+        work->unkB8.b = 8;
+        SetFarColor(0, 0, 0);
+        gte_ldrgb(&work->unkB8);
+        gte_lddp(&pos.pad);
+        gte_dpcs();
+        gte_strgb(&work->unkB8);
+        func_801A1440(work, slot);
+        func_800B36B8(sizeof(func_801A1440_arg0));
+    }
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    k = arg0->unkC % D_801CD880_ENTRIES;
+    D_801CD880[arg0->unkE][k].unk0 = 1;
+    D_801CD880[arg0->unkE][k].unk4 = pos;
+    D_801CD880[arg0->unkE][k].unk4.pad = arg0->unk18.vx;
+    if (arg0->unkC < 18) {
+        arg0->unk10.vy += arg0->unk10.pad;
+        arg0->unk20 -= arg0->unk22;
+    }
+    arg0->unk18.vx += arg0->unk18.vy;
+    arg0->unk18.vy += arg0->unk18.vy >> 4;
+    arg0->unk18.vz += arg0->unk18.pad;
+    if (arg0->unkC >= 4 && arg0->unkC < 21) {
+        for (k = 0; k < 3; k++) {
+            puff = func_800B2A84(&D_801BD860, func_801A15D4);
+            puff->unkC = 0;
+            puff->unkE = k + rand() % 4;
+            puff->unk10 = pos;
+            puff->unk10.vx += rand() % 280 - 140;
+            puff->unk10.vy += rand() % 280 - 93;
+            puff->unk10.vz += rand() % 280 - 140;
+            puff->unk18.vx = rand() % 100 - 50;
+            puff->unk18.vy = rand() % 60 - 10;
+            puff->unk18.vz = rand() % 100 - 50;
+            puff->unk20 = rand() % 1792 + 0xA00;
+        }
+    }
+    arg0->unkC++;
+    if (arg0->unkC < 27) {
+        return 0;
+    }
+    if (arg0->unkE >= 0) {
+        D_800EF2D0[target].flags &= ~BATTLE_SLOT_FLAG_UNK04;
+    }
+    return 2;
+}
+
+s32 func_801A296C(func_801A296C_arg0 *arg0) {
+    SVECTOR rot;
+    SVECTOR pos;
+    SVECTOR out;
+    MATRIX m;
+    func_801A296C_arg0 *wave;
+    func_801A296C_arg0 *node;
+    func_801A296C_arg0 *last;
+    s32 angle;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        func_800C6DEC(&D_800EF2D0[arg0->unk20], &arg0->unk10);
+        arg0->unk10.vy = D_800EF2D0[arg0->unk20].unk024;
+        func_800B3960(&D_800EF2D0[arg0->unk20], 0xF0, 0, &pos);
+        arg0->unk10.pad = pos.vy;
+    }
+    if (arg0->unkC == 1) {
+        i = D_800EF2D0[arg0->unk20].unk026 * 625 >> 9;
+        if (i > 1400) {
+            i = 1400;
+        }
+        wave = func_800B2A84(&D_801BD860, func_801A1FCC);
+        wave->unkC = 0;
+        wave->unkE = arg0->unkE;
+        wave->unk10 = arg0->unk10;
+        wave->unk10.vy -= 200;
+        wave->unk10.pad = (arg0->unk10.pad - 500 - wave->unk10.vy) / 18;
+        wave->unk18.vx = rand() % 4096;
+        wave->unk18.vy = rand() % 50 + 70;
+        wave->unk18.vz = rand() % 4096;
+        wave->unk18.pad = rand() % 100 + 400;
+        wave->unk20 = i;
+        wave->unk22 = i / 18;
+        for (i = 0; i < D_801CD880_ENTRIES; i++) {
+            D_801CD880[arg0->unkE][i].unk0 = 0;
+        }
+    }
+    if (arg0->unkC == 26) {
+        pos.vx = 0;
+        pos.vy = 0;
+        pos.vz = -ONE;
+        angle = rand() % 4096;
+        for (i = 0; i < D_801CD8F0_ROWS; i++) {
+            rot.vx = 0;
+            rot.vy = angle + i * 682;
+            rot.vz = 0;
+            RotMatrix(&rot, &m);
+            ApplyMatrixSV(&m, &pos, &out);
+            node = func_800B2A84(&D_801BD860, func_801A174C);
+            node->unkC = 0;
+            node->unkE = arg0->unkE;
+            node->unk10.vx = arg0->unk10.vx;
+            node->unk10.vy = arg0->unk10.pad - 500;
+            node->unk10.vz = arg0->unk10.vz;
+            node->unk10.pad = i;
+            j = rand() % 30 + 100;
+            node->unk18.vx = j * out.vx >> 12;
+            node->unk18.vy = -(rand() % 40 + 130);
+            node->unk18.vz = j * out.vz >> 12;
+            node->unk18.pad = rand() % 60 + 50;
+            node->unk20 = rand() % 128 + 0x180;
+            node->unk22 = rand() % 4096;
+            for (k = 0; k < D_801CD880_ENTRIES; k++) {
+                D_801CD8F0[arg0->unkE][i][k].unk0 = 0;
+            }
+        }
+    }
+    if (arg0->unkC >= 3 && arg0->unkC < 31 && (arg0->unkC & 1)) {
+        func_800C6DEC(&D_800EF2D0[arg0->unk20], &pos);
+        for (i = 0; i < 1; i++) {
+            for (j = 0; j < D_801CDB80_COUNT; j++) {
+                if (D_801CDB80[j].unk0 < 0) {
+                    break;
+                }
+            }
+            if (j >= D_801CDB80_COUNT) {
+                break;
+            }
+            D_801CDB80[j].unk0 = 0;
+            D_801CDB80[j].unk2 = rand() % 1792 + 0xA00;
+            D_801CDB80[j].unk4.vx = pos.vx + (rand() % 1400 - 700);
+            D_801CDB80[j].unk4.vy = pos.vy + (rand() % 1400 - 700);
+            D_801CDB80[j].unk4.vz = pos.vz + (rand() % 1400 - 700);
+            D_801CDB80[j].unk4.pad = rand() % 4 << 8;
+        }
+    }
+    if (arg0->unkC == 30) {
+        func_800BFE1C(D_801BCA20->anims[arg0->unkE].parts);
+    }
+    if (arg0->unkC == 45) {
+        j = arg0->unkE + 1;
+        if (D_801BCA20->anims->unk011 >= j) {
+            last = func_800B2A84(&D_801BD860, func_801A296C);
+            last->unkC = 0;
+            last->unkE = j;
+            last->unk20 = D_801BCA20->anims[j].parts->half[0].unk0;
+        }
+    }
+    if (arg0->unkC == 1) {
+        func_800C6DEC(&D_800EF2D0[arg0->unk20], &pos);
+        func_800C4784(D_801BC8C8, 0, &pos);
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 60) * 2;
+}
 
 static void func_801A31AC(void) {
     BattleSpritePrim *prim = func_800B3698(sizeof(BattleSpritePrim));
@@ -163,7 +612,7 @@ static void func_801A31AC(void) {
 
     prim->anim = &D_801BC0D8;
     prim->flags = BATTLE_SPRITE_FLAG_ROTATE;
-    for (i = 0; i < 40; i++) {
+    for (i = 0; i < D_801CDB80_COUNT; i++) {
         if (D_801CDB80[i].unk0 >= 0) {
             prim->frame = D_801CDB80[i].unk0;
             prim->angle = D_801CDB80[i].unk4.pad * 4;

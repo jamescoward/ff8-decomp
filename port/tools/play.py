@@ -19,7 +19,7 @@ The lines:
     touch X Y [X Y]     tap the menu on the lower screen there, in the game's own pixels, 384 by 216. With a second
                         place, the stylus goes there before it is lifted
     touch back|l|r|rules|menu|log|remove|info
-                        tap that button below it
+                        tap that button below it. The report on the SeeD exam is "report"
     hand [X Y]          fail unless the menu's hand points there, as func_801F0954 is told. Alone, print the place
     talk N [FIELD|NAME] tap Cross up to N times, but stop when the field or the mode changes, or only once that
                         field or mode is there
@@ -39,6 +39,9 @@ The lines:
     model [CHARACTER WEAPON]
                         fail unless the upper screen shows that character's battle model with that weapon, by the game's numbers,
                         drawn and moving. Alone, print which it is and how far it is turned
+    exam [none]         fail unless the lower screen shows the report on the SeeD exam, and it says what the game's own result
+                        did: each mark, what it added, and the rank. In the room of the result the game still has all that.
+                        none: fail when it is there
     model turned        fail unless it has been turned since the last such line
     battle ORDER...     from the start of a battle, win it with the stylus alone, as its windows on the lower screen allow:
                         these orders in turn, whoever is ready, and an attack from who can't: attack, magic, gf, item,
@@ -60,6 +63,8 @@ The lines:
     to ACTOR [VARIABLE BIT]
                         walk up to that actor of the field and tap Cross, and win the battles on the way. With a byte
                         variable of the scripts, try again until it has that bit
+    use X Y             walk there and tap Cross, facing each way in turn, until something answers: a card reader, a switch or
+                        a bed, which a line of the script stands for. "where" doesn't show those as actors
     exit FIELD [N]      walk out through the exit to that field, and win the battles on the way. When there are several, N
                         says which, from 0, in the order "where" lists them
     cross LINE [VARIABLE VALUE]
@@ -68,6 +73,8 @@ The lines:
     go X Y [N]          on the world map, walk there, for up to N vblanks (default 20000), and win the battles on the
                         way
     drive X Y [N]       the same in a car
+    travel X Y [WITH]   on the world map, go there on foot, or WITH car or garden, by a way that the map's triangles allow. It
+                        needs the disc's files as "make extract" unpacks them
     roam N              on the world map, walk about for up to N vblanks, until a battle starts
     wander N SEED       play at random for N vblanks: walk about, talk, open the menu, challenge to cards, fight
     fight N [BUTTON]    in a battle, tap Cross up to N times, until it is over and its result screens too. With a
@@ -154,6 +161,7 @@ ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
 CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
 COMMANDS, JUNCTIONED_GFS, GF_COMMAND = 0x50, 0x58, 21  # in a character
 POTION, PHOENIX_DOWN, G_RETURNER = 1, 7, 39
+ITEM_PAGE = 11  # rows of the menu's list of items
 GFS, GF_SIZE, GF_EXISTS, GF_HP = 0x50, 0x44, 0x11, 0x12  # in g_gameState
 SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
 LOCK_DIGIT, LOCK_PRESSED, LOCK_CODES, LOCK_DOWN = 1033, 1036, 1038, 1041  # those of the locks in fields 902 and 903
@@ -242,6 +250,85 @@ def crosses(a, b, line):
         return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) > 0
 
     return side(a, b, c) != side(a, b, d) and side(c, d, a) != side(c, d, b)
+
+
+class WorldMap:
+    """Where one can walk, drive or fly the Garden on the world map, from the triangles of wmx.obj (include/world.h): 32 by
+    24 segments of 4 by 4 blocks, 2048 wide each. The sections behind those take their places later in the story and
+    are not looked at."""
+    FILE = os.path.join(ROOT, "rom", "SLUS-00892", "data", "eng", "world", "dat", "wmx.obj")
+    FLAGS = {"foot": 0x80, "car": 0x40, "garden": 0x20}  # PolygonWalkabilityFlag
+    CELL = 256
+    WIDTH, HEIGHT = 32 * 8192 // CELL, 24 * 8192 // CELL
+
+    def __init__(self, way):
+        self.flag, self.blocks = self.FLAGS[way], {}
+        try:
+            self.file = open(self.FILE, "rb")
+        except FileNotFoundError:
+            raise Stop("no %s: make extract" % self.FILE)
+
+    def cell(self, x, y):
+        return int(x + 131072) // self.CELL % self.WIDTH, int(98304 - y) // self.CELL % self.HEIGHT
+
+    def place(self, cell):
+        return cell[0] * self.CELL + self.CELL / 2 - 131072, 98304 - cell[1] * self.CELL - self.CELL / 2
+
+    def block(self, x, y):
+        """The middles of a block's 8 by 8 cells that lie in a triangle one can go over."""
+        segment = (y // 4 * 32 + x // 4) * 0x9000
+        self.file.seek(segment)
+        data = self.file.read(0x9000)
+        at = struct.unpack_from("<I", data, 4 + (y % 4 * 4 + x % 4) * 4)[0] & ~3
+        count, corners, free = data[at], data[at + 1], set()
+        corner = [struct.unpack_from("<hhh", data, at + 4 + count * 16 + i * 8) for i in range(corners)]
+        for i in range(count):
+            triangle = data[at + 4 + i * 16:at + 20 + i * 16]
+            if triangle[15] & self.flag:
+                t = [(corner[c][0], -corner[c][2]) for c in triangle[:3]]
+                free.update(c for c in ((u, v) for u in range(8) for v in range(8)) if holds(t, c[0] * 256 + 128, c[1] * 256 + 128))
+        return free
+
+    def free(self, cell):
+        x, y = cell[0] % self.WIDTH, cell[1] % self.HEIGHT
+        key = x // 8, y // 8
+        if key not in self.blocks:
+            self.blocks[key] = self.block(*key)
+        return (x % 8, y % 8) in self.blocks[key]
+
+    def cost(self, cell):
+        """Of a step onto the cell: more beside what is in the way."""
+        near = sum(1 for u in (-1, 0, 1) for v in (-1, 0, 1) if not self.free((cell[0] + u, cell[1] + v)))
+        return 1 + near if self.free(cell) else 200
+
+    def path(self, a, b):
+        """Places on the way, some 1500 apart and at its bends."""
+        start, end = self.cell(*a), self.cell(*b)
+        queue, came, done = [(0, 0, start, None)], {}, False
+        while queue and not done:
+            _, so_far, cell, last = heapq.heappop(queue)
+            if cell in came:
+                continue
+            came[cell] = last
+            done = cell == end
+            for u, v in ((1, 0), (0, 1), (-1, 0), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                near = (cell[0] + u) % self.WIDTH, (cell[1] + v) % self.HEIGHT
+                if near not in came:
+                    cost = so_far + self.cost(near) * math.hypot(u, v)
+                    heapq.heappush(queue, (cost + math.dist(near, end), cost, near, cell))
+        cells = []
+        while end:
+            cells.append(end)
+            end = came[end]
+        cells.reverse()
+        way, last = [], 0
+        for i in range(1, len(cells) - 1):
+            back, ahead = cells[max(i - 2, 0)], cells[min(i + 2, len(cells) - 1)]
+            bend = (cells[i][0] - back[0], cells[i][1] - back[1]) != (ahead[0] - cells[i][0], ahead[1] - cells[i][1])
+            if i - last >= 6 or bend and i - last >= 3:
+                way.append(self.place(cells[i]))
+                last = i
+        return way + [b]
 
 
 class Game:
@@ -763,10 +850,17 @@ class Game:
         return self.read(self.at["g_gameState"] + CHARACTERS + character * CHARACTER_SIZE, "H")[0]
 
     def item_row(self, item):
-        """The row of an item in the menu's list, or None when there is none or it isn't on the first page."""
+        """The row of an item in the menu's list, or None when there is none."""
         stock = self.read(self.at["g_gameState"] + ITEMS, "396B")
         rows = [i for i in range(198) if stock[i * 2] == item and stock[i * 2 + 1]]
-        return rows[0] if rows and rows[0] <= 10 else None
+        return rows[0] if rows else None
+
+    def item_hand(self, row, back=False):
+        """Move the hand from the list's first row to that one, or back."""
+        for _ in range(row // ITEM_PAGE):
+            tap(self, BUTTONS["left" if back else "right"], 1)
+            self.hold(0, 30)
+        tap(self, BUTTONS["up" if back else "down"], row % ITEM_PAGE)
 
     def knocked_out_gfs(self):
         gfs = [self.read(self.at["g_gameState"] + GFS + i * GF_SIZE, "%dB" % GF_SIZE) for i in range(16)]
@@ -791,20 +885,20 @@ class Game:
             row = self.item_row(G_RETURNER)
             if row is None:
                 break
-            tap(self, BUTTONS["down"], row)
+            self.item_hand(row)
             tap(self, BUTTONS["cross"], 1)  # the cursor starts on a GF who is knocked out
             self.hold(0, 30)
             tap(self, BUTTONS["cross"], 1)
             self.hold(0, 40)
             tap(self, BUTTONS["triangle"], 1)
             self.hold(0, 30)
-            tap(self, BUTTONS["up"], row)
+            self.item_hand(row, back=True)
         for item, wanted in ((PHOENIX_DOWN, lambda c: not self.health(c)), (POTION, self.health)):
             for character in filter(wanted, party):
                 row = self.item_row(item)
                 if row is None:
                     continue
-                tap(self, BUTTONS["down"], row)
+                self.item_hand(row)
                 tap(self, BUTTONS["cross"], 1)
                 self.hold(0, 30)
                 if item == POTION:  # the cursor starts on somebody who is knocked out for the other
@@ -818,7 +912,7 @@ class Game:
                         break
                 tap(self, BUTTONS["triangle"], 1)
                 self.hold(0, 30)
-                tap(self, BUTTONS["up"], row)
+                self.item_hand(row, back=True)
         for _ in range(4):
             if self.mode() != MODES["menu"]:
                 break
@@ -1064,6 +1158,34 @@ def fight(game, times, other="none", flee=False):
             tap(game, buttons(other), 1)
         tap(game, BUTTONS["cross"], 1)
     raise Stop("the battle isn't over")
+
+
+RESULT_ROOM = 223
+# The scripts' variables of that room: the points of each mark, and what it adds to the rank, a signed byte.
+EXAM_POINTS, EXAM_WORTH, SEED_RANK = (1025, 1033, 1027, 1029, 1031), (1024, 1032, 1026, 1028, 1030), 16
+
+
+def exam_of_game(game):
+    """What the game's own result says, while it is on the screen."""
+    said = []
+    for points, worth in zip(EXAM_POINTS, EXAM_WORTH):
+        said += [game.variable(points), (game.variable(worth) + 128) % 256 - 128]
+    bonus = 150 if game.variable(530) & 64 and not game.variable(530) & 128 else 0
+    return said + [bonus, -100 if game.variable(460) & 64 else 0, game.variable(SEED_RANK) + 256 * game.variable(SEED_RANK + 1)]
+
+
+def check_exam(game, words):
+    if game.field() == RESULT_ROOM and game.mode() == MODES["field"]:
+        game.exam = exam_of_game(game)
+        print("  the game's result: %s" % " ".join(str(n) for n in game.exam))
+    if game.ps1:
+        return
+    game.order("exam")
+    said = [int(n) for n in game.answer().split()[1:]]
+    if bool(said) == (words == ["none"]):
+        raise Stop("the report is %s" % ("there" if said else "not there"))
+    if said and said != game.exam:
+        raise Stop("the report says %s, and the game %s" % (said, game.exam))
 
 
 def model_told(game):
@@ -1515,6 +1637,20 @@ def do(game, line):
         game.walk(*n)
         while game.win():
             game.walk(*n)
+    elif name == "use":
+        off = game.at["g_fieldContext"] + CONTEXT_CONTROL_OFF
+        answered = lambda: game.field() != field or game.mode() != MODES["field"] or game.read(off, "B")[0]
+        for way, _ in WAYS:
+            game.walk(*n)
+            while game.win():
+                game.walk(*n)
+            game.hold(BUTTONS["triangle"] | buttons(way), 3)
+            tap(game, BUTTONS["cross"], 1)
+            game.hold(0, 10)
+            if answered():
+                break
+        else:
+            raise Stop("nothing answers")
     elif name == "to":
         for _ in range(8):
             go_to(game, game.value("g_fieldActors", "I") + n[0] * ACTOR_SIZE)
@@ -1548,7 +1684,7 @@ def do(game, line):
                 for _ in range(12):
                     game.over(game.line(n[0]))
                     game.win()
-                    if game.arrived():
+                    if game.arrived() or game.field() != field:
                         break
                 else:
                     raise Stop("variable %d is %d" % (n[1], game.variable(n[1])))
@@ -1565,6 +1701,20 @@ def do(game, line):
         game.go(n[0], n[1], n[2] if len(n) > 2 else 20000)
     elif name == "drive":
         game.drive(n[0], n[1], n[2] if len(n) > 2 else 6000)
+    elif name == "travel":
+        by = words[2] if len(words) > 2 else "foot"
+        world = WorldMap(by)
+        for tries in range(8):
+            place = game.world_place()
+            try:
+                for x, y in world.path(place, n[:2]):
+                    if game.mode() == MODES["field"]:
+                        return
+                    (game.go if by == "foot" else game.drive)(int(x), int(y), 1500 if by == "foot" else 900)
+                return
+            except Stop as e:
+                if game.program.poll() is not None or tries == 7 or isinstance(e, Lost):
+                    raise
     elif name == "roam":
         for i in range(0, n[0], 100):
             game.hold(BUTTONS["left" if i % 200 else "right"], 100)
@@ -1608,10 +1758,13 @@ def do(game, line):
         where(game)
     elif name == "touch":
         game.touch(*({"back": [(50, 228)], "menu": [(50, 228)], "log": [(322, 228)], "l": [(156, 228)], "r": [(219, 228)],
-                      "rules": [(187, 228)], "remove": [(187, 228)], "info": [(187, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
+                      "rules": [(187, 228)], "remove": [(187, 228)], "info": [(187, 228)],
+                      "report": [(187, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
     elif name == "junction":
         game.members = 3
         JunctionPlayer(game, n[1] if len(n) > 1 else 1).play(n[0])
+    elif name == "exam":
+        check_exam(game, words)
     elif name == "model":
         show_model(game, words)
     elif name == "hand":

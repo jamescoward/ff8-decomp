@@ -1,0 +1,95 @@
+# The report on the SeeD exam where it belongs: from the save in the Garden's hall after the exam (the end of tower.route) to the result,
+# and again from the main menu, before and after a save. play.py --card DIR load.route seed_report.route
+extras exam
+# Nothing shows before the result, in the menu neither.
+exam none
+tap circle
+wait 150
+tap square
+wait 30
+exam none
+tap triangle
+wait 60
+mode field
+wait 60
+exit 172
+wait 100
+cross 0
+wait 100
+talk 6
+field 137
+wait 100
+cross 1
+field 141
+wait 100
+scene 200
+to 2
+talk 20
+wait 60
+scene 300
+field 251 3000
+wait 200
+scene 400
+cross 0
+field 137
+wait 100
+scene 200
+walk 0 -4000
+wait 60
+scene 200
+walk 100 -4800
+cross 1
+field 141
+wait 100
+exam none
+scene 400
+field 223
+# The game's own result, and the report below it.
+wait 200
+exam
+lower report-result
+frame report-result
+talk 100
+field 243 3000
+wait 60
+exam
+wait 400
+# It stays until the player walks.
+scene 300
+wait 60
+exam none
+# Again, with Square and by touch, and closed with each of the ways there are.
+tap circle
+mode menu
+wait 150
+frame report-button
+tap square
+wait 30
+exam
+lower report-menu
+frame report-menu
+tap cross
+wait 30
+exam none
+touch report
+wait 30
+exam
+touch back
+wait 30
+exam none
+touch report
+wait 30
+exam
+touch 150 100
+wait 30
+exam none
+tap square
+wait 30
+exam
+tap square
+wait 30
+exam none
+hand 277 12
+tap triangle
+wait 60
+mode field

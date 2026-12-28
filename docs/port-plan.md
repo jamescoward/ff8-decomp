@@ -550,8 +550,8 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    has, and no globe on the upper screen ("The world's map" in `port/README.md`).
    The numbers beside the junction menu came the same evening ("The junction menu" in `port/README.md`, and "The junction menu on two
    screens" below).
-   The battle model followed on 27 December, above the status menu and the junk shop ("The battle model" in `port/README.md`). The report on
-   the SeeD exam and the junction slots are next.
+   The battle model followed on 27 December, above the status menu and the junk shop ("The battle model" in `port/README.md`).
+   The report on the SeeD exam came after it ("The report on the SeeD exam" there, and `docs/seed-exam.md`). The junction slots are next.
 2. **From NEW GAME to the end of the Dollet mission, at full speed and without a fault.** Track battles compares
    this stretch with the PS1, and also plays it in ways the routes don't: other doors, optional talks and card games,
    losing, saving and loading. Track speed keeps every room, battle and load in it inside its frame time,
@@ -692,14 +692,31 @@ the ones the story needs in the summary.
    30 pictures a second (15 where a movie or a battle starts), and take 2 to 27 ms of 33 with a middle of 10. Only 77, a
    test room, reads back: it uses the picture itself as a texture, as on the PS1. The junction menu read back every other
    picture, since a portrait's palette lies right below the menu's 216 lines. jamescoward/psyz#49 ended
-   that. The other discs' rooms haven't been searched for readbacks: PSY-Z's line in the log every ten seconds counts
-   them.
+   that. PSY-Z's line in the log every ten seconds counts readbacks.
    Seventeen rooms of the other discs were timed too, those with the most models and the largest backgrounds
    among them. They take 4 to 18 ms, with one exception: room 976 on disc 4 takes 34 ms, 21 pictures a second. Its models draw each
    face twice, opaque and then as a glow on top, which makes some 530 draw calls. The renderer now keeps a batch open for
    each of the two kinds and puts faces together that share no pixel. The monsters that appear when a battle starts are
-   drawn the same way: 270 draw calls where there were 2100, and 32 ms a picture where it was 59. Time room 976 again
-   when disc 4 is at hand: this was made with disc 1 only.
+   drawn the same way: 270 draw calls where there were 2100, and 32 ms a picture where it was 59. Room 976 takes 7 to
+   12 ms now.
+   All 567 rooms of discs 2, 3 and 4 that disc 1 doesn't have and that start were timed in Azahar on 27 December, from a fixture with three in the
+   party and nobody walking, and compared with the software renderer in two pictures each. All keep their 30 pictures a second (15 where a
+   film plays or a battle starts). The middle is 10 ms, and the slowest, 838, takes 25.5 of its 33. At most 0.7% of the pixels are more than one
+   step away, but for seven rooms. Five of those are the swirl before a battle, which blends each picture with the last. In 578 and 636, beams of
+   light lie over each other, and each layer can come out a step too bright while their colour is just under 128, for some pictures.
+   Two other ways to round, tried in a simulation, were no better overall. Only the film in rooms 359 and 487 on disc 3 reads
+   back again and again, in every other picture, and has 44 of its 67 ms left.
+   They ran once more with all the extras on, for the room's map on the lower screen. It takes 2 ms a picture at most. The maps were looked
+   at, one picture each, and none is broken. A fixture's party has the wrong highest HP there, since nothing works it out again after the
+   fixture has changed the party. The game does that itself.
+   The battle model above the status menu takes about 4 ms a picture of 17, and 8 while it is turned.
+   The world map in the mobile Garden, on a chocobo and in the Ragnarok (`vehicle=` 48, 49 and 50) was timed for the first time, with disc 3 and
+   from 19 entrances each. The first two keep 30 pictures a second, with at most 21.5 ms over five seconds. In the Ragnarok the game asks for 20
+   itself, and takes at most 27 of the 50 ms it then has. What differs from the software renderer is what turns by itself, such as the Garden's
+   ring, which is at another angle. A car and the train (32 and 16), from 8 entrances each, keep 30 with at most 18.9 ms. Started like this both
+   drive by themselves and end in room 159, which disc 3 doesn't have, so use disc 1 for them. The train crashes the port at once from
+   entrances 13 and 69. No track is there, and the world map then looks up a model outside its table. The game only starts one at a
+   station, so nothing was changed. It wasn't tried on the PS1.
    Battle effects: the 189 that had C on 24 December, whole or in part, were timed in Azahar in one battle, each until its
    end or its first function with no C. No picture takes more than 63 ms of its 67, and all but eleven effects stay under
    50. Only 146 reads back, seven times in one picture. Not timed: 76, which needs its own stage, 101, 301, and those that
@@ -753,8 +770,9 @@ the ones the story needs in the summary.
    battle could show the effect, and 211 was left out, as its battle can stop for good. `render_compare.py` now has a battle's windows
    where the host has them, and `--late` for two fights that have drifted apart.
    The demo's stretch was played again in Azahar on 26 December with all the extras on and its battles by touch, from NEW GAME to the
-   robot's chase after Elvoret. The last part of `tower.route` wasn't reached. No five seconds took more than 23 ms a picture of 33 in a
-   room, 20 of 33 on the world map or 44 of 67 in a battle. The longest stalls without the disc were the saves, at 260 to 320 ms. PSY-Z
+   robot's chase after Elvoret. The last part of `tower.route` was played on
+   28 December, from the save before the comm tower to the Garden. No five seconds took more than 24 ms a picture of 33 in a
+   room, 22 of 33 on the world map or 44 of 67 in a battle. The longest stalls without the disc were the saves, at 260 to 320 ms. PSY-Z
    looked files up on the SD card far too often, and a save takes at most 122 now. The list of saves opens in 69 ms with 15 on the
    card, where it took 430 (R37 in `docs/port-requests.md`). On a console, look at the `long wait` lines around a save.
 3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
@@ -830,7 +848,9 @@ the ones the story needs in the summary.
    `parade.route` is the rest of disc 1: the general's plan, Rinoa at the residence, Quistis's team in the sewers, the Iguions, the
    gate, Seifer and Edea. It ends with the save for disc 2.
    `winhill.route` begins disc 2 with that save and both discs: the change of discs and Laguna's third dream, to the save
-   beside his bed (field 648). **Taken** on the night of 27 December 2026: the session on
+   beside his bed (field 648). `prison.route` has the D-District Prison up to the save on its sixth floor (field 795), and
+   `escape.route` the way out over the bridge, the desert, where the party splits, and a save beside the army's car on the
+   world map, with Selphie, Zell and Irvine. **Taken** on the night of 27 December 2026: the session on
    branch `claude/port-story-disc2` plays disc 2's story with `play.py`, so no other session should start on it. The next
    port session on battles takes effect 101, which leaves a battle standing still, and the bosses of Dollet instead (effects
    276, 110, 18, 10 and 26, see R35 in `docs/port-requests.md`).
@@ -844,6 +864,9 @@ the ones the story needs in the summary.
      Balamb Garden in `exam.route`, where it depended on who stood in the way.
    - `equip`, `save`, `back` and `var` do what older routes spell out press by press. After a talk that matters, check with
      `var` that it counted.
+   - `travel` finds the way over the world map by itself, on foot, by car or in the Garden.
+   - The party is weak on disc 2: level 12, three Guardian Forces, and no magic, as no route has drawn any. The game takes the
+     Guardian Forces from everyone but Squall at the start of the disc.
    - To go on without playing the start again, give the save of an earlier run (`--card`, a folder with only that
      file from its `bu00`) and `load.route` before your own.
    - A `-` as the last route reads lines by hand, and `where` and `frame` say where the game is. That is the
@@ -1039,6 +1062,9 @@ each in the code or the scripts first:
 
 1. The SeeD exam: after Dollet, a report in the style of Garden that shows what was marked and why the rank is what it is. It
    falls at the end of the demo's stretch, but the demo doesn't wait for it.
+   So far (27 December 2026): built, with a switch on the Extras page. It shows with the game's own result, and later behind Report in the main
+   menu. [docs/seed-exam.md](seed-exam.md) has how the exam is marked, from the scripts. What the game never tells: Judgment is
+   the time left in the Fire Cavern, where less is better, and showing the gunblade in the Garden before the exam costs a whole rank.
 2. Guardian Forces to draw from bosses: "???" and a glow in the Draw list of the battle screen.
 3. The point of no return: a warning before places and side quests close for good.
 4. Guardian Force compatibility: an arrow up or down when a spell or item changes it.

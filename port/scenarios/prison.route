@@ -1,0 +1,214 @@
+# The D-District Prison. It goes on from where winhill.route ends: Laguna goes to bed, and Zell wakes up in a cell.
+saved
+walk 97 218
+walk 90 20
+wait 30
+tap cross
+talk 300 801
+field 801
+wait 100
+scene 400
+# Rinoa knows more, when she is asked twice.
+to 3
+hear 80
+to 3
+talk 600 804
+field 804
+# Squall in his cell, Seifer, and the torture chamber.
+story 421
+story 423
+story 424
+story 426
+story 427
+field 803 3000
+wait 100
+scene 1500
+# Zell goes to look for the weapons, one floor below. Quistis lets him out.
+to 2
+talk 200 795
+battles down
+wait 100
+scene 100
+# Down to the seventh floor.
+cross 2
+wait 100
+hear 60
+cross 0
+wait 60
+hear 60
+# Two guards have them.
+cross 1
+wait 60
+talk 200 battle
+fight 900
+wait 100
+# Biggs comes to the cell, while Zell is back with the weapons, and the junction menu opens.
+talk 400 800
+talk 800 script-menu
+wait 300
+# Squall has Shiva. Quezacotl and Ifrit are free.
+equip 0 0
+equip 1 2
+frame equipped
+back
+# Biggs and Wedge come back with them.
+talk 800 battle
+fight 900 down
+wait 100
+scene 600
+# They look for Squall at the top. A gate cuts the ring of each floor from the ninth on, so the way to the next stairs goes
+# round by the other half.
+cross 0
+wait 200
+scene 600
+hear 60
+cross 2 437 7
+wait 100
+hear 40
+cross 2 437 8
+wait 100
+hear 40
+exit 797 1
+wait 100
+hear 40
+exit 795 0
+wait 100
+hear 40
+cross 2 437 9
+wait 100
+hear 40
+exit 797 1
+wait 100
+hear 40
+exit 795 0
+wait 100
+hear 40
+cross 2 437 10
+wait 100
+hear 40
+exit 797 1
+wait 100
+hear 40
+exit 795 0
+wait 100
+hear 40
+cross 2 437 11
+wait 100
+hear 40
+exit 796 1
+wait 100
+hear 40
+exit 794 0
+wait 100
+hear 40
+exit 813
+wait 100
+hear 40
+exit 812
+wait 100
+hear 40
+# A Moomba at the door to the torture chamber opens it for Zell.
+to 3
+wait 60
+hear 60
+cross 2
+field 811 600
+wait 100
+scene 100
+story 434
+wait 100
+hear 400
+cross 0
+talk 1000 805
+wait 100
+hear 100
+# Squall works the crane that takes them down.
+walk 0 350
+hold up 2
+talk 300 793
+wait 100
+hear 100
+exit 807
+wait 100
+hear 60
+cross 0
+wait 60
+tap cross
+talk 400 797
+wait 100
+hear 60
+# Zell is alone in the ring. The guard who catches him throws him back, and another comes when he stands still, so he runs on
+# after a fight, and to the south.
+battles down flee
+exit 795 1
+# Squall comes to his help, and the party is formed: Rinoa, Squall, and Zell, who has Ifrit.
+talk 1500 script-menu
+wait 150
+tap down 2
+wait 30
+tap cross
+wait 40
+tap right
+wait 40
+tap cross
+wait 60
+frame party-prison
+back
+story 436
+wait 100
+hear 100
+heal
+# Up again, to Irvine at the thirteenth floor.
+battles down
+exit 797 1
+wait 100
+hear 40
+exit 795 0
+wait 100
+hear 40
+cross 2 437 9
+wait 100
+hear 40
+exit 797 1
+wait 100
+hear 40
+exit 795 0
+wait 100
+hear 40
+cross 2 437 10
+wait 100
+hear 40
+exit 797 1
+wait 100
+hear 40
+exit 795 0
+wait 100
+hear 40
+cross 2 437 11
+wait 100
+hear 40
+exit 797 1
+wait 100
+hear 40
+exit 795 0
+wait 100
+hear 40
+cross 2 437 12
+talk 600 798
+talk 1500 795
+wait 100
+hear 100
+# His team goes down to the third floor, where the others come for them.
+cross 1 437 6
+wait 100
+hear 40
+cross 1 437 5
+wait 100
+hear 40
+# The save point of the sixth floor.
+walk -2103 1094
+wait 60
+tap cross 2
+wait 60
+heal
+save saved-prison

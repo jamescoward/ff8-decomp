@@ -81,8 +81,8 @@ unsigned char *plat_lower_picture(void) {
     for (y = 0; rgb && y < PORT_BOTTOM_H; y++) {
         for (x = 0; x < PORT_BOTTOM_W; x++) {
             unsigned short c = 0;
-            for (i = 0; (port_map_shows() || port_battle_shows() || port_title_shows()) && y < PORT_BOTTOM_STRIP && i < PORT_LAYER_UPPER; i++) {
-                const unsigned short above = layers[i][y * PORT_BOTTOM_W + x];
+            for (i = 0; y < PORT_BOTTOM_STRIP && i < PORT_LAYER_UPPER; i++) {
+                const unsigned short above = port_layer_shows(i) ? layers[i][y * PORT_BOTTOM_W + x] : 0;
                 c = above & DRAWN ? above : c;
             }
             for (button = 0; button < PORT_BUTTON_COUNT; button++) {
