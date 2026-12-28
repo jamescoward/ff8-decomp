@@ -771,8 +771,8 @@ the ones the story needs in the summary.
    where the host has them, and `--late` for two fights that have drifted apart.
    The demo's stretch was played again in Azahar on 26 December with all the extras on and its battles by touch, from NEW GAME to the
    robot's chase after Elvoret. The last part of `tower.route` was played on
-   28 December, from the save before the comm tower to the Garden. No five seconds took more than 23 ms a picture of 33 in a
-   room, 20 of 33 on the world map or 44 of 67 in a battle. The longest stalls without the disc were the saves, at 260 to 320 ms. PSY-Z
+   28 December, from the save before the comm tower to the Garden. No five seconds took more than 24 ms a picture of 33 in a
+   room, 22 of 33 on the world map or 44 of 67 in a battle. The longest stalls without the disc were the saves, at 260 to 320 ms. PSY-Z
    looked files up on the SD card far too often, and a save takes at most 122 now. The list of saves opens in 69 ms with 15 on the
    card, where it took 430 (R37 in `docs/port-requests.md`). On a console, look at the `long wait` lines around a save.
 3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
