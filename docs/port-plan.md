@@ -613,6 +613,17 @@ the ones the story needs in the summary.
    Then it reads back the page of pictures that attacks and small spells share, which many effects replace while they run (R38).
    And it shows the battle's windows again, which 59 effects hide while they run (`func_800D056C`). With ATB on Wait and a list open, the
    battle stood still for good without them (effect 211).
+   The bosses of the Dollet mission play to their end since 27 December 2026: Elvoret blowing Biggs and Wedge away (110) and his
+   death (18), the robot's Ray-Bomb (10), its charge (26) and its explosion (276). `effect_compare.py` puts an effect of the
+   port next to the PS1's, and all five look the same there. So do Fire, Thunder, Blizzard, Cure, Cura, Esuna, Blind, Silence, 28, 57,
+   109 and 120, eight pictures each. That was in battle 9 in place of the robot's attack, where the camera often misses the target:
+   compare those again in a fight that shows them well (`--battle`) before calling them done.
+   Since the night of 27 December 2026 these play to their end too, and look like the PS1's in the same comparison: the Bomb's three
+   attacks (179, 180 and 235), the Bite Bug's (234), the Caterchipillar's 154, the Geezard's (113), the Red Bat's (152), the Grat's
+   Sleeping Gas (168), Protect (32), Reflect (106), Aura (111), Fira (142), Firaga (143), Regen (147), Meltdown (148) and the Gatling
+   Gun (150). Battle 40 with `--every 4` shows an effect on one of the party in full view, and is the best place to compare
+   one. The effect replaces a monster's own attack there. Three effects wait for the owner: Sleep (145, #562), the
+   Caterchipillar's 153 (#551) and the Grat's Gastric Juice (169, #571).
    Quezacotl, Shiva and Ifrit play to their end since 26 December 2026. In Azahar the battle keeps its 15
    pictures a second through all three. Its busiest pictures there take 45 ms of the 67 there are, which says nothing about the
    console's GPU or caches.
@@ -649,6 +660,17 @@ the ones the story needs in the summary.
    In the same run 280 crashed with seed 2 only because it took the place of effect 223, which hits ten times: 280 has
    room for three. 217 and 307 didn't end within 20000 vblanks, but effects were still loading near the end.
 
+   18, 110 and 276 go wrong in swapped battles in the same way, seen in battle 147 at level 20 and 40, and all three play to their
+   end in the battles they belong to (28 December 2026):
+   - 18, Elvoret's death, leaves the battle standing still with its target, Squall, hidden. So does the PS1: played from the
+     same start, it still showed the same standing fighters and frozen bars 4900 frames later.
+   - 110 blows two people away and starts with the second of its targets. With one target there is no second, and
+     `e110_func_801A18CC` reads through a NULL pointer. The PS1 reads low memory there and the port stops with signal 11.
+   - 276 moves joints of the robot by number. Another monster has fewer joints, so `e276_func_801A5420` reads past its
+     skeleton: the PS1 reads whatever is there, and the port stops with signal 11.
+
+   The last two come from reading the C and from where the port stopped. They weren't played on the PS1.
+
    Battle 832 can stop for good on the PS1 too, so it's nothing to fix. It's a copy of battle 104
    whose second form is monster 142, with 10 HP. When its turn comes it uses ability 0x83 (effect 289), and
    after that nobody acts again, in the emulator as in the port. It can only be won before then.
@@ -667,8 +689,9 @@ the ones the story needs in the summary.
    - **Never the effect's work:** monsters that a script brings in or removes, GFs and items to win, and how the battle
      ends.
 
-   Effects 142, 143, 147, 150, 157, 158, 182, 305, 321 and 344 aren't split yet. Run the same search on them when
-   they are: calls of `func_800AB11C`, of `func_8009ACEC` and of anything else that changes `D_800ED148`.
+   Effects 157, 158, 182, 305, 321 and 344 aren't split yet. Run the same search on them when
+   they are: calls of `func_800AB11C`, of `func_8009ACEC` and of anything else that changes `D_800ED148`. 142, 143, 147 and 150
+   have none of these.
 2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
    in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
 

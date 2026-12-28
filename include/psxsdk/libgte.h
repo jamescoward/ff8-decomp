@@ -39,6 +39,7 @@ MATRIX *RotMatrix(SVECTOR *r, MATRIX *m);
 MATRIX *RotMatrix_gte(SVECTOR *r, MATRIX *m);
 MATRIX *TransMatrix(MATRIX *m, VECTOR *v);
 MATRIX *RotMatrixYXZ(SVECTOR *r, MATRIX *m);
+MATRIX *RotMatrixZYX(SVECTOR *r, MATRIX *m);
 MATRIX *RotMatrixY(s32 r, MATRIX *m);
 MATRIX *RotMatrixZ(s32 r, MATRIX *m);
 MATRIX *CompMatrix(MATRIX *m0, MATRIX *m1, MATRIX *m2);
@@ -250,6 +251,15 @@ s32 ratan2(s32 y, s32 x);   /**< Angle of (x, y); 0x1000 = full circle. */
     "swc2   $25, 0( %0 );"                               \
     "swc2   $26, 4( %0 );"                               \
     "swc2   $27, 8( %0 )"                                \
+    :                                                    \
+    : "r"( r0 )                                          \
+    : "memory" )
+
+/* Store IR1/IR2/IR3 to the three words of the VECTOR @p r0. */
+#define gte_stlvl( r0 ) __asm__ volatile (               \
+    "swc2   $9, 0( %0 );"                                \
+    "swc2   $10, 4( %0 );"                               \
+    "swc2   $11, 8( %0 )"                                \
     :                                                    \
     : "r"( r0 )                                          \
     : "memory" )
