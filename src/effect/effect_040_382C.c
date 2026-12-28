@@ -7,6 +7,8 @@
 #include "ui/dialog.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_040_382C.h"
+#include "peripherals/button_remap.h"
+#include "peripherals/gamepad.h"
 
 extern s16 D_801DAC1E;
 
@@ -53,6 +55,8 @@ void func_801A5E14(EffectEntity *entity);
 void func_801A5CD8(EffectEntity *entity);
 
 void func_801A6A4C(EffectEntity *entity);
+
+void func_801A6BEC(EffectEntity *arg0);
 
 void func_801A6978(EffectEntity *entity);
 
@@ -123,6 +127,13 @@ s32 func_801A9FC8(u8 arg0);
 static u8 *func_801AA0F4(u8 arg0, u8 arg1);
 
 static s32 func_801A99A8(s32 arg0, s32 arg1);
+
+// The shared EffectEntity has a halfword at 0x5C and bytes at 0x60, while this task reads both as words.
+typedef struct {
+    /* 0x00 */ u8 pad000[0x5C];
+    /* 0x5C */ s32 unk05C;
+    /* 0x60 */ s32 unk060;
+} func_801A6CE8_arg0;
 
 static void func_801A382C(EffectEntity *entity) {
     entity->unk050++;
@@ -527,10 +538,27 @@ void func_801A6C84(EffectEntity *arg0) {
     arg0->pc++;
 }
 
-void func_801A6CE0(void) {
+void func_801A6CE0(EffectEntity *arg0) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6CE8);
+s32 func_801A6CE8(EffectEntity *arg0) {
+    EffectHandler handlers[5] = { func_801A6B00, func_801A6B4C, func_801A6BEC,
+                                  func_801A6C84, func_801A6CE0 };
+    func_801A6CE8_arg0 *view = (func_801A6CE8_arg0 *)arg0;
+
+    view->unk060 = view->unk05C;
+    view->unk05C = applyButtonRemapTranslation(GetPressedButtons(0, 0));
+    handlers[arg0->pc](arg0);
+    arg0->unk024++;
+    if (arg0->flags & EFFECT_FLAG_STOP) {
+        if (arg0->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(arg0);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6DB8);
 
