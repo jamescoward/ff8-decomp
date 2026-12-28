@@ -50,6 +50,21 @@ typedef struct {
     /** 0x0C */ func_801A0100_block *unkC;
 } func_801A0100_arg0;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x24];
+} func_801A0834_entry; /* 0x24 */
+
+typedef struct {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ func_801A0834_entry unk4[1];
+} func_801A0834_block;
+
+/* Same cursor as func_801A0020_arg0, but these entries are 0x24 bytes long. */
+typedef struct {
+    /** 0x00 */ u8 pad000[0xC];
+    /** 0x0C */ func_801A0834_block *unkC;
+} func_801A0834_arg0;
+
 static u8 *func_801A0B08(BattleEffectPrim *arg0, u32 *arg1, u8 *arg2, void *arg3);
 
 static void *func_801A0000(EffectAnimSet *arg0) {
@@ -82,7 +97,11 @@ INCLUDE_ASM("asm/ovl/effect_103/nonmatchings/effect_103", func_801A0130);
 
 INCLUDE_ASM("asm/ovl/effect_103/nonmatchings/effect_103", func_801A0160);
 
-INCLUDE_ASM("asm/ovl/effect_103/nonmatchings/effect_103", func_801A0834);
+static void *func_801A0834(func_801A0834_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    // The next block starts where the entries of this one end.
+    arg0->unkC = (func_801A0834_block *)&arg0->unkC->unk4[arg0->unkC->unk0];
+    return arg3;
+}
 
 INCLUDE_ASM("asm/ovl/effect_103/nonmatchings/effect_103", func_801A0864);
 
