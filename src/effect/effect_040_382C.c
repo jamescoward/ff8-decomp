@@ -689,7 +689,15 @@ static s32 func_801A55F0(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5690);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A57A0);
+void func_801A57A0(EffectEntity *entity) {
+    entity->pos = entity->unk018->pos;
+    func_801A3E0C(entity);
+    entity->unk066--;
+    if (entity->unk066 < 0) {
+        entity->unk066 = 4;
+        entity->pc++;
+    }
+}
 
 void func_801A5820(EffectEntity *entity) {
     func_801A5820_arg0 *view = (func_801A5820_arg0 *)entity;
