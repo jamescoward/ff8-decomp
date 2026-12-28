@@ -7,6 +7,7 @@
 #include "battle/bc_object17.h"
 #include "ui/dialog.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/step.h"
 #include "effect/effect_040_382C.h"
 #include "peripherals/button_remap.h"
 #include "peripherals/gamepad.h"
@@ -26,6 +27,8 @@ extern BattleSpriteAnim D_801AAF6C;
 extern BattleSpriteAnim D_801ABAEC;
 
 extern BattleSpriteAnim D_801ACD0C;
+
+extern BattleSpriteAnim D_801AD030;
 
 extern BattleSpriteAnim D_801ABB4C;
 
@@ -274,7 +277,15 @@ void func_801A3C60(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A3C9C);
+void func_801A3C9C(EffectEntity *entity) {
+    if (effectStepCounter(entity) != 0) {
+        entity->unk04C = &D_801AD030;
+        entity->unk052 = 3;
+        entity->unk050 = 0;
+        entity->flags &= ~EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+}
 
 void func_801A3CF8(EffectEntity *entity) {
     func_801A382C(entity);
