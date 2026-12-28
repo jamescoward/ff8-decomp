@@ -22,6 +22,10 @@ extern s16 D_801DE3F4;
 
 extern BattleSpriteAnim D_801ACD0C;
 
+extern u16 D_801D7068[];
+
+extern u8 D_801D71A8[];
+
 void func_801A3E0C(EffectEntity *entity);
 
 void func_801A485C(EffectEntity *arg0);
@@ -128,7 +132,9 @@ s32 func_801A9FC8(u8 arg0);
 
 static u8 *func_801AA0F4(u8 arg0, u8 arg1);
 
-static s32 func_801A99A8(s32 arg0, s32 arg1);
+static u8 *func_801A99A8(s32 arg0, u8 *arg1);
+
+static u8 *func_801AA040(s32 arg0);
 
 // The shared EffectEntity has a halfword at 0x5C and bytes at 0x60, while this task reads both as words.
 typedef struct {
@@ -812,8 +818,9 @@ void func_801A9854(void) {
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A985C);
 
-static s32 func_801A99A8(s32 arg0, s32 arg1) {
-    return (arg0 & 0xFFFF) + arg1;
+static u8 *func_801A99A8(s32 arg0, u8 *arg1) {
+    // Same as &arg1[arg0 & 0xFFFF], but that adds the operands in the other order and doesn't match.
+    return (u8 *)((arg0 & 0xFFFF) + (s32)arg1);
 }
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A99B4);
@@ -828,7 +835,11 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A9F4C);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A9FC8);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801AA040);
+static u8 *func_801AA040(s32 arg0) {
+    u16 *p = D_801D7068; // The local pointer orders the table load before the index mask for the match.
+
+    return func_801A99A8(p[arg0 & 0xFF], D_801D71A8);
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801AA07C);
 
