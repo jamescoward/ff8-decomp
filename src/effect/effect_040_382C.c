@@ -1263,7 +1263,24 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6744);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6864);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6978);
+void func_801A6978(EffectEntity *entity) {
+    s32 i;
+
+    for (i = 0; i < D_800EF2D0_COUNT; i++) {
+        if (D_801DE398[i] == 0) {
+            D_800EF2D0[i].flags &= ~BATTLE_SLOT_FLAG_UNK800;
+            D_800EF2D0[i].flags |= D_801DE3B8[i] & BATTLE_SLOT_FLAG_UNK800;
+            D_800EF2D0[i].unk028.cv.r = D_800E3D10.r;
+            D_800EF2D0[i].unk028.cv.g = D_800E3D10.g;
+            D_800EF2D0[i].unk028.cv.b = D_800E3D10.b;
+        } else {
+            D_800EF2D0[i].flags &= ~BATTLE_SLOT_FLAG_UNK20;
+            D_800EF2D0[i].flags |= D_801DE3B8[i] & BATTLE_SLOT_FLAG_UNK20;
+        }
+    }
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801A6A4C(EffectEntity *entity) {
 }
