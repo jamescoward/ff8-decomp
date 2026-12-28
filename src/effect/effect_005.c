@@ -41,7 +41,10 @@ INCLUDE_ASM("asm/ovl/effect_005/nonmatchings/effect_005", func_801A013C);
 
 INCLUDE_ASM("asm/ovl/effect_005/nonmatchings/effect_005", func_801A028C);
 
-INCLUDE_ASM("asm/ovl/effect_005/nonmatchings/effect_005", func_801A0338);
+void func_801A0338(void) {
+    D_801D200C = 10;
+    D_801D2010 += 10;
+}
 
 void func_801A0358(void) {
 }
