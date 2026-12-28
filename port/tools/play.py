@@ -86,8 +86,9 @@ The lines:
     wander N SEED       play at random for N vblanks: walk about, talk, open the menu, challenge to cards, fight
     fight N [BUTTON]    in a battle, tap Cross up to N times, until it is over and its result screens too. With a
                         button, tap that before every third Cross: "down" picks a character's second command
-    boss [N]            the same with the d-pad and a plan (play_fight.py): revive and heal with items, draw magic to stock N times,
-                        then Guardian Forces and attacks. Members need the commands for it, which "equip" sets
+    boss [N]            the same with the d-pad and a plan (play_fight.py): revive and heal with items, draw magic to stock N times
+                        (the one that is best for Str, and the others leave one enemy alive for it), then Guardian Forces and
+                        attacks. Members need the commands for it, which "equip" sets
     flee N [BUTTON]     the same, but escape whenever the battle allows it
     battles BUTTON [flee]
                         from here on, win the battles met on the way with that button, as fight does, or escape. "plan"
@@ -272,11 +273,12 @@ class WorldMap:
     are not looked at."""
     FILE = os.path.join(ROOT, "rom", "SLUS-00892", "data", "eng", "world", "dat", "wmx.obj")
     FLAGS = {"foot": 0x80, "car": 0x40, "garden": 0x20}  # PolygonWalkabilityFlag
+    BRIDGE = -24000, 3300, 50000, 5900  # the railway over the sea, which isn't in the map's triangles
     CELL = 256
     WIDTH, HEIGHT = 32 * 8192 // CELL, 24 * 8192 // CELL
 
     def __init__(self, way):
-        self.flag, self.blocks = self.FLAGS[way], {}
+        self.flag, self.blocks, self.costs, self.land = self.FLAGS[way], {}, {}, set()
         try:
             self.file = open(self.FILE, "rb")
         except FileNotFoundError:
@@ -294,17 +296,30 @@ class WorldMap:
         self.file.seek(segment)
         data = self.file.read(0x9000)
         at = struct.unpack_from("<I", data, 4 + (y % 4 * 4 + x % 4) * 4)[0] & ~3
-        count, corners, free = data[at], data[at + 1], set()
+        count, corners, free, cliffs = data[at], data[at + 1], set(), set()
         corner = [struct.unpack_from("<hhh", data, at + 4 + count * 16 + i * 8) for i in range(corners)]
         for i in range(count):
             triangle = data[at + 4 + i * 16:at + 20 + i * 16]
             if triangle[15] & self.flag:
                 t = [(corner[c][0], -corner[c][2]) for c in triangle[:3]]
-                free.update(c for c in ((u, v) for u in range(8) for v in range(8)) if holds(t, c[0] * 256 + 128, c[1] * 256 + 128))
-        return free
+                inside = [c for c in ((u, v) for u in range(8) for v in range(8)) if holds(t, c[0] * 256 + 128, c[1] * 256 + 128)]
+                free.update(inside)
+                if triangle[15] & self.FLAGS["foot"]:
+                    self.land.update((x * 8 + u, y * 8 + v) for u, v in inside)
+            elif self.flag == self.FLAGS["garden"]:
+                # A cliff can be narrower than a cell, and the Garden is wide.
+                t = [(corner[c][0], -corner[c][2]) for c in triangle[:3]]
+                for (u, v), (x1, y1) in zip(t, t[1:] + t[:1]):
+                    steps = int(math.dist((u, v), (x1, y1)) // 128) + 1
+                    cliffs.update((int((u + (x1 - u) * k / steps) // 256), int((v + (y1 - v) * k / steps) // 256)) for k in range(steps + 1))
+        return free - cliffs
 
     def free(self, cell):
         x, y = cell[0] % self.WIDTH, cell[1] % self.HEIGHT
+        if self.flag == self.FLAGS["garden"]:
+            u, v = self.place((x, y))
+            if self.BRIDGE[0] < u < self.BRIDGE[2] and self.BRIDGE[1] < v < self.BRIDGE[3]:
+                return False
         key = x // 8, y // 8
         if key not in self.blocks:
             self.blocks[key] = self.block(*key)
@@ -312,8 +327,17 @@ class WorldMap:
 
     def cost(self, cell):
         """Of a step onto the cell: more beside what is in the way."""
-        near = sum(1 for u in (-1, 0, 1) for v in (-1, 0, 1) if not self.free((cell[0] + u, cell[1] + v)))
-        return 1 + near if self.free(cell) else 200
+        side = (-3, 0, 3) if self.flag == self.FLAGS["garden"] else (-1, 0, 1)  # the Garden takes wide turns
+        if cell not in self.costs:
+            near = sum(1 for u in side for v in side if not self.free((cell[0] + u, cell[1] + v)))
+            self.costs[cell] = 1 + near if self.free(cell) else 200
+            if self.flag == self.FLAGS["garden"] and (cell[0] % self.WIDTH, cell[1] % self.HEIGHT) in self.land:
+                self.costs[cell] += 15  # it can't get up every shore
+        return self.costs[cell]
+
+    def far(self, a, b):
+        """In cells. The map has no edge."""
+        return math.hypot(*(min(abs(u - v), size - abs(u - v)) for u, v, size in zip(a, b, (self.WIDTH, self.HEIGHT))))
 
     def path(self, a, b):
         """Places on the way, some 1500 apart and at its bends."""
@@ -329,7 +353,7 @@ class WorldMap:
                 near = (cell[0] + u) % self.WIDTH, (cell[1] + v) % self.HEIGHT
                 if near not in came:
                     cost = so_far + self.cost(near) * math.hypot(u, v)
-                    heapq.heappush(queue, (cost + math.dist(near, end), cost, near, cell))
+                    heapq.heappush(queue, (cost + 2 * self.far(near, end), cost, near, cell))
         cells = []
         while end:
             cells.append(end)
@@ -1177,6 +1201,7 @@ class Game:
         steer = "square"
         while self.vblank < end:
             u, v = self.world_place()
+            x, y = u + (x - u + 131072) % 262144 - 131072, v + (y - v + 98304) % 196608 - 98304  # over the map's edge
             if math.dist((x, y), (u, v)) < 300:
                 self.hold(0, 60)
                 return
@@ -1184,6 +1209,8 @@ class Game:
             if self.mode() != MODES["world"]:
                 return
             a, b = self.world_place()
+            if math.dist((a, b), (u, v)) > 100000:
+                continue  # just gone over it
             if math.dist((a, b), (u, v)) < 20:
                 still += 1
                 if still > 10:  # against something: back off, turning
@@ -1886,14 +1913,19 @@ def do(game, line):
     elif name == "travel":
         by = words[2] if len(words) > 2 else "foot"
         world = WorldMap(by)
-        for tries in range(8):
+        tries, least = 0, math.inf
+        while True:
             place = game.world_place()
             try:
-                for x, y in world.path(place, n[:2]):
+                path = world.path(place, n[:2])
+                tries, least = (0, len(path)) if len(path) < least - 2 else (tries + 1, least)
+                for x, y in path:
                     if game.mode() == MODES["field"]:
                         return
                     (game.go if by == "foot" else game.drive)(int(x), int(y), 1500 if by == "foot" else 900)
-                return
+                game.hold(0, 60)  # the last step can bring a battle
+                if not game.win():
+                    return
             except Stop as e:
                 if game.program.poll() is not None or tries == 7 or isinstance(e, Lost):
                     raise
@@ -1911,6 +1943,8 @@ def do(game, line):
         fight(game, n[0], *words[1:])
     elif name == "boss":
         fight_by_plan(game, n[0] if n else 0)
+        if game.mode() == MODES["world"] and not tap(game, BUTTONS["cross"], 100, game.loaded):
+            raise Stop("the results don't end")
     elif name == "flee":
         fight(game, n[0], *(words[1:] or ["none"]), flee=True)
     elif name == "heal":

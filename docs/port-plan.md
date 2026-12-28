@@ -850,7 +850,10 @@ the ones the story needs in the summary.
    `winhill.route` begins disc 2 with that save and both discs: the change of discs and Laguna's third dream, to the save
    beside his bed (field 648). `prison.route` has the D-District Prison up to the save on its sixth floor (field 795), and
    `escape.route` the way out over the bridge, the desert, where the party splits, and a save beside the army's car on the
-   world map, with Selphie, Zell and Irvine. **Taken** on the night of 27 December 2026: the session on
+   world map, with Selphie, Zell and Irvine. `missile.route` takes them through the missile base, over its last fight and the film of
+   the explosion, and ends with Squall's party and a save on the world map outside Balamb Garden (story 490).
+
+   **Taken** on the night of 27 December 2026: the session on
    branch `claude/port-story-disc2` plays disc 2's story with `play.py`, so no other session should start on it. The next
    port session on battles takes effect 101, which leaves a battle standing still, and the bosses of Dollet instead (effects
    276, 110, 18, 10 and 26, see R35 in `docs/port-requests.md`).
@@ -865,6 +868,14 @@ the ones the story needs in the summary.
    - `equip`, `save`, `back` and `var` do what older routes spell out press by press. After a talk that matters, check with
      `var` that it counted.
    - `travel` finds the way over the world map by itself, on foot, by car or in the Garden.
+   - `ask ROW` answers a question, and `through N` goes on through a scene but does nothing when the player is free. `hear` takes a
+     few steps to see whether they can, and can walk back out of the door.
+   - `boss` fights with a plan (`play_fight.py`): Phoenix Downs, limit breaks, potions, Guardian Forces. `boss 12` draws twelve times
+     first. `battles plan` does the same in the fights on the way. It needs potions, so `buy` some where there is a shop. At the prison's
+     bridge and in the missile base's last fight the party still loses now and then, and goes on from the save, or with `--autosave`
+     from the last room.
+   - Everything in the missile base has to be over in the time that Selphie sets. With 30 or 40 minutes the way out opens
+     only when 20 are left, so the route takes 20. Nobody can save while the clock runs.
    - The party is weak on disc 2: level 12, three Guardian Forces, and no magic, as no route has drawn any. The game takes the
      Guardian Forces from everyone but Squall at the start of the disc.
    - To go on without playing the start again, give the save of an earlier run (`--card`, a folder with only that

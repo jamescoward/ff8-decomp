@@ -8,12 +8,13 @@ and HP as play_battle.py does.
 """
 import play_battle as by_touch
 
-DOWN, LEFT, RIGHT, UP, CROSS, TRIANGLE = 0x4000, 0x8000, 0x2000, 0x1000, 0x40, 0x10
+DOWN, LEFT, RIGHT, UP, CROSS, TRIANGLE, CIRCLE = 0x4000, 0x8000, 0x2000, 0x1000, 0x40, 0x10, 0x20
 LIST_KIND = 0x801032C6  # D_801032A0.unk26: magic, Guardian Forces or items, each with a place of its own for the hand
 CHOSEN = 0x80103254  # D_80103248[0].unk0C, a bit for each target the hand is on
 PHOENIX_DOWN = 7
 STONE, SOFTENERS = 4, (12, 16, 17)  # in the status, and Soft, Remedy and Remedy+
 CURES = [(1, 200), (2, 400), (3, 1000), (4, 2000), (5, 9999), (9, 9999)]  # Potion to X-Potion and Elixir, by number, and HP
+STRENGTH = 0x8007901C + 0x18  # g_magicJunctionData[].statJunction[1], 60 bytes for each spell: how strong it makes an attack
 WEAK = 0.55  # of all HP, below which somebody is healed
 UNUSABLE = 2  # in the last byte of an argument
 
@@ -22,6 +23,7 @@ class Fighter(by_touch.Battle):
     def __init__(self, game, stop, draws=0):
         super().__init__(game, stop, photos=False)
         self.draws, self.drawn, self.wish = draws, 0, None
+        self.spells, self.row_drawn = {}, None  # the spell in each row of the enemy's, as far as drawn
 
     # The windows are the same, but the hand goes there
 
@@ -45,6 +47,14 @@ class Fighter(by_touch.Battle):
         else:  # the window has just changed: somebody was knocked out
             raise by_touch.Closed
         self.button(CROSS)
+
+    def await_(self, *kinds, vblanks=600):
+        try:
+            return super().await_(*kinds, vblanks=vblanks)
+        except self.stop:
+            if self.fighting() and self.sight().kind == by_touch.COMMANDS:
+                raise by_touch.Closed  # the press came while the window changed
+            raise
 
     def tap(self, x, y, vblanks=4):
         self.button(TRIANGLE if (x, y) == by_touch.BACK else CROSS)
@@ -93,8 +103,10 @@ class Fighter(by_touch.Battle):
             self.await_(by_touch.TARGETS)
             self.tap(*by_touch.BACK)
             return None
-        rows = s.rows()
-        self.choose(s, rows[self.drawn % len(rows)][1])
+        # Each once, and then the one that is best for Str
+        rows = [a[1] for a in s.rows()]
+        self.row_drawn = min(rows, key=lambda r: (r in self.spells, -self.strength(self.spells.get(r, 0))))
+        self.choose(s, self.row_drawn)
         s = self.await_(by_touch.STOCK)
         self.choose(s, 0)
         self.drawn += 1
@@ -112,13 +124,28 @@ class Fighter(by_touch.Battle):
                 return None
             self.choose(s, s.rows()[0][1])
             s = self.await_(by_touch.TARGETS, by_touch.NOTHING)
-        if s.kind == by_touch.SLOTS:
-            self.choose(s, 1)
+        if s.kind == by_touch.SLOTS:  # the second row casts what came up
+            self.button(DOWN)
+            self.game.hold(0, 8)
+            self.button(CROSS)
         if s.kind == by_touch.TARGETS:
             self.target()
         return None, self.commands(who)[4][0], None
 
+    def strength(self, spell):
+        return self.game.read(STRENGTH + spell * 60, "B")[0]
+
+    def try_to_give(self, order):
+        self.row_drawn, who = None, self.who()
+        done = super().try_to_give(order)
+        if done and self.row_drawn is not None and self.order(who)[1] == 6:
+            self.spells[self.row_drawn] = self.order(who)[2]
+        return done
+
     # The plan
+
+    def can_draw(self, who):
+        return any(c[0] and not c[1] & by_touch.NO_SUB_MENU and c[1] & 0x1F == by_touch.DRAW for c in self.commands(who)[:4])
 
     def hp(self):
         """Of the members, now and at most, or None for a place that is empty."""
@@ -154,7 +181,12 @@ class Fighter(by_touch.Battle):
             enough = [c for c in cures if c[1] >= (most - now) * 0.6] or cures[-1:]
             self.wish = enough[0][0], weak[0][1]
             return "item"
-        return "draw" if self.drawn < self.draws else "gf"
+        if self.drawn < self.draws and any(self.can_draw(i) for i in there if i not in down + stone):
+            if self.can_draw(self.who()):
+                return "draw"
+            if len([hp for hp in self.enemies() if hp > 0]) == 1:
+                return "wait"  # or there would be nobody left to draw from
+        return "gf"
 
     def fight(self):
         """Until the results. Whether the party has won."""
@@ -168,5 +200,10 @@ class Fighter(by_touch.Battle):
                 seen = self.hp()
                 print("  HP %s against %s at vblank %d" % (" ".join("%d/%d" % h if h else "-" for h in seen), self.enemies(),
                                                           self.game.vblank), flush=True)
-            self.give(self.plan(s.rows(by_touch.LIMIT)))
+            order = self.plan(s.rows(by_touch.LIMIT))
+            if order == "wait":
+                self.button(CIRCLE)
+                self.game.hold(0, 16)
+            else:
+                self.give(order)
         return self.game.read(self.game.at["g_battleConfig"] + 7, "B")[0] != by_touch.GAME_OVER
