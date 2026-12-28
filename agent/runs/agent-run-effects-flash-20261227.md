@@ -62,3 +62,27 @@
 | 2026-12-28 | asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A5A1C | 9 effect | 0x94 | deepseek-v4.1-flash | 2 | yes | 0 | matched | 0 | 0 | Computes a point with func_801A4038, creates a second point shifted by 0x18 on both X and Y, draws a line between them with func_801A3FA4, spawns a 0x58-byte task from the D_801DDAD8 pool running func_801A3D54, and advances the entity's pc. commit 450b2fd9. review: The code is plain and follows the file's existing pattern, and I found nothing in the diff that breaks the rules.. cost: pi $0.0213, review $0.0930 |
 | 2026-12-28 | asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A6BEC | 9 effect | 0x98 | deepseek-v4.1-flash | 2 | yes | 0 | stuck | 1 | 0 | matches, but review needs a change outside its overlay: include/effect.h, `EffectEntity` needs unions over 0x5C to 0x5F (`s16 unk05C, unk05E` / `s32` word) and 0x60 to 0x63 (`u8 unk060[3], unk063` / `s32` word), with existing users of those fields updated if the union is named, and a `make verify EFFECTS=all`; then `func_801A6BEC` and `func_801A6CE8` can drop the `func_801A6CE8_arg0` view and its casts. Review said: Two problems to fix: 1. `view->unk05C & 0x10`, `view->unk060 & 0x40` and `view->unk05C & 0x40` test flag bits with bare numbers. CONTRIBUTING.md requires a define or enum for each bit. Use the names the struct's header or this file already has for these bits. If there are none, add one single-bit placeholder per bit next to the struct, not a `FUNC_801A6BEC_...` name. `unk05C` and `unk060` are different fields, so their 0x40 bits need separate names unless they are known to mean the same thing. 2. `arg0` is cast to `func_801A6CE8_arg0 *`, a view named after another function, while the same object is also used as `EffectEntity` for `pc`, `unk066`, `unk06A` and `unk06C`. Read 0x5C and 0x60 through `EffectEntity`, adding or extending the fields there if needed, and drop the cast and the `view` local. If `EffectEntity` already has those bytes as a different type that other code really uses, a union member there would do. Keep the view only if neither form matches, with a short comment giving the reason. The control flow and the rest of the function read fine. VERDICT: reject. cost: pi $0.0165, review $0.5004 |
 | 2026-12-28 | asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A4588 | 9 effect | 0xa8 | deepseek-v4.1-flash | 9 | yes | 0 | matched | 0 | 0 | Updates fields on the effect entity view: subtracts 0x155 from unk050 and clamps it at zero, decrements unk044 by 0x7D and unk046 by 0x38, advances unk048 by 0xAA modulo 0xFFF, and decrements unk30.vx by 0x4AA. If unk30.vx drops below 0x801 it is set to 0x800, unk066 is set to 0xC, and unk029 is incremented; finally unk30.vy and unk30.vz are both set to unk30.vx. commit fb4d0c3e. review: The three casts through `arg0` in the last statement are only there for the match. The comment says so, and the rest of the function is plain code, so they are acceptable.. cost: pi $0.0531, review $0.0943 |
+
+## Run summary
+
+The daily run with DeepSeek Flash as the only worker (`--tries 2`, 40 minutes a function, no larger model), on effect
+functions under 0x100 bytes, first those in the effects the January demo shows.
+
+- Functions: 60 tried, 59 matched, 1 stuck, none blocked, all under 0x100 bytes. 60 was the limit; it took 2.9 hours, about 2.9
+  minutes a function. They are in effects 071 (1), 274 (1) and 040 (58, one stuck). The small functions left in effect 040, then
+  effects 108, 102 and 183, are next in the demo's list.
+- Hint: every worker got the same short text, which repeats the rules review sends work back for most often. That is why
+  each row says "hint given: yes". There were no hint rounds.
+- Left out: functions whose twins have only NON_MATCHING C, functions with GTE instructions, and effects 010 and 018, which
+  another session was working on.
+- Stuck: `func_801A6BEC` in effect 040 matches, but review wants unions in `EffectEntity` (`include/effect.h`).
+- Shared headers: none changed.
+- Review: it sent 14 of the 60 functions back. Opus fixed 12 of them, the worker fixed `func_801A9FC8`, and one is the stuck one
+  above. The most common reasons were a parameter with a name of its own, a second view of memory that has a type, and a prototype
+  that was missing its `static` or was in the wrong place. The others were a button bit with no name, casts, and hex positions.
+- Cost: Flash $1.09 and review with its fixes $12.72, so $0.018 and $0.212 per function tried, and $0.23 in all per matched function.
+- Copies: 73 in 7 effect overlays, 58 of them in effect 068, which is nearly the same as effect 040. Eight more in effect 068
+  didn't build or match as plain copies and stay `INCLUDE_ASM`. The copy step drops comments, so the orchestrator put nine back
+  in effect 068. It also removed a second copy of a struct view in effect 040 and moved one prototype to its owner's header.
+- Port: its host build failed at the `port/psyz` submodule, which isn't checked out in this session, so the trace is the one from
+  `main`. No function on the port's path is without C, and none of this run's functions was on it.
