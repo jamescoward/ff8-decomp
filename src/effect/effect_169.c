@@ -137,7 +137,6 @@ extern D_801CF098_Entry D_801CF098[D_801CF098_COUNT];
 extern SVECTOR D_801CF5E8[D_801CF098_COUNT][D_801CF5E8_COUNT];
 extern D_801D0158_Entry D_801D0158[D_801D0158_COUNT];
 
-s32 func_801A347C(D_801CF078_Node *arg0);
 static s32 func_801A4068(D_801CF078_Node *arg0);
 static s32 func_801A421C(D_801CE248_Node *arg0);
 
@@ -1271,7 +1270,78 @@ static s32 func_801A32BC(D_801CF078_Node *arg0) {
     return 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_169/nonmatchings/effect_169", func_801A347C);
+static s32 func_801A347C(D_801CF078_Node *arg0) {
+    D_801CF098_Entry *entry;
+    D_801CF078_Node *node;
+    func_800C71D8_arg1 *work;
+    s32 dz;
+    s32 i; // the match needs this to hold a third of the way in x as well
+
+    entry = &D_801CF098[arg0->unkE];
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unk18 == 0) {
+        func_800B3960(&D_800EF2D0[D_801CE240], 0xF0, 0, &entry->unk0);
+        func_800C6DEC(&D_800EF2D0[D_801CE23C], &entry->unk8);
+        entry->unk8.vx += rand() % 1400 - 700;
+        entry->unk8.vy = 0;
+        entry->unk8.vz += rand() % 1400 - 700;
+        entry->unk10[0] = entry->unk0;
+        entry->unk10[3] = entry->unk8;
+        i = (entry->unk8.vx - entry->unk0.vx) / 3;
+        dz = (entry->unk8.vz - entry->unk0.vz) / 3;
+        entry->unk10[1].vx = entry->unk0.vx + i;
+        entry->unk10[1].vy = entry->unk0.vy - (rand() % 500 + 2200);
+        entry->unk10[1].vz = entry->unk0.vz + dz;
+        entry->unk10[2].vx = entry->unk0.vx + i * 2;
+        entry->unk10[2].vy = entry->unk10[1].vy - (rand() % 600 + 200);
+        entry->unk10[2].vz = entry->unk0.vz + dz * 2;
+        work = func_800B3698(sizeof(func_800C71D8_arg1));
+        func_800C7134(4, entry->unk10, work->unk0);
+        for (i = 0; i < D_801CF098_UNK30_COUNT; i++) {
+            func_800C71D8(4, work, &entry->unk30[i], (i << 12) / (D_801CF098_UNK30_COUNT - 1));
+        }
+        func_800B36B8(sizeof(func_800C71D8_arg1));
+        arg0->unk18 = 1;
+    }
+    if (arg0->unk1A > 0) {
+        arg0->unk1A--;
+        return 0;
+    }
+    if (arg0->unkC == 1) {
+        node = func_800B2A84(&D_801CF078, func_801A2658);
+        node->unkC = 0;
+        node->unkE = arg0->unkE;
+        node->unk18 = 0;
+        node->unk1A = 4;
+        node->unk1C = rand() % 384 + 320;
+    }
+    if (arg0->unkC == 22) {
+        node = func_800B2A84(&D_801CF078, func_801A2A64);
+        node->unkC = 0;
+        node->unkE = arg0->unkE;
+        node->unk10 = entry->unk8;
+        node->unk18 = rand() % 4096;
+        node->unk1A = rand() % 6 + 16;
+        node->unk1C = rand() % 1536 + 0x400;
+    }
+    if (arg0->unkC == 22) {
+        node = func_800B2A84(&D_801CF078, func_801A2D6C);
+        node->unkC = 0;
+        node->unkE = 1 << arg0->unkE;
+        node->unk10 = entry->unk8;
+    }
+    if (arg0->unkC == 21) {
+        node = func_800B2A84(&D_801CF078, func_801A3154);
+        node->unkC = 0;
+        node->unk10 = entry->unk8;
+        node->unk18 = rand() % 4096;
+        node->unk1C = node->unk1E = (rand() % 2048 + 0xD00) / 10;
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 39) * 2;
+}
 
 static s32 func_801A3A6C(D_801CF078_Node *arg0) {
     VECTOR from;
