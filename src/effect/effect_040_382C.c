@@ -132,6 +132,10 @@ void func_801A85E0(EffectEntity *entity);
 
 void func_801A858C(EffectEntity *entity);
 
+s32 func_801A7E74(void);
+
+void func_801A8018(void);
+
 void func_801A8124(EffectEntity *entity);
 
 void func_801A55E8(EffectEntity *entity);
@@ -829,7 +833,13 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A8018);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A8124);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A858C);
+void func_801A858C(EffectEntity *entity) {
+    if (func_801A7E74() == 1) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+    func_801A8018();
+}
 
 void func_801A85E0(EffectEntity *entity) {
 }
