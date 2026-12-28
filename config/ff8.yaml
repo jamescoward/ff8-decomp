@@ -4230,7 +4230,7 @@ binaries:
     - [0xF168, pad]
     - [0xF16C, .rodata, lib/list]
     - [0xF198, .rodata, effect_019_C118]
-    - [0xF210, bin, effect_019_F210]
+    - [0xF23C, bin, effect_019_F23C]
   - [0x46B64]
 - name: effect_020
   sha1: 41819375ee682a69be583a69ce818fb61589c00c
