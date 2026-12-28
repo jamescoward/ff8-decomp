@@ -417,7 +417,12 @@ static void func_801A5F30(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5F80);
+void func_801A5F80(EffectEntity *arg0) {
+    if (D_801DAC78 == 0) {
+        arg0->flags |= EFFECT_FLAG_STOP;
+        arg0->pc++;
+    }
+}
 
 void func_801A5FB4(EffectEntity *arg0) {
 }
