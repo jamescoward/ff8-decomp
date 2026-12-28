@@ -433,6 +433,9 @@ src/menu/menusav/menusav.c |         slotAvailable = IsAnyMemoryCardInserted(ctx
 # NEW GAME asks how to play first, when a person plays.
 src/menu/menusav/menusav.c |                 *stepPtr = SAVE_MENU_START_NEW_GAME;\n |                 *stepPtr = port_new_game();\n | 1
 
+# Effect 235 has the same function as Elvoret's death below, for the same reason.
+src/effect/effect_235.c | INCLUDE_ASM("asm/ovl/effect_235/nonmatchings/effect_235", func_801ACD34); | void func_801ACD34(void) {\n    if (D_801E5E54 == 0 && func_801ACEF4() == 0) {\n        D_801E4F8C -= 2;\n        if (func_801ACF80(0) == 0) {\n            return;\n        }\n    }\n    D_801E4F70->unk3E = D_801E4F88->unkC8;\n} | 1
+
 # The character of the status screen on the upper screen, as in a battle (port/include/port_model.h).
 src/menu/menusts/menusts.c | #include "psxsdk/libetc.h"\n\n | #include "psxsdk/libetc.h"\n#include "port_model.h"\n\n | 1
 src/menu/menusts/menusts.c |     setMenuBrightness(arg0->unk2A);\n |     setMenuBrightness(arg0->unk2A);\n    port_model_draw(arg0->unk36, D_801E9EE4.weaponId, arg0->unk2A, arg0->unk39 != 3);\n | 1
@@ -443,3 +446,5 @@ src/menu/menushop/menushop2.c |     setMenuBrightness(s->menuColorIntensity);\n 
 # Elvoret's death. The original calls func_801B1050 with whatever is left in $a0, and that function only returns its
 # argument when D_801DF300 isn't 0, which was just checked. So the function has no C in src/ yet (docs/port-requests.md R39).
 src/effect/effect_018.c | INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_018", func_801B0E04); | void func_801B0E04(void) {\n    if (D_801DF300 == 0 && func_801B0FC4() == 0) {\n        D_801DE438 -= 2;\n        if (func_801B1050(0) == 0) {\n            return;\n        }\n    }\n    D_801DE41C->unk3E = D_801DE434->unkC8;\n} | 1
+# The same function in the attack of the Bite Bug.
+src/effect/effect_234.c | INCLUDE_ASM("asm/ovl/effect_234/nonmatchings/effect_234", func_801AD0D0); | void func_801AD0D0(void) {\n    if (D_801C7544 == 0 && func_801AD290() == 0) {\n        D_801C667C -= 2;\n        if (func_801AD31C(0) == 0) {\n            return;\n        }\n    }\n    D_801C6660->unk3E = D_801C6678->unkC8;\n} | 1

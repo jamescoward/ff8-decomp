@@ -297,6 +297,7 @@ enum {
     PORT_BUTTON_ESCAPE,
     PORT_BUTTON_REMOVE,
     PORT_BUTTON_INFO,
+    PORT_BUTTON_REPORT,
     PORT_BUTTON_LOG,
     PORT_BUTTON_COUNT
 };
@@ -322,6 +323,7 @@ typedef struct {
     int results; /* the menu is what a battle brought, where a tap goes on, without Back */
     int styled;  /* the game has drawn the buttons (port_bottom_strip) */
     int failed;  /* the last autosave couldn't be written: the port says so for a while */
+    int report;  /* the report on the SeeD exam in a layer, in the place of the map or of the menu, and Back */
     int above;   /* the upper screen has the third layer over the room that it keeps */
     int log;     /* the log and the statistics in place of all that, until Log is touched again */
     int pressed; /* the button under the stylus, or -1 */
@@ -386,12 +388,17 @@ int port_map_shows(void);
 int port_title_shows(void);
 /* Whether a battle's windows show now. */
 int port_battle_shows(void);
+/* The extra for the report on the SeeD exam, and whether that shows now. */
+extern int port_exam_on;
+int port_report_shows(void);
+/* For tests: the points and the worth of each mark in it, the bonus, the penalty and the rank, 100 for one. Returns how many, 0 without it. */
+int port_exam_told(const int **words);
+/* Whether the lower screen shows that layer now. */
+int port_layer_shows(int layer);
 /* What port_battle_sight told last: count areas, or -1 without a battle. */
 int port_battle_last_sight(int *kind, int *steady, const short **areas);
 /* Have the map drawn from the beginning, for a platform that has lost it. */
 void port_map_again(void);
-/* Whether it was, since this was asked last. */
-int port_map_lost(void);
 /* Read the names of the places from the disc, before the game starts (places.c). */
 void port_places_load(void);
 /* The menu opens or closes: the platform draws port_bottom before it shows another picture. */

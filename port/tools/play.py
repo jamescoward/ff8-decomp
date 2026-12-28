@@ -19,7 +19,7 @@ The lines:
     touch X Y [X Y]     tap the menu on the lower screen there, in the game's own pixels, 384 by 216. With a second
                         place, the stylus goes there before it is lifted
     touch back|l|r|rules|menu|log|remove|info
-                        tap that button below it
+                        tap that button below it. The report on the SeeD exam is "report"
     hand [X Y]          fail unless the menu's hand points there, as func_801F0954 is told. Alone, print the place
     talk N [FIELD|NAME] tap Cross up to N times, but stop when the field or the mode changes, or only once that
                         field or mode is there
@@ -39,6 +39,9 @@ The lines:
     model [CHARACTER WEAPON]
                         fail unless the upper screen shows that character's battle model with that weapon, by the game's numbers,
                         drawn and moving. Alone, print which it is and how far it is turned
+    exam [none]         fail unless the lower screen shows the report on the SeeD exam, and it says what the game's own result
+                        did: each mark, what it added, and the rank. In the room of the result the game still has all that.
+                        none: fail when it is there
     model turned        fail unless it has been turned since the last such line
     battle ORDER...     from the start of a battle, win it with the stylus alone, as its windows on the lower screen allow:
                         these orders in turn, whoever is ready, and an attack from who can't: attack, magic, gf, item,
@@ -1157,6 +1160,34 @@ def fight(game, times, other="none", flee=False):
     raise Stop("the battle isn't over")
 
 
+RESULT_ROOM = 223
+# The scripts' variables of that room: the points of each mark, and what it adds to the rank, a signed byte.
+EXAM_POINTS, EXAM_WORTH, SEED_RANK = (1025, 1033, 1027, 1029, 1031), (1024, 1032, 1026, 1028, 1030), 16
+
+
+def exam_of_game(game):
+    """What the game's own result says, while it is on the screen."""
+    said = []
+    for points, worth in zip(EXAM_POINTS, EXAM_WORTH):
+        said += [game.variable(points), (game.variable(worth) + 128) % 256 - 128]
+    bonus = 150 if game.variable(530) & 64 and not game.variable(530) & 128 else 0
+    return said + [bonus, -100 if game.variable(460) & 64 else 0, game.variable(SEED_RANK) + 256 * game.variable(SEED_RANK + 1)]
+
+
+def check_exam(game, words):
+    if game.field() == RESULT_ROOM and game.mode() == MODES["field"]:
+        game.exam = exam_of_game(game)
+        print("  the game's result: %s" % " ".join(str(n) for n in game.exam))
+    if game.ps1:
+        return
+    game.order("exam")
+    said = [int(n) for n in game.answer().split()[1:]]
+    if bool(said) == (words == ["none"]):
+        raise Stop("the report is %s" % ("there" if said else "not there"))
+    if said and said != game.exam:
+        raise Stop("the report says %s, and the game %s" % (said, game.exam))
+
+
 def model_told(game):
     """What the upper screen shows of a battle model: PortModelShown in port/include/port_model.h and what follows it."""
     game.order("told")
@@ -1727,10 +1758,13 @@ def do(game, line):
         where(game)
     elif name == "touch":
         game.touch(*({"back": [(50, 228)], "menu": [(50, 228)], "log": [(322, 228)], "l": [(156, 228)], "r": [(219, 228)],
-                      "rules": [(187, 228)], "remove": [(187, 228)], "info": [(187, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
+                      "rules": [(187, 228)], "remove": [(187, 228)], "info": [(187, 228)],
+                      "report": [(187, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
     elif name == "junction":
         game.members = 3
         JunctionPlayer(game, n[1] if len(n) > 1 else 1).play(n[0])
+    elif name == "exam":
+        check_exam(game, words)
     elif name == "model":
         show_model(game, words)
     elif name == "hand":

@@ -982,6 +982,8 @@ For now `src/` keeps the asm, and `port/config/patches.txt` has the C for the po
 same two lines in `arg_check.txt` as effect 201? Then the function matches and the patch goes. `func_801A22E8` is left
 in effect 18 too. Nothing calls it, and it writes through a register that it never sets.
 
+The Bite Bug's attack (effect 234) has the same function as `func_801AD0D0`, with its own patch, and needs the same answer.
+
 ## What the port should do with the unset values (R14, R15, R16, R30)
 
 For each function that no defined C matches: whether the unset value can be used, from reading its callers,
