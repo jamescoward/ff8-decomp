@@ -859,15 +859,13 @@ the ones the story needs in the summary.
    save in the great hall (field 685). `edea.route` gets the last key, meets Seifer and Edea in the master's room and beats them in the
    hall below. It ends with the save for disc 3 (story 900).
 
-   So there is a route for the whole of disc 2, from the save before it, but not yet with one party. The party that has come all the
-   way from the new game is at level 12 to 14 with three Guardian Forces, two of them with Selphie and Zell. It gets through `garden.route` with luck,
-   and in `horizon.route` it has not yet beaten Master NORG, whom it left with 5000 of 8300 HP at best. From `horizon.route` on, the routes were
-   played with a party from a fixture (`kit=4`, `level=30`: all Guardian Forces and magic), which kept its saves from one route to the next.
+   So there is a route for the whole of disc 2. The routes from `concert.route` on were played with a party from a fixture (`kit=4`,
+   `level=30`: all Guardian Forces and magic), which kept its saves from one route to the next. The party that has come all the
+   way from the new game is at level 12 to 14 with three Guardian Forces. It has played as far as Fishermans Horizon.
 
-   **Next**: make the party of the routes stronger, and then disc 3 from room 245, with discs 2 and 3. The routes of disc 1 leave out what
-   players take along: Siren (drawn from Elvoret), Carbuncle (from the Iguions), Diablos (the Magical Lamp, which the party still carries), the
-   Brothers, and magic to junction. With a Guardian Force of their own the other members could also use items and more. Or give
-   Squall's party the forces that Selphie and Zell hold before the missile base.
+   **Next**: play the routes from `concert.route` on with that party, and then disc 3 from room 245, with discs 2 and 3. If it is too weak
+   for Edea, the routes of disc 1 leave out what players take along: Siren (drawn from Elvoret), Carbuncle (from the Iguions), Diablos
+   (the Magical Lamp, which the party still carries), the Brothers, and magic to junction.
 
    The train to Timber crashed the port: sounds given by their address were never stopped, so the next room was
    loaded over the train's.
@@ -881,16 +879,17 @@ the ones the story needs in the summary.
    - `travel` finds the way over the world map by itself, on foot, by car or in the Garden.
    - `ask ROW` answers a question, and `through N` goes on through a scene but does nothing when the player is free. `hear` takes a
      few steps to see whether they can, and can walk back out of the door.
-   - `boss` fights with a plan (`play_fight.py`): Phoenix Downs, limit breaks, Hi-Potions, Guardian Forces. `boss 12` draws twelve times
-     first. `battles plan` does the same in the fights on the way. It needs potions, so `sell` what
-     the party can do without, and `buy` some where there is a shop. At the prison's
-     bridge and in the missile base's last fight the party still loses now and then, and goes on from the save, or with `--autosave`
-     from the last room. The two monsters in the oil under the Garden are the hardest so far: the party beats them about
-     once in three tries. After "saved", the tool allows five more tries at each fight that is further on than the last lost one.
+   - `boss` fights with a plan (`play_fight.py`): Guardian Forces, Phoenix Downs, limit breaks, Hi-Potions. `boss 12` draws twelve times
+     first. `battles plan` does the same in the fights on the way. It needs potions, so `sell` what the party can do without, and `buy`
+     some where there is a shop. At the prison's bridge and in the missile base's last fight the party still loses now and then, and goes on
+     from the save, or with `--autosave` from the last room. After "saved", the tool allows five more tries at each fight that is
+     further on than the last lost one.
    - Everything in the missile base has to be over in the time that Selphie sets. With 30 or 40 minutes the way out opens
      only when 20 are left, so the route takes 20. Nobody can save while the clock runs.
    - The party is weak on disc 2: level 12, three Guardian Forces, and little magic. The game takes the Guardian Forces from everyone but
-     Squall at the start of the disc. Without one, a member can only attack. `garden.route` sells Elixirs and Remedies for Phoenix Downs.
+     Squall at the start of the disc, and who has none can only attack. So each member in the party should have one. Zell and Selphie take
+     two along to the missile base, but Junction Exchange, under Switch, works with members who are away, and `garden.route` gets them back that
+     way. Before that the party lost to the Oilboyles two times in three and always to Master NORG. Now it beat both on the first try.
    - The battles' clock runs while the tool goes through the windows, so `garden.route` sets the battle speed to slow in Config.
    - A retry goes on from the last room's save, with the HP of that moment. So put `heal` right before a hard fight, in the same room.
    - Some rooms don't open the menu, like the hotel in Balamb (field 109) between its two fights, and `heal` fails there.

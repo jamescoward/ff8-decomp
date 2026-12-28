@@ -18,22 +18,85 @@ frame slow
 back
 mode world
 wait 60
-# Squall has a Guardian Force for himself. Quistis and Rinoa can only fight.
+# Squall has a Guardian Force for himself. Zell and Selphie are away with the others, but Rinoa and Quistis can exchange with them
+# what is junctioned.
+tap circle
+mode menu
+wait 150
+tap down 6
+wait 60
+tap cross
+wait 60
+wait 100
+tap cross
+wait 60
+tap right
+wait 60
+tap cross
+wait 60
+tap left
+wait 60
+tap down 2
+wait 60
+tap cross
+wait 60
+tap right 3
+wait 60
+tap cross
+wait 60
+frame exchanged
+back
+mode world
+wait 60
+tap circle
+mode menu
+wait 150
+equip 0
+back
+wait 60
 tap circle
 mode menu
 wait 150
 equip 1
 back
-# Attacks alone don't get through what is to come. So he draws a hundred of one magic from a monster outside, and junctions it.
+wait 60
+tap circle
+mode menu
+wait 150
+equip 2
+back
+wait 60
+# Attacks alone don't get through what is to come. So they draw magic from the monsters outside, and junction it.
 roam 20000
-boss 30
+boss 24
+wait 60
+heal
+roam 20000
+boss 24
+wait 60
+heal
+roam 20000
+boss 24
 wait 60
 heal
 tap circle
 mode menu
 wait 150
+equip 0
+back
+wait 60
+tap circle
+mode menu
+wait 150
 equip 1
 back
+wait 60
+tap circle
+mode menu
+wait 150
+equip 2
+back
+wait 60
 # Balamb is near, and its shop at the station has what they need. The gate is open for them afterwards.
 travel 12600 26800 foot
 field 106

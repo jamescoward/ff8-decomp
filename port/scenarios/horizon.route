@@ -306,6 +306,8 @@ through 200
 to 3
 wait 20
 to 3
+wait 20
+talk 40 625
 field 625
 wait 300
 through 200
