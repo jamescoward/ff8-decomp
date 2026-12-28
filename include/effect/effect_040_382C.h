@@ -23,6 +23,8 @@ void func_801A6C84(EffectEntity *arg0);
 
 void func_801A8D44(EffectEntity *entity);
 
+void func_801A8D7C(EffectEntity *entity);
+
 void func_801A8980(EffectEntity *entity);
 
 void func_801A9800(EffectEntity *arg0);
