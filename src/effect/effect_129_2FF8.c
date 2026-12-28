@@ -178,7 +178,7 @@ typedef struct {
 typedef struct {
     /** 0x00 */ func_801A5658_arg0_unk0 *unk0;
     /** 0x04 */ EffectMesh *unk4;
-    /** 0x08 */ u8 pad8[0x8];
+    /** 0x08 */ SVECTOR unk8;
     /** 0x10 */ u16 unk10;
     /** 0x12 */ u16 unk12;
     /** 0x14 */ s16 *unk14;
@@ -241,6 +241,7 @@ s16 func_801A5C30(func_801A5658_arg0 *arg0, s16 arg1, s16 arg2);
 void func_801A5DC8(func_801A5658_arg0 *arg0, s16 arg1);
 void func_801A5E98(struct EffectAttachment *arg0, SVECTOR *arg1, s32 arg2);
 void func_801A4474(func_801A4260_arg0 *arg0);
+void func_801A46BC(EffectJoint *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 void func_801A4A64(EffectJoint *arg0, SVECTOR *arg1, s32 arg2, s32 arg3, SVECTOR *arg4, SVECTOR *arg5);
 s32 func_801A4D10(func_801A4D10_arg0 *arg0);
 void func_801A5328(EffectMesh *arg0, s16 *arg1, SVECTOR *arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -827,9 +828,145 @@ void func_801A4474(func_801A4260_arg0 *arg0) {
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A4474);
 #endif
 
-INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A46BC);
+#ifdef NON_MATCHING
+void func_801A46BC(EffectJoint *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3) {
+    SVECTOR corners[3];
+    VECTOR edge0;
+    VECTOR edge1;
+    VECTOR normal;
+    VECTOR squares;
+    s32 zeros;
+    MATRIX *mtx;
+    s32 largest;
+    s32 length;
+    s32 shift;
+    s32 half;
+    s32 i;
 
+    for (i = 0; i < 3; i++) {
+        mtx = &arg0[arg1[i].pad].mtx;
+        gte_SetRotMatrix(mtx);
+        gte_SetTransMatrix(mtx);
+        gte_ldv0(&arg1[i]);
+        gte_rt();
+        gte_stsv(&corners[i]);
+    }
+    edge0.vx = corners[0].vx - corners[1].vx;
+    edge0.vy = corners[0].vy - corners[1].vy;
+    edge0.vz = corners[0].vz - corners[1].vz;
+    edge1.vx = corners[2].vx - corners[0].vx;
+    edge1.vy = corners[2].vy - corners[0].vy;
+    edge1.vz = corners[2].vz - corners[0].vz;
+    gte_ldopv1(&edge0);
+    gte_ldopv2(&edge1);
+    gte_op0();
+    gte_stlvnl(&normal);
+    largest = ABS(normal.vx);
+    if (largest < ABS(normal.vy)) {
+        largest = ABS(normal.vy);
+    }
+    if (largest < ABS(normal.vz)) {
+        largest = ABS(normal.vz);
+    }
+    gte_ldlzc(largest);
+    // The middle of the three corners: 21845 is a third of 65536.
+    arg2->vx = ((corners[0].vx + corners[1].vx + corners[2].vx) * 21845) >> 16;
+    arg2->vy = ((corners[0].vy + corners[1].vy + corners[2].vy) * 21845) >> 16;
+    arg2->vz = ((corners[0].vz + corners[1].vz + corners[2].vz) * 21845) >> 16;
+    gte_stlzc(&zeros);
+    if (zeros < 18) {
+        zeros = 18 - zeros;
+        normal.vx >>= zeros;
+        normal.vy >>= zeros;
+        normal.vz >>= zeros;
+    }
+    gte_ldlvl(&normal);
+    gte_SQR(0);
+    gte_stlvnl(&squares);
+    length = squares.vx + squares.vy + squares.vz;
+    gte_ldlzc(length);
+    gte_nop();
+    gte_nop();
+    gte_stlzc(&zeros);
+    zeros &= ~1;
+    shift = zeros - 24;
+    half = (31 - zeros) >> 1;
+    if (shift <= 0) {
+        shift = length >> (24 - zeros);
+    } else {
+        shift = length << shift;
+    }
+    length = (D_801B1728[shift] << half) >> 12;
+    arg3->vx = (normal.vx << 12) / length;
+    arg3->vy = (normal.vy << 12) / length;
+    arg3->vz = (normal.vz << 12) / length;
+}
+#else
+INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A46BC);
+#endif
+
+#ifdef NON_MATCHING
+void func_801A4A64(EffectJoint *arg0, SVECTOR *arg1, s32 arg2, s32 arg3, SVECTOR *arg4, SVECTOR *arg5) {
+    SVECTOR pos0;
+    SVECTOR normal0;
+    SVECTOR pos1;
+    SVECTOR normal1;
+    SVECTOR normal;
+    VECTOR squares;
+    s32 zeros;
+    s32 frame;
+    s32 weight;
+    s32 length;
+    s32 shift;
+    s32 half;
+
+    frame = (arg2 - 1) * arg3;
+    weight = frame & (ONE - 1);
+    arg1 += (frame >> 12) * 3;
+    if (weight == 0) {
+        func_801A46BC(arg0, arg1, arg4, arg5);
+        return;
+    }
+    func_801A46BC(arg0, arg1, &pos0, &normal0);
+    func_801A46BC(arg0, arg1 + 3, &pos1, &normal1);
+    gte_lddp(ONE - weight);
+    gte_ldsv(&pos0);
+    gte_gpf1();
+    gte_lddp(weight);
+    gte_ldsv(&pos1);
+    gte_gpl1();
+    gte_stsv(arg4);
+    gte_lddp(ONE - weight);
+    gte_ldsv(&normal0);
+    gte_gpf1();
+    gte_lddp(weight);
+    gte_ldsv(&normal1);
+    gte_gpl1();
+    gte_stsv(&normal);
+    gte_ldsv(&normal);
+    gte_SQR(0);
+    gte_stlvnl(&squares);
+    length = squares.vx + squares.vy + squares.vz;
+    gte_ldlzc(length);
+    gte_nop();
+    gte_nop();
+    gte_stlzc(&zeros);
+    zeros &= ~1;
+    shift = zeros - 24;
+    half = (31 - zeros) >> 1;
+    if (shift <= 0) {
+        shift = length >> (24 - zeros);
+    } else {
+        shift = length << shift;
+    }
+    length = (D_801B1728[shift] << half) >> 12;
+    arg5->vx = (normal.vx << 12) / length;
+    arg5->vy = (normal.vy << 12) / length;
+    arg5->vz = (normal.vz << 12) / length;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A4A64);
+#endif
 
 s32 func_801A4D10(func_801A4D10_arg0 *arg0) {
     VECTOR unused; // the original stack frame has room for it
@@ -1136,7 +1273,56 @@ void func_801A5930(func_801A5658_arg0 *arg0) {
     func_801A5658(arg0);
 }
 
+#ifdef NON_MATCHING
+s16 func_801A5C30(func_801A5658_arg0 *arg0, s16 arg1, s16 arg2) {
+    s16 *lists = arg0->unk0->unk8000;
+    s16 *from = &lists[lists[arg1]];
+    s16 *to;
+    SVECTOR *delta = &arg0->unk8;
+    VECTOR squares;
+    s32 zeros;
+    s32 shift;
+    s32 half;
+    s32 length;
+    s16 best;
+    s32 i;
+
+    best = 0x7FFF;
+    for (i = 0; i < arg0->unk2C; i++) {
+        to = &lists[lists[i]];
+        delta->vx = from[0] - to[0];
+        delta->vy = from[1] - to[1];
+        delta->vz = from[2] - to[2];
+        gte_ldsv(delta);
+        gte_SQR(0);
+        gte_stlvnl(&squares);
+        length = squares.vx + squares.vy + squares.vz;
+        gte_ldlzc(length);
+        gte_nop();
+        gte_nop();
+        gte_stlzc(&zeros);
+        zeros &= ~1;
+        shift = zeros - 24;
+        half = (31 - zeros) >> 1;
+        if (shift <= 0) {
+            shift = length >> (24 - zeros);
+        } else {
+            shift = length << shift;
+        }
+        length = ((D_801B1728[shift] << half) >> 12) - arg2;
+        if (length < 0) {
+            length = -length;
+        }
+        if (length < best) {
+            best = length;
+            arg1 = i;
+        }
+    }
+    return arg1;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A5C30);
+#endif
 
 void func_801A5DC8(func_801A5658_arg0 *arg0, s16 arg1) {
     func_801A5658_arg0_unk0 *data = arg0->unk0;
