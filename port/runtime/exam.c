@@ -64,7 +64,7 @@ void port_exam_marks(const PortExam *exam, PortExamReport *report) {
     if (exam->beaten >= 25 && exam->beaten < 75) {
         m[2].worth += exam->beaten;
     }
-    snprintf(m[2].what, sizeof m[2].what, "%s%d %s beaten", m[2].worth < 0 ? "Only " : "", exam->beaten,
+    snprintf(m[2].what, sizeof m[2].what, "%s%d %s beaten, not counting GFs", m[2].worth < 0 ? "Only " : "", exam->beaten,
              exam->beaten == 1 ? "enemy" : "enemies");
 
     mark(&m[3], spirit, exam->fled);

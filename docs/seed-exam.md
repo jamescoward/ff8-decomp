@@ -18,7 +18,7 @@ is 10. The rank is the sum divided by 100, without the rest: 799 is rank 7.
 ## The marks
 
 **Conduct** is the time left on the countdown of 30 minutes at the shore, in seconds, in variable 724 (halfword). Room 340 takes it from the timer
-when the party runs for the landing craft with the robot behind it, and room 339 when they talk to Quistis there after the robot is gone.
+when the party runs for the landing craft with the robot behind it, and room 339 when they come up to Quistis there after the robot is gone.
 
 | Seconds left | Points | Rank |
 |---|---|---|
@@ -54,7 +54,8 @@ long limit costs points however fast they are.
 | 900 and more | 0 | -100 |
 
 **Attack** is the number of enemies beaten in Dollet, in variable 726 (halfword). Room 339 keeps the sum of all characters' kills (variable 68, a
-word) at the landing, and takes that from the sum at the end.
+word) at the landing, and takes that from the sum at the end. What a Guardian Force kills goes on its own count (`gfs[].kills`,
+in `src/battle/bc_object7.c`), so it doesn't count here: whoever wins every battle with summons can end with 0.
 
 | Enemies | Points | Rank |
 |---|---|---|
@@ -92,7 +93,7 @@ The last line is really there. The script asks for it first, and I don't know wh
 | Talking to Seifer, or walking out of the square, while the squad has to wait there | 330 | 1 each time |
 | Talking to Seifer in front of the pub | 342 | 1 each time |
 | Talking to Zell in the square | 332, 333 | 1 each time |
-| Going back to the landing craft and talking to Quistis before the retreat | 339 | 1 each time |
+| Going back to Quistis at the landing craft before the retreat | 339 | 1 each time |
 
 | Sum | Points | Rank |
 |---|---|---|
