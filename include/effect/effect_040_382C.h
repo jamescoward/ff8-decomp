@@ -9,6 +9,8 @@ extern func_800B2A84_List D_801DAEF8;
 extern func_800B2A84_List D_801DB868;
 extern func_800B2A84_List D_801DDAD8;
 extern func_800B2A84_List D_801DE358;
+extern void *D_801DACA4;
+extern void *D_801DACA8;
 
 void func_801A3C9C(EffectEntity *entity);
 
@@ -45,5 +47,7 @@ void func_801A91BC(EffectEntity *arg0);
 void func_801A95C4(EffectEntity *arg0);
 
 void func_801A9800(EffectEntity *arg0);
+
+s32 func_801A985C(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_040_382C_H */

@@ -93,7 +93,8 @@ typedef enum {
     CTRL_FLAG_80    = 0x80,
     CTRL_FEMALE     = 0x100,
     CTRL_FLAG_400   = 0x400,
-    CTRL_MELEE_WEAPON = 0x1000
+    CTRL_MELEE_WEAPON = 0x1000,
+    CTRL_FLAG_2000  = 0x2000
 } ControlFlags;
 
 typedef struct {
