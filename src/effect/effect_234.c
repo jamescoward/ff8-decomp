@@ -299,7 +299,6 @@ typedef union {
 
 #define D_801AF7AC_COUNT 60
 #define D_801AF89C_COUNT 20
-#define FUNC_801A3DD8_MASK_FFF 0xFFF
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -2425,7 +2424,7 @@ s32 func_801A3DD8(func_800BB1B4_arg1 *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     // Each loop runs at least once, as in the original.
     do {
         for (i = 0; i < 3; i++) {
-            verts[i] = &view->unkE4[triangle->unk0[i] & FUNC_801A3DD8_MASK_FFF];
+            verts[i] = &view->unkE4[triangle->unk0[i] & FUNC_801A438C_MASK_FFF];
             xy[i] = verts[i]->unk0;
         }
         *(s32 *)&poly3->x0 = xy[0];
@@ -2462,7 +2461,7 @@ s32 func_801A3DD8(func_800BB1B4_arg1 *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     count = view->unkD2;
     do {
         for (i = 0; i < 4; i++) {
-            verts[i] = &view->unkE4[quad->unk0[i] & FUNC_801A3DD8_MASK_FFF];
+            verts[i] = &view->unkE4[quad->unk0[i] & FUNC_801A438C_MASK_FFF];
             xy[i] = verts[i]->unk0;
         }
         *(s32 *)&poly4->x0 = xy[0];
