@@ -876,9 +876,19 @@ the ones the story needs in the summary.
    world map, with Selphie, Zell and Irvine. `missile.route` takes them through the missile base, over its last fight and the film of
    the explosion, and ends with Squall's party and a save on the world map outside Balamb Garden (story 490).
    `garden.route` goes through the fight over the headmaster to the flying Garden, and ends with a save in Squall's room.
+   `horizon.route` beats Master NORG and reaches Fishermans Horizon, `concert.route` has the concert, `balamb.route` frees Balamb, and
+   `trabia.route` visits Trabia Garden and the orphanage in the friends' memories, and ends on the beach south of Trabia. `gardens.route`
+   is the battle of the two Gardens with the duel in the air, and the way through Galbadia Garden with two of its card keys, to a
+   save in the great hall (field 685). `edea.route` gets the last key, meets Seifer and Edea in the master's room and beats them in the
+   hall below. It ends with the save for disc 3 (story 900).
 
-   **Taken** on the night of 27 December 2026: the session on
-   branch `claude/port-story-disc2` plays disc 2's story with `play.py`, so no other session should start on it.
+   So there is a route for the whole of disc 2. The routes from `concert.route` on were played with a party from a fixture (`kit=4`,
+   `level=30`: all Guardian Forces and magic), which kept its saves from one route to the next. The party that has come all the
+   way from the new game is at level 12 to 14 with three Guardian Forces. It has played as far as Fishermans Horizon.
+
+   **Next**: play the routes from `concert.route` on with that party, and then disc 3 from room 245, with discs 2 and 3. If it is too weak
+   for Edea, the routes of disc 1 leave out what players take along: Siren (drawn from Elvoret), Carbuncle (from the Iguions), Diablos
+   (the Magical Lamp, which the party still carries), the Brothers, and magic to junction.
 
    The train to Timber crashed the port: sounds given by their address were never stopped, so the next room was
    loaded over the train's.
@@ -892,15 +902,21 @@ the ones the story needs in the summary.
    - `travel` finds the way over the world map by itself, on foot, by car or in the Garden.
    - `ask ROW` answers a question, and `through N` goes on through a scene but does nothing when the player is free. `hear` takes a
      few steps to see whether they can, and can walk back out of the door.
-   - `boss` fights with a plan (`play_fight.py`): Phoenix Downs, limit breaks, potions, Guardian Forces. `boss 12` draws twelve times
-     first. `battles plan` does the same in the fights on the way. It needs potions, so `buy` some where there is a shop. At the prison's
-     bridge and in the missile base's last fight the party still loses now and then, and goes on from the save, or with `--autosave`
-     from the last room. The two monsters in the oil under the Garden are the hardest so far: the party beats them about
-     once in three tries. After "saved", the tool allows five more tries at each fight that is further on than the last lost one.
+   - `boss` fights with a plan (`play_fight.py`): Guardian Forces, Phoenix Downs, limit breaks, Hi-Potions. `boss 12` draws twelve times
+     first. `battles plan` does the same in the fights on the way. It needs potions, so `sell` what the party can do without, and `buy`
+     some where there is a shop. At the prison's bridge and in the missile base's last fight the party still loses now and then, and goes on
+     from the save, or with `--autosave` from the last room. After "saved", the tool allows five more tries at each fight that is
+     further on than the last lost one.
    - Everything in the missile base has to be over in the time that Selphie sets. With 30 or 40 minutes the way out opens
      only when 20 are left, so the route takes 20. Nobody can save while the clock runs.
-   - The party is weak on disc 2: level 12, three Guardian Forces, and no magic, as no route has drawn any. The game takes the
-     Guardian Forces from everyone but Squall at the start of the disc.
+   - The party is weak on disc 2: level 12, three Guardian Forces, and little magic. The game takes the Guardian Forces from everyone but
+     Squall at the start of the disc, and who has none can only attack. So each member in the party should have one. Zell and Selphie take
+     two along to the missile base, but Junction Exchange, under Switch, works with members who are away, and `garden.route` gets them back that
+     way. Before that the party lost to the Oilboyles two times in three and always to Master NORG. Now it beat both on the first try.
+   - The battles' clock runs while the tool goes through the windows, so `garden.route` sets the battle speed to slow in Config.
+   - A retry goes on from the last room's save, with the HP of that moment. So put `heal` right before a hard fight, in the same room.
+   - Some rooms don't open the menu, like the hotel in Balamb (field 109) between its two fights, and `heal` fails there.
+   - A hidden save point (Move-Find) doesn't let the party save. In Galbadia Garden there is one in field 692. Those in 685 and 714 can be seen.
    - To go on without playing the start again, give the save of an earlier run (`--card`, a folder with only that
      file from its `bu00`) and `load.route` before your own.
    - A `-` as the last route reads lines by hand, and `where` and `frame` say where the game is. That is the
@@ -1134,6 +1150,20 @@ effects"). Showing the demo in January as work in progress is something else.
 3. The sweep of the whole game on a console is clean: every room, battle and menu.
 4. The owner has played a good part of it. Tests find what is broken, not what is annoying.
 5. A few other people have tried it on their own consoles, with their own discs.
+
+**A report from the player** (the owner, on 28 December 2026, seen in
+[Twilight Princess 3D](https://github.com/EstebanPdN/twilight-princess-3d)) should be in before others try the port. A few buttons held
+together write a folder on the SD card: both screens, the log, the last frame times, the build, the room or battle and the story's progress,
+and the switches of the Extras page. The lower screen says when it is saved. The program sends nothing by itself.
+
+- The player sends the folder on, with a line on what they were doing. Decide where to before the announcement: pictures and memory of
+  the game don't belong in a public issue. So keep a small report without them, and the full one with the game's 2 MB, which lets a
+  session start the port in the same place.
+- After a crash or a hang the port already saves its log. Offer the same report at the next start.
+
+That project's `docs/PICA200_NOTES.md` and `docs/DIAGNOSTICS.md` are also worth reading before work on the 3DS's speed or on runs with nobody at
+the console: hardware facts with sources, some measured on a New 3DS, and guards against a graphics chip that stops. Its own code is CC0; see the
+FFX notes for its other parts.
 
 **A website that builds the game** (the owner, on 27 December 2026) belongs to this too, once the game plays through: so that people can make
 the game from their own discs without a terminal. It makes the one data file described above, or an installable app that holds it.
