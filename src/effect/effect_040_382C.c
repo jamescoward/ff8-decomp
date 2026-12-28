@@ -1837,7 +1837,23 @@ void func_801A9240(EffectEntity *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A9324);
+void func_801A9324(EffectEntity *arg0) {
+    BattleEffectSlot *slot;
+    EffectEntity *task;
+
+    if (arg0->wait == 0) {
+        slot = &D_800EF2D0[arg0->unk02D]; // The match needs the table address in a local before indexing.
+        if (arg0->unk02A == arg0->unk010->unk058) {
+            effectSpawnTask(&D_801DB868, func_801A8754, 0x78, arg0);
+        } else if (D_801AA320->unk3A < -0x1FFF) {
+            task = effectSpawnTask(&D_801DB868, func_801A85E8, 0x78, arg0);
+            task->unk068 = 3;
+        }
+        slot->flags &= ~(BATTLE_SLOT_FLAG_UNK800 | BATTLE_SLOT_FLAG_UNK1000 |
+                         BATTLE_SLOT_FLAG_UNK2000 | BATTLE_SLOT_FLAG_UNK4000);
+        arg0->pc++;
+    }
+}
 
 void func_801A941C(EffectEntity *arg0) {
     if (arg0->wait == 0) {
