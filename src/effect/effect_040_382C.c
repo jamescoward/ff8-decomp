@@ -120,6 +120,8 @@ s32 func_801A5B70(EffectEntity *entity);
 
 s32 func_801A9FC8(u8 arg0);
 
+static u8 *func_801AA0F4(u8 arg0, u8 arg1);
+
 static s32 func_801A99A8(s32 arg0, s32 arg1);
 
 static void func_801A382C(EffectEntity *entity) {
@@ -502,7 +504,18 @@ void func_801A6B00(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6B4C);
+void func_801A6B4C(EffectEntity *entity) {
+    RECT rect;
+
+    setRECT(&rect, 16, 180, 296, 28);
+    setDialogMessage(1, func_801AA0F4(entity->unk02D, entity->unk06C));
+    setDialogEntityType(1, 0);
+    setDialogRect(1, &rect);
+    setDialogTextSpeed(1, 0);
+    openDialogInstant(1);
+    entity->unk066 = 45;
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6BEC);
 
@@ -727,6 +740,6 @@ static u8 func_801AA0C4(s32 arg0) {
     return D_800ED148.entities[arg0 & 0xFF].comFileId;
 }
 
-u8 *func_801AA0F4(s32 arg0, s32 arg1) {
-    return D_801DE428[arg1 & 0xFF];
+static u8 *func_801AA0F4(u8 arg0, u8 arg1) {
+    return D_801DE428[arg1];
 }
