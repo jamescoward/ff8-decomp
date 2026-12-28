@@ -6,11 +6,14 @@
 #include "effect.h"
 #include "battle/bc_object11.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/common.h"
 #include "effect/effect_005.h"
 #include "effect/effect_005_10C8.h"
 #include "effect/effect_005_1880.h"
 
 #define EFFECT_BANK_SIZE 0x2000
+
+static void func_801A0360(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u32 arg4, s32 arg5, s32 arg6);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     EffectEntity *entity;
@@ -43,6 +46,25 @@ INCLUDE_ASM("asm/ovl/effect_005/nonmatchings/effect_005", func_801A0338);
 void func_801A0358(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_005/nonmatchings/effect_005", func_801A0360);
+static void func_801A0360(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u32 arg4, s32 arg5, s32 arg6) {
+    POLY_FT4 *poly = g_effectPrimCursor;
+
+    setPolyFT4(poly);
+    setSemiTrans(poly, 1);
+    setShadeTex(poly, 1);
+    poly->tpage = getTPage(1, arg6, arg2, arg3);
+    poly->clut = getClut(arg4, arg5);
+    poly->u0 = poly->u2 = 0;
+    poly->u1 = poly->u3 = 0xFF;
+    poly->v0 = poly->v1 = 0;
+    poly->v2 = poly->v3 = 0xFF;
+    poly->x0 = poly->x2 = arg0;
+    poly->x1 = poly->x3 = arg0 + 0x7F;
+    poly->y0 = poly->y1 = arg1;
+    poly->y2 = poly->y3 = arg1 + 0x7F;
+    AddPrim(D_800FA5E8, poly);
+    poly++;
+    g_effectPrimCursor = poly;
+}
 
 INCLUDE_ASM("asm/ovl/effect_005/nonmatchings/effect_005", func_801A045C);
