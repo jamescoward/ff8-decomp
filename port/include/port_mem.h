@@ -162,7 +162,7 @@ int port_touch_area_hit(int *touch);
 /* A screen asks whether L is pressed, so L and R do something there: the arrows for them show. Returns buttons. */
 int port_touch_sides(int buttons);
 /* A screen would do that on Square: its button shows, beside Back. Returns PADRleft (Square) once after a tap on it, else 0. */
-enum { PORT_SQUARE_NOTHING, PORT_SQUARE_REMOVE, PORT_SQUARE_INFO };
+enum { PORT_SQUARE_NOTHING, PORT_SQUARE_REMOVE, PORT_SQUARE_INFO, PORT_SQUARE_REPORT };
 int port_touch_square(int what);
 /* Whether Triangle comes from the Back button in this picture, for a screen that has another button for that. */
 int port_touch_went_back(void);
@@ -235,6 +235,38 @@ extern int port_map_show_exits;
 /* The extra that puts the best spells for a stat first in the junction menu (port_junction.h). */
 extern int port_junction_sorted;
 
+/* The report on the SeeD exam (port_exam.h draws it, port/runtime/exam.c). What was marked, all from the scripts' variables:
+ * seconds left when the party was back at the shore, seconds to spare in the Fire Cavern, enemies beaten and battles fled from in
+ * Dollet, and what was deducted there; and when that was, by the play time and the steps. */
+enum { PORT_EXAM_ROBOT = 1, PORT_EXAM_PUB = 2, PORT_EXAM_CLIFF = 4, PORT_EXAM_GUNBLADE = 8 };
+typedef struct {
+    int left, spare, beaten, fled, deducted, flags;
+    int seconds, steps;
+} PortExam;
+/* For each mark, the points out of 100 that the game shows, and what it adds to the rank, where 100 are one rank. */
+enum { PORT_EXAM_MARKS = 5 };
+typedef struct {
+    char what[56];
+    int points, worth;
+} PortExamMark;
+typedef struct {
+    PortExamMark marks[PORT_EXAM_MARKS]; /* in the order in which the game shows them, not in which it adds them */
+    int start, robot, gunblade, total;
+} PortExamReport;
+void port_exam_marks(const PortExam *exam, PortExamReport *report);
+/* Once for each picture of the field, with whether the room shows a message. NEW: the report is to be drawn. SHOWS: it is there, and no map. */
+enum { PORT_EXAM_NONE, PORT_EXAM_SHOWS, PORT_EXAM_NEW };
+int port_exam_field(int room, int result, int walks, int no_room, const PortExam *exam);
+/* Whether the exam is over for the game that is played, by how far its story is. When its values are no longer the exam's, exam
+ * becomes what was kept of them. */
+int port_exam_past(PortExam *exam, int story);
+/* In the main menu, the report takes the place of the menu's picture. */
+void port_report_open(const PortExam *exam);
+void port_report_close(void);
+int port_report_there(void);
+/* Whether what is in the layers has to be drawn again, since this was asked last. */
+int port_map_lost(void);
+
 /* The extras (port/runtime/extras.c), for their page in Config (port_extras.h). Whether it can be opened; the switches, by
  * number: a name, a line of help, and whether one is on; whether all are as in the original (0), as Enhanced has them (1) or
  * neither (-1); and that the page is left, so that the settings are written when they have changed. */
@@ -252,7 +284,7 @@ void port_extras_keep(void);
 int port_extras_asks(void);
 int port_extras_chosen(void);
 void port_extras_answer(int enhanced);
-/* A text of the port's in the game's code for letters: letters, spaces, commas and question marks. Returns to. */
+/* A text of the port's in the game's code for letters: letters, digits, spaces and , . ? : + -. Returns to. */
 unsigned char *port_letters(unsigned char *to, const char *from);
 unsigned char *port_place_name(int place);
 
