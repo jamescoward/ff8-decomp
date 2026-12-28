@@ -322,8 +322,8 @@ static s32 port_field_exam(s32 walks, s32 no_room) {
     s32 shows;
     port_exam_read(&exam);
     shows = port_exam_field(g_curFieldId, getOpenDialogScale(0) != 0, walks, no_room, &exam);
-    if (shows == PORT_EXAM_NEW) {
-        port_exam_draw(&exam);
+    if (shows != PORT_EXAM_NONE) {
+        port_exam_show(&exam, shows == PORT_EXAM_NEW);
     }
     return shows != PORT_EXAM_NONE;
 }

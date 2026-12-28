@@ -563,7 +563,8 @@ penalty where there are any, and the rank. The game's own page has only the poin
   console, or from before this was built, has no report.
 - "Exam report" on the Extras page switches it off. With one screen it isn't there.
 
-`port/runtime/exam.c` works out the marks and keeps them, and `port/include/port_exam.h` reads the game's variables and draws. The line `exam` in a
+`port/runtime/exam.c` works out the marks and keeps them, and `port/include/port_exam.h` reads the game's variables and draws, in four steps, one a
+picture. The line `exam` in a
 route compares the report with what the game's own result has in memory. Three fixtures begin at the result, after a good exam, a bad one and one
 without much regard for orders, and `seed_report.route` goes there from the save at the end of `tower.route`:
 

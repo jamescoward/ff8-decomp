@@ -51,9 +51,7 @@ static s32 port_exam_menu(s32 choosing, u16 *inputRepeat, u16 *inputNew) {
     s32 x, y;
     if (port_report_there()) {
         port_touch_claim();
-        if (port_map_lost()) {
-            port_exam_draw(&exam);
-        }
+        port_exam_show(&exam, port_map_lost());
         if (port_touch_picture(&x, &y) == PORT_TOUCH_TAP || (*inputNew & (PADRup | PADRdown | PADRleft | PADRright))) {
             sendSpuCommand(3);
             port_report_close();
@@ -66,7 +64,7 @@ static s32 port_exam_menu(s32 choosing, u16 *inputRepeat, u16 *inputNew) {
         if (port_exam_past(&exam, PORT_EXAM_WORD(256)) && ((*inputNew | port_touch_square(PORT_SQUARE_REPORT)) & PADRleft)) {
             sendSpuCommand(2);
             port_report_open(&exam);
-            port_exam_draw(&exam);
+            port_exam_show(&exam, 1);
             *inputRepeat = *inputNew = 0;
         }
     }
