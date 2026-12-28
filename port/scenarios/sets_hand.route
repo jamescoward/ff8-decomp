@@ -1,0 +1,9 @@
+# Junction sets against the same done by hand in the game's own menus: play.py --scenario port/scenarios/menus.txt
+# port/scenarios/sets_hand.route. The cases are in port/tools/play_sets.py.
+extras sets
+wait 60
+tap circle
+wait 150
+sets first
+sets awkward
+sets random 8 1

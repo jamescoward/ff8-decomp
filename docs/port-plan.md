@@ -590,7 +590,8 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    The numbers beside the junction menu came the same evening ("The junction menu" in `port/README.md`, and "The junction menu on two
    screens" below).
    The battle model followed on 27 December, above the status menu and the junk shop ("The battle model" in `port/README.md`).
-   The report on the SeeD exam came after it ("The report on the SeeD exam" there, and `docs/seed-exam.md`). The junction slots are next.
+   The report on the SeeD exam came after it ("The report on the SeeD exam" there, and `docs/seed-exam.md`), and the junction slots on
+   28 December ("Junction sets" there).
 2. **From NEW GAME to the end of the Dollet mission, at full speed and without a fault.** Track battles compares
    this stretch with the PS1, and also plays it in ways the routes don't: other doors, optional talks and card games,
    losing, saving and loading. Track speed keeps every room, battle and load in it inside its frame time,
@@ -1102,7 +1103,7 @@ then the port reads the discs as they are, which leaves fewer places for bugs.
 Step 2 is meant for the January demo if there is time, before the battle model below. Step 3 can wait.
 
 So far (26 December 2026): steps 1 and 2 are done, and of step 3 the sorted spells, with a switch on the Extras page, and what another
-stat would lose, which is red on the top screen ("The junction menu" in `port/README.md`). The junction slots are not begun.
+stat would lose, which is red on the top screen ("The junction menu" in `port/README.md`). The junction slots followed on 28 December (below).
 
 **Friendlier menus for touch** are parked (the owner, on 28 December 2026): the menus work with touch as they are, and most people will use the
 buttons.
@@ -1179,7 +1180,7 @@ bottom that would mean missing the action.
 
 **After the demo's features** (the owner, on 27 December 2026) the work goes in this order:
 
-1. The features already queued: the battle model, the report on the SeeD exam and the junction slots.
+1. The features already queued: the battle model, the report on the SeeD exam and the junction slots. All three are built (28 December 2026).
 2. A first test on the console, early, for real frame times and for faults that only show there. Then smoother battles, then widescreen battles.
 3. Every battle effect plays. Functions are matched as before, but one that won't match after a proper, short attempt gets C that
    behaves the same, and the run moves on. Runs finish whole effects, those met earliest in the story first.
@@ -1276,6 +1277,16 @@ spell on each stat, the commands and the abilities, and put them on any characte
 - Keep the slots outside the game's own save, so that saves still work in the original.
 - It suits the touch screen: the slots at the bottom, the stats before and after on top. It comes after the junction menu
   answers to touch.
+
+So far (28 December 2026): built, with eight of them, called sets on the screen since Slot is also a limit break ("Junction sets" in `port/README.md`). What was
+decided on the way:
+
+- A set also keeps how many there were of each spell, and tops the new character up to that. Whose spells may go is the player's choice each time: only those that nobody uses, anyone's, or
+  nobody's.
+- Everything goes through the game's own functions, and the preview is the real thing done and undone. So it can't show something else than what happens.
+- The sets belong to the console and not to a save. What a save lacks for a set is listed before the player confirms.
+- Late in the game everybody has 32 spells. Then the two change a whole place for another, as by hand in the magic menu. The spell that goes for it is the one
+  of which there are fewest, never one of the set, and the page names it.
 
 Also later (the owner's idea, 23 December 2026): **replacement textures**. The 3DS renderer already caches
 textures by a hash of their contents, so a pack could be looked up by that hash while playing, or built

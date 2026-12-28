@@ -467,6 +467,39 @@ is taken from another stat. The percentages show what they would become, as in t
 `junction N SEED` in a route changes N things at random by touch, and fails unless every number is what the upper screen said before, and in the end
 what the game has for the next battle.
 
+**Junction sets.** A set is what a member has junctioned: the Guardian Forces, the spell on each stat with how many there were of it, the
+commands and the abilities. There is room for eight, which any member can take later. Sets, beside Back at the top of the junction menu, or Y, which is
+Square and does nothing there in the original, opens the list. A on an empty place keeps the junctions of the member that the menu is about. A on a set
+opens its page:
+
+- **Put it on** has a line for each way that makes a difference: with spells that nobody else has on a stat, with all the spells the set needs, whoever uses
+  them, or with the member's own spells only. They bring each spell up to as many as there were when the set was kept. When the member has 32 other
+  spells already, the two change a whole place for another, as the magic menu does: what goes is the spell of which there are fewest among those that aren't in the set and that
+  the other hasn't got.
+- While the hand is at one of them, the upper screen has the member's numbers and spells now and then, in the menu's colours, and the page lists all else: who gives
+  which Guardian Force and how many of which spell, what the others lose by it, in junctions, abilities and numbers, and under "Not as it was kept" what is left
+  out and why. With one screen the member's nine stats are in that list too. Left and right, the arrows or a swipe turn its pages.
+- A asks once more, with the hand on No, and only Yes changes anything. Back always leaves everything as it was, to the last byte.
+- The other two lines keep the member's junctions in the place of the set, and clear it. Both ask first.
+
+What it does is done by the junction menu's and the magic menu's own functions, in an order in which a player could do it by hand, so it can't come to anything that
+the game itself wouldn't allow: no more than 100 of a spell and 32 kinds, only what the Guardian Forces have learned, and only members who are there. To show
+what would happen it does it, compares, and puts everything back.
+
+- **Left out, and said so:** a Guardian Force that this save hasn't got, or that is with a member who can't be asked now; a spell that nobody has, or that others use, or for
+  which there is no room among the member's 32 and nothing to change it for; a stat, a command or an ability that no Guardian Force of the set has learned in this save.
+- The sets are in `sets.txt` in the data folder (`port/runtime/junction_sets.c`), and never in a save. So saves still load on a PS1, and loading another save, or
+  starting a new game, changes nothing in the sets: all saves share the same eight.
+- "Junction sets" on the Extras page switches them off. The lesson about junctions doesn't have them.
+
+`port/include/port_junction_sets.h` does all this. `sets_touch.route` goes through the pages. `sets_hand.route` puts sets on in many cases, awkward ones and random ones, then goes back to the same
+start and does the same with the buttons in the game's own menus, and every byte of all eight characters has to be the same (`port/tools/play_sets.py`).
+
+```
+python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/sets_touch.route
+python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/sets_hand.route
+```
+
 **The battle model.** While the status menu is on the lower screen, the upper one has the character as a battle draws them, with the
 weapon and the clothes they have now, waiting as they do between two orders. Their name and the weapon's are above. At the junk shop it is the
 character that the hand is at, and then the same with each weapon in the list, before it is bought.
@@ -731,7 +764,7 @@ What each function of the game that this hooks into does, from its code, to be c
 What the port adds to the game can be switched off, on a second page of the game's own Config menu. L and R turn to it, or the two
 arrows beside Back, and L1 and R1 at the end of the help line show that it's there. In its first line, Original switches everything off, and
 Enhanced switches on what we suggest. Neither is lit when the switches below say something else. There is a switch each for
-autosaves, the map of a room and of the world, a room's exits on it, sorted spells in the junction menu, and the report on the SeeD exam. With Original the lower screen shows only the game's own menus and windows.
+autosaves, the map of a room and of the world, a room's exits on it, sorted spells in the junction menu, the report on the SeeD exam, and junction sets. With Original the lower screen shows only the game's own menus and windows.
 
 Touch itself, and which screen something is on, have no switch. What is only there so that the owner can choose between two ways
 is in the start menu.
@@ -1064,6 +1097,9 @@ autosave before that has to load. If the card is full, "Autosave failed" shows b
 adds, and Enhanced switches it on again. Is it clear that the page is there, and what each switch does? The choice has to be
 the same after the next start.
 
+**New: junction sets.** In test 7, open Junction and choose Squall. Touch Sets, or press Y, and keep his junctions in the first place. Go to another member with a swipe, touch
+Sets again and choose that set. Is it clear what would change, for them and for Squall? Say Yes, and look whether it is what the page said. Is there anything you missed before you said Yes?
+
 **New: the report on the SeeD exam.** Load the save from just before the exam's result, beside the lift on the second floor of the Garden, and walk to
 the other end of the hallway: the scenes there lead to the result, about a minute later. The lower screen then shows what was marked and what it did to the rank. Is it
 clear, and large enough to read? Does it stay long enough? Later it is in the main menu, behind Report or Y. Does the red stand out enough?
@@ -1106,8 +1142,8 @@ The page also says which build is on the console. B leaves the screen.
 
 **What changes on the card.** Only what a kit has, in the program's own folder: the program, `psxrel.bin`, `build.txt`, the two texts, the fixtures
 in `tests/` and the game's saves in slot 2 (`bu10`). A save there that isn't the same as the kit's goes to a new folder in `bu10 kept` first. The kit's
-`mac` folder is passed over, and a zip with any other file in it is refused. The saves in slot 1, `extras.txt`, `exam.txt`, `autosave/` and
-the discs are never written to.
+`mac` folder is passed over, and a zip with any other file in it is refused. The saves in slot 1, `extras.txt`, `exam.txt`, `sets.txt`,
+`autosave/` and the discs are never written to.
 
 **When something goes wrong.** Everything is written to `update/` first, read back and compared with the zip's sums, and the program has to
 carry the link id that its `psxrel.bin` is for. Until then the old program stays as it is, whether the Wi-Fi goes, the card is full or

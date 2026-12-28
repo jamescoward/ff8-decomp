@@ -161,7 +161,7 @@ int port_touch_sides(int buttons);
 /* The same where they bring another member of the party or another Guardian Force, as a swipe then does too. */
 int port_touch_members(int buttons);
 /* A screen would do that on Square: its button shows, beside Back. Returns PADRleft (Square) once after a tap on it, else 0. */
-enum { PORT_SQUARE_NOTHING, PORT_SQUARE_REMOVE, PORT_SQUARE_INFO, PORT_SQUARE_REPORT };
+enum { PORT_SQUARE_NOTHING, PORT_SQUARE_REMOVE, PORT_SQUARE_INFO, PORT_SQUARE_REPORT, PORT_SQUARE_SETS };
 int port_touch_square(int what);
 /* Whether Triangle comes from the Back button in this picture, for a screen that has another button for that. */
 int port_touch_went_back(void);
@@ -230,6 +230,20 @@ int port_touch_menu_button(void);
 extern int port_map_show_exits;
 /* The extra that puts the best spells for a stat first in the junction menu (port_junction.h). */
 extern int port_junction_sorted;
+/* The extra with sets of junctions to keep and put on anyone (port_junction_sets.h, port/runtime/junction_sets.c): the character's number,
+ * a bit for each Guardian Force, the commands and abilities, and the spell for each stat with how many there were of it. There are
+ * always PORT_SETS of them, in the data folder and never in a save. port_sets_write keeps what is in them now. */
+enum { PORT_SETS = 8, PORT_SET_SPELLS = 19 };
+typedef struct {
+    unsigned char used, character;
+    unsigned short gfs;
+    unsigned char commands[4], abilities[4]; /* the last command isn't used */
+    unsigned char spells[PORT_SET_SPELLS], counts[PORT_SET_SPELLS];
+} PortJunctionSet;
+extern int port_sets_on;
+PortJunctionSet *port_sets_kept(void);
+void port_sets_write(void);
+void port_set_clear(PortJunctionSet *set);
 
 /* The report on the SeeD exam (port_exam.h draws it, port/runtime/exam.c). What was marked, all from the scripts' variables:
  * seconds left when the party was back at the shore, seconds to spare in the Fire Cavern, enemies beaten and battles fled from in

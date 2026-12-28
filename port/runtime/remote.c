@@ -12,6 +12,7 @@
  *   sight            say "sight KIND STEADY", what can be touched in a battle (port_battle_sight, port_mem.h), and six
  *                    numbers for each area. KIND is -1 without a battle
  *   read ADDR LEN    say LEN bytes of the PS1's main RAM at ADDR, in hexadecimal on one line
+ *   write ADDR HEX   put these bytes there, two digits each and at most 20, for a test's own start (port/tools/play_sets.py)
  *   upper            the same for what a menu has on the upper screen beside its own picture on the lower one
  *   told             the numbers that this was drawn from (port_upper_tell, port_mem.h): "told" and then all of them
  *   exam             the same for the report on the SeeD exam (port_exam_told, runtime.h)
@@ -67,6 +68,17 @@ static void send_ram(unsigned int addr, unsigned int len) {
     link->send(text, n);
 }
 
+static int digit(char c) {
+    return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1;
+}
+
+static void write_ram(unsigned int addr, const char *hex) {
+    unsigned int at = addr & (PSX_RAM_SIZE - 1);
+    for (; digit(hex[0]) >= 0 && digit(hex[1]) >= 0 && at < PSX_RAM_SIZE; hex += 2) {
+        psx_ram[at++] = (unsigned char)(digit(hex[0]) << 4 | digit(hex[1]));
+    }
+}
+
 enum { DISPLAY, LOWER, UPPER };
 
 static void send_frame(int which) {
@@ -108,7 +120,7 @@ static void send_sight(void) {
 
 /* Does what it is told until a run. */
 static void take_orders(void) {
-    char line[64];
+    char line[64], hex[44];
     unsigned int a, b;
     int x, y;
     snprintf(line, sizeof line, "ok %u\n", port_script_vblank());
@@ -124,6 +136,8 @@ static void take_orders(void) {
             touch_y = y;
         } else if (sscanf(line, "read %x %u", &a, &b) == 2) {
             send_ram(a, b);
+        } else if (sscanf(line, "write %x %40s", &a, hex) == 2) {
+            write_ram(a, hex);
         } else if (port_strncmp(line, "extras ", 7) == 0) {
             if (port_extras_option(line + 7) != 0) {
                 port_fatal("remote: no such %s", line);

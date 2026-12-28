@@ -1,0 +1,90 @@
+# Junction sets by touch: play.py --scenario port/scenarios/menus.txt port/scenarios/sets_touch.route, also with --azahar. sets_hand.route
+# compares what they do with the same done by hand.
+extras sets,sorted
+wait 60
+tap circle
+wait 150
+# Squall takes the automatic choice for attacks, and his junctions go to the first place.
+touch 300 18
+wait 100
+touch 100 50
+wait 120
+touch 155 19
+wait 60
+touch 135 19
+wait 100
+touch sets
+wait 40
+hand 38 63
+frame sets-empty
+touch 80 70
+wait 40
+hand 38 63
+frame sets-kept
+upper sets-kept
+# Pages: a swipe, and an arrow back.
+touch 300 100 200 100
+wait 20
+frame sets-kept-2
+touch 162 208
+wait 20
+touch back
+wait 40
+hand 143 13
+member 0
+# Quistis: the set, each of its lines, and its pages.
+touch 200 170 100 170
+wait 60
+member 3
+touch sets
+wait 40
+touch 80 70
+wait 40
+hand 38 63
+frame sets-one
+upper sets-one
+touch 300 180 200 180
+wait 20
+frame sets-one-2
+# A tap on a line asks, with the hand on No. No, and Back, leave everything as it was.
+touch 100 70
+wait 40
+frame sets-ask
+touch 190 95
+wait 40
+hand 38 63
+touch back
+wait 40
+touch back
+wait 40
+hand 143 13
+upper sets-nothing
+touch sets
+wait 40
+touch 80 70
+wait 40
+touch 100 70
+wait 40
+touch 190 82
+wait 60
+hand 50 13
+upper sets-done
+frame sets-done
+# Squall has nothing now. Clearing the set.
+touch 100 170 200 170
+wait 60
+member 0
+upper sets-squall
+touch sets
+wait 40
+touch 80 83
+wait 40
+frame sets-second
+touch 80 70
+wait 40
+touch back
+wait 60
+touch back
+wait 60
+touch back
+wait 120

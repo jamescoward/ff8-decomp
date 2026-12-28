@@ -45,7 +45,7 @@ static int cards_turn, cards_waits, rules, place, button; /* in Triple Triad */
 
 int port_bottom_button_x(int button, int *width) {
     static const short place[PORT_BUTTON_COUNT][2] = {
-        {4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {4, 96}, {208, 52}, {108, 96}, {108, 96}, {108, 96}, {264, 52}};
+        {4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {4, 96}, {208, 52}, {108, 96}, {108, 96}, {108, 96}, {208, 52}, {264, 52}};
     *width = place[button][1];
     return place[button][0];
 }
@@ -60,6 +60,7 @@ static const PortStripButton strip_buttons[] = {
     {0, 160, 1, 44, 22, "", BRIGHT, 0},     {0, 264, 4, 52, 18, "Log", DARK, 0},
     {1, 4, 1, 96, 22, "Back", PRESSED, 1},  {1, 108, 1, 44, 22, "", PRESSED, 1},
     {1, 160, 1, 44, 22, "", PRESSED, 1},    {1, 264, 4, 52, 18, "Log", BRIGHT, 1},
+    {0, 208, 1, 52, 22, "Sets", BRIGHT, 0},  {1, 208, 1, 52, 22, "Sets", PRESSED, 1},
     {2, 108, 1, 96, 22, "Remove", BRIGHT, 0}, {3, 108, 1, 96, 22, "Remove", PRESSED, 1},
     {7, 4, 1, 96, 22, "Info", BRIGHT, 0},   {8, 4, 1, 96, 22, "Info", PRESSED, 1},
     {2, 264, 4, 52, 18, "Close", BRIGHT, 0}, {3, 264, 4, 52, 18, "Close", PRESSED, 1},
@@ -132,10 +133,11 @@ int port_button_shows(int button) {
     if (button == PORT_BUTTON_ESCAPE || port_bottom.results) {
         return 0;
     }
-    if (button == PORT_BUTTON_REMOVE || button == PORT_BUTTON_INFO || button == PORT_BUTTON_REPORT) {
+    if (button == PORT_BUTTON_REMOVE || button == PORT_BUTTON_INFO || button == PORT_BUTTON_REPORT || button == PORT_BUTTON_SETS) {
         return port_bottom.menu && !port_bottom.log &&
                port_bottom.square == (button == PORT_BUTTON_REMOVE ? PORT_SQUARE_REMOVE
                                       : button == PORT_BUTTON_INFO ? PORT_SQUARE_INFO
+                                      : button == PORT_BUTTON_SETS ? PORT_SQUARE_SETS
                                                                    : PORT_SQUARE_REPORT);
     }
     return port_bottom.menu && !port_bottom.log &&
@@ -167,7 +169,7 @@ static int can_swipe(void) {
 unsigned int port_touch_vblanks;
 
 void port_touch_vsync(int held, int x, int y) {
-    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Place", "Menu", "Escape", "Remove", "Info", "Report", "Log"};
+    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Place", "Menu", "Escape", "Remove", "Info", "Report", "Sets", "Log"};
     int target;
     port_touch_vblanks++;
     if (!port_touch_on) {
@@ -212,7 +214,8 @@ void port_touch_vsync(int held, int x, int y) {
             side = 0x0004; /* L1 */
         } else if (began == BUTTONS + PORT_BUTTON_R) {
             side = 0x0008; /* R1 */
-        } else if (began == BUTTONS + PORT_BUTTON_REMOVE || began == BUTTONS + PORT_BUTTON_INFO || began == BUTTONS + PORT_BUTTON_REPORT) {
+        } else if (began == BUTTONS + PORT_BUTTON_REMOVE || began == BUTTONS + PORT_BUTTON_INFO || began == BUTTONS + PORT_BUTTON_REPORT ||
+                   began == BUTTONS + PORT_BUTTON_SETS) {
             square = port_bottom.square;
         } else if (began == BUTTONS + PORT_BUTTON_RULES) {
             rules = 0x0020; /* Circle */
