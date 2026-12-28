@@ -413,6 +413,9 @@ at ("The junction menu" in [port/README.md](../port/README.md)). What came out o
 - The menu had to be asked for all 32 spells to sort them. That is only done when the stat changes, and has a switch, since the list looks different.
 - The lesson about junctions plays recorded buttons, so its list is never sorted.
 
+Junction sets (28 December 2026) came to that menu: a set of a character's junctions is kept, and put on anyone, after a page with all that would change ("Junction sets" in
+[port/README.md](../port/README.md)). Its button is beside the arrows, and Y does the same.
+
 Still to come from step 5: the choices in a talk as buttons, and the log of what was said.
 
 Still open: **is the squeezed menu text good enough?** Only the prototype on the owner's console can answer this.

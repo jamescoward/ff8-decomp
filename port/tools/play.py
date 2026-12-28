@@ -42,6 +42,9 @@ The lines:
     model [CHARACTER WEAPON]
                         fail unless the upper screen shows that character's battle model with that weapon, by the game's numbers,
                         drawn and moving. Alone, print which it is
+    sets first|awkward|random N [SEED]
+                        from the main menu, keep the junctions of a member and put them on another, in many cases, and do each by
+                        hand in the game's own menus too: every byte of the characters must be the same (play_sets.py)
     member CHARACTER    fail unless the upper screen shows that character's numbers beside the junction menu
     exam [none]         fail unless the lower screen shows the report on the SeeD exam, and it says what the game's own result
                         did: each mark, what it added, and the rank. In the room of the result the game still has all that.
@@ -406,6 +409,9 @@ class Game:
     def start_host(self, args):
         for card in ("bu00", "bu10"):
             shutil.rmtree(os.path.join(self.out, card), ignore_errors=True)
+        for name in ("sets.txt", "sets.new"):
+            if os.path.exists(os.path.join(self.out, name)):
+                os.remove(os.path.join(self.out, name))
         if args.card:
             shutil.copytree(args.card, os.path.join(self.out, "bu00"))
         self.start_autosaves(args, self.out)
@@ -2030,10 +2036,13 @@ def do(game, line):
     elif name == "touch":
         game.touch(*({"back": [(50, 228)], "menu": [(50, 228)], "log": [(322, 228)], "l": [(156, 228)], "r": [(219, 228)],
                       "rules": [(187, 228)], "remove": [(187, 228)], "info": [(187, 228)],
-                      "report": [(187, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
+                      "report": [(187, 228)], "sets": [(280, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
     elif name == "junction":
         game.members = 3
         JunctionPlayer(game, n[1] if len(n) > 1 else 1).play(n[0])
+    elif name == "sets":
+        import play_sets
+        play_sets.play(game, words, Stop)
     elif name == "exam":
         check_exam(game, words)
     elif name == "member":

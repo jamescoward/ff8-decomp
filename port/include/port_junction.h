@@ -41,29 +41,42 @@ typedef struct {
 /* The junctions that g_battleChars was worked out with. */
 static struct {
     s32 character;
-    u8 junctions[JUNCTION_COUNT];
+    u8 junctions[JUNCTION_COUNT], counts[JUNCTION_COUNT]; /* and how many there were of each spell */
 } port_jnc_then = {-1};
+static const JunctionGfEntry *port_jnc_with; /* what the Guardian Forces of a set open, while one is tried (port_junction_sets.h) */
+
+/* Where the sets of junctions are (port_junction_sets.h), for tests: PORT_SETS_LIST and so on, the row, the line, how many lines there are, the
+ * page, how many pages, how many notes, and what each line does. */
+static s32 port_jnc_sets[12];
 
 /* previewJunctionChange and snapshotJunctionPreview have just worked the numbers out, with what is junctioned at this moment. */
 static void port_junction_worked_out(s32 character) {
-    s32 i;
+    const CharacterData *c = &g_gameState.chars[character];
+    s32 i, j;
     port_jnc_then.character = character;
     for (i = 0; i < JUNCTION_COUNT; i++) {
-        port_jnc_then.junctions[i] = g_gameState.chars[character].junctions[i];
+        port_jnc_then.junctions[i] = c->junctions[i];
+        port_jnc_then.counts[i] = 0;
+        for (j = 0; j < MAGIC_SLOT_COUNT; j++) {
+            if (c->junctions[i] && c->magic[j].magicId == c->junctions[i]) {
+                port_jnc_then.counts[i] = c->magic[j].quantity;
+            }
+        }
     }
 }
 
+/* One of the stats, as the menu shows it. */
+static s32 port_junction_stat(const BattleCharData *c, s32 i) {
+    const u8 *at = (const u8 *)c + D_801EEAD4[i].statOffset;
+    const s32 value = i ? *at : *(const u16 *)at;
+    return D_801EEAD4[i].flags & 0x40 ? func_801F7BAC(value) : value;
+}
+
 static void port_junction_spell(PortJncSpell *out, s32 character, s32 slot, s32 open) {
-    const CharacterData *c = &g_gameState.chars[character];
-    s32 i;
     out->open = open;
-    out->spell = open == PORT_JNC_OPEN ? c->junctions[slot] : 0;
+    out->spell = open == PORT_JNC_OPEN ? g_gameState.chars[character].junctions[slot] : 0;
     out->next = port_jnc_then.character == character ? port_jnc_then.junctions[slot] : out->spell;
-    for (i = 0; i < MAGIC_SLOT_COUNT; i++) {
-        if (out->next && c->magic[i].magicId == out->next) {
-            out->count = c->magic[i].quantity;
-        }
-    }
+    out->count = port_jnc_then.counts[slot];
 }
 
 /* What the menu shows, and what its own functions do for it: renderJunctionSlotDetail, renderElemJunctionPanel,
@@ -72,7 +85,7 @@ static void port_junction_now(PortJunctionShown *out, const JunctionMenuCtx *ctx
     const u8 *now = (const u8 *)&g_junctionPreview, *then = (const u8 *)&g_battleChars;
     const BattleCharData *next = &g_battleChars.chars[0];
     const s32 who = ctx->charIdx, pointed = ctx->unk42 == 4 && ctx->statScale > 0 && ctx->statSlot >= 0 && ctx->statSlot < ctx->discCount;
-    const JunctionGfEntry *gf = pointed ? &g_junctionGfTable[D_801EEDE0[ctx->statSlot]] : &D_801EEDD0;
+    const JunctionGfEntry *gf = port_jnc_with ? port_jnc_with : pointed ? &g_junctionGfTable[D_801EEDE0[ctx->statSlot]] : &D_801EEDD0;
     const JunctionMenuEntry *has = &g_junctionChars[who];
     const s32 elements = has->availFlags & 0x6800 ? has->abilityCount[1] : 0, statuses = has->availFlags & 0x19000 ? has->abilityCount[0] : 0;
     const s32 gf_elements = gf->abilityFlags & 0x6800 ? gf->ablSlotCount : 0, gf_statuses = gf->abilityFlags & 0x19000 ? gf->cmdSlotCount : 0;
@@ -82,15 +95,9 @@ static void port_junction_now(PortJunctionShown *out, const JunctionMenuCtx *ctx
     out->level = g_junctionPreview.currentLevel;
     out->hp = has->currentHp;
     for (i = 0; i < PORT_JNC_STATS; i++) {
-        const JunctionSlotDetail *d = &D_801EEAD4[i];
-        PortJncPair *p = &out->stats[i];
-        p->now = i ? now[d->statOffset] : *(const u16 *)&now[d->statOffset];
-        p->then = i ? then[d->statOffset] : *(const u16 *)&then[d->statOffset];
-        if (d->flags & 0x40) {
-            p->now = func_801F7BAC(p->now);
-            p->then = func_801F7BAC(p->then);
-        }
-        port_junction_spell(spell++, who, d->junctionSlot, checkJunctionCompat(has->availFlags, gf->abilityFlags, 1 << i));
+        out->stats[i].now = port_junction_stat(&g_junctionPreview, i);
+        out->stats[i].then = port_junction_stat(next, i);
+        port_junction_spell(spell++, who, D_801EEAD4[i].junctionSlot, checkJunctionCompat(has->availFlags, gf->abilityFlags, 1 << i));
     }
     port_junction_spell(spell++, who, JUNCTION_ATK_ELEM, checkJunctionCompat(has->availFlags, gf->abilityFlags, JNC_AVAIL_ELEM_ATK));
     for (i = 0; i < 4; i++) {
@@ -482,7 +489,7 @@ static void port_junction_draw(const JunctionMenuCtx *ctx) {
     static const PortJunctionShown nothing;
     static struct {
         PortJunctionShown shown;
-        s32 state, stat, spell, gf, page, order[MAGIC_SLOT_COUNT]; /* where the hand is, for tests */
+        s32 state, stat, spell, gf, page, order[MAGIC_SLOT_COUNT], sets[12]; /* where the hand is, for tests */
     } told;
     PortJunctionShown now = nothing;
     s32 i;
@@ -498,6 +505,9 @@ static void port_junction_draw(const JunctionMenuCtx *ctx) {
     told.page = ctx->unk44;
     for (i = 0; i < MAGIC_SLOT_COUNT; i++) {
         told.order[i] = port_junction_at(i);
+    }
+    for (i = 0; i < 12; i++) {
+        told.sets[i] = port_jnc_sets[i];
     }
     port_upper_tell((const int *)&told, sizeof told / 4);
     if (!port_upper_show()) {

@@ -318,7 +318,10 @@ src/menu/menujnc2/menujnc2.c |             ctx->itemPtr = getAbilityNamePtr(ctx-
 # A tap anywhere closes the window with what a Guardian Force has learned.
 src/menu/menujnc2/menujnc2.c |             ctx->unk64 += 0xAA;\n |             ctx->unk64 += 0xAA;\n            inputNew += port_junction_tapped(inputNew);\n | 1
 # The upper screen beside the junction menu: what is shown there, when it is drawn, and when the game has worked its numbers out.
-src/menu/menujnc2/menujnc2.c | #include "render.h"\n\n | #include "render.h"\n#include "port_junction.h"\n\n | 1
+src/menu/menujnc2/menujnc2.c | #include "render.h"\n\n | #include "render.h"\n#include "port_junction_sets.h"\n\n | 1
+# Sets of junctions to keep, in the place of the menu while their list is open (port/include/port_junction_sets.h).
+src/menu/menujnc2/menujnc2.c |     statePtr = &ctx->state;\n    state = ctx->state;\n\ndispatch:\n |     if (port_sets_update(ctx, inputRepeat, inputNew)) {\n        return;\n    }\n    statePtr = &ctx->state;\n    state = ctx->state;\n\ndispatch:\n | 1
+src/menu/menujnc2/menujnc2.c |     showGf = 0;\n    dl = renderStatDeltaBarExt(ctx, |     if (port_sets.state != PORT_SETS_CLOSED) {\n        cursorY = port_sets_draw(ctx, renderCtx, cursorY);\n        func_801F1B10();\n        storeGpuPacket(dl);\n        return cursorY;\n    }\n    showGf = 0;\n    dl = renderStatDeltaBarExt(ctx, | 1
 src/menu/menujnc2/menujnc2.c |     setMenuBrightness(ctx->unk3A);\n |     setMenuBrightness(ctx->unk3A);\n    port_junction_draw(ctx);\n | 1
 src/menu/menujnc2/menujnc2.c |     CopyBytes((u8 *)&g_battleChars, (u8 *)&g_junctionPreview, sizeof(BattleCharData));\n |     CopyBytes((u8 *)&g_battleChars, (u8 *)&g_junctionPreview, sizeof(BattleCharData));\n    port_junction_worked_out(charIdx);\n | 1
 src/menu/menujnc2/menujnc2.c |     syncCharacterHp(charIdx);\n    func_801F5190(charIdx);\n |     syncCharacterHp(charIdx);\n    func_801F5190(charIdx);\n    port_junction_worked_out(charIdx);\n | 1

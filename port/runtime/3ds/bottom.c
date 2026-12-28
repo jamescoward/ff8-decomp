@@ -124,6 +124,9 @@ static void draw_strip(void) {
         if (port_button_shows(PORT_BUTTON_REPORT)) {
             draw_button(PORT_BUTTON_REPORT, "Report", 1);
         }
+        if (port_button_shows(PORT_BUTTON_SETS)) {
+            draw_button(PORT_BUTTON_SETS, "Sets", 1);
+        }
         if (port_bottom.rules) {
             draw_button(PORT_BUTTON_RULES, "Rules", 2);
         }
