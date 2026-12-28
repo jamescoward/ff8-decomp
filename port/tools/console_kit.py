@@ -109,6 +109,8 @@ def pack(args):
     }
     tests = os.path.join(ROOT, "port", "scenarios", "console")
     for name in sorted(os.listdir(tests)):
+        if not re.fullmatch(r"\d[A-Za-z0-9 ()-]*\.txt", name):
+            sys.exit("%s: \"Update from a phone\" refuses a kit with such a name (port/runtime/3ds/kit.c)" % name)
         files["tests/" + name] = open(os.path.join(tests, name), "rb").read()
     for name, data, _ in saves:
         files["bu10/" + name] = data
