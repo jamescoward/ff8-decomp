@@ -83,6 +83,9 @@ static void effectEmitterSpawn(EffectEmitter *emitter, EffectPoseStep *step, s32
             if (s->angle.vy != 0) {
                 effectMatrixRotY(&s->m, s->angle.vy);
             }
+#if EFFECT_LIST_SCALE
+            ScaleMatrix(&s->m, (VECTOR *)&g_effectDrawList->unk214); // the three scales are the start of a VECTOR
+#endif
             if (step->unk033 == 0) {
                 s->speedX = step->unk0CC[s->frame];
                 s->speedY = step->unk0D0[s->frame];
@@ -128,6 +131,9 @@ static void effectEmitterSpawn(EffectEmitter *emitter, EffectPoseStep *step, s32
             if (s->angle.vy != 0) {
                 effectMatrixRotY(&s->m, s->angle.vy);
             }
+#if EFFECT_LIST_SCALE
+            ScaleMatrix(&s->m, (VECTOR *)&g_effectDrawList->unk214); // the three scales are the start of a VECTOR
+#endif
             if (step->unk033 == 0) {
                 s->speedX = step->unk0CC[s->frame];
                 s->speedY = step->unk0D0[s->frame];
@@ -290,6 +296,9 @@ void effectEmitterOnStrand(EffectEmitter *emitter) {
     offset.vy = step->offsetY / 0x10000;
     offset.vz = step->offsetZ / 0x10000;
     m = emitter->mtx;
+#if EFFECT_LIST_SCALE
+    ScaleMatrix(&m, (VECTOR *)&g_effectDrawList->unk214); // the three scales are the start of a VECTOR
+#endif
     gte_SetRotMatrix(&m);
     gte_ldv0(&offset);
     gte_mvmva(1, 0, 0, 3, 0);

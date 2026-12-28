@@ -42,6 +42,9 @@ void effectDrawScriptStart(EffectDrawScript *script) {
             script->animSet->anims[script->anim].parts[i].half[0].unk0;
     }
     g_effectDrawList->span = script->unk29E;
+#if EFFECT_LIST_SCALE
+    g_effectDrawList->unk214 = g_effectDrawList->unk218 = g_effectDrawList->unk21C = ONE;
+#endif
     effectTrailAim();
     if (g_effectDrawList->unk024 == 4) {
         effectTrailPush(script);

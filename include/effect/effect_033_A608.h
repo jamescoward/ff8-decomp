@@ -17,9 +17,6 @@ extern func_800B2A84_List D_801DCC34;
 
 extern u8 D_801AB2FC[];
 
-extern u16 D_801DCC54;
-extern u16 D_801DCC56;
-extern MATRIX *D_801DC99C;
 extern func_800B2A84_List D_801DF6F4;
 
 extern SVECTOR D_801DD6D4[];

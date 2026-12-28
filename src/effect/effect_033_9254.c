@@ -1,14 +1,13 @@
 /**
- * @file effect_033_8DDC.c
+ * @file effect_033_9254.c
  * @brief Shell
  */
 #include "common.h"
-#include "effect/effect_033_8DDC.h"
+#include "effect/effect_033_9254.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
 #include "effect/lib/particle.h"
-
-void func_801A8DDC(EffectDrawScript *script);
+#include "effect/lib/drawscript.h"
 
 #define EFFECT_TINT_MAX 0x400
 
@@ -31,14 +30,6 @@ void func_801A9424(EffectEntity *entity);
 void func_801A93C8(EffectEntity *entity);
 
 void func_801A93B0(EffectEntity *entity);
-
-s32 func_801A9098(EffectEntity *entity);
-
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_8DDC", func_801A8DDC);
-
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_8DDC", func_801A9098);
-
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_8DDC", func_801A91C0);
 
 static void func_801A9254(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
@@ -132,14 +123,14 @@ void func_801A94CC(EffectEntity *entity) {
     EffectDrawScript *script = (EffectDrawScript *)entity;
 
     if (entity->unk024 >= script->stopFrame) {
-        func_801A8DDC(script);
-        func_801A9098(entity);
+        effectDrawScriptStart(script);
+        effectDrawScriptRun(script);
         entity->pc++;
     }
 }
 
 static void func_801A9528(EffectEntity *entity) {
-    if (func_801A9098(entity) != 0) {
+    if (effectDrawScriptRun((EffectDrawScript *)entity) != 0) {
         entity->flags |= EFFECT_FLAG_STOP;
         entity->pc++;
     }
