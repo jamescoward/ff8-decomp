@@ -452,3 +452,7 @@ src/effect/effect_234.c | INCLUDE_ASM("asm/ovl/effect_234/nonmatchings/effect_23
 # Sleep. The original gives the GTE the address of pos.pad where it means its value. The function always runs at the
 # same depth of the PS1's stack, so the weight is always the low half of 0x801FFE5E.
 src/effect/effect_145.c | gte_lddp(&pos.pad); | gte_lddp(-418); | 1
+# A piece of music that comes to its end during a fade leaves the count of the fade's steps standing, and a script's MUSICVOLSYNC
+# waits for that count for ever. The fanfare after a battle is short and is faded out over 60 steps when the room has no music
+# of its own. In the port the next room is there before the fade is over, so the missile base's yard (room 776) never got past its film.
+src/snd_track.c | g_sndSeqState->unk5E = 0;\n            g_sndSeqState->unk00 = 0; | g_sndSeqState->unk5E = 0;\n            g_sndSeqState->unk58 = 0;\n            g_sndSeqState->unk00 = 0; | 1
