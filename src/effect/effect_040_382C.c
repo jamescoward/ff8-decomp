@@ -100,6 +100,8 @@ void func_801A621C(EffectEntity *entity);
 
 static void func_801A6208(EffectEntity *entity);
 
+static void func_801A764C(EffectEntity *entity);
+
 void func_801A5B68(EffectEntity *entity);
 
 void func_801A5AB0(EffectEntity *entity);
@@ -182,6 +184,15 @@ typedef struct {
     /** 0x64 */ s16 unk64;
 } func_801A4FF0_arg0;
 
+// EffectEntity has an SVECTOR at 0x30 and a sprite pointer at 0x70, while this task keeps a VECTOR at 0x30 and a halfword at 0x70.
+typedef struct {
+    /** 0x00 */ u8 pad000[0x30];
+    /** 0x30 */ VECTOR unk30;
+    /** 0x40 */ SVECTOR unk40;
+    /** 0x48 */ u8 pad048[0x70 - 0x48];
+    /** 0x70 */ s16 unk70;
+} func_801A764C_arg0;
+
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
     /** 0x08 */ SVECTOR unk8;
@@ -220,6 +231,7 @@ typedef struct {
 } D_801D62B8_Struct;
 
 extern D_801AA320_Struct *D_801AA320;
+extern BattleEffectSlot *D_801DE3B4;
 extern D_801D62B8_Struct D_801D62B8[];
 
 s16 func_801A3940(u8 arg0);
@@ -792,7 +804,20 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A70A8);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A752C);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A764C);
+static void func_801A764C(EffectEntity *entity) {
+    func_801A764C_arg0 *arg0 = (func_801A764C_arg0 *)entity;
+    // The copy spans unkC, facing, unk10 and pad12 as one SVECTOR; the shared slot has four fields there.
+    SVECTOR *angles = (SVECTOR *)&D_801DE3B4->unkC;
+
+    arg0->unk70 = 0;
+    *angles = D_801AA320->unk20;
+    arg0->unk30.vx = 0x1000;
+    arg0->unk30.vy = 0x1000;
+    arg0->unk30.vz = 0x1000;
+    arg0->unk40.vx = 0;
+    arg0->unk40.vy = 0;
+    arg0->unk40.vz = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A76A0);
 
