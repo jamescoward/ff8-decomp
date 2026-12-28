@@ -24,6 +24,8 @@ extern BattleSpriteAnim D_801ABAEC;
 
 extern BattleSpriteAnim D_801ACD0C;
 
+extern BattleSpriteAnim D_801ABB4C;
+
 extern u16 D_801D7068[];
 
 extern u8 D_801D71A8[];
@@ -400,7 +402,18 @@ void func_801A50EC(void) {
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A50F4);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A51A8);
+void func_801A51A8(EffectEntity *entity) {
+    func_801A4FF0_arg0 *arg0 = (func_801A4FF0_arg0 *)entity;
+
+    arg0->pos.vx = -0x88;
+    arg0->pos.vy = -0x3C;
+    arg0->pos.vz = 0x240;
+    arg0->unk30.vx = 0x1000;
+    arg0->unk30.vy = 0x1000;
+    arg0->unk30.vz = 0x1000;
+    arg0->unk4C = &D_801ABB4C;
+    arg0->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A51EC);
 
