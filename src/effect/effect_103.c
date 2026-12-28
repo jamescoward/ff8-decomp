@@ -50,6 +50,13 @@ typedef struct {
     /** 0x0C */ func_801A0100_block *unkC;
 } func_801A0100_arg0;
 
+/* Same cursor as func_801A0020_arg0, but these entries are 0x14 bytes long. */
+typedef struct {
+    /** 0x00 */ u8 pad000[0xC];
+    /** 0x0C */ func_801A0100_block *unkC;
+    /** 0x10 */ func_801A0100_block *unk10;
+} func_801A0080_arg0;
+
 typedef struct {
     /** 0x00 */ u8 pad0[0x24];
 } func_801A0834_entry; /* 0x24 */
@@ -79,7 +86,12 @@ static void *func_801A0020(func_801A0020_arg0 *arg0, u32 *arg1, s32 arg2, void *
 
 INCLUDE_ASM("asm/ovl/effect_103/nonmatchings/effect_103", func_801A0050);
 
-INCLUDE_ASM("asm/ovl/effect_103/nonmatchings/effect_103", func_801A0080);
+static void *func_801A0080(func_801A0080_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    // The next block starts where the entries of this one end.
+    arg0->unkC = (func_801A0100_block *)&arg0->unkC->unk4[arg0->unkC->unk0];
+    arg0->unk10 = (func_801A0100_block *)&arg0->unk10->unk4[arg0->unk10->unk0];
+    return arg3;
+}
 
 static void *func_801A00D0(func_801A00D0_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     // The next block starts where the entries of this one end.
