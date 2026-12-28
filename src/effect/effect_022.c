@@ -576,7 +576,22 @@ INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A81E0);
 
 INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A8210);
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A824C);
+void func_801A824C(EffectEntity *arg0) {
+    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    arg0->pos.vx -= 0x80;
+    if (arg0->pos.vx <= 0) {
+        arg0->pos.vx = 0;
+        arg0->flags |= EFFECT_FLAG_STOP;
+        arg0->pc++;
+    }
+    for (i = 0; i < 4; i++) {
+        tint->level = arg0->pos.vx;
+        tint++;
+    }
+}
 
 static void func_801A82A8(EffectEntity *arg0) {
 }
