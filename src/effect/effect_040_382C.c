@@ -174,6 +174,8 @@ s32 func_801A5B70(EffectEntity *entity);
 
 s32 func_801A964C(EffectEntity *entity);
 
+s32 func_801A4EFC(EffectEntity *arg0);
+
 s32 func_801A5424(EffectEntity *arg0);
 
 u8 *func_801A99B4(s32 arg0);
@@ -262,6 +264,13 @@ typedef struct {
     /** 0x64 */ u16 unk064;
     /** 0x66 */ s16 unk066;
 } func_801A5820_arg0;
+
+// The spawned script uses 0x60 and 0x62 as halfwords where EffectEntity has a byte array.
+typedef struct {
+    /** 0x00 */ u8 pad000[0x60];
+    /** 0x60 */ s16 unk060;
+    /** 0x62 */ s16 unk062;
+} func_801A5034_arg0;
 
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
@@ -584,7 +593,17 @@ void func_801A4FF0(EffectEntity *entity) {
     arg0->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5034);
+void func_801A5034(EffectEntity *arg0) {
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        func_801A5034_arg0 *task = effectSpawnTask(&D_801DE358, func_801A4EFC, 0x6C, arg0);
+
+        task->unk062 = i;
+        task->unk060 = 0;
+    }
+    arg0->pc++;
+}
 
 void func_801A50B8(EffectEntity *arg0) {
     if (D_801DAC1E == 1) {
