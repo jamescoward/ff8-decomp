@@ -145,8 +145,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   can also start from a save on the world map: `--card DIR port/scenarios/load.route port/scenarios/firecavern.route`.
   `exam.route`, `dollet.route`, `tower.route`, `seed.route`, `training.route`, `timber.route`, `dream.route`,
   `president.route`, `broadcast.route`, `mine.route`, `galbadia.route`, `deling.route`, `caraway.route` and
-  `parade.route` follow, to the end of disc 1 (`docs/port-plan.md`, Phase E item 5), and `winhill.route` begins disc 2.
-  It needs both discs: `--disc DISC1.cue --disc DISC2.cue`. From `tower.route` on, each
+  `parade.route` follow, to the end of disc 1 (`docs/port-plan.md`, Phase E item 5), and `winhill.route`,
+  `prison.route` and `escape.route` begin disc 2. They need both discs: `--disc DISC1.cue --disc DISC2.cue`. From `tower.route` on, each
   starts from the save that the one before it ends with, so it can also start with `--card` and `load.route`.
   `python3 port/tools/field_script.py 726` prints a room's script, with its exits and texts: which doors and people a route has
   to use, and what the story waits for. With `--disc DISC2.cue` before the number, a room of another disc.
