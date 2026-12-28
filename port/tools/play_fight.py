@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Battles for play.py's "boss" line: with the d-pad and Cross, and with a plan.
+
+Whoever is ready revives the others with items first, then takes a limit break when there is one, softens and heals, draws magic
+to stock when asked to, calls the Guardian Force, and attacks when there is nothing better. It reads whose turn it is, the lists
+and HP as play_battle.py does.
+"""
+import play_battle as by_touch
+
+DOWN, LEFT, RIGHT, UP, CROSS, TRIANGLE, CIRCLE = 0x4000, 0x8000, 0x2000, 0x1000, 0x40, 0x10, 0x20
+LIST_KIND = 0x801032C6  # D_801032A0.unk26: magic, Guardian Forces or items, each with a place of its own for the hand
+CHOSEN = 0x80103254  # D_80103248[0].unk0C, a bit for each target the hand is on
+PHOENIX_DOWN = 7
+STONE, SOFTENERS = 4, (12, 16, 17)  # in the status, and Soft, Remedy and Remedy+
+CURES = [(1, 200), (2, 400), (3, 1000), (4, 2000), (5, 9999), (9, 9999)]  # Potion to X-Potion and Elixir, by number, and HP
+STRENGTH = 0x8007901C + 0x18  # g_magicJunctionData[].statJunction[1], 60 bytes for each spell: how strong it makes an attack
+CRISIS = 0.25  # of all HP, below which the game gives limit breaks
+WEAK = 0.55  # of all HP, below which somebody is healed
+UNUSABLE = 2  # in the last byte of an argument
+
+
+class Fighter(by_touch.Battle):
+    def __init__(self, game, stop, draws=0):
+        super().__init__(game, stop, photos=False)
+        self.draws, self.drawn, self.wish = draws, 0, None
+        self.rolls = 0  # for a limit break
+        self.spells, self.row_drawn = {}, None  # the spell in each row of the enemy's, as far as drawn
+
+    # The windows are the same, but the hand goes there
+
+    def choose(self, s, which=None, what=by_touch.ROW):
+        area = self.row(s, which, what)
+        self.press(area[1], by_touch.CURSORS[s.kind])
+
+    def press(self, which, cursor):
+        if cursor == by_touch.CURSORS[by_touch.LIST]:
+            cursor += self.game.read(LIST_KIND, "B")[0]
+            for _ in range(16):  # the lower screen shows two pages, and the hand is on one
+                if self.game.read(cursor, "B")[0] // 4 == which // 4:
+                    break
+                self.button(RIGHT)
+                self.game.hold(0, 8)
+        for _ in range(8):
+            if self.game.read(cursor, "B")[0] == which:
+                break
+            self.button(DOWN)
+            self.game.hold(0, 4)
+        else:  # the window has just changed: somebody was knocked out
+            raise by_touch.Closed
+        self.button(CROSS)
+
+    def await_(self, *kinds, vblanks=600):
+        try:
+            return super().await_(*kinds, vblanks=vblanks)
+        except self.stop:
+            if self.fighting() and self.sight().kind == by_touch.COMMANDS:
+                raise by_touch.Closed  # the press came while the window changed
+            raise
+
+    def tap(self, x, y, vblanks=4):
+        self.button(TRIANGLE if (x, y) == by_touch.BACK else CROSS)
+
+    def target(self, member=None):
+        """Take the target the hand starts on, or that member of the party."""
+        self.await_(by_touch.TARGETS)
+        if member is not None:
+            for button in (DOWN, DOWN, UP, UP, RIGHT, UP, DOWN, DOWN, LEFT, UP, DOWN, DOWN):
+                if self.game.read(CHOSEN, "H")[0] == 1 << member:
+                    break
+                self.button(button)
+                self.game.hold(0, 6)
+            else:
+                self.tap(*by_touch.BACK)
+                raise by_touch.Closed
+        self.button(CROSS)
+        return member
+
+    def from_list(self, arguments, usable=lambda a: True):
+        s = self.await_(by_touch.LIST)
+        for _ in range(9):
+            rows = [a for a in s.rows() if not arguments[a[1]][4] & UNUSABLE and usable(arguments[a[1]])]
+            if rows:
+                self.choose(s, rows[0][1])
+                return arguments[rows[0][1]][0]
+            self.button(RIGHT)
+            s = self.await_(by_touch.LIST)
+        self.tap(*by_touch.BACK)
+        raise by_touch.Closed
+
+    def item(self, s, who, row, _):
+        self.choose(s, row)
+        stock = self.game.read(by_touch.ITEM_LIST, "160B")
+        item, member = self.wish
+        self.from_list([stock[i:i + 5] for i in range(0, 160, 5)], lambda a: a[0] == item)
+        return self.target(member), 4, item
+
+    def draw(self, s, who, row, _):
+        self.choose(s, row)
+        self.target()
+        s = self.await_(by_touch.SPELLS, by_touch.NOTICE)
+        if s.kind == by_touch.NOTICE:  # the enemy has nothing
+            self.draws = 0
+            self.button(CROSS)
+            self.await_(by_touch.TARGETS)
+            self.tap(*by_touch.BACK)
+            return None
+        # Each once, and then the one that is best for Str
+        rows = [a[1] for a in s.rows()]
+        self.row_drawn = min(rows, key=lambda r: (r in self.spells, -self.strength(self.spells.get(r, 0))))
+        self.choose(s, self.row_drawn)
+        s = self.await_(by_touch.STOCK)
+        self.choose(s, 0)
+        self.drawn += 1
+        return None, 6, None
+
+    def limit(self, s, who):
+        """The limit break shows in place of the first command while the d-pad is held to the right."""
+        self.game.hold(RIGHT, 16)
+        self.game.hold(RIGHT | CROSS, 4)
+        self.game.hold(0, 4)
+        s = self.await_(by_touch.TARGETS, by_touch.LIST, by_touch.SLOTS, by_touch.NOTHING)
+        if s.kind == by_touch.LIST:
+            if not s.rows():
+                self.button(TRIANGLE)
+                return None
+            self.choose(s, s.rows()[0][1])
+            s = self.await_(by_touch.TARGETS, by_touch.NOTHING)
+        if s.kind == by_touch.SLOTS:  # the second row casts what came up
+            self.button(DOWN)
+            self.game.hold(0, 8)
+            self.button(CROSS)
+        if s.kind == by_touch.TARGETS:
+            self.target()
+        return None, self.commands(who)[4][0], None
+
+    def strength(self, spell):
+        return self.game.read(STRENGTH + spell * 60, "B")[0]
+
+    def try_to_give(self, order):
+        self.row_drawn, who = None, self.who()
+        done = super().try_to_give(order)
+        if done and self.row_drawn is not None and self.order(who)[1] == 6:
+            self.spells[self.row_drawn] = self.order(who)[2]
+        return done
+
+    # The plan
+
+    def can_draw(self, who):
+        return any(c[0] and not c[1] & by_touch.NO_SUB_MENU and c[1] & 0x1F == by_touch.DRAW for c in self.commands(who)[:4])
+
+    def hp(self):
+        """Of the members, now and at most, or None for a place that is empty."""
+        got = [self.game.read(by_touch.CHARS + i * by_touch.CHAR_SIZE + 0x172, "2h") for i in range(3)]
+        return [(now, most) if 0 < most < 10000 and now <= most else None for now, most in got]
+
+    def enemies(self):
+        got = [self.game.read(by_touch.ENTITIES + i * 0xD0 + 0x18, "2i") for i in range(3, 7)]
+        return [now for now, most in got if most > 0]
+
+    def items(self):
+        stock = self.game.read(by_touch.ITEM_LIST, "160B")
+        return {stock[i] for i in range(0, 160, 5) if stock[i] and not stock[i + 4] & UNUSABLE}
+
+    def plan(self, limit):
+        hp, items, who = self.hp(), self.items(), self.who()
+        there = [i for i in range(3) if hp[i]]
+        down = [i for i in there if hp[i][0] <= 0]
+        if limit and len(down) < 2:
+            return "limit"
+        if down and PHOENIX_DOWN in items:
+            self.wish = PHOENIX_DOWN, down[0]
+            return "item"
+        if limit:
+            return "limit"
+        stone = [i for i in there if self.game.read(by_touch.ENTITIES + i * 0xD0 + 0x80, "H")[0] & STONE]
+        softeners = [item for item in SOFTENERS if item in items]
+        if stone and softeners:
+            self.wish = softeners[0], stone[0]
+            return "item"
+        # Who is hurt this much can have a limit break, worth many attacks. Each time the turn goes round the game rolls for it again.
+        if hp[who] and hp[who][0] < CRISIS * hp[who][1] and self.rolls < 12:
+            self.rolls += 1
+            return "wait"
+        self.rolls = 0
+        weak = sorted((hp[i][0] / hp[i][1], i) for i in there if hp[i][0] >= CRISIS * hp[i][1] and i not in stone)
+        cures = [(item, much) for item, much in CURES if item in items]
+        if weak and weak[0][0] < WEAK and cures:
+            now, most = hp[weak[0][1]]
+            enough = [c for c in cures if c[1] >= (most - now) * 0.6] or cures[-1:]
+            self.wish = enough[0][0], weak[0][1]
+            return "item"
+        if self.drawn < self.draws and any(self.can_draw(i) for i in there if i not in down + stone):
+            if self.can_draw(who):
+                return "draw"
+            if len([left for left in self.enemies() if left > 0]) == 1:
+                return "wait"  # or there would be nobody left to draw from
+        return "gf"
+
+    def fight(self):
+        """Until the results. Whether the party has won."""
+        self.flee, seen = False, None
+        while self.game.mode() == by_touch.BATTLE:
+            try:
+                s = self.await_(by_touch.COMMANDS, vblanks=12000)
+            except by_touch.Closed:
+                continue
+            if self.hp() != seen:
+                seen = self.hp()
+                print("  HP %s against %s at vblank %d" % (" ".join("%d/%d" % h if h else "-" for h in seen), self.enemies(),
+                                                          self.game.vblank), flush=True)
+            order = self.plan(s.rows(by_touch.LIMIT))
+            if order == "wait":
+                self.button(CIRCLE)
+                self.game.hold(0, 16)
+            else:
+                self.give(order)
+        return self.game.read(self.game.at["g_battleConfig"] + 7, "B")[0] != by_touch.GAME_OVER
