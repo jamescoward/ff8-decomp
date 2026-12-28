@@ -54,6 +54,8 @@ extern u8 *D_801DE428[];
 
 extern s32 D_801DE448;
 
+extern s32 D_801DE398[];
+
 extern s16 D_801DAC1C;
 
 extern s16 D_801DE3F4;
@@ -1072,7 +1074,30 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A63F0);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A64BC);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A65DC);
+void func_801A65DC(EffectEntity *entity) {
+    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        tint->unk001_1 = 0;
+        tint++;
+    }
+    for (i = 0; i < D_800EF2D0_COUNT; i++) {
+        if (D_801DE398[i] == 1) {
+            // The order of these stores is needed for the match.
+            D_800EF2D0[i].unk028.cv.b = 0x80;
+            D_800EF2D0[i].unk028.cv.g = 0x80;
+            D_800EF2D0[i].unk028.cv.r = 0x80;
+            D_800EF2D0[i].unk028.cv.cd = 0;
+            D_800EF2D0[i].flags |= BATTLE_SLOT_FLAG_UNK20;
+        } else {
+            D_800EF2D0[i].flags |= BATTLE_SLOT_FLAG_UNK20 | BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801A6690(EffectEntity *entity) {
 }
