@@ -85,7 +85,13 @@ static void func_801A1064(s16 arg0, MATRIX *arg1) {
     arg1->m[2][2] = ONE;
 }
 
-INCLUDE_ASM("asm/ovl/effect_108/nonmatchings/effect_108_1038", func_801A10D8);
+static void func_801A10D8(SVECTOR *arg0, SVECTOR *arg1) {
+    s32 scale = rsin(arg0->vy);
+
+    arg1->vz = -rcos(arg0->vy);
+    arg1->vy = (rsin(arg0->vz) * scale) >> 12;
+    arg1->vx = (-rcos(arg0->vz) * scale) >> 12;
+}
 
 INCLUDE_ASM("asm/ovl/effect_108/nonmatchings/effect_108_1038", func_801A1168);
 
