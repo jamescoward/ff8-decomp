@@ -1580,7 +1580,20 @@ static void func_801A764C(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A76A0);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A7DDC);
+void func_801A7DDC(void) {
+    BattleEffectSlot *slot;
+    s32 i;
+
+    for (i = 0; i < D_800EF2D0_COUNT; i++) {
+        slot = &D_800EF2D0[i];
+        if (D_801DE398[i] == 1) {
+            // The copy spans unkC, facing, unk10 and pad12 as one SVECTOR; the shared slot has four fields there.
+            *(SVECTOR *)&slot->unkC = D_801AA320->unk20;
+            slot->pos = D_801AA320->unk28;
+            slot->unk030 = NULL;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A7E74);
 
