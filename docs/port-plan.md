@@ -458,6 +458,11 @@ switched off:
   only make it faster. The port draws one more picture between two of the game's, with the camera and the models
   part of the way from one to the other.
 - Start with the camera and the fighters. Leave effects at 15 until those look right.
+- Blend the camera, each fighter's place and its bones, and have the game's own drawing code draw the scene again from those. Don't blend the
+  finished polygons. The PC mod FF8 Reborn (github.com/Faga250885/FF8-Reborn) began with polygons and gave that up: triangles stretched, gauges
+  flickered, and pictures had to be thrown away. Its code has no licence, so take ideas from its README and no code.
+- Its known trouble spots are a list of tests for us: camera cuts in the opening shots of a battle, puffs of dust that jump towards each other,
+  pieces of a spell that share an edge and come apart, and Quezacotl's storm and Doomtrain's arrival, which are the heaviest moments.
 - What appears, goes or jumps, and every camera cut, must not be blended. Without a sure match between the two
   pictures, draw a thing where the game has it.
 - The delay from a button to the picture may not grow by more than one of the game's pictures. Check timed presses, such
@@ -468,6 +473,9 @@ The order (the owner, on 27 December 2026): battles from 15 to 30, then rooms fr
 to 30 is the one that players will notice most. It starts once the owner has set up testing on the console, with new times for
 battles, since touch, the new layout and whole summons came after the first test. On its averages rooms have plenty of time left
 for 60, the world map only just, and battles hardly any.
+
+For rooms and the world map the other way may be better: FF8 Reborn runs the game's own loop 60 times a second there and halves each step, while
+scripts, encounters and moving objects keep their pace. Nothing is blended and no delay is added. Try that before drawing pictures in between.
 
 The owner's test on the console on 28 December 2026 gave those new times for battles, by touch and by buttons: 12 to 14 ms of work for a picture
 on average, 20 to 26 at worst while spells play. So 30 can start without waiting for the automated tests, and the owner wants to see how that
@@ -485,7 +493,20 @@ of black at each side and 12 above and below. Fill the screen by drawing more of
 - It gets a switch on the Extras page, off in *Original*. Every comparison with the PS1 runs with it off.
 - Measure it on the console together with 30 pictures a second, as both draw more.
 
+- FF8 Reborn found summons made for the old shape that end where the old picture ended: Siren's wave and shafts of light, and Shiva's field of ice.
+
 Rooms are painted pictures, so only those wider than the screen could show more. The world map could follow later. Neither is planned yet.
+
+**Soft sides for rooms** (the owner's idea after FF8 Reborn, 28 December 2026), a small job that can go before or after widescreen battles. The
+black around a room's picture is filled with a very blurred, mirrored continuation of the picture's edges, so that its colours reach the edge of the
+screen and change with the scene:
+
+- Blurred until no face, letter or outline can be made out, and a little darker than the picture, so that the eye stays on the room.
+- Smooth over time, so that somebody walking past an edge doesn't make it flicker. A cut to another room changes it at once.
+- Above and below the picture too, where it is 8 pixels. Black where the game itself is black: fades, titles and films.
+- Also for Triple Triad, and for battles until they fill the screen by themselves.
+- The graphics chip does the work, from the picture that is already there. Measure it on the console.
+- A switch on the Extras page, off in *Original*.
 
 **A console that cloud sessions can use** (the owner's idea, 25 December 2026), once the owner has tried `port/tools/hwrun.py` by
 hand and the console starts itself again reliably. The console stays at home on its charger, and a computer there passes jobs on:
