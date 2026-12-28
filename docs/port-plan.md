@@ -713,7 +713,10 @@ the ones the story needs in the summary.
    The world map in the mobile Garden, on a chocobo and in the Ragnarok (`vehicle=` 48, 49 and 50) was timed for the first time, with disc 3 and
    from 19 entrances each. The first two keep 30 pictures a second, with at most 21.5 ms over five seconds. In the Ragnarok the game asks for 20
    itself, and takes at most 27 of the 50 ms it then has. What differs from the software renderer is what turns by itself, such as the Garden's
-   ring, which is at another angle. The cars, the train and the other entrances weren't timed.
+   ring, which is at another angle. A car and the train (32 and 16), from 8 entrances each, keep 30 with at most 18.9 ms. Started like this both
+   drive by themselves and end in room 159, which disc 3 doesn't have, so use disc 1 for them. The train crashes the port at once from
+   entrances 13 and 69. No track is there, and the world map then looks up a model outside its table. The game only starts one at a
+   station, so nothing was changed. It wasn't tried on the PS1.
    Battle effects: the 189 that had C on 24 December, whole or in part, were timed in Azahar in one battle, each until its
    end or its first function with no C. No picture takes more than 63 ms of its 67, and all but eleven effects stay under
    50. Only 146 reads back, seven times in one picture. Not timed: 76, which needs its own stage, 101, 301, and those that
@@ -767,8 +770,9 @@ the ones the story needs in the summary.
    battle could show the effect, and 211 was left out, as its battle can stop for good. `render_compare.py` now has a battle's windows
    where the host has them, and `--late` for two fights that have drifted apart.
    The demo's stretch was played again in Azahar on 26 December with all the extras on and its battles by touch, from NEW GAME to the
-   robot's chase after Elvoret. The last part of `tower.route` wasn't reached. No five seconds took more than 23 ms a picture of 33 in a
-   room, 20 of 33 on the world map or 44 of 67 in a battle. The longest stalls without the disc were the saves, at 260 to 320 ms. PSY-Z
+   robot's chase after Elvoret. The last part of `tower.route` was played on
+   28 December, from the save before the comm tower to the Garden. No five seconds took more than 24 ms a picture of 33 in a
+   room, 22 of 33 on the world map or 44 of 67 in a battle. The longest stalls without the disc were the saves, at 260 to 320 ms. PSY-Z
    looked files up on the SD card far too often, and a save takes at most 122 now. The list of saves opens in 69 ms with 15 on the
    card, where it took 430 (R37 in `docs/port-requests.md`). On a console, look at the `long wait` lines around a save.
 3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
