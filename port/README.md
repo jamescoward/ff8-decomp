@@ -150,8 +150,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   starts from the save that the one before it ends with, so it can also start with `--card` and `load.route`.
   `python3 port/tools/field_script.py 726` prints a room's script, with its exits and texts: which doors and people a route has
   to use, and what the story waits for. With `--disc DISC2.cue` before the number, a room of another disc.
-  `--azahar` plays the 3DS program in the emulator instead (`port/tools/setup_3ds.sh` installs it), at about a
-  third of the console's speed on four cores. The program connects to the tool because its data folder has a
+  `--azahar` plays the 3DS program in the emulator instead (`port/tools/setup_3ds.sh` installs it), at about
+  the console's speed on four cores. The program connects to the tool because its data folder has a
   `remote.txt` with the tool's address. That would work on a console too, but nobody has tried it.
   `--emulator` plays the PS1 game itself, in PCSX-Redux (`bash tools/emu/setup.sh`), faster than the port on the host.
   The same routes work there, and a save goes from one to the other: `--card` takes the `bu00` of either. With
@@ -803,9 +803,9 @@ mean the same as on the host, and vblanks count from the scenario's start. Every
 - `game.log` and `azahar.log`: the program's log and the emulator's.
 
 It ends with status 0 when every frame was written, and with 1 when the program stopped on an error
-or was still running after `--seconds` (default 300). The field above takes some 75 seconds on four
-cores with no GPU, 45 of them in the intro. The program sees the emulated console's clock, however
-slowly the emulator goes. Azahar doesn't model the GPU's speed or the CPU's caches, though, so frame
+or was still running after `--seconds` (default 300). The field above takes some 15 seconds on four
+cores with no GPU, and four such runs at once some 20, as the emulator goes as fast as it can. The program sees
+the emulated console's clock, however fast or slowly that is. Azahar doesn't model the GPU's speed or the CPU's caches, though, so frame
 rates in the log are not the console's.
 
 ### Filming it
