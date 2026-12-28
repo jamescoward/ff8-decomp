@@ -1025,6 +1025,9 @@ Copy, with the console off:
    (L, Down and Select together, Miscellaneous options, Dump DSP firmware), and so does the DSP1 homebrew. The
    start menu says when it is missing. The game runs without it, silent.
 
+When the ff8 on the console has "Update from a phone" in its start menu, a new kit doesn't need the card taken out: choose that,
+open the address it shows on a phone, type the code, and send the zip as it is. The same page has the logs.
+
 Start ff8 from the Homebrew Launcher. The bottom screen asks what to start: Up, Down and A. Each start boots the
 game for some 10 seconds first. HOME, then closing the program, ends it; then start the next. In this order, 30
 seconds or more each:
@@ -1087,6 +1090,43 @@ Then send back:
 
 `python3 port/tools/console_kit.py --lookup LOG` names the functions at a crash's addresses. It needs the ELF of
 that very build, which the first command keeps beside the zip.
+
+### A new kit from a phone
+
+"Update from a phone", the last line of the start menu, takes a console kit without a computer or a card reader. The phone has to be on the
+same Wi-Fi as the console.
+
+1. Choose it on the console. It shows an address, as text and as a QR code, and a code of four digits.
+2. Open the address on the phone, with the camera or in the browser, and type the code.
+3. Choose `ff8-console-kit.zip`, as it is, and send it. Both screens show how far it is. The console then checks the kit, puts it in
+   place, and starts the new program by itself where Luma3DS's loader is there for it. Otherwise it says to close ff8 and start it again.
+
+"Download the last logs" on the same page gives one zip with the logs of the last 20 starts, their frame times in them, `ff8.log` and `build.txt`.
+The page also says which build is on the console. B leaves the screen.
+
+**What changes on the card.** Only what a kit has, in the program's own folder: the program, `psxrel.bin`, `build.txt`, the two texts, the fixtures
+in `tests/` and the game's saves in slot 2 (`bu10`). A save there that isn't the same as the kit's goes to a new folder in `bu10 kept` first. The kit's
+`mac` folder is passed over, and a zip with any other file in it is refused. The saves in slot 1, `extras.txt`, `exam.txt`, `autosave/` and
+the discs are never written to.
+
+**When something goes wrong.** Everything is written to `update/` first, read back and compared with the zip's sums, and the program has to
+carry the link id that its `psxrel.bin` is for. Until then the old program stays as it is, whether the Wi-Fi goes, the card is full or
+the console is switched off. When it goes off while the files take their names, the next start does the rest. For a moment in between the
+only program is `ff8-old.3dsx`: start that one if the Homebrew Launcher shows no other. A kit packed before this was there is
+refused, as its program doesn't carry the id.
+
+**The network** is on only while that screen is there. The console answers what comes to its port 5080 and calls nobody. Nothing but the page itself is
+served without the code, which is new each time, and after five wrong ones the screen has to be opened again. What is sent isn't encrypted, so
+use a network of your own.
+
+`port/runtime/3ds/update.c` has the screen, `phone.c` the server and the page, and `kit.c` the zip. The last two don't need a console, and this tests them
+on a computer, with gcc's sanitizers: hostile, broken and changed zips and requests, a full card, and the power going at each step.
+
+```
+python3 port/tools/phone_check.py --kit build/port/kit/ff8-console-kit.zip
+```
+
+Tried in Azahar with Chromium at a phone's size, not on a console yet. Azahar doesn't have Luma3DS's loader, so there the new program is started by hand.
 
 ### Movies
 

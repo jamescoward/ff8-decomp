@@ -78,7 +78,7 @@ static const char *self_path(void) {
     return self && port_strncmp(self, "sdmc:/", 6) == 0 ? self + 5 : NULL;
 }
 
-static int can_relaunch(void) {
+int ctr_can_relaunch(void) {
     return self_path() && ctr_loader_there();
 }
 
@@ -458,7 +458,7 @@ static void hang_up(void) {
 
 static int wifi; /* the service that knows about it is open */
 
-static void network_off(void) {
+void ctr_network_off(void) {
     hang_up();
     if (wifi) {
         wifi = 0;
@@ -471,7 +471,7 @@ static void network_off(void) {
     }
 }
 
-static void network_on(void) {
+int ctr_network_on(void) {
     if (!soc) {
         soc = memalign(0x1000, SOC_SIZE);
         /* It is on already when 3dslink started the program. */
@@ -480,10 +480,11 @@ static void network_on(void) {
             soc = NULL;
         }
     }
+    return soc != NULL;
 }
 
 /* The HOME Menu has the console join its access point. When it hasn't after a while, ask for it. */
-static void join_wifi(int seconds) {
+int ctr_join_wifi(int seconds) {
     static Handle joined;
     static acuConfig config;
     u32 status = 1;
@@ -491,7 +492,7 @@ static void join_wifi(int seconds) {
         wifi = R_SUCCEEDED(acInit());
     }
     if (!wifi || R_FAILED(ACU_GetWifiStatus(&status)) || status) {
-        return;
+        return 1;
     }
     if (seconds == 2) {
         port_log("agent: waiting for Wi-Fi\n");
@@ -500,6 +501,7 @@ static void join_wifi(int seconds) {
         R_SUCCEEDED(ACU_CreateDefaultConfig(&config))) {
         ACU_ConnectAsync(&config, joined);
     }
+    return 0;
 }
 
 /* The owner ends the program: nothing is to start it again but the owner. */
@@ -520,8 +522,8 @@ static void call_pc(int results_kept) {
     for (seconds = 0;; seconds++) {
         int i;
         allow(NET_SECONDS);
-        network_on();
-        join_wifi(seconds);
+        ctr_network_on();
+        ctr_join_wifi(seconds);
         sock = socket(AF_INET, SOCK_STREAM, 0);
         if (sock >= 0 && connect(sock, (struct sockaddr *)&pc, sizeof pc) == 0) {
             allow(END_SECONDS);
@@ -680,12 +682,12 @@ static void send_results(const char *status, int count) {
     send_all("END\n", 4);
     if (gave_up) {
         forget_state();
-        network_off();
+        ctr_network_off();
         exit(0);
     }
     write_state(count, "between");
     if (phase == AT_END) {
-        network_off();
+        ctr_network_off();
         relaunch();
         allow(END_SECONDS);
     } else {
@@ -756,7 +758,7 @@ int ctr_agent_start(const char *config) {
     while (1) {
         call_pc(0);
         snprintf(line, sizeof line, "READY model=%s relaunch=%d self=%s restarts=%d\n", ctr_is_new3ds() ? "new" : "old",
-                 can_relaunch(), self ? port_strrchr(self, '/') + 1 : "ff8.3dsx", restarts);
+                 ctr_can_relaunch(), self ? port_strrchr(self, '/') + 1 : "ff8.3dsx", restarts);
         restarts = 0;
         send_all(line, port_strlen(line));
         while (read_line(line, sizeof line) == 0) {
@@ -768,7 +770,7 @@ int ctr_agent_start(const char *config) {
                 }
             } else if (port_strncmp(line, "RUN", 3) == 0) {
                 read_run_options(line);
-                network_off();
+                ctr_network_off();
                 each_output(remove_output);
                 write_state(failures + 1, "crashed"); /* until it is known to be anything else */
                 start_guard();
@@ -779,7 +781,7 @@ int ctr_agent_start(const char *config) {
                 } else {
                     forget_state();
                 }
-                network_off();
+                ctr_network_off();
                 exit(0);
             }
         }

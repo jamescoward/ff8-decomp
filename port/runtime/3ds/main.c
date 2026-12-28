@@ -18,6 +18,7 @@
  *   run.txt        optional: a scripted run, one option on each line (port/runtime/script.c)
  *   tests/         optional: fixtures to choose from in a menu at the start (menu.c). The logs then go to
  *                  logs/, one for each start
+ *   update/        only while a kit from a phone is put in place (update.c)
  *   agent.txt      optional: take the fixture and the script from a PC instead (agent.c,
  *                  port/tools/hwrun.py)
  *   remote.txt     optional: let a program on a PC play (port/runtime/remote.c, port/tools/play.py)
@@ -213,6 +214,7 @@ int main(int argc, char **argv) {
     int disc;
     const char *scenario = "scenario.txt", *script = "run.txt", *log = "ff8.log";
     static CtrStart start;
+    ctr_update_finish();
     /* Before the log is begun: the one there may be a run's that crashed, which the PC wants. */
     if (ctr_agent_start("agent.txt")) {
         scenario = "agent/scenario.txt";
