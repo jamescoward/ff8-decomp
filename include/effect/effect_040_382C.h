@@ -11,6 +11,8 @@ extern func_800B2A84_List D_801DE358;
 
 void func_801A3C9C(EffectEntity *entity);
 
+void func_801A4514(EffectEntity *arg0);
+
 void func_801A46D4(EffectEntity *arg0);
 
 void func_801A4FF0(EffectEntity *entity);

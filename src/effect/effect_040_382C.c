@@ -38,7 +38,13 @@ extern BattleSpriteAnim D_801ABBAC;
 
 extern BattleSpriteAnim D_801AB8B4;
 
+extern EffectPointSet D_801AA324;
+
 extern EffectPointSet D_801AA70C;
+
+extern EffectPointSet D_801ABFEC;
+
+extern EffectPointSet D_801AC174;
 
 extern EffectPointSet D_801AC2FC;
 
@@ -181,15 +187,22 @@ typedef struct {
     /* 0x60 */ s32 unk060;
 } func_801A6CE8_arg0;
 
-// The shared EffectEntity has a byte array at 0x48, a sprite pointer at 0x4C and halfwords at 0x54 and 0x58, while these tasks use a halfword at 0x48 and point-set pointers at 0x4C, 0x54 and 0x58.
+// The shared EffectEntity has SVECTORs at 0x30, 0x38 and 0x40, a byte array at 0x48, a sprite pointer at 0x4C and halfwords at 0x54 and 0x58, while these tasks use a VECTOR at 0x30, halfwords at 0x44, 0x46 and 0x48, and point-set pointers at 0x4C, 0x54 and 0x58.
 typedef struct {
-    /* 0x00 */ u8 pad000[0x29];
+    /* 0x00 */ u8 pad000[0x1C];
+    /* 0x1C */ SVECTOR pos;
+    /* 0x24 */ u8 pad024[0x29 - 0x24];
     /* 0x29 */ u8 unk029;
-    /* 0x2A */ u8 pad02A[0x48 - 0x2A];
+    /* 0x2A */ u8 pad02A[0x30 - 0x2A];
+    /* 0x30 */ VECTOR unk30;
+    /* 0x40 */ u8 pad040[0x44 - 0x40];
+    /* 0x44 */ u16 unk044;
+    /* 0x46 */ u16 unk046;
     /* 0x48 */ u16 unk048;
     /* 0x4A */ u8 pad04A[0x4C - 0x4A];
     /* 0x4C */ EffectPointSet *unk04C;
-    /* 0x50 */ u8 pad050[0x54 - 0x50];
+    /* 0x50 */ s16 unk050;
+    /* 0x52 */ u8 pad052[0x54 - 0x52];
     /* 0x54 */ EffectPointSet *unk054;
     /* 0x58 */ EffectPointSet *unk058;
     /* 0x5C */ u8 pad05C[0x66 - 0x5C];
@@ -344,7 +357,25 @@ void func_801A4424(void) {
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A442C);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A4514);
+void func_801A4514(EffectEntity *arg0) {
+    func_801A4630_arg0 *view = (func_801A4630_arg0 *)arg0;
+    s16 value = -0x7F8; // The store through unk048 needs this signed temporary to load -0x7F8 instead of 0xF808.
+
+    view->pos.vz = 0x480;
+    view->unk30.vz = 0x3FF8;
+    view->unk30.vy = 0x3FF8;
+    view->unk30.vx = 0x3FF8;
+    view->unk044 = 0x5DC;
+    view->unk046 = 0x2A0;
+    view->unk048 = value;
+    view->unk04C = &D_801AA324;
+    view->unk054 = &D_801ABFEC;
+    view->unk058 = &D_801AC174;
+    view->pos.vx = 0;
+    view->pos.vy = 0;
+    view->unk050 = 0x1000;
+    view->unk029++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A4588);
 
