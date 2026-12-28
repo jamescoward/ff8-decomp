@@ -63,6 +63,29 @@ or Direct3D 11, so its renderer is no use on a 3DS. These parts are:
 
 `docs/RENDERER_ROADMAP.md` compares three other ports of PS2 games. Two of them are GPL and AGPL: ideas only.
 
+### Twilight Princess 3D
+
+[twilight-princess-3d](https://github.com/EstebanPdN/twilight-princess-3d): a GameCube game as a native program on the New 3DS, released on
+24 December 2026. Its source and docs were read on 28 December 2026, at `fc61486`. Nothing was run, and the figures are the project's own.
+
+- **How fast it is.** Measured on a real New 3DS: the first beta averaged 23.4 pictures a second over 277 rooms, 12.5 in the slowest.
+  Version 1.0, a month later, holds 30 in all 303, and 1.1 averages 57 in 14 places with 3D off. So the console can draw a large 3D game of that
+  time. FFX is still another job: this port began from a decompilation that already ran natively, and the PS2 draws in another way.
+- **What made it fast.** The betas translated the GameCube's drawing commands while the game ran, at 58 microseconds a draw.
+  Version 1.0 converts models, images and materials on the computer to what the 3DS's chip reads as it is, and a thread on core 2 writes the
+  chip's registers directly (`docs/NATIVE_RENDERER.md`). Then come rooms cut into pieces, simpler models from afar made automatically, and
+  the most used images kept in video memory. An FFX renderer should start there, not with a translator.
+- **What the chip can do.** `docs/PICA200_NOTES.md` gathers what is known about its speed and traps, with sources, and marks what was measured on
+  a console. For the graphics test: about 0.155 microseconds of GPU time for each index drawn, with their vertex programs. An emulator's GPU
+  time leaves out fill, texture formats and the length of shaders.
+- **Its loop is the one described below, already working**: a test build tours rooms and story scenes by itself on the console, and
+  writes each picture's time, screenshots and the drawing commands (`docs/DIAGNOSTICS.md`). It also has guards against a chip or a game that
+  stops, so that a run with nobody there goes on.
+- **Licence**: the root and the port's own code are CC0, so they may be used, with credit all the same. Parts such as Aurora (MIT) and
+  OpenDSP (BSD) have their own: see `docs/legal/THIRD_PARTY_NOTICES.md`. The author's website, with the converter that runs in the browser,
+  is another repository and gives no licence: ideas only.
+- It was made with Codex and Claude Code, and `AI_DEVELOPMENT.md` says openly how.
+
 ## FFX next to FF8
 
 | | FF8 | FFX |
