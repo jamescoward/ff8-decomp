@@ -1,0 +1,10 @@
+# The heaviest fight: the robot that chases the party at Dollet. It is the same fight in both tests, with 30 pictures a second and
+# with 15, whatever the Extras page says. Magic, a Guardian Force each, items and Draw.
+kind=battle
+battle=9
+buffer=1
+kit=1
+party1=3
+party2=5
+seed=1
+smooth=0

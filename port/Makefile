@@ -70,9 +70,11 @@ host_LDR     := ld -m elf_i386 -r
 host_NM      := nm
 host_OBJCOPY := objcopy
 host_TRAMP   := x86
-host_LINK     = -m32 -no-pie -Wl,-z,noexecstack -Wl,--defsym=psx_ram=0x02000000 $(addprefix -Wl$(comma)--wrap=,$(host_CLOCK))
+host_LINK     = -m32 -no-pie -Wl,-z,noexecstack -Wl,--defsym=psx_ram=0x02000000 $(addprefix -Wl$(comma)--wrap=,$(host_CLOCK) $(POINTS))
 # What a fixture's clock takes over from PSY-Z (runtime/host/main.c).
 host_CLOCK   := Psyz_VideoVSync Psyz_OsNowUs Psyz_OsThreadStart Psyz_KernelPostIn Psyz_KernelVBlank
+# What says where the points of a battle are (port/sdk/gte.c).
+POINTS       := RotTransPers
 # The host maps the scratchpad's page right below psx_ram; the 3DS runtime defines it as an array.
 host_SCRATCH := -Wl,--defsym=psx_scratchpad=psx_ram-0x1000
 
@@ -204,7 +206,7 @@ $(PORT_OUT)/addresses.txt: $(PORT_HDRS) $(foreach b,$(PORT_BINS),$(addprefix $(P
 # PSY-Z's start-up keeps the heap's first 2 MiB for its arena, which is psx_ram (psyz/src/3ds/3ds_os.c).
 comma := ,
 3ds_WRAP = -Wl,--wrap=__system_allocateHeaps -Wl,--undefined=__wrap___system_allocateHeaps \
-            -Wl,--wrap=__aeabi_idivmod -Wl,--wrap=__aeabi_uidivmod $(addprefix -Wl$(comma)--wrap=,$(3ds_TIMED))
+            -Wl,--wrap=__aeabi_idivmod -Wl,--wrap=__aeabi_uidivmod $(addprefix -Wl$(comma)--wrap=,$(3ds_TIMED) $(POINTS))
 # The calls that port/runtime/3ds/perf.c times.
 3ds_TIMED := DrawOTag DrawOTagEnv DrawPrim DrawSync LoadImage StoreImage MoveImage ClearImage PutDrawEnv PutDispEnv \
              Psyz_VideoVSync gspWaitForEvent C3D_FrameBegin C3D_FrameEnd C3D_SyncTextureCopy
