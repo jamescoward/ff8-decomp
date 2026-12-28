@@ -14,6 +14,35 @@
 #include "peripherals/button_remap.h"
 #include "peripherals/gamepad.h"
 #include "psxsdk/libetc.h"
+#include "effect/effect_040_34B8.h"
+
+void func_801A541C(EffectEntity *arg0);
+
+void func_801A53E8(EffectEntity *arg0);
+
+void func_801A53B4(EffectEntity *arg0);
+
+void func_801A536C(EffectEntity *arg0);
+
+void func_801A6FD0(EffectEntity *arg0);
+
+void func_801A6F74(EffectEntity *arg0);
+
+void func_801A6EA4(EffectEntity *arg0);
+
+void func_801A6E04(EffectEntity *entity);
+
+void func_801A6DB8(EffectEntity *entity);
+
+void func_801A52B0(EffectEntity *arg0);
+
+void func_801A527C(EffectEntity *arg0);
+
+void func_801A50EC(EffectEntity *arg0);
+
+void func_801A50B8(EffectEntity *arg0);
+
+void func_801A5034(EffectEntity *arg0);
 
 extern s16 D_801DAC1E;
 
@@ -64,8 +93,6 @@ void func_801A485C(EffectEntity *arg0);
 void func_801A48A8(EffectEntity *arg0);
 
 void func_801A49CC(EffectEntity *arg0);
-
-void func_801A34B8(EffectEntity *arg0);
 
 void func_801A8F94(EffectEntity *arg0);
 
@@ -529,7 +556,13 @@ void func_801A485C(EffectEntity *entity) {
     arg0->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A48A8);
+void func_801A48A8(EffectEntity *arg0) {
+    arg0->unk050 -= 0x200;
+    if (arg0->unk050 <= 0) {
+        arg0->unk050 = 0;
+        arg0->pc++;
+    }
+}
 
 void func_801A48DC(EffectEntity *arg0) {
     if (D_801DAC1C == 1) {
@@ -652,10 +685,25 @@ void func_801A50B8(EffectEntity *arg0) {
     }
 }
 
-void func_801A50EC(void) {
+void func_801A50EC(EffectEntity *arg0) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A50F4);
+static s32 func_801A50F4(EffectEntity *arg0) {
+    EffectHandler handlers[4] = { func_801A4FF0, func_801A5034, func_801A50B8,
+                                  func_801A50EC };
+
+    handlers[arg0->pc](arg0);
+    func_801A34B8(arg0);
+    arg0->unk024++;
+    if (arg0->flags & EFFECT_FLAG_STOP) {
+        if (arg0->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(arg0);
+        return 2;
+    }
+    return 0;
+}
 
 void func_801A51A8(EffectEntity *entity) {
     func_801A4FF0_arg0 *arg0 = (func_801A4FF0_arg0 *)entity;
@@ -689,10 +737,25 @@ void func_801A527C(EffectEntity *arg0) {
     }
 }
 
-void func_801A52B0(void) {
+void func_801A52B0(EffectEntity *arg0) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A52B8);
+s32 func_801A52B8(EffectEntity *arg0) {
+    EffectHandler handlers[4] = { func_801A51A8, func_801A51EC, func_801A527C,
+                                  func_801A52B0 };
+
+    handlers[arg0->pc](arg0);
+    func_801A34B8(arg0);
+    arg0->unk024++;
+    if (arg0->flags & EFFECT_FLAG_STOP) {
+        if (arg0->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(arg0);
+        return 2;
+    }
+    return 0;
+}
 
 void func_801A536C(EffectEntity *arg0) {
     func_801A4FF0_arg0 *spriteEntity = (func_801A4FF0_arg0 *)arg0;
@@ -723,10 +786,25 @@ void func_801A53E8(EffectEntity *arg0) {
     }
 }
 
-void func_801A541C(void) {
+void func_801A541C(EffectEntity *arg0) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5424);
+s32 func_801A5424(EffectEntity *arg0) {
+    EffectHandler handlers[4] = { func_801A536C, func_801A53B4, func_801A53E8,
+                                  func_801A541C };
+
+    handlers[arg0->pc](arg0);
+    func_801A35C0(arg0);
+    arg0->unk024++;
+    if (arg0->flags & EFFECT_FLAG_STOP) {
+        if (arg0->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(arg0);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A54D8);
 
@@ -781,7 +859,13 @@ void func_801A5820(EffectEntity *entity) {
     func_801A3E0C(entity);
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5894);
+void func_801A5894(EffectEntity *entity) {
+    func_801A3E0C(entity);
+    if (D_801DAC78 == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A58E8(EffectEntity *entity) {
 }
@@ -1054,18 +1138,56 @@ s32 func_801A6CE8(EffectEntity *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6DB8);
+void func_801A6DB8(EffectEntity *entity) {
+    D_801DE3F4 = 0;
+    entity->unk06A = func_801A9FC8(entity->unk02D);
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6E04);
+void func_801A6E04(EffectEntity *entity) {
+    RECT rect;
+
+    setRECT(&rect, 16, 180, 296, 28);
+    setDialogMessage(1, func_801AA0F4(entity->unk02D, entity->unk06C));
+    setDialogEntityType(1, 0);
+    setDialogRect(1, &rect);
+    setDialogTextSpeed(1, 0);
+    openDialogInstant(1);
+    entity->unk066 = 45;
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6EA4);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6F74);
-
-void func_801A6FD0(void) {
+void func_801A6F74(EffectEntity *arg0) {
+    closeDialogInstant(1);
+    setDialogMessage(1, NULL);
+    D_801DE3F4 = 1;
+    arg0->flags |= EFFECT_FLAG_STOP;
+    arg0->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6FD8);
+void func_801A6FD0(EffectEntity *arg0) {
+}
+
+s32 func_801A6FD8(EffectEntity *arg0) {
+    EffectHandler handlers[5] = { func_801A6DB8, func_801A6E04, func_801A6EA4,
+                                  func_801A6F74, func_801A6FD0 };
+    func_801A6CE8_arg0 *view = (func_801A6CE8_arg0 *)arg0;
+
+    view->unk060 = view->unk05C;
+    view->unk05C = applyButtonRemapTranslation(GetPressedButtons(0, 0));
+    handlers[arg0->pc](arg0);
+    arg0->unk024++;
+    if (arg0->flags & EFFECT_FLAG_STOP) {
+        if (arg0->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(arg0);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A70A8);
 
