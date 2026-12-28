@@ -20,6 +20,8 @@ extern s16 D_801DAC1C;
 
 extern s16 D_801DE3F4;
 
+extern BattleSpriteAnim D_801ABAEC;
+
 extern BattleSpriteAnim D_801ACD0C;
 
 extern u16 D_801D7068[];
@@ -152,6 +154,18 @@ typedef struct {
     /* 0x4A */ u8 pad04A[0x66 - 0x4A];
     /* 0x66 */ s16 unk066;
 } func_801A4630_arg0;
+
+// EffectEntity has SVECTORs at 0x30 and 0x38, but this script uses 0x30 as a VECTOR.
+typedef struct {
+    /** 0x00 */ u8 pad000[0x1C];
+    /** 0x1C */ SVECTOR pos;
+    /** 0x24 */ u8 pad024[0x29 - 0x24];
+    /** 0x29 */ u8 pc;
+    /** 0x2A */ u8 pad02A[0x30 - 0x2A];
+    /** 0x30 */ VECTOR unk30;
+    /** 0x40 */ u8 pad040[0x4C - 0x40];
+    /** 0x4C */ BattleSpriteAnim *unk4C;
+} func_801A4FF0_arg0;
 
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
@@ -359,7 +373,18 @@ void func_801A4EF4(void) {
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A4EFC);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A4FF0);
+void func_801A4FF0(EffectEntity *entity) {
+    func_801A4FF0_arg0 *arg0 = (func_801A4FF0_arg0 *)entity;
+
+    arg0->pos.vx = -0x40;
+    arg0->pos.vy = -0x58;
+    arg0->pos.vz = 0x240;
+    arg0->unk30.vx = 0x1000;
+    arg0->unk30.vy = 0x1000;
+    arg0->unk30.vz = 0x1000;
+    arg0->unk4C = &D_801ABAEC;
+    arg0->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5034);
 
