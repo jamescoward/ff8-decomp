@@ -1768,7 +1768,25 @@ void func_801A91BC(EffectEntity *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A9240);
+void func_801A9240(EffectEntity *arg0) {
+    D_801D62B8_Struct *entry = func_801A3A50(arg0);
+
+    if (entry->unkE == 1) {
+        D_801AA320->unk34 = (D_801AA320->unk34 + 0x40) & 0xFFF;
+    }
+    if (entry->unk4 < -0x180) {
+        D_801AA320->unk40 += -D_801AA320->unk44 / 32;
+        if (D_801AA320->unk40 > 0) {
+            D_801AA320->unk40 = 0;
+        }
+    }
+    func_801A8018();
+    if (D_801DE3F4 == 1) {
+        D_801DAC78 = 0;
+        D_801DAC1E = 1;
+        arg0->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A9324);
 
