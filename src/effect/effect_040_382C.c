@@ -1242,7 +1242,14 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A9CAC);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A9DB4);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A9F4C);
+void func_801A9F4C(s32 arg0) {
+    if (arg0 < 3) {
+        return;
+    }
+    if (D_800EE9E8.subEntries[arg0 - 3].unk10 != 0) {
+        D_801DE428[D_801DE448++] = &D_800EE9E8.subEntries[arg0 - 3].unk10;
+    }
+}
 
 static u8 func_801A9FC8(u8 arg0) {
     u8 *text;
