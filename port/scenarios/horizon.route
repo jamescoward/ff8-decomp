@@ -315,8 +315,8 @@ to 1
 wait 30
 through 300
 story 655
-wait 200
-through 400
+through 300
+cross 8
 wait 100
 through 300
 exit 630
