@@ -1,11 +1,11 @@
 name: Backup
 
-# Saves both repositories, with all their branches and history, to private storage once a week. The
+# Saves both repositories, with all their branches and history, to private storage once a day. The
 # files hold only what is in git, nothing from the disc. Restore one with: git clone --mirror FILE
 
 on:
   schedule:
-    - cron: '17 3 * * 1'
+    - cron: '17 3 * * *'
   workflow_dispatch:
 
 permissions:
