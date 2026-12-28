@@ -75,11 +75,11 @@
 154 0 first # Caterchipillar, around Balamb.
 153 0 # Caterchipillar, around Balamb. Leave the two functions that are left: they match in #551, which waits for the owner.
 113 1 first # Geezard, on the hill at Dollet.
-234 0 first # Bite Bug, around Balamb: the first fights of the game.
+234 0 # Bite Bug, around Balamb. Leave the two functions that are left: nothing calls `func_801A22E8`, and `func_801AD0D0` waits for the owner (R39 in docs/port-requests.md).
 152 0 first # Red Bat, in the Fire Cavern.
 179 3 first # Bomb, in the Fire Cavern.
 180 0 first # Bomb, in the Fire Cavern.
-235 0 first # Bomb, in the Fire Cavern.
+235 0 # Bomb, in the Fire Cavern. Leave the two functions that are left: nothing calls `func_801A22E8`, and `func_801ACD34` waits for the owner (R39 in docs/port-requests.md).
 168 3 first # Grat, in the training centre.
 169 4 # Grat, in the training centre. Leave `func_801A347C`: it matches in #571, which waits for the owner.
 10 5 first # the robot at Dollet.

@@ -845,17 +845,17 @@ Ifrit's have copies in the overlays that share his engine (201 to 270).
 The owner wants to show this stretch in late January 2027 (Phase E of `docs/port-plan.md`). It has 57 battles: 10 on the world
 map around Balamb, and the ones that the rooms and their scripts start in the Fire Cavern, the training centre and
 Dollet. These effects can show there, by the monsters' abilities and what the player can have by then, and each
-still stops at a function with no C (24 December, by running all of them with `soak.py --kind effect`; the counts are from 25 December). The battle goes on
+still stops at a function with no C (24 December, by running all of them with `soak.py --kind effect`; the counts are from 28 December). The battle goes on
 without the rest of the effect. `agent/effects-seen.txt` puts them first, in this order:
 
 | Shown by | Effect: functions with no C |
 |---|---|
-| Magic that can be drawn by then | Shell 33: 21, Sleep 145: 2, which wait for the owner (#562) |
+| Magic that can be drawn by then | Shell 33: 16, Sleep 145: 2, which wait for the owner (#562) |
 | Monsters around Balamb | Caterchipillar 153: 2, which wait for the owner (#551) |
-| The training centre | Grat 169: 1, which waits for the owner (#571), Granaldo 19: 32 |
-| Dollet | Anacondaur 13: 41, the elite soldiers 33 (above) |
-| Commands and items | 273: 1, 183: 11, Phoenix Down 5: 21, Scan 40: 135 |
-| Limit breaks | Quistis 71: 25 and 184: 16, Zell 274: 38 and 212: 30, Seifer 200: 43 |
+| The training centre | Grat 169: 1, which waits for the owner (#571), Granaldo 19: 26 |
+| Dollet | Anacondaur 13: 18, the elite soldiers 33 (above) |
+| Commands and items | 273: 1, 183: 11, Phoenix Down 5: 21, Scan 40: 123 |
+| Limit breaks | Quistis 71: 20 and 184: 12, Zell 274: 30 and 212: 30, Seifer 200: 38 |
 
 A route from NEW GAME to the comm tower, played as in `port/scenarios/`, showed the summons, 11, 13, 18, 110 and 154 of these.
 With monsters of a higher level, 14 and 102 to 105 can show too. Siren (95: 179),
