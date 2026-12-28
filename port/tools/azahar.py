@@ -158,8 +158,10 @@ def make_sd_card(args, user):
         shutil.rmtree(user)
     os.makedirs(folder)
     os.makedirs(os.path.join(user, "config"))
+    # As fast as it can (0), since the program's times go by the emulated clock. film.py presses buttons by ours: 100%.
+    renderer = {"graphics_api": RENDERERS[args.renderer], "frame_limit": 100 if getattr(args, "dump", None) else 0}
     with open(os.path.join(user, "config", "qt-config.ini"), "w") as f:
-        for section, values in dict(SETTINGS, Renderer={"graphics_api": RENDERERS[args.renderer]}).items():
+        for section, values in dict(SETTINGS, Renderer=renderer).items():
             f.write("[%s]\n" % section)
             for key, value in values.items():
                 f.write("%s\\default=false\n%s=%s\n" % (key, key, value))
@@ -266,7 +268,7 @@ def play(args, user, folder):
                     print(said, flush=True)
                 shot = re.match(r"frame: vblank \d+ .* written to (\S+)\.ppm", said)
                 if shot:
-                    time.sleep(0.1)  # the window shows a frame a little after the program does
+                    time.sleep(0.02)  # the window shows a frame a little after the program does
                     window_shot(screen, os.path.join(args.out, shot.group(1) + ".window.png"))
                 elif said.startswith("frames: stopping at vblank"):
                     happened, done = None, True
