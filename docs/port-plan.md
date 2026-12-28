@@ -852,6 +852,7 @@ the ones the story needs in the summary.
    `escape.route` the way out over the bridge, the desert, where the party splits, and a save beside the army's car on the
    world map, with Selphie, Zell and Irvine. `missile.route` takes them through the missile base, over its last fight and the film of
    the explosion, and ends with Squall's party and a save on the world map outside Balamb Garden (story 490).
+   `garden.route` goes through the fight over the headmaster to the flying Garden, and ends with a save in Squall's room.
 
    **Taken** on the night of 27 December 2026: the session on
    branch `claude/port-story-disc2` plays disc 2's story with `play.py`, so no other session should start on it. The next
@@ -873,7 +874,8 @@ the ones the story needs in the summary.
    - `boss` fights with a plan (`play_fight.py`): Phoenix Downs, limit breaks, potions, Guardian Forces. `boss 12` draws twelve times
      first. `battles plan` does the same in the fights on the way. It needs potions, so `buy` some where there is a shop. At the prison's
      bridge and in the missile base's last fight the party still loses now and then, and goes on from the save, or with `--autosave`
-     from the last room.
+     from the last room. The two monsters in the oil under the Garden are the hardest so far: the party beats them about
+     once in three tries. After "saved", the tool allows five more tries at each fight that is further on than the last lost one.
    - Everything in the missile base has to be over in the time that Selphie sets. With 30 or 40 minutes the way out opens
      only when 20 are left, so the route takes 20. Nobody can save while the clock runs.
    - The party is weak on disc 2: level 12, three Guardian Forces, and no magic, as no route has drawn any. The game takes the
