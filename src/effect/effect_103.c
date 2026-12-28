@@ -72,7 +72,10 @@ static u8 *func_801A0A78(BattleEffectPrim *arg0, u32 *arg1, u8 *arg2, void *arg3
 
 INCLUDE_ASM("asm/ovl/effect_103/nonmatchings/effect_103", func_801A0AA8);
 
-INCLUDE_ASM("asm/ovl/effect_103/nonmatchings/effect_103", func_801A0AD8);
+static u8 *func_801A0AD8(BattleEffectPrim *arg0, u32 *arg1, u8 *arg2, void *arg3) {
+    arg0->unk20 = arg0->unk20 + (*arg0->unk20 * 5 + 1);
+    return arg2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_103/nonmatchings/effect_103", func_801A0B08);
 
