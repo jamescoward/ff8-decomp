@@ -10,6 +10,8 @@ extern func_800B2A84_List D_801DB868;
 extern func_800B2A84_List D_801DDAD8;
 extern func_800B2A84_List D_801DE358;
 
+extern u8 D_801AD074[];
+
 void func_801A3C9C(EffectEntity *entity);
 
 void func_801A42C8(EffectEntity *arg0);
