@@ -53,7 +53,7 @@ frame equipped
 back
 # Biggs and Wedge come back with them.
 talk 800 battle
-fight 900 down
+boss 12
 wait 100
 scene 600
 # They look for Squall at the top. A gate cuts the ring of each floor from the ninth on, so the way to the next stairs goes
@@ -65,6 +65,19 @@ hear 60
 cross 2 437 7
 wait 100
 hear 40
+# A trader from Garden sits in a cell of the eighth floor: Hi-Potions and Phoenix Downs.
+cross 0
+field 965
+wait 100
+through 40
+to 4
+talk 30 script-menu
+wait 200
+buy 1 10 2 5
+cross 0
+field 795
+wait 100
+through 40
 cross 2 437 8
 wait 100
 hear 40

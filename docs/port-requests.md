@@ -1005,6 +1005,31 @@ has guarded C where a match is within reach.
   `sll`, `sw`), the other moves IR1 to IR3 into TRX to TRZ. `func_801A2D10` uses the second one, and doesn't match yet for another
   reason. All three have guarded C that `equiv.py` agrees with, so the port doesn't wait for this.
 
+## R40. The effects of disc 2
+
+The test player went through disc 2 from Laguna's dream in Winhill to Trabia Garden in the night of 27 December 2026
+(`docs/port-plan.md`, Phase E item 5). These effects showed there and stopped at a function with no C. The battles go on without
+them. They stand in the order in which the story meets them first. The second column has the functions
+with no C on 28 December, counted over all files of the effect.
+
+| Shown by | Effect: functions with no C |
+|---|---|
+| Phoenix Down, in almost every hard fight | 5: 21 |
+| The guards in the prison (fields 795 to 797 and 816), with Sleep | 145: 2 |
+| The robots and the soldier at the prison's bridge (field 808) | 33: 16, 148: 18 |
+| The soldiers in the missile base (fields 764 to 769) | 31: 23, 33: 16, 43: 12, 48: 10, 49: 37, 102: 9, 103: 27, 104: 43, 105: 21 |
+| The missile base's last fight, the tank BGH251F2 (field 776) | 241: 10, 242: 14, 243: 9, 244: 9, 245: 9, 246: 9, 247: 12, 248: 8 |
+| Elixir | 58: 5 |
+| Zell's and Selphie's limit breaks | 274: 30, 188: 18 |
+| The fights in Balamb Garden (fields 162, 224, 225 and 230) | 129: 3, 325: 41 |
+| The shelter under Balamb Garden (fields 199 and 205), the second with its two Oilboyles | 137: 10, 139: 2 |
+| Master NORG (field 189) | 22: 46, 23: 27, 103: 27, 123: 1 |
+| Fishermans Horizon (fields 626 and 629), the soldiers and the tank in its last form | 190: 15, 249: 10, 298: 32 |
+| Raijin and Fujin in Balamb (field 109) | 322: 5 |
+
+Protect (32), 106 and 111 showed there, too, and have all their C since. 241 to 249 belong to the same machine and share
+much of their code. Phoenix Down is the one that the player sees most.
+
 ## What the port should do with the unset values (R14, R15, R16, R30)
 
 For each function that no defined C matches: whether the unset value can be used, from reading its callers,

@@ -50,7 +50,11 @@ extern D_801D3A84_Struct *D_801D3A84;
 void func_801A44A4(void);
 void *func_801A69E4(func_801A6EF4_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 
-INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A32B4);
+static MATRIX *func_801A32B4(BattleEffectSlot *arg0, s32 arg1) {
+    EffectJoint *joints = arg0->unk060.mesh->skeleton->joints;
+
+    return &joints[arg1].mtx;
+}
 
 INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A32D4);
 

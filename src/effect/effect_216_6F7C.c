@@ -130,7 +130,11 @@ s32 func_801A7284(s32 arg0) {
     return passed;
 }
 
-INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A7318);
+static MATRIX *func_801A7318(BattleEffectSlot *arg0, s32 arg1) {
+    EffectJoint *joints = arg0->unk060.mesh->skeleton->joints;
+
+    return &joints[arg1].mtx;
+}
 
 INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A7338);
 
