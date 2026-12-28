@@ -10,6 +10,7 @@
 #include "effect/effect_005.h"
 #include "effect/effect_005_10C8.h"
 #include "effect/effect_005_1880.h"
+#include "ui/font.h"
 
 #define EFFECT_BANK_SIZE 0x2000
 
@@ -39,7 +40,20 @@ func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_005/nonmatchings/effect_005", func_801A013C);
 
-INCLUDE_ASM("asm/ovl/effect_005/nonmatchings/effect_005", func_801A028C);
+void func_801A028C(u32 arg0) {
+    u32 *ot = D_800FA5E8->frontOT;
+    u8 text[9];
+    s32 i;
+
+    for (i = 7; i >= 0; i--) {
+        text[i] = D_801D1FF8[arg0 & 0xF];
+        arg0 >>= 4;
+    }
+    text[8] = 0;
+    g_effectPrimCursor = func_8002C56C(ot, g_effectPrimCursor, D_801D200C,
+                                       D_801D2010, text, D_801D2014);
+    D_801D200C += 0x48;
+}
 
 void func_801A0338(void) {
     D_801D200C = 10;
