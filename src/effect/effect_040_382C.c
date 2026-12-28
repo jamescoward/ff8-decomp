@@ -336,6 +336,22 @@ typedef struct {
     /** 0x62 */ s16 unk062;
 } func_801A5034_arg0;
 
+// The shared EffectEntity has an SVECTOR at 0x30, while this task stores words at 0x30 and 0x34.
+typedef struct {
+    /* 0x00 */ u8 pad000[0x1C];
+    /* 0x1C */ SVECTOR pos;
+    /* 0x24 */ s16 unk024;
+    /* 0x26 */ u16 flags;
+    /* 0x28 */ u8 wait;
+    /* 0x29 */ u8 pc;
+    /* 0x2A */ u8 pad02A[0x30 - 0x2A];
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ u8 pad038[0x5C - 0x38];
+    /* 0x5C */ s16 unk05C;
+    /* 0x5E */ s16 unk05E;
+} func_801A42C8_arg0;
+
 // The shared EffectEntity has halfwords at 0x50 and padding at 0x64, while this task keeps a pointer at 0x50 and a halfword at 0x64.
 typedef struct {
     /** 0x00 */ u8 pad000[0x1C];
@@ -393,10 +409,24 @@ typedef struct {
     /* 0x02 */ s16 unk2;
 } D_801D7010_Struct;
 
+typedef struct {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u16 unk2;
+} D_801D6D60_Struct;
+
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s16 unk2;
+} D_801D6DA8_Struct;
+
 extern D_801AA320_Struct *D_801AA320;
 extern BattleEffectSlot *D_801DE3B4;
 extern D_801D62B8_Struct D_801D62B8[];
 extern D_801D7010_Struct D_801D7010[];
+extern D_801D6D60_Struct D_801D6D60[];
+extern D_801D6DA8_Struct D_801D6DA8[];
+extern u16 D_801D6D18[];
+extern u16 D_801D6D3C[];
 
 s16 func_801A3940(u8 arg0);
 
@@ -492,7 +522,20 @@ void func_801A429C(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A42C8);
+void func_801A42C8(EffectEntity *arg0) {
+    func_801A42C8_arg0 *view = (func_801A42C8_arg0 *)arg0;
+
+    view->flags &= ~EFFECT_FLAG_DONE;
+    view->pos.vx = D_801D6D60[view->unk024].unk0 - 0x3C;
+    view->pos.vy = D_801D6D60[view->unk024].unk2 + 0x3C;
+    view->unk30 = D_801D6DA8[view->unk024].unk0;
+    view->unk34 = D_801D6DA8[view->unk024].unk2;
+    view->unk05C = D_801D6D18[view->unk024];
+    view->unk05E = D_801D6D3C[view->unk024];
+    if (view->unk024 >= 0x11) {
+        view->pc++;
+    }
+}
 
 void func_801A43A4(EffectEntity *entity) {
     s16 value;
