@@ -660,6 +660,17 @@ the ones the story needs in the summary.
    In the same run 280 crashed with seed 2 only because it took the place of effect 223, which hits ten times: 280 has
    room for three. 217 and 307 didn't end within 20000 vblanks, but effects were still loading near the end.
 
+   18, 110 and 276 go wrong in swapped battles in the same way, seen in battle 147 at level 20 and 40, and all three play to their
+   end in the battles they belong to (28 December 2026):
+   - 18, Elvoret's death, leaves the battle standing still with its target, Squall, hidden. So does the PS1: played from the
+     same start, it still showed the same standing fighters and frozen bars 4900 frames later.
+   - 110 blows two people away and starts with the second of its targets. With one target there is no second, and
+     `e110_func_801A18CC` reads through a NULL pointer. The PS1 reads low memory there and the port stops with signal 11.
+   - 276 moves joints of the robot by number. Another monster has fewer joints, so `e276_func_801A5420` reads past its
+     skeleton: the PS1 reads whatever is there, and the port stops with signal 11.
+
+   The last two come from reading the C and from where the port stopped. They weren't played on the PS1.
+
    Battle 832 can stop for good on the PS1 too, so it's nothing to fix. It's a copy of battle 104
    whose second form is monster 142, with 10 HP. When its turn comes it uses ability 0x83 (effect 289), and
    after that nobody acts again, in the emulator as in the port. It can only be won before then.
