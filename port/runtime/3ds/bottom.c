@@ -92,6 +92,11 @@ static void draw_arrow(int button) {
 
 static void draw_strip(void) {
     memset(strip, 0, sizeof strip);
+    if (port_report_shows()) {
+        draw_button(PORT_BUTTON_BACK, "Back", 2);
+        draw_button(PORT_BUTTON_LOG, "Log", 1);
+        return;
+    }
     if (port_battle_shows()) {
         if (port_bottom.back) {
             draw_button(PORT_BUTTON_BACK, "Back", 2);
@@ -118,6 +123,9 @@ static void draw_strip(void) {
         }
         if (port_button_shows(PORT_BUTTON_INFO)) {
             draw_button(PORT_BUTTON_INFO, "Info", 1);
+        }
+        if (port_button_shows(PORT_BUTTON_REPORT)) {
+            draw_button(PORT_BUTTON_REPORT, "Report", 1);
         }
         if (port_bottom.rules) {
             draw_button(PORT_BUTTON_RULES, "Rules", 2);
@@ -167,10 +175,10 @@ void plat_bottom_changed(void) {
     }
     Psyz_3dsLoadPanel(0, PORT_BOTTOM_STRIP, PORT_BOTTOM_W, STRIP_H, strip[0]);
     Psyz_3dsSetLowerScreen(port_bottom.log    ? PSYZ_3DS_LOWER_LOG
-                           : port_bottom.menu ? PSYZ_3DS_LOWER_DISPLAY
+                           : port_bottom.menu && !port_bottom.report ? PSYZ_3DS_LOWER_DISPLAY
                                               : PSYZ_3DS_LOWER_PANEL);
     for (layer = 0; layer < PORT_LAYER_UPPER; layer++) {
-        Psyz_3dsShowLayer(layer, port_map_shows() || port_battle_shows() || port_title_shows(), 0, 0);
+        Psyz_3dsShowLayer(layer, port_layer_shows(layer), 0, 0);
     }
     Psyz_3dsHoldUpperScreen(port_bottom.still);
     Psyz_3dsShowLayerAbove(port_bottom.above ? PORT_LAYER_UPPER : -1, 0, (240 - PORT_UPPER_H) / 2);
