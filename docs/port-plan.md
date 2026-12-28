@@ -613,6 +613,17 @@ the ones the story needs in the summary.
    Then it reads back the page of pictures that attacks and small spells share, which many effects replace while they run (R38).
    And it shows the battle's windows again, which 59 effects hide while they run (`func_800D056C`). With ATB on Wait and a list open, the
    battle stood still for good without them (effect 211).
+   The bosses of the Dollet mission play to their end since 27 December 2026: Elvoret blowing Biggs and Wedge away (110) and his
+   death (18), the robot's Ray-Bomb (10), its charge (26) and its explosion (276). `effect_compare.py` puts an effect of the
+   port next to the PS1's, and all five look the same there. So do Fire, Thunder, Blizzard, Cure, Cura, Esuna, Blind, Silence, 28, 57,
+   109 and 120, eight pictures each. That was in battle 9 in place of the robot's attack, where the camera often misses the target:
+   compare those again in a fight that shows them well (`--battle`) before calling them done.
+   Since the night of 27 December 2026 these play to their end too, and look like the PS1's in the same comparison: the Bomb's three
+   attacks (179, 180 and 235), the Bite Bug's (234), the Caterchipillar's 154, the Geezard's (113), the Red Bat's (152), the Grat's
+   Sleeping Gas (168), Protect (32), Reflect (106), Aura (111), Fira (142), Firaga (143), Regen (147), Meltdown (148) and the Gatling
+   Gun (150). Battle 40 with `--every 4` shows an effect on one of the party in full view, and is the best place to compare
+   one. The effect replaces a monster's own attack there. Three effects wait for the owner: Sleep (145, #562), the
+   Caterchipillar's 153 (#551) and the Grat's Gastric Juice (169, #571).
    Quezacotl, Shiva and Ifrit play to their end since 26 December 2026. In Azahar the battle keeps its 15
    pictures a second through all three. Its busiest pictures there take 45 ms of the 67 there are, which says nothing about the
    console's GPU or caches.
@@ -649,6 +660,17 @@ the ones the story needs in the summary.
    In the same run 280 crashed with seed 2 only because it took the place of effect 223, which hits ten times: 280 has
    room for three. 217 and 307 didn't end within 20000 vblanks, but effects were still loading near the end.
 
+   18, 110 and 276 go wrong in swapped battles in the same way, seen in battle 147 at level 20 and 40, and all three play to their
+   end in the battles they belong to (28 December 2026):
+   - 18, Elvoret's death, leaves the battle standing still with its target, Squall, hidden. So does the PS1: played from the
+     same start, it still showed the same standing fighters and frozen bars 4900 frames later.
+   - 110 blows two people away and starts with the second of its targets. With one target there is no second, and
+     `e110_func_801A18CC` reads through a NULL pointer. The PS1 reads low memory there and the port stops with signal 11.
+   - 276 moves joints of the robot by number. Another monster has fewer joints, so `e276_func_801A5420` reads past its
+     skeleton: the PS1 reads whatever is there, and the port stops with signal 11.
+
+   The last two come from reading the C and from where the port stopped. They weren't played on the PS1.
+
    Battle 832 can stop for good on the PS1 too, so it's nothing to fix. It's a copy of battle 104
    whose second form is monster 142, with 10 HP. When its turn comes it uses ability 0x83 (effect 289), and
    after that nobody acts again, in the emulator as in the port. It can only be won before then.
@@ -667,8 +689,9 @@ the ones the story needs in the summary.
    - **Never the effect's work:** monsters that a script brings in or removes, GFs and items to win, and how the battle
      ends.
 
-   Effects 142, 143, 147, 150, 157, 158, 182, 305, 321 and 344 aren't split yet. Run the same search on them when
-   they are: calls of `func_800AB11C`, of `func_8009ACEC` and of anything else that changes `D_800ED148`.
+   Effects 157, 158, 182, 305, 321 and 344 aren't split yet. Run the same search on them when
+   they are: calls of `func_800AB11C`, of `func_8009ACEC` and of anything else that changes `D_800ED148`. 142, 143, 147 and 150
+   have none of these.
 2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
    in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
 
@@ -850,10 +873,12 @@ the ones the story needs in the summary.
    `winhill.route` begins disc 2 with that save and both discs: the change of discs and Laguna's third dream, to the save
    beside his bed (field 648). `prison.route` has the D-District Prison up to the save on its sixth floor (field 795), and
    `escape.route` the way out over the bridge, the desert, where the party splits, and a save beside the army's car on the
-   world map, with Selphie, Zell and Irvine. **Taken** on the night of 27 December 2026: the session on
-   branch `claude/port-story-disc2` plays disc 2's story with `play.py`, so no other session should start on it. The next
-   port session on battles takes effect 101, which leaves a battle standing still, and the bosses of Dollet instead (effects
-   276, 110, 18, 10 and 26, see R35 in `docs/port-requests.md`).
+   world map, with Selphie, Zell and Irvine. `missile.route` takes them through the missile base, over its last fight and the film of
+   the explosion, and ends with Squall's party and a save on the world map outside Balamb Garden (story 490).
+   `garden.route` goes through the fight over the headmaster to the flying Garden, and ends with a save in Squall's room.
+
+   **Taken** on the night of 27 December 2026: the session on
+   branch `claude/port-story-disc2` plays disc 2's story with `play.py`, so no other session should start on it.
 
    The train to Timber crashed the port: sounds given by their address were never stopped, so the next room was
    loaded over the train's.
@@ -865,6 +890,15 @@ the ones the story needs in the summary.
    - `equip`, `save`, `back` and `var` do what older routes spell out press by press. After a talk that matters, check with
      `var` that it counted.
    - `travel` finds the way over the world map by itself, on foot, by car or in the Garden.
+   - `ask ROW` answers a question, and `through N` goes on through a scene but does nothing when the player is free. `hear` takes a
+     few steps to see whether they can, and can walk back out of the door.
+   - `boss` fights with a plan (`play_fight.py`): Phoenix Downs, limit breaks, potions, Guardian Forces. `boss 12` draws twelve times
+     first. `battles plan` does the same in the fights on the way. It needs potions, so `buy` some where there is a shop. At the prison's
+     bridge and in the missile base's last fight the party still loses now and then, and goes on from the save, or with `--autosave`
+     from the last room. The two monsters in the oil under the Garden are the hardest so far: the party beats them about
+     once in three tries. After "saved", the tool allows five more tries at each fight that is further on than the last lost one.
+   - Everything in the missile base has to be over in the time that Selphie sets. With 30 or 40 minutes the way out opens
+     only when 20 are left, so the route takes 20. Nobody can save while the clock runs.
    - The party is weak on disc 2: level 12, three Guardian Forces, and no magic, as no route has drawn any. The game takes the
      Guardian Forces from everyone but Squall at the start of the disc.
    - To go on without playing the start again, give the save of an earlier run (`--card`, a folder with only that

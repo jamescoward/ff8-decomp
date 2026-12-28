@@ -170,10 +170,26 @@ static void func_801AA8C4(EffectEntity *entity) {
     }
 }
 
-void func_801AA94C(void) {
+void func_801AA94C(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_071/nonmatchings/effect_071_9AE0", func_801AA954);
+s32 func_801AA954(EffectEntity *entity) {
+    EffectHandler handlers[4] = { func_801AA81C, func_801AA890, func_801AA8C4,
+                                  func_801AA94C };
+
+    effectCacheSlotAnchors(entity);
+    effectUpdateModelBounds(entity);
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801AAA10(EffectEntity *entity) {
     entity->pc++;

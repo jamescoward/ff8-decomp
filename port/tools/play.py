@@ -16,6 +16,7 @@ The lines:
     hold BUTTONS N      hold them for N vblanks: up down left right cross circle square triangle start select
                         l1 l2 r1 r2, several joined by +
     tap BUTTONS [N]     press and let go, N times
+    mash BUTTONS N      the same as fast as the game can see it
     touch X Y [X Y]     tap the menu on the lower screen there, in the game's own pixels, 384 by 216. With a second
                         place, the stylus goes there before it is lifted
     touch back|l|r|rules|menu|log|remove|info
@@ -28,6 +29,8 @@ The lines:
     story N             tap Cross until the scripts' variable 256, which says how far the story is, gets to N
     hear N              the same as scene for a talk with somebody who would start it again: stop as soon as the game gives
                         the player control back. If the talk hasn't begun, turn each way and try again first
+    through N           go on through a scene with up to N presses of Cross, until the game gives the player control. Nothing
+                        when they have it already, so that it can stand behind any door
     cards HOW [AIM]     play Triple Triad to its end, from the field with an opponent beside the player, or from where a
                         game is: HOW is touch, drag, buttons or mixed, or confirm with card_confirm=1. With an AIM (won, lost, drawn or left), play for
                         that, and fail when it ends differently. Frames of its main moments go to DIR
@@ -55,6 +58,8 @@ The lines:
                         touch at random N times, and fail on an order that no touch was for
     choose ROW N        pick that row of a menu in the talk, counted from 0, and go through talk before and after it:
                         ROW times Down and then Cross, N times over, or until the field or the mode changes
+    ask ROW [N]         go on through a talk with up to N presses of Cross (100), until it asks something, and pick that row of the
+                        answers, counted from 0. Surer than choose, as it reads the question's window
     digits VARIABLE     answer three questions for a number's digits, the ones first, with a byte variable of the
                         field's script
     lock N GUARD GUARD  on the president's train, open a lock with N codes, and climb up when one of those two actors
@@ -63,6 +68,11 @@ The lines:
     to ACTOR [VARIABLE BIT]
                         walk up to that actor of the field and tap Cross, and win the battles on the way. With a byte
                         variable of the scripts, try again until it has that bit
+    duel                the duel in the air on disc 2 (field 152): answer how it starts, block, and strike when the game allows
+                        it. When Squall loses, the game offers another try with 200 HP more, and that is taken until
+                        he wins
+    ladder LINE up|down FIELD
+                        take hold of the ladder at that line of the scripts, and climb to that room
     use X Y             walk there and tap Cross, facing each way in turn, until something answers: a card reader, a switch or
                         a bed, which a line of the script stands for. "where" doesn't show those as actors
     exit FIELD [N]      walk out through the exit to that field, and win the battles on the way. When there are several, N
@@ -79,14 +89,20 @@ The lines:
     wander N SEED       play at random for N vblanks: walk about, talk, open the menu, challenge to cards, fight
     fight N [BUTTON]    in a battle, tap Cross up to N times, until it is over and its result screens too. With a
                         button, tap that before every third Cross: "down" picks a character's second command
+    boss [N]            the same with the d-pad and a plan (play_fight.py): revive and heal with items, draw magic to stock N times
+                        (the one that is best for Str, and the others leave one enemy alive for it), then Guardian Forces and
+                        attacks. Members need the commands for it, which "equip" sets
     flee N [BUTTON]     the same, but escape whenever the battle allows it
     battles BUTTON [flee]
-                        from here on, win the battles met on the way with that button, as fight does, or escape
+                        from here on, win the battles met on the way with that button, as fight does, or escape. "plan"
+                        for a button does it as boss does
     heal                use G-Returners, Phoenix Downs and Potions from the menu until the GFs are awake and the
                         party's HP is full, or none is left
     equip ROW GF...     in the main menu, with the hand on Junction, give the member in that row, counted from 0, those of these
-                        Guardian Forces, by number and in order, that nobody has, the magic for attack, and GF as the
-                        second command. Fails when it doesn't come to that
+                        Guardian Forces, by number and in order, that nobody has, the magic for attack, and the commands
+                        GF, Draw and Item. Fails when it doesn't come to that
+    buy ROW N [ROW N]   in a shop, with the hand on Buy, take N of what is in that row, counted from 0, and leave. Fails when
+                        the party doesn't have that much more afterwards
     back                go back with Triangle until the menu is closed
     save [NAME]         save the game from the menu, at a save point or on the world map, over the save the hand is on, and take a
                         frame of it. "saved" is meant for the line after it
@@ -152,14 +168,18 @@ LINE_SIZE, LINE_POINTS = 0x1A0, 0x188
 CONTEXT_PARTY = CONTEXT_PLAYER = 0x12
 CONTEXT_HEADING = 0x1A8  # unk1A8, how far the camera turns the pad's directions, 256 for a whole turn
 CONTEXT_LOCKS = 0x1B8  # statusBits, a bit for each of the first 512 triangles that nobody can walk on
+DIALOG_SIZE, DIALOG_FOCUS, NO_CHOICE = 0x3C, 8 * 0x3C + 0xC, 0xFF  # g_dialogs (include/ui/dialog.h)
 CONTEXT_CONTROL_OFF = 0x15  # unk015. userControlOff can stay set when the player is free again
+DUEL, DUEL_LOST = 152, 95
+DUEL_BLOCKED = 340  # the scripts' variable with the blows that Squall has blocked in it
 TITLE_FIELD = 75  # the intro and Game Over
 PARTY, PARTY_LOCK, BATTLE_PARTY = 0xAF4, 0xD22, 0xD38  # in g_gameState (include/gamestate.h)
 GAME_STATE_SIZE = 0x13A0  # of g_gameState
 BATTLE_CHAR_SIZE = 0x1D0  # g_battleChars (include/battle.h)
 ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
 CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
-COMMANDS, JUNCTIONED_GFS, GF_COMMAND = 0x50, 0x58, 21  # in a character
+MAGIC, COMMANDS, JUNCTIONED_GFS = 0x10, 0x50, 0x58  # in a character
+EQUIP = (21, 22, 23)  # GF, Draw and Item, as commands of a character
 POTION, PHOENIX_DOWN, G_RETURNER = 1, 7, 39
 ITEM_PAGE = 11  # rows of the menu's list of items
 GFS, GF_SIZE, GF_EXISTS, GF_HP = 0x50, 0x44, 0x11, 0x12  # in g_gameState
@@ -258,11 +278,12 @@ class WorldMap:
     are not looked at."""
     FILE = os.path.join(ROOT, "rom", "SLUS-00892", "data", "eng", "world", "dat", "wmx.obj")
     FLAGS = {"foot": 0x80, "car": 0x40, "garden": 0x20}  # PolygonWalkabilityFlag
+    BRIDGE = -24000, 3300, 50000, 5900  # the railway over the sea, which isn't in the map's triangles
     CELL = 256
     WIDTH, HEIGHT = 32 * 8192 // CELL, 24 * 8192 // CELL
 
     def __init__(self, way):
-        self.flag, self.blocks = self.FLAGS[way], {}
+        self.flag, self.blocks, self.costs, self.land = self.FLAGS[way], {}, {}, set()
         try:
             self.file = open(self.FILE, "rb")
         except FileNotFoundError:
@@ -280,17 +301,30 @@ class WorldMap:
         self.file.seek(segment)
         data = self.file.read(0x9000)
         at = struct.unpack_from("<I", data, 4 + (y % 4 * 4 + x % 4) * 4)[0] & ~3
-        count, corners, free = data[at], data[at + 1], set()
+        count, corners, free, cliffs = data[at], data[at + 1], set(), set()
         corner = [struct.unpack_from("<hhh", data, at + 4 + count * 16 + i * 8) for i in range(corners)]
         for i in range(count):
             triangle = data[at + 4 + i * 16:at + 20 + i * 16]
             if triangle[15] & self.flag:
                 t = [(corner[c][0], -corner[c][2]) for c in triangle[:3]]
-                free.update(c for c in ((u, v) for u in range(8) for v in range(8)) if holds(t, c[0] * 256 + 128, c[1] * 256 + 128))
-        return free
+                inside = [c for c in ((u, v) for u in range(8) for v in range(8)) if holds(t, c[0] * 256 + 128, c[1] * 256 + 128)]
+                free.update(inside)
+                if triangle[15] & self.FLAGS["foot"]:
+                    self.land.update((x * 8 + u, y * 8 + v) for u, v in inside)
+            elif self.flag == self.FLAGS["garden"]:
+                # A cliff can be narrower than a cell, and the Garden is wide.
+                t = [(corner[c][0], -corner[c][2]) for c in triangle[:3]]
+                for (u, v), (x1, y1) in zip(t, t[1:] + t[:1]):
+                    steps = int(math.dist((u, v), (x1, y1)) // 128) + 1
+                    cliffs.update((int((u + (x1 - u) * k / steps) // 256), int((v + (y1 - v) * k / steps) // 256)) for k in range(steps + 1))
+        return free - cliffs
 
     def free(self, cell):
         x, y = cell[0] % self.WIDTH, cell[1] % self.HEIGHT
+        if self.flag == self.FLAGS["garden"]:
+            u, v = self.place((x, y))
+            if self.BRIDGE[0] < u < self.BRIDGE[2] and self.BRIDGE[1] < v < self.BRIDGE[3]:
+                return False
         key = x // 8, y // 8
         if key not in self.blocks:
             self.blocks[key] = self.block(*key)
@@ -298,8 +332,17 @@ class WorldMap:
 
     def cost(self, cell):
         """Of a step onto the cell: more beside what is in the way."""
-        near = sum(1 for u in (-1, 0, 1) for v in (-1, 0, 1) if not self.free((cell[0] + u, cell[1] + v)))
-        return 1 + near if self.free(cell) else 200
+        side = (-3, 0, 3) if self.flag == self.FLAGS["garden"] else (-1, 0, 1)  # the Garden takes wide turns
+        if cell not in self.costs:
+            near = sum(1 for u in side for v in side if not self.free((cell[0] + u, cell[1] + v)))
+            self.costs[cell] = 1 + near if self.free(cell) else 200
+            if self.flag == self.FLAGS["garden"] and (cell[0] % self.WIDTH, cell[1] % self.HEIGHT) in self.land:
+                self.costs[cell] += 15  # it can't get up every shore
+        return self.costs[cell]
+
+    def far(self, a, b):
+        """In cells. The map has no edge."""
+        return math.hypot(*(min(abs(u - v), size - abs(u - v)) for u, v, size in zip(a, b, (self.WIDTH, self.HEIGHT))))
 
     def path(self, a, b):
         """Places on the way, some 1500 apart and at its bends."""
@@ -315,7 +358,7 @@ class WorldMap:
                 near = (cell[0] + u) % self.WIDTH, (cell[1] + v) % self.HEIGHT
                 if near not in came:
                     cost = so_far + self.cost(near) * math.hypot(u, v)
-                    heapq.heappush(queue, (cost + math.dist(near, end), cost, near, cell))
+                    heapq.heappush(queue, (cost + 2 * self.far(near, end), cost, near, cell))
         cells = []
         while end:
             cells.append(end)
@@ -497,6 +540,19 @@ class Game:
         self.vblank = int(self.answer().split()[1])
         if self.autosave:
             self.keep_autosaves()
+
+    def autosaved(self, route):
+        """The lines done before the last autosave, which the hand is on after a lost battle. 0 without one."""
+        if not self.autosave:
+            return 0
+        with open(os.path.join(self.out, "autosaves", "list")) as f:
+            _, room, at, battles = f.read().splitlines()[-1].split("\t")
+        name, line = at.rsplit("@", 1)
+        if int(room) != self.field() or name != route:
+            return 0
+        if battles:
+            do(self, battles)
+        return int(line) - 1
 
     def keep_autosaves(self):
         """Copy the new ones, and note where in the route the player came through the door."""
@@ -699,9 +755,17 @@ class Game:
                 return True
         return False
 
+    def held(self):
+        """Whether a scene or a talk holds the player."""
+        for _ in range(3):
+            self.hold(0, 5)
+            if self.read(self.at["g_fieldContext"] + CONTEXT_CONTROL_OFF, "B")[0]:
+                return True
+        return False
+
     def left(self, field):
-        """Whether the way has ended, in another room, a battle, or on another floor of the same room (arrived)."""
-        return self.field() != field or self.fighting() or self.arrived()
+        """Whether the way has ended, in another room, a battle, on the world map, or on another floor of the same room (arrived)."""
+        return self.field() != field or self.mode() != MODES["field"] or self.arrived()
 
     def straight(self, x, y, near):
         """Walk in a straight line until within near of the place, or stuck, or in another field. Returns False
@@ -818,6 +882,35 @@ class Game:
     def story(self):
         return self.read(self.at["g_gameState"] + SCRIPT_VARIABLES + 256, "H")[0]
 
+    def question(self):
+        """The first answer's line and the hand's of the question that waits for an answer, or None."""
+        dialogs = self.at["g_dialogs"]
+        focus = self.read(dialogs + DIALOG_FOCUS, "b")[0]
+        if not 0 <= focus < 8:
+            return None
+        window = bytes(self.read(dialogs + focus * DIALOG_SIZE, "%dB" % DIALOG_SIZE))
+        opened, done, first, hand = struct.unpack_from("<h", window, 0x1C)[0], window[0x28], window[0x29], window[0x2B]
+        return (first, hand) if first != NO_CHOICE and done and opened == 0x1000 and not window[0x19] else None
+
+    def ask(self, row, times):
+        for _ in range(times):
+            asked = self.question()
+            if asked:
+                break
+            tap(self, BUTTONS["cross"], 1, self.question)
+        else:
+            raise Stop("there is no question")
+        for _ in range(20):
+            asked = self.question()
+            if not asked:
+                raise Stop("the question is gone")
+            if asked[1] - asked[0] == row:
+                tap(self, BUTTONS["cross"], 1)
+                self.hold(0, 20)
+                return
+            tap(self, BUTTONS["down" if asked[1] - asked[0] < row else "up"], 1)
+        raise Stop("the hand doesn't get to row %d" % row)
+
     def lock(self, codes, guards):
         """The script asks for one digit after the other, 5 and 6 with two buttons. Nobody can climb up while a code
         is entered. A guard looks at the end of his walk whether somebody hangs there."""
@@ -921,8 +1014,19 @@ class Game:
         self.await_("the mode", self.mode, mode, 300)
         self.hold(0, 20)
 
+    def saves(self):
+        """What is on the host's memory card, to see whether it changes. The others write theirs elsewhere."""
+        folder = os.path.join(self.out, "bu00")
+        if self.ps1 or self.window or not os.path.isdir(folder):
+            return None
+        out = {}
+        for name in os.listdir(folder):
+            with open(os.path.join(folder, name), "rb") as f:
+                out[name] = f.read()
+        return out
+
     def save(self, name):
-        mode = self.mode()
+        mode, before = self.mode(), self.saves()
         tap(self, BUTTONS["circle"], 1)
         self.await_("the mode", self.mode, MODES["menu"], 300)
         self.hold(0, 150)
@@ -937,6 +1041,8 @@ class Game:
         self.hold(0, 250)
         if name:
             self.frame(name)
+        if before is not None and self.saves() == before:
+            raise Stop("nothing has been saved")
         self.back()
         self.await_("the mode", self.mode, mode, 300)
         self.hold(0, 100)
@@ -956,32 +1062,73 @@ class Game:
         characters = state + CHARACTERS
         have = [i for i in range(16) if self.read(state + GFS + i * GF_SIZE + GF_EXISTS, "B")[0] & 1]
         free = [gf for gf in gfs if gf in have and member(gf) is None]
-        if not free:
-            raise Stop("none of them is free")
+        who = self.read(state + PARTY, "3B")[row]
+        now, magic = (0, 0, 0), ()
+        if who < 8:
+            now = self.read(characters + who * CHARACTER_SIZE + COMMANDS, "3B")
+            magic = self.read(characters + who * CHARACTER_SIZE + MAGIC, "64B")[1::2]
         press("cross")
         press("down", row, 20)
         press("cross", wait=100)
-        press("cross", 2)
-        at = 0
-        for gf in free:
-            press("down", have.index(gf) - at, 20)
+        if free:
+            press("cross", 2)
+            at = 0
+            for gf in free:
+                press("down", have.index(gf) - at, 20)
+                press("cross")
+                at = have.index(gf)
+            press("triangle", 2)
+        if any(magic):
+            press("right", 2, 20)
+            press("cross", 2)  # Auto, for attack
+            press("right", 1, 20)
             press("cross")
-            at = have.index(gf)
-        press("triangle", 2)
-        press("right", 2, 20)
-        press("cross", 2)  # Auto, for attack
-        press("right", 1, 20)
-        press("cross")
-        press("down", 1, 20)
-        press("cross")
+        elif not free:
+            press("left", 1, 20)  # Auto can't be chosen then
+            press("cross")
+        # The menu goes to the commands by itself after a Guardian Force for somebody without magic.
+        at = 0  # in the list of commands, where the hand stays from one slot to the next
+        for slot, command in enumerate(EQUIP):
+            if slot:
+                press("down", 1, 20)
+            if now[slot] != command:
+                press("cross")
+                to = command - EQUIP[0] + 1  # below Magic
+                press("down" if to > at else "up", abs(to - at), 20)
+                press("cross")
+                at = to
         self.frame("equip-%d" % row)
         press("triangle", 2)  # and only now the game writes it down
-        who = {member(gf) for gf in free}
-        if len(who) != 1 or None in who:
-            raise Stop("the Guardian Forces are with %s" % who)
-        command = self.read(characters + who.pop() * CHARACTER_SIZE + COMMANDS, "B")[0]
-        if command != GF_COMMAND:
-            raise Stop("the second command is %d" % command)
+        for gf in free:
+            who = member(gf)
+        if who is None or who > 7:
+            raise Stop("nobody has the Guardian Forces")
+        now = self.read(characters + who * CHARACTER_SIZE + COMMANDS, "3B")
+        if now != EQUIP:
+            raise Stop("the commands of member %d are %s" % (who, now))
+
+    def buy(self, orders):
+        def press(button, times=1, wait=40):
+            for _ in range(times):
+                tap(self, BUTTONS[button], 1)
+                self.hold(0, wait)
+
+        def stock():
+            return sum(self.read(self.at["g_gameState"] + ITEMS, "396B")[1::2])
+
+        before, at = stock(), 0
+        press("cross", wait=60)
+        for row, count in zip(orders[::2], orders[1::2]):
+            press("down" if row > at else "up", abs(row - at), 20)
+            press("cross", wait=60)
+            press("up", (count - 1) // 10, 20)
+            press("right", (count - 1) % 10, 20)
+            press("cross", wait=60)
+            at = row
+        self.back()  # and only now the game writes it down
+        self.hold(0, 60)
+        if stock() != before + sum(orders[1::2]):
+            raise Stop("%d things more, not %d" % (stock() - before, sum(orders[1::2])))
 
     def back(self):
         for _ in range(10):
@@ -1006,7 +1153,10 @@ class Game:
         """If a battle has started, win it, and go through its results, which show in the next mode."""
         if not self.fighting():
             return False
-        fight(self, 900, self.battles, self.flee)
+        if self.battles == "plan":
+            fight_by_plan(self)
+        else:
+            fight(self, 900, self.battles, self.flee)
         if not tap(self, BUTTONS["cross"], 100, self.loaded):
             raise Stop("the results don't end")
         self.hold(0, 20 if self.flee else 150)  # what the party got away from comes after it
@@ -1056,6 +1206,7 @@ class Game:
         steer = "square"
         while self.vblank < end:
             u, v = self.world_place()
+            x, y = u + (x - u + 131072) % 262144 - 131072, v + (y - v + 98304) % 196608 - 98304  # over the map's edge
             if math.dist((x, y), (u, v)) < 300:
                 self.hold(0, 60)
                 return
@@ -1063,6 +1214,8 @@ class Game:
             if self.mode() != MODES["world"]:
                 return
             a, b = self.world_place()
+            if math.dist((a, b), (u, v)) > 100000:
+                continue  # just gone over it
             if math.dist((a, b), (u, v)) < 20:
                 still += 1
                 if still > 10:  # against something: back off, turning
@@ -1214,6 +1367,13 @@ def show_model(game, words):
     game.run(8)
     if model_told(game)[5] == step:
         raise Stop("the model stands still")
+
+
+def fight_by_plan(game, draws=0):
+    import play_fight
+    if game.mode() == MODES["battle"] and not play_fight.Fighter(game, Stop, draws).fight():
+        raise Lost("the party lost the battle")
+    fight(game, 900)  # its results
 
 
 STATS, SLOTS, KINDS = 9, 10, 21  # port_junction.h
@@ -1566,6 +1726,10 @@ def do(game, line):
     elif name == "hold":
         game.hold(buttons(words[0]), n[0])
         game.hold(0, 2)
+    elif name == "mash":
+        for _ in range(n[0]):
+            game.hold(buttons(words[0]), 1)
+            game.hold(0, 1)
     elif name == "tap":
         tap(game, buttons(words[0]), n[0] if n else 1)
     elif name == "talk":
@@ -1575,7 +1739,16 @@ def do(game, line):
             there = lambda: game.field() == n[1]
         elif len(words) > 1:
             there = lambda: game.mode() == MODES[words[1]]
-        tap(game, BUTTONS["cross"], n[0], there)
+        if len(words) > 1 and words[1] == "script-menu":
+            # Only while a window waits for it: one press more would choose something in the menu.
+            for _ in range(n[0]):
+                if there():
+                    break
+                waits = game.read(game.at["g_dialogs"] + DIALOG_FOCUS, "b")[0] >= 0
+                game.hold(BUTTONS["cross"] if waits else 0, 6)
+                game.hold(0, 14)
+        else:
+            tap(game, BUTTONS["cross"], n[0], there)
     elif name == "scene":
         before = game.mode(), field
         for i in range(0, n[0], 8):
@@ -1603,6 +1776,22 @@ def do(game, line):
             tap(game, BUTTONS["cross"], 1)
         else:
             raise Stop("the talk isn't over")
+    elif name == "through":
+        off = game.at["g_fieldContext"] + CONTEXT_CONTROL_OFF
+        before = game.mode(), field
+        free = 0
+        for _ in range(n[0] * 3):
+            if (game.mode(), game.field()) != before or game.mode() != MODES["field"]:
+                break
+            free = 0 if game.read(off, "B")[0] else free + 1
+            if free == 3:  # some scenes let go for a moment
+                break
+            if free:
+                game.hold(0, 10)
+            else:
+                tap(game, BUTTONS["cross"], 1)
+        else:
+            raise Stop("the scene isn't over")
     elif name == "cards":
         import play_cards
         aim = words[1] if len(words) > 1 else None
@@ -1626,6 +1815,8 @@ def do(game, line):
             game.hold(0, 40)
             if (game.mode(), game.field()) != before:
                 break
+    elif name == "ask":
+        game.ask(n[0], n[1] if len(n) > 1 else 100)
     elif name == "digits":
         for place in range(3):
             tap(game, BUTTONS["down"], game.variable(n[0]) // 10 ** place % 10)
@@ -1653,6 +1844,8 @@ def do(game, line):
             raise Stop("nothing answers")
     elif name == "to":
         for _ in range(8):
+            if game.held():
+                tap(game, BUTTONS["cross"], 3, lambda: not game.held())
             go_to(game, game.value("g_fieldActors", "I") + n[0] * ACTOR_SIZE)
             if len(n) < 3:
                 break
@@ -1672,7 +1865,10 @@ def do(game, line):
                 if game.field() == field:
                     game.over(way)
             try:
-                game.await_("field", game.field, n[0], 120)
+                if n[0] < 72:  # one of the ways out to the world map
+                    game.await_("the mode", game.mode, MODES["world"], 300)
+                else:
+                    game.await_("field", game.field, n[0], 120)
                 break
             except Stop:
                 if tries == 2 or game.field() != field:
@@ -1693,10 +1889,42 @@ def do(game, line):
             return
         line = game.line(n[0])
         start = game.side(line)
-        game.over(line)
-        while game.win():
-            if game.field() == field and game.side(line) == start:
-                game.over(line)
+        for _ in range(4):  # a door in the way may only open when somebody comes near
+            game.over(line)
+            while game.win():
+                if game.field() == field and game.side(line) == start:
+                    game.over(line)
+            if game.left(field) or game.side(line) != start or game.held():
+                break
+    elif name == "duel":
+        for _ in range(12):
+            for row in (2, 1):  # look around for another option, and press the button of the emergency exit
+                game.ask(row, 100)
+                game.hold(0, 60)
+            if not tap(game, BUTTONS["cross"], 300, lambda: game.field() == DUEL):
+                raise Stop("there is no duel")
+            while game.field() == DUEL:  # three blocked blows allow the deathblow
+                game.hold(BUTTONS["circle" if game.variable(DUEL_BLOCKED) >= 3 else "square"], 4)
+            if game.field() != DUEL_LOST:
+                return
+            game.hold(0, 100)
+            game.ask(1, 60)  # once more, with 200 HP more
+        raise Stop("the soldier always wins")
+    elif name == "ladder":
+        for _ in range(6):
+            game.over(game.line(n[0]))
+            if game.win():
+                continue
+            tap(game, BUTTONS["cross"], 1)
+            game.hold(0, 40)
+            for _ in range(60):
+                if game.field() == n[1]:
+                    return
+                if game.fighting():
+                    break
+                game.hold(BUTTONS[words[1]], 10)
+            game.win()
+        raise Stop("still in field %d" % game.field())
     elif name == "go":
         game.go(n[0], n[1], n[2] if len(n) > 2 else 20000)
     elif name == "drive":
@@ -1704,14 +1932,19 @@ def do(game, line):
     elif name == "travel":
         by = words[2] if len(words) > 2 else "foot"
         world = WorldMap(by)
-        for tries in range(8):
+        tries, least = 0, math.inf
+        while True:
             place = game.world_place()
             try:
-                for x, y in world.path(place, n[:2]):
+                path = world.path(place, n[:2])
+                tries, least = (0, len(path)) if len(path) < least - 2 else (tries + 1, least)
+                for x, y in path:
                     if game.mode() == MODES["field"]:
                         return
                     (game.go if by == "foot" else game.drive)(int(x), int(y), 1500 if by == "foot" else 900)
-                return
+                game.hold(0, 60)  # the last step can bring a battle
+                if not game.win():
+                    return
             except Stop as e:
                 if game.program.poll() is not None or tries == 7 or isinstance(e, Lost):
                     raise
@@ -1727,18 +1960,25 @@ def do(game, line):
         wander(game, *n)
     elif name == "fight":
         fight(game, n[0], *words[1:])
+    elif name == "boss":
+        fight_by_plan(game, n[0] if n else 0)
+        if game.mode() in (MODES["world"], MODES["field"]) and not tap(game, BUTTONS["cross"], 100, game.loaded):
+            raise Stop("the results don't end")
     elif name == "flee":
         fight(game, n[0], *(words[1:] or ["none"]), flee=True)
     elif name == "heal":
         game.heal()
     elif name == "equip":
         game.equip(n[0], n[1:])
+    elif name == "buy":
+        game.buy(n)
     elif name == "back":
         game.back()
     elif name == "save":
         game.save(words[0] if words else None)
     elif name == "battles":
-        buttons(words[0])
+        if words[0] != "plan":
+            buttons(words[0])
         game.battles, game.flee = words[0], "flee" in words
         game.battles_line = line
     elif name == "field":
@@ -1797,7 +2037,7 @@ def load_again(game):
 
 def play(game, route, lines, first=1, last=None):
     """Do a route's lines. "saved" marks where to go on from after a lost battle, with the save made before it."""
-    read, number, saved, tries = [], 0, 0, 0
+    read, number, saved, tries, lost = [], 0, 0, 0, 0
     while True:
         if number == last:
             return
@@ -1821,9 +2061,9 @@ def play(game, route, lines, first=1, last=None):
         except Stop as e:
             print("play: %s:%d: %s: %s" % (route, number, line, e), flush=True)
             if isinstance(e, Lost) and tries:
-                tries -= 1
+                tries, lost = (5, number) if number > lost else (tries - 1, lost)  # five more at each hard fight
                 load_again(game)
-                number = saved
+                number = game.autosaved(route) or saved
             elif route != "-" or game.program.poll() is not None:
                 if game.program.poll() is None:
                     game.frame("stopped")

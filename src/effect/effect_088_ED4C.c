@@ -1194,7 +1194,13 @@ static s32 func_801B3534(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B35E4);
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B365C);
+void func_801B365C(EffectEntity *arg0) {
+    arg0->unk050 -= 0x400;
+    if (arg0->unk050 <= 0) {
+        arg0->unk050 = 0;
+        arg0->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B3690);
 

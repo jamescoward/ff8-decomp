@@ -70,5 +70,23 @@
   ],
   "status": "matched",
   "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_071/nonmatchings/effect_071_9AE0/func_801AA954": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-27",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Runs one of four opcode handlers selected by the entity's pc byte after caching the slot anchors and updating model bounds, increments the entity's frame counter, and when the stop flag is set waits for children then releases the wait and returns 2, otherwise returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-27"
  }
 }

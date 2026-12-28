@@ -341,6 +341,9 @@ void port_gte_stcv(u32 out) {
 
 void port_gte_stdp(u32 out) { W(out, 0) = D_R(8); }
 void port_gte_stflg(u32 out) { W(out, 0) = C_R(31); }
+void port_gte_stlvl(u32 out) {
+    Psyz_GteStlvl(P(VECTOR, out));
+}
 void port_gte_stlvnl(u32 out) {
     Psyz_GteStlvnl(P(VECTOR, out));
 }
