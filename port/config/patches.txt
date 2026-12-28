@@ -449,6 +449,9 @@ src/effect/effect_018.c | INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_01
 # The same function in the attack of the Bite Bug.
 src/effect/effect_234.c | INCLUDE_ASM("asm/ovl/effect_234/nonmatchings/effect_234", func_801AD0D0); | void func_801AD0D0(void) {\n    if (D_801C7544 == 0 && func_801AD290() == 0) {\n        D_801C667C -= 2;\n        if (func_801AD31C(0) == 0) {\n            return;\n        }\n    }\n    D_801C6660->unk3E = D_801C6678->unkC8;\n} | 1
 
+# Sleep. The original gives the GTE the address of pos.pad where it means its value. The function always runs at the
+# same depth of the PS1's stack, so the weight is always the low half of 0x801FFE5E.
+src/effect/effect_145.c | gte_lddp(&pos.pad); | gte_lddp(-418); | 1
 # A piece of music that comes to its end during a fade leaves the count of the fade's steps standing, and a script's MUSICVOLSYNC
 # waits for that count for ever. The fanfare after a battle is short and is faded out over 60 steps when the room has no music
 # of its own. In the port the next room is there before the fade is over, so the missile base's yard (room 776) never got past its film.

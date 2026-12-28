@@ -399,3 +399,72 @@ void port_gte_ldrgbc(u32 rgb) {
 u32 port_gte_getrgb2(void) {
     return D_R(22);
 }
+
+/* The normal of the triangle r0, r1, r2 to IR1 to IR3. On the way each corner less the point at p goes
+ * to a row of the light matrix, and its distance from p squared to RBK, GBK or BBK. */
+void port_gte_func_801A0138_nt(u32 r0, u32 r1, u32 r2, u32 p) {
+    const u32 corner[3] = {r0, r1, r2};
+    uint16_t rows[9];
+    unsigned i, j;
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            u32 d = (u32)(int32_t)SH(corner[i], 2 * j) - W(p, 4 * j);
+            rows[3 * i + j] = (uint16_t)d;
+            D_W(9 + j, d);
+        }
+        CMD(OP_SQR);
+        C_W(13 + i, D_R(25) + D_R(26) + D_R(27));
+    }
+    for (i = 0; i < 4; i++) {
+        C_W(8 + i, rows[2 * i] | (u32)rows[2 * i + 1] << 16);
+    }
+    C_W(12, (u32)(int32_t)(int16_t)rows[8]);
+    for (j = 0; j < 3; j++) {
+        C_W(2 * j, (u32)(int32_t)SH(r2, 2 * j) - (u32)(int32_t)SH(r1, 2 * j));
+        D_W(9 + j, (u32)(int32_t)SH(r1, 2 * j) - (u32)(int32_t)SH(r0, 2 * j));
+    }
+    CMD(OP_OP0);
+}
+
+/* The same, with the normal stored over r0. */
+void port_gte_func_801A0138_nq(u32 r0, u32 r1, u32 r2, u32 p) {
+    port_gte_func_801A0138_nt(r0, r1, r2, p);
+    port_gte_stsv(r0);
+}
+
+/* RBK, GBK and BBK to a VECTOR. */
+void port_gte_func_801A0138_stbk(u32 out) {
+    unsigned i;
+    for (i = 0; i < 3; i++) {
+        W(out, 4 * i) = C_R(13 + i);
+    }
+}
+
+/* The rotation matrix's diagonal from the first three words of the colour matrix. */
+void port_gte_func_801A0138_ldrot(void) {
+    unsigned i;
+    for (i = 0; i < 3; i++) {
+        C_W(2 * i, C_R(16 + i));
+    }
+}
+
+/* A MATRIX's first, third and fifth word to the first three words of the colour matrix. */
+void port_gte_func_801A119C_ldcm(u32 m) {
+    unsigned i;
+    for (i = 0; i < 3; i++) {
+        C_W(16 + i, W(m, 8 * i));
+    }
+}
+
+/* Rotate and move a counted run of vertices. in and out are the addresses of the two pointers. */
+void port_gte_func_801A119C_rt(u32 in, u32 out) {
+    u32 v = W(in, 0), to = W(out, 0);
+    u32 n = H(v, 0);
+    for (v += 2; n != 0; n--, v += 6, to += 8) {
+        port_gte_func_801A2144_ld(v);
+        port_gte_rt();
+        port_gte_func_801A2144_st(to);
+    }
+    W(in, 0) = v;
+    W(out, 0) = to;
+}
