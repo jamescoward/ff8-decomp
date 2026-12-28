@@ -90,6 +90,14 @@ extern u16 D_801D7068[];
 
 extern u8 D_801D71A8[];
 
+extern u8 D_801D6E90[];
+
+extern u8 D_801D6EC0[];
+
+extern u8 D_801D6EF0[];
+
+extern u8 D_801D6F20[];
+
 void func_801A3E0C(EffectEntity *entity);
 
 void func_801A485C(EffectEntity *arg0);
@@ -323,6 +331,21 @@ typedef struct {
     /** 0x60 */ s16 unk060;
     /** 0x62 */ s16 unk062;
 } func_801A5034_arg0;
+
+// The shared EffectEntity has halfwords at 0x50 and padding at 0x64, while this task keeps a pointer at 0x50 and a halfword at 0x64.
+typedef struct {
+    /** 0x00 */ u8 pad000[0x1C];
+    /** 0x1C */ s16 unk01C;
+    /** 0x1E */ s16 unk01E;
+    /** 0x20 */ u8 pad020[0x29 - 0x20];
+    /** 0x29 */ u8 pc;
+    /** 0x2A */ u8 pad02A[0x50 - 0x2A];
+    /** 0x50 */ u8 *unk050;
+    /** 0x54 */ u8 pad054[0x64 - 0x54];
+    /** 0x64 */ s16 unk064;
+    /** 0x66 */ u8 pad066[0x74 - 0x66];
+    /** 0x74 */ s16 unk074;
+} func_801A54D8_arg0;
 
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
@@ -842,7 +865,34 @@ s32 func_801A5424(EffectEntity *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A54D8);
+void func_801A54D8(EffectEntity *arg0) {
+    func_801A54D8_arg0 *view = (func_801A54D8_arg0 *)arg0;
+
+    switch (view->unk074) {
+    case 0:
+        view->unk050 = D_801D6E90;
+        view->unk01C = -0x90;
+        view->unk01E = -0x60;
+        break;
+    case 1:
+        view->unk050 = D_801D6EC0;
+        view->unk01C = 0x90;
+        view->unk01E = -0x60;
+        break;
+    case 2:
+        view->unk050 = D_801D6EF0;
+        view->unk01C = -0x90;
+        view->unk01E = 0x60;
+        break;
+    case 3:
+        view->unk050 = D_801D6F20;
+        view->unk01C = 0x90;
+        view->unk01E = 0x60;
+        break;
+    }
+    view->unk064 = 0x1000;
+    view->pc++;
+}
 
 void func_801A5594(EffectEntity *entity) {
     func_801A3E0C(entity);
