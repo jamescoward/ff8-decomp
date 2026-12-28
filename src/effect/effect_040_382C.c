@@ -1033,7 +1033,14 @@ void func_801A8C6C(EffectEntity *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A8CD8);
+void func_801A8CD8(EffectEntity *arg0) {
+    arg0->unk066--;
+    if (arg0->unk066 < 0) {
+        effectSpawnTask(&D_801DB868, func_801A6340, 0x78, arg0);
+        arg0->unk066 = 0x20;
+        arg0->pc++;
+    }
+}
 
 void func_801A8D44(EffectEntity *entity) {
     entity->unk066--;
