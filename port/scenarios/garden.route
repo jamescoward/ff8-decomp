@@ -1,0 +1,391 @@
+# Balamb Garden from the save outside it, where missile.route ends: the two sides fight over the headmaster, Squall looks for
+# him, and the shelter under the Garden makes it fly.
+saved
+battles down flee
+# Squall has a Guardian Force for himself. Quistis and Rinoa can only fight.
+tap circle
+mode menu
+wait 150
+equip 1
+back
+# Attacks alone don't get through what is to come. So he draws a hundred of one magic from a monster outside, and junctions it.
+roam 20000
+boss 30
+wait 60
+heal
+tap circle
+mode menu
+wait 150
+equip 1
+back
+# Balamb is near, and its shop at the station has what they need. The gate is open for them afterwards.
+travel 12600 26800 foot
+field 106
+wait 100
+through 60
+exit 102
+wait 100
+through 60
+exit 127
+wait 100
+through 60
+to 5
+talk 30 script-menu
+wait 200
+buy 0 30 1 8 2 6
+exit 102
+wait 100
+through 60
+exit 106
+wait 100
+through 60
+hold up 150
+mode world
+wait 60
+travel 24576 29200 foot
+travel 24576 31000 foot
+field 159
+wait 100
+through 60
+# The first fight is just inside.
+exit 160
+wait 100
+through 300
+exit 161
+wait 100
+through 300
+exit 162
+wait 100
+through 300
+talk 60 battle
+boss
+wait 100
+through 60
+heal
+exit 163
+wait 100
+through 100
+cross 2
+wait 200
+through 100
+# Fujin and Raijin tell Squall to look for the headmaster.
+cross 0
+wait 100
+through 100
+story 502
+cross 1
+wait 100
+through 60
+# Three of the places have to be safe before Xu comes to the hall. The library first.
+exit 171
+wait 100
+through 60
+cross 3
+wait 100
+through 60
+to 4
+ask 1
+talk 60 battle
+boss
+wait 100
+through 60
+heal
+cross 0
+wait 100
+through 60
+wait 60
+through 60
+to 7 439 1
+through 60
+frame library
+cross 0
+wait 100
+through 60
+cross 1
+wait 100
+through 60
+# The car park.
+exit 174
+wait 100
+through 60
+cross 4
+wait 100
+through 60
+to 4
+talk 30 battle
+boss
+wait 100
+through 60
+heal
+exit 220
+wait 100
+through 60
+to 4 439 8
+through 60
+cross 0
+wait 100
+through 60
+# The training center. Its monsters are too strong for the party.
+exit 174
+wait 100
+through 60
+cross 5
+wait 100
+through 60
+to 4
+talk 30 battle
+boss
+wait 100
+through 60
+heal
+cross 0
+wait 100
+through 60
+to 6 439 32
+through 60
+exit 224
+wait 100
+through 60
+exit 174
+wait 100
+through 60
+# Xu is in the hall, and then upstairs.
+cross 9
+wait 100
+through 60
+cross 2
+wait 200
+through 100
+story 506
+through 60
+exit 172
+wait 150
+through 100
+cross 0
+wait 200
+through 60
+cross 1
+wait 100
+through 60
+exit 143
+wait 200
+through 300
+frame xu
+cross 0
+wait 100
+through 60
+exit 137
+wait 150
+through 60
+cross 0
+wait 300
+through 60
+# The headmaster gives Squall the key of the lift.
+cross 1
+wait 200
+through 400
+to 3
+talk 60
+through 200
+story 522
+frame headmaster
+exit 249
+wait 100
+through 60
+cross 0
+wait 300
+through 300
+tap cross
+wait 60
+through 60
+# The lift sticks. Its panel does nothing, and they leave by the hatch in its floor.
+use 197 -195
+wait 60
+through 100
+wait 60
+through 60
+use 68 -30
+talk 60 211
+story 525
+wait 100
+through 100
+hold down 400
+wait 60
+hold down 400
+wait 100
+through 60
+story 530
+use -110 -204
+field 194
+wait 100
+talk 100 script-menu
+wait 100
+back
+wait 100
+ask 1
+through 60
+# Down to the valve, which wants a hundred presses in ten seconds.
+exit 195
+wait 100
+through 60
+ladder 0 down 196
+wait 60
+hold down 600
+wait 60
+exit 197
+wait 100
+through 60
+use -902 -70
+wait 120
+tap cross
+wait 5
+mash square 170
+wait 60
+frame valve
+through 100
+story 531
+exit 196
+wait 100
+through 60
+ladder 1 down 198
+wait 60
+hold down 300
+wait 60
+through 60
+exit 199
+wait 100
+through 60
+frame shelter
+cross 0
+wait 100
+through 100
+story 534
+through 60
+# Squall climbs the ladder alone, falls through the window and starts the machine there.
+ladder 0 up 201
+hold up 600
+story 537
+wait 200
+through 60
+cross 0
+tap cross
+story 538
+wait 200
+through 100
+frame machine
+use 44 200
+story 539
+wait 200
+through 200
+cross 1
+tap cross
+story 540
+wait 60
+through 60
+ladder 0 down 205
+wait 100
+through 60
+cross 2
+tap cross
+story 541
+wait 60
+through 60
+heal
+# Two Oilboyles.
+cross 0
+talk 400 battle
+boss
+wait 100
+through 100
+story 542
+heal
+exit 206
+wait 200
+through 60
+use 1858 38
+wait 60
+hold up 300
+field 207 3000
+story 543
+wait 200
+through 300
+wait 200
+through 300
+# The missiles are close, and nobody knows how the old controls work.
+cross 0
+wait 100
+through 300
+story 550
+wait 200
+through 300
+cross 0
+wait 200
+through 200
+cross 0
+tap cross
+story 554
+through 300
+cross 1
+tap cross
+wait 100
+through 300
+cross 2
+tap cross
+wait 100
+through 300
+cross 0
+tap cross
+wait 200
+through 300
+story 556
+wait 200
+through 400
+frame bridge
+# The Garden flies. The headmaster wants to know how the others are.
+to 5
+talk 2
+wait 60
+through 60
+to 5
+tap cross
+wait 30
+ask 0 60
+field 254
+story 560
+wait 200
+through 100
+cross 0
+wait 200
+through 100
+cross 0
+wait 300
+through 60
+cross 1
+wait 100
+through 60
+exit 143
+wait 100
+through 100
+cross 2
+wait 200
+through 100
+story 563
+wait 200
+through 200
+frame deck
+cross 0
+wait 100
+through 60
+cross 3
+wait 200
+story 571
+wait 100
+through 100
+frame dormitory
+# There is a save point beside the bed.
+walk 73 690
+wait 60
+tap cross 2
+wait 60
+heal
+save saved-garden

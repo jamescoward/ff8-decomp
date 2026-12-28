@@ -68,6 +68,9 @@ The lines:
     to ACTOR [VARIABLE BIT]
                         walk up to that actor of the field and tap Cross, and win the battles on the way. With a byte
                         variable of the scripts, try again until it has that bit
+    duel                the duel in the air on disc 2 (field 152): answer how it starts, block, and strike when the game allows
+                        it. When Squall loses, the game offers another try with 200 HP more, and that is taken until
+                        he wins
     ladder LINE up|down FIELD
                         take hold of the ladder at that line of the scripts, and climb to that room
     use X Y             walk there and tap Cross, facing each way in turn, until something answers: a card reader, a switch or
@@ -167,6 +170,8 @@ CONTEXT_HEADING = 0x1A8  # unk1A8, how far the camera turns the pad's directions
 CONTEXT_LOCKS = 0x1B8  # statusBits, a bit for each of the first 512 triangles that nobody can walk on
 DIALOG_SIZE, DIALOG_FOCUS, NO_CHOICE = 0x3C, 8 * 0x3C + 0xC, 0xFF  # g_dialogs (include/ui/dialog.h)
 CONTEXT_CONTROL_OFF = 0x15  # unk015. userControlOff can stay set when the player is free again
+DUEL, DUEL_LOST = 152, 95
+DUEL_BLOCKED = 340  # the scripts' variable with the blows that Squall has blocked in it
 TITLE_FIELD = 75  # the intro and Game Over
 PARTY, PARTY_LOCK, BATTLE_PARTY = 0xAF4, 0xD22, 0xD38  # in g_gameState (include/gamestate.h)
 GAME_STATE_SIZE = 0x13A0  # of g_gameState
@@ -1891,6 +1896,20 @@ def do(game, line):
                     game.over(line)
             if game.left(field) or game.side(line) != start or game.held():
                 break
+    elif name == "duel":
+        for _ in range(12):
+            for row in (2, 1):  # look around for another option, and press the button of the emergency exit
+                game.ask(row, 100)
+                game.hold(0, 60)
+            if not tap(game, BUTTONS["cross"], 300, lambda: game.field() == DUEL):
+                raise Stop("there is no duel")
+            while game.field() == DUEL:  # three blocked blows allow the deathblow
+                game.hold(BUTTONS["circle" if game.variable(DUEL_BLOCKED) >= 3 else "square"], 4)
+            if game.field() != DUEL_LOST:
+                return
+            game.hold(0, 100)
+            game.ask(1, 60)  # once more, with 200 HP more
+        raise Stop("the soldier always wins")
     elif name == "ladder":
         for _ in range(6):
             game.over(game.line(n[0]))
@@ -1943,7 +1962,7 @@ def do(game, line):
         fight(game, n[0], *words[1:])
     elif name == "boss":
         fight_by_plan(game, n[0] if n else 0)
-        if game.mode() == MODES["world"] and not tap(game, BUTTONS["cross"], 100, game.loaded):
+        if game.mode() in (MODES["world"], MODES["field"]) and not tap(game, BUTTONS["cross"], 100, game.loaded):
             raise Stop("the results don't end")
     elif name == "flee":
         fight(game, n[0], *(words[1:] or ["none"]), flee=True)
@@ -2018,7 +2037,7 @@ def load_again(game):
 
 def play(game, route, lines, first=1, last=None):
     """Do a route's lines. "saved" marks where to go on from after a lost battle, with the save made before it."""
-    read, number, saved, tries = [], 0, 0, 0
+    read, number, saved, tries, lost = [], 0, 0, 0, 0
     while True:
         if number == last:
             return
@@ -2042,7 +2061,7 @@ def play(game, route, lines, first=1, last=None):
         except Stop as e:
             print("play: %s:%d: %s: %s" % (route, number, line, e), flush=True)
             if isinstance(e, Lost) and tries:
-                tries -= 1
+                tries, lost = (5, number) if number > lost else (tries - 1, lost)  # five more at each hard fight
                 load_again(game)
                 number = game.autosaved(route) or saved
             elif route != "-" or game.program.poll() is not None:
