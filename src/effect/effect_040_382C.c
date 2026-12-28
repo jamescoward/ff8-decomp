@@ -16,6 +16,8 @@
 #include "psxsdk/libetc.h"
 #include "effect/effect_040_34B8.h"
 
+#define D_801D7010_UNK0_7FFF 0x7FFF
+
 void func_801A541C(EffectEntity *arg0);
 
 void func_801A53E8(EffectEntity *arg0);
@@ -124,7 +126,7 @@ static void func_801A5F30(EffectEntity *entity);
 
 void func_801A5EBC(EffectEntity *arg0);
 
-void func_801A5E14(EffectEntity *entity);
+void func_801A5E14(EffectEntity *arg0);
 
 void func_801A5CD8(EffectEntity *entity);
 
@@ -353,9 +355,15 @@ typedef struct {
     /* 0x0F */ u8 padF;
 } D_801D62B8_Struct;
 
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s16 unk2;
+} D_801D7010_Struct;
+
 extern D_801AA320_Struct *D_801AA320;
 extern BattleEffectSlot *D_801DE3B4;
 extern D_801D62B8_Struct D_801D62B8[];
+extern D_801D7010_Struct D_801D7010[];
 
 s16 func_801A3940(u8 arg0);
 
@@ -947,7 +955,20 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5C20);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5CD8);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5E14);
+void func_801A5E14(EffectEntity *arg0) {
+    SVECTOR point;
+
+    if (D_801D7010[arg0->unk024].unk0 == D_801D7010_UNK0_7FFF) {
+        arg0->unk066 = 0;
+        arg0->pc++;
+    } else {
+        arg0->pos.vx = D_801D7010[arg0->unk024].unk0;
+        arg0->pos.vy = D_801D7010[arg0->unk024].unk2;
+    }
+    func_801A4038(arg0, 8, 0, 0x20, &point);
+    func_801A5C20(arg0);
+    arg0->unk066 = 8;
+}
 
 void func_801A5EBC(EffectEntity *arg0) {
     arg0->unk066 -= 2;
