@@ -234,7 +234,13 @@ static s32 func_801A4918(EffectEntity *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A49CC);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A4A14);
+void func_801A4A14(EffectEntity *arg0) {
+    arg0->unk050 -= 0x100;
+    if (arg0->unk050 <= 0) {
+        arg0->unk050 = 0;
+        arg0->pc++;
+    }
+}
 
 void func_801A4A48(EffectEntity *arg0) {
     if (D_801DAC1E == 1) {
