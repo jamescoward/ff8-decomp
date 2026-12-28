@@ -1153,6 +1153,20 @@ effects"). Showing the demo in January as work in progress is something else.
 4. The owner has played a good part of it. Tests find what is broken, not what is annoying.
 5. A few other people have tried it on their own consoles, with their own discs.
 
+**A report from the player** (the owner, on 28 December 2026, seen in
+[Twilight Princess 3D](https://github.com/EstebanPdN/twilight-princess-3d)) should be in before others try the port. A few buttons held
+together write a folder on the SD card: both screens, the log, the last frame times, the build, the room or battle and the story's progress,
+and the switches of the Extras page. The lower screen says when it is saved. The program sends nothing by itself.
+
+- The player sends the folder on, with a line on what they were doing. Decide where to before the announcement: pictures and memory of
+  the game don't belong in a public issue. So keep a small report without them, and the full one with the game's 2 MB, which lets a
+  session start the port in the same place.
+- After a crash or a hang the port already saves its log. Offer the same report at the next start.
+
+That project's `docs/PICA200_NOTES.md` and `docs/DIAGNOSTICS.md` are also worth reading before work on the 3DS's speed or on runs with nobody at
+the console: hardware facts with sources, some measured on a New 3DS, and guards against a graphics chip that stops. Its own code is CC0; see the
+FFX notes for its other parts.
+
 **A website that builds the game** (the owner, on 27 December 2026) belongs to this too, once the game plays through: so that people can make
 the game from their own discs without a terminal. It makes the one data file described above, or an installable app that holds it.
 
