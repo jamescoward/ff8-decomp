@@ -51,6 +51,8 @@ LINK_BIT = re.compile(r"#define \w*(?:D_800FA5F0|UNK7C)_FLAG_80000000 (0x8000000
 EFFECT_START = re.compile(r"(?<=\*\))&?func_(801A0000|80190000)\b(?!\s*\()")
 REG_PIN = re.compile(r'(\bregister\b[^;=()]*?)\s*(?:__asm__|asm)\s*\(\s*"[^"]*"\s*\)')
 EMPTY_CALL = re.compile(r"(\(\(\w[\w ]*\**\s*\(\*\)\(\)\)\s*\w+\))\(\)")
+# A new entry in a list of the battle's tasks, NULL when the list is full.
+NEW_TASK = re.compile(r"(?<![\w.>])(\w+)(\s*=\s*(?:\([\w \t*]+\)\s*)?)(func_800B2(?:A84|B00|C58)\((?:[^();]|\([^()]*\))*\))(?=;)")
 # The first line of a function's definition, with its parameters.
 FUNC_DEF = re.compile(r"^\w[\w \t*]*\b\w+\(([^()]*)\)\s*\{", re.M)
 ASM = re.compile(r"(?<![\w])(?:__asm__|asm)\b(?:\s+(?:__volatile__|volatile))?\s*\(")
@@ -209,6 +211,18 @@ def enclosing_params(rel, code, at):
     return ", ".join(names)
 
 
+def nullable_task(m, code):
+    """The original writes to most new tasks without a look at the pointer. With a full list that is address 0, which the
+    PS1 has memory at."""
+    rest = code[m.end():]
+    end = re.search(r"^}", rest, re.M)
+    rest = rest[:end.start()] if end else rest
+    v = m.group(1)
+    if re.search(r"\b%s\s*[!=]=|(?:\b(?:if|while)\s*\(|&&|\|\|)\s*!?\s*%s\s*(?:\)|&&|\|\|)|\breturn\s+%s\s*;" % (v, v, v), rest):
+        return None
+    return "%s%sPSX_NZ(%s)" % m.groups()
+
+
 def portify(rel, text, report):
     text = apply_patches(rel, text)
     text = substitute(text, REG_PIN, lambda m, code: m.group(1))
@@ -233,6 +247,8 @@ def portify(rel, text, report):
 
     if rel.startswith("src/effect/"):
         text = substitute(text, EFFECT_START, lambda m, code: "PSX_ADDR(0x%s)" % m.group(1))
+
+    text = substitute(text, NEW_TASK, nullable_task)
 
     plain = plain_literals(rel)
 
