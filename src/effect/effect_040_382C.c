@@ -987,7 +987,25 @@ s32 func_801A5B70(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5C20);
+void func_801A5C20(EffectEntity *entity) {
+    SVECTOR point;
+    SVECTOR point2;
+
+    point.vx = entity->pos.vx + 160;
+    point.vy = entity->pos.vy + 108;
+    point2.vx = 16;
+    point2.vy = 12;
+    func_801A3FA4(&point, &point2);
+    point2.vx = 304;
+    point2.vy = 12;
+    func_801A3FA4(&point, &point2);
+    point2.vx = 16;
+    point2.vy = 204;
+    func_801A3FA4(&point, &point2);
+    point2.vx = 304;
+    point2.vy = 204;
+    func_801A3FA4(&point, &point2);
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5CD8);
 
