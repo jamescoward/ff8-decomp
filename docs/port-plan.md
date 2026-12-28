@@ -1144,6 +1144,16 @@ bottom that would mean missing the action.
 6. The port is announced to the public, when the list below is done.
 7. The NON_MATCHING functions become real matches, in the background, before and after the announcement. It doesn't wait for them.
 
+**Fewer exceptions** (the owner, on 28 December 2026), once every effect plays. The exceptions to the matching standard grew quickly in the
+week before: from 31 to 145 functions with weak evidence (`config/portability/equiv.txt`), from 36 to 115 lines in `arg_check.txt`, from 24 to
+37 lines of inline asm macros, and the C has more `do { } while (0)`. The binaries still match. A session or two then makes the lists shorter:
+
+1. Weak evidence first, since a fault there shows only in the game: better inputs for `equiv.py`, so that more of the code runs, or a real match.
+2. False positives in `arg_check.py` that repeat, such as the calls of `func_800C7134`: mend the check, if that hides nothing else.
+3. The larger macros, such as those of the Sleep effect, and every `do { } while (0)` that isn't part of an ordinary macro or allowed in `AGENTS.md`.
+
+The digest gives the numbers every Monday.
+
 **Before the port is announced to the public** (the owner, on 27 December 2026: "confident the game is playable with no missing
 effects"). Showing the demo in January as work in progress is something else.
 
