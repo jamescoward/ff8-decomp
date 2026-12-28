@@ -342,7 +342,6 @@ void *func_801A09F0(func_801A0F60_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     return ft4;
 }
 
-#ifdef NON_MATCHING
 s32 func_801A0CBC(EffectMesh *arg0, func_801A0F60_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4) {
     u32 *offsets;
     EffectJoint *joints;
@@ -354,14 +353,11 @@ s32 func_801A0CBC(EffectMesh *arg0, func_801A0F60_arg0 *arg1, u32 *arg2, s32 arg
     s32 vertCount;
     s32 i;
     s32 j;
-    s32 k;
-    func_801A00F4_packet *packet;
+    s32 uv;
 
-    // The packet pointer is passed around as a word.
-    packet = (func_801A00F4_packet *)arg4;
+    joints = arg0->skeleton->joints;
     offsets = arg0->parts;
     count = *offsets++;
-    joints = arg0->skeleton->joints;
     for (i = 0; i < count; i++) {
         stream = (s16 *)((u8 *)arg0->parts + *offsets++);
         if (arg1->unk0.unk20 & (1 << i)) {
@@ -373,13 +369,17 @@ s32 func_801A0CBC(EffectMesh *arg0, func_801A0F60_arg0 *arg1, u32 *arg2, s32 arg
                 gte_SetRotMatrix(mtx);
                 gte_SetTransMatrix(mtx);
                 vertCount = *stream++;
-                for (k = 0; k < vertCount; k++) {
+                // Counting down is needed for the match.
+                while (vertCount > 0) {
                     gte_func_801A2144_ld(stream);
                     stream += 3;
                     gte_rt();
+                    vertCount--;
                     gte_func_801A2144_st(out);
                     out->pad = (u8)out->vx;
-                    out->pad |= (((out->vy + arg1->unk30) / 3) & 0xFF) << 8;
+                    // Read back as unsigned: the match needs it, or gcc reuses the value it just stored.
+                    uv = *(u16 *)&out->pad | (((out->vy + arg1->unk30) / 3) & 0xFF) << 8;
+                    out->pad = uv;
                     out++;
                 }
             }
@@ -393,14 +393,12 @@ s32 func_801A0CBC(EffectMesh *arg0, func_801A0F60_arg0 *arg1, u32 *arg2, s32 arg
             arg1->unk0.unk00 = stream;
             gte_SetRotMatrix(&D_800F02C8);
             gte_SetTransMatrix(&D_800F02C8);
-            packet = func_801A00F4(arg1, arg2, arg3, packet);
+            // The packet pointer is passed around as a word.
+            arg4 = (s32)func_801A00F4(arg1, arg2, arg3, (void *)arg4);
         }
     }
-    return (s32)packet;
+    return arg4;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_179/nonmatchings/effect_179", func_801A0CBC);
-#endif
 
 static void func_801A0F60(func_801A0F60_arg0 *arg0, BattleEffectSlot *arg1) {
     struct EffectAttachment *attach;
