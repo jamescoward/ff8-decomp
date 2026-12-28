@@ -793,7 +793,8 @@ python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt p
 
 A battle draws 15 pictures a second, as on the PS1. The port draws one more between each two of them, so that the camera and all
 that is solid moves 30 times a second (`port/runtime/smooth.c`). The game itself keeps its pace, and doesn't know: its own pictures and its
-memory are the same with and without this. It is an extra with a switch, and Original leaves it out.
+memory are the same with and without this. It is an extra with a switch, which Enhanced leaves off until the owner has seen it on the console.
+`smooth=1` or `0` in a fixture decides it for that fight.
 
 - **Nothing is shown later.** The battle shows a picture only when the next one has been drawn. So both neighbours are there in time, and the
   picture between gets the last two of the four vblanks.
@@ -810,7 +811,8 @@ memory are the same with and without this. It is an extra with a switch, and Ori
   too late, the next eight go without.
 - It needs the windows on the lower screen. With `--one-screen` there is none of this.
 
-The log says every 150 pictures how many there were between and why others had none. `smooth_check.py` plays fights with and without it. It
+The log says every 150 pictures whether it is on, how many there were between and why others had none, how many came too late, and what the second
+drawing took. `perf battle` has what a whole picture took, and still counts the game's 15. `smooth_check.py` plays fights with and without it. It
 fails when one of the game's own pictures or its memory differs, and puts the oddest pictures between in one image, for a person to look at:
 
 ```
@@ -1118,6 +1120,8 @@ seconds or more each:
 | 7 The menus | Press X: Squall has a full party, every item, spell and Guardian Force. Try every line of the menu with the stylus alone. Nothing can be saved here, so nothing is lost. | |
 | 8 A game of cards | Press Y in the hall: a game starts, and another one after it. Play it with the stylus alone, then with the buttons. Tap a card and then a square. Drag a card to a square, and once beside the board. Is a card easy to hit, and does it stay under the stylus? Is the card on the upper screen good to look at, and does the picture stop for a moment when another is chosen? The winner takes a card. | 60 |
 | 9 A battle by touch | Play it with the stylus alone: attack, magic, an item, a Guardian Force, Draw, and a tap on the row of another member who is ready. Is each line easy to hit and to read? Does a tap ever do nothing, or something else than you meant? | |
+| 10 and 11 The robot | The same fight with 30 and with 15 pictures a second. See "smoother battles" below. | 15 |
+| 12 A battle | Test 9 with 30 pictures a second. | 15 |
 | The game | Let the logos and the staff credits play for a minute: do the fades look jerky? Then press A once for the title menu, then Up for NEW GAME and A, and play as far as it goes. | |
 
 The menus are the new part. Open the main one with X in test 7, and in the game: it should come up on the bottom
@@ -1138,6 +1142,11 @@ autosave before that has to load. If the card is full, "Autosave failed" shows b
 **New: the Extras page.** In the menu, open Config and press R, or touch the arrow beside Back. Original switches off all that the port
 adds, and Enhanced switches it on again. Is it clear that the page is there, and what each switch does? The choice has to be
 the same after the next start.
+
+**New: smoother battles.** Tests 10 and 11 are the same fight against the robot of Dollet, with 30 and with 15 pictures a second. It is the heaviest fight,
+so play it for a minute or two in each, with a Guardian Force and a few spells. Test 12 is the battle of test 9 with 30. In the game itself it is off: open Config, press R, and
+switch on Smooth battles, the last line. Is the camera smoother, and the fighters? Does the fight ever get slower than with 15? Look at camera cuts, dust, shadows,
+the hand at a target and fast weapons for anything that jumps, doubles or tears. Spells and numbers still change 15 times a second.
 
 **New: junction sets.** In test 7, open Junction and choose Squall. Touch Sets, or press Y, and keep his junctions in the first place. Go to another member with a swipe, touch
 Sets again and choose that set. Is it clear what would change, for them and for Squall? Say Yes, and look whether it is what the page said. Is there anything you missed before you said Yes?

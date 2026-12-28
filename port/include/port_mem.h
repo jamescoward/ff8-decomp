@@ -237,6 +237,7 @@ typedef struct {
 } PortSmoothCall;
 typedef struct {
     int index, catches;
+    unsigned int began; /* when, in microseconds */
     void *ot;
     void *packets, *end;
 } PortSmoothAgain;

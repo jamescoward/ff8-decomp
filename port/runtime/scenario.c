@@ -32,6 +32,7 @@
  *   card_game=1     field: Square starts a game of cards with nobody there. In the port only
  *   card_confirm=1  a card that is put on a square by touch waits there to be placed (port_cards_confirm)
  *   atb_wait=N      Config's ATB is on Wait (1), as in a new game, or on Active (0)
+ *   smooth=N        battle: 30 pictures a second (1) or 15 (0), whatever the Extras page says. In the port only
  *   seed_rank=N     Squall is a SeeD of that rank, 1 to 31
  *   menu=N menu_arg=N
  *                   field: the menu that the menu button opens in place of the main one, and its argument, as
@@ -104,6 +105,7 @@ static const struct {
     {"seed_rank", &port_scenario.seed_rank}, {"cards", &port_scenario.cards},
     {"card_rules", &port_scenario.card_rules}, {"card_trade", &port_scenario.card_trade}, {"card_game", &port_scenario.card_game}, {"card_confirm", &port_scenario.card_confirm},
     {"atb_wait", &port_scenario.atb_wait},
+    {"smooth", &port_scenario.smooth},
 };
 
 /* No fixture yet. Before the program's main, since the game asks for these without a fixture too. */
@@ -319,6 +321,9 @@ void port_scenario_vars(unsigned char *variables) {
 void port_scenario_started(void) {
     unsigned int i;
     started = 1;
+    if (port_scenario.smooth != PORT_SCENARIO_UNSET) {
+        port_smooth_on = port_scenario.smooth;
+    }
     port_log("scenario: %s started, %u vblanks after the game\n", kind_names[port_scenario.kind], title_vblanks);
     if (pokes) {
         if (port_scenario.seed != PORT_SCENARIO_UNSET) {

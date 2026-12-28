@@ -481,11 +481,11 @@ The owner's test on the console on 28 December 2026 gave those new times for bat
 on average, 20 to 26 at worst while spells play. So 30 can start without waiting for the automated tests, and the owner wants to see how that
 goes before anything about 60.
 
-So far (28 December 2026): battles show 30 pictures a second, with a switch on the Extras page that Enhanced turns on ("Smoother battles" in
-`port/README.md`). The camera, the stage, the fighters and the models of effects are drawn again between two pictures. Spells and other effects change
+So far (28 December 2026): battles show 30 pictures a second, with a switch on the Extras page that is off until the owner
+has seen it ("Smoother battles" in `port/README.md`). The camera, the stage, the fighters and the models of effects are drawn again between two pictures. Spells and other effects change
 15 times a second as before, but go with the camera. No delay is added: the battle shows a picture only when the next is drawn. The game's
 own pictures and memory are the same as without it, in 60 stretches of fights with `port/tools/smooth_check.py`.
-**For the owner to try on the console:** ordinary fights, a boss, a summon, and the `perf battle` and `smooth:` lines of the log. Left for later: effects at 30,
+**For the owner to try on the console:** tests 10 to 12 of the kit, a summon, and the `perf battle` and `smooth:` lines of the log. Then decide whether Enhanced has it. Left for later: effects at 30,
 the picture between while a timed move is on the screen, and Doomtrain's arrival, which hasn't been looked at.
 
 **Widescreen battles** come straight after smoother battles (the owner, on 28 December 2026), not together with them, so that a fault can be

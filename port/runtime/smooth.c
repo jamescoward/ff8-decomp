@@ -101,6 +101,7 @@ static int is_shown;
 static uint32_t projection[3]; /* the GTE's before a model is drawn again: its middle and how far away the screen is */
 static int rest; /* so many pictures go without: the game was behind */
 #define REST 8
+#define TOLD_EVERY 150 /* pictures: 10 seconds */
 /* What the battle draws over its picture at each vblank, but for the windows that are on the lower screen: a hand at a target. */
 static struct {
     uint32_t words[1024];
@@ -109,8 +110,11 @@ static struct {
 } over;
 static struct Told {
     unsigned int pictures, between, cuts, refused, late, models, again;
+    unsigned int worst, us; /* what the second drawing took in one picture at most, and in all of them */
 } told;
 static const struct Told nothing;
+static unsigned int took, off; /* this picture's, and how many pictures went by without any of this */
+uint32_t Psyz_OsNowUs(void);
 
 /* --- matrices -------------------------------------------------------------------------------------- */
 
@@ -375,6 +379,7 @@ int port_smooth_model(const PortSmoothCall *call, PortSmoothAgain *again) {
     MATRIX *kept;
     int i;
     char *joint = call->joints;
+    again->began = Psyz_OsNowUs();
     again->index = -1;
     again->ot = NULL;
     if (!now->there || call->count == 0 || now->models == MODELS || now->joints + call->count > JOINTS ||
@@ -451,6 +456,7 @@ void port_smooth_model_done(const PortSmoothCall *call, const PortSmoothAgain *a
     for (i = 0; i < 3; i++) {
         Psyz_GteCtrlWrite(24 + (unsigned int)i, projection[i]);
     }
+    took += Psyz_OsNowUs() - again->began;
 }
 
 void port_smooth_model_drawn(const PortSmoothAgain *again, const void *from, const void *to) {
@@ -897,6 +903,10 @@ void port_smooth_picture(const void *table, const short *corner, const short *of
     port_smooth_catches = 0;
     if (!port_smooth_on || !port_battle_below()) {
         now->there = last->there = 0;
+        if (++off == TOLD_EVERY) {
+            port_log("smooth: off, %u pictures\n", off);
+            off = 0;
+        }
         return;
     }
     if (now->there) {
@@ -913,9 +923,13 @@ void port_smooth_picture(const void *table, const short *corner, const short *of
     now = swap;
     camera = view;
     begin_picture(camera);
-    if (told.pictures == 150) {
-        port_log("smooth: %u pictures, %u between, %u cuts, %u refused, %u late, %u of %u models\n", told.pictures, told.between,
-                 told.cuts, told.refused, told.late, told.again, told.models);
+    told.us += took;
+    told.worst = took > told.worst ? took : told.worst;
+    took = 0;
+    if (told.pictures == TOLD_EVERY) {
+        port_log("smooth: on, %u pictures, %u between, %u cuts, %u refused, %u late, %u of %u models, %u.%u ms each, worst %u.%u\n",
+                 told.pictures, told.between, told.cuts, told.refused, told.late, told.again, told.models,
+                 told.us / told.pictures / 1000, told.us / told.pictures / 100 % 10, told.worst / 1000, told.worst / 100 % 10);
         told = nothing;
     }
 }
@@ -979,6 +993,7 @@ void port_smooth_vsync(void) {
     /* The game has worked on the next picture before this one gets to the screen. So half of the time is counted from there, but
      * the picture between has to be there before the next flip. */
     if (due && period >= 4 && since < period && (since - shown >= period / 2 || since == period - 1)) {
+        const uint32_t began = Psyz_OsNowUs();
         due = 0;
         if (plat_layer_begin(PORT_LAYER_BETWEEN, NULL, NULL) == 0) {
             ready = draw_all();
@@ -987,5 +1002,6 @@ void port_smooth_vsync(void) {
             told.refused += !ready;
             told.between += ready;
         }
+        took += Psyz_OsNowUs() - began;
     }
 }
