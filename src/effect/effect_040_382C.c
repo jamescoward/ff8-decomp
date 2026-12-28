@@ -26,6 +26,8 @@ extern BattleSpriteAnim D_801ACD0C;
 
 extern BattleSpriteAnim D_801ABB4C;
 
+extern BattleSpriteAnim D_801AB8B4;
+
 extern u16 D_801D7068[];
 
 extern u8 D_801D71A8[];
@@ -35,6 +37,8 @@ void func_801A3E0C(EffectEntity *entity);
 void func_801A485C(EffectEntity *arg0);
 
 void func_801A48A8(EffectEntity *arg0);
+
+void func_801A49CC(EffectEntity *arg0);
 
 void func_801A34B8(EffectEntity *arg0);
 
@@ -167,6 +171,7 @@ typedef struct {
     /** 0x30 */ VECTOR unk30;
     /** 0x40 */ u8 pad040[0x4C - 0x40];
     /** 0x4C */ BattleSpriteAnim *unk4C;
+    /** 0x50 */ s16 unk50;
 } func_801A4FF0_arg0;
 
 typedef struct {
@@ -336,7 +341,19 @@ static s32 func_801A4918(EffectEntity *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A49CC);
+void func_801A49CC(EffectEntity *arg0) {
+    func_801A4FF0_arg0 *spriteEntity = (func_801A4FF0_arg0 *)arg0;
+
+    spriteEntity->pos.vx = -0x80;
+    spriteEntity->pos.vy = -0xA0;
+    spriteEntity->pos.vz = 0x480;
+    spriteEntity->unk30.vx = 0x1000;
+    spriteEntity->unk30.vy = 0x1000;
+    spriteEntity->unk30.vz = 0x1000;
+    spriteEntity->unk4C = &D_801AB8B4;
+    spriteEntity->unk50 = 0x1000;
+    spriteEntity->pc++;
+}
 
 void func_801A4A14(EffectEntity *arg0) {
     arg0->unk050 -= 0x100;
