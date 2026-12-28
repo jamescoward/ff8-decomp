@@ -9,10 +9,11 @@
 #include "effect/lib/entity.h"
 #include "effect/lib/bankclear.h"
 #include "effect/effect_033_A608.h"
-#include "effect/effect_033_8DDC.h"
+#include "effect/effect_033_9254.h"
 #include "effect/effect_033_9844.h"
 #include "effect/lib/drawscript.h"
 #include "effect/lib/pose.h"
+#include "effect/lib/rotz.h"
 #include "effect/lib/particle.h"
 #include "effect/lib/common.h"
 #include "effect/lib/tables.h"
@@ -67,7 +68,9 @@ static void func_801AA608(EffectEntity *arg0, s32 (*arg1)(EffectEntity *),
  * EffectEntity has an attachment.
  */
 typedef struct {
-    /** 0x00 */ u8 pad00[0x74];
+    /** 0x00 */ u8 pad00[0x50];
+    /** 0x50 */ VECTOR unk50;
+    /** 0x60 */ u8 pad60[0x74 - 0x60];
     /** 0x74 */ EffectPoseModel *unk74;
     /** 0x78 */ s32 unk78;
     /** 0x7C */ u8 pad7C[0x80 - 0x7C];
@@ -76,6 +79,29 @@ typedef struct {
     /** 0x84 */ u8 pad84[0x94 - 0x84];
     /** 0x94 */ s32 unk94[0x96];
 } func_801AA8C4_arg0;
+
+// The same task as func_801AA680 and func_801AA7A4 read it.
+typedef struct {
+    /** 0x00 */ u8 pad00[0x1C];
+    /** 0x1C */ SVECTOR unk1C;
+    /** 0x24 */ u8 pad24[0x30 - 0x24];
+    /** 0x30 */ MATRIX unk30;
+    /** 0x50 */ VECTOR unk50;
+    /** 0x60 */ SVECTOR unk60;
+    /** 0x68 */ u8 pad68[0x70 - 0x68];
+    /** 0x70 */ CVECTOR unk70;
+    /** 0x74 */ u8 pad74[0x7C - 0x74];
+    /** 0x7C */ s32 unk7C;
+    /** 0x80 */ s16 unk80;
+    /** 0x82 */ u8 pad82[0x86 - 0x82];
+    /** 0x86 */ s16 unk86;
+    /** 0x88 */ u8 pad88[0x8C - 0x88];
+    /** 0x8C */ s16 unk8C;
+    /** 0x8E */ s16 unk8E;
+    /** 0x90 */ s16 unk90;
+    /** 0x92 */ s16 unk92;
+    /** 0x94 */ s32 unk94[0x96];
+} func_801AA680_arg0;
 
 static void func_801AA608(EffectEntity *arg0, s32 (*arg1)(EffectEntity *),
                           EffectPoseModel *arg2, s16 arg3, s16 arg4, s16 arg5) {
@@ -88,9 +114,56 @@ static void func_801AA608(EffectEntity *arg0, s32 (*arg1)(EffectEntity *),
     task->unk82 = arg5;
 }
 
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AA680);
+void func_801AA680(func_801AA680_arg0 *arg0) {
+    func_801A9948_arg2 req;
 
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AA7A4);
+    effectMatrixIdentity(&req.unk0);
+    if (arg0->unk60.vy != 0) {
+        effectMatrixRotY(&req.unk0, arg0->unk60.vy);
+    }
+    if (arg0->unk60.vx != 0) {
+        effectMatrixRotX(&req.unk0, arg0->unk60.vx);
+    }
+    if (arg0->unk60.vz != 0) {
+        effectMatrixRotZ(&req.unk0, arg0->unk60.vz);
+    }
+    ScaleMatrix(&req.unk0, &arg0->unk50);
+    req.unk0.t[0] = arg0->unk1C.vx;
+    req.unk0.t[1] = arg0->unk1C.vy;
+    req.unk0.t[2] = arg0->unk1C.vz;
+    CompMatrix(&D_800F02C8, &req.unk0, &req.unk0);
+    req.unk48 = D_801DD6D4;
+    req.unk54 = arg0->unk86;
+    req.unk44 = arg0->unk7C;
+    req.unk38 = arg0->unk70;
+    req.unk4C = arg0->unk8C;
+    req.unk4E = arg0->unk8E;
+    req.unk50 = arg0->unk90;
+    req.unk52 = arg0->unk92;
+    req.unk56 = arg0->unk80;
+    effectPoseWalk(arg0->unk94, func_801A9948, (EffectDrawRequest *)&req);
+}
+
+void func_801AA7A4(func_801AA680_arg0 *arg0) {
+    func_801A9948_arg2 req;
+
+    req.unk0 = arg0->unk30;
+    ScaleMatrix(&req.unk0, &arg0->unk50);
+    req.unk0.t[0] = arg0->unk1C.vx;
+    req.unk0.t[1] = arg0->unk1C.vy;
+    req.unk0.t[2] = arg0->unk1C.vz;
+    CompMatrix(&D_800F02C8, &req.unk0, &req.unk0);
+    req.unk48 = D_801DD6D4;
+    req.unk54 = arg0->unk86;
+    req.unk44 = arg0->unk7C;
+    req.unk38 = arg0->unk70;
+    req.unk4C = arg0->unk8C;
+    req.unk4E = arg0->unk8E;
+    req.unk50 = arg0->unk90;
+    req.unk52 = arg0->unk92;
+    req.unk56 = arg0->unk80;
+    effectPoseWalk(arg0->unk94, func_801A9948, (EffectDrawRequest *)&req);
+}
 
 void func_801AA8C4(EffectEntity *entity) {
     func_801AA8C4_arg0 *task = (func_801AA8C4_arg0 *)entity;
@@ -104,7 +177,30 @@ void func_801AA8C4(EffectEntity *entity) {
     effectPoseWalk(task->unk94, func_801A9948, (EffectDrawRequest *)&req);
 }
 
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_A608", func_801AA928);
+void func_801AA928(EffectEntity *entity) {
+    func_801AA8C4_arg0 *task = (func_801AA8C4_arg0 *)entity;
+    BattleEffectSlot *slot = &D_800EF2D0[entity->unk02D];
+    s16 span;
+
+    effectPoseInit(task->unk74, task->unk94, task->unk78);
+    if (task->unk80 == 0) {
+        func_800B3960(slot, FUNC_800B3960_UNK_F1, 0, &entity->pos);
+        entity->pos.vy = slot->unk03C;
+    }
+    // Both heights are subtracted as raw halfwords before the span is taken.
+    span = (s16)((u16)slot->unk03C - slot->unk036) * 3;
+    if (span > 0x4000) {
+        span = 0x4000;
+    } else if (span < 0x400) {
+        span = 0x400;
+    }
+    // The match needs the casts here, not task.
+    ((func_801AA8C4_arg0 *)entity)->unk50.vx = ((func_801AA8C4_arg0 *)entity)->unk50.vy =
+        ((func_801AA8C4_arg0 *)entity)->unk50.vz = span;
+    // the three scales are the start of a VECTOR
+    *(VECTOR *)&g_effectDrawList->unk214 = ((func_801AA8C4_arg0 *)entity)->unk50;
+    entity->pc++;
+}
 
 void func_801AAA4C(EffectEntity *entity) {
     func_801AA8C4_arg0 *task = (func_801AA8C4_arg0 *)entity;
@@ -269,7 +365,7 @@ s32 func_801AB044(EffectEntity *entity) {
 
     *view = D_800F02C8;
     g_effectStackTop = (u8 *)view;
-    D_801DC99C = view;
+    g_effectStackBase = view;
     if (entity->unk05C & EFFECT_FRAME_ODD) {
         g_effectPrimCursor = D_801DD46C;
         D_801DD468 = D_801DD474;
@@ -279,9 +375,9 @@ s32 func_801AB044(EffectEntity *entity) {
     }
     effectCacheAnimSlotAnchors(entity);
     handlers[entity->pc](entity);
-    D_801DCC54 = 0;
+    g_effectParticleTotal = 0;
     entity->unk05E = 0;
-    D_801DCC56 = 0;
+    g_effectLiveTotal = 0;
     entity->unk05E += func_800B2B68(&D_801DD6C4);
     entity->unk05E += func_800B2B68(&g_effectChildPool);
     entity->unk05E += func_800B2B68(&D_801DF6F4);

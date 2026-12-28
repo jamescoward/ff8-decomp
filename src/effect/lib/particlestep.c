@@ -419,4 +419,7 @@ void effectParticlePose(EffectParticle *particle, EffectPoseStep *step) {
             particle->offsets[i].vz += step->unk038;
         }
     }
+#if EFFECT_LIST_SCALE
+    ScaleMatrix(&particle->mtx, (VECTOR *)&g_effectDrawList->unk214); // the three scales are the start of a VECTOR
+#endif
 }
