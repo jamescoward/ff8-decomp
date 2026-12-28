@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Battles for play.py's "boss" line: with the d-pad and Cross, and with a plan.
 
-Whoever is ready revives the others with items first, then takes a limit break when there is one, softens and heals, draws magic
-to stock when asked to, calls the Guardian Force, and attacks when there is nothing better. It reads whose turn it is, the lists
-and HP as play_battle.py does.
+Whoever is ready draws magic to stock when asked to, calls the Guardian Force, revives the others with items, takes a limit break
+when there is one, softens and heals, and attacks when there is nothing better. It reads whose turn it is, the lists and HP as
+play_battle.py does.
 """
 import play_battle as by_touch
 
@@ -146,8 +146,8 @@ class Fighter(by_touch.Battle):
 
     # The plan
 
-    def can_draw(self, who):
-        return any(c[0] and not c[1] & by_touch.NO_SUB_MENU and c[1] & 0x1F == by_touch.DRAW for c in self.commands(who)[:4])
+    def can(self, who, command):
+        return any(c[0] and not c[1] & by_touch.NO_SUB_MENU and c[1] & 0x1F == command and not c[3] & 2 for c in self.commands(who)[:4])
 
     def hp(self):
         """Of the members, now and at most, or None for a place that is empty."""
@@ -166,18 +166,20 @@ class Fighter(by_touch.Battle):
         hp, items, who = self.hp(), self.items(), self.who()
         there = [i for i in range(3) if hp[i]]
         down = [i for i in there if hp[i][0] <= 0]
-        if limit and len(down) < 2:
-            return "limit"
-        if down and PHOENIX_DOWN in items:
+        # A Guardian Force hurts all enemies, and takes the blows for who calls it. So it comes first, but not for the last one standing.
+        summons = self.can(who, by_touch.GF) and self.drawn >= self.draws
+        if down and PHOENIX_DOWN in items and (len(down) > 1 or not summons):
             self.wish = PHOENIX_DOWN, down[0]
             return "item"
-        if limit:
+        if limit and not summons:
             return "limit"
         stone = [i for i in there if self.game.read(by_touch.ENTITIES + i * 0xD0 + 0x80, "H")[0] & STONE]
         softeners = [item for item in SOFTENERS if item in items]
         if stone and softeners:
             self.wish = softeners[0], stone[0]
             return "item"
+        if summons:
+            return "gf"
         # Who is hurt this much can have a limit break, worth many attacks. Each time the turn goes round the game rolls for it again.
         if hp[who] and hp[who][0] < CRISIS * hp[who][1] and self.rolls < 12:
             self.rolls += 1
@@ -190,8 +192,8 @@ class Fighter(by_touch.Battle):
             enough = [c for c in cures if c[1] >= (most - now) * 0.6] or cures[-1:]
             self.wish = enough[0][0], weak[0][1]
             return "item"
-        if self.drawn < self.draws and any(self.can_draw(i) for i in there if i not in down + stone):
-            if self.can_draw(who):
+        if self.drawn < self.draws and any(self.can(i, by_touch.DRAW) for i in there if i not in down + stone):
+            if self.can(who, by_touch.DRAW):
                 return "draw"
             if len([left for left in self.enemies() if left > 0]) == 1:
                 return "wait"  # or there would be nobody left to draw from

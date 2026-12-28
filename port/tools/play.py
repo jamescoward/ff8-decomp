@@ -96,13 +96,15 @@ The lines:
     battles BUTTON [flee]
                         from here on, win the battles met on the way with that button, as fight does, or escape. "plan"
                         for a button does it as boss does
-    heal                use G-Returners, Phoenix Downs and Potions from the menu until the GFs are awake and the
+    heal                use G-Returners, Phoenix Downs, Potions and Hi-Potions from the menu until the GFs are awake and the
                         party's HP is full, or none is left
     equip ROW GF...     in the main menu, with the hand on Junction, give the member in that row, counted from 0, those of these
                         Guardian Forces, by number and in order, that nobody has, the magic for attack, and the commands
                         GF, Draw and Item. Fails when it doesn't come to that
     buy ROW N [ROW N]   in a shop, with the hand on Buy, take N of what is in that row, counted from 0, and leave. Fails when
                         the party doesn't have that much more afterwards
+    sell ITEM N [ITEM N]  in a shop, with the hand on Buy, sell N of that item, by number, and put the hand back
+                        for "buy", which has to come after it
     back                go back with Triangle until the menu is closed
     save [NAME]         save the game from the menu, at a save point or on the world map, over the save the hand is on, and take a
                         frame of it. "saved" is meant for the line after it
@@ -180,7 +182,7 @@ ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
 CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
 MAGIC, COMMANDS, JUNCTIONED_GFS = 0x10, 0x50, 0x58  # in a character
 EQUIP = (21, 22, 23)  # GF, Draw and Item, as commands of a character
-POTION, PHOENIX_DOWN, G_RETURNER = 1, 7, 39
+POTION, HI_POTION, PHOENIX_DOWN, G_RETURNER = 1, 3, 7, 39
 ITEM_PAGE = 11  # rows of the menu's list of items
 GFS, GF_SIZE, GF_EXISTS, GF_HP = 0x50, 0x44, 0x11, 0x12  # in g_gameState
 SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
@@ -386,6 +388,7 @@ class Game:
         self.arrived = lambda: False
         self.line_now, self.battles_line = ("", 0, ""), ""
         self.came, self.kept = None, {}
+        self.sold = 0  # in the shop, which writes it down only when one leaves
         self.autosave = args.autosave
         os.makedirs(self.out, exist_ok=True)
         if args.azahar:
@@ -960,8 +963,8 @@ class Game:
         return sum(1 for gf in gfs if gf[GF_EXISTS] & 1 and not gf[GF_HP] | gf[GF_HP + 1] << 8)
 
     def heal(self):
-        """In the menu, wake the GFs with G-Returners, which a Tent doesn't do, then use Phoenix Downs and Potions on
-        the party until everyone's HP is full or none is left."""
+        """In the menu, wake the GFs with G-Returners, which a Tent doesn't do, then use Phoenix Downs, Potions and Hi-Potions
+        on the party until everyone's HP is full or none is left."""
         mode, state = self.mode(), self.at["g_gameState"]
         exists = state + CHARACTERS + CHARACTER_EXISTS
         present = [c for c in range(8) if self.read(exists + c * CHARACTER_SIZE, "H")[0] & 1]
@@ -986,7 +989,7 @@ class Game:
             tap(self, BUTTONS["triangle"], 1)
             self.hold(0, 30)
             self.item_hand(row, back=True)
-        for item, wanted in ((PHOENIX_DOWN, lambda c: not self.health(c)), (POTION, self.health)):
+        for item, wanted in ((PHOENIX_DOWN, lambda c: not self.health(c)), (POTION, self.health), (HI_POTION, self.health)):
             for character in filter(wanted, party):
                 row = self.item_row(item)
                 if row is None:
@@ -994,7 +997,7 @@ class Game:
                 self.item_hand(row)
                 tap(self, BUTTONS["cross"], 1)
                 self.hold(0, 30)
-                if item == POTION:  # the cursor starts on somebody who is knocked out for the other
+                if item != PHOENIX_DOWN:  # the cursor starts on somebody who is knocked out for the other
                     tap(self, BUTTONS["down"], present.index(character))
                 before = -1
                 while self.health(character) != before:
@@ -1127,8 +1130,33 @@ class Game:
             at = row
         self.back()  # and only now the game writes it down
         self.hold(0, 60)
-        if stock() != before + sum(orders[1::2]):
-            raise Stop("%d things more, not %d" % (stock() - before, sum(orders[1::2])))
+        more, self.sold = sum(orders[1::2]) - self.sold, 0
+        if stock() != before + more:
+            raise Stop("%d things more, not %d" % (stock() - before, more))
+
+    def sell(self, orders):
+        def press(button, times=1, wait=40):
+            for _ in range(times):
+                tap(self, BUTTONS[button], 1)
+                self.hold(0, wait)
+
+        rows, at = list(self.read(self.at["g_gameState"] + ITEMS, "396B")[::2]), 0
+        press("right")
+        press("cross", wait=60)
+        for item, count in zip(orders[::2], orders[1::2]):
+            if item not in rows:
+                raise Stop("no item %d to sell" % item)
+            to = rows.index(item)  # eight on each page, and what is sold leaves its row empty
+            press("right" if to // 8 > at // 8 else "left", abs(to // 8 - at // 8))
+            press("down" if to % 8 > at % 8 else "up", abs(to % 8 - at % 8), 20)
+            press("cross", wait=60)
+            press("up", (count - 1) // 10, 20)
+            press("right", (count - 1) % 10, 20)
+            press("cross", wait=60)
+            at = to
+        self.sold = sum(orders[1::2])
+        press("triangle", wait=60)
+        press("left")
 
     def back(self):
         for _ in range(10):
@@ -1972,6 +2000,8 @@ def do(game, line):
         game.equip(n[0], n[1:])
     elif name == "buy":
         game.buy(n)
+    elif name == "sell":
+        game.sell(n)
     elif name == "back":
         game.back()
     elif name == "save":
