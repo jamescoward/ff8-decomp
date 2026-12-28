@@ -950,7 +950,23 @@ void func_801A5A1C(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5AB0);
+void func_801A5AB0(EffectEntity *entity) {
+    SVECTOR point;
+    SVECTOR point2;
+    SVECTOR point3;
+
+    func_801A4038(entity, 0x30, 0x600, entity->unk066, &point);
+    point2.vx = point.vx + 0x18;
+    point2.vy = point.vy + 0x18;
+    func_801A3FA4(&point, &point2);
+    point3.vx = point2.vx + 0x58;
+    point3.vy = point2.vy;
+    func_801A3FA4(&point2, &point3);
+    if (D_801DAC78 == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A5B68(EffectEntity *entity) {
 }
