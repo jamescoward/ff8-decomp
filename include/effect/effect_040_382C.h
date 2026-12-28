@@ -5,6 +5,7 @@
 #include "battle/bc_object9.h"
 #include "effect.h"
 
+extern func_800B2A84_List D_801DAEF8;
 extern func_800B2A84_List D_801DB868;
 
 void func_801A3C9C(EffectEntity *entity);
