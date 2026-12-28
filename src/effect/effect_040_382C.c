@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "ui/dialog.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_040_382C.h"
 
@@ -505,7 +506,13 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6B4C);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6BEC);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6C84);
+void func_801A6C84(EffectEntity *arg0) {
+    closeDialogInstant(1);
+    setDialogMessage(1, NULL);
+    D_801DE3F4 = 1;
+    arg0->flags |= EFFECT_FLAG_STOP;
+    arg0->pc++;
+}
 
 void func_801A6CE0(void) {
 }

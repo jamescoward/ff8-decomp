@@ -9,4 +9,6 @@ extern func_800B2A84_List D_801DB868;
 
 void func_801A6B00(EffectEntity *entity);
 
+void func_801A6C84(EffectEntity *arg0);
+
 #endif /* EFFECT_EFFECT_040_382C_H */
