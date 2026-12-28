@@ -80,6 +80,7 @@ extern SVECTOR D_801CFD60;
 extern SVECTOR D_801CFD68;
 
 #define D_801CFD70_COUNT 5
+#define D_801CFE40_COUNT 16
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -88,6 +89,22 @@ typedef struct {
 } D_801CFD70_entry; /* 0x14 */
 
 extern D_801CFD70_entry D_801CFD70[D_801CFD70_COUNT];
+extern SVECTOR D_801CFDE0[];
+extern SVECTOR D_801CFE10[];
+extern SVECTOR D_801CFE40[D_801CFE40_COUNT];
+extern SVECTOR D_801CFEC0[D_801CFE40_COUNT];
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x8];
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ u8 pad18[0x1C - 0x18];
+    /** 0x1C */ u32 unk1C;
+    /** 0x20 */ SVECTOR unk20;
+    /** 0x28 */ u8 pad28[0x40 - 0x28];
+} func_801A1F8C_work;
 
 s32 func_801A352C(D_801BEF10_Node *arg0);
 s32 func_801A31AC(D_801BEF30_Node *arg0);
@@ -772,9 +789,134 @@ static void func_801A1DC8(func_801A1DC8_arg0 *arg0, BattleEffectSlot *arg1, MATR
     func_800BC420(attach);
 }
 
-INCLUDE_ASM("asm/ovl/effect_153/nonmatchings/effect_153", func_801A1E6C);
+static void func_801A1E6C(SVECTOR *arg0, SVECTOR *arg1, u32 arg2) {
+    LINE_G2 *prim;
+    s32 otz;
 
-INCLUDE_ASM("asm/ovl/effect_153/nonmatchings/effect_153", func_801A1F8C);
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_SetTransMatrix(&D_800F02C8);
+    prim = D_801CFD50;
+    gte_ldv3(arg0, arg1, arg1);
+    gte_rtpt();
+    *(u32 *)&prim->r0 = arg2;
+    *(u32 *)&prim->r1 = arg2;
+    setlen(prim, 4);
+    setcode(prim, 0x52);
+    gte_stsxy3(&prim->x0, &prim->x1, &prim->x1);
+    gte_avsz3();
+    gte_stotz(&otz);
+    addPrim(&D_800FA5E8->ot[otz >> 2], prim);
+    prim++;
+    D_801CFD50 = prim;
+}
+
+s32 func_801A1F8C(D_801BEF30_Node *arg0) {
+    func_801A1F8C_work *work;
+    func_800C71D8_arg1 *curve;
+    POLY_G4 *front;
+    POLY_G4 *back;
+    s32 i;
+    s32 j;
+    s32 count;
+
+    work = func_800B3698(sizeof(func_801A1F8C_work));
+    work->unk20.vx = -0x1000;
+    work->unk20.vy = 0;
+    work->unk20.vz = 0;
+    ApplyMatrixSV(&D_800EF2D0[D_801BEF08].mtx, &work->unk20, &work->unk20);
+    j = rsin(arg0->unk10.vx) * 600 >> 12;
+    D_801CFD68.vx = D_801CFD60.vx + (j * work->unk20.vx >> 12);
+    D_801CFD68.vy = arg0->unk10.vy;
+    D_801CFD68.vz = D_801CFD60.vz + (j * work->unk20.vz >> 12);
+    j = arg0->unkC % D_801CFD70_COUNT;
+    D_801CFD70[j].unk0 = 1;
+    D_801CFD70[j].unk4 = D_801CFD58;
+    D_801CFD70[j].unkC = D_801CFD68;
+    func_801A1E6C(&D_801CFD58, &D_801CFD68, 0x808080);
+    if (arg0->unkC < 25) {
+        count = D_801CFD70_COUNT;
+    } else {
+        count = 30 - arg0->unkC;
+    }
+    for (i = 0; i < count; i++) {
+        if (D_801CFD70[j].unk0 == 0) {
+            break;
+        }
+        D_801CFDE0[i] = D_801CFD70[j].unk4;
+        D_801CFE10[i] = D_801CFD70[j].unkC;
+        j--;
+        if (j < 0) {
+            j = D_801CFD70_COUNT - 1;
+        }
+    }
+    if (i >= 2) {
+        curve = func_800B3698(sizeof(func_800C71D8_arg1));
+        func_800C7134(i, D_801CFDE0, curve->unk0);
+        for (j = 0; j < D_801CFE40_COUNT; j++) {
+            func_800C71D8(i, curve, &D_801CFE40[j], (j << 12) / (D_801CFE40_COUNT - 1));
+        }
+        func_800C7134(i, D_801CFE10, curve->unk0);
+        for (j = 0; j < D_801CFE40_COUNT; j++) {
+            func_800C71D8(i, curve, &D_801CFEC0[j], (j << 12) / (D_801CFE40_COUNT - 1));
+        }
+        func_800B36B8(sizeof(func_800C71D8_arg1));
+        SetRotMatrix(&D_800F02C8);
+        SetTransMatrix(&D_800F02C8);
+        SetFarColor(0, 0, 0);
+        front = D_801CFD50;
+        work->unk1C = work->unk14 = 0x3A203040;
+        back = front + 1;
+        for (j = 0; j < D_801CFE40_COUNT - 2; j++) {
+            work->unk10 = work->unk14;
+            front->tag = 8 << 24;
+            gte_ldv3(&D_801CFE40[j], &D_801CFE40[j + 1], &D_801CFEC0[j]);
+            gte_rtpt();
+            gte_stflg(&work->unkC);
+            if (!(work->unkC & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+                gte_stsxy3(&front->x0, &front->x1, &front->x2);
+                gte_ldv0(&D_801CFEC0[j + 1]);
+                gte_rtps();
+
+                // Reusing count for the fade is needed for the match: it puts the value in the right register.
+                count = (j << 12) / (D_801CFE40_COUNT - 2);
+                gte_stsxy(&front->x3);
+                gte_avsz4();
+                gte_stotz(&work->unk8);
+                gte_lddp(count);
+                gte_ldrgb(&work->unk1C);
+                gte_dpcs();
+                gte_strgb(&work->unk14);
+
+                // The colour words carry the primitive code, and the GTE packs each x and y into one word.
+                *(u32 *)&front->r0 = *(u32 *)&front->r2 = work->unk10;
+                *(u32 *)&front->r1 = *(u32 *)&front->r3 = work->unk14;
+                addPrim(&D_800FA5E8->ot[work->unk8 >> 2], front);
+                back->tag = 8 << 24;
+                *(u32 *)&back->r0 = *(u32 *)&back->r1 = 0x3A000000;
+                *(u32 *)&back->r2 = work->unk10;
+                *(u32 *)&back->r3 = work->unk14;
+                *(u32 *)&back->x0 = *(u32 *)&front->x0;
+                *(u32 *)&back->x1 = *(u32 *)&front->x1;
+                *(u32 *)&back->x2 = *(u32 *)&front->x2;
+                *(u32 *)&back->x3 = *(u32 *)&front->x3;
+                addPrim(&D_800FA5E8->ot[work->unk8 >> 2], back);
+                front += 2;
+                back += 2;
+            }
+        }
+        D_801CFD50 = back;
+    }
+    func_800B36B8(sizeof(func_801A1F8C_work));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC < 25) {
+        arg0->unk10.vx += arg0->unk10.vz;
+        arg0->unk10.vy += arg0->unk10.pad;
+    }
+    arg0->unkC++;
+    return (arg0->unkC >= 30) * 2;
+}
 
 s32 func_801A2620(D_801BEF30_Node *arg0) {
     SVECTOR rot;
