@@ -50,7 +50,6 @@ extern func_800B2A84_List D_801A4264;
 extern func_800B2A84_List D_801A4274;
 extern func_800B2A84_List D_801A4284;
 extern D_801A4294_data D_801A4294;
-extern void *D_801C54E4;
 extern EffectAnimSet *D_801C54E8;
 extern BattleEffectSlot *D_801C54EC;
 extern func_801A1230_arg0 D_801C54F4;

@@ -43,11 +43,9 @@ extern EffectPoseModel D_801A1844;
 extern EffectPoseModel D_801A52D0;
 extern u8 D_801A9CC4;
 extern u8 D_801AAA44[];
-extern MATRIX D_801AABC0;
 extern func_800B2A84_List D_801AABE0;
 extern func_800B2A84_List D_801AABF0;
 extern D_801AAC00_t D_801AAC00; // holds a TIM until its upload, then the work area
-extern u8 *D_801DC6AC;
 extern EffectAnimSet *D_801DC6B0;
 extern func_801A157C_arg0 D_801DC6BC;
 extern D_801AAC00_t *D_801DC6D0;
