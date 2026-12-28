@@ -1,0 +1,9 @@
+# The same after one that went as badly as it can: everything late or fled from, and the gunblade drawn in the Garden before it.
+kind=field
+field=223
+x=0
+y=0
+triangle=0
+var256=145
+vars=724:100,732:176,733:4,726:8,729:12,728:40,530:32,460:64
+seed=1

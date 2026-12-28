@@ -8,6 +8,7 @@
 #ifndef PORT_TOUCH_MENU_H
 #define PORT_TOUCH_MENU_H
 
+#include "port_exam.h"
 #include "psxsdk/libetc.h"
 
 /* The line of the list on the right at a place in the picture, or -1. func_801F2FAC draws them. */
@@ -43,8 +44,38 @@ static int port_touch_member(const MainMenuCtx *s, int x, int y, int waiting) {
         }                             \
     } while (0)
 
+/* The report on the SeeD exam, once that is over: Square, which does nothing here in the original, opens it, and any of the four
+ * buttons or a tap closes it. The menu gets no buttons meanwhile. Returns whether it is there. */
+static s32 port_exam_menu(s32 choosing, u16 *inputRepeat, u16 *inputNew) {
+    static PortExam exam;
+    s32 x, y;
+    if (port_report_there()) {
+        port_touch_claim();
+        port_exam_show(&exam, port_map_lost());
+        if (port_touch_picture(&x, &y) == PORT_TOUCH_TAP || (*inputNew & (PADRup | PADRdown | PADRleft | PADRright))) {
+            sendSpuCommand(3);
+            port_report_close();
+        }
+        *inputRepeat = *inputNew = 0;
+        return 1;
+    }
+    if (choosing) {
+        port_exam_read(&exam);
+        if (port_exam_past(&exam, PORT_EXAM_WORD(256)) && ((*inputNew | port_touch_square(PORT_SQUARE_REPORT)) & PADRleft)) {
+            sendSpuCommand(2);
+            port_report_open(&exam);
+            port_exam_show(&exam, 1);
+            *inputRepeat = *inputNew = 0;
+        }
+    }
+    return port_report_there();
+}
+
 static void port_touch_main_menu(MainMenuCtx *s, u16 *inputRepeat, u16 *inputNew) {
     int x, y, touch, at = -1;
+    if (port_exam_menu(s->state == 3, inputRepeat, inputNew)) {
+        return;
+    }
     if (s->state != 3 && s->state != 10 && s->state != 15 && s->state != 16 && s->state != 19) {
         return; /* the menu fades, or another screen is open */
     }

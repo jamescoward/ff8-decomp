@@ -1,0 +1,10 @@
+# The same after a middling one in which orders didn't count for much: hidden from the robot in the pub, which stops it but is no bonus,
+# down the cliff, idle talk, and seven battles fled from.
+kind=field
+field=223
+x=0
+y=0
+triangle=0
+var256=145
+vars=724:200,725:3,732:200,726:31,729:7,728:28,530:224
+seed=1

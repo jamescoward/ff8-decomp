@@ -145,13 +145,13 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   can also start from a save on the world map: `--card DIR port/scenarios/load.route port/scenarios/firecavern.route`.
   `exam.route`, `dollet.route`, `tower.route`, `seed.route`, `training.route`, `timber.route`, `dream.route`,
   `president.route`, `broadcast.route`, `mine.route`, `galbadia.route`, `deling.route`, `caraway.route` and
-  `parade.route` follow, to the end of disc 1 (`docs/port-plan.md`, Phase E item 5), and `winhill.route` begins disc 2.
-  It needs both discs: `--disc DISC1.cue --disc DISC2.cue`. From `tower.route` on, each
+  `parade.route` follow, to the end of disc 1 (`docs/port-plan.md`, Phase E item 5), and `winhill.route`,
+  `prison.route` and `escape.route` begin disc 2. They need both discs: `--disc DISC1.cue --disc DISC2.cue`. From `tower.route` on, each
   starts from the save that the one before it ends with, so it can also start with `--card` and `load.route`.
   `python3 port/tools/field_script.py 726` prints a room's script, with its exits and texts: which doors and people a route has
   to use, and what the story waits for. With `--disc DISC2.cue` before the number, a room of another disc.
-  `--azahar` plays the 3DS program in the emulator instead (`port/tools/setup_3ds.sh` installs it), at about a
-  third of the console's speed on four cores. The program connects to the tool because its data folder has a
+  `--azahar` plays the 3DS program in the emulator instead (`port/tools/setup_3ds.sh` installs it), at about
+  the console's speed on four cores. The program connects to the tool because its data folder has a
   `remote.txt` with the tool's address. That would work on a console too, but nobody has tried it.
   `--emulator` plays the PS1 game itself, in PCSX-Redux (`bash tools/emu/setup.sh`), faster than the port on the host.
   The same routes work there, and a save goes from one to the other: `--card` takes the `bu00` of either. With
@@ -398,6 +398,7 @@ dimmed. The logos, Game Over and the screen that asks for a disc are on the uppe
 - Log, small and dark at the right since it's for tests, shows the log and the statistics, and hides them again. The log goes to the SD card all the time.
 - While the player walks in a room, its map is there, with Menu in the place of Back ("The room's map", below).
 - In a battle the game's own windows are there, and all orders can be given with the stylus ("Battles", below).
+- After the SeeD exam, a report on it is there, and later in the main menu ("The report on the SeeD exam", below).
 - Beside the junction menu, the upper screen shows all the character's numbers ("The junction menu", below).
 - Beside the status menu, it shows the character with their weapon, as in a battle, and at the junk shop with the weapon that the hand is
   at ("The battle model", below).
@@ -547,6 +548,33 @@ memory in a menu, and the rooms use their place.
 `lower NAME` in a route of `play.py` writes a picture of it, after a line `extras map,exits`, also on the host, which has no such screen and draws it for
 that only. `upper NAME` is the same for the third layer. `--lower` has the host draw them all the time, to compare the game's memory with a run without it.
 
+**The report on the SeeD exam.** When the game shows the result of the exam in Dollet, the lower screen has a report in the game's own windows and
+letters: for each of the five marks the points, what the player did, and what it added to the rank or took from it, then the bonus and the
+penalty where there are any, and the rank. The game's own page has only the points and the rank, and it leaves the penalty out.
+[docs/seed-exam.md](../docs/seed-exam.md) has all the rules, from the rooms' scripts.
+
+- It comes half a second after the game's result and not before, stays while that is read and through the scene after it, and goes when the player walks again,
+  or with Back. The buttons are the game's meanwhile.
+- Later it is in the main menu: Report, beside Back, or Y, which is Square and does nothing there in the original. Back, a tap, or any of A, B, X
+  and Y closes it. The button isn't there before the result.
+- Later rooms use the exam's variables for something else, from Timber on. So the port keeps the marks of the last eight exams
+  in `exam.txt` in the data folder, never in a save. A save finds its own by the Fire Cavern's time and the exam's flags, which stay in
+  the save, and by the play time and the steps. A save from before Timber still has its marks, and needs no file. A later one from another
+  console, or from before this was built, has no report.
+- "Exam report" on the Extras page switches it off. With one screen it isn't there.
+
+`port/runtime/exam.c` works out the marks and keeps them, and `port/include/port_exam.h` reads the game's variables and draws, in four steps, one a
+picture. The line `exam` in a
+route compares the report with what the game's own result has in memory. Three fixtures begin at the result, after a good exam, a bad one and one
+without much regard for orders, and `seed_report.route` goes there from the save at the end of `tower.route`:
+
+```
+for f in good bad orders; do
+    python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/exam_$f.txt port/scenarios/exam_report.route
+done
+python3 port/tools/play.py --disc DISC.cue --card DIR port/scenarios/load.route port/scenarios/seed_report.route
+```
+
 **The world's map.** On the world map the lower screen has the game's own full map, the one that SELECT opens in the original, with
 the name of the region above it, and the party, the time, the gil and Menu where they are in a room.
 
@@ -634,6 +662,7 @@ What each function of the game that this hooks into does, from its code, to be c
 | Function | What it does |
 |---|---|
 | `func_80099348` (field) | Runs the field, frame by frame, until something leaves it. It leaves for the main menu on Circle, or for the menu a script asks for |
+| `getOpenDialogScale` | Tells how far one of the message windows is open: 0 when it is closed |
 | `func_80099180` (field) | Reads the pad once for each picture of the field |
 | `opHandler_PREMAPJUMP` (field) | Notes an exit that a script makes among the room's own, with a point and the room behind it |
 | `func_801F6324` (menumain) | Finds the name of a place by its number, in the table at `D_801F8BB8` |
@@ -702,7 +731,7 @@ What each function of the game that this hooks into does, from its code, to be c
 What the port adds to the game can be switched off, on a second page of the game's own Config menu. L and R turn to it, or the two
 arrows beside Back, and L1 and R1 at the end of the help line show that it's there. In its first line, Original switches everything off, and
 Enhanced switches on what we suggest. Neither is lit when the switches below say something else. There is a switch each for
-autosaves, the map of a room and of the world, a room's exits on it, and sorted spells in the junction menu. With Original the lower screen shows only the game's own menus and windows.
+autosaves, the map of a room and of the world, a room's exits on it, sorted spells in the junction menu, and the report on the SeeD exam. With Original the lower screen shows only the game's own menus and windows.
 
 Touch itself, and which screen something is on, have no switch. What is only there so that the owner can choose between two ways
 is in the start menu.
@@ -803,9 +832,9 @@ mean the same as on the host, and vblanks count from the scenario's start. Every
 - `game.log` and `azahar.log`: the program's log and the emulator's.
 
 It ends with status 0 when every frame was written, and with 1 when the program stopped on an error
-or was still running after `--seconds` (default 300). The field above takes some 75 seconds on four
-cores with no GPU, 45 of them in the intro. The program sees the emulated console's clock, however
-slowly the emulator goes. Azahar doesn't model the GPU's speed or the CPU's caches, though, so frame
+or was still running after `--seconds` (default 300). The field above takes some 15 seconds on four
+cores with no GPU, and four such runs at once some 20, as the emulator goes as fast as it can. The program sees
+the emulated console's clock, however fast or slowly that is. Azahar doesn't model the GPU's speed or the CPU's caches, though, so frame
 rates in the log are not the console's.
 
 ### Filming it
@@ -1032,6 +1061,10 @@ autosave before that has to load. If the card is full, "Autosave failed" shows b
 adds, and Enhanced switches it on again. Is it clear that the page is there, and what each switch does? The choice has to be
 the same after the next start.
 
+**New: the report on the SeeD exam.** Load the save from just before the exam's result, beside the lift on the second floor of the Garden, and walk to
+the other end of the hallway: the scenes there lead to the result, about a minute later. The lower screen then shows what was marked and what it did to the rank. Is it
+clear, and large enough to read? Does it stay long enough? Later it is in the main menu, behind Report or Y. Does the red stand out enough?
+
 Touch Log to see the log, and Close to leave it. At its foot are the pictures shown in the last second, and how long the
 console was busy for each. Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is
 expected; press START and go on with the next test.
@@ -1127,7 +1160,7 @@ the PS1 and PSY-Z do, so a battle differs from it by one step in half its pixels
 `port/sdk/psyq.c` defines these for the host program until PSY-Z has them. Most do what FF8's own
 copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
 
-- libgte: `ApplyMatrixSV`, `ApplyTransposeMatrixLV`, `LoadAverageCol`, `LoadAverageShort12`,
+- libgte: `RotTransSV`, `ApplyMatrixSV`, `ApplyTransposeMatrixLV`, `LoadAverageCol`, `LoadAverageShort12`,
   `MulMatrix0`, `MulMatrix2` and `ScaleMatrixL`, through PSY-Z's GTE registers as the asm does.
   `RotMatrix_gte` is PSY-Z's `RotMatrix`, which may round differently (task C8 will show).
 - libgte: `VectorNormal` as `port_VectorNormal`, which returns the squared length as FF8's does

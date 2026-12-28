@@ -1,0 +1,15 @@
+# The report on the SeeD exam, from one of the fixtures exam_good.txt, exam_bad.txt and exam_orders.txt. It comes with the game's own
+# result, says the same, and goes when the player walks.
+extras exam
+exam none
+wait 200
+exam
+lower report
+frame result
+tap cross
+wait 100
+exam
+talk 100
+field 243
+wait 100
+where

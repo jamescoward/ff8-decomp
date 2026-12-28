@@ -1,0 +1,112 @@
+# Out of the prison, from the save on its sixth floor, where prison.route ends, over the bridge and into the desert. There the
+# party splits.
+saved
+battles down
+exit 797 0
+wait 100
+hear 40
+exit 795 1
+wait 100
+hear 40
+cross 1 437 4
+wait 100
+hear 40
+exit 797 0
+wait 100
+hear 40
+exit 795 1
+wait 100
+hear 40
+cross 1 437 3
+wait 100
+hear 40
+exit 797 0
+wait 100
+hear 40
+exit 795 1
+wait 100
+hear 40
+cross 1 437 2
+talk 1000 813
+wait 100
+hear 100
+heal
+exit 812
+wait 100
+hear 100
+exit 816
+wait 100
+hear 100
+# Two robots and a soldier at the gate.
+exit 815
+wait 100
+hear 100
+exit 808
+wait 100
+talk 300 battle
+fight 900 down
+wait 200
+talk 300 815
+story 445
+wait 100
+hear 200
+exit 808
+wait 100
+hear 100
+# The prison sinks into the sand while they stand on the bridge. Squall hangs on its edge and has to climb in time.
+cross 0
+story 446
+wait 60
+hear 60
+exit 809
+wait 60
+hear 100
+hold up 300
+talk 400 814
+talk 1000 640
+wait 100
+hear 400
+frame desert
+# Selphie wants to stop the missiles. She takes Zell and Irvine, and Squall goes to Balamb with Quistis and Rinoa.
+to 2
+talk 100 script-menu
+wait 150
+tap cross
+wait 40
+tap right 3
+wait 30
+tap cross
+wait 40
+tap left 3
+wait 20
+tap down 2
+wait 30
+tap cross
+wait 40
+tap right 4
+wait 30
+tap cross
+wait 40
+frame party-balamb
+back
+story 454
+wait 60
+choose 1 2
+talk 300 641
+wait 100
+hear 300
+# Squall's three drive to the station and take the train.
+cross 1
+talk 40 642
+wait 100
+hear 100
+to 4
+talk 300 world
+mode world 6000
+# Selphie's three have the army's car. Nobody can open the menu in it.
+wait 200
+tap cross 6
+wait 60
+heal
+save saved-desert
+where

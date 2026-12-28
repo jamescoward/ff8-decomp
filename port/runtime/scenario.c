@@ -40,6 +40,7 @@
  *                   MenuId and the MENU_ALLOW_* flags in include/menu.h have them. menu=0 menu_arg=1 can save
  *   var256=N        the field scripts' variable 256, which most of them look at to see how far the
  *                   story is
+ *   vars=N:V,N:V,... bytes of the field scripts' variables, by number. A long list takes several lines
  *   disc=N          the disc of the game it is on, 1 to 4, which the program needs the image of. Without it,
  *                   disc 1: a new game asks for that one
  *   effect=N        battle: the effect to show in place of every action's, 1 to 343. One of a Guardian Force that
@@ -69,6 +70,7 @@ PortScenario port_scenario; /* clear_scenario sets what is unset */
 
 #define MAX_READS 512
 #define MAX_PADS 4096
+#define MAX_VARS 64
 
 static int started;
 static unsigned int reads[MAX_READS], nreads, read_step; /* reads=, and the next one */
@@ -77,6 +79,10 @@ static struct {
     unsigned int frame, buttons;
 } pads[MAX_PADS]; /* pad= */
 static unsigned int npads;
+static struct {
+    int number, value;
+} vars[MAX_VARS]; /* vars= */
+static int nvars;
 static unsigned int title_vblanks;
 
 static const char *const kind_names[] = {"none", "field", "world", "battle"};
@@ -212,6 +218,24 @@ void port_scenario_load(const char *path) {
             }
             continue;
         }
+        if (port_strcmp(line, "vars") == 0) {
+            while (value) {
+                char *comma = port_strchr(value, ','), *colon = port_strchr(value, ':');
+                if (comma) {
+                    *comma++ = 0;
+                }
+                if (colon) {
+                    *colon++ = 0;
+                }
+                if (nvars == MAX_VARS || !colon || !parse_number(value, &vars[nvars].number) || !parse_number(colon, &vars[nvars].value) ||
+                    vars[nvars].number < 0 || vars[nvars].number >= PORT_SCENARIO_VARS || (vars[nvars].value & ~255)) {
+                    port_fatal("%s:%u: vars is up to %d NUMBER:BYTE", path, lineno, MAX_VARS);
+                }
+                nvars++;
+                value = comma;
+            }
+            continue;
+        }
         for (i = 0; i < sizeof keys / sizeof keys[0] && port_strcmp(line, keys[i].key) != 0; i++) {
         }
         if (i == sizeof keys / sizeof keys[0]) {
@@ -283,6 +307,14 @@ void port_scenario_set(const void *p, unsigned int size) {
             fprintf(pokes, "%02x", bytes[i]);
         }
         fputc('\n', pokes);
+    }
+}
+
+void port_scenario_vars(unsigned char *variables) {
+    int i;
+    for (i = 0; i < nvars; i++) {
+        variables[vars[i].number] = (unsigned char)vars[i].value;
+        port_scenario_set(&variables[vars[i].number], 1);
     }
 }
 

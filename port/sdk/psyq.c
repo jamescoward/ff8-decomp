@@ -101,6 +101,17 @@ SVECTOR *ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *r) {
     return r;
 }
 
+/* RotTrans with a short vector as the result. The asm stores z as a word, so pad gets its sign. */
+void RotTransSV(SVECTOR *v0, SVECTOR *v1, int *flag) {
+    D_W(0, PACK(v0->vx, v0->vy));
+    D_W(1, PACK(v0->vz, v0->pad));
+    MVMVA(1, 0, 0, 0, 0);
+    *(u32 *)&v1->vz = D_R(11);
+    v1->vx = (short)D_R(9);
+    v1->vy = (short)D_R(10);
+    *flag = (int)Psyz_GteCtrlRead(31);
+}
+
 /* A word of a long vector split as the asm splits it: 15 low bits and the rest, signs kept. */
 static void split15(int32_t t, int32_t *hi, int32_t *lo) {
     if (t < 0) {

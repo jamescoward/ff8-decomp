@@ -5,6 +5,9 @@
 #include "battle/bc_object9.h"
 #include "effect.h"
 #include "battle/bc_object15.h"
+#include "effect/lib/tint.h"
+
+extern u8 D_801A5EC8[];
 
 extern BattleSpriteAnim D_801A5FA4;
 
@@ -12,7 +15,11 @@ extern BattleSpriteAnim D_801A6080;
 
 extern BattleSpriteAnim D_801A636C;
 
+extern BattleSpriteAnim D_801A6C04;
+
 extern BattleSpriteAnim D_801A6D8C;
+
+extern EffectTintStep D_801C7C6C[];
 
 extern u8 *D_801C7C9C;
 

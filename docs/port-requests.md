@@ -850,21 +850,24 @@ without the rest of the effect. `agent/effects-seen.txt` puts them first, in thi
 
 | Shown by | Effect: functions with no C |
 |---|---|
-| Magic that can be drawn by then | Sleep 145: 6, Protect 32: 15, Shell 33: 21 |
-| Monsters around Balamb | Caterchipillar 153: 10 and 154: 16, Bite Bug 234: 9 |
-| The Fire Cavern | Bomb 179: 9, 180: 12 and 235: 11, Red Bat 152: 13 |
-| The training centre | Grat 168: 13 and 169: 13, Granaldo 19: 32 |
-| Dollet | Geezard 113: 9, Anacondaur 13: 41, the elite soldiers 32 and 33 (above), 106: 14, 111: 4 and 148: 18 |
+| Magic that can be drawn by then | Shell 33: 21, Sleep 145: 2, which wait for the owner (#562) |
+| Monsters around Balamb | Caterchipillar 153: 2, which wait for the owner (#551) |
+| The training centre | Grat 169: 1, which waits for the owner (#571), Granaldo 19: 32 |
+| Dollet | Anacondaur 13: 41, the elite soldiers 33 (above) |
 | Commands and items | 273: 1, 183: 11, Phoenix Down 5: 21, Scan 40: 135 |
 | Limit breaks | Quistis 71: 25 and 184: 16, Zell 274: 38 and 212: 30, Seifer 200: 43 |
 
 A route from NEW GAME to the comm tower, played as in `port/scenarios/`, showed the summons, 11, 13, 18, 110 and 154 of these.
-With monsters of a higher level, 14, 102 to 105, 142 and 143 can show too. Those two aren't split yet. Siren (95: 179),
+With monsters of a higher level, 14 and 102 to 105 can show too. Siren (95: 179),
 who can be drawn from Elvoret, can only be summoned at the very end of the stretch.
 
 **The two bosses at Dollet (27 December 2026):** Elvoret and the robot are done. 110, 18, 276, 10 and 26 play to their end and look like
 the PS1 game. Before starting on another effect, look for its functions among the ones that have C: most of 18 was Ifrit's code
 with other addresses, and two of 110 were effect 213's.
+
+**The monsters' attacks and magic (27 December 2026):** 234, 154, 179, 180, 235, 152, 168, 113, 32, 106, 111 and 148 play to their end
+and look like the PS1 game, and so do Fira (142), Firaga (143), Regen (147) and the Gatling Gun (150). They were compared in place
+of another attack, mostly in battle 40, where the target is in full view.
 
 These already play to their end: Fire (2), Thunder (3), Cure (1), Cura (25), Esuna (24), Blind (121) and Silence (122), and
 28, 51, 57, 109 and 120, and the Guardian Forces Quezacotl (116), Shiva (185) and Ifrit (201). Blizzard (144) does too, and looks like the PS1 game.
@@ -970,6 +973,23 @@ Quistis and Shiva to Squall: a battle with two Fastitocalon on the beach. What l
 | 144, Blizzard | slot 1, `0x801A0000`; it stops too, at `e144_func_801A1698` | the same, smaller |
 
 Shiva's effect (185) stops at `e185_func_80193764`. Whether it leaves the same behind wasn't seen: that battle ended with it.
+
+## R39. `func_801B0E04` of effect 18, Elvoret's death
+
+Found on 27 December 2026. The effect calls it at its start, and it is the last of its functions that the port needs C for. It is the
+same code as Ifrit's `func_8019CEF4`: it calls `func_801B1050` with nothing set in `$a0`. That function returns its argument
+only when `D_801DF300` isn't 0, and `func_801B0E04` has just checked that it is. So the value never matters.
+
+With `s32 func_801B1050(s32 arg0)`, which matches, no C for `func_801B0E04` can leave the argument unset, and `equiv.py` rightly says
+that a 0 there isn't what the original passes. Without the argument, as in Ifrit's `func_8019D140`, both match, but the
+portability checks report the unset result. For Ifrit the owner accepted that in `config/portability/arg_check.txt`.
+
+For now `src/` keeps the asm, and `port/config/patches.txt` has the C for the port, with a 0. **For the owner:** may effect 18 have the
+same two lines in `arg_check.txt` as effect 201? Then the function matches and the patch goes. `func_801A22E8` is left
+in effect 18 too. Nothing calls it, and it writes through a register that it never sets.
+
+The Bite Bug's attack (effect 234) has the same function as `func_801AD0D0`, and one of the Bomb's (effect 235) as
+`func_801ACD34`, each with its own patch. They need the same answer.
 
 ## What the port should do with the unset values (R14, R15, R16, R30)
 
