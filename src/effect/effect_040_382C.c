@@ -442,6 +442,10 @@ extern u16 D_801D6D3C[];
 
 s16 func_801A3940(u8 arg0);
 
+void func_801A3A94(u8 arg0);
+
+void func_801A9454(EffectEntity *arg0);
+
 static D_801D62B8_Struct *func_801A3A50(EffectEntity *entity);
 
 static void func_801A382C(EffectEntity *entity) {
@@ -1890,7 +1894,17 @@ void func_801A944C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A9454);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A9518);
+void func_801A9518(EffectEntity *arg0) {
+    D_801DAC1C = 0;
+    D_801DAC1E = 0;
+    func_801A3A94(arg0->unk02D);
+    if (!(arg0->animSet->anims->parts[arg0->unk02A].half[0].unk2 & SUB_ENTRY_HALF_UNK2_FLAG_UNK02)) {
+        effectSpawnTask(&D_801DB868, func_801A8FCC, 0x78, arg0);
+    } else {
+        effectSpawnTask(&D_801DB868, func_801A9454, 0x78, arg0);
+    }
+    arg0->pc++;
+}
 
 void func_801A95C4(EffectEntity *arg0) {
     if (arg0->wait == 0) {
