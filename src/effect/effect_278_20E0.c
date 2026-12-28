@@ -1214,7 +1214,6 @@ void *func_801A388C(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     return p;
 }
 
-#ifdef NON_MATCHING
 void *func_801A3F6C(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     func_801A3F6C_rec *rec;
     func_801A3F6C_packet *p;
@@ -1231,6 +1230,7 @@ void *func_801A3F6C(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     s32 v1;
     s32 v2;
     s32 *verts;
+    SVECTOR *vert;
     s32 *data;
 
     data = arg0->unk24;
@@ -1240,7 +1240,12 @@ void *func_801A3F6C(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     rec = (func_801A3F6C_rec *)(data + 1);
     p = arg3;
     for (i = 0; i < count; i++, rec++) {
-        arg0->unk38 = *(SVECTOR *)&verts[rec->unk4];
+        // The match needs the loop of one pass, or gcc gives verts and i each other's registers, and the
+        // offset added first, as a word. Pointers are 32 bits wide here.
+        do {
+            vert = (SVECTOR *)(rec->unk4 * 4 + (u32)verts);
+        } while (0);
+        arg0->unk38 = *vert;
         if (arg0->unk38.vz < arg0->unk5C || arg0->unk38.vz > arg0->unk5E) {
             continue;
         }
@@ -1339,9 +1344,6 @@ void *func_801A3F6C(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     arg0->unk24 = (s32 *)rec;
     return p;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A3F6C);
-#endif
 
 void *func_801A4590(func_801A4CD8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     func_801A4590_rec *rec;

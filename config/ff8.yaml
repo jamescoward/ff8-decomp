@@ -8095,7 +8095,13 @@ binaries:
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_142.txt]
   segments:
-  - [0x0, bin, effect_142]
+  - name: effect_142
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_142]
+    - [0x1A50, bin, effect_142]
   - [0x341C4]
 - name: effect_143
   sha1: 5902e17f49c878c9b5f8d2695a48743555691dd0
@@ -8104,7 +8110,13 @@ binaries:
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_143.txt]
   segments:
-  - [0x0, bin, effect_143]
+  - name: effect_143
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_143]
+    - [0x1520, bin, effect_143]
   - [0x2DBEC]
 - name: effect_144
   sha1: 532e6a2f2b3b9ae5e989c527c3319f10292969c3
@@ -8158,7 +8170,13 @@ binaries:
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_147.txt]
   segments:
-  - [0x0, bin, effect_147]
+  - name: effect_147
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_147]
+    - [0x1354, bin, effect_147]
   - [0x138D4]
 - name: effect_148
   sha1: 23d3c8a2e519b9c40c530f0aa0da3082171ec467
@@ -8197,7 +8215,13 @@ binaries:
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_150.txt]
   segments:
-  - [0x0, bin, effect_150]
+  - name: effect_150
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_150]
+    - [0x1D38, bin, effect_150]
   - [0x1387C]
 - name: effect_151
   sha1: 3f226d434fbf7e937625afc94a639ad556840a26
