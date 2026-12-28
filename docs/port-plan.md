@@ -844,7 +844,9 @@ the ones the story needs in the summary.
    `parade.route` is the rest of disc 1: the general's plan, Rinoa at the residence, Quistis's team in the sewers, the Iguions, the
    gate, Seifer and Edea. It ends with the save for disc 2.
    `winhill.route` begins disc 2 with that save and both discs: the change of discs and Laguna's third dream, to the save
-   beside his bed (field 648). **Taken** on the night of 27 December 2026: the session on
+   beside his bed (field 648). `prison.route` has the D-District Prison up to the save on its sixth floor (field 795), and
+   `escape.route` the way out over the bridge, the desert, where the party splits, and a save beside the army's car on the
+   world map, with Selphie, Zell and Irvine. **Taken** on the night of 27 December 2026: the session on
    branch `claude/port-story-disc2` plays disc 2's story with `play.py`, so no other session should start on it. The next
    port session on battles takes effect 101, which leaves a battle standing still, and the bosses of Dollet instead (effects
    276, 110, 18, 10 and 26, see R35 in `docs/port-requests.md`).
@@ -858,6 +860,9 @@ the ones the story needs in the summary.
      Balamb Garden in `exam.route`, where it depended on who stood in the way.
    - `equip`, `save`, `back` and `var` do what older routes spell out press by press. After a talk that matters, check with
      `var` that it counted.
+   - `travel` finds the way over the world map by itself, on foot, by car or in the Garden.
+   - The party is weak on disc 2: level 12, three Guardian Forces, and no magic, as no route has drawn any. The game takes the
+     Guardian Forces from everyone but Squall at the start of the disc.
    - To go on without playing the start again, give the save of an earlier run (`--card`, a folder with only that
      file from its `bu00`) and `load.route` before your own.
    - A `-` as the last route reads lines by hand, and `where` and `frame` say where the game is. That is the

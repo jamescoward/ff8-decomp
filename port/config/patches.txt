@@ -439,3 +439,9 @@ src/menu/menusts/menusts.c |     setMenuBrightness(arg0->unk2A);\n |     setMenu
 # The same at the junk shop, with the weapon that the hand is at, before it is bought.
 src/menu/menushop/menushop2.c | #include "render.h"\n\n | #include "render.h"\n#include "port_model.h"\n\n | 1
 src/menu/menushop/menushop2.c |     setMenuBrightness(s->menuColorIntensity);\n |     setMenuBrightness(s->menuColorIntensity);\n    if (!(s->menuPhase & 2)) {\n        const s32 who = findNthSetBit(s->availableCharactersMask, s->selCharacterIndex);\n        const s32 weapon = s->menuPhase & 1 ? D_801EB150[s->selWeaponIndex] & 0x3F : s->equippedWeapons[s->selCharacterIndex];\n        port_model_draw(who, weapon, s->menuColorIntensity, 1);\n    }\n | 1
+
+# Elvoret's death. The original calls func_801B1050 with whatever is left in $a0, and that function only returns its
+# argument when D_801DF300 isn't 0, which was just checked. So the function has no C in src/ yet (docs/port-requests.md R39).
+src/effect/effect_018.c | INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_018", func_801B0E04); | void func_801B0E04(void) {\n    if (D_801DF300 == 0 && func_801B0FC4() == 0) {\n        D_801DE438 -= 2;\n        if (func_801B1050(0) == 0) {\n            return;\n        }\n    }\n    D_801DE41C->unk3E = D_801DE434->unkC8;\n} | 1
+# The same function in the attack of the Bite Bug.
+src/effect/effect_234.c | INCLUDE_ASM("asm/ovl/effect_234/nonmatchings/effect_234", func_801AD0D0); | void func_801AD0D0(void) {\n    if (D_801C7544 == 0 && func_801AD290() == 0) {\n        D_801C667C -= 2;\n        if (func_801AD31C(0) == 0) {\n            return;\n        }\n    }\n    D_801C6660->unk3E = D_801C6678->unkC8;\n} | 1

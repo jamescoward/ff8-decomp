@@ -145,8 +145,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   can also start from a save on the world map: `--card DIR port/scenarios/load.route port/scenarios/firecavern.route`.
   `exam.route`, `dollet.route`, `tower.route`, `seed.route`, `training.route`, `timber.route`, `dream.route`,
   `president.route`, `broadcast.route`, `mine.route`, `galbadia.route`, `deling.route`, `caraway.route` and
-  `parade.route` follow, to the end of disc 1 (`docs/port-plan.md`, Phase E item 5), and `winhill.route` begins disc 2.
-  It needs both discs: `--disc DISC1.cue --disc DISC2.cue`. From `tower.route` on, each
+  `parade.route` follow, to the end of disc 1 (`docs/port-plan.md`, Phase E item 5), and `winhill.route`,
+  `prison.route` and `escape.route` begin disc 2. They need both discs: `--disc DISC1.cue --disc DISC2.cue`. From `tower.route` on, each
   starts from the save that the one before it ends with, so it can also start with `--card` and `load.route`.
   `python3 port/tools/field_script.py 726` prints a room's script, with its exits and texts: which doors and people a route has
   to use, and what the story waits for. With `--disc DISC2.cue` before the number, a room of another disc.
@@ -1127,7 +1127,7 @@ the PS1 and PSY-Z do, so a battle differs from it by one step in half its pixels
 `port/sdk/psyq.c` defines these for the host program until PSY-Z has them. Most do what FF8's own
 copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
 
-- libgte: `ApplyMatrixSV`, `ApplyTransposeMatrixLV`, `LoadAverageCol`, `LoadAverageShort12`,
+- libgte: `RotTransSV`, `ApplyMatrixSV`, `ApplyTransposeMatrixLV`, `LoadAverageCol`, `LoadAverageShort12`,
   `MulMatrix0`, `MulMatrix2` and `ScaleMatrixL`, through PSY-Z's GTE registers as the asm does.
   `RotMatrix_gte` is PSY-Z's `RotMatrix`, which may round differently (task C8 will show).
 - libgte: `VectorNormal` as `port_VectorNormal`, which returns the squared length as FF8's does
