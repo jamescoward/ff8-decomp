@@ -1,0 +1,166 @@
+# Trabia Garden, which the missiles have hit, and what the friends remember there. From the save beside the Garden on the coast
+# east of Balamb, where balamb.route ends.
+saved
+battles down flee
+tap cross
+wait 200
+# By sea to a beach in the south of Trabia, and on foot over the plain.
+travel 37500 43800 garden
+frame coast
+tap cross
+wait 200
+travel 49500 60000 foot
+field 891
+wait 200
+through 300
+# Selphie knows a way in over the net.
+cross 0
+wait 60
+through 300
+use 160 -480
+field 884
+wait 300
+through 300
+exit 886
+wait 100
+through 300
+exit 885
+wait 100
+through 300
+exit 890
+wait 100
+through 300
+frame trabia
+# The friends are on the playground behind. Selphie comes after them when Squall has talked to everyone and turns to go.
+cross 0
+wait 100
+through 300
+wait 200
+through 300
+to 3
+talk 40
+through 400
+to 4
+talk 40
+through 400
+to 2
+talk 40
+through 400
+to 6
+talk 40
+through 400
+cross 0
+story 772
+story 776
+wait 200
+through 600
+frame orphanage
+# Squall walks through what he remembers.
+exit 504
+wait 100
+through 600
+exit 508
+wait 100
+through 300
+exit 498
+wait 100
+through 400
+exit 509
+wait 200
+through 600
+cross 0
+story 780
+wait 200
+through 600
+wait 200
+through 600
+to 5
+talk 30
+through 300
+to 4
+talk 30
+through 300
+to 6
+talk 30
+through 300
+to 1
+talk 30
+through 300
+to 2
+talk 30
+through 300
+to 3
+talk 30
+through 300
+story 782
+wait 200
+through 600
+wait 200
+through 600
+frame beach
+to 1
+talk 30
+through 300
+to 2
+talk 30
+through 300
+to 3
+talk 30
+through 300
+to 4
+talk 30
+through 300
+to 4
+talk 30
+through 400
+to 3
+talk 30
+through 300
+to 2
+talk 30
+story 786
+story 790
+field 883
+wait 200
+through 600
+# Rinoa stands by herself in the snow. Then the Garden is outside.
+to 0
+talk 30
+through 600
+frame snow
+cross 1
+wait 100
+talk 600 script-menu
+wait 150
+tap cross
+wait 40
+tap right 3
+wait 30
+tap cross
+wait 40
+tap left 3
+wait 20
+tap down 2
+wait 30
+tap cross
+wait 40
+tap right 4
+wait 30
+tap cross
+wait 40
+tap left 4
+wait 30
+tap up 3
+wait 30
+tap cross
+wait 40
+frame party
+back
+mode world
+wait 300
+# Back to the beach, as there is no place to stand beside the Garden here.
+travel 37500 43800 garden
+tap cross
+wait 200
+heal
+save saved-trabia
