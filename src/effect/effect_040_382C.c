@@ -137,6 +137,16 @@ typedef struct {
     /* 0x60 */ s32 unk060;
 } func_801A6CE8_arg0;
 
+// The shared EffectEntity has a byte array at 0x48, while this task reads and writes a halfword there.
+typedef struct {
+    /* 0x00 */ u8 pad000[0x29];
+    /* 0x29 */ u8 unk029;
+    /* 0x2A */ u8 pad02A[0x48 - 0x2A];
+    /* 0x48 */ u16 unk048;
+    /* 0x4A */ u8 pad04A[0x66 - 0x4A];
+    /* 0x66 */ s16 unk066;
+} func_801A4630_arg0;
+
 static void func_801A382C(EffectEntity *entity) {
     entity->unk050++;
     if (entity->unk052 < entity->unk050) {
@@ -197,7 +207,15 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A4514);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A4588);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A4630);
+void func_801A4630(EffectEntity *arg0) {
+    func_801A4630_arg0 *view = (func_801A4630_arg0 *)arg0;
+
+    view->unk048 = (view->unk048 + 0xAA) & 0xFFF;
+    view->unk066--;
+    if (view->unk066 <= 0) {
+        view->unk029++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A466C);
 
