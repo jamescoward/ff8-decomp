@@ -6,11 +6,29 @@
 #include "effect.h"
 #include "effect/effect_103_10B4.h"
 
+typedef struct {
+    /** 0x0 */ u8 pad0[0xC];
+} func_801A0020_entry; /* 0xC */
+
+typedef struct {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ func_801A0020_entry unk4[1];
+} func_801A0020_block;
+
+typedef struct {
+    /** 0x00 */ u8 pad000[0xC];
+    /** 0x0C */ func_801A0020_block *unkC;
+} func_801A0020_arg0;
+
 static void *func_801A0000(EffectAnimSet *arg0) {
     return func_801A2C90(arg0);
 }
 
-INCLUDE_ASM("asm/ovl/effect_103/nonmatchings/effect_103", func_801A0020);
+static void *func_801A0020(func_801A0020_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    // The next block starts where the entries of this one end.
+    arg0->unkC = (func_801A0020_block *)&arg0->unkC->unk4[arg0->unkC->unk0];
+    return arg3;
+}
 
 INCLUDE_ASM("asm/ovl/effect_103/nonmatchings/effect_103", func_801A0050);
 
