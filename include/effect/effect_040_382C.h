@@ -3,7 +3,10 @@
 
 #include "common.h"
 #include "battle/bc_object9.h"
+#include "effect.h"
 
 extern func_800B2A84_List D_801DB868;
+
+void func_801A6B00(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_040_382C_H */

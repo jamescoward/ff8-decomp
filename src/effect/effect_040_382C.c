@@ -13,6 +13,8 @@ extern u8 *D_801DE428[];
 
 extern s16 D_801DAC1C;
 
+extern s16 D_801DE3F4;
+
 void func_801A485C(EffectEntity *arg0);
 
 void func_801A48A8(EffectEntity *arg0);
@@ -110,6 +112,8 @@ void func_801A5594(EffectEntity *entity);
 void func_801A54D8(EffectEntity *entity);
 
 s32 func_801A5B70(EffectEntity *entity);
+
+s32 func_801A9FC8(u8 arg0);
 
 static s32 func_801A99A8(s32 arg0, s32 arg1);
 
@@ -481,7 +485,11 @@ static s32 func_801A6A54(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6B00);
+void func_801A6B00(EffectEntity *entity) {
+    D_801DE3F4 = 0;
+    entity->unk06A = func_801A9FC8(entity->unk02D) & 0xFF;
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6B4C);
 
