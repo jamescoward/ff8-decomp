@@ -489,7 +489,7 @@ s32 func_801A1398(D_801C64B0_Node *arg0) {
     prim = func_800B3698(sizeof(BattleSpritePrim));
     active = 0;
     prim->anim = &D_801C610C;
-    prim->flags = 2;
+    prim->flags = BATTLE_SPRITE_FLAG_SCALE;
     prim->scale.vz = ONE;
     for (i = 0; i < D_801D72E0_COUNT; i++) {
         if (D_801D72E0[i].unk0 & D_801D72E0_UNK0_FLAG_1) {
