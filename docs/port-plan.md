@@ -882,13 +882,15 @@ the ones the story needs in the summary.
    save in the great hall (field 685). `edea.route` gets the last key, meets Seifer and Edea in the master's room and beats them in the
    hall below. It ends with the save for disc 3 (story 900).
 
-   So there is a route for the whole of disc 2. The routes from `concert.route` on were played with a party from a fixture (`kit=4`,
+   So there is a route for the whole of disc 2. The routes from `balamb.route` on were played with a party from a fixture (`kit=4`,
    `level=30`: all Guardian Forces and magic), which kept its saves from one route to the next. The party that has come all the
-   way from the new game is at level 12 to 14 with three Guardian Forces. It has played as far as Fishermans Horizon.
+   way from the new game is at level 12 to 14 with three Guardian Forces. It has played as far as the morning after the concert, where
+   `concert.route` ends (story 743). In Balamb it beats Raijin after some tries, and then loses to Raijin and Fujin together.
 
-   **Next**: play the routes from `concert.route` on with that party, and then disc 3 from room 245, with discs 2 and 3. If it is too weak
-   for Edea, the routes of disc 1 leave out what players take along: Siren (drawn from Elvoret), Carbuncle (from the Iguions), Diablos
-   (the Magical Lamp, which the party still carries), the Brothers, and magic to junction.
+   **Next**: make that party stronger, play `balamb.route` to `edea.route` with it, and then disc 3 from room 245, with discs 2 and 3.
+   The routes of disc 1 leave out what players take along: Siren (drawn from Elvoret), Carbuncle (from the Iguions), Diablos (the Magical
+   Lamp, which the party still carries), the Brothers, and magic to junction. The shop in Balamb's station sells Phoenix Downs, but
+   nobody has tried it yet while the soldiers hold the town.
 
    The train to Timber crashed the port: sounds given by their address were never stopped, so the next room was
    loaded over the train's.
