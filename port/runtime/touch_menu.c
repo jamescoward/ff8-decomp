@@ -15,7 +15,7 @@
 #include "runtime.h"
 
 /* libetc's PAD* bits. */
-enum { UP = 0x1000, RIGHT = 0x2000, DOWN = 0x4000, LEFT = 0x8000, CROSS = 0x40, TRIANGLE = 0x10 };
+enum { UP = 0x1000, RIGHT = 0x2000, DOWN = 0x4000, LEFT = 0x8000, CROSS = 0x40, TRIANGLE = 0x10, L1 = 0x4, R1 = 0x8 };
 
 /* The letters of most menus are 12 high and start where the hand's place is, and most lists have a row each 13. */
 #define ROW_MIDDLE 6
@@ -86,6 +86,7 @@ static struct {
         int number, x, y, w, h;
     } areas[MAX_AREAS];
     int sides; /* the screen has asked for L */
+    int members; /* which brings the member before this one, and R the next */
     int square; /* and what Square does there */
     int claimed;
 } seen, shown; /* the picture on the way, and the last whole one */
@@ -125,6 +126,11 @@ static struct {
 int port_touch_sides(int buttons) {
     seen.sides = 1;
     return buttons;
+}
+
+int port_touch_members(int buttons) {
+    seen.members = 1;
+    return port_touch_sides(buttons);
 }
 
 /* Which area the stylus is on in this picture. */
@@ -570,10 +576,25 @@ static int follow(void) {
     return 0;
 }
 
-int port_touch_can_swipe(int x, int y) {
+/* What a swipe that begins there turns. */
+enum { NO_SWIPE, PAGES, MEMBERS };
+static int swipe_turns(int x, int y) {
     const Window *w = window_at(x, y);
+    if (w && w->pages && shown.members && shown.hands && window_of(shown.hand) != w) {
+        w = NULL; /* that list only shows what there is */
+    }
+    if ((w && w->pages) || shown.side_arrows) {
+        return PAGES;
+    }
+    if (shown.members) { /* but a drag along a row's values sets them */
+        return shown.values && x >= shown.hand.x + shown.first_value - VALUE_LEFT ? NO_SWIPE : MEMBERS;
+    }
     /* Without a hand it is a page to read, which has others beside it. */
-    return (w && w->pages) || shown.column || shown.side_arrows || (!shown.hands && !shown.claimed && !shown.number);
+    return shown.column || (!shown.hands && !shown.claimed && !shown.number) ? PAGES : NO_SWIPE;
+}
+
+int port_touch_can_swipe(int x, int y) {
+    return swipe_turns(x, y) != NO_SWIPE;
 }
 
 /* A number changes with the d-pad: left and right by 1, up and down by 10. Dragging does the same, and a tap on its
@@ -617,6 +638,9 @@ static int decide(int buttons) {
     int x, y, touch, way = port_touch_swipe(&x, &y);
     if (way) {
         goal.on = 0;
+        if (swipe_turns(x, y) == MEMBERS) {
+            return way < 0 ? R1 : L1;
+        }
         return way < 0 ? RIGHT : LEFT; /* the pages follow the stylus */
     }
     touch = port_touch_picture(&x, &y);

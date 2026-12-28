@@ -10,20 +10,21 @@ wait 120
 model 0 6
 upper status
 frame status
-# A drag to the side turns it, and is no tap: a tap goes to the next page, where the model stays.
+# A swipe to the side goes to the next one or back, and is no tap: a tap goes to the next page, where the model stays.
+touch 180 120 100 120
+wait 60
+model 3 18
+upper status-swiped
 touch 100 120 180 120
-wait 10
-model turned
-upper status-dragged
-# Left and right on the buttons do as well.
+wait 60
+model 0 6
 hold right 20
 wait 4
-model turned
-upper status-held
+model 0 6
 touch 100 100
 wait 60
 model
-# On the last page left and right are the hand's.
+# On the last page left and right are the hand's, L and R do nothing, and so a swipe doesn't either, but a drag along a switch sets it.
 touch 100 100
 wait 60
 touch 100 100
@@ -31,6 +32,13 @@ wait 60
 model
 hold right 10
 wait 20
+hand 48 125
+touch 310 125 240 125
+wait 60
+model 0 6
+touch 200 180 120 180
+wait 60
+model 0 6
 # The other members, by the arrows.
 touch 60 100
 wait 20

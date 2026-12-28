@@ -8,10 +8,10 @@ the queue of orders, HP and stocks.
 import random
 
 NOTHING, COMMANDS, CASTS, LIST, SPELLS, STOCK, SLOTS, TARGETS, NOTICE = range(9)  # port/include/port_touch_battle.h
-ROW, LIMIT, PAGE_LEFT, PAGE_RIGHT, MEMBER = range(5)
+ROW, LIMIT, MEMBER = range(3)
 KINDS = ["nothing", "commands", "casts", "list", "spells", "stock", "slots", "targets", "notice"]
 STEADY = 12
-BACK, NEXT, LEFT, RIGHT, ESCAPE = (50, 228), (180, 228), (130, 228), (182, 228), (234, 228)
+BACK, LEFT, RIGHT, ESCAPE = (50, 228), (130, 228), (182, 228), (234, 228)
 LIST_PAGES = 0x801032C1  # how many pages of four a list has, in D_801032A0
 CHARS, CHAR_SIZE = 0x80078720, 464  # g_battleChars, one member of the party
 STOCK_COMMAND = 10
@@ -62,10 +62,6 @@ class Battle:
     def who(self):
         """The member whose commands show, or -1, and which command the hand is at."""
         return self.game.read(MENU + 0x14, "b")[0]
-
-    def wide(self):
-        """Whether the windows fill the lower screen, as battle_layout=0 turns off."""
-        return self.game.layout != 0
 
     # The stylus, in the lower screen's own pixels
 
@@ -217,15 +213,11 @@ class Battle:
         return area[1]
 
     def page(self, s):
-        """Turn a list's page, by an arrow or a swipe, there or back. The arrows are the window's, or below it when it has
-        two of the game's pages side by side."""
-        arrows = [self.middle(a) for a in s.rows(PAGE_LEFT) + s.rows(PAGE_RIGHT)]
-        if not arrows and self.wide() and self.game.read(LIST_PAGES, "B")[0] > 2:
-            arrows = [LEFT, RIGHT]
-        if not arrows:
+        """Turn a list's page, by an arrow below it or a swipe, there or back. It has two of the game's pages side by side."""
+        if self.game.read(LIST_PAGES, "B")[0] <= 2:
             return s
         if self.pick.random() < 0.5:
-            self.tap(*self.pick.choice(arrows))
+            self.tap(*self.pick.choice([LEFT, RIGHT]))
         else:
             x = self.pick.choice([40, 140])
             self.drag((x, 175), (90, 178), (180 - x, 180))
@@ -438,7 +430,7 @@ class Watch(Battle):
                     self.step(button)
                 continue
             elif what > 0.88:
-                place = pick.choice([BACK, NEXT, LEFT, RIGHT])
+                place = pick.choice([BACK, LEFT, RIGHT])
             self.touch(*place)
             for _ in range(pick.choice([1, 2, 4, 4, 8, 20, 60])):
                 self.step()

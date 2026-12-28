@@ -13,14 +13,10 @@ hand 169 79
 model 0 0
 upper junk-revolver
 frame junk-revolver
-# The stylus on another row, and left and right, which turn the model.
+# The stylus on another row.
 touch 220 98
 wait 60
 model 0 1
-hold right 20
-wait 4
-model turned
-upper junk-turned
 # Yes: he has it now.
 touch 195 135
 wait 90

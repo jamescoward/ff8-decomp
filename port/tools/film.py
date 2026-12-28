@@ -68,7 +68,7 @@ class Film(play.Game):
         self.at = play.symbols()
         self.out = os.path.abspath(args.out)
         self.log, self.pen, self.held, self.packet, self.vblank = [], None, 0, 0, 0
-        self.battles, self.flee, self.ps1, self.by_touch, self.layout = "none", False, False, False, 1
+        self.battles, self.flee, self.ps1, self.by_touch = "none", False, False, False
         self.states, self.arrived = None, lambda: False
         os.makedirs(self.out, exist_ok=True)
         names = subprocess.run([NM, os.path.join(play.ROOT, "build/port/3ds/ff8.elf")], stdout=subprocess.PIPE,

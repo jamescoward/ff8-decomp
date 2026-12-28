@@ -583,8 +583,8 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    lower screen while the player walks, with a button for the menu ("The room's map" in `port/README.md`).
    Battles followed on the same day, in their first step: the game's own windows are on the lower screen and answer to the
    stylus, so that a whole battle can be played by touch, and so are the screens after it ("Battles" in `port/README.md`). The timed moves
-   stay on the buttons. The layout made for the lower screen followed, with the first step's way behind a switch until the owner has
-   tried both on the console. One of them then goes.
+   stay on the buttons. The layout made for the lower screen followed. The owner played with it on
+   the console on 28 December ("worked really well with touch and dpad"), so it stays, and the first step's way is gone.
    The world map's lower screen followed on the same day too: the game's own full map with what that marks, beside it what the room's map
    has, and no globe on the upper screen ("The world's map" in `port/README.md`).
    The numbers beside the junction menu came the same evening ("The junction menu" in `port/README.md`, and "The junction menu on two
@@ -771,7 +771,7 @@ the ones the story needs in the summary.
    They ran once more with all the extras on, for the room's map on the lower screen. It takes 2 ms a picture at most. The maps were looked
    at, one picture each, and none is broken. A fixture's party has the wrong highest HP there, since nothing works it out again after the
    fixture has changed the party. The game does that itself.
-   The battle model above the status menu takes about 4 ms a picture of 17, and 8 while it is turned.
+   The battle model above the status menu takes about 4 ms a picture of 17.
    The world map in the mobile Garden, on a chocobo and in the Ragnarok (`vehicle=` 48, 49 and 50) was timed for the first time, with disc 3 and
    from 19 entrances each. The first two keep 30 pictures a second, with at most 21.5 ms over five seconds. In the Ragnarok the game asks for 20
    itself, and takes at most 27 of the 50 ms it then has. What differs from the software renderer is what turns by itself, such as the Garden's
@@ -1104,6 +1104,9 @@ Step 2 is meant for the January demo if there is time, before the battle model b
 So far (26 December 2026): steps 1 and 2 are done, and of step 3 the sorted spells, with a switch on the Extras page, and what another
 stat would lose, which is red on the top screen ("The junction menu" in `port/README.md`). The junction slots are not begun.
 
+**Friendlier menus for touch** are parked (the owner, on 28 December 2026): the menus work with touch as they are, and most people will use the
+buttons.
+
 **The battle model on the top screen** (the owner's idea, 25 December 2026, seen in the FF9 port's equipment menu). FF8 has no
 equipment menu: a character has one weapon, changed at the junk shop. So show the character's battle model, holding the weapon,
 in the status menu, and at the junk shop the new weapon before it is bought. The junction menu can have it beside the
@@ -1115,7 +1118,9 @@ stats, if there is room. To work out:
 - Start with a model that stands still, then its idle animation, then turning it with the Circle Pad or the stylus.
 - Look at how ff9-3ds does it first. It comes after the stats on the top screen.
 
-So far (27 December 2026): the status menu has it, animated and with the turning ("The battle model" in `port/README.md`). All
+So far (27 December 2026): the status menu has it, animated ("The battle model" in `port/README.md`). It could be turned too, until the owner
+found on the console that the picture shifts with the sword and that turning isn't needed (28 December). Now it stands at one angle, and
+a swipe goes to the next character there and in every other menu where L and R do. All
 characters, clothes and weapons work. The port reads the files into memory of its own and draws the model itself, so neither the game's
 memory nor its video memory is touched. The junk shop has it too, with the weapon that the hand is at. Beside the junction stats there is no room: they
 fill the top screen.

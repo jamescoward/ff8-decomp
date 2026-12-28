@@ -3,11 +3,11 @@
  * A battle's own windows on the lower screen, and the stylus on them. The build includes this in its copy of
  * src/battle/bc_object18.c (port/config/patches.txt), which has the nine slots that the windows are in (D_80102E78).
  *
- * The battle draws its windows over the picture of the fight at each vblank, but only those that need it: the others are
- * still in the picture from before. So this keeps what each slot has drawn last, takes all of it out of the battle's own
- * list, and draws it into a layer of the lower screen (port_layer_begin, port_mem.h) whenever something in it is new.
- * The two hands go into the other layer, unless one points at a target in the fight. Slot 6, which has the timed moves,
- * and slot 8, the pause, stay on the upper screen.
+ * The battle draws its windows over the picture of the fight at each vblank. This takes what the slots and the two hands
+ * have drawn out of the battle's own list, but for a hand that points at a target in the fight, and port_battle_layout.h
+ * draws the same windows into the layers of the lower screen (port_layer_begin, port_mem.h), laid out to fill it. Slot 6,
+ * which has the timed moves, and slot 8, the pause, stay on the upper screen. With one screen everything stays there, where
+ * the original has it.
  *
  * As in the menus, the stylus moves the game's own cursors, and lifting it adds the button that confirms, so the game
  * decides what happens. But a fight goes on meanwhile: a window can close under the stylus, or turn to another member of
@@ -24,7 +24,6 @@
 #include "ui/icon.h"
 
 #define PORT_BATTLE_STEADY 12 /* a fifth of a second: nobody sees a new window and touches it in less */
-#define PORT_BATTLE_ROW 13
 #define PORT_BATTLE_SWIPE 48 /* so many pixels to one side, and at most half as many up or down, turn a page */
 #define PORT_BATTLE_GOAL 180 /* vblanks to get to another member's commands */
 
@@ -75,18 +74,11 @@ typedef struct {
     /** 0x0C */ u8 unk0C, unk0D, unk0E, pad0F;
 } PortBattleName;
 
-/* How far the windows cover the party's rows (func_800D2ED4 writes it for each window that is drawn). */
-typedef struct {
-    s32 words[3];
-} PortBattleEdges;
-
-extern PortBattleEdges D_801032F8;
 extern PortBattleName D_801030F0[];
 extern u16 D_80103162;
 
 void func_800E0BB0(void);
 TSPRT *func_800E0214(u32 *arg0, TSPRT *arg1);
-s32 func_800D1334(void);
 
 #define PORT_BATTLE_PAD ((PortBattlePad *)getScratchAddr(0xE4))
 
@@ -96,8 +88,6 @@ enum { PORT_NOTHING, PORT_COMMANDS, PORT_CASTS, PORT_LIST, PORT_SPELLS, PORT_STO
 enum {
     PORT_ROW,
     PORT_LIMIT,
-    PORT_PAGE_LEFT,
-    PORT_PAGE_RIGHT,
     PORT_MEMBER,
     PORT_ANYWHERE,
     PORT_SHOWN,     /* only to look at */
@@ -120,7 +110,6 @@ typedef struct {
     s32 kind, slot, count, pages;
     u32 mark;   /* made of everything that says what a row stands for */
     u32 cursor; /* the rows that the game's cursor is at, a bit for each */
-    s32 own;    /* the places are those of port_battle_layout.h */
     s32 column, columns;
     PortBattleArea areas[PORT_BATTLE_AREAS];
     PortBattleLabel labels[PORT_BATTLE_AREAS];
@@ -133,8 +122,6 @@ typedef struct {
 #define PORT_LAYOUT_LINE 37
 #define PORT_LAYOUT_LIMIT 84 /* the width of the arrow that brings a limit break in */
 
-/* 1 for the layout of port_battle_layout.h, 0 for the game's own windows, where they are in the original. */
-static s32 port_battle_own;
 static s32 port_battle_latched; /* the stylus has pushed the limit break into the commands' window */
 
 static void port_battle_area(PortBattleSight *s, s32 what, s32 which, s32 x, s32 y, s32 w, s32 h) {
@@ -158,19 +145,15 @@ static void port_battle_mark(PortBattleSight *s, u32 value) {
     s->mark = (s->mark ^ value) * 0x01000193 + 1;
 }
 
-/* A line of the port's own layout. */
+/* One of the four lines. */
 static void port_battle_line(PortBattleSight *s, s32 what, s32 which, s32 line) {
     const s32 w = PORT_LAYOUT_W / s->columns;
     port_battle_area(s, what, which, s->column * w, PORT_LAYOUT_TOP + line * PORT_LAYOUT_LINE, w, PORT_LAYOUT_LINE);
 }
 
-/* A row that can be chosen. The first text line of a window is 7 pixels below its edge. */
-static void port_battle_row(PortBattleSight *s, s32 row, s32 value, s32 x, s32 y, s32 w) {
-    if (s->own) {
-        port_battle_line(s, PORT_ROW, value, row);
-    } else {
-        port_battle_area(s, PORT_ROW, value, x, y + 6 + row * PORT_BATTLE_ROW, w, PORT_BATTLE_ROW);
-    }
+/* A row that can be chosen. */
+static void port_battle_row(PortBattleSight *s, s32 row, s32 value) {
+    port_battle_line(s, PORT_ROW, value, row);
     port_battle_mark(s, row << 8 | value);
 }
 
@@ -188,10 +171,8 @@ static void port_battle_label(PortBattleSight *s, const u8 *name, s32 number, s3
 /* What the game says when something can't be done, or isn't there. */
 static void port_battle_notice(PortBattleSight *s, const u8 *text) {
     s->kind = PORT_NOTICE;
-    if (s->own) {
-        port_battle_line(s, PORT_SHOWN, 0, 1);
-        port_battle_label(s, text, -1, 7, 0);
-    }
+    port_battle_line(s, PORT_SHOWN, 0, 1);
+    port_battle_label(s, text, -1, 7, 0);
 }
 
 static s32 port_battle_flags(const PortBattlePad *pad) {
@@ -211,20 +192,16 @@ static void port_battle_see_commands(PortBattleSight *s) {
         port_battle_mark(s, c->unk1A);
         for (i = 0; i < 4; i++) {
             if (c->unk04[i].flags & BTL_CMD_LIMIT_READY && c->unk04[i].commandId != 0) {
-                if (s->own) {
-                    port_battle_area(s, PORT_LIMIT, i, PORT_LAYOUT_W - PORT_LAYOUT_LIMIT, PORT_LAYOUT_TOP + i * PORT_LAYOUT_LINE,
-                                     PORT_LAYOUT_LIMIT, PORT_LAYOUT_LINE);
-                } else {
-                    port_battle_area(s, PORT_LIMIT, i, 22 + c->unk21 - 24, 158 + i * PORT_BATTLE_ROW, 36, PORT_BATTLE_ROW);
-                }
+                port_battle_area(s, PORT_LIMIT, i, PORT_LAYOUT_W - PORT_LAYOUT_LIMIT, PORT_LAYOUT_TOP + i * PORT_LAYOUT_LINE,
+                                 PORT_LAYOUT_LIMIT, PORT_LAYOUT_LINE);
                 port_battle_mark(s, c->unk08->commandId);
             }
         }
         for (i = 0; i < 4; i++) {
             const s32 limit = c->unk04[i].flags & BTL_CMD_LIMIT_READY;
             if (c->unk04[i].commandId != 0) {
-                port_battle_row(s, i, i, 22, 152, c->unk21);
-                s->areas[s->count - 1].w -= s->own && limit ? PORT_LAYOUT_LIMIT : 0;
+                port_battle_row(s, i, i);
+                s->areas[s->count - 1].w -= limit ? PORT_LAYOUT_LIMIT : 0;
                 port_battle_label(s, getBattleCommandName(limit && c->unk1A ? c->unk08->commandId : c->unk04[i].commandId), -1,
                                   c->unk04[i].flags & BTL_CMD_UNAVAILABLE ? 0 : 7, 0);
                 port_battle_mark(s, c->unk04[i].commandId);
@@ -234,7 +211,7 @@ static void port_battle_see_commands(PortBattleSight *s) {
         s->kind = PORT_CASTS;
         s->cursor = 1 << D_80103420[c->unk14].unk54[c->unk1C];
         for (i = 0; i < c->unk1B; i++) {
-            port_battle_row(s, i, i, c->unk1D, 216 - c->unk1F, c->unk1E);
+            port_battle_row(s, i, i);
             port_battle_label(s, getBattleCommandName(c->unk0C[i].commandId), -1, 7, 0);
             port_battle_mark(s, c->unk0C[i].commandId);
         }
@@ -262,8 +239,7 @@ static void port_battle_list_label(PortBattleSight *s, const BattleCommandArgume
 static void port_battle_see_list(PortBattleSight *s) {
     const D_801032A0_Struct *l = &D_801032A0;
     const s32 what = l->unk20.b.unk22, page = l->unk1C[l->unk24.b.unk26] / 4;
-    const s32 x = l->unk2C, y = l->unk2E, w = what == 1 ? 124 : what == 2 ? 150 : l->unk20.b.unk23;
-    const s32 first = s->own ? page / 2 * 8 : page * 4, rows = s->own ? 8 : l->unk15;
+    const s32 first = page / 2 * 8;
     s32 i;
     if (l->unk14 == 24) {
         port_battle_notice(s, getMenuString(0x14));
@@ -273,23 +249,19 @@ static void port_battle_see_list(PortBattleSight *s) {
         return;
     }
     s->kind = PORT_LIST;
-    s->columns = s->own ? 2 : 1;
-    s->pages = s->own ? (l->unk20.b.unk21 + 1) / 2 : l->unk20.b.unk21;
+    s->columns = 2;
+    s->pages = (l->unk20.b.unk21 + 1) / 2;
     s->cursor = 1 << l->unk1C[l->unk24.b.unk26] % 32;
     port_battle_mark(s, first << 8 | l->unk24.b.unk26);
-    if (s->pages >= 2 && !s->own) { /* the arrows in the lower corners, over the last row's ends */
-        port_battle_area(s, PORT_PAGE_LEFT, 0, x - 18, y + 44, 29, 28);
-        port_battle_area(s, PORT_PAGE_RIGHT, 0, x + w - 12, y + 44, 29, 28);
-    }
-    for (i = first; i < first + rows && i < l->unk24.b.unk24; i++) {
+    for (i = first; i < first + 8 && i < l->unk24.b.unk24; i++) {
         const BattleCommandArgument *entry = &l->unk00.fn(l->unk1B)[i];
         const s32 count = entry->count - (what != 1 && what != 3 ? l->unk34[i] : 0);
         s->column = (i - first) / 4;
         if (!(entry->flags & BTL_CMD_ARG_EMPTY) && count > 0) {
-            port_battle_row(s, i % 4, i, x, y, w);
+            port_battle_row(s, i % 4, i);
             port_battle_list_label(s, entry, what, count);
             port_battle_mark(s, entry->id);
-        } else if (s->own) { /* the d-pad goes there too */
+        } else { /* the d-pad goes there too */
             port_battle_line(s, s->cursor >> i % 32 & 1 ? PORT_SHOWN_HERE : PORT_SHOWN, i, i % 4);
             port_battle_label(s, (const u8 *)"", -1, 0, 0);
         }
@@ -300,13 +272,13 @@ static void port_battle_see_list(PortBattleSight *s) {
 static void port_battle_see_draw(PortBattleSight *s) {
     const PortBattleDraw *d = (const PortBattleDraw *)&D_801032A0;
     s32 i;
-    s->columns = s->own ? 2 : 1;
-    if (d->step == 14 || (d->step == 23 && s->own)) {
+    s->columns = 2;
+    if (d->step == 14 || d->step == 23) {
         for (i = 0; i < (d->counts & 0xF); i++) {
             const func_800D85B4_arg2 *spell = &d->spells[i];
             if (spell->unk0 != 0) {
                 if (d->step == 14) {
-                    port_battle_row(s, i, i, d->spells_x, d->spells_y, d->spells_w);
+                    port_battle_row(s, i, i);
                 } else {
                     port_battle_line(s, i == d->spell ? PORT_SHOWN_HERE : PORT_SHOWN, i, i);
                 }
@@ -324,7 +296,7 @@ static void port_battle_see_draw(PortBattleSight *s) {
         s->column = 1;
         for (i = 0; i < 2; i++) {
             if (d->whats[i].commandId != 0) {
-                port_battle_row(s, i, i, d->what_x, d->what_y, d->what_w);
+                port_battle_row(s, i, i);
                 port_battle_label(s, getBattleCommandName(d->whats[i].commandId), -1, d->whats[i].flags & BTL_CMD_UNAVAILABLE ? 0 : 7, 0);
                 port_battle_mark(s, d->whats[i].commandId);
             }
@@ -335,13 +307,9 @@ static void port_battle_see_draw(PortBattleSight *s) {
     }
 }
 
-/* The row of a member of the party, from x on. */
-static void port_battle_party(PortBattleSight *s, s32 what, s32 i, s32 row, s32 x) {
-    if (s->own) {
-        port_battle_area(s, what, i, 0, row * PORT_LAYOUT_PARTY, PORT_LAYOUT_W, PORT_LAYOUT_PARTY);
-    } else {
-        port_battle_area(s, what, i, x, D_80103420[i].unkA, 316 - x, 15);
-    }
+/* The row of a member of the party. */
+static void port_battle_party(PortBattleSight *s, s32 what, s32 i, s32 row) {
+    port_battle_area(s, what, i, 0, row * PORT_LAYOUT_PARTY, PORT_LAYOUT_W, PORT_LAYOUT_PARTY);
 }
 
 /* func_800DB280: the names of those that can be the target. */
@@ -357,13 +325,13 @@ static void port_battle_see_targets(PortBattleSight *s) {
         can &= t->unk0C; /* only one can be it */
     }
     s->kind = PORT_TARGETS;
-    s->columns = s->own ? 2 : 1;
+    s->columns = 2;
     s->cursor = (t->unk04 & 0x30) == 0x10 ? t->unk0C : t->unk02 & (t->unk04 & 0x20 ? 0x7F : t->unk0E);
     port_battle_mark(s, t->unk02);
     for (i = 3; i < 7; i++) {
         if (t->unk02 >> i & 1) {
             if (can >> i & 1) {
-                port_battle_row(s, row, i, 18, t->unk14 + 2, t->unk10);
+                port_battle_row(s, row, i);
                 port_battle_label(s, D_801030F0[i].name, -1, 7, 0);
             }
             row++;
@@ -372,10 +340,10 @@ static void port_battle_see_targets(PortBattleSight *s) {
     for (i = 0, row = 0; i < 3; i++) {
         if (D_80103420[i].unk49 == 1) {
             if (can >> i & 1) {
-                s->column = s->own;
-                port_battle_row(s, row, i, t->unk18, t->unk1A + 2, 92);
+                s->column = 1;
+                port_battle_row(s, row, i);
                 port_battle_label(s, D_801030F0[i].name, -1, 7, 0);
-                port_battle_party(s, PORT_ROW, i, row, 218); /* by the HP too, beside the names */
+                port_battle_party(s, PORT_ROW, i, row); /* by the HP too, beside the names */
             }
             row++;
         }
@@ -388,7 +356,6 @@ static void port_battle_see(PortBattleSight *s) {
     const s32 step = ((const PortBattleDraw *)&D_801032A0)->step; /* which some of them have there */
     s32 i, row;
     s->kind = PORT_NOTHING;
-    s->own = port_battle_own;
     s->count = s->pages = s->cursor = s->column = 0;
     s->columns = 1;
     s->mark = D_80103308.unk14;
@@ -403,12 +370,10 @@ static void port_battle_see(PortBattleSight *s) {
             if (D_801032A0.unk08.bytes.unk0B == 2) {
                 s->kind = PORT_SLOTS;
                 s->cursor = 1 << D_801032A0.unk08.bytes.unk08;
-                if (s->own) {
-                    port_battle_line(s, PORT_SHOWN, 0, 0);
-                    port_battle_label(s, getMagicNamePtr(D_801032A0.unk0C.unk0[0]), D_801032A0.unk0C.unk0[1], 7, 0);
-                }
+                port_battle_line(s, PORT_SHOWN, 0, 0);
+                port_battle_label(s, getMagicNamePtr(D_801032A0.unk0C.unk0[0]), D_801032A0.unk0C.unk0[1], 7, 0);
                 for (i = 0; i < 2; i++) {
-                    port_battle_row(s, i + s->own, i, 32, 178, 134); /* below the spell */
+                    port_battle_row(s, i + 1, i); /* below the spell */
                     port_battle_label(s, func_800E073C(D_801032A0.unk00.ptr[i + 1].id), -1, 7, 0);
                 }
                 port_battle_mark(s, D_801032A0.unk0C.unk0[0] << 8 | D_801032A0.unk0C.unk0[1]);
@@ -433,7 +398,7 @@ static void port_battle_see(PortBattleSight *s) {
         for (i = row = 0; i < 3; i++) { /* another member who is ready, which changes nothing for a touch on a row */
             if (D_80103420[i].unk49 == 1) {
                 if (i != D_80103308.unk14 && func_800D135C(i)) {
-                    port_battle_party(s, PORT_MEMBER, i, row, 122);
+                    port_battle_party(s, PORT_MEMBER, i, row);
                 }
                 row++;
             }
@@ -523,21 +488,16 @@ static struct {
     s32 pressing;
 } port_battle = {.goal = -1};
 
-/* Turn a list's page: to the left or the right as the d-pad does it, or two of the game's pages at once where two of them
- * are side by side. */
-static u32 port_battle_page(const PortBattleSight *s, s32 by) {
+/* Turn a list's page to the left or the right: two of the game's pages at once, since two of them are side by side. */
+static void port_battle_page(const PortBattleSight *s, s32 by) {
     PortBattlePad *pad = PORT_BATTLE_PAD;
     u8 *cursor = &D_801032A0.unk1C[D_801032A0.unk24.b.unk26];
-    if (!s->own) {
-        return by < 0 ? PADLleft : PADLright;
-    }
     if (s->kind == PORT_LIST && s->pages >= 2) {
         const s32 value = (*cursor / 8 + by + s->pages) % s->pages * 8 + *cursor % 8;
         *cursor = value / 4 < D_801032A0.unk20.b.unk21 ? value : value - 4;
         pad->unk28 = pad->unk29 = *cursor / 4;
         func_800D11D4(6);
     }
-    return 0;
 }
 
 /* The buttons that the stylus presses for the slot that is about to be updated: in the low half as a new press, in the
@@ -562,9 +522,8 @@ static u32 port_battle_follow(void) {
         port_battle_latched = 0;
         port_battle.goal = pad->held ? -1 : port_battle.goal;
     }
-    port_battle_can((pad->unk2D == 2 && able) || s->kind == PORT_CASTS || port_battle_latched,
-                    !s->own && able && s->kind != PORT_NOTICE && func_800D1334() >= 2,
-                    s->own && s->kind == PORT_LIST && s->pages >= 2, port_battle_flags(pad) == BATTLE_SCRATCH_UNK1E_FLAG_UNK40);
+    port_battle_can((pad->unk2D == 2 && able) || s->kind == PORT_CASTS || port_battle_latched, s->kind == PORT_LIST && s->pages >= 2,
+                    port_battle_flags(pad) == BATTLE_SCRATCH_UNK1E_FLAG_UNK40);
 
     if (port_battle.down) {
         if (!was_down) {
@@ -591,7 +550,8 @@ static u32 port_battle_follow(void) {
             return 0;
         }
         if (button & (PADLleft | PADLright)) {
-            return port_battle_page(s, button == PADLleft ? -1 : 1);
+            port_battle_page(s, button == PADLleft ? -1 : 1);
+            return 0;
         }
         return button;
     }
@@ -599,7 +559,8 @@ static u32 port_battle_follow(void) {
         const s32 across = x - port_battle.from_x, along = y - port_battle.from_y;
         if (abs(across) >= PORT_BATTLE_SWIPE && abs(along) <= abs(across) / 2) {
             port_battle.armed = port_battle.turns = 0;
-            return port_battle_page(s, across > 0 ? -1 : 1);
+            port_battle_page(s, across > 0 ? -1 : 1);
+            return 0;
         }
     }
     if (port_battle.armed && port_battle.down) {
@@ -620,10 +581,6 @@ static u32 port_battle_follow(void) {
                 return PADRdown;
             case PORT_ANYWHERE:
                 return PADRdown;
-            case PORT_PAGE_LEFT:
-                return PADLleft;
-            case PORT_PAGE_RIGHT:
-                return PADLright;
             case PORT_LIMIT:
                 port_battle_point(s, a->which);
                 port_battle_latched = !port_battle_latched;
@@ -682,35 +639,22 @@ void port_battle_updated(void) {
 
 /* --- the pictures ----------------------------------------------------------------------------------- */
 
-/* What a slot has drawn last: its packets, in the order in which they are drawn. A word before each has the entry of the
- * battle's list that it was in, and its length. */
 #define PORT_BATTLE_SLOTS 9
-#define PORT_BATTLE_HAND PORT_BATTLE_SLOTS
-#define PORT_BATTLE_BLINKS (PORT_BATTLE_HAND + 2) /* the second hand, when it isn't wanted */
-#define PORT_BATTLE_BACKS (PORT_BATTLE_HAND + 3) /* what is behind the gauges */
-#define PORT_BATTLE_ALL (PORT_BATTLE_HAND + 4)
-#define PORT_BATTLE_WORDS 0x800
+#define PORT_BATTLE_HAND PORT_BATTLE_SLOTS /* the two hands come after them */
+#define PORT_BATTLE_ALL (PORT_BATTLE_HAND + 2)
 #define PORT_BATTLE_ENTRIES 11
 #define PORT_BATTLE_TAKEN 0x600
 #define PORT_BATTLE_LIST_SIZE 0x1000
-#define PORT_BATTLE_NAMES 0x1000
-
-typedef struct {
-    s32 used;
-    u32 words[PORT_BATTLE_WORDS];
-} PortBattleKept;
 
 static struct {
     void *from, *to;
-} port_battle_ranges[PORT_BATTLE_ALL]; /* of the slots and the two hands, in this vblank */
-static PortBattleKept port_battle_kept[PORT_BATTLE_ALL], port_battle_new;
+} port_battle_ranges[PORT_BATTLE_ALL]; /* of their packets, in this vblank */
 static struct {
     u32 *at, tag;
 } port_battle_taken[PORT_BATTLE_TAKEN];
 static s32 port_battle_ntaken, port_battle_scene, port_battle_scene_next;
 static u32 *port_battle_list;
-static s32 port_battle_list_used;
-static s32 port_battle_forgotten; /* the layers don't show what is kept */
+static s32 port_battle_forgotten; /* the layers may not show what they did */
 
 /* What is see-through in a gauge mixes with the fight behind it, and with black it would be much darker. So there is a
  * dark grey behind each, like a dark part of the fight. */
@@ -752,165 +696,32 @@ static u32 *port_battle_next(const u32 *tag) {
     return (u32 *)((u32)psx_ram | (*tag & 0xFFFFFF));
 }
 
-/* A packet that copies from one place in the video memory to another: those only put back what a window has covered. */
-static s32 port_battle_moves(const u32 *packet) {
-    const u32 code = packet[1] >> 24;
-    return code == 1 || (code & 0xE0) == 0x80;
-}
-
-/* Keep port_battle_new in this place. Returns 1 when it isn't what was there. */
-static s32 port_battle_keep(PortBattleKept *kept) {
-    const PortBattleKept *fresh = &port_battle_new;
-    s32 i;
-    if (fresh->used == kept->used) {
-        for (i = 0; i < kept->used && kept->words[i] == fresh->words[i]; i++) {
-        }
-        if (i == kept->used) {
-            return 0;
-        }
-    }
-    kept->used = fresh->used;
-    for (i = 0; i < fresh->used; i++) {
-        kept->words[i] = fresh->words[i];
-    }
-    return 1;
-}
-
-/* Keep what is in the battle's list from one of the ranges, and take it out of the list. Returns 1 when it isn't the same
- * as before. */
-static s32 port_battle_take(s32 which, const u32 *ot) {
+/* Take what is in the battle's list from one of the ranges out of it. */
+static void port_battle_take(s32 which, const u32 *ot) {
     const u32 from = (u32)port_battle_ranges[which].from, to = (u32)port_battle_ranges[which].to;
-    const PortBattlePad *pad = PORT_BATTLE_PAD;
-    const u32 corner = pad->y << 10 | pad->x;
-    PortBattleKept *fresh = &port_battle_new;
-    s32 entry, i;
-    fresh->used = 0;
+    s32 entry;
     for (entry = 0; from != to && entry < PORT_BATTLE_ENTRIES; entry++) {
         const u32 *end = entry < PORT_BATTLE_ENTRIES - 1 ? &ot[entry + 1] : NULL;
         u32 *p = port_battle_next(&ot[entry]);
         u32 link = ot[entry] & 0xFFFFFF;
         for (; link != 0xFFFFFF && p != end; link = *p & 0xFFFFFF, p = port_battle_next(p)) {
-            const s32 length = *p >> 24;
-            if ((u32)p >= from && (u32)p < to && length && port_battle_ntaken < PORT_BATTLE_TAKEN) {
-                if (!port_battle_moves(p) && fresh->used + length + 1 <= PORT_BATTLE_WORDS) {
-                    u32 *w = &fresh->words[fresh->used];
-                    w[0] = entry << 8 | length;
-                    for (i = 1; i <= length; i++) {
-                        w[i] = p[i];
-                    }
-                    if (w[1] >> 24 == 0xE3 && length == 2) { /* a drawing area counts from the buffer's corner */
-                        w[1] -= corner;
-                        w[2] -= corner;
-                    }
-                    fresh->used += length + 1;
-                }
+            if ((u32)p >= from && (u32)p < to && *p >> 24 && port_battle_ntaken < PORT_BATTLE_TAKEN) {
                 port_battle_taken[port_battle_ntaken].at = p;
                 port_battle_taken[port_battle_ntaken++].tag = *p;
                 *p &= 0xFFFFFF;
             }
         }
     }
-    return port_battle_keep(&port_battle_kept[which]);
-}
-
-static s32 port_battle_backs(void) {
-    const u32 grey = PORT_BATTLE_GREY * (PORT_BATTLE_PAD->colour & 0xFF) / 128;
-    u32 *w = port_battle_new.words;
-    s32 i;
-    for (i = 0; i < 3 && port_battle_kept[7].used; i++) {
-        const D_80103420_Struct *member = &D_80103420[i];
-        if (member->unk49 == 1 && member->unk50 != 0) {
-            *w++ = 3;
-            *w++ = 0x60 << 24 | grey << 16 | grey << 8 | grey; /* a TILE */
-            *w++ = (member->unkA + 7) << 16 | (member->unk8 + 135);
-            *w++ = 3 << 16 | 48;
-        }
-    }
-    port_battle_new.used = w - port_battle_new.words;
-    return port_battle_keep(&port_battle_kept[PORT_BATTLE_BACKS]);
-}
-
-/* The list for the layers: packets one after the other, which goes off when it is full. */
-static void port_battle_flush(void) {
-    if (port_battle_list_used) {
-        port_battle_list[port_battle_list_used] = 0xFFFFFF; /* the end */
-        port_layer_draw(port_battle_list);
-        port_battle_list_used = 0;
-    }
-}
-
-static void port_battle_draw_kept(const PortBattleKept *kept, s32 entry) {
-    s32 at, i, length;
-    for (at = 0; at < kept->used; at += length + 1) {
-        const u32 *w = &kept->words[at];
-        u32 *p;
-        length = w[0] & 0xFF;
-        if (w[0] >> 8 != entry) {
-            continue;
-        }
-        if (port_battle_list_used + length + 2 > PORT_BATTLE_LIST_SIZE / 4) {
-            port_battle_flush();
-        }
-        p = &port_battle_list[port_battle_list_used];
-        port_battle_list_used += length + 1;
-        p[0] = length << 24 | ((u32)&port_battle_list[port_battle_list_used] & 0xFFFFFF);
-        for (i = 1; i <= length; i++) {
-            p[i] = w[i];
-        }
-    }
-}
-
-/* While a target is chosen in the fight and not by its name, the battle doesn't show the windows with the names. On the
- * lower screen they are what can be touched, so have them drawn into a list of this file's own. They stay out of the
- * battle's memory. */
-static s32 port_battle_names(PortBattleKept *kept, u32 *ot) {
-    PortBattlePad *pad = PORT_BATTLE_PAD;
-    D_80103248_entry *t = &D_80103248[0];
-    const PortBattlePad pad_before = *pad;
-    const D_80103248_entry before = *t;
-    const PortBattleEdges state = D_801032F8;
-    s16 edges[3];
-    PortBattleSight s;
-    s32 i;
-    u32 *end;
-    port_battle_see(&s);
-    ClearOTag(ot, PORT_BATTLE_ENTRIES);
-    end = &ot[PORT_BATTLE_ENTRIES];
-    if (s.kind == PORT_TARGETS && t->unk27 == 0) {
-        for (i = 0; i < 3; i++) {
-            edges[i] = D_80103420[i].unk46;
-        }
-        pad->unk21 = 0;
-        pad->unk2B = 1;
-        t->unk25 = t->unk26 = 1;
-        t->unk2A = ONE;
-        end = (u32 *)func_800DBCBC(ot, (TSPRT *)end);
-        *pad = pad_before;
-        *t = before;
-        D_801032F8 = state;
-        for (i = 0; i < 3; i++) {
-            D_80103420[i].unk46 = edges[i];
-        }
-    }
-    port_battle_ranges[0].from = &ot[PORT_BATTLE_ENTRIES];
-    port_battle_ranges[0].to = end;
-    return end != &ot[PORT_BATTLE_ENTRIES];
 }
 
 /* The battle's list is about to be drawn: take the windows and the hands out of it, and draw them below. */
 void port_battle_layers(unsigned int *ot) {
     static void *memory;
     const PortBattlePad *pad = PORT_BATTLE_PAD;
-    s32 slot, entry, changed = 0, names;
-    u32 *own;
+    s32 which;
     port_battle_ntaken = 0;
-    if (port_battle_own != port_battle_layout()) {
-        port_battle_own = !port_battle_own;
-        port_battle_forgotten = 1;
-        port_battle.steady = port_battle.armed = 0;
-    }
     if (!(pad->unk1E & BATTLE_SCRATCH_UNK1E_FLAG_UNK40)) { /* no windows, and func_800D5E48 isn't called */
-        port_battle_can(0, 0, 0, 0);
+        port_battle_can(0, 0, 0);
         port_battle.steady = 0;
         port_battle_sight(PORT_NOTHING, 0, 0, NULL);
     }
@@ -918,75 +729,11 @@ void port_battle_layers(unsigned int *ot) {
         port_battle_forgotten = 1;
         return;
     }
-    port_battle_list = port_list_memory(&memory, PORT_BATTLE_LIST_SIZE + PORT_BATTLE_NAMES);
-    own = &port_battle_list[PORT_BATTLE_LIST_SIZE / 4];
-    for (slot = 1; slot < PORT_BATTLE_SLOTS; slot++) {
-        /* A new picture of the fight has no windows yet, so those that aren't drawn now are gone. */
-        if (port_battle_ranges[slot].from != port_battle_ranges[slot].to || pad->unk21 != 0 || port_battle_forgotten) {
-            changed |= port_battle_take(slot, ot);
-        }
+    port_battle_list = port_list_memory(&memory, PORT_BATTLE_LIST_SIZE);
+    for (which = 1; which < PORT_BATTLE_ALL; which++) { /* slot 0 is never used */
+        port_battle_take(which, ot);
     }
-    if (port_battle_own) {
-        port_battle_take(PORT_BATTLE_HAND, ot);
-        port_battle_take(PORT_BATTLE_HAND + 1, ot);
-        port_layout_draw(port_battle_forgotten || pad->unk2C % 64 == 0);
-        port_battle_forgotten = 0;
-        return;
-    }
-    changed |= port_battle_backs();
-    names = port_battle_names(&port_battle_kept[0], own);
-    slot = port_battle_ntaken;
-    changed |= port_battle_take(0, own); /* slot 0 is never used */
-    port_battle_ntaken = slot;
-    if (changed || port_battle_forgotten || (pad->unk21 != 0 && pad->unk2C % 64 == 0)) { /* now and then in any case: a texture may be new */
-        if (!changed) {
-            port_layer_again(PORT_LAYER_STILL);
-        }
-        if (port_layer_begin(PORT_LAYER_STILL, NULL, NULL) == 0) {
-            port_battle_draw_kept(&port_battle_kept[PORT_BATTLE_BACKS], 0);
-            for (entry = 0; entry < PORT_BATTLE_ENTRIES; entry++) {
-                for (slot = PORT_BATTLE_SLOTS - 1; slot > 0; slot--) {
-                    port_battle_draw_kept(&port_battle_kept[slot], entry);
-                }
-            }
-            for (entry = 0; entry < PORT_BATTLE_ENTRIES; entry++) {
-                port_battle_draw_kept(&port_battle_kept[0], entry);
-            }
-            port_battle_flush();
-            port_layer_end();
-        }
-    }
-    changed = port_battle_take(PORT_BATTLE_HAND, ot);
-    if (!names) {
-        changed |= port_battle_take(PORT_BATTLE_HAND + 1, ot);
-    } else { /* and a hand at the target's name, in place of the one that blinks at the command */
-        const D_80103248_entry *t = &D_80103248[0];
-        const s32 all = (t->unk04 & 0x30) != 0x10;
-        s32 i, count = 0, targets = all ? t->unk02 & (t->unk04 & 0x20 ? 0x7F : t->unk0E) : t->unk0C;
-        u32 *end;
-        port_battle_ranges[PORT_BATTLE_BLINKS] = port_battle_ranges[PORT_BATTLE_HAND + 1];
-        ClearOTag(own, PORT_BATTLE_ENTRIES);
-        end = &own[PORT_BATTLE_ENTRIES];
-        for (i = 0; i < 7; i++) {
-            if (targets >> i & 1 && D_801030F0[i].unk08 > 0 && (count++ == 0 || all)) {
-                end = drawIconClut(&own[2], (TSPRT *)end, 0, D_801030F0[i].unk08 - 23, D_801030F0[i].unk0A, pad->colour, 0);
-            }
-        }
-        port_battle_take(PORT_BATTLE_BLINKS, ot);
-        port_battle_ranges[PORT_BATTLE_HAND + 1].from = &own[PORT_BATTLE_ENTRIES];
-        port_battle_ranges[PORT_BATTLE_HAND + 1].to = end;
-        slot = port_battle_ntaken;
-        changed |= port_battle_take(PORT_BATTLE_HAND + 1, own);
-        port_battle_ntaken = slot;
-    }
-    if ((changed || port_battle_forgotten) && port_layer_begin(PORT_LAYER_MOVING, NULL, NULL) == 0) {
-        for (entry = 0; entry < PORT_BATTLE_ENTRIES; entry++) {
-            port_battle_draw_kept(&port_battle_kept[PORT_BATTLE_HAND + 1], entry);
-            port_battle_draw_kept(&port_battle_kept[PORT_BATTLE_HAND], entry);
-        }
-        port_battle_flush();
-        port_layer_end();
-    }
+    port_layout_draw(port_battle_forgotten || pad->unk2C % 64 == 0); /* now and then in any case: a texture may be new */
     port_battle_forgotten = 0;
 }
 
