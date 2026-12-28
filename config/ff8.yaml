@@ -6031,7 +6031,7 @@ binaries:
     - [0x54F8, c, lib/draw]
     - [0x6154, c, lib/emitteralloc]
     - [0x6274, c, lib/spawn]
-    - [0x8028, c, effect_071_8028]
+    - [0x8028, c, lib/list]
     - [0x86D4, c, lib/trail]
     - [0x8848, c, lib/strands]
     - [0x8D34, c, lib/tables]
@@ -6043,10 +6043,10 @@ binaries:
     - [0x9AE0, c, effect_071_9AE0]
     - [0xAE7C, .rodata, lib/particlestep]
     - [0xAE90, pad]
-    - [0xAE94, .rodata, effect_071_8028]
+    - [0xAE94, .rodata, lib/list]
     - [0xAEC0, .rodata, effect_071_9500]
     - [0xAEE4, .rodata, effect_071_9AE0]
-    - [0xAF28, bin, effect_071]
+    - [0xAF54, bin, effect_071_AF54]
   - [0x3F418]
 - name: effect_072
   sha1: bafaf0137b5a951c7af4a0eb0e84c16a562490fd
