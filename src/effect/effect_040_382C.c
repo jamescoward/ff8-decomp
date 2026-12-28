@@ -56,6 +56,10 @@ extern s32 D_801DE448;
 
 extern s32 D_801DE398[];
 
+extern u32 D_801DE3B8[];
+
+extern CVECTOR D_801DE3D8[];
+
 extern s16 D_801DAC1C;
 
 extern s16 D_801DE3F4;
@@ -1170,7 +1174,27 @@ static s32 func_801A6340(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A63F0);
+void func_801A63F0(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx = 0;
+    for (i = 0; i < 4; i++) {
+        tint->level = 0;
+        tint->b = 0;
+        tint->g = 0;
+        tint->r = 0;
+        tint++;
+    }
+    for (i = 0; i < D_800EF2D0_COUNT; i++) {
+        D_801DE3B8[i] = D_800EF2D0[i].flags;
+        D_801DE3D8[i] = D_800EF2D0[i].unk028.cv;
+        if (D_801DE398[i] == 0) {
+            D_800EF2D0[i].flags |= BATTLE_SLOT_FLAG_UNK800;
+        }
+    }
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A64BC);
 
