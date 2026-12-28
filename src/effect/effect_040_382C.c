@@ -12,6 +12,7 @@
 #include "effect/effect_040_382C.h"
 #include "peripherals/button_remap.h"
 #include "peripherals/gamepad.h"
+#include "psxsdk/libetc.h"
 
 extern s16 D_801DAC1E;
 
@@ -65,7 +66,7 @@ void func_801A8A8C(EffectEntity *arg0);
 
 void func_801A8A38(EffectEntity *arg0);
 
-void func_801A89CC(EffectEntity *arg0);
+static void func_801A89CC(EffectEntity *arg0);
 
 void func_801A87F4(EffectEntity *entity);
 
@@ -980,7 +981,15 @@ void func_801A8980(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A89CC);
+static void func_801A89CC(EffectEntity *arg0) {
+    func_801A76A0(arg0);
+    if (applyButtonRemapTranslation(GetPressedButtons(0, 0)) & PADRup) {
+        D_801DAC1C = 1;
+        D_801DAC1E = 1;
+        arg0->unk066 = 18;
+        arg0->pc++;
+    }
+}
 
 void func_801A8A38(EffectEntity *arg0) {
     func_801A76A0(arg0);
