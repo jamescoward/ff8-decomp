@@ -1,4 +1,94 @@
 {
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A3A50": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads the battle slot index from the effect entity's unk02D byte, calls func_801A3940, stores the returned halfword into offset 0x4C of the structure pointed to by D_801AA320, and returns a pointer to the D_801D62B8 table entry indexed by that signed halfword."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A3C60": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the entity's position vector at offsets 0x1C, 0x1E and 0x20 to 0x190, 0xC0 and 0x900, stores the address of D_801ACD0C in its field at 0x4C, sets its halfword at 0x52 to 31, and increments the byte counter at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A3C9C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls effectStepCounter on the entity; when it returns nonzero, sets the entity's animation pointer at 0x4C to D_801AD030, sets the halfword at 0x52 to 3, clears the halfword at 0x50, clears bit 0x4 of the flags at 0x26, and advances the script pc at 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A3CF8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801A382C with the entity, then when the global D_801DAC78 is zero, sets bit 0 of the entity's flags field at offset 0x26 and advances its byte at offset 0x29 by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A3FA4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds one LINE_F2 primitive at the effect primitive cursor with endpoint coordinates read from the first two fields of two SVECTOR arguments, draws it green, prepends it to the first entry of D_800FA5E8's front ordering table, and advances the primitive cursor by one entry."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
  "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A4268": {
   "attempts": 1,
   "best_diff": 0,
@@ -16,6 +106,150 @@
   ],
   "status": "stuck",
   "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A43A4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the entity angle at unk068 by 0x200 modulo 0x1000, computes rsin of it plus 0x1000, stores that scaled value into unk05E, and when D_801DAC78 is zero sets the stop flag and advances the script pc. It is one opcode handler in the overlay's effect script table."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A4514": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes position, vector, and halfword fields on an effect entity, assigns three point-set pointers, clears two position halfwords, and increments its script counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A4588": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Updates fields on the effect entity view: subtracts 0x155 from unk050 and clamps it at zero, decrements unk044 by 0x7D and unk046 by 0x38, advances unk048 by 0xAA modulo 0xFFF, and decrements unk30.vx by 0x4AA. If unk30.vx drops below 0x801 it is set to 0x800, unk066 is set to 0xC, and unk029 is incremented; finally unk30.vy and unk30.vz are both set to unk30.vx."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A4630": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances a halfword at offset 0x48 by 0xAA modulo 0x1000 each frame, then decrements a signed halfword counter at offset 0x66. When that counter becomes zero or negative, it increments a byte counter at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A466C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances two halfword fields of the effect entity: adds 0xAA to the value at 0x48 and masks it with 0xFFF, and adds 0x200 to the signed value at 0x6A. When 0x6A reaches 0x1000, it stores three point-set pointers at offsets 0x4C, 0x54 and 0x58, clears 0x6A and increments the byte at 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A46D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the entity's unk06A halfword by 0x400 and, once it reaches at least 0x1000, holds it at 0x1000 and advances the script's pc byte by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A4710": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances a 16-bit value at offset 0x48 by 0x2A modulo 0x1000 when the low three bits of the halfword at offset 0x24 are below 4. When the global at D_801DAC78 is zero, it sets bit 0 in the halfword at offset 0x26 and increments the byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A485C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes an effect entity by writing position values (-0xF80, 0xF00, 0x7FFF) at 0x1C, three 32-bit 0x1200 values at 0x30-0x38, a BattleSpriteAnim pointer at 0x4C, and 0x1000 at 0x50, then increments the script index byte at 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
  },
  "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A48DC": {
   "attempts": 1,
@@ -35,6 +269,258 @@
   "status": "matched",
   "updated": "2026-12-27"
  },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A4918": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Dispatches the current script handler selected by the entity's pc, calls func_801A34B8, increments its counter, and if the stop flag is set releases the pending wait and returns 2 when the wait count is zero, otherwise returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A49CC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes an effect entity's position and scale vectors, points its sprite animation field at D_801AB8B4, sets its unk050 field to 0x1000, and advances its script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A4A14": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the halfword at offset 0x50 of the effect entity by 0x100; when the result is non-positive it resets that halfword to zero and advances the entity's opcode counter at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A4E68": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the EffectEntity halfword at offset 0x66 and, when it goes below zero, clears the EFFECT_FLAG_DONE bit from the entity's flags and advances the script program counter at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A4EA4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Adds 0x300 to a 32-bit value at offset 0x30 and clamps it to a signed 16-bit limit at offset 0x64 if it exceeds that limit. When the signed 16-bit global D_801DAC1E equals 1, it sets bit 0 of the flags halfword at offset 0x26 and increments the byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A4FF0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes the effect entity's position and the three words at 0x30 through 0x3C to 0x1000, stores the address of D_801ABAEC in its field at 0x4C, and advances its script program counter at 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A5034": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Spawns eight child tasks from pool D_801DE358 running func_801A4EFC with stride 0x6C, sets each task's halfword at offset 0x62 to its index, clears the halfword at offset 0x60, and increments the owner script counter at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A51A8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes an effect entity's position fields to -136, -60 and 576, writes 0x1000 to three word fields at offsets 0x30, 0x34 and 0x38, stores a pointer to D_801ABB4C at offset 0x4C, and increments the byte counter at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A51EC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Spawns seven tasks from pool D_801DE358 using script func_801A4EFC with size 0x6C and arg0 as owner, setting each task's 0x62 halfword to a counter from 1 to 7 and its 0x60 halfword to 1, then increments arg0's byte at 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A536C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes an effect entity's position, scale vector, animation pointer and a halfword at offset 0x46, then advances its script program counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A53B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements a signed halfword counter at offset 0x46 by 0x80 each time it is called, and when the result is no longer positive clamps it to 0 and advances the entity's byte at offset 0x29 (the script pc)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A5594": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801A3E0C with the entity, then if the s16 at D_801DAC78 is zero, sets bit 1 in the entity's flags at offset 0x26 and increments the byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A57A0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Copies the position vector from the entity's unk018 target into its own pos, updates the effect via func_801A3E0C, and decrements unk066; when it falls below zero it resets unk066 to 4 and advances pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A5820": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Adds the halfwords at 0x48 and 0x4A to the entity's x and y position, advances the halfword at 0x64 by 0x400, decrements the halfword at 0x66, and increments the script pc at 0x29 when that counter goes negative. It then calls func_801A3E0C to emit the entity's primitives."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
  "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A59A0": {
   "attempts": 1,
   "best_diff": 0,
@@ -52,6 +538,420 @@
   ],
   "status": "matched",
   "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A59B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Adds 4 to a halfword field at offset 0x66 on the effect entity, clamps it to 24 while advancing the script pc, then calls func_801A4038 with the entity, constants 0x30 and 0x600, the clamped value, and a local SVECTOR output."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A5A1C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Computes a point with func_801A4038, creates a second point shifted by 0x18 on both X and Y, draws a line between them with func_801A3FA4, spawns a 0x58-byte task from the D_801DDAD8 pool running func_801A3D54, and advances the entity's pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A5EBC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the effect entity's unk066 counter by 2. While it stays positive, it calls func_801A4038 with that value and then func_801A5C20 on the entity; once it reaches zero or below, it advances the entity's pc by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A5F80": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When D_801DAC78 is zero, it sets bit 1 of the entity's flags and advances the entity's script program counter by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A621C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Adds 8 to the signed halfword at offset 0x6E of the effect task; if the result is at least 0x80, it clamps the field to 0x80 and increments the task's pc byte at offset 0x29. It then calls func_801A6074 with the task's signed halfword at 0x24 and the low byte of the field at 0x6E."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A627C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801A6074 with the entity's unk024 halfword and the low byte of unk06E, then increments the entity's pc byte when global D_801DAC1C equals 1."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A62D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements a halfword counter at offset 0x6E by 8; when it reaches zero or below, it resets the counter to zero, sets the stop flag, and advances the script program counter, then calls func_801A6074 with the entity's offset 0x24 value and the counter as a byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A6B00": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Clears the shared s16 D_801DE3F4, calls func_801A9FC8 with the entity's battle slot index (unk02D), stores the masked result in the entity's s16 field at 0x6A, and advances the entity's script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A6B4C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It configures dialog window 1 with a 296x28 rectangle at (16,180), a message selected from the entity's battle slot and offset 0x6C, entity type 0 and text speed 0, opens the dialog instantly, then sets the entity's field at 0x66 to 45 and advances its script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A6BEC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/effect.h, `EffectEntity` needs unions over 0x5C to 0x5F (`s16 unk05C, unk05E` / `s32` word) and 0x60 to 0x63 (`u8 unk060[3], unk063` / `s32` word), with existing users of those fields updated if the union is named, and a `make verify EFFECTS=all`; then `func_801A6BEC` and `func_801A6CE8` can drop the `func_801A6CE8_arg0` view and its casts. Review said: Two problems to fix: 1. `view->unk05C & 0x10`, `view->unk060 & 0x40` and `view->unk05C & 0x40` test flag bits with bare numbers. CONTRIBUTING.md requires a define or enum for each bit. Use the names the struct's header or this file already has for these bits. If there are none, add one single-bit placeholder per bit next to the struct, not a `FUNC_801A6BEC_...` name. `unk05C` and `unk060` are different fields, so their 0x40 bits need separate names unless they are known to mean the same thing. 2. `arg0` is cast to `func_801A6CE8_arg0 *`, a view named after another function, while the same object is also used as `EffectEntity` for `pc`, `unk066`, `unk06A` and `unk06C`. Read 0x5C and 0x60 through `EffectEntity`, adding or extending the fields there if needed, and drop the cast and the `view` local. If `EffectEntity` already has those bytes as a different type that other code really uses, a union member there would do. Keep the view only if neither form matches, with a short comment giving the reason. The control flow and the rest of the function read fine. VERDICT: reject"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A6C84": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Closes dialog 1 instantly and clears its text, sets D_801DE3F4 to 1, then sets the effect script's stop flag and advances its program counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A6CE8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Copies the word at offset 0x5C of the task record to offset 0x60, then stores the remapped pressed buttons into 0x5C and calls the handler selected by the byte at 0x29. It increments the halfword at 0x24 and, when bit 0 of the flags at 0x26 is set and the wait byte at 0x28 is zero, releases the wait and returns 2, otherwise returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A764C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Clears a halfword field at offset 0x70 of the given effect task, copies an 8-byte vector from the global pointed to by D_801AA320 into offset 0x0C of the BattleEffectSlot pointed to by D_801DE3B4, sets the task's VECTOR at offset 0x30 to 0x1000 on all three components, and clears the SVECTOR at offset 0x40."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A858C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801A7E74 and, when it returns 1, sets the entity's stop flag and advances its script pc, then calls func_801A8018."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A8688": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Copies the 8-byte SVECTOR at D_800E3D88 to D_800E3D78 and D_800E3D80 to D_800E3D70, copies the halfword at D_800F02EA to D_800FA500, sets the entity halfword at 0x66 to 1, and increments its opcode byte at 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A8710": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the entity's unk066 counter, and when it reaches zero or below, sets the STOP flag and advances the script program counter to the next handler."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A8980": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801A76A0 with the given effect entity, then increments the byte at offset 0x29 of the entity when the global s16 D_801DE3F4 equals 1."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A89CC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801A76A0 on the entity, then samples the pressed buttons and remaps them. If bit 0x10 is set, sets the halfwords D_801DAC1C and D_801DAC1E to 1, sets the entity's unk066 halfword to 18, and advances its pc byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A8A38": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801A76A0 on the entity, decrements the halfword at 0x66, and if the result is zero or less increments the script counter byte at 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A8C6C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the effect entity's 16-bit counter at 0x66; when it becomes negative, spawns a task from the D_801DB868 pool with handler func_801A6698 and the entity as owner, resets the counter to 16, and advances the entity's pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A8CD8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the signed halfword at offset 0x66 of the passed entity; when it becomes negative, spawns a 0x78-byte task using pool D_801DB868 and function func_801A6340, resets the halfword to 0x20, and increments the entity's byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A8D44": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements a signed halfword field of the effect entity and stores it back. When the result is negative, it sets the global signed halfword D_801DAC78 to zero and increments the entity's byte field at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A8D7C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Spawns a 0x78-byte effect task using func_801A85E8 and the entity, sets the spawned task's field at 0x68 to 1, sets the entity's field at 0x66 to 8, and advances the entity's script counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
  },
  "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A8F94": {
   "attempts": 1,
@@ -71,6 +971,96 @@
   "status": "matched",
   "updated": "2026-12-27"
  },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A9150": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the signed halfword at offset 0x66 of an effect entity; when it becomes negative, spawns a 0x6C-byte task from the D_801DE358 list using func_801A5424 as its handler and the entity as owner, resets the halfword to 8, and advances the entity's pc byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A91BC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the effect entity's halfword counter at offset 0x66 and, when it goes negative, spawns two tasks from pools D_801DB868 and D_801DE358 (routines func_801A6FD8 and func_801A52B8) and advances the entity's script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A95C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the entity's wait byte is zero, clears byte 0x63 of the model at unk010, passes the part list of the animation selected by unk02A into func_800BFE1C, sets the stop flag, and advances the script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A9748": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the effect entity's byte at offset 0x63 to 1, spawns a 0x58-byte task from the D_801DAEF8 list using func_801A964C as its handler and the entity as owner, calls func_800BD594 and func_800D056C(0), then increments the entity's opcode counter at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A9800": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Checks the effect entity's halfword at 0x5E; when it is zero, calls func_800D056C with argument 1, sets the stop flag, and advances the script program counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
  "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A99A8": {
   "attempts": 1,
   "best_diff": 0,
@@ -88,6 +1078,60 @@
   ],
   "status": "matched",
   "updated": "2026-12-27"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A9F4C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Checks that the argument is at least 3 and that the corresponding sub-entry's byte at offset 0x10 is nonzero; if so it appends a pointer to that byte to the array at D_801DE428 and increments the count at D_801DE448."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801A9FC8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Resets a counter, stores the result of func_801A99B4 in a slot of an array at the current index, and then runs func_801A9B40, func_801A9DB4 and func_801A9F4C with the same argument before returning the updated counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801AA040": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads a 16-bit entry from D_801D7068 using the low byte of arg0 as an index, then calls func_801A99A8 with that entry and the address of D_801D71A8; the return value is discarded."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
  },
  "asm/ovl/effect_040/nonmatchings/effect_040_382C/func_801AA0C4": {
   "attempts": 1,

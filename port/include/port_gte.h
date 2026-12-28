@@ -81,6 +81,7 @@ void port_gte_stclmv(u32);
 void port_gte_stcv(u32);
 void port_gte_stdp(u32);
 void port_gte_stflg(u32);
+void port_gte_stlvl(u32);
 void port_gte_stlvnl(u32);
 void port_gte_stlzc(u32);
 void port_gte_stopz(u32);
@@ -210,6 +211,8 @@ void port_gte_sttr(u32);
 #define gte_stdp(r0) port_gte_stdp((u32)(r0))
 #undef gte_stflg
 #define gte_stflg(r0) port_gte_stflg((u32)(r0))
+#undef gte_stlvl
+#define gte_stlvl(r0) port_gte_stlvl((u32)(r0))
 #undef gte_stlvnl
 #define gte_stlvnl(r0) port_gte_stlvnl((u32)(r0))
 #undef gte_stlzc

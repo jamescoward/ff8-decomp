@@ -845,26 +845,32 @@ Ifrit's have copies in the overlays that share his engine (201 to 270).
 The owner wants to show this stretch in late January 2027 (Phase E of `docs/port-plan.md`). It has 57 battles: 10 on the world
 map around Balamb, and the ones that the rooms and their scripts start in the Fire Cavern, the training centre and
 Dollet. These effects can show there, by the monsters' abilities and what the player can have by then, and each
-still stops at a function with no C (24 December, by running all of them with `soak.py --kind effect`; the counts are from 25 December). The battle goes on
+still stops at a function with no C (24 December, by running all of them with `soak.py --kind effect`; the counts are from 28 December). The battle goes on
 without the rest of the effect. `agent/effects-seen.txt` puts them first, in this order:
 
 | Shown by | Effect: functions with no C |
 |---|---|
-| Elvoret and the robot, the two bosses at Dollet | 110: 5, 18: 16, 276: 2, 10: 13, 26: 40 |
-| Magic that can be drawn by then | Sleep 145: 6, Protect 32: 15, Shell 33: 21 |
-| Monsters around Balamb | Caterchipillar 153: 10 and 154: 16, Bite Bug 234: 9 |
-| The Fire Cavern | Bomb 179: 9, 180: 12 and 235: 11, Red Bat 152: 13 |
-| The training centre | Grat 168: 13 and 169: 13, Granaldo 19: 32 |
-| Dollet | Geezard 113: 9, Anacondaur 13: 41, the elite soldiers 32 and 33 (above), 106: 14, 111: 4 and 148: 18 |
-| Commands and items | 273: 1, 183: 11, Phoenix Down 5: 21, Scan 40: 135 |
-| Limit breaks | Quistis 71: 25 and 184: 16, Zell 274: 38 and 212: 30, Seifer 200: 43 |
+| Magic that can be drawn by then | Shell 33: 16, Sleep 145: 2, which wait for the owner (#562) |
+| Monsters around Balamb | Caterchipillar 153: 2, which wait for the owner (#551) |
+| The training centre | Grat 169: 1, which waits for the owner (#571), Granaldo 19: 26 |
+| Dollet | Anacondaur 13: 18, the elite soldiers 33 (above) |
+| Commands and items | 273: 1, 183: 11, Phoenix Down 5: 21, Scan 40: 123 |
+| Limit breaks | Quistis 71: 20 and 184: 12, Zell 274: 30 and 212: 30, Seifer 200: 38 |
 
 A route from NEW GAME to the comm tower, played as in `port/scenarios/`, showed the summons, 11, 13, 18, 110 and 154 of these.
-With monsters of a higher level, 14, 102 to 105, 142 and 143 can show too. Those two aren't split yet. Siren (95: 179),
+With monsters of a higher level, 14 and 102 to 105 can show too. Siren (95: 179),
 who can be drawn from Elvoret, can only be summoned at the very end of the stretch.
 
+**The two bosses at Dollet (27 December 2026):** Elvoret and the robot are done. 110, 18, 276, 10 and 26 play to their end and look like
+the PS1 game. Before starting on another effect, look for its functions among the ones that have C: most of 18 was Ifrit's code
+with other addresses, and two of 110 were effect 213's.
+
+**The monsters' attacks and magic (27 December 2026):** 234, 154, 179, 180, 235, 152, 168, 113, 32, 106, 111 and 148 play to their end
+and look like the PS1 game, and so do Fira (142), Firaga (143), Regen (147) and the Gatling Gun (150). They were compared in place
+of another attack, mostly in battle 40, where the target is in full view.
+
 These already play to their end: Fire (2), Thunder (3), Cure (1), Cura (25), Esuna (24), Blind (121) and Silence (122), and
-28, 51, 57, 109 and 120, and the Guardian Forces Quezacotl (116), Shiva (185) and Ifrit (201). Blizzard (144) has all its C since #508, but nobody has watched it yet.
+28, 51, 57, 109 and 120, and the Guardian Forces Quezacotl (116), Shiva (185) and Ifrit (201). Blizzard (144) does too, and looks like the PS1 game.
 
 ## R36. `SquareRoot0` of a negative number
 
@@ -982,7 +988,50 @@ For now `src/` keeps the asm, and `port/config/patches.txt` has the C for the po
 same two lines in `arg_check.txt` as effect 201? Then the function matches and the patch goes. `func_801A22E8` is left
 in effect 18 too. Nothing calls it, and it writes through a register that it never sets.
 
-The Bite Bug's attack (effect 234) has the same function as `func_801AD0D0`, with its own patch, and needs the same answer.
+The Bite Bug's attack (effect 234) has the same function as `func_801AD0D0`, and one of the Bomb's (effect 235) as
+`func_801ACD34`, each with its own patch. They need the same answer.
+
+## R40. GTE sequences and calls of effects that wait for the owner
+
+Found on 27 and 28 December 2026, for track battles. Three effects are held back by a rule that only the owner can change, and one
+has guarded C where a match is within reach.
+
+- **`func_800C7134`'s fourth argument.** `arg_check` thinks that function reads `$a3` before setting it, which is a false positive. Eight
+  files that call it have a line for that in `config/portability/arg_check.txt`. `effect_153.c` (#551) and `effect_169.c` (#571) each
+  need the same line. The effects play to their end with it.
+- **Sleep (145).** Its last two functions match with six new macros, listed in #562. They need the owner's leave in `AGENTS.md` and in
+  `tools/agent/lint.py`. The loop in `gte_func_801A119C_rt` is in effect 169 too, whose `func_801A2120` has guarded C until then.
+- **Meltdown (148).** `func_801A079C` and `func_801A28CC` match with two more macros: one stores `MAC1 << 12` as a word (`mfc2`, `nop`,
+  `sll`, `sw`), the other moves IR1 to IR3 into TRX to TRZ. `func_801A2D10` uses the second one, and doesn't match yet for another
+  reason. All three have guarded C that `equiv.py` agrees with, so the port doesn't wait for this.
+
+## R40. The effects of disc 2
+
+The test player went through disc 2, from Laguna's dream in Winhill to Edea in Galbadia Garden, in the night of 27 December 2026
+(`docs/port-plan.md`, Phase E item 5). These effects showed there and stopped at a function with no C. The battles go on without
+them. They stand in the order in which the story meets them first. The second column has the functions
+with no C on 28 December, counted over all files of the effect.
+
+| Shown by | Effect: functions with no C |
+|---|---|
+| Phoenix Down, in almost every hard fight | 5: 21 |
+| The guards in the prison (fields 795 to 797 and 816), with Sleep | 145: 2 |
+| The robots and the soldier at the prison's bridge (field 808) | 33: 16 |
+| The soldiers in the missile base (fields 764 to 769) | 31: 23, 33: 16, 43: 12, 48: 10, 49: 37, 102: 9, 103: 27, 104: 43, 105: 21 |
+| The missile base's last fight, the tank BGH251F2 (field 776) | 241: 10, 242: 14, 243: 9, 244: 9, 245: 9, 246: 9, 247: 12, 248: 8 |
+| Elixir | 58: 5 |
+| Zell's and Selphie's limit breaks | 274: 29, 188: 18 |
+| The fights in Balamb Garden (fields 162, 224, 225 and 230) | 129: 3, 325: 41 |
+| The shelter under Balamb Garden (fields 199 and 205), the second with its two Oilboyles | 137: 10, 139: 2 |
+| Master NORG (field 189) | 22: 46, 23: 27, 103: 27, 123: 1 |
+| Fishermans Horizon (fields 626 and 629), the soldiers and the tank in its last form | 190: 15, 249: 10, 298: 32 |
+| Raijin and Fujin in Balamb (field 109) | 322: 5 |
+| The soldiers in the battle of the two Gardens (fields 185 and 233) | 107: 13, 123: 1 |
+| Edea with Seifer in the master's room and the hall of Galbadia Garden (fields 715 and 688) | 14: 46, 102: 9, 104: 43, 123: 1, 207: 1, 251: 19 |
+| Quistis's limit break | 71: 19 |
+
+Protect (32), 106, 111 and 148 showed there, too, and have all their C since. 241 to 249 belong to the same machine and share
+much of their code. Phoenix Down is the one that the player sees most.
 
 ## What the port should do with the unset values (R14, R15, R16, R30)
 

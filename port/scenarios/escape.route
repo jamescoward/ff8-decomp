@@ -31,6 +31,12 @@ talk 1000 813
 wait 100
 hear 100
 heal
+# Squall is back, and he gets the commands for drawing and items, too.
+tap circle
+mode menu
+wait 150
+equip 1
+back
 exit 812
 wait 100
 hear 100
@@ -44,7 +50,7 @@ hear 100
 exit 808
 wait 100
 talk 300 battle
-fight 900 down
+boss 6
 wait 200
 talk 300 815
 story 445
@@ -88,6 +94,24 @@ wait 30
 tap cross
 wait 40
 frame party-balamb
+# Squall and Zell exchange what they have junctioned: Ifrit is good against what lives under the Garden.
+tap triangle
+wait 60
+tap right
+wait 40
+tap cross
+wait 60
+tap left 3
+wait 40
+tap cross
+wait 40
+tap left
+wait 40
+tap up
+wait 40
+tap cross
+wait 40
+frame exchanged
 back
 story 454
 wait 60
