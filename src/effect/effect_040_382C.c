@@ -13,6 +13,12 @@ extern u8 *D_801DE428[];
 
 extern s16 D_801DAC1C;
 
+void func_801A485C(EffectEntity *arg0);
+
+void func_801A48A8(EffectEntity *arg0);
+
+void func_801A34B8(EffectEntity *arg0);
+
 void func_801A8F94(EffectEntity *arg0);
 
 void func_801A8AF4(EffectEntity *arg0);
@@ -184,10 +190,25 @@ void func_801A48DC(EffectEntity *arg0) {
     }
 }
 
-void func_801A4910(void) {
+void func_801A4910(EffectEntity *arg0) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A4918);
+static s32 func_801A4918(EffectEntity *arg0) {
+    EffectHandler handlers[4] = { func_801A485C, func_801A48A8, func_801A48DC,
+                                  func_801A4910 };
+
+    handlers[arg0->pc](arg0);
+    func_801A34B8(arg0);
+    arg0->unk024++;
+    if (arg0->flags & EFFECT_FLAG_STOP) {
+        if (arg0->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(arg0);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A49CC);
 
