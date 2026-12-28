@@ -9,6 +9,7 @@
 #include "effect/lib/entity.h"
 #include "effect/lib/particle.h"
 #include "effect/lib/step.h"
+#include "effect/lib/common.h"
 #include "effect/effect_040_382C.h"
 #include "peripherals/button_remap.h"
 #include "peripherals/gamepad.h"
@@ -135,6 +136,8 @@ void func_801A5A1C(EffectEntity *entity);
 void func_801A59B4(EffectEntity *entity);
 
 void func_801A4038(EffectEntity *arg0, s16 arg1, s16 arg2, s16 arg3, SVECTOR *arg4);
+
+static void func_801A3FA4(SVECTOR *arg0, SVECTOR *arg1);
 
 void func_801A59A0(EffectEntity *entity);
 
@@ -375,7 +378,17 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A3D54);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A3E0C);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A3FA4);
+static void func_801A3FA4(SVECTOR *arg0, SVECTOR *arg1) {
+    LINE_F2 *line = g_effectPrimCursor;
+    u32 *ot = &D_800FA5E8->frontOT[0];
+
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, arg0->vx, arg0->vy, arg1->vx, arg1->vy);
+    addPrim(ot, line);
+    line++;
+    g_effectPrimCursor = line;
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A4038);
 
