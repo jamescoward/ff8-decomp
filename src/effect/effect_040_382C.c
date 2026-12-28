@@ -1337,7 +1337,27 @@ void func_801A6E04(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A6EA4);
+void func_801A6EA4(EffectEntity *arg0) {
+    // The button words at 0x5C and 0x60 overlap smaller fields that other tasks keep in EffectEntity.
+    func_801A6CE8_arg0 *view = (func_801A6CE8_arg0 *)arg0;
+
+    if (view->unk05C & PADRup) {
+        arg0->pc++;
+    } else if (!(view->unk060 & PADRdown) && (view->unk05C & PADRdown)) {
+        // The same block follows twice because joining the two conditions with || doesn't match.
+        if (++arg0->unk06C >= arg0->unk06A) {
+            arg0->pc++;
+        } else {
+            arg0->pc--;
+        }
+    } else if (--arg0->unk066 <= 0) {
+        if (++arg0->unk06C >= arg0->unk06A) {
+            arg0->pc++;
+        } else {
+            arg0->pc--;
+        }
+    }
+}
 
 void func_801A6F74(EffectEntity *arg0) {
     closeDialogInstant(1);
