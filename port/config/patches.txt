@@ -448,3 +448,7 @@ src/menu/menushop/menushop2.c |     setMenuBrightness(s->menuColorIntensity);\n 
 src/effect/effect_018.c | INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_018", func_801B0E04); | void func_801B0E04(void) {\n    if (D_801DF300 == 0 && func_801B0FC4() == 0) {\n        D_801DE438 -= 2;\n        if (func_801B1050(0) == 0) {\n            return;\n        }\n    }\n    D_801DE41C->unk3E = D_801DE434->unkC8;\n} | 1
 # The same function in the attack of the Bite Bug.
 src/effect/effect_234.c | INCLUDE_ASM("asm/ovl/effect_234/nonmatchings/effect_234", func_801AD0D0); | void func_801AD0D0(void) {\n    if (D_801C7544 == 0 && func_801AD290() == 0) {\n        D_801C667C -= 2;\n        if (func_801AD31C(0) == 0) {\n            return;\n        }\n    }\n    D_801C6660->unk3E = D_801C6678->unkC8;\n} | 1
+
+# Sleep. The original gives the GTE the address of pos.pad where it means its value. The function always runs at the
+# same depth of the PS1's stack, so the weight is always the low half of 0x801FFE5E.
+src/effect/effect_145.c | gte_lddp(&pos.pad); | gte_lddp(-418); | 1

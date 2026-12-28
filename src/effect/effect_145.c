@@ -7,7 +7,9 @@
 #include "effect.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object16.h"
-#include "effect/gte_func_801A2144.h"
+#include "effect/gte_func_801A0138.h"
+#include "effect/gte_func_801A119C.h"
+#include "effect/gte_func_801A187C.h"
 #include "psxsdk/inline_c.h"
 #include "psxsdk/libc.h"
 
@@ -115,7 +117,187 @@ static void *func_801A0000(EffectAnimSet *arg0) {
     return &D_801BCA40;
 }
 
-INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A0138);
+static void *func_801A0138(func_801A1440_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    EffectMeshTri *tri = (EffectMeshTri *)arg0->unk0.unk00;
+    EffectMeshQuad *quad;
+    SVECTOR *verts = (SVECTOR *)arg0->unk0.unk04;
+    POLY_FT3 *ft3 = arg3;
+    POLY_FT4 *ft4;
+    POLY_G3 *g3;
+    POLY_G4 *g4;
+    u32 *ot;
+    u32 *quadOt;
+    u32 uv1;
+    u32 code;
+    s32 depth;
+    s32 near;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 dot;
+    s32 i;
+
+    for (i = 0; i < arg0->unk0.unk08; i++, tri++) {
+        arg0->unk58[0] = verts[tri->idx0 & EFFECT_MESH_INDEX_MASK];
+        arg0->unk58[1] = verts[tri->idx1 & EFFECT_MESH_INDEX_MASK];
+        arg0->unk58[2] = verts[tri->idx2 & EFFECT_MESH_INDEX_MASK];
+        gte_ldv3(&arg0->unk58[0], &arg0->unk58[1], &arg0->unk58[2]);
+        gte_rtpt();
+        ft3->tag = EFFECT_PRIM_TAG(POLY_FT3);
+        uv1 = *(u32 *)&tri->uv1;
+        code = (uv1 & (EFFECT_MESH_TPAGE_ABE << 16)) | EFFECT_PRIM_CODE(0x24);
+        *(u32 *)&ft3->r0 = arg0->unk0.unk1C.word | code;
+        *(u32 *)&ft3->u0 = tri->uv0;
+        *(u32 *)&ft3->u1 = uv1 & 0x1FFFFFF;
+        gte_nclip();
+        gte_stopz(&arg0->unk48);
+        if (arg0->unk48 <= 0) {
+            continue;
+        }
+        gte_stsxy3(&ft3->x0, &ft3->x1, &ft3->x2);
+        gte_avsz3();
+        // Read through the word at idx2: the match needs it, or gcc bases the record pointer on uv2.
+        *(s32 *)&ft3->u2 = *(s32 *)&tri->idx2 >> 16;
+        gte_stotz(&arg0->unk50);
+        depth = arg0->unk50 >> arg2;
+        // Added as words: the match needs the offset first. Pointers are 32 bits wide here.
+        ot = (u32 *)((u32)(depth * 4) + (u32)arg1);
+        addPrim(ot, ft3);
+        gte_func_801A0138_nt(&arg0->unk58[0], &arg0->unk58[1], &arg0->unk58[2], &arg0->unkA8);
+        gte_mvmva(1, 1, 3, 3, 0);
+        ft3++;
+        // From here on depth holds a bit for each corner that is near enough to be lit.
+        depth = 0;
+        gte_stlvnl(&arg0->unk78);
+        gte_func_801A0138_stbk(&arg0->unk88);
+        near = (arg0->unk78.vx >> 8) + arg0->unk88.vx;
+        if (near < arg0->unkA8.pad) {
+            depth = 1;
+            arg0->unk58[0].pad = ONE - near * ONE / arg0->unkA8.pad;
+        }
+        near = (arg0->unk78.vy >> 8) + arg0->unk88.vy;
+        if (near < arg0->unkA8.pad) {
+            depth |= 2;
+            arg0->unk58[1].pad = ONE - near * ONE / arg0->unkA8.pad;
+        }
+        near = (arg0->unk78.vz >> 8) + arg0->unk88.vz;
+        if (near < arg0->unkA8.pad) {
+            depth |= 4;
+            arg0->unk58[2].pad = ONE - near * ONE / arg0->unkA8.pad;
+        }
+        gte_func_801A0138_ldrot();
+        if (depth != 0) {
+            g3 = (POLY_G3 *)ft3;
+            g3->tag = EFFECT_PRIM_TAG(POLY_G3);
+            *(u32 *)&g3->r0 = EFFECT_PRIM_CODE(0x32);
+            gte_stsxy3(&g3->x0, &g3->x1, &g3->x2);
+            gte_ldrgb(&g3->r0);
+            gte_func_801A187C(&arg0->unk58[0].pad);
+            gte_dpcs();
+            gte_strgb(&g3->r0);
+            gte_func_801A187C(&arg0->unk58[1].pad);
+            gte_dpcs();
+            gte_strgb(&g3->r1);
+            gte_func_801A187C(&arg0->unk58[2].pad);
+            gte_dpcs();
+            gte_strgb(&g3->r2);
+            addPrim(ot - 1, g3);
+            ft3 = (POLY_FT3 *)(g3 + 1);
+        }
+    }
+    quad = (EffectMeshQuad *)tri;
+    ft4 = (POLY_FT4 *)ft3;
+    for (i = 0; i < arg0->unk0.unk0A; i++, quad++) {
+        arg0->unk58[0] = verts[quad->idx0 & EFFECT_MESH_INDEX_MASK];
+        arg0->unk58[1] = verts[quad->idx1 & EFFECT_MESH_INDEX_MASK];
+        arg0->unk58[2] = verts[quad->idx2 & EFFECT_MESH_INDEX_MASK];
+        gte_ldv3(&arg0->unk58[0], &arg0->unk58[1], &arg0->unk58[2]);
+        gte_rtpt();
+        arg0->unk58[3] = verts[quad->idx3 & EFFECT_MESH_INDEX_MASK];
+        ft4->tag = EFFECT_PRIM_TAG(POLY_FT4);
+        uv1 = *(u32 *)&quad->uv1;
+        code = (uv1 & (EFFECT_MESH_TPAGE_ABE << 16)) | EFFECT_PRIM_CODE(0x2C);
+        *(u32 *)&ft4->r0 = arg0->unk0.unk1C.word | code;
+        *(u32 *)&ft4->u0 = quad->uv0;
+        *(u32 *)&ft4->u1 = uv1 & 0x1FFFFFF;
+        gte_nclip();
+        gte_stopz(&arg0->unk48);
+        if (arg0->unk48 <= 0) {
+            continue;
+        }
+        gte_stsxy3(&ft4->x0, &ft4->x1, &ft4->x2);
+        gte_ldv0(&arg0->unk58[3]);
+        gte_rtps();
+        near = *(s32 *)&quad->uv2;
+        *(s32 *)&ft4->u2 = near;
+        *(s32 *)&ft4->u3 = near >> 16;
+        gte_stsxy(&ft4->x3);
+        gte_avsz4();
+        gte_stotz(&arg0->unk50);
+        depth = arg0->unk50 >> arg2;
+        quadOt = (u32 *)((u32)(depth * 4) + (u32)arg1);
+        addPrim(quadOt, ft4);
+        gte_func_801A0138_nq(&arg0->unk58[0], &arg0->unk58[1], &arg0->unk58[2], &arg0->unkA8);
+        gte_mvmva(1, 1, 3, 3, 0);
+        arg0->unk58[3].vx -= arg0->unkA8.vx;
+        arg0->unk58[3].vy -= arg0->unkA8.vy;
+        arg0->unk58[3].vz -= arg0->unkA8.vz;
+        depth = 0;
+        gte_stlvnl(&arg0->unk78);
+        gte_func_801A0138_stbk(&arg0->unk88);
+        near = (arg0->unk78.vx >> 8) + arg0->unk88.vx;
+        if (near < arg0->unkA8.pad) {
+            depth = 1;
+            arg0->unk58[0].pad = ONE - near * ONE / arg0->unkA8.pad;
+        }
+        near = (arg0->unk78.vy >> 8) + arg0->unk88.vy;
+        if (near < arg0->unkA8.pad) {
+            depth |= 2;
+            arg0->unk58[1].pad = ONE - near * ONE / arg0->unkA8.pad;
+        }
+        near = (arg0->unk78.vz >> 8) + arg0->unk88.vz;
+        if (near < arg0->unkA8.pad) {
+            depth |= 4;
+            arg0->unk58[2].pad = ONE - near * ONE / arg0->unkA8.pad;
+        }
+        x = arg0->unk58[3].vx * arg0->unk58[0].vx;
+        y = arg0->unk58[3].vy * arg0->unk58[0].vy;
+        z = arg0->unk58[3].vz * arg0->unk58[0].vz;
+        dot = (x + y + z) >> 8;
+        near = arg0->unk58[3].vx * arg0->unk58[3].vx + arg0->unk58[3].vy * arg0->unk58[3].vy + arg0->unk58[3].vz * arg0->unk58[3].vz + dot;
+        if (near < arg0->unkA8.pad) {
+            depth |= 8;
+            arg0->unk58[3].pad = ONE - near * ONE / arg0->unkA8.pad;
+        }
+        gte_func_801A0138_ldrot();
+        if (depth != 0) {
+            g4 = (POLY_G4 *)(ft4 + 1);
+            g4->tag = EFFECT_PRIM_TAG(POLY_G4);
+            *(u32 *)&g4->r0 = EFFECT_PRIM_CODE(0x3A);
+            *(s32 *)&g4->x0 = *(s32 *)&ft4->x0;
+            gte_stsxy3(&g4->x1, &g4->x2, &g4->x3);
+            gte_ldrgb(&g4->r0);
+            gte_func_801A187C(&arg0->unk58[0].pad);
+            gte_dpcs();
+            gte_strgb(&g4->r0);
+            gte_func_801A187C(&arg0->unk58[1].pad);
+            gte_dpcs();
+            gte_strgb(&g4->r1);
+            gte_func_801A187C(&arg0->unk58[2].pad);
+            gte_dpcs();
+            gte_strgb(&g4->r2);
+            gte_func_801A187C(&arg0->unk58[3].pad);
+            gte_dpcs();
+            gte_strgb(&g4->r3);
+            addPrim(quadOt - 1, g4);
+            g4++;
+            ft4 = (POLY_FT4 *)g4;
+        } else {
+            ft4++;
+        }
+    }
+    return ft4;
+}
 
 void *func_801A0ED0(func_801A1440_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     EffectMeshTri *tri = (EffectMeshTri *)arg0->unk0.unk00;
@@ -165,7 +347,50 @@ void *func_801A0ED0(func_801A1440_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     return ft4;
 }
 
-INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A119C);
+s32 func_801A119C(EffectMesh *arg0, func_801A1440_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4) {
+    u32 *offsets;
+    EffectJoint *joints;
+    MATRIX *mtx;
+    s32 count;
+    s16 *stream;
+    SVECTOR *out;
+    s32 i;
+    s32 j;
+    s32 jointCount;
+
+    gte_func_801A119C_ldcm(&D_800F02C8);
+    joints = arg0->skeleton->joints;
+    offsets = arg0->parts;
+    count = *offsets++;
+    gte_SetFarColor(arg1->unkB8.r, arg1->unkB8.g, arg1->unkB8.b);
+    for (i = 0; i < count; i++) {
+        stream = (s16 *)((u8 *)arg0->parts + *offsets++);
+        if (arg1->unk0.unk20 & (1 << i)) {
+            jointCount = *stream++;
+            // The buffer func_800BB1B4 fills with screen points holds rotated vertices here.
+            out = (SVECTOR *)arg1->unk0.unk04;
+            for (j = 0; j < jointCount; j++) {
+                mtx = &joints[*stream++].mtx;
+                gte_SetRotMatrix(mtx);
+                gte_SetTransMatrix(mtx);
+                gte_func_801A119C_rt(stream, out);
+            }
+            // The address is rounded up as an integer; pointers are 32 bits wide here.
+            stream = (s16 *)(((u32)stream + 3) & ~3);
+            arg1->unk0.unk08 = *stream++;
+            arg1->unk0.unk0A = *stream++;
+            arg1->unk0.unk0C = *stream++;
+            arg1->unk0.unk0E = *stream++;
+            stream += 2;
+            arg1->unk0.unk00 = stream;
+            gte_SetRotMatrix(&D_800F02C8);
+            gte_SetTransMatrix(&D_800F02C8);
+            // The packet pointer is passed around as a word.
+            arg4 = (s32)func_801A0138(arg1, arg2, arg3, (void *)arg4);
+        }
+    }
+    return arg4;
+}
 
 static void func_801A1440(func_801A1440_arg0 *arg0, BattleEffectSlot *arg1) {
     struct EffectAttachment *attach = &arg1->unk060;

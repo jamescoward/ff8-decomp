@@ -13,8 +13,10 @@
 #include "effect/gte_func_801A00DC.h"
 #include "effect/gte_func_801934CC.h"
 #include "effect/gte_func_8019A970.h"
+#include "effect/gte_func_801A0138.h"
 #include "effect/gte_func_801A0370.h"
 #include "effect/gte_func_801A0774.h"
+#include "effect/gte_func_801A119C.h"
 #include "effect/gte_func_801A187C.h"
 #include "effect/gte_func_801A2144.h"
 #include "effect/gte_func_801A459C.h"
@@ -251,9 +253,15 @@ void port_gte_sttr(u32);
 
 /* include/effect/gte_func_*.h */
 void port_gte_func_801A00DC(u32);
+void port_gte_func_801A0138_ldrot(void);
+void port_gte_func_801A0138_nq(u32, u32, u32, u32);
+void port_gte_func_801A0138_nt(u32, u32, u32, u32);
+void port_gte_func_801A0138_stbk(u32);
 void port_gte_func_801A0370_ld(u32, u32);
 u32 port_gte_func_801A0370_st(u32); /* the next SVECTOR */
 void port_gte_func_801A0774(u32);
+void port_gte_func_801A119C_ldcm(u32);
+void port_gte_func_801A119C_rt(u32, u32); /* the addresses of both pointers */
 void port_gte_func_801A187C(u32);
 void port_gte_func_801A2144_ld(u32);
 void port_gte_func_801A2144_st(u32);
@@ -265,12 +273,24 @@ void port_gte_func_801ABBD8_ldbk(u32);
 void port_gte_func_801ABBD8_ldrot(u32);
 #undef gte_func_801A00DC
 #define gte_func_801A00DC(r0) port_gte_func_801A00DC((u32)(r0))
+#undef gte_func_801A0138_ldrot
+#define gte_func_801A0138_ldrot() port_gte_func_801A0138_ldrot()
+#undef gte_func_801A0138_nq
+#define gte_func_801A0138_nq(r0, r1, r2, r3) port_gte_func_801A0138_nq((u32)(r0), (u32)(r1), (u32)(r2), (u32)(r3))
+#undef gte_func_801A0138_nt
+#define gte_func_801A0138_nt(r0, r1, r2, r3) port_gte_func_801A0138_nt((u32)(r0), (u32)(r1), (u32)(r2), (u32)(r3))
+#undef gte_func_801A0138_stbk
+#define gte_func_801A0138_stbk(r0) port_gte_func_801A0138_stbk((u32)(r0))
 #undef gte_func_801A0370_ld
 #define gte_func_801A0370_ld(r0, r1) port_gte_func_801A0370_ld((u32)(r0), (u32)(r1))
 #undef gte_func_801A0370_st
 #define gte_func_801A0370_st(r0) ((r0) = (SVECTOR *)port_gte_func_801A0370_st((u32)(r0)))
 #undef gte_func_801A0774
 #define gte_func_801A0774(r0) port_gte_func_801A0774((u32)(r0))
+#undef gte_func_801A119C_ldcm
+#define gte_func_801A119C_ldcm(r0) port_gte_func_801A119C_ldcm((u32)(r0))
+#undef gte_func_801A119C_rt
+#define gte_func_801A119C_rt(r0, r1) port_gte_func_801A119C_rt((u32)&(r0), (u32)&(r1))
 #undef gte_func_801A187C
 #define gte_func_801A187C(r0) port_gte_func_801A187C((u32)(r0))
 #undef gte_func_801A2144_ld
