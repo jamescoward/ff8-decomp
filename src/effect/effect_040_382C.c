@@ -64,6 +64,10 @@ extern s16 D_801DAC1C;
 
 extern s16 D_801DE3F4;
 
+extern BattleSpriteAnim D_801AAE74;
+
+extern BattleSpriteAnim D_801AAEF0;
+
 extern BattleSpriteAnim D_801AAF6C;
 
 extern BattleSpriteAnim D_801ABAEC;
@@ -103,6 +107,8 @@ extern u8 D_801D6EF0[];
 extern u8 D_801D6F20[];
 
 void func_801A3E0C(EffectEntity *entity);
+
+void func_801A4268(EffectEntity *arg0);
 
 void func_801A485C(EffectEntity *arg0);
 
@@ -574,10 +580,30 @@ void func_801A43A4(EffectEntity *entity) {
     }
 }
 
-void func_801A4424(void) {
+void func_801A4424(EffectEntity *arg0) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A442C);
+s32 func_801A442C(EffectEntity *arg0) {
+    EffectHandler handlers[5] = { func_801A4268, func_801A429C, func_801A42C8,
+                                  func_801A43A4, func_801A4424 };
+
+    handlers[arg0->pc](arg0);
+    arg0->unk04C = &D_801AAE74;
+    arg0->unk050 = arg0->unk05C;
+    func_801A34B8(arg0);
+    arg0->unk04C = &D_801AAEF0;
+    arg0->unk050 = arg0->unk05E;
+    func_801A34B8(arg0);
+    arg0->unk024++;
+    if (arg0->flags & EFFECT_FLAG_STOP) {
+        if (arg0->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(arg0);
+        return 2;
+    }
+    return 0;
+}
 
 void func_801A4514(EffectEntity *arg0) {
     func_801A4630_arg0 *view = (func_801A4630_arg0 *)arg0;
