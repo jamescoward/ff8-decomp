@@ -7,6 +7,7 @@
 #include "battle/bc_object17.h"
 #include "ui/dialog.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/particle.h"
 #include "effect/lib/step.h"
 #include "effect/effect_040_382C.h"
 #include "peripherals/button_remap.h"
@@ -35,6 +36,12 @@ extern BattleSpriteAnim D_801ABB4C;
 extern BattleSpriteAnim D_801ABBAC;
 
 extern BattleSpriteAnim D_801AB8B4;
+
+extern EffectPointSet D_801AA70C;
+
+extern EffectPointSet D_801AC2FC;
+
+extern EffectPointSet D_801AC804;
 
 extern u16 D_801D7068[];
 
@@ -167,14 +174,21 @@ typedef struct {
     /* 0x60 */ s32 unk060;
 } func_801A6CE8_arg0;
 
-// The shared EffectEntity has a byte array at 0x48, while this task reads and writes a halfword there.
+// The shared EffectEntity has a byte array at 0x48, a sprite pointer at 0x4C and halfwords at 0x54 and 0x58, while these tasks use a halfword at 0x48 and point-set pointers at 0x4C, 0x54 and 0x58.
 typedef struct {
     /* 0x00 */ u8 pad000[0x29];
     /* 0x29 */ u8 unk029;
     /* 0x2A */ u8 pad02A[0x48 - 0x2A];
     /* 0x48 */ u16 unk048;
-    /* 0x4A */ u8 pad04A[0x66 - 0x4A];
+    /* 0x4A */ u8 pad04A[0x4C - 0x4A];
+    /* 0x4C */ EffectPointSet *unk04C;
+    /* 0x50 */ u8 pad050[0x54 - 0x50];
+    /* 0x54 */ EffectPointSet *unk054;
+    /* 0x58 */ EffectPointSet *unk058;
+    /* 0x5C */ u8 pad05C[0x66 - 0x5C];
     /* 0x66 */ s16 unk066;
+    /* 0x68 */ u8 pad068[0x6A - 0x68];
+    /* 0x6A */ s16 unk06A;
 } func_801A4630_arg0;
 
 // EffectEntity has SVECTORs at 0x30 and 0x38, but this script uses 0x30 as a VECTOR.
@@ -337,7 +351,20 @@ void func_801A4630(EffectEntity *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A466C);
+void func_801A466C(EffectEntity *arg0) {
+    func_801A4630_arg0 *view = (func_801A4630_arg0 *)arg0;
+
+    view->unk048 = (view->unk048 + 0xAA) & 0xFFF;
+    view->unk06A += 0x200;
+    if (view->unk06A >= 0x1000) {
+        // The order of these stores is needed for the match.
+        view->unk04C = &D_801AA70C;
+        view->unk054 = &D_801AC2FC;
+        view->unk06A = 0;
+        view->unk058 = &D_801AC804;
+        view->unk029++;
+    }
+}
 
 void func_801A46D4(EffectEntity *arg0) {
     arg0->unk06A += 0x400;
