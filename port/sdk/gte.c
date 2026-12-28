@@ -61,8 +61,30 @@ void port_gte_nccs(void) { CMD(OP_NCCS); }
 void port_gte_ncct(void) { CMD(OP_NCCT); }
 void port_gte_op0(void) { CMD(OP_OP0); }
 void port_gte_op12(void) { CMD(OP_OP12); }
-void port_gte_rtps(void) { Psyz_GteRtps(); }
-void port_gte_rtpt(void) { Psyz_GteRtpt(); }
+/* While a battle is drawn, port/runtime/smooth.c hears where the points are. */
+extern int port_smooth_catches;
+void port_smooth_catch(int points);
+void port_gte_rtps(void) {
+    Psyz_GteRtps();
+    if (port_smooth_catches) {
+        port_smooth_catch(1);
+    }
+}
+void port_gte_rtpt(void) {
+    Psyz_GteRtpt();
+    if (port_smooth_catches) {
+        port_smooth_catch(3);
+    }
+}
+long __real_RotTransPers(SVECTOR *v, int *sxy, int *p, int *flag);
+long __wrap_RotTransPers(SVECTOR *v, int *sxy, int *p, int *flag);
+long __wrap_RotTransPers(SVECTOR *v, int *sxy, int *p, int *flag) {
+    const long z = __real_RotTransPers(v, sxy, p, flag);
+    if (port_smooth_catches) {
+        port_smooth_catch(1);
+    }
+    return z;
+}
 void port_gte_SQR(u32 sf) { CMD(OP_SQR | sf << 19); }
 
 void port_gte_mvmva(u32 sf, u32 mx, u32 v, u32 cv, u32 lm) {

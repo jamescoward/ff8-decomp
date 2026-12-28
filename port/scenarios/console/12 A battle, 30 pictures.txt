@@ -1,0 +1,9 @@
+# Test 9 with 30 pictures a second. Test 9 itself goes by the Extras page.
+kind=battle
+battle=48
+buffer=1
+kit=1
+party1=3
+party2=5
+seed=1
+smooth=1

@@ -198,7 +198,7 @@ void port_touch_cards_can(int turn, int rules, int place);
  * everything that port_layer_draw draws. It is only drawn when that isn't what it shows already. port_layer_begin returns
  * -1 when there is no lower screen: then everything stays in the PS1's picture. port_layer_again has a layer drawn the
  * next time in any case, for when a texture has changed. */
-enum { PORT_LAYER_STILL, PORT_LAYER_MOVING, PORT_LAYER_UPPER, PORT_LAYER_COUNT };
+enum { PORT_LAYER_STILL, PORT_LAYER_MOVING, PORT_LAYER_UPPER, PORT_LAYER_BETWEEN, PORT_LAYER_COUNT };
 int port_layer_begin(int layer, const void *from, const void *to);
 void port_layer_draw(void *list);
 void port_layer_end(void);
@@ -218,6 +218,43 @@ enum { PORT_MODEL_W = 192, PORT_MODEL_H = 224 };
 int port_model_show(int character, int variant, int weapon, int x, int y, int w, int h, int brightness);
 /* Which step of its animation it shows, for tests. */
 int port_model_step(void);
+
+/* Smoother battles: a picture between each two of the game's (port/runtime/smooth.c, port_smooth.h). Before each model that the
+ * battle draws, port_smooth_model gets its joints, which it changes when the model is to be drawn again for the picture
+ * between, into the table and the memory that again says. port_smooth_model_done puts them back, and
+ * port_smooth_model_drawn hears where the game's own packets are. port_smooth_shadow hears the same of a fighter's shadow, and
+ * where the fighter is. While port_smooth_catches is set, port_smooth_catch hears of each point or three that the GTE has put on
+ * the screen. func_800C675C calls port_smooth_picture when a picture's list has been drawn, with the corner of its drawing area
+ * in the video memory, its drawing offset, and the camera of the next one, and func_800D0608 port_smooth_flipped when it shows a picture, for so
+ * many vblanks. port_smooth_over gets the list that the battle draws over its picture at each vblank, and port_smooth_timed whether that has a
+ * move that is timed, or the pause. port_smooth_vsync draws the picture between when its time has come, into the fourth layer, and
+ * port_smooth_shows says whether that belongs on the screen now. */
+typedef struct {
+    const void *skeleton, *parts;
+    void *joints; /* a MATRIX every stride bytes */
+    int stride, count;
+    int entry; /* of the picture's ordering table */
+} PortSmoothCall;
+typedef struct {
+    int index, catches;
+    unsigned int began; /* when, in microseconds */
+    void *ot;
+    void *packets, *end;
+} PortSmoothAgain;
+enum { PORT_BETWEEN_W = 320, PORT_BETWEEN_H = 216 };
+extern int port_smooth_on, port_smooth_catches;
+int port_smooth_model(const PortSmoothCall *call, PortSmoothAgain *again);
+void port_smooth_model_done(const PortSmoothCall *call, const PortSmoothAgain *again, void *end);
+void port_smooth_model_drawn(const PortSmoothAgain *again, const void *from, const void *to);
+int port_smooth_shadow_begin(void);
+void port_smooth_shadow(int fighter, const int *at, const void *from, const void *to, int catches);
+void port_smooth_catch(int points);
+void port_smooth_picture(const void *table, const short *corner, const short *offset, const void *view);
+void port_smooth_flipped(int vblanks);
+void port_smooth_over(const void *table, int x, int y);
+void port_smooth_timed(int on);
+void port_smooth_vsync(void);
+int port_smooth_shows(void);
 
 /* The room's map on the lower screen (port_field_map.h, touch.c). The field's loop calls the first once for each
  * picture, with whether the player can walk, and whether there is no room to show, as in a movie. It returns 1 when

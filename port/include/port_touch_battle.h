@@ -759,6 +759,7 @@ void port_battle_drawn(void) {
         *port_battle_taken[i].at = port_battle_taken[i].tag;
     }
     port_battle_ntaken = 0;
+    port_smooth_timed(port_battle_ranges[6].from != port_battle_ranges[6].to || port_battle_ranges[8].from != port_battle_ranges[8].to);
     for (i = 0; i < PORT_BATTLE_ALL; i++) {
         port_battle_ranges[i].from = port_battle_ranges[i].to = NULL;
     }
