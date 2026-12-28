@@ -15,6 +15,7 @@ PHOENIX_DOWN = 7
 STONE, SOFTENERS = 4, (12, 16, 17)  # in the status, and Soft, Remedy and Remedy+
 CURES = [(1, 200), (2, 400), (3, 1000), (4, 2000), (5, 9999), (9, 9999)]  # Potion to X-Potion and Elixir, by number, and HP
 STRENGTH = 0x8007901C + 0x18  # g_magicJunctionData[].statJunction[1], 60 bytes for each spell: how strong it makes an attack
+CRISIS = 0.25  # of all HP, below which the game gives limit breaks
 WEAK = 0.55  # of all HP, below which somebody is healed
 UNUSABLE = 2  # in the last byte of an argument
 
@@ -23,6 +24,7 @@ class Fighter(by_touch.Battle):
     def __init__(self, game, stop, draws=0):
         super().__init__(game, stop, photos=False)
         self.draws, self.drawn, self.wish = draws, 0, None
+        self.rolls = 0  # for a limit break
         self.spells, self.row_drawn = {}, None  # the spell in each row of the enemy's, as far as drawn
 
     # The windows are the same, but the hand goes there
@@ -161,9 +163,11 @@ class Fighter(by_touch.Battle):
         return {stock[i] for i in range(0, 160, 5) if stock[i] and not stock[i + 4] & UNUSABLE}
 
     def plan(self, limit):
-        hp, items = self.hp(), self.items()
+        hp, items, who = self.hp(), self.items(), self.who()
         there = [i for i in range(3) if hp[i]]
         down = [i for i in there if hp[i][0] <= 0]
+        if limit and len(down) < 2:
+            return "limit"
         if down and PHOENIX_DOWN in items:
             self.wish = PHOENIX_DOWN, down[0]
             return "item"
@@ -174,7 +178,12 @@ class Fighter(by_touch.Battle):
         if stone and softeners:
             self.wish = softeners[0], stone[0]
             return "item"
-        weak = sorted((hp[i][0] / hp[i][1], i) for i in there if hp[i][0] > 0 and i not in stone)
+        # Who is hurt this much can have a limit break, worth many attacks. Each time the turn goes round the game rolls for it again.
+        if hp[who] and hp[who][0] < CRISIS * hp[who][1] and self.rolls < 12:
+            self.rolls += 1
+            return "wait"
+        self.rolls = 0
+        weak = sorted((hp[i][0] / hp[i][1], i) for i in there if hp[i][0] >= CRISIS * hp[i][1] and i not in stone)
         cures = [(item, much) for item, much in CURES if item in items]
         if weak and weak[0][0] < WEAK and cures:
             now, most = hp[weak[0][1]]
@@ -182,9 +191,9 @@ class Fighter(by_touch.Battle):
             self.wish = enough[0][0], weak[0][1]
             return "item"
         if self.drawn < self.draws and any(self.can_draw(i) for i in there if i not in down + stone):
-            if self.can_draw(self.who()):
+            if self.can_draw(who):
                 return "draw"
-            if len([hp for hp in self.enemies() if hp > 0]) == 1:
+            if len([left for left in self.enemies() if left > 0]) == 1:
                 return "wait"  # or there would be nobody left to draw from
         return "gf"
 
