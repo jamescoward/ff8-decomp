@@ -20,6 +20,8 @@ extern s16 D_801DAC78;
 
 extern u8 *D_801DE428[];
 
+extern s32 D_801DE448;
+
 extern s16 D_801DAC1C;
 
 extern s16 D_801DE3F4;
@@ -174,7 +176,15 @@ s32 func_801A964C(EffectEntity *entity);
 
 s32 func_801A5424(EffectEntity *arg0);
 
-s32 func_801A9FC8(u8 arg0);
+u8 *func_801A99B4(s32 arg0);
+
+void func_801A9B40(s32 arg0);
+
+void func_801A9DB4(s32 arg0);
+
+void func_801A9F4C(s32 arg0);
+
+static u8 func_801A9FC8(u8 arg0);
 
 static u8 *func_801AA0F4(u8 arg0, u8 arg1);
 
@@ -897,7 +907,7 @@ static s32 func_801A6A54(EffectEntity *entity) {
 
 void func_801A6B00(EffectEntity *entity) {
     D_801DE3F4 = 0;
-    entity->unk06A = func_801A9FC8(entity->unk02D) & 0xFF;
+    entity->unk06A = func_801A9FC8(entity->unk02D);
     entity->pc++;
 }
 
@@ -1234,7 +1244,17 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A9DB4);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A9F4C);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A9FC8);
+static u8 func_801A9FC8(u8 arg0) {
+    u8 *text;
+
+    D_801DE448 = 0;
+    text = func_801A99B4(arg0);
+    D_801DE428[D_801DE448++] = text;
+    func_801A9B40(arg0);
+    func_801A9DB4(arg0);
+    func_801A9F4C(arg0);
+    return D_801DE448;
+}
 
 static u8 *func_801AA040(s32 arg0) {
     u16 *p = D_801D7068; // The local pointer orders the table load before the index mask for the match.
