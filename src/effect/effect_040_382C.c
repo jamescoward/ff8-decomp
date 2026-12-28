@@ -20,6 +20,8 @@ extern s16 D_801DAC1C;
 
 extern s16 D_801DE3F4;
 
+extern BattleSpriteAnim D_801ACD0C;
+
 void func_801A3E0C(EffectEntity *entity);
 
 void func_801A485C(EffectEntity *arg0);
@@ -150,7 +152,14 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A3A50);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A3A94);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A3C60);
+void func_801A3C60(EffectEntity *entity) {
+    entity->pos.vx = 400;
+    entity->pos.vy = 192;
+    entity->pos.vz = 2304;
+    entity->unk04C = &D_801ACD0C;
+    entity->unk052 = 31;
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A3C9C);
 
