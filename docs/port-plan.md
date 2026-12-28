@@ -706,6 +706,10 @@ the ones the story needs in the summary.
    light lie over each other, and each layer can come out a step too bright while their colour is just under 128, for some pictures.
    Two other ways to round, tried in a simulation, were no better overall. Only the film in rooms 359 and 487 on disc 3 reads
    back again and again, in every other picture, and has 44 of its 67 ms left.
+   They ran once more with all the extras on, for the room's map on the lower screen. It takes 2 ms a picture at most. The maps were looked
+   at, one picture each, and none is broken. A fixture's party has the wrong highest HP there, since nothing works it out again after the
+   fixture has changed the party. The game does that itself.
+   The battle model above the status menu takes about 4 ms a picture of 17, and 8 while it is turned.
    The world map in the mobile Garden, on a chocobo and in the Ragnarok (`vehicle=` 48, 49 and 50) was timed for the first time, with disc 3 and
    from 19 entrances each. The first two keep 30 pictures a second, with at most 21.5 ms over five seconds. In the Ragnarok the game asks for 20
    itself, and takes at most 27 of the 50 ms it then has. What differs from the software renderer is what turns by itself, such as the Garden's
