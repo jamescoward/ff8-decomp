@@ -138,6 +138,8 @@ static void func_801A89CC(EffectEntity *arg0);
 
 void func_801A87F4(EffectEntity *entity);
 
+void func_801A7DDC(void);
+
 void func_801A76A0(EffectEntity *entity);
 
 void func_801A5FB4(EffectEntity *arg0);
@@ -1673,7 +1675,15 @@ void func_801A8A38(EffectEntity *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A8A8C);
+void func_801A8A8C(EffectEntity *arg0) {
+    func_801A7DDC();
+    closeDialogInstant(2);
+    setDialogMessage(2, NULL);
+    closeDialogInstant(0);
+    setDialogMessage(0, NULL);
+    arg0->flags |= EFFECT_FLAG_STOP;
+    arg0->pc++;
+}
 
 void func_801A8AF4(EffectEntity *arg0) {
 }
