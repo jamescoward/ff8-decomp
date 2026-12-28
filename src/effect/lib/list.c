@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect.h"
 #include "effect/lib/common.h"
+#include "effect/lib/aim.h"
 #include "effect/lib/pose.h"
 #include "effect/lib/emitteralloc.h"
 #include "effect/lib/draw.h"
@@ -84,6 +85,10 @@ void effectEmitterSetup(EffectEmitter *emitter) {
     EffectPoseStep *step = g_effectDrawList->sources[emitter->unk06A];
     EffectParticle *owner = emitter->owner;
     s32 angle;
+#if EFFECT_EMITTER_AIM
+    SVECTOR up;
+    SVECTOR dir;
+#endif
 
     emitter->kind = step->unk011;
     switch (step->unk01C) {
@@ -99,6 +104,17 @@ void effectEmitterSetup(EffectEmitter *emitter) {
             effectMatrixRotY(&emitter->mtx, angle);
         }
         break;
+#if EFFECT_EMITTER_AIM
+    case 2:
+        up.vx = 0;
+        up.vy = ONE;
+        up.vz = 0;
+        dir.vx = (g_effectDrawList->strands[2][emitter->unk06B].vx - g_effectDrawList->trail[4].vx) / 0x10000;
+        dir.vy = (g_effectDrawList->strands[2][emitter->unk06B].vy - g_effectDrawList->trail[4].vy) / 0x10000;
+        dir.vz = (g_effectDrawList->strands[2][emitter->unk06B].vz - g_effectDrawList->trail[4].vz) / 0x10000;
+        effectMatrixAim(&emitter->mtx, &dir, &up);
+        break;
+#else
     case 2:
         effectMatrixIdentity(&emitter->mtx);
         angle = ratan2(
@@ -108,6 +124,7 @@ void effectEmitterSetup(EffectEmitter *emitter) {
             effectMatrixRotY(&emitter->mtx, angle);
         }
         break;
+#endif
     case 3:
         emitter->mtx = owner->orient;
         break;
