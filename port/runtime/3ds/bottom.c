@@ -185,7 +185,10 @@ void plat_bottom_changed(void) {
 }
 
 int plat_layer_begin(int layer, const void *from, const void *to) {
-    return log_pixels ? Psyz_3dsBeginLayer(layer, from, to) : -1;
+    if (!log_pixels) {
+        return -1;
+    }
+    return layer == PORT_LAYER_BETWEEN ? Psyz_3dsBeginLayerOnce(layer) : Psyz_3dsBeginLayer(layer, from, to);
 }
 
 void plat_layer_end(void) {
@@ -202,6 +205,23 @@ int plat_layer_there(void) {
 
 unsigned char *plat_lower_picture(void) {
     return NULL; /* it is on the screen */
+}
+
+/* The picture between two of a battle's is in a layer. */
+void ctr_bottom_between(void) {
+    if (log_pixels) {
+        Psyz_3dsShowLayerInstead(port_smooth_shows() ? PORT_LAYER_BETWEEN : -1);
+    }
+}
+
+int plat_between_x(void) {
+    return 0;
+}
+
+unsigned char *plat_between_picture(int *w, int *h) {
+    (void)w;
+    (void)h;
+    return NULL; /* and this */
 }
 
 unsigned char *plat_upper_picture(void) {

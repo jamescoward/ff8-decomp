@@ -370,6 +370,10 @@ int plat_layer_there(void);
 /* What the lower screen shows, 3 bytes for each pixel, for tests, or NULL. The host has no such screen and draws it for
  * this only, from the first call on. The caller frees it. */
 unsigned char *plat_lower_picture(void);
+/* The same for the picture between two of a battle's (smooth.c), and its size. The second is what a drawing area in that layer
+ * has to be moved by. */
+unsigned char *plat_between_picture(int *w, int *h);
+int plat_between_x(void);
 void plat_lower_always(void);
 /* Another picture of a menu begins (port_upper_show, port_mem.h). */
 void port_upper_frame(void);

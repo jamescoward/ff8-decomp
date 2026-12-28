@@ -764,7 +764,8 @@ What each function of the game that this hooks into does, from its code, to be c
 What the port adds to the game can be switched off, on a second page of the game's own Config menu. L and R turn to it, or the two
 arrows beside Back, and L1 and R1 at the end of the help line show that it's there. In its first line, Original switches everything off, and
 Enhanced switches on what we suggest. Neither is lit when the switches below say something else. There is a switch each for
-autosaves, the map of a room and of the world, a room's exits on it, sorted spells in the junction menu, the report on the SeeD exam, and junction sets. With Original the lower screen shows only the game's own menus and windows.
+autosaves, the map of a room and of the world, a room's exits on it, sorted spells in the junction menu, the report on the SeeD exam, junction sets
+and smooth battles. With Original the lower screen shows only the game's own menus and windows.
 
 Touch itself, and which screen something is on, have no switch. What is only there so that the owner can choose between two ways
 is in the start menu.
@@ -787,6 +788,47 @@ is in the start menu.
 python3 port/tools/play.py --disc DISC.cue port/scenarios/new_game_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/extras_touch.route
 ```
+
+### Smoother battles
+
+A battle draws 15 pictures a second, as on the PS1. The port draws one more between each two of them, so that the camera and all
+that is solid moves 30 times a second (`port/runtime/smooth.c`). The game itself keeps its pace, and doesn't know: its own pictures and its
+memory are the same with and without this. It is an extra with a switch, and Original leaves it out.
+
+- **Nothing is shown later.** The battle shows a picture only when the next one has been drawn. So both neighbours are there in time, and the
+  picture between gets the last two of the four vblanks.
+- **The stage, the fighters, their weapons and the models of effects** all go through the game's `func_800BB1B4`, which has a matrix for each
+  joint. It is called a second time, with matrices half-way between the two pictures and seen by a camera half-way between, and its packets go to
+  memory of the port's own (`port/include/port_smooth.h`).
+- **The rest**, such as spells, puffs, numbers and shadows, comes out of the game's own list and still changes 15 times a second, but goes
+  with the camera: the GTE tells how far away each point is that it puts on the screen, so the camera between can see it too. A shadow also goes
+  with its fighter. Some effects fly along with the camera, like Ifrit's fire. The points of two pictures show which it is.
+- **What isn't blended:** the picture before a cut of the camera, a fighter who jumps to another place, and one of many equal puffs that has no
+  near neighbour in the last picture.
+- **When there is no picture between,** the game's own stays for all four vblanks: at a cut, while a timed move or the pause is on the screen, when a
+  picture uses itself as a texture (the fade at a battle's start, the mirror on stage 30) and when the game is behind. After a picture that came
+  too late, the next eight go without.
+- It needs the windows on the lower screen. With `--one-screen` there is none of this.
+
+The log says every 150 pictures how many there were between and why others had none. `smooth_check.py` plays fights with and without it. It
+fails when one of the game's own pictures or its memory differs, and puts the oddest pictures between in one image, for a person to look at:
+
+```
+python3 port/tools/smooth_check.py --disc DISC.cue port/scenarios/battle_touch.txt
+python3 port/tools/smooth_check.py --disc DISC.cue --effects 10,28,142-143
+```
+
+In Azahar a picture's work went from 27 to 51 of its 67 ms in the heaviest fight tried (the robot of Dollet, battle 9), and to 37 in an ordinary
+one. The console took about half of what Azahar says for battles before. It hasn't been tried there yet.
+
+What each function of the game that this hooks into does, from its code, to be checked in the running game:
+
+| Function | What it does |
+|---|---|
+| `func_800BB1B4` (battle) | Draws a model: puts the points of each part on the screen with the matrix of their joint, and adds the polygons to the ordering table |
+| `func_800BC060` (battle) | Draws a fighter's shadow |
+| `func_800C675C` (battle) | Ends a picture: waits until the last one is shown, and has the GPU draw the new list |
+| `func_800D0608` (battle) | At each vblank: shows the next picture when the one before has been there for long enough |
 
 ### Autosaves
 

@@ -382,7 +382,7 @@ src/battle_results/update.c | #include "battle_results/update.h"\n | #include "b
 # func_800CF630 draws the two hands and the windows into a list of its own, over the picture of the fight.
 src/battle/bc_object16.c |             rec = &spad->unk48[i];\n            if (rec->unk10.bytes.unk2 != 0) {\n                flags = rec->unk10.word;\n |             rec = &spad->unk48[i];\n            port_battle_hand(i, prim);\n            if (rec->unk10.bytes.unk2 != 0) {\n                flags = rec->unk10.word;\n | 1
 src/battle/bc_object16.c |     if (spad->unk21 != 0) {\n        move = (DR_MOVE *)prim;\n        srcX = 0;\n |     port_battle_hand(2, prim);\n    if (spad->unk21 != 0) {\n        move = (DR_MOVE *)prim;\n        srcX = 0;\n | 1
-src/battle/bc_object16.c |     ContinueDraw(ot, cont);\n |     port_battle_layers(ot);\n    ContinueDraw(ot, cont);\n    port_battle_drawn();\n | 1
+src/battle/bc_object16.c |     ContinueDraw(ot, cont);\n |     port_battle_layers(ot);\n    port_smooth_over(ot, baseX, baseY);\n    ContinueDraw(ot, cont);\n    port_battle_drawn();\n | 1
 # func_800D0760 puts a hand somewhere. func_800DB280 has it point at a target in the fight.
 src/battle/bc_object17.c |     if (arg3 & FUNC_800D0760_FLAG_2) {\n        if (arg2 != 0) {\n |     port_battle_hand_put((arg3 & FUNC_800D0760_FLAG_2) == 0);\n    if (arg3 & FUNC_800D0760_FLAG_2) {\n        if (arg2 != 0) {\n | 1
 src/battle/bc_object20.c | func_800D0760(label->unk04, label->unk06, toggle05, label->unk0C); | port_battle_hand_scene();\n                            func_800D0760(label->unk04, label->unk06, toggle05, label->unk0C); | 2
@@ -460,3 +460,10 @@ src/effect/effect_145.c | gte_lddp(&pos.pad); | gte_lddp(-418); | 1
 # waits for that count for ever. The fanfare after a battle is short and is faded out over 60 steps when the room has no music
 # of its own. In the port the next room is there before the fade is over, so the missile base's yard (room 776) never got past its film.
 src/snd_track.c | g_sndSeqState->unk5E = 0;\n            g_sndSeqState->unk00 = 0; | g_sndSeqState->unk5E = 0;\n            g_sndSeqState->unk58 = 0;\n            g_sndSeqState->unk00 = 0; | 1
+
+# A picture between each two of the battle's (port/include/port_smooth.h, port/runtime/smooth.c): the functions that draw every
+# model and a fighter's shadow, the end of a picture, and when one is shown.
+src/battle/bc_object11.c | s32 func_800BB1B4(struct EffectMesh *arg0, func_800BB1B4_arg1 *arg1, u32 *arg2, s32 arg3, s32 arg4) {\n | #include "port_smooth.h"\n\ns32 port_model_draw(struct EffectMesh *arg0, func_800BB1B4_arg1 *arg1, u32 *arg2, s32 arg3, s32 arg4) {\n | 1
+src/battle/bc_object11.c | s32 func_800BC060(BattleEffectSlot *slot, u32 *buf, s32 mode, s32 head) {\n | s32 port_shadow_draw(BattleEffectSlot *slot, u32 *buf, s32 mode, s32 head) {\n | 1
+src/battle/bc_object14.c |         D_800FA504[0] = 0;\n    }\n    D_800E3F78 ^= 1;\n |         D_800FA504[0] = 0;\n        port_smooth_picture(D_800F1BE8[D_800E3F78].unk0000, &D_800FA508[D_800E3F78 ^ 1].clip.x, D_800FA508[D_800E3F78 ^ 1].ofs, &D_800F02C8);\n    }\n    D_800E3F78 ^= 1;\n | 1
+src/battle/bc_object17.c |             PutDispEnv(func_800CF3FC());\n |             PutDispEnv(func_800CF3FC());\n            port_smooth_flipped(D_800FB440);\n | 1
