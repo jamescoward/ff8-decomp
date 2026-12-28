@@ -24,6 +24,7 @@ is a plan of work for this repository. The file stands on its own, so it can mov
 | [Luminayr's fork of it](https://github.com/Luminayr/final-fantasy-x-decomp) | The same | Not looked at again. The main project is now further than the fork was reported to be |
 | [ps2-native-recomp](https://github.com/exoteric33/ps2-native-recomp) | Turns a PS2 disc into a PC program automatically | Checked: MIT. Its README lists the Japanese International version as playing well, a third of the way in |
 | [Squall1904/ffx-recomp](https://github.com/Squall1904/ffx-recomp) | PAL version of FFX built on that engine | Checked at `218d562`: Windows, or Linux through Proton |
+| [ps2-port-engine](https://github.com/danielgomesvieira2000/ps2-port-engine) | Tools and a host for PC ports of PS2 games | Checked at `70c5413`: MIT. See below. It doesn't mention FFX |
 
 FFX Recomp's licence allows reading and private use, but not publishing changed versions or a project made from
 parts of it outside its own GitHub forks. Any tool of ours should start from the MIT engine instead.
@@ -45,6 +46,22 @@ takes the PAL disc and Docker.
 
 So the decompilation is no longer in the way. The renderer is the project, and the graphics test below is still the
 first step. The code can now also be read to see what each scene draws and how, beside the captured frames.
+
+### ps2-port-engine
+
+Its docs and tools were read on 28 December 2026, at `70c5413`. Nothing was run. It makes PC ports, first of Burnout 3, and draws with Vulkan
+or Direct3D 11, so its renderer is no use on a 3DS. These parts are:
+
+- **What costs.** In the game they measured, it was running the PS2's vector unit programs on the CPU, not the drawing
+  (`docs/NATIVE_RENDERER.md`). Their answer is a native version of each program on the graphics chip, known by the hash of its code, with
+  the game's own data going in. FFX has a fixed set of these programs, so the same should work.
+- **Working those programs out.** `tools/vutrans` runs one symbolically, finds what it does to each vertex, writes that as a shader and
+  checks it bit for bit against the original (`docs/VU_TRANSLATOR.md`). Programs that clip, and skinning, are still done by hand there. Its
+  shaders are GLSL, and the 3DS's vertex shaders have far less room and precision, so its output is a description to work from.
+- **Recording a scene** and playing it back with timings (`--gs-replay` in `docs/PORTING.md`), for steps 1 and 2 of the graphics test.
+- **Counting what each program costs**, so that the most expensive is done first.
+
+`docs/RENDERER_ROADMAP.md` compares three other ports of PS2 games. Two of them are GPL and AGPL: ideas only.
 
 ## FFX next to FF8
 
