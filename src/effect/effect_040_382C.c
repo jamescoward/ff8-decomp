@@ -153,6 +153,50 @@ typedef struct {
     /* 0x66 */ s16 unk066;
 } func_801A4630_arg0;
 
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ SVECTOR unk18;
+    /** 0x20 */ SVECTOR unk20;
+    /** 0x28 */ SVECTOR unk28;
+    /** 0x30 */ s16 unk30;
+    /** 0x32 */ s16 unk32;
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+    /** 0x3C */ s16 unk3C;
+    /** 0x3E */ s16 unk3E;
+    /** 0x40 */ s16 unk40;
+    /** 0x42 */ s16 unk42;
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+    /** 0x48 */ s16 unk48;
+    /** 0x4A */ s16 unk4A;
+    /** 0x4C */ s16 unk4C;
+} D_801AA320_Struct;
+
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ s16 unkA;
+    /* 0x0C */ u8 padC;
+    /* 0x0D */ u8 unkD;
+    /* 0x0E */ u8 unkE;
+    /* 0x0F */ u8 padF;
+} D_801D62B8_Struct;
+
+extern D_801AA320_Struct *D_801AA320;
+extern D_801D62B8_Struct D_801D62B8[];
+
+s16 func_801A3940(u8 arg0);
+
+static D_801D62B8_Struct *func_801A3A50(EffectEntity *entity);
+
 static void func_801A382C(EffectEntity *entity) {
     entity->unk050++;
     if (entity->unk052 < entity->unk050) {
@@ -164,7 +208,12 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A385C);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A3940);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A3A50);
+static D_801D62B8_Struct *func_801A3A50(EffectEntity *entity) {
+    s16 value = func_801A3940(entity->unk02D);
+
+    D_801AA320->unk4C = value;
+    return &D_801D62B8[value];
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A3A94);
 
