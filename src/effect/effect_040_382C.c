@@ -1024,7 +1024,14 @@ static s32 func_801A8AFC(EffectEntity *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A8BB4);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A8C6C);
+void func_801A8C6C(EffectEntity *arg0) {
+    arg0->unk066--;
+    if (arg0->unk066 < 0) {
+        effectSpawnTask(&D_801DB868, func_801A6698, 0x78, arg0);
+        arg0->unk066 = 0x10;
+        arg0->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A8CD8);
 
