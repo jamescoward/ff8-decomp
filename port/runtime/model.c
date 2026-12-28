@@ -7,7 +7,7 @@
  *
  * What is done as in the battle's code, by its functions in src/battle/: which files these are (func_800B9BF8, func_800B9F34,
  * func_800BA2D0 and func_800BA640), the steps of an animation (func_800BCA3C), the bones (func_800BC420), and the polygons with
- * their order (func_800BB3F8). Corners have fractions of a pixel here, so that a model that is turned slowly doesn't shake.
+ * their order (func_800BB3F8). Corners have fractions of a pixel here, so that a model that moves slowly doesn't shake.
  *
  * That a menu shows the battle's model with its weapon, read by the port itself and on the disc's worker, is after ff9-3ds's
  * port/game/model_view.c (https://github.com/maurizi/ff9-3ds, commit c7566b9). FF8's files are others, so none of its code is here.
@@ -183,6 +183,7 @@ static struct {
     Mesh meshes[2];
     int mesh_count, skeleton_count;
     int brightness;
+    int framed; /* the camera is where it stays */
 } model = {.character = -1};
 
 /* --- its animation --------------------------------------------------------------------------------- */
@@ -388,11 +389,13 @@ static void draw_triangle(const Corner *a, const Corner *b, const Corner *c, con
 #define BELOW 12.0f  /* so many pixels above the picture's lower edge */
 #define EDGE 6.0f
 
-typedef struct {
+#define ANGLE 350 /* they all stand turned so far, where the person and every weapon show well */
+
+static struct {
     float turned[3][3];
-    float middle, far;     /* how high the camera is, and how far away */
+    float middle, far; /* how high the camera is, and how far away */
     float centre_x, centre_y;
-} View;
+} view;
 
 static struct {
     Point points[POINTS];
@@ -407,7 +410,7 @@ static struct {
 #define ORDERS 1024
 static short orders[ORDERS]; /* the battle's ordering table: the last polygon with each depth, which is drawn first */
 
-static int place_points(const Mesh *m, const View *view, int first, uint32_t *polygons_at) {
+static int place_points(const Mesh *m, int first, uint32_t *polygons_at) {
     const unsigned char *data = m->file->data;
     const uint32_t size = m->file->size;
     uint32_t at = m->at + 2;
@@ -425,12 +428,12 @@ static int place_points(const Mesh *m, const View *view, int first, uint32_t *po
         if (bone < 0 || bone >= s->count || count < 0 || count > POINTS - points || at + 6 * (uint32_t)count > size) {
             return -1;
         }
-        multiply(whole, view->turned, s->pose[bone].m);
+        multiply(whole, view.turned, s->pose[bone].m);
         for (j = 0; j < 3; j++) {
             const float *p = s->pose[bone].t;
-            t[j] = view->turned[j][0] * p[0] + view->turned[j][1] * (p[1] - view->middle) + view->turned[j][2] * p[2];
+            t[j] = view.turned[j][0] * p[0] + view.turned[j][1] * (p[1] - view.middle) + view.turned[j][2] * p[2];
         }
-        t[2] += view->far;
+        t[2] += view.far;
         for (i = 0; i < count; i++, points++, at += 6) {
             float in[3], out[3];
             for (k = 0; k < 3; k++) {
@@ -442,8 +445,8 @@ static int place_points(const Mesh *m, const View *view, int first, uint32_t *po
             if (out[2] < 1.0f) {
                 out[2] = 1.0f;
             }
-            drawing.points[points].x = view->centre_x + out[0] * CAMERA_H / out[2];
-            drawing.points[points].y = view->centre_y + out[1] * CAMERA_H / out[2];
+            drawing.points[points].x = view.centre_x + out[0] * CAMERA_H / out[2];
+            drawing.points[points].y = view.centre_y + out[1] * CAMERA_H / out[2];
             drawing.points[points].depth = out[2];
         }
     }
@@ -522,78 +525,66 @@ static void draw_polygon(int number) {
     }
 }
 
-/* How far the model ever reaches in its animation: the point furthest to each side, all the way around, and the highest one, not turned,
- * from the middle of the floor. */
-#define SIDES 16
-static float reach[SIDES + 1][3];
+/* The camera stands still while a model is there, where all of its animation is in the picture. So before a model is shown it goes through
+ * its steps once, and these are the points that ever get furthest to the left, the right, up and down, from the middle of the floor. */
+enum { TO_LEFT, TO_RIGHT, UP, DOWN, WAYS };
+static struct {
+    float x, y, z, far;
+} reach[WAYS];
 
-static void measure_step(float *furthest) {
-    static const int16_t straight[3];
-    static float along[SIDES][2];
-    View view;
-    int i, j, points = 0;
+static void measure_step(void) {
     uint32_t polygons;
-    if (along[0][0] == 0) {
-        for (i = 0; i < SIDES; i++) {
-            along[i][0] = cosf((float)i * 6.2831853f / SIDES);
-            along[i][1] = sinf((float)i * 6.2831853f / SIDES);
-        }
-    }
-    turn_matrix(view.turned, straight);
-    view.middle = FLOOR;
-    view.centre_x = view.centre_y = 0;
-    view.far = 0x10000;
+    int i, j, points = 0;
     for (i = 0; i < model.mesh_count && points >= 0; i++) {
         const int first = points;
-        points = place_points(&model.meshes[i], &view, points, &polygons);
+        points = place_points(&model.meshes[i], points, &polygons);
         for (j = first; j < points; j++) {
             const Point *p = &drawing.points[j];
-            const float x = p->x * p->depth / CAMERA_H, y = p->y * p->depth / CAMERA_H, z = p->depth - view.far;
-            int side;
-            for (side = 0; side <= SIDES; side++) {
-                const float far = side < SIDES ? x * along[side][0] + z * along[side][1] : -y;
-                if (far > furthest[side]) {
-                    furthest[side] = far;
-                    reach[side][0] = x;
-                    reach[side][1] = y;
-                    reach[side][2] = z;
+            const float far[WAYS] = {-p->x, p->x, -p->y, p->y};
+            int way;
+            for (way = 0; way < WAYS; way++) {
+                if (far[way] > reach[way].far) {
+                    reach[way].far = far[way];
+                    reach[way].x = p->x * p->depth / CAMERA_H;
+                    reach[way].y = p->y * p->depth / CAMERA_H;
+                    reach[way].z = p->depth - view.far;
                 }
             }
         }
     }
 }
 
-/* The camera goes a little to the side, or away, when a weapon or a veil would not be in the picture. That depends on how the model is turned,
- * and not on the step of its animation, or the picture would shake. */
-static void look_at_model(View *view, int w, int h) {
-    const float room = (float)w - 2 * EDGE, above = (float)h - BELOW - EDGE;
-    float left = 0, right = 0, top, more;
-    int i, again;
-    view->far = CAMERA_H * TALL / (float)h;
-    for (again = 0; again < 3; again++) {
-        left = right = top = 0;
-        for (i = 0; i <= SIDES; i++) {
-            const float *p = reach[i], z = view->turned[2][0] * p[0] + view->turned[2][2] * p[2];
-            const float x = (view->turned[0][0] * p[0] + view->turned[0][2] * p[2]) * CAMERA_H / (view->far + z);
-            const float y = p[1] * CAMERA_H / (view->far + z);
-            top = y < top ? y : top;
-            left = x < left ? x : left;
-            right = x > right ? x : right;
+/* So far away that somebody tall fills the picture, until the model has been measured. */
+static void begin_measuring(int h) {
+    static const int16_t angle[3] = {0, ANGLE, 0};
+    port_zero(reach, sizeof reach);
+    turn_matrix(view.turned, angle);
+    view.middle = FLOOR; /* the camera is as high as that, but looks straight ahead */
+    view.far = CAMERA_H * TALL / (float)h;
+    view.centre_x = view.centre_y = 0;
+}
+
+/* The person with the weapon is in the middle and stands on the floor. The camera goes further away when a long weapon or a veil would not be
+ * in the picture. */
+static void frame_model(int w, int h) {
+    const float room = (float)w - 2 * EDGE, above = (float)h - 2 * EDGE;
+    float edge[WAYS], wide, tall, more;
+    int way, again;
+    for (again = 0; again < 4; again++) {
+        for (way = 0; way < WAYS; way++) {
+            edge[way] = (way < UP ? reach[way].x : reach[way].y) * CAMERA_H / (view.far + reach[way].z);
         }
-        more = (right - left) / room > -top / above ? (right - left) / room : -top / above;
+        edge[DOWN] = edge[DOWN] > BELOW - EDGE ? edge[DOWN] : BELOW - EDGE;
+        wide = (edge[TO_RIGHT] - edge[TO_LEFT]) / room;
+        tall = (edge[DOWN] - edge[UP]) / above;
+        more = wide > tall ? wide : tall;
         if (more <= 1) {
             break;
         }
-        view->far *= more;
+        view.far *= more;
     }
-    view->middle = FLOOR; /* the camera is as high as that, but looks straight ahead */
-    view->centre_x = (float)w / 2;
-    view->centre_y = (float)h - BELOW;
-    if (view->centre_x + left < EDGE) {
-        view->centre_x = EDGE - left;
-    } else if (view->centre_x + right > (float)w - EDGE) {
-        view->centre_x = (float)w - EDGE - right;
-    }
+    view.centre_x = ((float)w - edge[TO_LEFT] - edge[TO_RIGHT]) / 2;
+    view.centre_y = (float)h - EDGE - edge[DOWN];
 }
 
 /* The part of a picture w by h that all the points are in. */
@@ -618,16 +609,12 @@ static void find_canvas(int w, int h, int points) {
 }
 
 /* Returns 0 when nothing is in the picture. */
-static int draw_model(unsigned short *pixels, int w, int h, int turned) {
-    const int16_t angle[3] = {0, (int16_t)turned, 0};
+static int draw_model(unsigned short *pixels, int w, int h) {
     uint32_t polygons_at[sizeof model.meshes / sizeof *model.meshes];
     int first[sizeof model.meshes / sizeof *model.meshes + 1] = {0};
-    View view;
     int i, count;
-    turn_matrix(view.turned, angle);
-    look_at_model(&view, w, h);
     for (count = 0; count < model.mesh_count; count++) {
-        first[count + 1] = place_points(&model.meshes[count], &view, first[count], &polygons_at[count]);
+        first[count + 1] = place_points(&model.meshes[count], first[count], &polygons_at[count]);
         if (first[count + 1] < 0) {
             break;
         }
@@ -793,42 +780,33 @@ static void pose_model(void) {
     }
 }
 
-/* Once around for its size, at a few of its steps, and then to where it is to begin. */
-#define MEASURED 5
-static void begin_model(int step) {
-    float furthest[SIDES + 1] = {0};
-    const int apart = model.skeletons[0].steps / MEASURED + 1;
-    port_zero(reach, sizeof reach);
-    do {
+/* Once around for its size, so many steps for each picture, and then to where it is to begin. Returns 1 when the camera has its place. */
+#define MEASURED 8
+static int measure_model(int step, int w, int h) {
+    int i;
+    for (i = 0; i < MEASURED; i++) {
         step_model();
-        if (model.skeletons[0].step % apart == 1 % apart) {
+        pose_model();
+        measure_step();
+        if (model.skeletons[0].step >= model.skeletons[0].steps) {
+            frame_model(w, h);
+            do {
+                step_model();
+            } while (model.skeletons[0].step < step);
             pose_model();
-            measure_step(furthest);
+            return 1;
         }
-    } while (model.skeletons[0].step < model.skeletons[0].steps);
-    do {
-        step_model();
-    } while (model.skeletons[0].step < step);
-    pose_model();
+    }
+    return 0;
 }
 
 #define STEP_VBLANKS 4 /* a battle shows 15 pictures a second */
-#define START_ANGLE 350 /* from here every weapon shows well */
 
-static int turned = START_ANGLE, turned_drawn;
 static unsigned int stepped_at, asked_at;
 static int step_kept; /* where the animation was with the weapon before */
 
-void port_model_turn(int by) {
-    turned = (turned + by) & 0xFFF;
-}
-
-int port_model_turned(void) {
-    return turned;
-}
-
 int port_model_step(void) {
-    return model.whole > 0 ? model.skeletons[0].step : 0;
+    return model.framed ? model.skeletons[0].step : 0;
 }
 
 static int shown, shown_age; /* the picture is there, and nobody has asked for it for so many pictures */
@@ -847,29 +825,34 @@ int port_model_show(int character, int variant, int weapon, int x, int y, int w,
     shown_age = 0;
     if (character != model.character || variant != model.variant || weapon != model.weapon) {
         if (character != model.character) { /* another weapon takes the place of the one before once it is read */
-            turned = START_ANGLE;
             shown = step_kept = 0;
             plat_upper_model(0, 0, 0, 0, NULL);
-        } else if (model.whole > 0) {
+        } else if (model.framed) {
             step_kept = model.skeletons[0].step;
         }
         model.character = character;
         model.variant = variant;
         model.weapon = weapon;
-        model.whole = 0;
+        model.whole = model.framed = 0;
         asked_at = now;
     }
     if (model.whole == 0) {
         model.whole = load_model(character, variant, weapon);
         if (model.whole > 0) {
             model.brightness = -1;
-            begin_model(step_kept);
-            stepped_at = now;
-            port_log("model: character %d with weapon %d, %u vblanks after it was asked for\n", character, weapon, now - asked_at);
+            begin_measuring(h);
         } else if (model.whole < 0) {
             port_log("model: character %d has none for weapon %d\n", character, weapon);
         }
-        return model.whole < 0 ? -1 : 0; /* it is drawn for the next picture, which spreads the work */
+        return model.whole < 0 ? -1 : 0; /* the rest is for the next pictures, which spreads the work */
+    }
+    if (model.whole > 0 && !model.framed) {
+        model.framed = measure_model(step_kept, w, h);
+        if (model.framed) {
+            stepped_at = now;
+            port_log("model: character %d with weapon %d, %u vblanks after it was asked for\n", character, weapon, now - asked_at);
+        }
+        return 0;
     }
     if (!pixels) {
         pixels = malloc(PORT_MODEL_W * PORT_MODEL_H * sizeof *pixels);
@@ -889,9 +872,8 @@ int port_model_show(int character, int variant, int weapon, int x, int y, int w,
         pose_model();
         new_picture = 1;
     }
-    if (new_picture || turned != turned_drawn || !shown) {
-        turned_drawn = turned;
-        if (draw_model(pixels, w, h, turned)) {
+    if (new_picture || !shown) {
+        if (draw_model(pixels, w, h)) {
             plat_upper_model(x + canvas_x, y + canvas_y, canvas_w, canvas_h, pixels);
             shown = 1;
         }

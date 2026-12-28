@@ -1,0 +1,89 @@
+# A swipe to the side for the next member or Guardian Force, or the one before, where L and R do that: play.py --scenario
+# port/scenarios/menus.txt port/scenarios/swipe_touch.route, also with --azahar. The status menu's is in status_touch.route.
+wait 60
+tap circle
+wait 150
+# Junction: over the stats, and from the first member back to the last.
+touch 300 18
+wait 100
+touch 100 50
+wait 120
+hand 50 13
+member 0
+touch 200 170 100 170
+wait 60
+member 3
+touch 200 170 100 170
+wait 60
+member 5
+touch 100 170 200 170
+wait 60
+member 3
+touch 100 170 200 170
+wait 60
+touch 100 170 200 170
+wait 60
+member 5
+hand 50 13
+# A short one, one that goes down as well, and one that begins at the buttons do nothing.
+touch 200 170 165 170
+wait 60
+touch 200 100 140 160
+wait 60
+member 5
+# Where L and R do nothing, a swipe doesn't either: among the slots for spells.
+touch 155 19
+wait 60
+touch 135 19
+wait 100
+touch 75 19
+wait 60
+touch 192 19
+wait 60
+hand 40 148
+touch 350 40 250 40
+wait 60
+member 5
+touch back
+wait 60
+touch back
+wait 60
+touch back
+wait 100
+hand 277 12
+# Magic: beside the list the member changes, and over it too, until the hand is in it: then its pages turn.
+touch 300 46
+wait 100
+touch 100 50
+wait 120
+frame swipe-magic
+touch 100 170 40 170
+wait 60
+frame swipe-magic-next
+touch 300 100 360 100
+wait 60
+frame swipe-magic-back
+touch 60 19
+wait 40
+hand 212 67
+touch 300 100 240 100
+wait 60
+frame swipe-magic-page
+touch 100 170 40 170
+wait 60
+frame swipe-magic-list-next
+touch back
+wait 60
+touch back
+wait 100
+# Guardian Forces.
+touch 300 75
+wait 120
+touch 200 170
+wait 100
+frame swipe-gf
+touch 250 150 150 150
+wait 60
+frame swipe-gf-next
+touch back
+wait 120

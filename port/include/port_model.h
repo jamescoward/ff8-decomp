@@ -11,14 +11,12 @@
 
 #include "kernel.h"
 #include "port_map_side.h"
-#include "psxsdk/libetc.h"
 
 #define PORT_MODEL_WINDOW_W 208
 #define PORT_MODEL_WINDOW_X ((PORT_UPPER_W - PORT_MODEL_WINDOW_W) / 2)
 #define PORT_MODEL_NAME_H 25
 #define PORT_MODEL_PICTURE_X (PORT_MODEL_WINDOW_X + (PORT_MODEL_WINDOW_W - PORT_MODEL_W) / 2)
 #define PORT_MODEL_PICTURE_H (PORT_UPPER_H - PORT_MODEL_NAME_H - 2 * PORT_MAP_FRAME)
-#define PORT_MODEL_STEP 0x40 /* so far left and right turn it in a picture: around in a second */
 
 /* There are only words in these, so that all of it can be compared. */
 typedef struct {
@@ -36,12 +34,11 @@ static void port_model_picture(const PortModelShown *s) {
     port_map_flush();
 }
 
-/* Once for each picture of the menu. weapon is one of the game's 33, not of the character's own. turns: neither left and right nor a drag
- * to the side do anything else in the screen now, so they turn the model. */
-static void port_model_draw(s32 who, s32 weapon, s32 brightness, s32 turns) {
+/* Once for each picture of the menu. weapon is one of the game's 33, not of the character's own. */
+static void port_model_draw(s32 who, s32 weapon, s32 brightness) {
     static struct {
         PortModelShown shown;
-        s32 ready, step, turned; /* for tests */
+        s32 ready, step; /* for tests */
     } told;
     PortModelShown now;
     if (!port_upper_shows()) {
@@ -51,15 +48,9 @@ static void port_model_draw(s32 who, s32 weapon, s32 brightness, s32 turns) {
     now.character = g_gameState.chars[who].characterId;
     now.variant = g_gameState.chars[who].modelVariant;
     now.weapon = weapon;
-    if (turns) {
-        const s32 held = g_menuDisplayCfg.inputRaw & (PADLleft | PADLright);
-        port_model_turn(port_touch_drag() * 12);
-        port_model_turn(held == PADLleft ? -PORT_MODEL_STEP : held == PADLright ? PORT_MODEL_STEP : 0);
-    }
     told.ready = port_model_show(now.character, now.variant, g_kernel.weapons[weapon].tier, PORT_MODEL_PICTURE_X, PORT_MODEL_NAME_H + PORT_MAP_FRAME,
                                  PORT_MODEL_W, PORT_MODEL_PICTURE_H, brightness);
     told.step = port_model_step();
-    told.turned = port_model_turned();
     port_upper_tell((const int *)&told, sizeof told / 4);
     if (!port_upper_show()) {
         port_layer_again(PORT_LAYER_UPPER); /* the letters may have changed since the menu was open last */

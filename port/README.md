@@ -394,6 +394,8 @@ dimmed. The logos, Game Over and the screen that asks for a disc are on the uppe
 - Letters are touched in the screen for names, and Back takes one away, as B does. A tap turns a page or a lesson on.
 - Two arrows beside Back press L and R. They show only where the game uses those: for the next member or Guardian Force,
   the pages of a lesson, and the other letters for a name.
+- A swipe to the side brings the next member or Guardian Force too, or the one before, wherever L and R do that: to the left for the next.
+  Over a list that the hand is in, it turns the pages as before.
 - Triple Triad is on the lower screen too, and the chosen card is large on the upper one ("Triple Triad", below).
 - Back, at the foot of the screen, goes back in all of them, as B does. The buttons work as before.
 - Log, small and dark at the right since it's for tests, shows the log and the statistics, and hides them again. The log goes to the SD card all the time.
@@ -420,13 +422,14 @@ should be, or the d-pad is pressed for the screens that move the hand themselves
 Places come from where the game puts the hand and its windows. A screen with something else than rows, such as
 columns or a bar, says so in a patch of its own.
 
-`play.py` has `touch` and `hand` lines for this. Eight routes go through the screens and fail when the hand isn't where it
+`play.py` has `touch` and `hand` lines for this. Nine routes go through the screens and fail when the hand isn't where it
 should be, on the host and with `--azahar`. Run them after changing anything here:
 
 ```
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/menu_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/junction_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/status_touch.route
+python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/swipe_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus_world.txt port/scenarios/save_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_shop.txt port/scenarios/shop_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_junk.txt port/scenarios/junk_touch.route
@@ -468,8 +471,8 @@ what the game has for the next battle.
 weapon and the clothes they have now, waiting as they do between two orders. Their name and the weapon's are above. At the junk shop it is the
 character that the hand is at, and then the same with each weapon in the list, before it is bought.
 
-- Left and right turn it, on the Circle Pad and the d-pad, and so does a drag to the side anywhere on the lower screen. In the original neither
-  does anything there. On the page with the limit breaks they are the hand's, as always, and the model only stands there.
+- It stands at one angle, where the person and every weapon show well, and the camera doesn't move while it is there. Before it is shown it
+  goes through its animation once, unseen, and the camera takes the place from which all of that is in the picture.
 - All eleven characters and their weapons work. Zell's and Kiros's are on their own bodies, and Edea has none.
 - It is part of the two screens and has no switch. With one screen it isn't there.
 - With the model shown or not, the game's memory is the same as without this, from a room and from the world map.
@@ -478,8 +481,7 @@ character that the hand is at, and then the same with each weapon in the list, b
 memory has no room for the textures. It reads the body and the weapon from the disc: which files these are is in the battle's overlay. The disc's worker brings them,
 64 KB at a time, so that the menu goes on meanwhile. The last 14 files are kept. Then it goes through the animation's steps, 15 a second, puts the bones and the polygons where
 the battle's own functions would, in the same order, and draws them into a picture of 192 by 191 pixels, without the GPU. PSY-Z shows
-that over the third layer (`Psyz_3dsDrawAbove`), which has the window and the names (`port/include/port_model.h`). The camera is where it
-shows all of the model at every step, so it comes a little nearer or goes further away as a long weapon turns.
+that over the third layer (`Psyz_3dsDrawAbove`), which has the window and the names (`port/include/port_model.h`).
 
 What is see-through, which is only Edea's veil, is mixed with the grey that the window has there, not with its real pixels.
 
@@ -612,15 +614,14 @@ those is new. The map does so whenever it comes back. What is see-through mixes 
 
 **Battles.** The windows that the game draws over a fight are on the lower screen: the commands, the lists of magic,
 items and Guardian Forces, Draw, the party's names, HP and gauges, and the hand. They are laid out to fill it, in the game's own
-windows, letters and colours. Left in the start menu, or `battle_layout=0` in a fixture, has them as the original draws them, at
-the size and in the places it has there. One of the two goes when the owner has tried both. The upper screen shows the fight, with the
+windows, letters and colours. The owner has played with this on the console and kept it (28 December 2026).
+With one screen they are where the original has them, as in every comparison with the PS1. The upper screen shows the fight, with the
 pointer over a target, the damage and the names of attacks. The timed moves stay up there, and on the buttons: Renzokuken,
 Squall's trigger, boosting a Guardian Force, Duel and Shot. So does the pause. The buttons do what they always did.
 
 - The stylus moves the hand to a line, and lifting it there confirms. A swipe to the side turns
-  a list's page, and so do the arrows: they are below the windows, or in the list's lower corners in the original's places. A tap
-  ends a notice.
-- In the layout the party has a row each at the top, and the one whose turn it is a brighter one. Below are four lines: the
+  a list's page, and so do the arrows below the windows. A tap ends a notice.
+- The party has a row each at the top, and the one whose turn it is a brighter one. Below are four lines: the
   commands, or a list with eight entries, which are two of the game's pages side by side. The d-pad goes from one to the other. The
   spells to draw stay in view while Stock or Cast is chosen. Where the original covers the gauges with a small window, as when a
   target is chosen, its highest HP or states are in the gauge's place in each row.
@@ -628,9 +629,8 @@ Squall's trigger, boosting a Guardian Force, Duel and Shot. So does the pause. T
   on the line then chooses it, and Back or the arrow puts it away.
 - A target is chosen by its name. Without the names (L1 in the original switches them on) the lower screen shows their windows
   all the same, and the d-pad still moves the pointer in the fight. A member of the party can also be touched by the HP.
-- Back goes back, and holding Escape is holding L2 and R2. A tap on the row of another member who is ready goes to their commands. In
-  the original's places there is also Next, for the next member who is ready, as the game's own button does. A button shows only
-  where it does something.
+- Back goes back, and holding Escape is holding L2 and R2. A tap on the row of another member who is ready goes to their commands. A button
+  shows only where it does something.
 - What the battle has brought is on the lower screen too, over the fight's last picture, and a tap goes on.
 - Behind each gauge is a dark grey, since a see-through gauge over black would be much darker than in a fight.
 
@@ -639,10 +639,9 @@ can be chosen just before the one function runs that would do it, and only that 
 when the same things could be chosen for 12 vblanks before it began, and until it ends. After the window has turned to another
 member, that makes half a second. Whatever else changes under the stylus ends the touch: a target that is gone, a spell that is used up.
 
-`port/include/port_touch_battle.h` does all this. The game draws at each vblank only the windows that need it, so the file keeps the
-packets of each of the nine slots at `D_80102E78`, and draws them into the first layer when something in them is new. The two hands
-go into the second. The layout is drawn from the game's memory instead (`port/include/port_battle_layout.h`), with the gauges and
-the hand in the second layer, and the game's own packets are only taken out of the picture. With the stylus away, nothing in the
+`port/include/port_touch_battle.h` does all this. It takes what the nine slots at `D_80102E78` and the two hands have drawn out of the
+picture of the fight. `port/include/port_battle_layout.h` draws the windows from the game's memory instead: what stays in the first layer,
+and the gauges and the hand in the second, each only when something in it is new. With the stylus away, nothing in the
 game's memory differs from a run without the lower screen, also
 while `--lower` has the host draw it.
 
@@ -651,7 +650,7 @@ while `--lower` has the host draw it.
 nobody gave:
 
 ```
-for r in "battle_touch battle_touch" "battle_original battle_touch" "battle_limit battle_limit" \
+for r in "battle_touch battle_touch" "battle_limit battle_limit" \
          "battle_active battle_late" "battle_wait battle_late" \
          "battle_active battle_random" "battle_wait battle_random" "battle_active battle_flee"; do set -- $r
     python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/$1.txt port/scenarios/$2.route
@@ -1043,7 +1042,7 @@ seconds or more each:
 | 6 The ride over the sea | Only look, for the 10 seconds it lasts: does the boat go smoothly from start to end? | 30 |
 | 7 The menus | Press X: Squall has a full party, every item, spell and Guardian Force. Try every line of the menu with the stylus alone. Nothing can be saved here, so nothing is lost. | |
 | 8 A game of cards | Press Y in the hall: a game starts, and another one after it. Play it with the stylus alone, then with the buttons. Tap a card and then a square. Drag a card to a square, and once beside the board. Is a card easy to hit, and does it stay under the stylus? Is the card on the upper screen good to look at, and does the picture stop for a moment when another is chosen? The winner takes a card. | 60 |
-| 9 A battle by touch | Play it with the stylus alone: attack, magic, an item, a Guardian Force, Draw, and a tap on the row of another member who is ready. Is each line easy to hit and to read? Does a tap ever do nothing, or something else than you meant? Then start it again after Left in the start menu, which has the windows where the original has them. Which of the two do you like better? | |
+| 9 A battle by touch | Play it with the stylus alone: attack, magic, an item, a Guardian Force, Draw, and a tap on the row of another member who is ready. Is each line easy to hit and to read? Does a tap ever do nothing, or something else than you meant? | |
 | The game | Let the logos and the staff credits play for a minute: do the fades look jerky? Then press A once for the title menu, then Up for NEW GAME and A, and play as far as it goes. | |
 
 The menus are the new part. Open the main one with X in test 7, and in the game: it should come up on the bottom

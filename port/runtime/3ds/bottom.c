@@ -101,9 +101,6 @@ static void draw_strip(void) {
         if (port_bottom.back) {
             draw_button(PORT_BUTTON_BACK, "Back", 2);
         }
-        if (port_bottom.next) {
-            draw_button(PORT_BUTTON_NEXT, "Next", 1);
-        }
         if (port_bottom.pages) {
             draw_arrow(PORT_BUTTON_L);
             draw_arrow(PORT_BUTTON_R);

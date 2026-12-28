@@ -327,9 +327,9 @@ and a screen only has to say what is unusual about it.
 | Items, magic, junction, Guardian Forces, abilities, status, switch, config, saving, cards, tutorial | Everything |
 | Shops, the junk shop, naming, save points, the party and its junctions, the title, lessons | Everything; they are on the lower screen too |
 | Exchanging magic, making things, shops | Choosing a number is dragging across or up and down it, and a tap confirms |
-| Where L and R do something | Two arrows beside Back press them (decision 7) |
+| Where L and R do something | Two arrows beside Back press them (decision 7), and a swipe to the side does the same for the next member or Guardian Force |
 | Triple Triad | Everything; cards can be dragged too. Rules is beside Back |
-| Battles | Everything but the timed moves; Next and Escape are beside Back |
+| Battles | Everything but the timed moves; Escape is beside Back |
 
 Step 4 (26 December 2026): Triple Triad, by tapping and by dragging, from the first question to the card won. The board is on
 the lower screen as the game draws it, and the chosen card is large on the upper one, over the dimmed room. It went as
@@ -369,8 +369,8 @@ screens with what a battle has brought, over the fight's last picture. What came
 - It made pictures cheaper, not dearer: 16.6 ms in place of 17.3 in Azahar, over a small battle with three Guardian Forces, since a
   window that hasn't changed isn't drawn again.
 
-Its second half (the same day) is the layout of decision 3, in the game's own windows, letters and colours. The start menu can put
-step 1's way back until the owner has tried both on the console. What the drawings above didn't say:
+Its second half (the same day) is the layout of decision 3, in the game's own windows, letters and colours. The owner has played
+with it on the console and kept it (28 December 2026), so step 1's way, which the start menu could put back until then, is gone. What the drawings above didn't say:
 
 - The screen has room for three rows of 22 lines for the party, and four of 37 below. A list shows two of the game's pages of four
   entries side by side, so that no page of the game's is cut in two and the d-pad finds everything where the game thinks it is.

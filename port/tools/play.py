@@ -41,11 +41,11 @@ The lines:
                         in every number, and after leaving the menu what the game has for the battle
     model [CHARACTER WEAPON]
                         fail unless the upper screen shows that character's battle model with that weapon, by the game's numbers,
-                        drawn and moving. Alone, print which it is and how far it is turned
+                        drawn and moving. Alone, print which it is
+    member CHARACTER    fail unless the upper screen shows that character's numbers beside the junction menu
     exam [none]         fail unless the lower screen shows the report on the SeeD exam, and it says what the game's own result
                         did: each mark, what it added, and the rank. In the room of the result the game still has all that.
                         none: fail when it is there
-    model turned        fail unless it has been turned since the last such line
     battle ORDER...     from the start of a battle, win it with the stylus alone, as its windows on the lower screen allow:
                         these orders in turn, whoever is ready, and an attack from who can't: attack, magic, gf, item,
                         draw (to stock), cast (a drawn spell), limit. Fails when the game was given anything else. Its
@@ -401,10 +401,6 @@ class Game:
         if args.emulator:
             self.run(1200)  # the console's start takes that much longer than the port's
         self.by_touch = args.battles_by_touch
-        self.layout = 1  # of a battle's windows on the lower screen
-        if args.scenario:
-            with open(args.scenario) as f:
-                self.layout = 0 if "battle_layout=0" in f.read().split() else 1
         self.states = open(args.states, "w") if args.states else None
 
     def start_host(self, args):
@@ -1373,7 +1369,7 @@ def model_told(game):
     """What the upper screen shows of a battle model: PortModelShown in port/include/port_model.h and what follows it."""
     game.order("told")
     w = list(map(int, game.answer().split()[1:]))
-    if len(w) != 7:
+    if len(w) != 6:
         raise Stop("no model on the upper screen")
     return w
 
@@ -1381,13 +1377,9 @@ def model_told(game):
 def show_model(game, words):
     if not game.window:
         game.lower("model", "upper")  # which has it drawn from here on
-    _, character, _, weapon, ready, step, turned = model_told(game)
-    before, game.model_turned = getattr(game, "model_turned", turned), turned
+    _, character, _, weapon, ready, step = model_told(game)
     if not words:
-        print("  character %d with weapon %d, turned %d" % (character, weapon, turned))
-    elif words[0] == "turned":
-        if turned == before:
-            raise Stop("the model is still turned %d" % turned)
+        print("  character %d with weapon %d" % (character, weapon))
     elif [character, weapon] != [int(w) for w in words]:
         raise Stop("the model is of character %d with weapon %d" % (character, weapon))
     if ready != 1:
@@ -1395,6 +1387,15 @@ def show_model(game, words):
     game.run(8)
     if model_told(game)[5] == step:
         raise Stop("the model stands still")
+
+
+def check_member(game, words):
+    if not game.window:
+        game.lower("member", "upper")
+    game.order("told")
+    told = list(map(int, game.answer().split()[1:]))
+    if len(told) < 100 or told[1] != int(words[0]):
+        raise Stop("the junction menu isn't about character %s, but %s" % (words[0], told[1:2]))
 
 
 def fight_by_plan(game, draws=0):
@@ -2035,6 +2036,8 @@ def do(game, line):
         JunctionPlayer(game, n[1] if len(n) > 1 else 1).play(n[0])
     elif name == "exam":
         check_exam(game, words)
+    elif name == "member":
+        check_member(game, words)
     elif name == "model":
         show_model(game, words)
     elif name == "hand":

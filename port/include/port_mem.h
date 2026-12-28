@@ -125,9 +125,6 @@ void port_touch_ask(int on);
  * there or was just lifted. */
 enum { PORT_TOUCH_NONE, PORT_TOUCH_HELD, PORT_TOUCH_TAP };
 int port_touch_picture(int *x, int *y);
-/* For a screen in which a drag to the side, wherever it begins on the menu's picture, does something: how many of the lower screen's pixels
- * the stylus has gone to the right since the last call. Lifting it is then no tap, and there is no swipe. Once for each picture. */
-int port_touch_drag(void);
 /* libetc's PADRup (Triangle) once after a tap on the Back button, else 0. */
 int port_touch_back(void);
 /* That, or PADRdown (Cross) once after a tap on the menu's picture. */
@@ -161,6 +158,8 @@ void port_touch_area(int number, int x, int y, int w, int h);
 int port_touch_area_hit(int *touch);
 /* A screen asks whether L is pressed, so L and R do something there: the arrows for them show. Returns buttons. */
 int port_touch_sides(int buttons);
+/* The same where they bring another member of the party or another Guardian Force, as a swipe then does too. */
+int port_touch_members(int buttons);
 /* A screen would do that on Square: its button shows, beside Back. Returns PADRleft (Square) once after a tap on it, else 0. */
 enum { PORT_SQUARE_NOTHING, PORT_SQUARE_REMOVE, PORT_SQUARE_INFO, PORT_SQUARE_REPORT };
 int port_touch_square(int what);
@@ -217,10 +216,7 @@ void port_upper_tell(const int *words, int count);
  * picture in which the model is to be there. Returns 0 while it is still being read, and -1 when there is none. */
 enum { PORT_MODEL_W = 192, PORT_MODEL_H = 224 };
 int port_model_show(int character, int variant, int weapon, int x, int y, int w, int h, int brightness);
-/* Turn it to the side, 0x1000 all the way around. The second says how far it is turned, and the third which step of its
- * animation it shows, for tests. */
-void port_model_turn(int by);
-int port_model_turned(void);
+/* Which step of its animation it shows, for tests. */
 int port_model_step(void);
 
 /* The room's map on the lower screen (port_field_map.h, touch.c). The field's loop calls the first once for each

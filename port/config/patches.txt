@@ -293,13 +293,14 @@ src/menu/menucfg/menucfg.c |     case 3:\n        arg0->unk28 = func_801F6768(re
 src/menu/menucfg/menucfg.c |             func_801F0BB0();\n        }\n        func_801E58EC(1, arg0->unk28);\n |             func_801F0BB0();\n        }\n        func_801E58EC(1, port_extras_hand(arg0->unk28));\n | 1
 src/menu/menucfg/menucfg.c |     arg2 = func_801E698C(arg0, arg1, arg2, 24, y);\n |     arg2 = port_extras_draw(arg0, arg1, arg2, 24, y);\n | 1
 src/menu/menucfg/menucfg.c |     D_801E70EC = 0;\n    func_801F0948(0);\n |     D_801E70EC = 0;\n    port_extras_begin();\n    func_801F0948(0);\n | 1
-# The screens where L and R change the member, the page or the letters: asking for L shows the two arrows beside Back.
-src/menu/menugf/menugf.c | (inputRepeat & PADL1) && arg0->unk33 >= 2 | arg0->unk33 >= 2 && (inputRepeat & port_touch_sides(PADL1)) | 1
-src/menu/menusts/menusts.c | (inputNew & PADL1) && arg0->unk20->unk23 >= 2 | arg0->unk20->unk23 >= 2 && (inputNew & port_touch_sides(PADL1)) | 1
-src/menu/menugf/menugf.c | if (inputNew & PADL1) { | if (inputNew & port_touch_sides(PADL1)) { | 2
-src/menu/menusts/menusts.c | if (inputNew & PADL1) { | if (inputNew & port_touch_sides(PADL1)) { | 2
-src/menu/menujnc2/menujnc2.c | if (inputNew & PADL1) { | if (inputNew & port_touch_sides(PADL1)) { | 2
-src/menu/menumgc/menumgc.c | if (inputNew & PADL1) { | if (inputNew & port_touch_sides(PADL1)) { | 4
+# The screens where L and R change the member, the page or the letters: asking for L shows the two arrows beside Back. For the member a
+# swipe does the same.
+src/menu/menugf/menugf.c | (inputRepeat & PADL1) && arg0->unk33 >= 2 | arg0->unk33 >= 2 && (inputRepeat & port_touch_members(PADL1)) | 1
+src/menu/menusts/menusts.c | (inputNew & PADL1) && arg0->unk20->unk23 >= 2 | arg0->unk20->unk23 >= 2 && (inputNew & port_touch_members(PADL1)) | 1
+src/menu/menugf/menugf.c | if (inputNew & PADL1) { | if (inputNew & port_touch_members(PADL1)) { | 2
+src/menu/menusts/menusts.c | if (inputNew & PADL1) { | if (inputNew & port_touch_members(PADL1)) { | 2
+src/menu/menujnc2/menujnc2.c | if (inputNew & PADL1) { | if (inputNew & port_touch_members(PADL1)) { | 2
+src/menu/menumgc/menumgc.c | if (inputNew & PADL1) { | if (inputNew & port_touch_members(PADL1)) { | 4
 # Square there, on the lower screen's strip: it takes away what the pointer is at, and tells what a Guardian Force has learned.
 src/menu/menujnc2/menujnc2.c |             if (inputNew & PADRleft) {\n                s32 e5 |             if (port_junction_remove_ability(ctx, inputNew) & PADRleft) {\n                s32 e5 | 1
 src/menu/menujnc2/menujnc2.c |                 if (inputNew & PADRleft) {\n                    ctx->statScale = 0x1000;\n |                 if (port_junction_remove_spell(ctx, inputNew) & PADRleft) {\n                    ctx->statScale = 0x1000;\n | 1
@@ -321,10 +322,10 @@ src/menu/menujnc2/menujnc2.c | #include "render.h"\n\n | #include "render.h"\n#i
 src/menu/menujnc2/menujnc2.c |     setMenuBrightness(ctx->unk3A);\n |     setMenuBrightness(ctx->unk3A);\n    port_junction_draw(ctx);\n | 1
 src/menu/menujnc2/menujnc2.c |     CopyBytes((u8 *)&g_battleChars, (u8 *)&g_junctionPreview, sizeof(BattleCharData));\n |     CopyBytes((u8 *)&g_battleChars, (u8 *)&g_junctionPreview, sizeof(BattleCharData));\n    port_junction_worked_out(charIdx);\n | 1
 src/menu/menujnc2/menujnc2.c |     syncCharacterHp(charIdx);\n    func_801F5190(charIdx);\n |     syncCharacterHp(charIdx);\n    func_801F5190(charIdx);\n    port_junction_worked_out(charIdx);\n | 1
-src/menu/menujnc2/menujnc2.c | if (inputRepeat & PADL1) { | if (inputRepeat & port_touch_sides(PADL1)) { | 1
-src/menu/menumgc/menumgc.c | if (inputRepeat & PADL1) { | if (inputRepeat & port_touch_sides(PADL1)) { | 4
-src/menu/menumgc/menumgc.c | if (inputRepeat & (PADL1 | if (inputRepeat & port_touch_sides(PADL1 | 3
-src/menu/menumgc/menumgc.c | if (inputNew & (PADL1 | if (inputNew & port_touch_sides(PADL1 | 4
+src/menu/menujnc2/menujnc2.c | if (inputRepeat & PADL1) { | if (inputRepeat & port_touch_members(PADL1)) { | 1
+src/menu/menumgc/menumgc.c | if (inputRepeat & PADL1) { | if (inputRepeat & port_touch_members(PADL1)) { | 4
+src/menu/menumgc/menumgc.c | if (inputRepeat & (PADL1 | if (inputRepeat & port_touch_members(PADL1 | 3
+src/menu/menumgc/menumgc.c | if (inputNew & (PADL1 | if (inputNew & port_touch_members(PADL1 | 4
 src/menu/menututo/menututo.c | if (buttons & (PADL1 | if (buttons & port_touch_sides(PADL1 | 1
 src/menu/menuitem/entity_naming.c | if (cfgFlags & PADL1) { | if (cfgFlags & port_touch_sides(PADL1)) { | 2
 
@@ -438,10 +439,10 @@ src/effect/effect_235.c | INCLUDE_ASM("asm/ovl/effect_235/nonmatchings/effect_23
 
 # The character of the status screen on the upper screen, as in a battle (port/include/port_model.h).
 src/menu/menusts/menusts.c | #include "psxsdk/libetc.h"\n\n | #include "psxsdk/libetc.h"\n#include "port_model.h"\n\n | 1
-src/menu/menusts/menusts.c |     setMenuBrightness(arg0->unk2A);\n |     setMenuBrightness(arg0->unk2A);\n    port_model_draw(arg0->unk36, D_801E9EE4.weaponId, arg0->unk2A, arg0->unk39 != 3);\n | 1
+src/menu/menusts/menusts.c |     setMenuBrightness(arg0->unk2A);\n |     setMenuBrightness(arg0->unk2A);\n    port_model_draw(arg0->unk36, D_801E9EE4.weaponId, arg0->unk2A);\n | 1
 # The same at the junk shop, with the weapon that the hand is at, before it is bought.
 src/menu/menushop/menushop2.c | #include "render.h"\n\n | #include "render.h"\n#include "port_model.h"\n\n | 1
-src/menu/menushop/menushop2.c |     setMenuBrightness(s->menuColorIntensity);\n |     setMenuBrightness(s->menuColorIntensity);\n    if (!(s->menuPhase & 2)) {\n        const s32 who = findNthSetBit(s->availableCharactersMask, s->selCharacterIndex);\n        const s32 weapon = s->menuPhase & 1 ? D_801EB150[s->selWeaponIndex] & 0x3F : s->equippedWeapons[s->selCharacterIndex];\n        port_model_draw(who, weapon, s->menuColorIntensity, 1);\n    }\n | 1
+src/menu/menushop/menushop2.c |     setMenuBrightness(s->menuColorIntensity);\n |     setMenuBrightness(s->menuColorIntensity);\n    if (!(s->menuPhase & 2)) {\n        const s32 who = findNthSetBit(s->availableCharactersMask, s->selCharacterIndex);\n        const s32 weapon = s->menuPhase & 1 ? D_801EB150[s->selWeaponIndex] & 0x3F : s->equippedWeapons[s->selCharacterIndex];\n        port_model_draw(who, weapon, s->menuColorIntensity);\n    }\n | 1
 
 # Elvoret's death. The original calls func_801B1050 with whatever is left in $a0, and that function only returns its
 # argument when D_801DF300 isn't 0, which was just checked. So the function has no C in src/ yet (docs/port-requests.md R39).
