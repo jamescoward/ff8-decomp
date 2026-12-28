@@ -2,7 +2,7 @@
 /*
  * The start menu (docs/port-plan.md task D5): when the data folder has a tests/ folder, the program first asks
  * on the bottom screen what to start: the game, or one of the fixtures in there (port/runtime/scenario.c),
- * by file name. The buttons then play as always, and each start has a log of its own in logs/.
+ * by file name; or to take a new console kit from a phone (update.c). The buttons then play as always, and each start has a log of its own in logs/.
  */
 #include <3ds.h>
 #include <dirent.h>
@@ -61,8 +61,8 @@ static int next_log(void) {
 static void draw(int chosen) {
     int i;
     printf("\x1b[2J\x1b[1;1HUp, Down and A to start. START: exit\n\n");
-    for (i = 0; i <= ntests; i++) {
-        printf("%s %s\x1b[0m\n", i == chosen ? "\x1b[33m>" : " ", i ? tests[i - 1] : "The game");
+    for (i = 0; i <= ntests + 1; i++) {
+        printf("%s %s\x1b[0m\n", i == chosen ? "\x1b[33m>" : " ", i > ntests ? "Update from a phone" : i ? tests[i - 1] : "The game");
     }
     printf("\nX: %s\n", ctr_flush_all ? "careful drawing is ON (slower)" : "careful drawing, if the picture was\nbroken last time");
     printf("Y: %s\n", port_touch_on ? "the menu is on the lower screen, with\ntouch" : "the menu is on the upper screen,\nwithout touch");
@@ -79,10 +79,15 @@ static void draw(int chosen) {
 
 int ctr_menu(CtrStart *start) {
     int chosen = 0;
+    PrintConsole whole, *before;
     DIR *dir = opendir("tests");
     if (!dir) {
         return 0;
     }
+    /* All 30 lines of the screen, while the renderer's numbers aren't on the first ones yet. */
+    before = consoleSelect(&whole);
+    whole = *before;
+    consoleSetWindow(&whole, 0, 0, 40, 30);
     find_tests(dir);
     closedir(dir);
     draw(chosen);
@@ -97,7 +102,11 @@ int ctr_menu(CtrStart *start) {
             exit(0);
         }
         if (down & KEY_A) {
-            break;
+            if (chosen <= ntests) {
+                break;
+            }
+            ctr_update();
+            draw(chosen);
         }
         if (down & KEY_X) {
             ctr_flush_all = !ctr_flush_all;
@@ -116,11 +125,13 @@ int ctr_menu(CtrStart *start) {
             draw(chosen);
         }
         if (down & (KEY_UP | KEY_DOWN)) {
-            chosen = (chosen + (down & KEY_DOWN ? 1 : ntests)) % (ntests + 1);
+            chosen = (chosen + (down & KEY_DOWN ? 1 : ntests + 1)) % (ntests + 2);
             draw(chosen);
         }
         gspWaitForVBlank();
     }
+    printf("\x1b[2J");
+    consoleSelect(before);
     printf("\x1b[2J\x1b[1;1H");
     snprintf(start->log, sizeof start->log, "logs/%03d %s.log", next_log(), chosen ? tests[chosen - 1] : "The game");
     start->scenario[0] = 0;

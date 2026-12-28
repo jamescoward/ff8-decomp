@@ -83,6 +83,12 @@ typedef struct {
 } CtrStart;
 int ctr_menu(CtrStart *start);
 
+/* The start menu's screen for a new console kit from a phone (update.c). The program may end in it. */
+void ctr_update(void);
+/* First of all: when the console went off while a kit was put in place, put the rest of it there and start the new
+ * program. Without that it does nothing. */
+void ctr_update_finish(void);
+
 /* The hardware harness (agent.c). With a file at `config`, wait for the PC it names to send a run;
  * returns 1 once agent/scenario.txt and agent/run.txt are there, those that were sent, and 0 without
  * the file. */
@@ -96,6 +102,13 @@ void ctr_agent_vsync(void);
  * when it isn't reached the console restarts all the same. It returns when there is no such run. */
 void ctr_agent_crashing(void);
 void ctr_agent_crashed(void);
+/* The network, for the harness and update.c: its memory is given back when it is off. Returns 0 when there is none. */
+int ctr_network_on(void);
+void ctr_network_off(void);
+/* Called once a second until it returns 1: the console is on a Wi-Fi network, or can't tell. */
+int ctr_join_wifi(int seconds);
+/* Whether the program can be started again when it ends, by the path it was started from. */
+int ctr_can_relaunch(void);
 /* Whether Luma3DS's loader can be told what to start next (loader.c). */
 int ctr_loader_there(void);
 /* Have the .3dsx at that path on the SD card started when this program ends. Returns 0 when it can't be. */
