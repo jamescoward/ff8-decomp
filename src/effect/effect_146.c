@@ -398,9 +398,6 @@ extern POLY_FT4 D_801DF8CC[D_801DF8CC_ROWS][D_801DF8CC_COLUMNS][D_801DF8CC_BUFFE
 extern SVECTOR D_801E48CC;
 extern SVECTOR D_801E48D4;
 
-// A libgte function that include/psxsdk/libgte.h doesn't declare.
-void ReadGeomOffset(s32 *ofx, s32 *ofy);
-
 u8 *func_801A00DC(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 u8 *func_801A041C(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 static u8 *func_801A0774(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
