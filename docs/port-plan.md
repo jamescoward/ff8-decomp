@@ -469,6 +469,24 @@ to 30 is the one that players will notice most. It starts once the owner has set
 battles, since touch, the new layout and whole summons came after the first test. On its averages rooms have plenty of time left
 for 60, the world map only just, and battles hardly any.
 
+The owner's test on the console on 28 December 2026 gave those new times for battles, by touch and by buttons: 12 to 14 ms of work for a picture
+on average, 20 to 26 at worst while spells play. So 30 can start without waiting for the automated tests, and the owner wants to see how that
+goes before anything about 60.
+
+**Widescreen battles** come straight after smoother battles (the owner, on 28 December 2026), not together with them, so that a fault can be
+traced to one or the other. A battle's picture is 320x216, shown at one pixel for one on the 400x240 top screen, which leaves about 40 pixels
+of black at each side and 12 above and below. Fill the screen by drawing more of the scene, not by stretching the picture:
+
+- The projection keeps its scale, and its centre moves to the middle of a 400x240 picture. Buttons, touch and the PS1's own picture don't change.
+- Look for what assumes the old size: the clip area, the VRAM beside and below the picture, what is skipped just outside its edges, flashes, fades
+  and tints that cover only the old area, effects that copy or bend the picture, and the swirl that starts a battle.
+- Look at every stage and camera path for edges of the arena that the old picture hid. Where one shows, that shot may stay narrower.
+- What the game places in the 320x216 picture in 2D, such as damage numbers, has to stay on its fighter.
+- It gets a switch on the Extras page, off in *Original*. Every comparison with the PS1 runs with it off.
+- Measure it on the console together with 30 pictures a second, as both draw more.
+
+Rooms are painted pictures, so only those wider than the screen could show more. The world map could follow later. Neither is planned yet.
+
 **A console that cloud sessions can use** (the owner's idea, 25 December 2026), once the owner has tried `port/tools/hwrun.py` by
 hand and the console starts itself again reliably. The console stays at home on its charger, and a computer there passes jobs on:
 
@@ -1136,7 +1154,7 @@ bottom that would mean missing the action.
 **After the demo's features** (the owner, on 27 December 2026) the work goes in this order:
 
 1. The features already queued: the battle model, the report on the SeeD exam and the junction slots.
-2. A first test on the console, early, for real frame times and for faults that only show there. Then smoother battles.
+2. A first test on the console, early, for real frame times and for faults that only show there. Then smoother battles, then widescreen battles.
 3. Every battle effect plays. Functions are matched as before, but one that won't match after a proper, short attempt gets C that
    behaves the same, and the run moves on. Runs finish whole effects, those met earliest in the story first.
 4. The test player goes through discs 2 to 4, at the same time as step 3.
