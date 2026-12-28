@@ -3,39 +3,14 @@
  * @brief Haste
  */
 #include "common.h"
+#include "battle/bc_object12.h"
+#include "battle/bc_object13.h"
+#include "battle/bc_object14.h"
+#include "effect/effect_125_024C.h"
 #include "effect/effect_125_1320.h"
 #include "effect/lib/fill.h"
-
-#define D_801DD5F0_UNK700_COUNT 3
-
-#define D_801DD5F0_UNK0_COUNT 64
-
-typedef struct {
-    /** 0x00 */ func_800B2A84_Node node;
-    /** 0x0C */ s16 unkC;
-    /** 0x0E */ s16 unkE;
-    /** 0x10 */ SVECTOR unk10;
-    /** 0x18 */ BattleSpriteAnim *unk18;
-} func_801A3028_arg0;
-
-typedef struct {
-    /** 0x00 */ func_800B2A84_Node node;
-    /** 0x0C */ s16 unkC;
-    /** 0x0E */ s16 unkE;
-    /** 0x10 */ u8 unk10[4];
-    /** 0x14 */ BattleEffectSlot *unk14;
-    /** 0x18 */ SVECTOR unk18;
-    /** 0x20 */ s32 unk20[(0x348 - 0x20) / 4];
-} func_801A30D4_arg0;
-
-typedef struct {
-    /** 0x000 */ func_801A3028_arg0 unk0[D_801DD5F0_UNK0_COUNT];
-    /** 0x700 */ func_801A30D4_arg0 unk700[D_801DD5F0_UNK700_COUNT];
-    /** 0x10D8 */ u8 unk10D8[0x10000];
-    /** 0x110D8 */ u8 unk110D8[0x20E20 - 0x110D8];
-} D_801DD5F0_Struct;
-
-extern D_801DD5F0_Struct *D_801DD5F0;
+#include "effect/lib/pose.h"
+#include "effect/lib/rot.h"
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -45,32 +20,131 @@ typedef struct {
     /** 0x10 */ s32 unk10;
 } func_801A1508_arg0;
 
-extern func_801A1508_arg0 D_801DD5DC;
+typedef struct {
+    /** 0x000 */ func_800B2A84_Node node;
+    /** 0x00C */ s16 unkC;
+    /** 0x00E */ s16 unkE;
+    /** 0x010 */ BattleEffectSlot *unk10;
+    /** 0x014 */ SVECTOR unk14;
+    /** 0x01C */ SVECTOR unk1C;
+    /** 0x024 */ s32 unk24[149];
+    /** 0x278 */ s32 unk278[342];
+} func_801A1320_arg0;
 
-extern EffectAnimSet *D_801DD5D0;
+#define D_801ABB5C_UNK0_COUNT 3
 
-extern D_801DD5F0_Struct D_801ABB5C;
+typedef struct {
+    /** 0x0000 */ func_801A1320_arg0 unk0[D_801ABB5C_UNK0_COUNT];
+    /** 0x1770 */ SVECTOR unk1770[96];
+    /** 0x1A70 */ u8 unk1A70[2][0x18000];
+} D_801ABB5C_t;
 
+extern EffectPoseModel D_801A17D0;
+extern EffectPoseModel D_801A4B5C;
+extern u8 D_801AABAC;
+extern u8 D_801AB998[];
+extern func_800B2A84_List D_801ABB3C;
 extern func_800B2A84_List D_801ABB4C;
+extern D_801ABB5C_t D_801ABB5C; // holds a TIM until its upload, then the work area
+extern EffectAnimSet *D_801DD5D0;
+extern func_801A1508_arg0 D_801DD5DC;
+extern D_801ABB5C_t *D_801DD5F0;
 
-extern u8 D_801AABAC[];
+static s32 func_801A1320(func_801A1320_arg0 *arg0);
+static s32 func_801A1508(func_801A1508_arg0 *arg0);
 
-s32 func_801A1508(func_801A1508_arg0 *arg0);
+static s32 func_801A1320(func_801A1320_arg0 *arg0) {
+    func_801A0474_arg2 request;
+    s32 framesLeft;
 
-INCLUDE_ASM("asm/ovl/effect_125/nonmatchings/effect_125_1320", func_801A1320);
+    if (arg0->unkC == 6) {
+        func_800C4784(D_801AB998, 1, &arg0->unk14);
+    }
+    request.unk30 = D_801DD5F0->unk1770;
+    request.unk20.vx = request.unk20.vy = request.unk20.vz = (arg0->unk10->unk026 >> 1) + 0x800;
+    request.unk20.pad = 1;
 
-INCLUDE_ASM("asm/ovl/effect_125/nonmatchings/effect_125_1320", func_801A1508);
+    effectMatrixSetRotY(-arg0->unk10->facing, &request.unk0);
+    request.unk0.t[0] = arg0->unk14.vx;
+    request.unk0.t[2] = arg0->unk14.vz;
+    request.unk0.t[1] = arg0->unk10->unk024;
+    CompMatrix(&D_800F02C8, &request.unk0, &request.unk0);
+    // effectPoseWalk only hands the request on, and func_801A0474 has its own layout for it
+    framesLeft = effectPoseWalk(arg0->unk24, (EffectPartFn)func_801A0474, (EffectDrawRequest *)&request);
+
+    effectMatrixSetRotY(-arg0->unk10->facing, &request.unk0);
+    request.unk0.t[0] = arg0->unk14.vx;
+    request.unk0.t[2] = arg0->unk14.vz;
+    request.unk0.t[1] = arg0->unk1C.vy - (request.unk20.vx >> 2) - (request.unk20.vx >> 4);
+    CompMatrix(&D_800F02C8, &request.unk0, &request.unk0);
+    framesLeft |= effectPoseWalk(arg0->unk278, (EffectPartFn)func_801A0474, (EffectDrawRequest *)&request);
+
+    if (arg0->unkC == 48) {
+        func_800C6D3C(0, 1, 1, 0x60);
+    }
+    if (framesLeft == 0) {
+        func_800BFE1C(D_801DD5D0->anims[arg0->unkE].parts);
+        return 2;
+    }
+    arg0->unkC++;
+    return 0;
+}
+
+static s32 func_801A1508(func_801A1508_arg0 *arg0) {
+    func_801A1320_arg0 *task;
+    u8 index;
+    s32 liveTasks;
+    s32 unused[4]; // never used, but the stack frame only matches the original with it
+
+    if (arg0->unk10 != 0) {
+        arg0->unk10 = 0;
+        D_801DD5CC = D_801DD5F0->unk1A70[0];
+    } else {
+        arg0->unk10 = 1;
+        D_801DD5CC = D_801DD5F0->unk1A70[1];
+    }
+    if (arg0->unkC == 1) {
+        if (arg0->unkF == 0) {
+            arg0->unkF = 1;
+            func_800B2A00(&D_801ABB3C, D_801DD5F0->unk0, sizeof(D_801DD5F0->unk0[0]), D_801ABB5C_UNK0_COUNT);
+        }
+        if (arg0->unkE <= D_801DD5D0->anims->unk011) {
+            task = func_800B2A84(&D_801ABB3C, func_801A1320);
+            // the fill clears everything after the node, as whole words
+            effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
+            index = arg0->unkE;
+            task->unkE = index;
+            task->unk10 = &D_800EF2D0[D_801DD5D0->anims[index].parts->half[0].unk0];
+            func_800C6DEC(task->unk10, &task->unk14);
+            func_800B3960(task->unk10, 0xF0, 0, &task->unk1C);
+            effectPoseInit(&D_801A17D0, task->unk24, sizeof(task->unk24));
+            effectPoseInit(&D_801A4B5C, task->unk278, sizeof(task->unk278));
+            arg0->unkE++;
+        }
+    }
+    func_801A024C(&D_800F02C8, &D_801ABB1C);
+    liveTasks = func_800B2B68(&D_801ABB3C);
+    if (arg0->unkF != 0 && liveTasks == 0) {
+        return 2;
+    }
+    arg0->unkC++;
+    if (arg0->unkC >= 10) {
+        arg0->unkC = 0;
+    }
+    return 0;
+}
 
 func_800B2A84_List *func_801A1718(EffectAnimSet *arg0) {
     func_801A1508_arg0 *task;
 
     D_801DD5F0 = &D_801ABB5C;
     D_801DD5D0 = arg0;
-    func_800B2A00(&D_801ABB4C, &D_801DD5DC, sizeof(func_801A1508_arg0), 1);
+    func_800B2A00(&D_801ABB4C, &D_801DD5DC, sizeof(D_801DD5DC), 1);
     task = func_800B2A84(&D_801ABB4C, func_801A1508);
-    effectFillWords((s32 *)&task->unkC, 0, (sizeof(func_801A1508_arg0) - sizeof(func_800B2A84_Node)) / sizeof(s32));
+    // the fill clears everything after the node, as whole words
+    effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
     if (!(arg0->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
-        func_800C3BE0(D_801AABAC);
+        func_800C3BE0(&D_801AABAC);
         func_800BB084(&D_801ABB5C);
     }
     return &D_801ABB4C;

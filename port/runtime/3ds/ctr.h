@@ -57,6 +57,8 @@ int ctr_is_new3ds(void);
  * port_touch_on (runtime.h) these do nothing, and the log has the screen. */
 void ctr_bottom_start(void);
 void ctr_bottom_vsync(void);
+/* Before a picture goes on the upper screen. */
+void ctr_bottom_between(void);
 /* The rows of text that the log and the statistics have. */
 int ctr_log_rows(void);
 /* The program has stopped: show what the log has now, and nothing else any more. */

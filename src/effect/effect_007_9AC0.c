@@ -1,12 +1,20 @@
 /**
- * @file effect_007_9694.c
+ * @file effect_007_9AC0.c
  * @brief Mega Phoenix
  */
 #include "common.h"
+#include "psxsdk/libetc.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
-#include "effect/effect_007_9694.h"
+#include "effect/effect_007_9AC0.h"
+#include "effect/lib/common.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
 #include "effect/lib/tables.h"
+
+#define EFFECT_FRAME_ODD 0x1
+
+#define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
 
 void func_801A9F98(EffectEntity *entity);
 
@@ -43,16 +51,6 @@ s32 func_801A9DE4(EffectEntity *entity);
 s32 func_801A9C98(EffectEntity *entity);
 
 s32 func_801A9FA0(EffectEntity *entity);
-
-s32 func_801A9904(EffectEntity *entity);
-
-void func_801A9694(EffectDrawScript *script);
-
-INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9694", func_801A9694);
-
-INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9694", func_801A9904);
-
-INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9694", func_801A9A2C);
 
 static void func_801A9AC0(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
@@ -146,14 +144,14 @@ static void func_801A9D38(EffectEntity *entity) {
     EffectDrawScript *script = (EffectDrawScript *)entity;
 
     if (entity->unk024 >= script->stopFrame) {
-        func_801A9694(script);
-        func_801A9904(entity);
+        effectDrawScriptStart(script);
+        effectDrawScriptRun(script);
         entity->pc++;
     }
 }
 
 static void func_801A9D94(EffectEntity *entity) {
-    if (func_801A9904(entity) != 0) {
+    if (effectDrawScriptRun((EffectDrawScript *)entity) != 0) {
         entity->flags |= EFFECT_FLAG_STOP;
         entity->pc++;
     }
@@ -229,7 +227,18 @@ static void func_801AA090(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9694", func_801AA0A4);
+void func_801AA0A4(EffectEntity *entity) {
+    if (entity->wait == 0) {
+        // both record banks are carved out of the same byte buffer
+        g_effectEmitterBank = (EffectEmitter *)D_801D79F4;
+        D_801D79F4 += EFFECT_EMITTER_BANK_BYTES;
+        g_effectParticleBank = (EffectParticle *)D_801D79F4;
+        D_801D79F4 += EFFECT_PARTICLE_BANK_BYTES;
+        effectBanksClear();
+        effectSpawnTask(&D_801D7C84, func_801A9B7C, 0x40, entity);
+        entity->pc++;
+    }
+}
 
 static void func_801AA130(EffectEntity *entity) {
     entity->unk063 = 1;
@@ -277,7 +286,42 @@ static void func_801AA2A4(EffectEntity *entity) {
     entity->pc++;
 }
 
-void func_801AA2C0(void) {
+void func_801AA2C0(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9694", func_801AA2C8);
+s32 func_801AA2C8(EffectEntity *entity) {
+    EffectHandler handlers[11] = {
+        func_801AA07C, func_801AA090, func_801AA0A4, func_801AA130, func_801AA188,
+        func_801AA1EC, func_801AA254, func_801AA27C, func_801AA290, func_801AA2A4,
+        func_801AA2C0
+    };
+    MATRIX *view = EFFECT_SCRATCHPAD;
+
+    *view = D_800F02C8;
+    g_effectStackTop = (u8 *)view;
+    g_effectStackBase = view;
+    if (entity->unk05C & EFFECT_FRAME_ODD) {
+        g_effectPrimCursor = D_801D875C;
+        D_801D8758 = D_801D8764;
+    } else {
+        g_effectPrimCursor = D_801D8760;
+        D_801D8758 = D_801D8768;
+    }
+    effectCacheAnimSlotAnchors(entity);
+    handlers[entity->pc](entity);
+    g_effectParticleTotal = 0;
+    entity->unk05E = 0;
+    g_effectLiveTotal = 0;
+    entity->unk05E += func_800B2B68(&D_801D89B4);
+    entity->unk05E += func_800B2B68(&g_effectChildPool);
+    entity->unk05E += func_800B2B68(&D_801D7C84);
+    entity->unk05C++;
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait == 0) {
+            effectReleaseWait(entity);
+            return 2;
+        }
+    }
+    return 0;
+}

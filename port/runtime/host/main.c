@@ -140,6 +140,9 @@ int __wrap_Psyz_VideoVSync(int mode) {
     if (fixture_clock() && mode < 0) {
         return (int)fixture_vblanks;
     }
+    if (mode >= 0 && mode != 1) {
+        port_smooth_vsync();
+    }
     elapsed = __real_Psyz_VideoVSync(mode);
     return fixture_clock() ? 0 : elapsed;
 }

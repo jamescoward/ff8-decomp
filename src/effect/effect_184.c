@@ -201,9 +201,6 @@ s32 func_801A2054(D_801A9B8C_Node *arg0);
 void *func_801A0878(func_801A1398_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 void func_801A1998(void);
 
-// A libgte function that include/psxsdk/libgte.h doesn't declare.
-void ReadGeomOffset(s32 *ofx, s32 *ofy);
-
 void func_801A1580(void);
 void func_801A1BC0(s32 arg0, s32 arg1);
 void func_801A1DE0(s32 arg0, u32 arg1);

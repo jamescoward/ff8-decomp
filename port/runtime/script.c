@@ -56,7 +56,7 @@ static int no_wait;
 static int player; /* someone holds the pad: a fixture leaves it alone once it has started */
 
 /* The frames to write, in vblank order. */
-#define MAX_FRAMES 64
+#define MAX_FRAMES 1024
 static struct {
     unsigned int vblank;
     const char *path;
@@ -65,8 +65,11 @@ static int nframes, frame_step;
 
 static void write_frame(const char *path) {
     int w, h;
-    unsigned char *rgb = Psyz_VideoAllocCapturedFrame(&w, &h);
+    unsigned char *rgb = port_smooth_shows() ? plat_between_picture(&w, &h) : NULL;
     FILE *f;
+    if (!rgb) {
+        rgb = Psyz_VideoAllocCapturedFrame(&w, &h);
+    }
     if (!rgb) {
         port_log("frame: PSY-Z gave no frame for %s\n", path);
         return;
@@ -77,7 +80,7 @@ static void write_frame(const char *path) {
         port_fatal("can't write %s", path);
     }
     free(rgb);
-    port_log("frame: vblank %u (%dx%d) written to %s\n", vblanks, w, h, path);
+    port_log("frame: vblank %u (%dx%d%s) written to %s\n", vblanks, w, h, port_smooth_shows() ? ", between" : "", path);
 }
 
 /* The frames libpad leaves in the game's buffers: a digital pad in port 1 with these buttons held,

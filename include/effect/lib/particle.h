@@ -274,7 +274,7 @@ typedef struct {
     /* 0x010 */ EffectModel *model;
     /* 0x014 */ u8 pad014[0x2A - 0x14];
     /* 0x02A */ u8 anim;          /**< Which of the set's animations is playing. */
-    /* 0x02B */ u8 pad02B;
+    /** 0x2B */ u8 unk2B;
     /* 0x02C */ u8 slot;          /**< Battle slot the effect is aimed at. */
     /* 0x02D */ u8 pad02D[0x30 - 0x2D];
     /* 0x030 */ EffectPoseTables *tables; /**< The tables the script was started on. */

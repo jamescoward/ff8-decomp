@@ -24,6 +24,7 @@ static const struct {
     {"sorted", "Sorted spells", "Junction the best ones first", &port_junction_sorted, 1},
     {"exam", "Exam report", "See how the SeeD exam went", &port_exam_on, 1},
     {"sets", "Junction sets", "Keep junctions for later", &port_sets_on, 1},
+    {"smooth", "Smooth battles", "Show twice as many pictures", &port_smooth_on, 0},
 };
 #define COUNT ((int)(sizeof extras / sizeof *extras))
 
