@@ -1434,7 +1434,19 @@ static s32 func_801A8AFC(EffectEntity *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A8BB4);
+void func_801A8BB4(EffectEntity *arg0) {
+    BattleEffectSlot *slot = &D_800EF2D0[arg0->unk02D]; // The match needs the table address in a local before indexing.
+    EffectEntity *task;
+
+    slot->flags |= BATTLE_SLOT_FLAG_UNK800 | BATTLE_SLOT_FLAG_UNK1000 |
+                   BATTLE_SLOT_FLAG_UNK2000 | BATTLE_SLOT_FLAG_UNK4000;
+    task = effectSpawnTask(&D_801DB868, func_801A85E8, 0x78, arg0);
+    task->unk068 = 0;
+    D_801DAC78 = 1;
+    effectSpawnTask(&D_801DB868, func_801A5FBC, 0x78, arg0);
+    arg0->unk066 = 0xF;
+    arg0->pc++;
+}
 
 void func_801A8C6C(EffectEntity *arg0) {
     arg0->unk066--;
