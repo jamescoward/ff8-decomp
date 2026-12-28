@@ -46,6 +46,12 @@ hear 60
 cross 1
 wait 100
 hear 60
+# The shop doesn't like Laguna, but it sells him Hi-Potions. He has 3000 gil of his own, and Squall gets what he buys.
+cross 0
+ask 0
+talk 20 script-menu
+wait 200
+buy 1 6
 exit 667
 wait 100
 hear 60
