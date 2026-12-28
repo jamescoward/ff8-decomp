@@ -6,7 +6,7 @@
 #include "battle.h"
 #include "effect.h"
 #include "effect/effect_274.h"
-#include "effect/effect_274_32B4.h"
+#include "effect/effect_274_41D4.h"
 
 extern s32 D_801D3A34[];
 
