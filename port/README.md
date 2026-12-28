@@ -553,7 +553,7 @@ letters: for each of the five marks the points, what the player did, and what it
 penalty where there are any, and the rank. The game's own page has only the points and the rank, and it leaves the penalty out.
 [docs/seed-exam.md](../docs/seed-exam.md) has all the rules, from the rooms' scripts.
 
-- It comes with the game's result and not before, stays while that is read and through the scene after it, and goes when the player walks again,
+- It comes half a second after the game's result and not before, stays while that is read and through the scene after it, and goes when the player walks again,
   or with Back. The buttons are the game's meanwhile.
 - Later it is in the main menu: Report, beside Back, or Y, which is Square and does nothing there in the original. Back, a tap, or any of A, B, X
   and Y closes it. The button isn't there before the result.

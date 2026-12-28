@@ -234,7 +234,7 @@ int port_exam_past(PortExam *exam, int story) {
 #define RESULT_ROOM 223
 #define WALKED 15 /* pictures, as for a room's map */
 
-static int given, walked;
+static int given, coming, walked;
 static PortExam current; /* what the report is about */
 
 /* For tests: what the report says, or 0 without one. */
@@ -279,20 +279,23 @@ void port_report_close(void) {
     }
 }
 
-/* It comes with the game's own result, stays while that is read, and goes once the player walks again, or touches Back. */
+/* It comes half a second after the game's own result, when that is open and its room has faded in, stays while that is read, and goes once the player walks again, or touches Back. */
 int port_exam_field(int room, int result, int walks, int no_room, const PortExam *exam) {
     if (room == RESULT_ROOM && result && !given) {
         given = 1;
-        walked = 0;
         if (port_exam_on && port_touch_on) {
             look();
             keep(exam);
-            port_field_left(0);
-            port_report_open(exam);
-            return PORT_EXAM_NEW;
+            coming = WALKED;
         }
     }
     given = given && room == RESULT_ROOM;
+    if (coming && --coming == 0) {
+        walked = 0;
+        port_field_left(0);
+        port_report_open(exam);
+        return PORT_EXAM_NEW;
+    }
     if (!port_bottom.report) {
         return PORT_EXAM_NONE;
     }
