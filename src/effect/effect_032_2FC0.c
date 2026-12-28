@@ -8,8 +8,12 @@
 #include "effect/effect_032_299C.h"
 #include "effect/lib/common.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/rotz.h"
 #include "effect/lib/sprite.h"
+#include "effect/lib/step.h"
 #include "effect/lib/tint.h"
+#include "psxsdk/libc.h"
+#include "psxsdk/libetc.h"
 
 static s32 func_801A35B8(EffectEntity *entity);
 
@@ -43,6 +47,8 @@ void func_801A31B0(EffectEntity *entity);
 
 #define EFFECT_TINT_STEP 0x100
 
+#define EFFECT_ENTITY_UNK05C_FLAG_1 0x1
+
 void func_801A36CC(EffectEntity *entity);
 
 void func_801A3670(EffectEntity *entity);
@@ -61,13 +67,36 @@ typedef struct {
     /** 0x58 */ MATRIX mtx;
 } func_801A31B0_arg0;
 
+// The task keeps two vectors from 0x78 on, where EffectEntity has separate fields.
+typedef struct {
+    /** 0x00 */ u8 pad00[0x78];
+    /** 0x78 */ SVECTOR unk78;
+    /** 0x80 */ SVECTOR unk80;
+} func_801A2FE4_arg0; /* 0x88 */
+
 static void func_801A2FC0(EffectEntity *entity) {
     entity->unk04C = &D_801D20E8;
     entity->unk052 = 11;
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A2FE4);
+void func_801A2FE4(EffectEntity *entity) {
+    func_801A2FE4_arg0 *arg0 = (func_801A2FE4_arg0 *)entity;
+
+    arg0->unk80.vx = -arg0->unk78.vx / 5;
+    arg0->unk80.vy = -arg0->unk78.vy / 5;
+    arg0->unk80.vz = -arg0->unk78.vz / 5;
+    arg0->unk78.vx += arg0->unk80.vx;
+    arg0->unk78.vy += arg0->unk80.vy;
+    arg0->unk78.vz += arg0->unk80.vz;
+    entity->pos.vx += arg0->unk78.vx;
+    entity->pos.vy += arg0->unk78.vy;
+    entity->pos.vz += arg0->unk78.vz;
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A3100(EffectEntity *entity) {
 }
@@ -110,7 +139,38 @@ void func_801A3270(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A329C);
+void func_801A329C(EffectEntity *entity) {
+    func_801A31B0_arg0 *arg0 = (func_801A31B0_arg0 *)entity;
+    func_801A2FE4_arg0 *child;
+    SVECTOR unused;
+    MATRIX m;
+    s16 count;
+    s32 speed;
+    s32 i;
+
+    count = D_801D2218[entity->unk024];
+    for (i = 0; i < count; i++) {
+        child = effectSpawnTask(&D_801D9430, func_801A3108, sizeof(func_801A2FE4_arg0), entity);
+        effectMatrixIdentity(&m);
+        m.t[0] = 0;
+        m.t[1] = -640;
+        m.t[2] = -640;
+        effectMatrixRotZ(&arg0->mtx, rand() & 0xFFF);
+        CompMatrix(&arg0->mtx, &m, &m);
+        ((EffectEntity *)child)->pos.vx = m.t[0];
+        ((EffectEntity *)child)->pos.vy = m.t[1];
+        ((EffectEntity *)child)->pos.vz = m.t[2];
+        effectMatrixRotX(&m, 256);
+        speed = (rand() & 0x1FF) + 16;
+        child->unk78.vx = m.m[0][2] * speed / ONE;
+        child->unk78.vy = m.m[1][2] * speed / ONE;
+        child->unk78.vz = m.m[2][2] * speed / ONE;
+    }
+    if (entity->unk024 >= 25) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A3448(EffectEntity *entity) {
 }
@@ -331,7 +391,44 @@ static void func_801A3BB0(EffectEntity *entity) {
     entity->pc++;
 }
 
-void func_801A3BCC(void) {
+void func_801A3BCC(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A3BD4);
+s32 func_801A3BD4(EffectEntity *entity) {
+    EffectHandler handlers[11] = {
+        func_801A39B8, func_801A39CC, func_801A39E0, func_801A3A3C, func_801A3A94,
+        func_801A3AF8, func_801A3B60, func_801A3B88, func_801A3B9C, func_801A3BB0,
+        func_801A3BCC
+    };
+    MATRIX *view = (MATRIX *)getScratchAddr(0xB8);
+
+    *view = D_800F02C8;
+    D_801D224C = view;
+    D_801D2248 = view;
+    if (entity->unk05C & EFFECT_ENTITY_UNK05C_FLAG_1) {
+        g_effectPrimCursor = D_801D24F8;
+        D_801D24F4 = D_801D2500;
+    } else {
+        g_effectPrimCursor = D_801D24FC;
+        D_801D24F4 = D_801D2504;
+    }
+    effectCacheAnimSlotAnchors(entity);
+    handlers[entity->pc](entity);
+    entity->unk05E = 0;
+    entity->unk05E += func_800B2B68(&D_801D2750);
+    entity->unk05E += func_800B2B68(&D_801D2820);
+    entity->unk05E += func_800B2B68(&D_801D9430);
+    entity->unk05E += func_800B2B68(&D_801DC670);
+    entity->unk05E += func_800B2B68(&D_801D24E0);
+    entity->unk05C++;
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
+
