@@ -991,6 +991,20 @@ in effect 18 too. Nothing calls it, and it writes through a register that it nev
 The Bite Bug's attack (effect 234) has the same function as `func_801AD0D0`, and one of the Bomb's (effect 235) as
 `func_801ACD34`, each with its own patch. They need the same answer.
 
+## R40. GTE sequences and calls of effects that wait for the owner
+
+Found on 27 and 28 December 2026, for track battles. Three effects are held back by a rule that only the owner can change, and one
+has guarded C where a match is within reach.
+
+- **`func_800C7134`'s fourth argument.** `arg_check` thinks that function reads `$a3` before setting it, which is a false positive. Eight
+  files that call it have a line for that in `config/portability/arg_check.txt`. `effect_153.c` (#551) and `effect_169.c` (#571) each
+  need the same line. The effects play to their end with it.
+- **Sleep (145).** Its last two functions match with six new macros, listed in #562. They need the owner's leave in `AGENTS.md` and in
+  `tools/agent/lint.py`. The loop in `gte_func_801A119C_rt` is in effect 169 too, whose `func_801A2120` has guarded C until then.
+- **Meltdown (148).** `func_801A079C` and `func_801A28CC` match with two more macros: one stores `MAC1 << 12` as a word (`mfc2`, `nop`,
+  `sll`, `sw`), the other moves IR1 to IR3 into TRX to TRZ. `func_801A2D10` uses the second one, and doesn't match yet for another
+  reason. All three have guarded C that `equiv.py` agrees with, so the port doesn't wait for this.
+
 ## What the port should do with the unset values (R14, R15, R16, R30)
 
 For each function that no defined C matches: whether the unset value can be used, from reading its callers,
