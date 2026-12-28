@@ -35,6 +35,8 @@ typedef struct {
     /** 0x0C */ func_801A00D0_block *unkC;
 } func_801A00D0_arg0;
 
+static u8 *func_801A0B08(BattleEffectPrim *arg0, u32 *arg1, u8 *arg2, void *arg3);
+
 static void *func_801A0000(EffectAnimSet *arg0) {
     return func_801A2C90(arg0);
 }
@@ -77,7 +79,10 @@ static u8 *func_801A0AD8(BattleEffectPrim *arg0, u32 *arg1, u8 *arg2, void *arg3
     return arg2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_103/nonmatchings/effect_103", func_801A0B08);
+static u8 *func_801A0B08(BattleEffectPrim *arg0, u32 *arg1, u8 *arg2, void *arg3) {
+    arg0->unk20 = arg0->unk20 + (*arg0->unk20 * 6 + 1);
+    return arg2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_103/nonmatchings/effect_103", func_801A0B38);
 
