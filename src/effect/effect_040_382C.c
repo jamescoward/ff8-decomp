@@ -237,6 +237,20 @@ typedef struct {
     /** 0x70 */ s16 unk70;
 } func_801A764C_arg0;
 
+// The shared EffectEntity has an unk048 byte array and padding at 0x64, while this task reads them as halfwords.
+typedef struct {
+    /** 0x00 */ u8 pad000[0x1C];
+    /** 0x1C */ SVECTOR pos;
+    /** 0x24 */ u8 pad024[0x29 - 0x24];
+    /** 0x29 */ u8 pc;
+    /** 0x2A */ u8 pad02A[0x48 - 0x2A];
+    /** 0x48 */ u16 unk048;
+    /** 0x4A */ u16 unk04A;
+    /** 0x4C */ u8 pad04C[0x64 - 0x4C];
+    /** 0x64 */ u16 unk064;
+    /** 0x66 */ s16 unk066;
+} func_801A5820_arg0;
+
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
     /** 0x08 */ SVECTOR unk8;
@@ -654,7 +668,18 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5690);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A57A0);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5820);
+void func_801A5820(EffectEntity *entity) {
+    func_801A5820_arg0 *view = (func_801A5820_arg0 *)entity;
+
+    view->pos.vx += view->unk048;
+    view->pos.vy += view->unk04A;
+    view->unk064 += 0x400;
+    view->unk066--;
+    if (view->unk066 < 0) {
+        view->pc++;
+    }
+    func_801A3E0C(entity);
+}
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5894);
 
