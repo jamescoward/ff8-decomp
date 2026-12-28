@@ -442,7 +442,28 @@ void func_801A4514(EffectEntity *arg0) {
     view->unk029++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A4588);
+void func_801A4588(EffectEntity *arg0) {
+    func_801A4630_arg0 *view = (func_801A4630_arg0 *)arg0;
+
+    view->unk050 -= 0x155;
+    if (view->unk050 < 0) {
+        view->unk050 = 0;
+    }
+    view->unk044 -= 0x7D;
+    view->unk046 -= 0x38;
+    view->unk044 &= 0xFFF;
+    view->unk046 &= 0xFFF;
+    view->unk048 = (view->unk048 + 0xAA) & 0xFFF;
+    view->unk30.vx -= 0x4AA;
+    if (view->unk30.vx < 0x801) {
+        view->unk30.vx = 0x800;
+        view->unk066 = 0xC;
+        view->unk029++;
+    }
+    // Casting through arg0 instead of view keeps the pointer in one register for the match.
+    ((func_801A4630_arg0 *)arg0)->unk30.vy = ((func_801A4630_arg0 *)arg0)->unk30.vz =
+        ((func_801A4630_arg0 *)arg0)->unk30.vx;
+}
 
 void func_801A4630(EffectEntity *arg0) {
     func_801A4630_arg0 *view = (func_801A4630_arg0 *)arg0;
