@@ -100,7 +100,7 @@ void func_801A62D4(EffectEntity *entity);
 
 static void func_801A627C(EffectEntity *entity);
 
-void func_801A621C(EffectEntity *entity);
+static void func_801A621C(EffectEntity *entity);
 
 void func_801A6074(s16 arg0, u8 arg1);
 
@@ -689,7 +689,14 @@ static void func_801A6208(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A621C);
+static void func_801A621C(EffectEntity *entity) {
+    entity->unk06E += 8;
+    if (entity->unk06E >= 0x80) {
+        entity->unk06E = 0x80;
+        entity->pc++;
+    }
+    func_801A6074(entity->unk024, entity->unk06E);
+}
 
 static void func_801A627C(EffectEntity *entity) {
     func_801A6074(entity->unk024, entity->unk06E);
