@@ -178,6 +178,8 @@ typedef struct {
     /** 0x48 */ u8 pad048[0x4C - 0x48];
     /** 0x4C */ BattleSpriteAnim *unk4C;
     /** 0x50 */ s16 unk50;
+    /** 0x52 */ u8 pad052[0x64 - 0x52];
+    /** 0x64 */ s16 unk64;
 } func_801A4FF0_arg0;
 
 typedef struct {
@@ -403,7 +405,18 @@ void func_801A4E68(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A4EA4);
+void func_801A4EA4(EffectEntity *arg0) {
+    func_801A4FF0_arg0 *spriteEntity = (func_801A4FF0_arg0 *)arg0;
+
+    spriteEntity->unk30.vx += 0x300;
+    if (spriteEntity->unk30.vx > spriteEntity->unk64) {
+        spriteEntity->unk30.vx = spriteEntity->unk64;
+    }
+    if (D_801DAC1E == 1) {
+        arg0->flags |= EFFECT_FLAG_STOP;
+        arg0->pc++;
+    }
+}
 
 void func_801A4EF4(void) {
 }
