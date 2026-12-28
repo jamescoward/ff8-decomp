@@ -1,0 +1,284 @@
+# The missile base, from the save beside the army's car, where escape.route ends: Selphie, Zell and Irvine get in as Galbadian
+# soldiers, cut the power, push a launcher and set the missiles' error to its maximum.
+saved
+battles down
+# Everyone with a Guardian Force can draw and use items, too.
+tap circle
+mode menu
+wait 150
+equip 0
+equip 1
+back
+hold left 20
+tap cross
+wait 60
+travel -71668 15800 car
+drive -71668 13500 600
+field 774 600
+wait 200
+hear 300
+field 775
+wait 100
+hear 200
+exit 778
+wait 60
+hear 60
+hear 200
+cross 2
+wait 60
+hear 200
+# The identity card from the car opens the door.
+use -540 -92
+hear 100
+story 457
+exit 779
+wait 60
+hear 60
+# A guard has an eye on how they walk.
+walk -100 -800
+wait 30
+hear 100
+walk 461 -332
+wait 60
+hear 100
+story 458
+hear 60
+exit 780
+wait 60
+hear 60
+exit 781
+wait 60
+hear 60
+exit 772
+wait 60
+hear 60
+# The men at the railing want the one in the launcher's room told, and his answer. Then the guard at the circuit room.
+to 8
+hear 100
+exit 781
+wait 60
+hear 60
+exit 777
+wait 60
+hear 60
+to 3
+hear 60
+exit 781
+wait 60
+hear 60
+exit 772
+wait 60
+hear 60
+to 8
+hear 100
+exit 781
+wait 60
+hear 60
+exit 780
+wait 60
+hear 60
+exit 779
+wait 60
+hear 60
+to 8
+hear 100
+exit 771
+wait 60
+hear 60
+# Selphie hits every button there is.
+cross 0
+wait 60
+tap cross 6
+tap square 20
+tap cross 6
+tap square 20
+tap cross 6
+tap square 20
+tap cross 6
+tap square 20
+story 463
+hear 60
+exit 779
+wait 60
+talk 5
+wait 40
+# Two men come to see. They talk their way out.
+ask 1
+ask 1
+story 464
+hear 200
+exit 780
+wait 60
+hear 60
+exit 781
+wait 60
+hear 60
+story 465
+hear 100
+walk -929 -140
+walk -929 -80
+wait 30
+tap cross 2
+wait 60
+heal
+save saved-base
+# A guard takes them to push a launcher.
+cross 0
+field 782
+wait 150
+cross 4
+talk 60 777
+field 777
+wait 200
+hear 60
+walk 0 -600
+walk -384 -440
+walk -384 -289
+walk -390 -120
+walk -395 -20
+walk -240 -20
+wait 30
+tap square 60
+var 1024
+tap square 60
+tap cross 4
+story 468
+hear 100
+walk 0 -1500
+wait 30
+hear 100
+cross 2
+wait 60
+hear 100
+cross 1
+field 782
+wait 150
+# The panel by the stairs: Target, Set error ratio to its maximum, Data upload.
+use 665 -215
+talk 60 773
+wait 1200
+tap cross
+wait 400
+tap down
+wait 120
+tap cross
+wait 300
+hold right 800
+frame error-ratio
+wait 120
+tap cross
+wait 400
+var 484 33
+tap down
+wait 120
+tap cross
+wait 300
+tap left
+wait 120
+tap cross
+wait 700
+var 484 35
+frame uploaded
+tap down
+wait 120
+tap cross
+wait 400
+tap up
+wait 120
+tap cross
+field 782 600
+wait 150
+hear 100
+# The last chance to save, by the other stairs: there is none once the base's clock runs.
+cross 0
+field 781
+wait 100
+walk -929 -140
+walk -929 -80
+wait 30
+tap cross 2
+wait 60
+heal
+save saved-base-panel
+saved
+# The guard lets them pass to report upstairs.
+walk 540 -900
+wait 20
+to 3
+talk 60 769
+wait 100
+hear 100
+story 472
+cross 0
+wait 60
+talk 100 battle
+boss 6
+talk 60 field
+wait 100
+hear 200
+hear 100
+# Each of them searches a panel, and then they look at each other's.
+use -100 530
+hear 60
+story 475
+hear 60
+to 2
+hear 60
+to 0
+hear 60
+story 477
+hear 60
+# The base is to blow up in 20 minutes. With more than that the door stays shut until 20 are left.
+exit 770
+wait 100
+hear 60
+use -300 170
+ask 1
+hear 200
+story 478
+wait 100
+hear 100
+frame self-destruct
+cross 1
+field 769
+talk 100 778
+field 778
+wait 100
+scene 200
+cross 4
+wait 60
+hear 100
+exit 775
+wait 100
+hear 60
+cross 1
+# The missiles fly, and the gate is shut. The machine that guards it goes to pieces only slowly.
+talk 300 776
+wait 100
+hear 100
+heal
+cross 0
+talk 60 battle
+boss
+# The gate is jammed. They look at both ends of the yard, and then the base blows up around them.
+story 480
+through 100
+cross 5
+wait 60
+through 100
+cross 2
+wait 60
+cross 3
+wait 60
+talk 200 159
+field 159 6000
+wait 100
+story 490
+through 200
+frame garden
+# Squall's party can save outside.
+exit 0
+wait 200
+heal
+save saved-garden
+where

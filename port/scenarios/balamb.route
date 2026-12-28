@@ -1,0 +1,249 @@
+# Balamb, which the Galbadian army has taken, from the save in Squall's room, where concert.route ends.
+saved
+battles down flee
+cross 1
+wait 200
+through 300
+cross 9
+wait 100
+through 200
+cross 2
+wait 200
+through 200
+exit 172
+wait 100
+through 100
+cross 0
+wait 60
+ask 2 20
+wait 300
+through 60
+# The lift behind the headmaster's chair goes up to the bridge. Quistis has a talk there with everyone, and then Squall takes Zell
+# and Rinoa.
+cross 1
+wait 200
+through 300
+to 1
+field 257 2000
+wait 100
+through 300
+to 3
+story 748
+talk 300 script-menu
+wait 150
+tap cross
+wait 40
+tap right
+wait 30
+tap cross
+wait 40
+tap left
+wait 20
+tap down 2
+wait 30
+tap cross
+wait 40
+tap right 4
+wait 30
+tap cross
+wait 40
+tap left 4
+wait 30
+tap up 3
+wait 30
+tap cross
+wait 40
+frame party
+back
+mode world
+wait 300
+frame garden-controls
+# The Garden goes by sea to a beach east of the town.
+travel 18000 21500 garden
+travel 17500 24500 garden
+tap cross
+wait 200
+travel 12600 26800 foot
+field 107
+wait 200
+through 300
+# The guard lets nobody in who doesn't know anything about Ellone. Then Zell has to come along.
+to 10
+talk 10
+through 200
+to 10
+talk 10
+through 200
+to 10
+talk 300 script-menu
+wait 150
+tap right 3
+wait 40
+tap cross
+wait 40
+tap left 3
+wait 40
+tap down 2
+wait 40
+tap cross
+wait 40
+back
+wait 200
+through 200
+var 641 12
+# The commander is in the hotel, and looks for the captain, too.
+exit 103
+wait 100
+through 200
+exit 126
+wait 100
+through 200
+to 6 643 8
+through 200
+# At the harbour they say that he caught fish.
+exit 122
+wait 100
+through 200
+cross 0
+wait 100
+through 200
+to 6 644 128
+through 200
+# Next to Zell's house the big bad rascal lives.
+cross 0
+wait 100
+through 200
+exit 126
+wait 100
+through 200
+exit 103
+wait 100
+through 200
+exit 115
+wait 100
+through 200
+exit 119
+wait 100
+through 300
+to 6
+talk 20
+through 200
+exit 115
+wait 100
+through 200
+exit 103
+wait 100
+through 200
+exit 126
+wait 100
+through 200
+exit 103
+wait 100
+through 200
+# The captain has cooked his fish in Zell's kitchen, and everything smells of it.
+exit 115
+wait 100
+through 300
+to 4
+talk 20
+through 200
+exit 103
+wait 100
+through 200
+exit 126
+wait 100
+through 200
+exit 122
+wait 100
+through 200
+cross 0
+wait 100
+through 200
+to 6
+talk 20
+through 300
+# The dog at the harbour follows the smell to the station, and it has to be followed quickly.
+to 4 646 128
+through 300
+cross 0
+wait 30
+through 60
+exit 126
+wait 30
+through 60
+exit 103
+wait 30
+through 60
+exit 128
+wait 30
+through 60
+exit 105
+wait 60
+through 300
+wait 60
+through 300
+cross 0
+wait 60
+through 300
+frame captain
+wait 60
+through 100
+heal
+# Raijin, and Fujin with him in the hotel.
+exit 128
+wait 60
+through 200
+exit 103
+wait 60
+through 200
+exit 126
+wait 100
+through 300
+cross 0
+talk 100 battle
+boss
+wait 200
+tap cross 5
+through 300
+wait 100
+talk 300 battle
+boss
+story 760
+story 765
+wait 200
+through 400
+frame bridge
+# The next one to look for is in Trabia. Squall takes Quistis and Rinoa, and they save beside the Garden.
+to 4
+talk 600 script-menu
+wait 150
+tap cross
+wait 40
+tap right 3
+wait 30
+tap cross
+wait 40
+tap left 3
+wait 20
+tap down 2
+wait 30
+tap cross
+wait 40
+tap right 4
+wait 30
+tap cross
+wait 40
+tap left 4
+wait 30
+tap up 3
+wait 30
+tap cross
+wait 40
+frame party
+back
+mode world
+wait 300
+tap cross
+wait 200
+heal
+save saved-balamb

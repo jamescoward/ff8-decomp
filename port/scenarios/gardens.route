@@ -1,0 +1,419 @@
+# The battle of the two Gardens, from the save on the southern beach of Trabia, where trabia.route ends. The way there by sea is long.
+saved
+battles down flee
+tap cross
+wait 200
+travel -23410 -61000 garden
+travel -23410 -63204 garden
+field 253
+wait 200
+through 600
+frame battle-gardens
+# Everyone waits for orders on the bridge. Then Quistis and Irvine come with Squall.
+walk 0 1480
+hold up+left 30
+wait 60
+ask 0 20
+field 255
+wait 200
+through 600
+to 1
+talk 30
+through 300
+walk 8 450
+wait 200
+through 600
+to 3
+talk 600 script-menu
+wait 150
+tap cross
+wait 40
+tap right 3
+wait 30
+tap cross
+wait 40
+tap left 3
+wait 20
+tap down 2
+wait 30
+tap cross
+wait 40
+tap right 2
+wait 30
+tap cross
+wait 40
+tap left 2
+wait 30
+tap up 3
+wait 30
+tap cross
+wait 40
+back
+mode field
+wait 100
+through 300
+story 850
+# Down to the hall, and to the front of the Garden, where the soldiers will come over.
+exit 250
+wait 200
+through 600
+cross 0
+wait 200
+through 600
+wait 200
+through 600
+story 852
+cross 0
+wait 200
+through 600
+wait 200
+through 600
+exit 166
+wait 200
+through 600
+heal
+exit 169
+wait 200
+through 600
+exit 185
+wait 200
+through 600
+story 854
+hold down+left 30
+cross 1
+wait 200
+through 600
+cross 0
+wait 200
+through 600
+cross 2
+wait 200
+through 600
+wait 200
+through 600
+to 1
+talk 20
+through 600
+wait 200
+through 600
+story 856
+frame deck
+wait 200
+through 600
+wait 200
+through 600
+# The Gardens ram each other, and Rinoa hangs over the edge.
+cross 0
+wait 200
+through 600
+wait 200
+through 600
+wait 200
+through 600
+wait 200
+through 600
+field 185
+story 862
+wait 200
+through 600
+cross 1
+wait 200
+through 600
+cross 0
+wait 200
+through 600
+story 864
+cross 2
+wait 200
+through 600
+wait 200
+through 600
+story 866
+cross 1
+wait 200
+through 600
+wait 200
+through 600
+story 870
+frame clash
+# Back through the Garden to the hall, and over to the ones who need help.
+walk -5000 -4600
+exit 185
+wait 200
+through 600
+cross 0
+wait 200
+through 600
+exit 166
+wait 200
+through 600
+story 872
+heal
+exit 164
+wait 200
+through 600
+to 1
+talk 20
+through 600
+exit 166
+wait 200
+through 600
+story 874
+cross 2
+wait 200
+through 600
+story 876
+cross 3
+wait 200
+through 600
+field 173
+story 878
+cross 0
+wait 60
+ask 0 20
+wait 300
+through 600
+exit 140
+wait 200
+through 600
+exit 233
+wait 200
+through 600
+story 880
+# Soldiers break into the classroom.
+wait 200
+through 600
+boss
+wait 200
+through 600
+tap cross 6
+wait 200
+through 600
+to 4
+talk 20
+through 400
+story 882
+exit 140
+wait 200
+through 600
+story 884
+# The last hope is to go over to the other Garden. Squall says so to everyone.
+exit 138
+wait 200
+through 600
+cross 0
+wait 200
+through 600
+cross 0
+wait 60
+through 100
+cross 0
+wait 60
+ask 1 20
+wait 300
+through 600
+exit 255
+wait 200
+through 600
+wait 200
+through 600
+wait 200
+through 600
+wait 200
+through 600
+wait 200
+through 600
+story 886
+frame speech
+story 888
+wait 200
+through 600
+wait 200
+through 600
+field 255
+exit 250
+wait 200
+through 600
+cross 0
+wait 200
+through 600
+wait 200
+through 600
+story 890
+to 1
+talk 20
+through 300
+exit 140
+wait 200
+through 600
+story 892
+# Squall goes after Rinoa, and has to beat a soldier in the air.
+exit 144
+wait 100
+hear 60
+to 1
+wait 100
+duel
+field 675
+frame rinoa-saved
+# He names the lion on his ring, and Quistis comes along.
+talk 600 script-menu
+wait 150
+tap start
+wait 40
+tap cross
+wait 100
+mode field
+story 893
+wait 200
+through 600
+wait 200
+through 600
+exit 682
+wait 100
+talk 600 script-menu
+wait 150
+tap right 3
+wait 40
+tap cross
+wait 40
+tap left 3
+wait 40
+tap down 2
+wait 40
+tap cross
+wait 40
+back
+mode field
+wait 200
+through 600
+story 894
+frame galbadia
+heal
+# The doors of Galbadia Garden need card keys. A student on the second floor has the first.
+exit 696
+wait 100
+through 300
+hold up 40
+exit 695
+wait 100
+through 300
+exit 694
+wait 100
+through 300
+exit 698
+wait 100
+through 300
+exit 707
+wait 100
+through 300
+to 3
+talk 20
+through 300
+var 343 16
+cross 0
+wait 100
+through 300
+exit 694
+wait 100
+through 300
+# The way down starts behind the stairs.
+walk 160 -142
+walk 118 867
+hold up 90
+hold left 60
+hold down 30
+field 695
+wait 100
+through 300
+exit 696
+wait 100
+through 300
+exit 682
+wait 100
+through 300
+exit 699
+wait 100
+through 300
+cross 0
+wait 100
+through 300
+exit 683
+wait 100
+through 300
+exit 684
+wait 100
+through 300
+exit 700
+wait 100
+through 300
+exit 703
+wait 100
+through 300
+walk 220 -600
+tap cross
+wait 40
+through 300
+var 343 48
+# The second key opens the door on the third floor, and from the balcony behind it they climb down to the hall.
+cross 0
+wait 100
+through 300
+cross 0
+wait 100
+through 300
+exit 699
+wait 100
+through 300
+exit 682
+wait 100
+through 300
+hold up 30
+exit 696
+wait 100
+through 300
+hold up 40
+exit 695
+wait 100
+through 300
+exit 694
+wait 100
+through 300
+walk 146 -300
+walk -106 -357
+walk -195 500
+exit 693
+wait 100
+through 300
+cross 0
+wait 100
+through 300
+exit 709
+wait 100
+through 300
+exit 711
+wait 100
+through 300
+cross 0
+wait 200
+through 600
+# Cerberus waits in the great hall. The party leaves it alone and saves there.
+exit 681
+wait 100
+through 300
+exit 690
+wait 100
+through 300
+exit 686
+wait 100
+through 300
+exit 685
+wait 100
+through 300
+walk 820 -2000
+walk 820 -2104
+wait 60
+tap cross 2
+wait 60
+heal
+save saved-galbadia
