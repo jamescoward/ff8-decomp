@@ -90,6 +90,8 @@ void func_801A5E14(EffectEntity *entity);
 
 void func_801A5CD8(EffectEntity *entity);
 
+void func_801A5C20(EffectEntity *entity);
+
 void func_801A6A4C(EffectEntity *entity);
 
 void func_801A6BEC(EffectEntity *arg0);
@@ -747,7 +749,17 @@ INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5CD8);
 
 INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5E14);
 
-INCLUDE_ASM("asm/ovl/effect_040/nonmatchings/effect_040_382C", func_801A5EBC);
+void func_801A5EBC(EffectEntity *arg0) {
+    arg0->unk066 -= 2;
+    if (arg0->unk066 > 0) {
+        SVECTOR point;
+
+        func_801A4038(arg0, arg0->unk066, 0, 0x20, &point);
+        func_801A5C20(arg0);
+    } else {
+        arg0->pc++;
+    }
+}
 
 static void func_801A5F30(EffectEntity *entity) {
     effectSpawnTask(&D_801DB868, func_801A5B70, 0x78, entity);
