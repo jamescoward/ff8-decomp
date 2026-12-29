@@ -5,6 +5,7 @@
 #include "effect.h"
 #include "effect/effect_318.h"
 #include "psxsdk/inline_c.h"
+#include "psxsdk/libc.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"

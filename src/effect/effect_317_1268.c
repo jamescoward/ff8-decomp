@@ -6,6 +6,7 @@
 #include "effect/effect_317_1268.h"
 #include "effect/lib/fill.h"
 #include "psxsdk/inline_c.h"
+#include "psxsdk/libc.h"
 #include "battle.h"
 #include "effect.h"
 #include "battle/bc_object9.h"

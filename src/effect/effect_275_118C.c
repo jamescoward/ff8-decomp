@@ -7,6 +7,7 @@
 #include "battle.h"
 #include "effect.h"
 #include "psxsdk/inline_c.h"
+#include "psxsdk/libc.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object12.h"

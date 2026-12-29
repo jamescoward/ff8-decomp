@@ -8,6 +8,7 @@
 #include "effect/lib/func_801A0370.h"
 #include "battle.h"
 #include "effect/lib/pose.h"
+#include "battle/bc_object16.h"
 #include "effect/lib/func_801A0020.h"
 #include "psxsdk/inline_c.h"
 #include "effect/effect_275_024C.h"
