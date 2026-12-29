@@ -3,6 +3,7 @@
  * @brief Shot - Hyper Shot
  */
 #include "common.h"
+#include "effect/effect_198.h"
 #include "effect.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/inline_c.h"

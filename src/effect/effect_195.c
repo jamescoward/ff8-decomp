@@ -3,6 +3,7 @@
  * @brief Shot - Canister Shot
  */
 #include "common.h"
+#include "effect/effect_195.h"
 #include "effect.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object9.h"

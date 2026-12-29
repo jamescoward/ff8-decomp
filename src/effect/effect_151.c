@@ -3,6 +3,7 @@
  * @brief Cannon Blow
  */
 #include "common.h"
+#include "effect/effect_151.h"
 #include "effect.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object11.h"

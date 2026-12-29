@@ -3,6 +3,7 @@
  * @brief Shot - Flame Shot
  */
 #include "common.h"
+#include "effect/effect_194.h"
 #include "effect.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object14.h"

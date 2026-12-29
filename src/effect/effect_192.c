@@ -3,6 +3,7 @@
  * @brief Shot - Scatter Shot
  */
 #include "common.h"
+#include "effect/effect_192.h"
 #include "effect.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object11.h"

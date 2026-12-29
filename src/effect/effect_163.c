@@ -3,6 +3,7 @@
  * @brief Rough Divide
  */
 #include "common.h"
+#include "effect/effect_163.h"
 #include "battle.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object11.h"

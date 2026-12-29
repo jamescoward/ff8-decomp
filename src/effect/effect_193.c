@@ -3,6 +3,7 @@
  * @brief Shot - Dark Shot
  */
 #include "common.h"
+#include "effect/effect_193.h"
 #include "effect.h"
 #include "effect/gte_func_801ABBD8.h"
 #include "battle/bc_object9.h"

@@ -3,6 +3,7 @@
  * @brief Shot - Quick Shot
  */
 #include "common.h"
+#include "effect/effect_196.h"
 #include "effect.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object16.h"
