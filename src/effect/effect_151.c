@@ -1419,7 +1419,7 @@ static s32 func_801A3424(D_801E1474_Node *arg0) {
     }
     if (arg0->unkC == 14) {
         for (i = 0; i < D_801E0624->anims->unk010; i++) {
-            func_800B3960(&D_800EF2D0[D_801E0624->anims->parts[i].half[0].unk0], 241, 0, &pos);
+            func_800B3960(&D_800EF2D0[D_801E0624->anims->parts[i].half[0].unk0], FUNC_800B3960_UNK_F1, 0, &pos);
             for (j = 0; j < 5; j++) {
                 task = func_800B2A84(&D_801E1474, func_801A3314);
                 task->unkC = 0;
