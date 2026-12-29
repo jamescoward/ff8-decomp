@@ -1077,6 +1077,7 @@ void func_80192F80(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 static void func_8019327C(void);
 void func_801A0A34(void);
 void func_8019B5BC(s32 arg0, u32 *arg1);
+void func_8019BA40(u32 arg0, u32 arg1, CVECTOR *arg2);
 void func_8019B620(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
 static s32 func_8019B760(s32 arg0, s32 arg1, s32 arg2);
 s32 func_8019B7F0(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
