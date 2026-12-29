@@ -75,6 +75,24 @@
   "status": "matched",
   "updated": "2026-12-29"
  },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A6DD0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Selects one of two sprite animation descriptors based on arg0->unk068, initializes several s16 fields (unk052, unk05A, unk06A, unk06C) using constants and two rand() calls, and advances the script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A6F20": {
   "attempts": 1,
   "best_diff": 0,
@@ -245,6 +263,42 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Sets the first two components of the entity's unk030 SVECTOR to 0 and 1, then advances the entity's pc byte by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A88F0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the entity's counter at offset 0x24 is at least 30, this spawns two child tasks from the pools at D_801E4338 and D_801ED278 (sizes 0x38 and 0x98) with this entity as owner, then advances the entity's program counter at offset 0x29 by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A896C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Once the entity's 0x24 counter reaches 0x20, it spawns two 0x38-byte tasks from pool D_801E4338 running func_801A7EB4 and func_801A809C with the entity as owner, then advances the entity's 0x29 handler index."
   ],
   "status": "matched",
   "updated": "2026-12-29"
