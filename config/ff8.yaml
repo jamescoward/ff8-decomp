@@ -4580,7 +4580,7 @@ binaries:
     - [0x8758, pad]
     - [0x875C, .rodata, lib/list]
     - [0x8788, .rodata, effect_029_7FF0]
-    - [0x87A4, bin, effect_029_87A4]
+    - [0x87D0, bin, effect_029_87D0]
   - [0x3567C]
 - name: effect_030
   sha1: 657aff70f8d134b11b82bac749abd43632956db4
