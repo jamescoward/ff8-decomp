@@ -13,6 +13,10 @@
 #include "character.h"
 #include "effect/effect_083.h"
 
+s32 func_801AEEBC(EffectEntity *entity);
+
+void func_801AD0D0(EffectEntity *entity);
+
 typedef struct {
     /** 0x00 */ u8 pad00[0x30];
     /** 0x30 */ BattleEffectSlot unk30;
@@ -412,7 +416,11 @@ void func_801AEF88(void) {
 
 INCLUDE_ASM("asm/ovl/effect_083/nonmatchings/effect_083_C1D4", func_801AEF90);
 
-INCLUDE_ASM("asm/ovl/effect_083/nonmatchings/effect_083_C1D4", func_801AF058);
+void func_801AF058(EffectEntity *entity) {
+    func_801AD0D0(entity);
+    effectSpawnTask(&D_801DAAC4, func_801AEEBC, 0x48, entity);
+    entity->pc++;
+}
 
 void func_801AF0AC(EffectEntity *entity) {
     if (D_801AF7C8->unk48 == 1) {

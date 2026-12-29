@@ -11,7 +11,7 @@ static void *func_801A0000(EffectAnimSet *arg0) {
     return func_801A5144(arg0);
 }
 
-void func_801A0020(SVECTOR *arg0, SVECTOR *arg1) {
+void func_801A0020_107(SVECTOR *arg0, SVECTOR *arg1) {
     s32 scale = rcos(arg0->vx);
 
     arg1->vy = -rsin(arg0->vx);
