@@ -53,11 +53,17 @@ extern EffectAnimSet *D_801CDCF0;
 
 extern D_801A92D0_data D_801A92D0;
 
+extern func_800B2A84_List D_801A526C;
+
+extern EffectPoseModel D_801A48AC;
+
 extern func_800B2A84_List D_801A528C;
 
 extern u8 D_801A4E24[];
 
 static D_801A92D0_unk3BBC *func_801A1A98(s16 arg0);
+
+static void func_801A1A28(SVECTOR *arg0);
 
 s32 func_801A27C8(func_801A27C8_arg0 *arg0);
 
@@ -169,7 +175,14 @@ s32 func_801A19C8(func_801A19C8_arg0 *arg0) {
     return effectPoseWalk(arg0->unk18, func_801A0350, (EffectDrawRequest *)&req) == 0 ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A1A28);
+static void func_801A1A28(SVECTOR *arg0) {
+    func_801A19C8_arg0 *task;
+
+    task = func_800B2A84(&D_801A526C, func_801A19C8);
+    task->unkC = 0;
+    task->unk10 = *arg0;
+    effectPoseInit(&D_801A48AC, task->unk18, 0x78);
+}
 
 static D_801A92D0_unk3BBC *func_801A1A98(s16 arg0) {
     s32 count = D_801A92D0_UNK3BBC_COUNT;
