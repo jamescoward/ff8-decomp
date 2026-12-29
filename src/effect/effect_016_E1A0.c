@@ -8,8 +8,12 @@
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/common.h"
+#include "effect/lib/tables.h"
 #include "effect/effect_016_D22C.h"
 #include "effect/effect_016.h"
+#include "psxsdk/libc.h"
+#include "psxsdk/libetc.h"
 
 void func_801AE9FC(EffectEntity *entity);
 
@@ -363,4 +367,37 @@ static void func_801AEEFC(EffectEntity *entity) {
 void func_801AEF18(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AEF20);
+s32 func_801AEF20(EffectEntity *entity) {
+    EffectHandler handlers[11];
+    MATRIX *view;
+
+    memcpy(handlers, D_801AF1E8, sizeof(handlers));
+    view = (MATRIX *)getScratchAddr(0xB8);
+    *view = D_800F02C8;
+    g_effectStackTop = (u8 *)view;
+    g_effectStackBase = view;
+    if (entity->unk05C & 1) {
+        g_effectPrimCursor = D_801D8DCC;
+        D_801D8DC8 = D_801D8DD4;
+    } else {
+        g_effectPrimCursor = D_801D8DD0;
+        D_801D8DC8 = D_801D8DD8;
+    }
+    effectCacheAnimSlotAnchors(entity);
+    handlers[entity->pc](entity);
+    g_effectParticleTotal = 0;
+    entity->unk05E = 0;
+    g_effectLiveTotal = 0;
+    entity->unk05E += func_800B2B68(&D_801D9024);
+    entity->unk05E += func_800B2B68(&D_801D85A4);
+    entity->unk05E += func_800B2B68(&g_effectChildPool);
+    entity->unk05E += func_800B2B68(&D_801DAB94);
+    entity->unk05E += func_800B2B68(&D_801D8834);
+    entity->unk05C++;
+    entity->unk024++;
+    if ((entity->flags & EFFECT_FLAG_STOP) && entity->wait == 0) {
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
