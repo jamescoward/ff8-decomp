@@ -196,7 +196,24 @@ s32 func_801A42FC(func_801A42FC_arg0 *arg0);
 s32 func_801A45A0(func_801A45A0_arg0 *arg0);
 s32 func_801A55C0(func_801A55C0_arg0 *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104_3048", func_801A3048);
+void func_801A3048(s16 arg0, MATRIX *arg1, s16 arg2, s16 arg3) {
+    s32 sin;
+    s32 cos;
+    s16 scaled;
+
+    sin = rsin(arg0);
+    scaled = (sin * arg2) >> 12;
+    cos = rcos(arg0);
+    arg1->m[0][2] = scaled;
+    arg1->m[0][0] = (cos * arg2) >> 12;
+    arg1->m[0][1] = 0;
+    arg1->m[1][0] = 0;
+    arg1->m[1][1] = arg3;
+    arg1->m[1][2] = 0;
+    arg1->m[2][0] = -scaled;
+    arg1->m[2][1] = 0;
+    arg1->m[2][2] = (cos * arg2) >> 12;
+}
 
 static void func_801A30EC(s16 arg0, MATRIX *arg1) {
     s16 sin;
