@@ -8,6 +8,9 @@
 
 extern u8 *D_801C2288;
 
+extern u8 D_801A1288[];
+extern EffectAnimSet *D_801A1438;
+extern s32 D_801A143C;
 extern u8 D_801A2288[2][0x10000];
 
 extern func_800B2A84_List D_801A2278;
@@ -16,7 +19,18 @@ typedef struct {
     /** 0x00 */ u8 pad0[0xC];
     /** 0x0C */ s16 unkC;
     /** 0x0E */ u8 padE[0x10 - 0xE];
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ u8 pad18[0x24 - 0x18];
+} func_801A0E70_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[0x10 - 0xE];
 } func_801A0FA8_arg0;
+
+s32 func_801A03D4(func_801A0E70_arg0 *arg0);
+static s32 func_801A0E70(func_801A0E70_arg0 *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_177/nonmatchings/effect_177", func_801A0000);
 
@@ -26,7 +40,29 @@ INCLUDE_ASM("asm/ovl/effect_177/nonmatchings/effect_177", func_801A0318);
 
 INCLUDE_ASM("asm/ovl/effect_177/nonmatchings/effect_177", func_801A03D4);
 
-INCLUDE_ASM("asm/ovl/effect_177/nonmatchings/effect_177", func_801A0E70);
+static s32 func_801A0E70(func_801A0E70_arg0 *arg0) {
+    func_801A0E70_arg0 *task;
+
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        func_800B3960(&D_800EF2D0[D_801A143C], FUNC_800B3960_UNK_F0, FUNC_800B3960_ARG2_UNK1000, &arg0->unk10);
+    }
+    if (arg0->unkC == 1) {
+        task = func_800B2A84(&D_801A2278, func_801A03D4);
+        task->unkC = 0;
+        task->unk10 = arg0->unk10;
+    }
+    if (arg0->unkC == 50) {
+        func_800BFE1C(D_801A1438->anims->parts);
+    }
+    if (arg0->unkC == 1) {
+        func_800C4764(D_801A1288, 0, 0x80);
+    }
+    arg0->unkC++;
+    return arg0->unkC > 55 ? 2 : 0;
+}
 
 static s32 func_801A0FA8(func_801A0FA8_arg0 *arg0) {
     s32 done;
