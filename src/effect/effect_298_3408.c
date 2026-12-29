@@ -234,7 +234,6 @@ extern func_800B2A84_List D_801AB7C8;
 extern func_800B2A84_List D_801AB7D8;
 extern func_800B2A84_List D_801AB7E8;
 extern D_801AB82C_Entry D_801AB82C[];
-extern u16 D_801AF7AC[];
 extern s16 D_801AF9B0[];
 extern s16 D_801AFBA4[];
 extern s16 D_801AFC38[];
@@ -618,88 +617,7 @@ found:
     return NULL;
 }
 
-#ifdef NON_MATCHING
-void func_801A4438(func_801A4438_arg0 *arg0, func_801A42F4_ret *arg1) {
-    VECTOR square;
-    func_801A43D0_ret *spark;
-    s32 shift;
-    s32 side;
-    s32 sum;
-    s32 length;
-
-    arg1->unk0 = arg0->unk34[0];
-    arg1->unk0.pad = (func_800CEC38() >> 12) + 16;
-    arg0->unk64.vx = arg0->unk34[0].vx - arg0->unk34[1].vx;
-    arg0->unk64.vy = arg0->unk34[0].vy - arg0->unk34[1].vy;
-    arg0->unk64.vz = arg0->unk34[0].vz - arg0->unk34[1].vz;
-    arg0->unk74.vx = arg0->unk34[2].vx - arg0->unk34[0].vx;
-    arg0->unk74.vy = arg0->unk34[2].vy - arg0->unk34[0].vy;
-    arg0->unk74.vz = arg0->unk34[2].vz - arg0->unk34[0].vz;
-    gte_ldopv1(&arg0->unk64);
-    gte_ldopv2(&arg0->unk74);
-    gte_op0();
-    gte_stlvnl(&arg0->unk84);
-    side = arg0->unk84.vy < 0 ? -arg0->unk84.vy : arg0->unk84.vy;
-    shift = arg0->unk84.vx < 0 ? -arg0->unk84.vx : arg0->unk84.vx;
-    if (shift < side) {
-        shift = side;
-    }
-    side = arg0->unk84.vz < 0 ? -arg0->unk84.vz : arg0->unk84.vz;
-    if (shift < side) {
-        shift = side;
-    }
-    gte_ldlzc(shift);
-    arg1->unk10 = func_801A42C8();
-    arg1->unk12 = func_801A42C8();
-    arg1->unk14 = (func_801A42C8() >> 5) - 0x200;
-    arg1->unk16 = (func_801A42C8() >> 5) - 0x200;
-    gte_stlzc(&shift);
-    if (shift < 18) {
-        shift = 18 - shift;
-        arg0->unk84.vx >>= shift;
-        arg0->unk84.vz >>= shift;
-        arg0->unk84.vy >>= shift;
-    }
-    gte_ldlvl(&arg0->unk84);
-    gte_SQR(0);
-    // The original adds the three up without storing them, for which the SDK has no macro.
-    gte_stlvnl(&square);
-    sum = square.vx + square.vy + square.vz;
-    gte_ldlzc(sum);
-    gte_stlzc(&shift);
-    shift &= ~1;
-    if (shift - 24 > 0) {
-        length = sum << (shift - 24);
-    } else {
-        length = sum >> (24 - shift);
-    }
-    length = (D_801AF7AC[length] << ((31 - shift) >> 1)) >> 12;
-    arg1->unk8.vx = arg0->unk84.vx * arg0->unk1C / length;
-    arg1->unk8.vz = arg0->unk84.vz * arg0->unk1C / length;
-    arg1->unk8.vy = arg0->unk84.vy * arg0->unk1C / length;
-    spark = func_801A43D0(arg0->unk30);
-    if (spark != NULL) {
-        spark->unk0 = arg0->unk34[0];
-        if (func_801A42C8() > 12000) {
-            spark->unkB = 0;
-            spark->unk0.pad = 12;
-            spark->unk8 = arg1->unk8.vx >> 2;
-            spark->unk9 = arg1->unk8.vy >> 2;
-            spark->unkA = arg1->unk8.vz >> 2;
-        } else {
-            spark->unkB = 1;
-            spark->unk0.pad = 11;
-            spark->unk8 = arg1->unk8.vx;
-            spark->unk9 = arg1->unk8.vy;
-            spark->unkA = arg1->unk8.vz;
-        }
-    }
-    arg1->unk8.vy -= arg0->unk1C * 2;
-    arg1->unk8.pad = arg0->unk20 + ((func_800CEC38() * arg0->unk20) >> 15);
-}
-#else
 INCLUDE_ASM("asm/ovl/effect_298/nonmatchings/effect_298_3408", func_801A4438);
-#endif
 
 static void func_801A4838(func_801A4438_arg0 *arg0) {
     EffectMeshTri *tri = (EffectMeshTri *)arg0->unk0;
