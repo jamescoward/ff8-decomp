@@ -1012,7 +1012,7 @@ with no C on 28 December, counted over all files of the effect.
 
 | Shown by | Effect: functions with no C |
 |---|---|
-| The soldiers in the missile base (fields 764 to 769) | 31: 23, 43: 12, 48: 10, 49: 37, 102: 9, 103: 27, 104: 43, 105: 21 |
+| The soldiers in the missile base (fields 764 to 769) | 31: 7, 49: 20, 103: 27, 104: 5, 105: 5. 43, 48 and 102 have all their C since 29 December |
 | The missile base's last fight, the tank BGH251F2 (field 776) | 241 to 248, which wait for the owner (#604) |
 | Zell's and Selphie's limit breaks | 274, which waits for the owner (#601), 188: 18 |
 | The fights in Balamb Garden (fields 162, 224, 225 and 230) | 325: 41 |

@@ -16,6 +16,8 @@
 #include "battle/bc_object14.h"
 #include "effect/lib/common.h"
 #include "battle/bc_object10.h"
+#include "effect/lib/func_801A745C.h"
+#include "effect/lib/rotz.h"
 
 void func_8019BA7C(EffectEntity *entity);
 
@@ -604,9 +606,58 @@ void func_80197DD0(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseMo
     task->unk82 = arg5;
 }
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_80197E48);
+s32 func_80197E48(func_801A745C_arg0 *arg0) {
+    func_801A66E0_arg2 req;
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_80197F78);
+    effectMatrixIdentity(&req.unk0);
+    if (arg0->unk60.vy != 0) {
+        effectMatrixRotY(&req.unk0, arg0->unk60.vy);
+    }
+    if (arg0->unk60.vx != 0) {
+        effectMatrixRotX(&req.unk0, arg0->unk60.vx);
+    }
+    if (arg0->unk60.vz != 0) {
+        effectMatrixRotZ(&req.unk0, arg0->unk60.vz);
+    }
+    ScaleMatrix(&req.unk0, &arg0->unk50);
+    req.unk0.t[0] = arg0->unk1C.vx;
+    req.unk0.t[1] = arg0->unk1C.vy;
+    req.unk0.t[2] = arg0->unk1C.vz;
+    CompMatrix(&D_800F02C8, &req.unk0, &req.unk0);
+    req.unk48 = D_801A6288;
+    req.unk54 = arg0->unk86;
+    req.unk44 = arg0->unk7C;
+    req.unk38 = arg0->unk70;
+    req.unk4C = arg0->unk8C;
+    req.unk4E = arg0->unk8E;
+    req.unk50 = arg0->unk90;
+    req.unk52 = arg0->unk92;
+    req.unk56 = arg0->unk80;
+    req.unk58 = arg0->unk88;
+    return func_801977B0(arg0->unk94, func_80196F68, (EffectDrawRequest *)&req);
+}
+
+void func_80197F78(func_801A745C_arg0 *arg0) {
+    func_801A66E0_arg2 req;
+
+    req.unk0 = arg0->unk30;
+    ScaleMatrix(&req.unk0, &arg0->unk50);
+    req.unk0.t[0] = arg0->unk1C.vx;
+    req.unk0.t[1] = arg0->unk1C.vy;
+    req.unk0.t[2] = arg0->unk1C.vz;
+    CompMatrix(&D_800F02C8, &req.unk0, &req.unk0);
+    req.unk48 = D_801A6288;
+    req.unk54 = arg0->unk86;
+    req.unk44 = arg0->unk7C;
+    req.unk38 = arg0->unk70;
+    req.unk4C = arg0->unk8C;
+    req.unk4E = arg0->unk8E;
+    req.unk50 = arg0->unk90;
+    req.unk52 = arg0->unk92;
+    req.unk56 = arg0->unk80;
+    req.unk58 = arg0->unk88;
+    func_801977B0(arg0->unk94, func_80196F68, (EffectDrawRequest *)&req);
+}
 
 void func_801980A4(EffectEntity *entity) {
     func_80197DD0_task *task = (func_80197DD0_task *)entity;

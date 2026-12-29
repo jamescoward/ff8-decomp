@@ -15,6 +15,8 @@
 #include "battle/bc_object16.h"
 #include "battle/bc_object14.h"
 #include "effect/lib/common.h"
+#include "effect/lib/func_801A745C.h"
+#include "effect/lib/rotz.h"
 
 /**
  * The 0x288-byte task that func_801AD6C4 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
@@ -36,7 +38,7 @@ static s32 func_801AD0A4(s32 *arg0, EffectPartFn arg1, EffectDrawRequest *arg2);
 
 void func_801AC90C(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2);
 
-s32 func_801AD73C(EffectEntity *entity);
+s32 func_801AD73C(func_801A745C_arg0 *arg0);
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -554,9 +556,58 @@ void func_801AD6C4(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseMo
     task->unk82 = arg5;
 }
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AD73C);
+s32 func_801AD73C(func_801A745C_arg0 *arg0) {
+    func_801A66E0_arg2 req;
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AD86C);
+    effectMatrixIdentity(&req.unk0);
+    if (arg0->unk60.vy != 0) {
+        effectMatrixRotY(&req.unk0, arg0->unk60.vy);
+    }
+    if (arg0->unk60.vx != 0) {
+        effectMatrixRotX(&req.unk0, arg0->unk60.vx);
+    }
+    if (arg0->unk60.vz != 0) {
+        effectMatrixRotZ(&req.unk0, arg0->unk60.vz);
+    }
+    ScaleMatrix(&req.unk0, &arg0->unk50);
+    req.unk0.t[0] = arg0->unk1C.vx;
+    req.unk0.t[1] = arg0->unk1C.vy;
+    req.unk0.t[2] = arg0->unk1C.vz;
+    CompMatrix(&D_800F02C8, &req.unk0, &req.unk0);
+    req.unk48 = D_801D9F10;
+    req.unk54 = arg0->unk86;
+    req.unk44 = arg0->unk7C;
+    req.unk38 = arg0->unk70;
+    req.unk4C = arg0->unk8C;
+    req.unk4E = arg0->unk8E;
+    req.unk50 = arg0->unk90;
+    req.unk52 = arg0->unk92;
+    req.unk56 = arg0->unk80;
+    req.unk58 = arg0->unk88;
+    return func_801AD0A4(arg0->unk94, func_801AC90C, (EffectDrawRequest *)&req);
+}
+
+void func_801AD86C(func_801A745C_arg0 *arg0) {
+    func_801A66E0_arg2 req;
+
+    req.unk0 = arg0->unk30;
+    ScaleMatrix(&req.unk0, &arg0->unk50);
+    req.unk0.t[0] = arg0->unk1C.vx;
+    req.unk0.t[1] = arg0->unk1C.vy;
+    req.unk0.t[2] = arg0->unk1C.vz;
+    CompMatrix(&D_800F02C8, &req.unk0, &req.unk0);
+    req.unk48 = D_801D9F10;
+    req.unk54 = arg0->unk86;
+    req.unk44 = arg0->unk7C;
+    req.unk38 = arg0->unk70;
+    req.unk4C = arg0->unk8C;
+    req.unk4E = arg0->unk8E;
+    req.unk50 = arg0->unk90;
+    req.unk52 = arg0->unk92;
+    req.unk56 = arg0->unk80;
+    req.unk58 = arg0->unk88;
+    func_801AD0A4(arg0->unk94, func_801AC90C, (EffectDrawRequest *)&req);
+}
 
 void func_801AD998(EffectEntity *entity) {
     func_801AD6C4_task *task = (func_801AD6C4_task *)entity;
@@ -573,7 +624,7 @@ void func_801AD998(EffectEntity *entity) {
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AD9FC);
 
 void func_801ADA80(EffectEntity *entity) {
-    if (func_801AD73C(entity) == 0) {
+    if (func_801AD73C((func_801A745C_arg0 *)entity) == 0) {
         entity->flags |= EFFECT_FLAG_STOP;
         entity->pc++;
     }
@@ -600,7 +651,7 @@ static s32 func_801ADAD0(EffectEntity *entity) {
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ADB70);
 
 void func_801ADBF4(EffectEntity *entity) {
-    if (func_801AD73C(entity) == 0) {
+    if (func_801AD73C((func_801A745C_arg0 *)entity) == 0) {
         entity->flags |= EFFECT_FLAG_STOP;
         entity->pc++;
     }
@@ -627,7 +678,7 @@ static s32 func_801ADC44(EffectEntity *entity) {
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ADCE4);
 
 void func_801ADDFC(EffectEntity *entity) {
-    if (func_801AD73C(entity) == 0) {
+    if (func_801AD73C((func_801A745C_arg0 *)entity) == 0) {
         entity->flags |= EFFECT_FLAG_STOP;
         entity->pc++;
     }

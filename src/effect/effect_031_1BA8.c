@@ -4,10 +4,12 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "effect/lib/common.h"
 #include "effect/lib/step.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_031_1BA8.h"
 #include "effect/lib/sprite.h"
+#include "psxsdk/libc.h"
 
 extern SVECTOR D_801EB100;
 
@@ -16,6 +18,10 @@ typedef struct {
     /** 0x20 */ VECTOR unk20;
     /** 0x30 */ s32 unk30;
 } func_801A1BA8_scratch;
+
+extern BattleSpriteAnim D_801ADC40;
+
+extern BattleSpriteAnim D_801ADD1C;
 
 void MatrixNormal(MATRIX *m, MATRIX *n); // psxsdk/libgte.h has no prototype for it
 
@@ -40,6 +46,8 @@ void func_801A247C(EffectEntity *entity);
 void func_801A2258(EffectEntity *entity);
 
 void func_801A203C(EffectEntity *entity);
+
+s32 func_801A1E70(EffectEntity *entity);
 
 s32 func_801A1BA8(BattleEffectSlot *arg0, s32 arg1, s32 arg2, MATRIX *arg3) {
     SVECTOR pos;
@@ -85,18 +93,100 @@ s32 func_801A1BA8(BattleEffectSlot *arg0, s32 arg1, s32 arg2, MATRIX *arg3) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_1BA8", func_801A1D3C);
+void func_801A1D3C(EffectEntity *entity) {
+    entity->unk07A += 128;
+    entity->unk078 -= entity->unk078 * 768 / ONE;
+    entity->unk07A -= entity->unk07A * 768 / ONE;
+    entity->unk07C -= entity->unk07C * 768 / ONE;
+    entity->pos.vx += entity->unk078 / 16;
+    entity->pos.vy += entity->unk07A / 16;
+    entity->pos.vz += entity->unk07C / 16;
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A1E68(void) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_1BA8", func_801A1E70);
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_1BA8", func_801A1F10);
+static void func_801A1F10(EffectEntity *arg0, BattleSpriteAnim *arg1, s16 arg2, s16 arg3) {
+    func_801A2484_task *task = (func_801A2484_task *)arg0;
+    EffectEntity *child;
+    s32 angle;
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_1BA8", func_801A203C);
+    child = effectSpawnTask(&D_801EF750, func_801A1E70, 128, arg0);
+    child->pos = arg0->pos;
+    child->unk04C = arg1;
+    child->unk052 = arg2;
+    angle = rand() & 0xFFF;
+    child->unk078 = rcos(angle) * arg3 / ONE;
+    child->unk07A = rsin(angle) * arg3 / ONE;
+    child->unk07C = arg3 / 2;
+    if (rand() & 1) {
+        child->unk07C *= -1;
+    }
+    ApplyMatrixSV(&task->unk58, (SVECTOR *)&child->unk078, (SVECTOR *)&child->unk078);
+}
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_1BA8", func_801A2258);
+void func_801A203C(EffectEntity *entity) {
+    BattleEffectSlot *slot = &D_800EF2D0[entity->animSet->slot];
+    SVECTOR offset;
+    MATRIX m;
+    s32 i;
+
+    func_800B3960(slot, FUNC_800B3960_UNK_F1, 0, &entity->pos);
+    func_801A1BA8(slot, EFFECT_SKELETON_UNK_F0 + 1, 0, &m);
+    effectMatrixRotX(&m, 1024);
+    offset.vx = 32;
+    offset.vy = -32;
+    offset.vz = 32;
+    ApplyMatrixSV(&m, &offset, &offset);
+    entity->pos.vx += offset.vx;
+    entity->pos.vy += offset.vy;
+    entity->pos.vz += offset.vz;
+    for (i = 0; i < 4; i++) {
+        func_801A1F10(entity, &D_801ADC40, 7, rand() % 3072 + 1024);
+    }
+    for (i = 0; i < 16; i++) {
+        func_801A1F10(entity, &D_801ADD1C, 8, rand() % 6144 + 2048);
+    }
+    for (i = 0; i < 6; i++) {
+        func_801A1F10(entity, &D_801ADC40, 7, rand() % 4096 + 2048);
+    }
+    entity->pc++;
+}
+
+void func_801A2258(EffectEntity *entity) {
+    BattleEffectSlot *slot = &D_800EF2D0[entity->animSet->slot];
+    SVECTOR offset;
+    MATRIX m;
+    s32 i;
+
+    func_800B3960(slot, FUNC_800B3960_UNK_F1, 0, &entity->pos);
+    func_801A1BA8(slot, EFFECT_SKELETON_UNK_F0 + 1, 0, &m);
+    effectMatrixRotX(&m, 1024);
+    offset.vx = 32;
+    offset.vy = -32;
+    offset.vz = 32;
+    ApplyMatrixSV(&m, &offset, &offset);
+    entity->pos.vx += offset.vx;
+    entity->pos.vy += offset.vy;
+    entity->pos.vz += offset.vz;
+    for (i = 0; i < 2; i++) {
+        func_801A1F10(entity, &D_801ADC40, 7, rand() % 3072 + 1024);
+    }
+    for (i = 0; i < 8; i++) {
+        func_801A1F10(entity, &D_801ADD1C, 8, rand() % 6144 + 2048);
+    }
+    for (i = 0; i < 3; i++) {
+        func_801A1F10(entity, &D_801ADC40, 7, rand() % 4096 + 2048);
+    }
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801A247C(EffectEntity *entity) {
 }

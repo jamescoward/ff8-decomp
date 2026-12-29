@@ -245,7 +245,7 @@ typedef struct {
     /* 0x04 */ EffectAnim *anims;
     /** 0x08 */ u8 unk008;
     /** 0x09 */ u8 unk009;
-    /** 0x0A */ u8 pad00A[0xB - 0xA];
+    /** 0x0A */ u8 unk00A;
     /** 0x0B */ u8 unk00B;
 } EffectAnimSet;
 

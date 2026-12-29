@@ -5,6 +5,7 @@
 #include "effect.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object15.h"
+#include "psxsdk/libgte.h"
 
 void func_801A869C(void);
 
@@ -14,6 +15,28 @@ extern BattleSpriteAnim D_801A95B8;
 
 extern BattleSpriteAnim D_801A92F8;
 
+extern MATRIX *D_801D715C;
+
+extern void *D_801D7160;
+
 extern func_800B2A84_List D_801D72B4;
+
+extern func_800B2A84_List D_801D7544;
+
+extern void *D_801D7558;
+
+extern void *D_801D755C;
+
+extern void *D_801D7560;
+
+extern void *D_801D7564;
+
+extern void *D_801D7568;
+
+extern func_800B2A84_List D_801DC434;
+
+extern func_800B2A84_List D_801DC5C4;
+
+s32 func_801A8C74(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_072_64D0_H */

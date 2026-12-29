@@ -8,6 +8,32 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_055.h"
 #include "effect/lib/step.h"
+#include "effect/lib/common.h"
+#include "psxsdk/libetc.h"
+
+#define EFFECT_ENTITY_UNK05C_FLAG_1 0x1
+
+void func_801A8C0C(EffectEntity *entity);
+
+static void func_801A8BF0(EffectEntity *entity);
+
+static void func_801A8BDC(EffectEntity *entity);
+
+static void func_801A8BC8(EffectEntity *entity);
+
+static void func_801A8BA0(EffectEntity *entity);
+
+static void func_801A8B8C(EffectEntity *entity);
+
+static void func_801A8B2C(EffectEntity *entity);
+
+static void func_801A8AD4(EffectEntity *entity);
+
+static void func_801A8AAC(EffectEntity *entity);
+
+static void func_801A8A98(EffectEntity *entity);
+
+static void func_801A8A84(EffectEntity *entity);
 
 s32 func_801A8570(EffectEntity *entity);
 
@@ -477,7 +503,43 @@ static void func_801A8BF0(EffectEntity *entity) {
     entity->pc++;
 }
 
-void func_801A8C0C(void) {
+void func_801A8C0C(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_64D0", func_801A8C14);
+s32 func_801A8C14(EffectEntity *entity) {
+    EffectHandler handlers[11] = {
+        func_801A8A84, func_801A8A98, func_801A8AAC, func_801A8AD4, func_801A8B2C,
+        func_801A8B8C, func_801A8BA0, func_801A8BC8, func_801A8BDC, func_801A8BF0,
+        func_801A8C0C
+    };
+    MATRIX *view = (MATRIX *)getScratchAddr(0xB8);
+
+    *view = D_800F02C8;
+    D_801D551C = view;
+    D_801D5518 = view;
+    if (entity->unk05C & EFFECT_ENTITY_UNK05C_FLAG_1) {
+        g_effectPrimCursor = D_801D5918;
+        D_801D5914 = D_801D5920;
+    } else {
+        g_effectPrimCursor = D_801D591C;
+        D_801D5914 = D_801D5924;
+    }
+    effectCacheAnimSlotAnchors(entity);
+    handlers[entity->pc](entity);
+    entity->unk05E = 0;
+    entity->unk05E += func_800B2B68(&D_801D5B70);
+    entity->unk05E += func_800B2B68(&D_801D5670);
+    entity->unk05E += func_800B2B68(&D_801DA7F0);
+    entity->unk05E += func_800B2B68(&D_801DA980);
+    entity->unk05E += func_800B2B68(&D_801D5900);
+    entity->unk05C++;
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
