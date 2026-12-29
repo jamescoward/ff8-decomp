@@ -10,6 +10,13 @@
  * ".word 0x0000117f" is for Sony's assembler.
  */
 
+/* Clear the translation vector (TRX, TRY, TRZ). */
+#define gte_ldtr0() __asm__ volatile (                   \
+    "ctc2   $0, $5;"                                     \
+    "ctc2   $0, $6;"                                     \
+    "ctc2   $0, $7"                                      \
+    : : )
+
 /* Load the second or the third vertex (V1, V2), as gte_ldv0 in libgte.h does the first. */
 #define gte_ldv1(r0) __asm__ volatile (                  \
     "lwc2   $2, 0( %0 );"                                \
