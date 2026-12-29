@@ -62,4 +62,6 @@ extern u8 *D_801D0D70;
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0);
 
+void func_801A026C(EffectEntity *entity);
+
 #endif /* EFFECT_EFFECT_045_H */

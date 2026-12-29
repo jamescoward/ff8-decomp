@@ -1,0 +1,92 @@
+{
+ "asm/ovl/effect_104/nonmatchings/effect_104_3048/func_801A3048": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds a rotation matrix for the given angle, scaling the sine and cosine by arg2 and writing the negated sine into the z-to-x slot, with arg3 on the y-to-y diagonal, matching the matrix-shape helper used by this effect overlay."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_104/nonmatchings/effect_104_3048/func_801A3160": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Blends two sets of vertices per vertex by loading each pair into the GTE with complementary weights, then stores the resulting vectors through the output pointer for the count given by the mesh's triangle count."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_104/nonmatchings/effect_104_3048/func_801A3630": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the slice count arg1 is below the capacity arg0, shifts the existing slice array entries one slot up and increments the count, then fills the new slice with two SVECTOR values and three byte values and returns the updated count."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_104/nonmatchings/effect_104_3048/func_801A3AE4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Allocates a node from the D_801ACEEC list using func_801A320C as its callback, clears the node's fields from offset 0xC, copies the input SVECTOR into the node's unk10 vectors, derives quarter-scale and eighth-scale vectors at unk18 and unk20, and stores the MATRIX pointer at unk28. Callers pass randomized near and far positions together with the active rotation matrix."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_104/nonmatchings/effect_104_3048/func_801A3EC8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Subtracts the red, green and blue components of one colour from another in place, clamping each channel at zero, and returns 1 when none of the channels was positive and 0 otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ }
+}

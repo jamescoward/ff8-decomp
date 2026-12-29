@@ -14,6 +14,7 @@
 #include "effect/gte_func_801A0774.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/inline_c.h"
+#include "battle/bc_object9.h"
 
 typedef struct {
     /** 0x00 */ MATRIX unk0;
@@ -187,6 +188,18 @@ static void func_801910A0(func_8019228C_arg0 *arg0);
 POLY_FT3 *func_80191688(func_8019228C_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 
 INCLUDE_ASM("asm/ovl/effect_329/nonmatchings/effect_329", func_80190000);
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+    /** 0x20 */ u8 pad20[0x4];
+} func_80196B88_arg0; /* 0x24 */
 
 static void func_80190294(BattleEffectSlot *arg0, D_800F05F0_Entry *arg1, func_80190294_arg2 *arg2, u16 arg3) {
     EffectMesh *mesh = &arg1->unkC.mesh;
@@ -981,9 +994,26 @@ void func_80196B2C(s32 arg0, s16 arg1) {
     task->unkE = arg1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_329/nonmatchings/effect_329", func_80196B88);
+static s32 func_80196B88(func_80196B88_arg0 *arg0) {
+    func_800C6DB4(arg0->unk18 / arg0->unkE * arg0->unkC, 0);
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    return ++arg0->unkC >= arg0->unkE ? 2 : 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_329/nonmatchings/effect_329", func_80196C38);
+static s32 func_80196C38(func_80196B88_arg0 *arg0) {
+    func_800C6DB4(arg0->unk18 - arg0->unk18 / arg0->unkE * arg0->unkC, 0);
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkC++;
+    if (arg0->unkC >= arg0->unkE) {
+        func_800C6DB4(0, 0);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_329/nonmatchings/effect_329", func_80196CFC);
 
