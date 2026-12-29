@@ -14,6 +14,7 @@ extern s32 D_801A143C;
 extern u8 D_801A2288[2][0x10000];
 
 extern func_800B2A84_List D_801A2278;
+extern MATRIX D_801A1418;
 
 typedef struct {
     /** 0x00 */ u8 pad0[0xC];
@@ -36,7 +37,23 @@ INCLUDE_ASM("asm/ovl/effect_177/nonmatchings/effect_177", func_801A0000);
 
 INCLUDE_ASM("asm/ovl/effect_177/nonmatchings/effect_177", func_801A0114);
 
-INCLUDE_ASM("asm/ovl/effect_177/nonmatchings/effect_177", func_801A0318);
+static MATRIX *func_801A0318(SVECTOR *arg0, s16 arg1, s32 arg2) {
+    DVECTOR sxy;
+
+    D_801A1418.m[2][2] = arg1;
+    D_801A1418.m[1][1] = arg1;
+    D_801A1418.m[0][0] = arg1;
+    SetRotMatrix(&D_800F02C8);
+    SetTransMatrix(&D_800F02C8);
+    gte_ldv0(arg0);
+    gte_rtps();
+    gte_stsxy(&sxy);
+    D_801A1418.t[0] = sxy.vx - 160;
+    D_801A1418.t[1] = sxy.vy - 108;
+    D_801A1418.t[2] = D_800FA500 + arg2;
+    SetRotMatrix(&D_801A1418);
+    return &D_801A1418;
+}
 
 INCLUDE_ASM("asm/ovl/effect_177/nonmatchings/effect_177", func_801A03D4);
 
