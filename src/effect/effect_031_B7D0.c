@@ -462,7 +462,17 @@ void func_801AC724(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_B7D0", func_801AC884);
+void func_801AC884(EffectEntity *entity) {
+    func_801AB7D0_task *task = (func_801AB7D0_task *)entity;
+    func_801AAACC_arg2 req;
+
+    CompMatrix(&D_800F02C8, &task->unk30, &req.unk0);
+    req.unk48 = D_801EBF40;
+    if (effectPoseWalk(task->unk94, func_801AAACC, (EffectDrawRequest *)&req) == 0) {
+        task->unk26 |= EFFECT_FLAG_STOP;
+        task->unk29++;
+    }
+}
 
 void func_801AC8FC(EffectEntity *entity) {
 }
