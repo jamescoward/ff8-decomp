@@ -50,6 +50,11 @@ typedef struct {
     /** 0x60 */ s16 unk60[4];
     /** 0x68 */ s16 unk68[4];
     /** 0x70 */ s16 unk70[4];
+    /** 0x78 */ u8 pad78[0x7C - 0x78];
+    /** 0x7C */ u8 unk7C;
+    /** 0x7D */ u8 unk7D;
+    /** 0x7E */ u8 unk7E;
+    /** 0x7F */ u8 pad7F;
 } func_801A8404_arg0;
 
 extern D_801D2A28_Struct *D_801D2A28;
@@ -574,7 +579,25 @@ void func_801A87B8(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A8808);
+void func_801A8808(EffectEntity *arg0) {
+    func_801A8404_arg0 *task = (func_801A8404_arg0 *)arg0;
+
+    task->unk58[0] = 0;
+    task->unk58[1] = 0x400;
+    task->unk58[2] = 0x800;
+    task->unk60[2] = 0x200;
+    task->unk60[1] = 0x200;
+    task->unk60[0] = 0x200;
+    task->unk70[2] = 0x200;
+    task->unk70[1] = 0x200;
+    task->unk70[0] = 0x200;
+    task->unk7C = 0x80;
+    task->unk7D = 0x80;
+    task->unk7E = 0x80;
+    func_801A8628(task, 5);
+    func_801A7B50();
+    arg0->pc++;
+}
 
 void func_801A888C(EffectEntity *arg0) {
     D_801D2A28->unk0 += 0x100;
