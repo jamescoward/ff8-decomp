@@ -684,4 +684,6 @@ void func_801A1188(s32 arg0);
 void func_801A3410(void);
 void func_801AE790(void);
 
+#define FUNC_80198084_COUNT 320
+
 #endif
