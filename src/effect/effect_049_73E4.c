@@ -331,7 +331,23 @@ static s32 func_801A7828(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A78C8);
+void func_801A78C8(EffectEntity *entity) {
+    func_801A76B8_arg0 *task = (func_801A76B8_arg0 *)entity;
+    BattleEffectSlot *slot;
+
+    if (task->unk24 >= 20) {
+        slot = &D_800EF2D0[task->unk2C];
+        effectPoseInit(task->unk74, task->unk94, task->unk78);
+        func_800B3960(slot, 0xF0, 0x1000, &task->unk1C);
+        task->unk50.vz = 0x1000;
+        task->unk50.vy = 0x1000;
+        task->unk50.vx = 0x1000;
+        task->unk88 = -0x80;
+        task->unk60.vy = slot->facing;
+        func_801A745C(task);
+        task->unk29++;
+    }
+}
 
 void func_801A7984(EffectEntity *entity) {
     if (func_801A745C((func_801A76B8_arg0 *)entity) == 0) {
