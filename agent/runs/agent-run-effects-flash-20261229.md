@@ -67,3 +67,20 @@
 | 2026-12-29 | asm/ovl/effect_023/nonmatchings/effect_023_D4B0/func_801AD8CC | 9 effect | 0xdc | deepseek-v4.1-flash | 2 | yes | 0 | matched | 1 | 0 | Initializes the task's pose data, sets a strand state flag, gives the task a uniform scale of ONE, copies the shared matrix and position into the task, then runs the pose draw walk and increments a counter. commit fc67f49. Opus fixed review findings before review accepted it (permuter/_pi/func_801AD8CC-round1-fix.log). review: The function reads as natural code. It reuses the file's existing `func_801AD784_arg0` view instead of adding a second one, and it keeps the placeholder names.. cost: pi $0.0169, review $0.4210 |
 | 2026-12-29 | asm/ovl/effect_023/nonmatchings/effect_023_D4B0/func_801ADE70 | 9 effect | 0xe0 | deepseek-v4.1-flash | 1 | yes | 0 | matched | 0 | 0 | When the s16 at entity offset 0x24 is at least 35, it re-initialises the pose at 0x94 with effectPoseInit using the model at 0x74 and size at 0x78, sets the three VECTOR components at 0x50 to 0x1000, copies D_801D8754's matrix and vector at 0x28 into entity offsets 0x30 and 0x1C, calls func_801AD658, and increments the byte at 0x29. commit cb43f49. review: The change reuses the file's existing `func_801AD784_arg0` view and placeholder names, and I see nothing in the diff that breaks the Judgement list.. cost: pi $0.0284, review $0.0871 |
 | 2026-12-29 | asm/ovl/effect_023/nonmatchings/effect_023_D4B0/func_801AEDC4 | 9 effect | 0xe0 | deepseek-v4.1-flash | 3 | yes | 0 | matched | 1 | 0 | Called when D_801AF5F0->unk40 changes; when it is 1, it starts three child scripts with their pose data and spawns a 0x40-byte task from D_801D8B64, setting its 0x34 field to D_801D8764 and its 0x38 field to 0x27. commit aabaeb5. Opus fixed review findings before review accepted it (permuter/_pi/func_801AEDC4-round1-fix.log). review: The moved struct and its new size are both needed here: `func_801AEDC4` allocates that task and sets its fields.. cost: pi $0.1553, review $0.7289 |
+
+## Run summary
+
+DeepSeek Flash through the Command Code plan was the only worker (`--tries 2`, no larger model, no hint rounds), on effect functions of up to 0x240 bytes.
+
+- Functions: 65 tried, 60 matched. Under 0x100 bytes 54 of 55, from 0x100 to 0x240 bytes 6 of 10. Three ran out of time (`func_801A81C8` of effect 049,
+  which has NON_MATCHING C already and shouldn't have been offered, `func_801A0114` of 177 and `func_801A1130` of 112), `func_80198708` of effect 204 is for a
+  person, and `func_801AE040` of effect 023 matches but needs a change to a shared header.
+- "Hint given" says yes for every row because `--hint` carried one fixed list of what review sends back most often. There were no hint rounds.
+- Overlap: 8 of the 60 are in effect 016, which #614 finished while this run was going. `main`'s version stands, so 52 of the matches are this run's.
+- Review rejected 10 of the changes at first. Opus fixed the findings in 9; the tenth is `func_801AE040`. The reasons were mostly casts or a second type over memory that has one.
+  The orchestrator read the diffs, put back a comment the copy step drops, and removed prototypes that merging `main` had listed twice.
+- Cost: Flash $3.30 and review with its fixes $11.18, so $0.05 and $0.17 per function tried, and $0.24 in all per matched function.
+- The six hours were the limit. A function took about 4 minutes, and one that didn't match used up all of its 40 (later 25) minutes. One function was cut off when the runner was
+  restarted, and was run again.
+- Copies: 4, in effects 045, 049, 178 and 291.
+- Port: none of these functions is on the port's path, and this session didn't build the port.
