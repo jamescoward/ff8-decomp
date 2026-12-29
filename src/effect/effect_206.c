@@ -6533,7 +6533,7 @@ void func_8019C9DC(s16 *arg0) {
     view->unk60 = (void *)D_801C5B28->unk7C;
     view->unk50 = D_801C5B3C->unk8C.pad | 0xE1000200;
     view->unk54 = D_801C5B3C->unk94.pad;
-    view->unk84 = D_801C5B3C->unkCC & FUNC_801A17B8_MASK_2FFFFFF;
+    view->unk84 = D_801C5B3C->unkCC & FUNC_80191818_MASK_2FFFFFF;
     view->unk8C = view->unk84 & D_801C5B3C_STRUCT_UNKCC_FLAG_2000000;
     view->unk5C = D_801C5B24->unk4C;
     view->unk90 = D_801C5B3C->unkDE;

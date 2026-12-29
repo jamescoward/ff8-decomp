@@ -125,8 +125,6 @@ void func_801957E4(u32 arg0, u32 arg1, CVECTOR *arg2);
 
 void func_80193184(void);
 
-#define FUNC_801A17B8_MASK_2FFFFFF 0x2FFFFFF
-
 typedef struct {
     /** 0x0 */ u32 unk0;
     /** 0x4 */ u16 unk4[4];
@@ -3611,7 +3609,7 @@ void func_8019630C(s16 *arg0) {
     view->unk60 = (void *)D_801C3BDC->unk7C;
     view->unk50 = D_801C3BF0->unk8C.pad | 0xE1000200;
     view->unk54 = D_801C3BF0->unk94.pad;
-    view->unk84 = D_801C3BF0->unkCC & FUNC_801A17B8_MASK_2FFFFFF;
+    view->unk84 = D_801C3BF0->unkCC & FUNC_801917B8_MASK_2FFFFFF;
     view->unk8C = view->unk84 & D_801C3BF0_STRUCT_UNKCC_FLAG_2000000;
     view->unk5C = D_801C3BD8->unk4C;
     view->unk90 = D_801C3BF0->unkDE;
