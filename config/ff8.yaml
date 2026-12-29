@@ -5206,7 +5206,7 @@ binaries:
     - [0x8D00, .rodata, lib/list]
     - [0x8D2C, .rodata, effect_046_7444]
     - [0x8D50, .rodata, effect_046_78EC]
-    - [0x8D90, bin, effect_046_8D90]
+    - [0x8DBC, bin, effect_046_8DBC]
   - [0x3EB4C]
 - name: effect_047
   sha1: 31d1c6307caad277665598f4c4ddb0c38a10dbb6
@@ -6817,7 +6817,7 @@ binaries:
     - [0x12364, pad]
     - [0x12368, .rodata, lib/list]
     - [0x12394, .rodata, effect_091_F4B4]
-    - [0x12428, bin, effect_091_12428]
+    - [0x12454, bin, effect_091_12454]
   - [0x51ACC]
 - name: effect_092
   sha1: 1ebfb1de0a9904448bf5f87fc03e4f9f3b4b8ea9
@@ -6903,7 +6903,7 @@ binaries:
     - [0xF8F4, pad]
     - [0xF8F8, .rodata, lib/list]
     - [0xF924, .rodata, effect_093_D458]
-    - [0xF990, bin, effect_093_F990]
+    - [0xF9BC, bin, effect_093_F9BC]
   - [0x4E960]
 - name: effect_094
   sha1: 62e6a833b327c70130688cb1894f6545d476fd1b

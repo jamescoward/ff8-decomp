@@ -781,7 +781,7 @@ void func_800BBE48(BattleEffectSlot *arg0) {
     arg0->unk038 = minZ;
     arg0->unk03E = maxZ;
     if (!(arg0->unk02 & BATTLE_SLOT_UNK02_FLAG_UNK08)) {
-        EffectStruct *effect = arg0->unk074;
+        EffectStruct *effect = PSX_NULLABLE(arg0->unk074);
         if (effect->unk0 == effect->unk2 && minY < arg0->unk092) {
             arg0->unk092 = minY;
         }
