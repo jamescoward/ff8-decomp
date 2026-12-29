@@ -8,6 +8,17 @@
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/inline_c.h"
 #include "psxsdk/libcd.h"
+#include "effect/effect_193.h"
+
+extern func_800B2A84_List D_801D7174;
+
+extern s32 D_801D712C;
+
+extern EffectAnimSet *D_801D7124;
+
+extern u8 D_801A4FA4[];
+
+void func_801A36B4(void);
 
 extern BattleSpriteAnim D_801D5F80;
 
@@ -63,7 +74,13 @@ typedef struct {
 
 static void func_801A11B4(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
 
-INCLUDE_ASM("asm/ovl/effect_193/nonmatchings/effect_193", func_801A0000);
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    D_801D8DC4 = D_801A4FA4;
+    D_801D7124 = arg0;
+    D_801D712C = arg0->slot;
+    func_801A36B4();
+    return &D_801D7174;
+}
 
 static EffectTri *func_801A0044(func_801A0FF4_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
     EffectEmitTexTri *tri;
@@ -573,9 +590,25 @@ INCLUDE_ASM("asm/ovl/effect_193/nonmatchings/effect_193", func_801A1338);
 
 INCLUDE_ASM("asm/ovl/effect_193/nonmatchings/effect_193", func_801A13EC);
 
-INCLUDE_ASM("asm/ovl/effect_193/nonmatchings/effect_193", func_801A14B4);
+static void func_801A14B4(struct EffectAttachment *arg0, MATRIX *arg1) {
+    EffectSkeleton *skeleton = arg0->mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_193/nonmatchings/effect_193", func_801A153C);
+    for (i = 0; i < skeleton->count; i++) {
+        arg1[i] = joints[i].mtx;
+    }
+}
+
+static void func_801A153C(struct EffectAttachment *arg0, MATRIX *arg1) {
+    EffectSkeleton *skeleton = arg0->mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    s32 i;
+
+    for (i = 0; i < skeleton->count; i++) {
+        joints[i].mtx = arg1[i];
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_193/nonmatchings/effect_193", func_801A15C4);
 

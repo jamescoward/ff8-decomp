@@ -17,6 +17,10 @@
 #include "effect/lib/common.h"
 #include "effect/effect_080_C7FC.h"
 
+s32 func_801B2718(EffectEntity *entity);
+
+void func_801AFF98(EffectEntity *entity);
+
 /**
  * The 0x180-byte task that func_801AD638 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
  * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
@@ -646,7 +650,11 @@ void func_801B27E8(void) {
 
 INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801B27F0);
 
-INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801B28FC);
+void func_801B28FC(EffectEntity *entity) {
+    func_801AFF98(entity);
+    effectSpawnTask(&D_801DA8B8, func_801B2718, 0x48, entity);
+    entity->pc++;
+}
 
 void func_801B2950(EffectEntity *entity) {
     if (D_801B3164->unk48 == 1) {

@@ -26,4 +26,6 @@ typedef struct {
 
 extern SVECTOR D_801DFBA8[];
 
+extern func_800B2A84_List D_801DF3B8;
+
 #endif /* EFFECT_EFFECT_091_F4B4_H */
