@@ -154,6 +154,12 @@ typedef struct {
     /** 0x18928 */ u8 unk18928[2][0x10000];
 } D_801ACF1C_Struct;
 
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ SVECTOR unk8[1];
+} func_801A3160_arg1;
+
 extern BattleSpriteAnim D_801A5BAC;
 extern BattleSpriteAnim D_801A5CBC;
 extern s32 D_801A5E34[];
@@ -173,7 +179,7 @@ extern func_800B2A84_List D_801ACEFC;
 extern func_800B2A84_List D_801ACF0C;
 extern D_801ACF1C_Struct D_801ACF1C;
 extern MATRIX D_801E5844;
-extern s32 D_801E5864[];
+extern func_801A3160_arg1 *D_801E5864[];
 extern s32 D_801E586C;
 extern s16 D_801E5870;
 extern s16 D_801E5872;
@@ -184,7 +190,7 @@ extern u8 *D_801E5890;
 extern D_801ACF1C_Struct *D_801E5894;
 
 void func_801A3048(s16 arg0, MATRIX *arg1, s16 arg2, s16 arg3);
-void func_801A3160(func_801A0160_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_801A3160(func_801A0160_arg0 *arg0, func_801A3160_arg1 *arg1, func_801A3160_arg1 *arg2, s32 arg3);
 s32 func_801A320C(func_801A320C_arg0 *arg0);
 s32 func_801A337C(func_801A337C_arg0 *arg0);
 s32 func_801A34A0(func_801A34A0_arg0 *arg0);
@@ -232,7 +238,27 @@ static void func_801A30EC(s16 arg0, MATRIX *arg1) {
     arg1->m[2][2] = cos;
 }
 
-INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104_3048", func_801A3160);
+void func_801A3160(func_801A0160_arg0 *arg0, func_801A3160_arg1 *arg1, func_801A3160_arg1 *arg2, s32 arg3) {
+    SVECTOR *out = (SVECTOR *)arg0->unk8; // the triangle indices count words, so the field can't be an SVECTOR pointer
+    s32 count = arg0->unk0[1];
+    s32 weight = ONE - arg3;
+    SVECTOR *a = arg1->unk8;
+    SVECTOR *b = arg2->unk8;
+
+    // The compiled code only matches when the loop counts down.
+    while (--count != -1) {
+        gte_lddp(weight);
+        gte_ldsv(a);
+        gte_gpf1();
+        gte_lddp(arg3);
+        gte_ldsv(b);
+        gte_gpl1();
+        gte_stsv(out);
+        out++;
+        a++;
+        b++;
+    }
+}
 
 s32 func_801A320C(func_801A320C_arg0 *arg0) {
     BattleSpritePrim *prim;
@@ -768,9 +794,9 @@ s32 func_801A45A0(func_801A45A0_arg0 *arg0) {
         mesh->unk28.h = 128;
         if (time < 3) {
             s32 angle = (time << 12) / 3 + 682;
-            s32 *weights = &D_801E5864[angle >> 12];
+            func_801A3160_arg1 **vertexSets = &D_801E5864[angle >> 12];
 
-            func_801A3160(mesh, weights[0], weights[1], angle & 0xFFF);
+            func_801A3160(mesh, vertexSets[0], vertexSets[1], angle & 0xFFF);
         } else if (time == 3) {
             func_801A2FF8(mesh->unk8, D_801A86F4, mesh->unk0[1] * 2);
         }
