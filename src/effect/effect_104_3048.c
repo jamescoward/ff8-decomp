@@ -36,7 +36,11 @@ INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104_3048", func_801A3630);
 
 INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104_3048", func_801A36F4);
 
-INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104_3048", func_801A3A60);
+static void func_801A3A60(SVECTOR *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    arg0->vx = (rcos(arg1) * arg3) >> 14;
+    arg0->vy = (rsin(arg1) * arg3) >> 14;
+    arg0->vz = (arg2 >> 2) - arg2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104_3048", func_801A3AE4);
 

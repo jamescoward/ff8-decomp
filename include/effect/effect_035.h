@@ -16,4 +16,12 @@ extern u8 D_801D0254[];
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0);
 
+extern u8 D_801D2654[];
+
+extern s32 D_801D2668;
+
+extern s32 D_801D266C;
+
+extern s32 D_801D2670;
+
 #endif /* EFFECT_EFFECT_035_H */

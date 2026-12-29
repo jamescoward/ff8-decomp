@@ -1,0 +1,164 @@
+{
+ "asm/ovl/effect_103/nonmatchings/effect_103/func_801A0020": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances a 32-bit pointer stored at offset 0x0C of its first argument by 4 plus 12 times the count held at that pointer, and returns its fourth argument unchanged. It is called by func_801A0864 while walking a mesh primitive stream."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_103/nonmatchings/effect_103/func_801A0080": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances two cursor pointers at offsets 0x0C and 0x10 of the argument structure past their current blocks, each block containing a count followed by that many 0x14-byte entries, and returns the fourth argument unchanged."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_103/nonmatchings/effect_103/func_801A00D0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the cursor at offset 0xC of the argument by four bytes plus 0x18 times the count at the cursor's start, then returns the fourth argument."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_103/nonmatchings/effect_103/func_801A0100": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances a cursor at offset 0xC of its first argument to the block following the current block's entries, skipping a 4-byte count field and one 0x14-byte record per entry, then returns the fourth argument."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_103/nonmatchings/effect_103/func_801A0834": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances a cursor pointer at offset 0xC of arg0 to the next variable-length record by adding the current record's count at offset 0x0 times the 0x24-byte entry size plus a 4-byte header, then returns arg3."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_103/nonmatchings/effect_103/func_801A0A78": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances a cursor pointer at offset 0x20 past a block whose first word is a count of 0xC-byte entries, and returns the third argument unchanged."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_103/nonmatchings/effect_103/func_801A0AD8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the cursor stored at offset 0x20 of a BattleEffectPrim by one five-word entry, where the entry's first word holds its count, and returns the caller's third argument unchanged."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_103/nonmatchings/effect_103/func_801A0B08": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances a pointer stored at offset 0x20 of a BattleEffectPrim by the block size given by the value it points to, using a stride of 24 bytes plus a 4-byte header, and returns its third argument unchanged."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_103/nonmatchings/effect_103/func_801A0D80": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads the count at arg0->unk20, advances arg0->unk20 past that many 0x24-byte entries plus a 4-byte header using s32 pointer arithmetic, and returns arg2. It is a callback invoked from func_801A0DB0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ }
+}

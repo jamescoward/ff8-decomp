@@ -6,7 +6,7 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object15.h"
 
-void func_801A2A80(void);
+void func_801A2A80(EffectEntity *entity);
 
 typedef struct {
     /** 0x000 */ u8 pad0[0x100];
@@ -41,5 +41,7 @@ extern BattleSpriteAnim D_801A47EC;
 extern BattleSpriteAnim D_801A41B0;
 
 extern func_800B2A84_List D_801D63E8;
+
+void func_801A2A88(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_099_B8C4_H */

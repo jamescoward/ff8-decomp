@@ -45,6 +45,17 @@ typedef struct {
     /** 0x4220 */ u8 unk4220[1];
 } func_801A4370_data;
 
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+    /** 0x04 */ u8 unk4;
+    /** 0x05 */ s8 unk5[0x80];
+    /** 0x85 */ u8 pad85[3];
+    /** 0x88 */ MATRIX unk88[2][16];
+} func_801A4260_arg1;
+
 extern D_801D3A84_Struct *D_801D3A84;
 
 void func_801A44A4(void);
@@ -70,7 +81,44 @@ INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A3EA4);
 
 INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A41D4);
 
-INCLUDE_ASM("asm/ovl/effect_274/nonmatchings/effect_274_32B4", func_801A4260);
+void func_801A4260(BattleEffectSlot *arg0, func_801A4260_arg1 *arg1) {
+    EffectSkeleton *skeleton;
+    EffectJoint *joints;
+    MATRIX *buf;
+    s32 i;
+    s32 j;
+    u8 old = arg1->unk2;
+
+    arg1->unk0 = 1;
+    buf = arg1->unk88[arg1->unk2];
+    arg1->unk2 = old + 1;
+    arg1->unk3 = old;
+    if (arg1->unk2 >= 2) {
+        arg1->unk2 = 0;
+    }
+    arg1->unk1++;
+    if (arg1->unk1 >= 3) {
+        arg1->unk1 = 2;
+    }
+    skeleton = arg0->unk060.mesh->skeleton;
+    joints = skeleton->joints;
+    for (i = 0; i < skeleton->count; i++) {
+        s8 index = arg1->unk5[i];
+        if (index >= 0) {
+            s32 *dst;
+            s32 *src;
+            // The countdown is needed for the match.
+            j = 8;
+            src = (s32 *)&joints[i].mtx;
+            dst = (s32 *)&buf[index];
+            do {
+                *dst = *src;
+                dst++;
+                src++;
+            } while (--j != 0);
+        }
+    }
+}
 
 void func_801A4338(D_801D3A84_Struct *arg0) {
     D_801D3A84 = arg0;

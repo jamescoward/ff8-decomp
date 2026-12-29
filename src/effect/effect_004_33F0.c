@@ -8,6 +8,13 @@
 #include "battle/bc_object16.h"
 #include "effect/lib/common.h"
 #include "effect/effect_004_33F0.h"
+#include "psxsdk/inline_c.h"
+#include "effect/lib/particle.h"
+
+typedef struct {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ s32 unk4;
+} func_801A385C_work;
 
 // EffectEntity's unk040 is an SVECTOR, but this function reads a rotation vector at 0x44.
 typedef struct {
@@ -51,4 +58,27 @@ void func_801A3760(EffectEntity *entity) {
     func_800B36B8(sizeof(BattleEffectPrim));
 }
 
-INCLUDE_ASM("asm/ovl/effect_004/nonmatchings/effect_004_33F0", func_801A385C);
+void func_801A385C(EffectPointSet *arg0, EffectPointSet *arg1, EffectPointSet *arg2, s16 arg3) {
+    SVECTOR *a = arg0->points;
+    SVECTOR *b = arg1->points;
+    SVECTOR *out = arg2->points;
+    s32 count = arg0->count;
+    func_801A385C_work *work = func_800B3698(sizeof(func_801A385C_work));
+    s32 i;
+
+    work->unk0 = ONE - arg3;
+    work->unk4 = arg3;
+    for (i = 0; i < count; i++) {
+        gte_lddp(work->unk0);
+        gte_ldsv(a);
+        gte_gpf1();
+        a++;
+        gte_lddp(work->unk4);
+        gte_ldsv(b);
+        gte_gpl1();
+        b++;
+        gte_stsv(out);
+        out++;
+    }
+    func_800B36B8(sizeof(func_801A385C_work));
+}

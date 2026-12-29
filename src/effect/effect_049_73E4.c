@@ -11,6 +11,24 @@
 #include "effect/lib/common.h"
 #include "effect/effect_049_65DC.h"
 
+void func_801A89BC(EffectEntity *entity);
+
+static void func_801A89A0(EffectEntity *entity);
+
+void func_801A8940(EffectEntity *entity);
+
+void func_801A88F4(EffectEntity *entity);
+
+void func_801A888C(EffectEntity *arg0);
+
+void func_801A8808(EffectEntity *arg0);
+
+void func_801A87B8(EffectEntity *entity);
+
+s32 func_801A8F2C(EffectEntity *entity);
+
+void func_801A7A74(EffectEntity *entity);
+
 /**
  * The 0x368-byte task that func_801A73E4 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
  * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
@@ -172,10 +190,23 @@ static void func_801A89A0(EffectEntity *entity) {
     entity->pc++;
 }
 
-void func_801A89BC(void) {
+void func_801A89BC(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A89C4);
+static s32 func_801A89C4(EffectEntity *entity) {
+    EffectHandler handlers[7] = { func_801A87B8, func_801A8808, func_801A888C, func_801A88F4, func_801A8940, func_801A89A0, func_801A89BC };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A8A88);
 
@@ -220,7 +251,11 @@ static s32 func_801A8D58(EffectEntity *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A8E10);
+void func_801A8E10(EffectEntity *entity) {
+    if (func_801A0228(1) != 0) {
+        entity->pc++;
+    }
+}
 
 void func_801A8E54(EffectEntity *entity) {
     if (func_801A02F0(1) != 0) {
@@ -237,12 +272,16 @@ void func_801A8F24(void) {
 
 INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A8F2C);
 
-void func_801A8FE4(void) {
+void func_801A8FE4(EffectEntity *entity) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A8FEC);
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A9158);
+void func_801A9158(EffectEntity *entity) {
+    func_801A7A74(entity);
+    effectSpawnTask(&D_801D2DFC, func_801A8F2C, 0x48, entity);
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A91AC);
 

@@ -1,0 +1,20 @@
+{
+ "asm/ovl/effect_188/nonmatchings/effect_188/func_801A0C00": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It is a per-frame task callback that configures an orientation/scale entry in D_801CEFA8 from the task's fields, allocates a BattleSpritePrim with the D_801CC1EC animation and frame from the task, links it into the D_801CEF8C list, advances the task's 0xC field, and returns 2 when the sprite's nextOffset has bit 15 set, or 0 when the battle state flags stop it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ }
+}
