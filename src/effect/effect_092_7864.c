@@ -80,6 +80,7 @@ typedef union {
     } parts;
 } func_801A80F8_arg0;
 
+void func_801A8794(EffectEntity *arg0, void *arg1, func_801A80F8_arg1 *arg2, u16 arg3);
 static void func_801A87EC(SVECTOR *arg0);
 
 static s32 func_801AA200(EffectEntity *entity);
@@ -577,7 +578,9 @@ void func_801A86B4(EffectEntity *entity) {
 INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A86B4);
 #endif
 
-INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A8794);
+void func_801A8794(EffectEntity *arg0, void *arg1, func_801A80F8_arg1 *arg2, u16 arg3) {
+    func_801A80F8(effectSpawnTask(&D_801DD180, arg1, sizeof(func_801A80F8_arg0), arg0), arg2, arg3);
+}
 
 static void func_801A87EC(SVECTOR *arg0) {
     MATRIX unused;
