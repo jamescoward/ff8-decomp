@@ -56,7 +56,8 @@ typedef struct EffectModel {
     /* 0x63 */ u8 unk063;
     /** 0x64 */ u8 pad064[0x78 - 0x64];
     /** 0x78 */ SVECTOR unk078;
-    /** 0x80 */ u8 pad080[0x86 - 0x80];
+    /** 0x80 */ s16 unk080;
+    /** 0x82 */ u8 pad082[0x86 - 0x82];
     /** 0x86 */ s16 unk086;
     /** 0x88 */ u8 pad088[0x100 - 0x88];
 } EffectModel; /* >= 0x100 */

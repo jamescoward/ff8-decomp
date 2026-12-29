@@ -592,7 +592,12 @@ void func_801A8184(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A81E0);
+void func_801A81E0(EffectEntity *arg0) {
+    if (arg0->unk014->unk080 != 0) {
+        arg0->pos.vy = 0;
+        arg0->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A8210);
 
