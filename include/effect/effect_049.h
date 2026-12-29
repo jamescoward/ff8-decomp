@@ -23,6 +23,8 @@ typedef struct {
 
 extern D_801A97AC_Struct *D_801A97AC;
 
+extern u8 D_801A97B0[];
+
 extern u8 D_801A98E0[];
 
 extern s32 D_801D2CA8;
