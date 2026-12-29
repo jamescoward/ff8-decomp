@@ -151,6 +151,8 @@ void port_gte_sttr(u32);
 #define gte_ldsxy3(r0, r1, r2) port_gte_ldsxy3((u32)(r0), (u32)(r1), (u32)(r2))
 #undef gte_ldtr
 #define gte_ldtr(x, y, z) port_gte_ldtr((u32)(x), (u32)(y), (u32)(z))
+#undef gte_ldtr0
+#define gte_ldtr0() port_gte_ldtr(0, 0, 0)
 #undef gte_ldv0
 #define gte_ldv0(r0) port_gte_ldv0((u32)(r0))
 #undef gte_ldv1
