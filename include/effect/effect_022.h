@@ -30,6 +30,8 @@ typedef struct {
 extern u8 D_801A8F80[];
 extern func_801A0DD0_arg0 D_801A90C4;
 extern func_801A0DD0_arg0 *D_801A9944[];
+extern BattleSpriteAnim D_801A9950;
+extern BattleSpriteAnim D_801A9AFC;
 extern BattleSpriteAnim D_801A9CA8;
 extern BattleSpriteAnim D_801A9E1C;
 extern BattleSpriteAnim D_801A9F90;
