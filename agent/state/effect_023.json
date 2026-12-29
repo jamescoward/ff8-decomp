@@ -17,5 +17,131 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_023/nonmatchings/effect_023_D4B0/func_801AD8CC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes the task's pose data, sets a strand state flag, gives the task a uniform scale of ONE, copies the shared matrix and position into the task, then runs the pose draw walk and increments a counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_023/nonmatchings/effect_023_D4B0/func_801ADD3C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reduces a task's scale along z from 0x1000 to 0x800 to 0x400 in stages; when it reaches 0x400 it sets bit 0 of the task's flags and increments its program counter byte, then updates the task position from its current transform and renders it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_023/nonmatchings/effect_023_D4B0/func_801ADE70": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the s16 at entity offset 0x24 is at least 35, it re-initialises the pose at 0x94 with effectPoseInit using the model at 0x74 and size at 0x78, sets the three VECTOR components at 0x50 to 0x1000, copies D_801D8754's matrix and vector at 0x28 into entity offsets 0x30 and 0x1C, calls func_801AD658, and increments the byte at 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_023/nonmatchings/effect_023_D4B0/func_801AE040": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/effect/lib/particle.h, replace unk290/unk292/unk294/pad296 in EffectDrawScript with one `SVECTOR unk290` at 0x290, and update src/effect/lib/list.c (effectTrailPush) and src/effect/effect_019_C118.c (func_801AC118) to match, verified with EFFECTS=all. Review said: The control flow and the `EffectDrawScript` view of the entity look fine and follow the neighbouring function. One problem needs fixing: 1. `*(SVECTOR *)&script->unk290 = D_801D8754->unk20;` casts the address of one field to write a whole 8-byte `SVECTOR`. By its own comment, only three fields are declared as part of that vector, so the copy also writes the bytes at 0x296 through a pointer to `unk290`. This breaks if the struct changes. It isn't a reinterpretation that no single type can express, because the comment says the memory is an `SVECTOR`, so the declared type is what's wrong. - Give `EffectDrawScript` an `SVECTOR` at 0x290, and write `script->unk290 = D_801D8754->unk20;` with no cast or comment. - If existing code needs the separate fields to match, use a union at 0x290 with an `SVECTOR` member (`sv`) and the existing fields. Check that whatever is declared at 0x296 is covered, so the struct's size and later offsets don't move. - Update the other users of `unk290`, `unk292` and `unk294` to match. If the struct is in a shared effect header, this needs the `EFFECTS=all` verify. VERDICT: reject"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_023/nonmatchings/effect_023_D4B0/func_801AEBA4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "If func_801A0244(1) returns nonzero, it calls func_801AE9E0 with the entity and advances the entity's pc field by one. It is a handler in the effect script dispatch table."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_023/nonmatchings/effect_023_D4B0/func_801AEC34": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "An effect script handler that checks the shared state's unk46 counter; once it reaches 4, it queues the sound sequence at D_801AF5F4 via func_800C4764 and advances the entity's script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_023/nonmatchings/effect_023_D4B0/func_801AEDC4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Called when D_801AF5F0->unk40 changes; when it is 1, it starts three child scripts with their pose data and spawns a 0x40-byte task from D_801D8B64, setting its 0x34 field to D_801D8764 and its 0x38 field to 0x27."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
  }
 }

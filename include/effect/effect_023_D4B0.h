@@ -8,6 +8,7 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object15.h"
 #include "effect/lib/pose.h"
+#include "effect/lib/tint.h"
 
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
@@ -38,6 +39,7 @@ extern D_801D8754_Struct *D_801D8754;
 
 extern s16 D_801D8760;
 extern s16 D_801D8762;
+extern EffectTintStep D_801D8764[];
 
 extern func_800B2A84_List D_801D88D4;
 extern func_800B2A84_List D_801D8B64;
@@ -51,6 +53,8 @@ extern u8 *D_801D8E60;
 extern u8 *D_801D8E64;
 extern u8 *D_801D8E68;
 
+extern EffectPoseModel D_801DF828;
+extern EffectPoseModel D_801E1784;
 extern EffectPoseModel D_801E2D18;
 
 void func_801AEDBC(EffectEntity *entity);

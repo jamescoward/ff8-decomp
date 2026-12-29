@@ -28,5 +28,23 @@
   ],
   "status": "matched",
   "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_333/nonmatchings/effect_333_338C/func_801A61D0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Stores into D_801D42D4 either the first or second 0x8000-byte block pointed to by D_801D42D0, chosen by bit 0 of arg0->unkC, then runs func_800B2B68 on D_801D42C0, calls func_801A5E4C, increments arg0->unkC, and returns 2 when the task count is zero, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
  }
 }
