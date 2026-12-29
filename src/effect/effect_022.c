@@ -438,7 +438,16 @@ s32 func_801A6AC0(func_801A66D4_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A6BC0);
+void func_801A6BC0(EffectEntity *arg0) {
+    // EffectHandler fixes the parameter type, but 0x30 holds a VECTOR here where EffectEntity has two SVECTORs.
+    func_801A722C_arg0 *view = (func_801A722C_arg0 *)arg0;
+    EffectModel *model = arg0->unk014;
+
+    view->unk030.vx = view->unk030.vy = view->unk030.vz = model->unk086 * ((rand() & 7) + 1) / 8;
+    arg0->unk04C = &D_801AA0D4;
+    arg0->unk052 = 12;
+    arg0->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A6C48);
 
