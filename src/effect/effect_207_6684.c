@@ -8,6 +8,7 @@
 #include "effect.h"
 #include "effect/effect_207_542C.h"
 #include "effect/effect_207_6684.h"
+#include "effect/gte_func_801A70DC.h"
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
 #include "psxsdk/inline_c.h"
@@ -117,6 +118,7 @@ extern func_800B2A84_List D_801AF9E0;
 extern func_800B2A84_List D_801AF9F0;
 extern func_800B2A84_List D_801AFA00;
 extern MATRIX D_801AFA10;
+extern s16 D_801AFBD4[][128];
 extern u16 D_801AFA54[]; // square roots of 64 to 255
 extern D_801B1BD4_data D_801B1BD4;
 extern EffectAnimSet *D_801D3600;
@@ -341,7 +343,123 @@ static void func_801A6E90(func_801A70DC_scratch *arg0) {
     D_801D3624 = prim;
 }
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A70DC);
+void func_801A70DC(D_801A8E20_Struct *arg0, SVECTOR *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    DRAWENV env;
+    DRAWENV other;
+    RECT window;
+    RECT rect;
+    DVECTOR pos;
+    u32 *ot = (u32 *)D_800FA5E8 + arg2;
+    s16 *scales = D_801AFBD4[arg4];
+    func_801A70DC_scratch *work;
+    func_801A70DC_vertex *out;
+    SVECTOR *point;
+    DR_MODE *mode;
+    DR_TPAGE *page;
+    DR_MOVE *move;
+    DR_ENV *draw;
+    s32 count;
+    s32 scale;
+
+    GetDrawEnv(&env);
+    env.ofs[0] = env.ofs[0] == 0 ? 320 : 0;
+    window.w = window.h = 0x100;
+    window.x = window.y = 0;
+    mode = D_801D3624;
+    D_801D3624 = mode + 1;
+    SetDrawMode(mode, env.dfe, env.dtd, env.tpage, &window);
+    addPrim(ot, mode);
+    out = (func_801A70DC_vertex *)D_801D3628->unkEE0;
+    point = arg1;
+    count = arg0->unk4;
+    // An ascending loop doesn't match.
+    do {
+        scale = scales[point->pad];
+        pos.vx = (scale * point->vx) >> 12;
+        pos.vy = (scale * point->vy) >> 12;
+        // Only x and y are loaded, so both turns use the z that V0 held before.
+        gte_func_801A70DC_ld(&pos);
+        gte_rt();
+        gte_func_801A70DC_st(&out->unk0);
+        gte_func_801A70DC_ld(point);
+        gte_rt();
+        if (out->unk0.vx < 0) {
+            out->unk8 |= 1;
+        } else if (out->unk0.vx >= 320) {
+            out->unk8 |= 2;
+        } else {
+            out->unk8 = 0;
+        }
+        if (out->unk0.vy < 0) {
+            out->unk8 |= 4;
+        } else if (out->unk0.vy >= 216) {
+            out->unk8 |= 8;
+        }
+        gte_func_801A70DC_st(&out->unk4);
+        if (out->unk4.vx < 0) {
+            out->unk4.vx = 0;
+        } else if (out->unk4.vx >= 320) {
+            out->unk4.vx = 319;
+        } else if (out->unk4.vy < 0) {
+            out->unk4.vy = 0;
+        } else if (out->unk4.vy >= 216) {
+            out->unk4.vy = 215;
+        }
+        out++;
+        point++;
+    } while (--count != 0);
+    work = func_800B3698(sizeof(func_801A70DC_scratch));
+    work->unk0 = arg0;
+    work->unk4 = (s32 *)D_801D3628->unkEE0;
+    work->unk8 = 0x240;
+    work->unkC = 0x100;
+    work->unk14 = (u32 *)D_800FA5E8 + arg2;
+    page = D_801D3624;
+    D_801D3624 = page + 1;
+    setDrawTPage(page, 0, 1, 0x20);
+    addPrim(work->unk14, page);
+    gte_lddp(arg3);
+    gte_SetFarColor(0, 0, 0);
+    work->unk10 = (s32 *)((u8 *)work->unk0 + work->unk0->unk0 + 0x10);
+    func_801A6CAC(work);
+    func_801A6E90(work);
+    page = D_801D3624;
+    D_801D3624 = page + 1;
+    setDrawTPage(page, 0, 1, 0x40);
+    addPrim(work->unk14, page);
+    work->unk10 = (s32 *)((u8 *)work->unk0 + work->unk0->unk0 + 0x10);
+    func_801A67A0(work);
+    func_801A69EC(work);
+    func_800B36B8(sizeof(func_801A70DC_scratch));
+    rect.x = 0x240;
+    rect.y = 0x100;
+    rect.w = 320;
+    rect.h = 216;
+    move = D_801D3624;
+    D_801D3624 = move + 1;
+    SetDrawMove(move, &rect, env.ofs[0], env.ofs[1]);
+    addPrim(ot, move);
+    draw = D_801D3624;
+    D_801D3624 = draw + 1;
+    SetDefDrawEnv(&other, env.ofs[0], env.ofs[1], 320, 216);
+    other.tpage = env.tpage;
+    other.dtd = 0;
+    other.dfe = env.dfe;
+    other.isbg = 0;
+    other.r0 = other.g0 = other.b0 = 0;
+    SetDrawEnv(draw, &other);
+    addPrim(ot, draw);
+    draw = D_801D3624;
+    D_801D3624 = draw + 1;
+    SetDefDrawEnv(&other, 0x240, 0x100, 320, 216);
+    other.tpage = env.tpage;
+    other.dtd = env.dtd;
+    other.dfe = env.dfe;
+    other.isbg = 1;
+    other.r0 = other.g0 = other.b0 = 0;
+    SetDrawEnv(draw, &other);
+    addPrim(&D_800FA5E8->unk4064[0x108], draw);
+}
 
 static s32 func_801A768C(RECT *arg0, SVECTOR *arg1, s32 *arg2) {
     if (arg1->vz <= 0) {

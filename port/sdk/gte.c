@@ -162,6 +162,17 @@ void port_gte_func_801A459C(u32 v) {
     D_W(1, H(v, 4));
 }
 
+/* The x and y of V0; its z stays as it is. */
+void port_gte_func_801A70DC_ld(u32 v) {
+    D_W(0, W(v, 0));
+}
+
+/* IR1 and IR2 as two halfwords. */
+void port_gte_func_801A70DC_st(u32 out) {
+    H(out, 0) = (uint16_t)D_R(9);
+    H(out, 2) = (uint16_t)D_R(10);
+}
+
 /* RBK, GBK and BBK from a MATRIX's t. */
 void port_gte_func_801ABBD8_ldbk(u32 m) {
     unsigned i;
