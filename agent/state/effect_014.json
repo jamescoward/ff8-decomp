@@ -8,5 +8,59 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801ADBB8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Checks an entity's 0x24 halfword counter and, when it is non-negative, sets its position x component to 0x600 and advances its program counter by one. It is invoked as one of the script handlers for the death effect sequence."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801ADCE4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "This opcode handler initializes effect script state: it points the pointer at offset 0x4C at D_801B0060, sets the three 32-bit values at offsets 0x30, 0x34 and 0x38 to 0x1000, sets the colour bytes at 0x40, 0x41 and 0x42 to 0x28, 0 and 0xA, and increments the script counter at offset 0x29. It is called from func_801ADD60's handler table."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801AEF20": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Loads the global pointer at D_801DDFC8 and clears the 16-bit field at offset 0x20 of the structure it points to. It is called from func_801AF000 as part of the effect's setup."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
  }
 }
