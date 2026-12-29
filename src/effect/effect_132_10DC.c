@@ -49,6 +49,10 @@ typedef struct {
 
 extern func_801A27C8_arg0 D_801CDD00;
 
+extern BattleSpriteAnim D_801A2B78;
+
+extern BattleSpritePrim *D_801CDD1C;
+
 extern BattleEffectSlot *D_801CDCF4;
 
 extern EffectAnimSet *D_801CDCF0;
@@ -192,7 +196,24 @@ static s32 func_801A165C(void) {
     return count;
 }
 
-INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A170C);
+s32 func_801A170C(void) {
+    BattleSpritePrim *work;
+    s32 count;
+
+    work = func_800B3698(sizeof(BattleSpritePrim));
+    work->anim = &D_801A2B78;
+    work->mtx.m[0][1] = work->mtx.m[0][2] = work->mtx.m[1][0] = work->mtx.m[1][2] = work->mtx.m[2][0] = work->mtx.m[2][1] = 0;
+    work->mtx.m[0][0] = work->mtx.m[1][1] = work->mtx.m[2][2] = 0x400;
+    work->corners[0].vz = work->corners[1].vz = work->corners[2].vz = work->corners[3].vz = 0;
+    D_801CDD1C = work;
+    work->clutRow[0] = D_801A2B78.clutRow[0];
+    work->clutRow[1] = D_801A2B78.clutRow[1];
+    work->clutRow[2] = D_801A2B78.clutRow[2];
+    work->clutRow[3] = D_801A2B78.clutRow[3];
+    count = func_801A165C();
+    func_800B36B8(sizeof(BattleSpritePrim));
+    return count;
+}
 
 INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A17BC);
 
