@@ -7,6 +7,7 @@
 #include "effect/lib/fill.h"
 #include "psxsdk/inline_c.h"
 #include "effect/lib/func_801A0020.h"
+#include "effect/effect_132_024C.h"
 
 #define D_801A92D0_UNK3BBC_COUNT 128
 
@@ -23,7 +24,7 @@ typedef struct {
     /** 0x0CE8 */ u8 unkCE8[0x1A2C - 0xCE8];
     /** 0x1A2C */ u8 unk1A2C[0x2190];
     /** 0x3BBC */ D_801A92D0_unk3BBC unk3BBC[D_801A92D0_UNK3BBC_COUNT];
-    /** 0x49BC */ u8 unk49BC[0x21A2C - 0x49BC];
+    /** 0x49BC */ SVECTOR unk49BC[(0x21A2C - 0x49BC) / 8];
 } D_801A92D0_data;
 
 extern D_801A92D0_data *D_801CDD18;
@@ -35,6 +36,14 @@ typedef struct {
     /** 0x0F */ u8 unkF;
     /** 0x10 */ s32 unk10;
 } func_801A27C8_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s32 unk18[30];
+} func_801A19C8_arg0;
 
 extern func_801A27C8_arg0 D_801CDD00;
 
@@ -152,7 +161,13 @@ INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A17BC);
 
 INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A1930);
 
-INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A19C8);
+s32 func_801A19C8(func_801A19C8_arg0 *arg0) {
+    func_801A0350_arg2 req;
+
+    req.unk8 = D_801CDD18->unk49BC;
+    req.unk0 = arg0->unk10;
+    return effectPoseWalk(arg0->unk18, func_801A0350, (EffectDrawRequest *)&req) == 0 ? 2 : 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A1A28);
 
