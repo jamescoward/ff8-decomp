@@ -11,6 +11,14 @@
 #include "effect/lib/tables.h"
 #include "effect/lib/common.h"
 
+void func_801A9FB0(EffectEntity *entity);
+
+static void func_801A9F28(EffectEntity *entity);
+
+static void func_801A9EF4(EffectEntity *entity);
+
+void func_801A9E9C(EffectEntity *entity);
+
 void func_801A96AC(EffectDrawScript *script);
 
 #define EFFECT_FRAME_ODD 0x1
@@ -213,10 +221,29 @@ static void func_801A9F28(EffectEntity *entity) {
     }
 }
 
-void func_801A9FB0(void) {
+void func_801A9FB0(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801A9FB8);
+s32 func_801A9FB8(EffectEntity *entity) {
+    EffectHandler handlers[4] = { func_801A9E9C, func_801A9EF4, func_801A9F28,
+                                  func_801A9FB0 };
+
+    effectCacheSlotAnchors(entity);
+    effectUpdateModelBounds(entity);
+    handlers[entity->pc](entity);
+    if (entity->unk024 == 16) {
+        func_800C4764(D_801AA5C8, 0, 0x80);
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801AA094(EffectEntity *entity) {
     entity->pc++;

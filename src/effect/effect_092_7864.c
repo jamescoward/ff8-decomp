@@ -26,6 +26,10 @@
 #include "effect/effect_092_1EF4.h"
 #include "effect/lib/func_801A745C.h"
 
+s32 func_801A9FA0(EffectEntity *entity);
+
+void func_801A8AC8(EffectEntity *entity);
+
 s32 func_801A78DC(func_801A745C_arg0 *arg0);
 
 typedef struct {
@@ -515,12 +519,16 @@ void func_801A9F98(void) {
 
 INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A9FA0);
 
-void func_801AA058(void) {
+void func_801AA058(EffectEntity *entity) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801AA060);
 
-INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801AA0BC);
+void func_801AA0BC(EffectEntity *entity) {
+    func_801A8AC8(entity);
+    effectSpawnTask(&D_801D9490, func_801A9FA0, 0x48, entity);
+    entity->pc++;
+}
 
 void func_801AA110(EffectEntity *entity) {
     if (D_801AA7A0->unk48 == 1) {

@@ -6903,7 +6903,7 @@ binaries:
     - [0xF8F4, pad]
     - [0xF8F8, .rodata, lib/list]
     - [0xF924, .rodata, effect_093_D458]
-    - [0xF990, bin, effect_093_F990]
+    - [0xF9BC, bin, effect_093_F9BC]
   - [0x4E960]
 - name: effect_094
   sha1: 62e6a833b327c70130688cb1894f6545d476fd1b
