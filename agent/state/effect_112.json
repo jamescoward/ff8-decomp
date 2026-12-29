@@ -1,4 +1,21 @@
 {
+ "asm/ovl/effect_112/nonmatchings/effect_112_0D38/func_801A1130": {
+  "attempts": 1,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_112/nonmatchings/effect_112_0D38/func_801A12AC": {
   "attempts": 1,
   "best_diff": 0,
