@@ -609,7 +609,12 @@ void func_801A81E0(EffectEntity *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A8210);
+void func_801A8210(EffectEntity *arg0) {
+    arg0->pos.vy++;
+    if (arg0->pos.vy >= 4) {
+        arg0->pc++;
+    }
+}
 
 void func_801A824C(EffectEntity *arg0) {
     // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
