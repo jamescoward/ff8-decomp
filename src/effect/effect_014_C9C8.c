@@ -6,6 +6,7 @@
 #include "effect/effect_014_C9C8.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/bankclear.h"
 #include "effect/effect_014_BA54.h"
 #include "effect/lib/common.h"
 #include "effect/lib/drawscript.h"
@@ -565,7 +566,21 @@ void func_801AD8C4(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801ADA48);
 
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801ADAA8);
+void func_801ADAA8(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx += 0x200;
+    if (entity->pos.vx >= 0x600) {
+        entity->pos.vx = 0x600;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint++;
+    }
+}
 
 void func_801ADB10(EffectEntity *entity) {
 }
@@ -1091,7 +1106,16 @@ static void func_801AF960(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801AF974);
+void func_801AF974(EffectEntity *entity) {
+    if (entity->wait == 0) {
+        g_effectEmitterBank = (EffectEmitter *)D_801DE00C;
+        D_801DE00C += EFFECT_EMITTER_BANK_BYTES;
+        g_effectParticleBank = (EffectParticle *)D_801DE00C;
+        D_801DE00C += EFFECT_PARTICLE_BANK_BYTES;
+        effectBanksClear();
+        entity->pc++;
+    }
+}
 
 static void func_801AF9E4(EffectEntity *entity) {
     entity->unk063 = 1;

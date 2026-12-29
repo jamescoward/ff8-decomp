@@ -25,6 +25,8 @@ extern D_801AFEB8_Struct *D_801AFEB8;
 
 void effectTrailAim(void);
 
+extern u8 *D_801DE00C;
+
 void func_801A02A4(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_014_BA54_H */

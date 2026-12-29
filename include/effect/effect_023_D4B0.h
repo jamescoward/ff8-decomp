@@ -83,4 +83,6 @@ typedef struct {
 
 extern SVECTOR D_801D90C4[];
 
+void func_801AEDC4(EffectEntity *entity);
+
 #endif /* EFFECT_EFFECT_023_D4B0_H */

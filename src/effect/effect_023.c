@@ -16,7 +16,6 @@
 
 extern s32 D_801D8774;
 extern s32 D_801D8778;
-extern u8 *D_801D8784;
 extern u8 D_801AF7F4[];
 extern u8 D_801D87F4[];
 extern u8 D_801D88E4[];
@@ -73,7 +72,18 @@ s32 func_801A0244(s16 arg0) {
     return changed;
 }
 
-INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023", func_801A0288);
+void func_801A0288(EffectEntity *entity) {
+    D_801AF5F0->unk46++;
+    if (D_801AF5F0->unk40 != D_801AF5F0->unk42) {
+        D_801AF5F0->unk40 = D_801AF5F0->unk42;
+        D_801AF5F0->unk46 = 0;
+        func_801AEDC4(entity);
+    }
+    if (D_801AF5F0->unk42 != D_801AF5F0->unk44) {
+        D_801AF5F0->unk42 = D_801AF5F0->unk44;
+        func_801AEDBC(entity);
+    }
+}
 
 s32 func_801A030C(s16 arg0) {
     return D_801AF5F0->unk40 >= arg0;

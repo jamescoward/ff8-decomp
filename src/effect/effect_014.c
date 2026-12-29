@@ -16,7 +16,6 @@
 #include "effect/effect_014_C9C8.h"
 
 extern s32 D_801DE000;
-extern u8 *D_801DE00C;
 extern u8 D_801DE07C[];
 extern u8 D_801DE16C[];
 extern u8 D_801DE41C[];
