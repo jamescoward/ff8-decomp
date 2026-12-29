@@ -35,7 +35,7 @@ void func_801A7CC4(EffectEntity *entity);
 
 void func_801A79A0(EffectEntity *arg0);
 
-void func_801A7964(EffectEntity *entity);
+void func_801A7964(EffectEntity *arg0);
 
 typedef struct {
     /** 0x00 */ u8 pad000[0x24];
@@ -397,7 +397,12 @@ static s32 func_801A7878(EffectEntity *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A7964);
+void func_801A7964(EffectEntity *arg0) {
+    EffectModel *model = arg0->unk014;
+
+    arg0->pos = model->unk078;
+    arg0->pc++;
+}
 
 void func_801A79A0(EffectEntity *arg0) {
     func_801A722C_arg0 *child;
