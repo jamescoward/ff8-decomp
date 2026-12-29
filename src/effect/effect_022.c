@@ -487,7 +487,21 @@ void func_801A6DD0(EffectEntity *arg0) {
     arg0->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A6E50);
+void func_801A6E50(EffectEntity *arg0) {
+    u16 angle;
+
+    angle = (arg0->unk06A + arg0->unk06C) & 0xFFF;
+    arg0->unk06A = angle;
+    arg0->unk058 = rsin(angle) / 128;
+    arg0->unk05C = rcos(arg0->unk06A) / 128;
+    arg0->pos.vx += arg0->unk058;
+    arg0->pos.vy += arg0->unk05A;
+    arg0->pos.vz += arg0->unk05C;
+    if (effectStepCounter(arg0) != 0) {
+        arg0->flags |= EFFECT_FLAG_STOP;
+        arg0->pc++;
+    }
+}
 
 static void func_801A6F18(EffectEntity *arg0) {
 }
