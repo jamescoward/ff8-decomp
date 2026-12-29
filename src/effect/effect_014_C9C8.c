@@ -191,6 +191,7 @@ typedef struct {
 
 extern s16 D_801D9F78;
 extern s16 D_801D9F7A;
+extern func_801ACEF4_arg1 D_801D9F7C;
 extern s16 D_801DDF48[];
 extern s16 D_801DDF68[];
 extern s16 D_801DDF88[];
@@ -1088,7 +1089,13 @@ void func_801AF580(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801AF5E4);
+void func_801AF5E4(EffectEntity *entity) {
+    entity->unk040.vz--;
+    if (entity->unk040.vz <= 0) {
+        func_801ACEF4(effectSpawnTask(&D_801E3A1C, func_801AF448, 0x140, entity), &D_801D9F7C, 3);
+        entity->pc++;
+    }
+}
 
 static void func_801AF660(EffectEntity *entity) {
     entity->flags |= EFFECT_FLAG_STOP;
