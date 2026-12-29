@@ -11,6 +11,7 @@
 #include "effect/effect_132_024C.h"
 
 #define D_801A92D0_UNK3BBC_COUNT 128
+#define FUNC_801A165C_FLAG_2 0x2
 
 typedef struct {
     /** 0x00 */ u8 pad0[6];
@@ -53,6 +54,8 @@ extern BattleEffectSlot *D_801CDCF4;
 extern EffectAnimSet *D_801CDCF0;
 
 extern D_801A92D0_data D_801A92D0;
+
+extern func_800B2A84_List D_801A523C;
 
 extern func_800B2A84_List D_801A526C;
 
@@ -166,7 +169,28 @@ void *func_801A10DC(BattleSpritePrim *arg0, u32 *arg1, s32 arg2, void *arg3) {
 
 INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A14E8);
 
-INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A165C);
+static s32 func_801A165C(void) {
+    func_800B2A84_Node *node = D_801A523C.unk0;
+    func_800B2A84_Node *last = NULL;
+    s32 count = 0;
+
+    while (node != NULL) {
+        if (node->unk8(node) & FUNC_801A165C_FLAG_2) {
+            node->unk0 = 0;
+            if (last != NULL) {
+                last->unk4 = node->unk4;
+            } else {
+                D_801A523C.unk0 = node->unk4;
+            }
+        } else {
+            last = node;
+            count++;
+        }
+        node = node->unk4;
+    }
+    D_801A523C.unk4 = last;
+    return count;
+}
 
 INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A170C);
 
