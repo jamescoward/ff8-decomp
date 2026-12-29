@@ -6817,7 +6817,7 @@ binaries:
     - [0x12364, pad]
     - [0x12368, .rodata, lib/list]
     - [0x12394, .rodata, effect_091_F4B4]
-    - [0x12428, bin, effect_091_12428]
+    - [0x12454, bin, effect_091_12454]
   - [0x51ACC]
 - name: effect_092
   sha1: 1ebfb1de0a9904448bf5f87fc03e4f9f3b4b8ea9
