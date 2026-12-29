@@ -23,4 +23,6 @@ extern SVECTOR D_801DD040[];
 
 extern func_800B2A84_List D_801E9B90;
 
+extern u8 D_801AE5A8[];
+
 #endif /* EFFECT_EFFECT_042_H */

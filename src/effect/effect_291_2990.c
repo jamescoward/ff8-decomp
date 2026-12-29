@@ -15,11 +15,19 @@
 #include "battle/bc_object11.h"
 
 typedef struct {
-    /** 0x0 */ s16 unk0;
-    /** 0x2 */ s16 unk2;
-} D_801B3C68_Entry;
-
-extern D_801B3C68_Entry D_801B3C68[];
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ s16 unk16;
+    /** 0x18 */ s32 unk18;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+    /** 0x20 */ u8 unk20;
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 unk22;
+    /** 0x23 */ u8 pad23;
+} func_80194B88_node;
 
 typedef struct {
     /** 0x00 */ s32 words[4];
@@ -658,17 +666,7 @@ void func_801944D0(s32 arg0, s32 arg1) {
     D_800E3D70.vz = D_800E3D78.vz + ((dx * sine + dz * cosine) >> 12);
 }
 
-static void func_80194604(BattleEffectSlot *arg0, SVECTOR *arg1, SVECTOR *arg2) {
-    MATRIX m;
-    EffectJoint *joints = arg0->unk060.mesh->skeleton->joints;
-
-    CompMatrix(&arg0->mtx, &joints[arg1->pad].mtx, &m);
-    gte_SetRotMatrix(&m);
-    gte_SetTransMatrix(&m);
-    gte_ldv0(arg1);
-    gte_rt();
-    gte_stsv(arg2);
-}
+INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80194604);
 
 void func_801946D0(BattleEffectSlot *arg0) {
     s32 slot = arg0 - D_800EF2D0;
@@ -689,7 +687,29 @@ INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80194928);
 
 INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80194A6C);
 
-INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80194B88);
+s32 func_80194B88(s32 arg0, s32 arg1, func_80194B88_node *arg2, SVECTOR *arg3, SVECTOR *arg4, s32 arg5, s32 arg6, s32 arg7) {
+    s32 i;
+
+    if (arg1 < arg0) {
+        // The nodes are copied word by word, last word first, because a struct copy doesn't match.
+        // The loop has to count down for the match too.
+        s32 *dst = (s32 *)&arg2[arg1 + 1];
+        s32 *src = (s32 *)&arg2[arg1];
+
+        for (i = arg1 * (sizeof(func_80194B88_node) / sizeof(s32)) - 1; i != -1; i--) {
+            dst--;
+            src--;
+            *dst = *src;
+        }
+        arg1++;
+    }
+    arg2->unk0 = *arg3;
+    arg2->unk8 = *arg4;
+    arg2->unk20 = arg5;
+    arg2->unk21 = arg6;
+    arg2->unk22 = arg7;
+    return arg1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80194C4C);
 
@@ -703,25 +723,7 @@ INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_8019535C);
 
 INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_801955A8);
 
-static void func_801955B0(s32 arg0, s16 arg1, MATRIX *arg2) {
-    D_801B3C68_Entry *entry;
-    s32 *word = (s32 *)arg2;
-    s32 x;
-    s32 y;
-    s32 i;
-
-    for (i = 5; i != 0; i--) {
-        *word++ = 0;
-    }
-    entry = &D_801B3C68[arg0 & 0xFFF];
-    x = entry->unk2 * arg1;
-    y = (entry->unk0 * arg1) >> 12;
-    x >>= 12;
-    arg2->m[0][0] = arg1;
-    arg2->m[2][2] = arg2->m[1][1] = x;
-    arg2->m[2][1] = -y;
-    arg2->m[1][2] = y;
-}
+INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_801955B0);
 
 INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80195624);
 

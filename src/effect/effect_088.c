@@ -10,8 +10,8 @@
 #include "effect.h"
 #include "effect/lib/common.h"
 #include "ui/font.h"
-#include "game.h"
 #include "effect/effect_088_ED4C.h"
+#include "game.h"
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088", func_801A0000);
 

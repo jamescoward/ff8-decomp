@@ -1,21 +1,19 @@
 #ifndef EFFECT_EFFECT_055_H
 #define EFFECT_EFFECT_055_H
 
-#include "common.h"
 #include "effect.h"
+#include "common.h"
 
 typedef struct {
-    /** 0x00 */ SVECTOR unk0;
-    /** 0x08 */ SVECTOR unk8;
-    /** 0x10 */ u8 pad10[0x20 - 0x10];
+    /** 0x00 */ u8 pad0[0x20];
     /** 0x20 */ s32 unk20[D_800EF2D0_COUNT];
     /** 0x3C */ u8 pad3C[0x40 - 0x3C];
     /** 0x40 */ s16 unk40;
     /** 0x42 */ s16 unk42;
     /** 0x44 */ s16 unk44;
-    /** 0x46 */ s16 unk46;
+    /** 0x46 */ u8 pad46[0x48 - 0x46];
     /** 0x48 */ s16 unk48;
-    /** 0x4A */ s16 unk4A;
+    /** 0x4A */ u8 pad4A[0x4C - 0x4A];
     /** 0x4C */ s16 unk4C;
 } D_801A8F08_Struct;
 
@@ -25,6 +23,28 @@ s32 func_801A0228(s16 arg0);
 
 s32 func_801A02F0(s16 arg0);
 
-void func_801A026C(EffectEntity *entity);
+extern func_800B2A84_List D_801D5A00;
+
+extern u8 D_801D5930[];
+
+extern u8 D_801D5A10[];
+
+extern u8 D_801D5590[];
+
+extern u8 D_801D6580[];
+
+extern u8 D_801DA800[];
+
+extern u8 D_801D5680[];
+
+extern u8 D_801ACB90[];
+
+extern u8 D_801ACCC4[];
+
+extern s32 D_801D5514;
+
+extern u8 *D_801D5520;
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0);
 
 #endif /* EFFECT_EFFECT_055_H */

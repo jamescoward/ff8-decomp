@@ -8,8 +8,59 @@
 #include "effect.h"
 #include "effect/effect_085_D2D0.h"
 #include "effect/effect_085.h"
+#include "effect/lib/common.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
+#include "effect/lib/tables.h"
+#include "effect/lib/packet.h"
+#include "effect/lib/entity.h"
+#include "effect/effect_085_1F10.h"
+#include "effect/effect_085_799C.h"
+#include "psxsdk/libetc.h"
+#include "battle/bc_object12.h"
+#include "battle/bc_object11.h"
+#include "battle.h"
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085", func_801A0000);
+#define EFFECT_BANK_SIZE 0x8000
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    EffectEntity *entity;
+
+    D_801E2B30 = 0;
+    D_801E2B34 = 0;
+    func_800B2A00(&D_801E3A30, D_801E3960, 100, 2);
+    entity = effectSpawnTask(&D_801E3A30, func_801B3848, 100, NULL);
+    entity->animSet = arg0;
+    entity->unk02C = arg0->anims[entity->unk02A].unk000;
+    entity->unk02D = entity->animSet->anims[entity->unk02A].parts[entity->unk02B].half[0].unk0;
+    entity->pc = 0;
+    entity->unk05A = arg0->anims->unk010;
+    entity->unk058 = arg0->anims->unk011;
+    entity->unk02F = entity->unk05A - 1;
+    if (entity->unk02F < entity->unk058) {
+        entity->unk02F = entity->unk058;
+    }
+    if (!(arg0->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
+        func_800C3BE0(D_801B9534);
+        func_800BB084(D_801B96E4);
+    }
+    D_801E2B40 = D_801B96E4;
+    D_801E3948 = D_801E2B40;
+    D_801E2B40 += EFFECT_BANK_SIZE;
+    D_801E3950 = D_801E2B40;
+    D_801E394C = D_801E2B40;
+    D_801E2B40 += EFFECT_BANK_SIZE;
+    D_801E3954 = D_801E2B40;
+    func_800B2A00(&D_801E3BA0, D_801E3A40, 88, 4);
+    func_800B2A00(&D_801E2E80, D_801E2DA0, 72, 3);
+    func_800B2A00(&g_effectChildPool, D_801E3140, 676, 3);
+    func_800B2A00(&D_801E8A00, D_801E78D0, 732, 6);
+    func_800B2A00(&D_801E4340, D_801E4040, 96, 8);
+    func_800B2A00(&D_801E78C0, D_801E4350, 228, 60);
+    func_800B2A00(&D_801E3110, D_801E2E90, 64, 10);
+    func_800B2A00(&D_801E2D30, D_801E2CD0, 48, 2);
+    return &D_801E3A30;
+}
 
 s32 func_801A027C(s16 arg0) {
     s32 changed = 0;

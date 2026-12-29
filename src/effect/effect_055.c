@@ -5,11 +5,57 @@
 #include "common.h"
 #include "battle.h"
 #include "effect/effect_055.h"
-#include "character.h"
 #include "effect.h"
+#include "effect/lib/common.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
+#include "effect/lib/tables.h"
+#include "effect/lib/packet.h"
+#include "effect/lib/entity.h"
+#include "effect/effect_055_1D44.h"
 #include "effect/effect_055_64D0.h"
+#include "psxsdk/libetc.h"
+#include "battle/bc_object12.h"
+#include "battle/bc_object11.h"
+#include "character.h"
 
-INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055", func_801A0000);
+#define EFFECT_BANK_SIZE 0xC000
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    EffectEntity *entity;
+
+    D_801D5510 = 0;
+    D_801D5514 = 0;
+    func_800B2A00(&D_801D5A00, D_801D5930, 100, 2);
+    entity = effectSpawnTask(&D_801D5A00, func_801A8C14, 100, NULL);
+    entity->animSet = arg0;
+    entity->unk02C = arg0->anims[entity->unk02A].unk000;
+    entity->unk02D = entity->animSet->anims[entity->unk02A].parts[entity->unk02B].half[0].unk0;
+    entity->pc = 0;
+    entity->unk05A = arg0->anims->unk010;
+    entity->unk058 = arg0->anims->unk011;
+    entity->unk02F = entity->unk05A - 1;
+    if (entity->unk02F < entity->unk058) {
+        entity->unk02F = entity->unk058;
+    }
+    if (!(arg0->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
+        func_800C3BE0(D_801ACB90);
+        func_800BB084(D_801ACCC4);
+    }
+    D_801D5520 = D_801ACCC4;
+    D_801D5918 = D_801D5520;
+    D_801D5520 += EFFECT_BANK_SIZE;
+    D_801D5920 = D_801D5520;
+    D_801D591C = D_801D5520;
+    D_801D5520 += EFFECT_BANK_SIZE;
+    D_801D5924 = D_801D5520;
+    func_800B2A00(&D_801D5B70, D_801D5A10, 88, 4);
+    func_800B2A00(&D_801D5670, D_801D5590, 72, 3);
+    func_800B2A00(&D_801DA7F0, D_801D6580, 340, 50);
+    func_800B2A00(&D_801DA980, D_801DA800, 96, 4);
+    func_800B2A00(&D_801D5900, D_801D5680, 64, 10);
+    return &D_801D5A00;
+}
 
 s32 func_801A0228(s16 arg0) {
     s32 changed = 0;
@@ -21,18 +67,7 @@ s32 func_801A0228(s16 arg0) {
     return changed;
 }
 
-void func_801A026C(EffectEntity *entity) {
-    D_801A8F08->unk46++;
-    if (D_801A8F08->unk40 != D_801A8F08->unk42) {
-        D_801A8F08->unk40 = D_801A8F08->unk42;
-        D_801A8F08->unk46 = 0;
-        func_801A8644(entity);
-    }
-    if (D_801A8F08->unk42 != D_801A8F08->unk44) {
-        D_801A8F08->unk42 = D_801A8F08->unk44;
-        func_801A863C(entity);
-    }
-}
+INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055", func_801A026C);
 
 s32 func_801A02F0(s16 arg0) {
     return D_801A8F08->unk40 >= arg0;

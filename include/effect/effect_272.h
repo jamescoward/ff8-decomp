@@ -21,6 +21,8 @@ typedef struct {
     /** 0x44 */ s32 unk44;
 } func_801A11AC_arg0;
 
+void *func_801A06B0(func_801A11AC_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+
 void *func_801A11AC(func_801A11AC_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 
 #endif /* EFFECT_EFFECT_272_H */

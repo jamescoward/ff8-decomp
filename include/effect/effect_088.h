@@ -39,8 +39,8 @@ void func_801A0954(u32 arg0);
 
 void func_801A0A00(void);
 
-void func_801A0804(void);
-
 void func_801A02D0(EffectEntity *entity);
+
+void func_801A0804(void);
 
 #endif /* EFFECT_EFFECT_088_H */

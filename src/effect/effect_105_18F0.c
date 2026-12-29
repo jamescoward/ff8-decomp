@@ -77,6 +77,42 @@ typedef struct {
 } func_801A2698_arg0;
 
 typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+} func_801A29EC_record;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ func_801A29EC_record unk4[1];
+} func_801A29EC_list;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ u32 unk18;
+} func_801A2ACC_record;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ func_801A2ACC_record unk4[1];
+} func_801A2ACC_list;
+
+typedef struct {
     /** 0x00 */ MATRIX unk0;
     /** 0x20 */ MATRIX unk20;
     /** 0x40 */ MATRIX unk40;
@@ -193,7 +229,7 @@ s32 func_801A32A4(func_801A32A4_arg0 *arg0);
 s32 func_801A33B8(func_801A32A4_arg0 *arg0);
 void func_801A346C(BattleEffectSlot *arg0, CVECTOR *arg1, s32 arg2, s32 arg3);
 s32 func_801A34FC(func_801A34FC_arg0 *arg0);
-s32 func_801A3B94(func_801A32A4_arg0 *arg0);
+static s32 func_801A3B94(func_801A32A4_arg0 *arg0);
 s32 func_801A3BF4(func_801A3BF4_arg0 *arg0);
 
 void func_801A18F0(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
@@ -528,9 +564,38 @@ void func_801A2698(func_801A2698_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 a
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_105/nonmatchings/effect_105_18F0", func_801A29EC);
+void func_801A29EC(func_801A2698_arg0 *arg0) {
+    func_801A29EC_list *list = (func_801A29EC_list *)arg0->unk0;
+    func_801A29EC_record *rec = list->unk4;
+    func_801A29EC_record *p;
+    s32 count = list->unk0;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_105/nonmatchings/effect_105_18F0", func_801A2ACC);
+    arg0->unk0 = (s32 *)rec;
+    // The match needs the record and the loop pointer in separate variables.
+    p = rec;
+    for (i = 0; i < count; i++) {
+        func_801A2698(arg0, p->unk4, p->unk6, p->unk8, p->unk0, p->unk0, p->unk0, p->unkE, p->unk12, p->unkC, p->unk10, p->unkA);
+        p++;
+    }
+    arg0->unk0 = (s32 *)p;
+}
+
+void func_801A2ACC(func_801A2698_arg0 *arg0) {
+    func_801A2ACC_list *list = (func_801A2ACC_list *)arg0->unk0;
+    func_801A2ACC_record *rec = list->unk4;
+    func_801A2ACC_record *p;
+    s32 count = list->unk0;
+    s32 i;
+
+    arg0->unk0 = (s32 *)rec;
+    // The match needs the record and the loop pointer in separate variables.
+    p = rec;
+    for (i = 0; i < count; i++, p++) {
+        func_801A2698(arg0, p->unk4, p->unk6, p->unk8, p->unk0, p->unk14, p->unk18, p->unkE, p->unk12, p->unkC, p->unk10, p->unkA);
+    }
+    arg0->unk0 = (s32 *)p;
+}
 
 void func_801A2BAC(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, s32 *arg4) {
     func_801A2698_arg0 *work = func_800B3698(sizeof(func_801A2698_arg0));
@@ -714,9 +779,37 @@ s32 func_801A32A4(func_801A32A4_arg0 *arg0) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/effect_105/nonmatchings/effect_105_18F0", func_801A33B8);
+s32 func_801A33B8(func_801A32A4_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    s32 result;
 
-INCLUDE_ASM("asm/ovl/effect_105/nonmatchings/effect_105_18F0", func_801A346C);
+    func_800C96E4(&arg0->unk14, arg0->unk14.pad, -(arg0->unk14.pad >> 2));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = arg0->unk10;
+    prim->frame = arg0->unkC;
+    prim->flags = 0;
+    D_801EF4A4 = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801EF4A4);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unkC++;
+    result = arg0->unkC >= arg0->unkE ? 2 : 0;
+    return result;
+}
+
+void func_801A346C(BattleEffectSlot *arg0, CVECTOR *arg1, s32 arg2, s32 arg3) {
+    if (arg2 == arg3) {
+        arg0->unk028.cv.r = arg0->unk028.cv.g = arg0->unk028.cv.b = 0xFF;
+        return;
+    }
+    if (arg2 == arg3 + 1) {
+        arg0->unk028.cv.r = (arg1->r + 0xFF) >> 1;
+        arg0->unk028.cv.g = (arg1->g + 0xFF) >> 1;
+        arg0->unk028.cv.b = (arg1->b + 0xFF) >> 1;
+        return;
+    }
+    if (arg2 == arg3 + 2) {
+        arg0->unk028.cv = *arg1;
+    }
+}
 
 s32 func_801A34FC(func_801A34FC_arg0 *arg0) {
     func_801A18F0_arg2 req;
@@ -838,7 +931,13 @@ s32 func_801A34FC(func_801A34FC_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_105/nonmatchings/effect_105_18F0", func_801A3B94);
+static s32 func_801A3B94(func_801A32A4_arg0 *arg0) {
+    if (arg0->unkC == 0) {
+        func_800B2FF8(D_801EF4AC->unk8C1C[0], (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
 s32 func_801A3BF4(func_801A3BF4_arg0 *arg0) {
     BattleEffectSlot *slot;

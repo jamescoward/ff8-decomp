@@ -47,4 +47,30 @@ extern SVECTOR D_801E3BB0[];
 
 void func_801B31D4(EffectEntity *entity);
 
+extern u8 *D_801E2B40;
+
+extern func_800B2A84_List D_801E2E80;
+
+extern func_800B2A84_List D_801E2D30;
+
+extern func_800B2A84_List D_801E4340;
+
+extern func_800B2A84_List D_801E78C0;
+
+extern func_800B2A84_List D_801E8A00;
+
+extern func_800B2A84_List D_801E3110;
+
+extern u8 *D_801E3948;
+
+extern u8 *D_801E3950;
+
+extern u8 *D_801E394C;
+
+extern u8 *D_801E3954;
+
+extern s32 D_801E3944;
+
+s32 func_801B3848(EffectEntity *entity);
+
 #endif /* EFFECT_EFFECT_085_D2D0_H */

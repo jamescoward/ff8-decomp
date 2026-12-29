@@ -3,24 +3,29 @@
 
 #include "common.h"
 #include "effect.h"
-#include "battle/bc_object9.h"
 
-extern func_800B2A84_List D_801DE3B4;
+extern func_800B2A84_List D_801DEF74;
 
-extern u8 *D_801DEE8C;
+extern u8 D_801DEEA4[];
 
-extern u8 *D_801DEE90;
+extern u8 D_801DEF84[];
 
-extern s32 D_801DEE94;
+extern u8 D_801DE044[];
 
-extern s32 D_801DEE98;
+extern u8 D_801DE3E4[];
 
-extern func_800B2A84_List D_801DFF54;
+extern u8 D_801DFAF4[];
 
-extern func_800B2A84_List D_801E3614;
+extern u8 D_801DFF64[];
 
-void func_801A02A4(EffectEntity *entity);
+extern u8 D_801DE134[];
 
-void *func_801A0000(EffectAnimSet *animSet);
+extern u8 D_801E3624[];
+
+extern u8 D_801B0138[];
+
+extern s32 D_801DDFC8;
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0);
 
 #endif /* EFFECT_EFFECT_345_H */

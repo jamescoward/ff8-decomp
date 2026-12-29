@@ -19,6 +19,18 @@
 #include "effect/lib/common.h"
 #include "effect/lib/func_801A745C.h"
 #include "effect/lib/rotz.h"
+#include "effect/lib/tables.h"
+#include "effect/lib/packet.h"
+#include "psxsdk/libetc.h"
+#include "battle/bc_object12.h"
+#include "battle/bc_object11.h"
+#include "battle.h"
+
+void func_801B3840(EffectEntity *entity);
+
+// EFFECT_SCRATCH_MATRIX, reached with the PsyQ macro.
+#define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
+#define EFFECT_FRAME_ODD 0x1
 
 /**
  * The 0x2DC-byte task that func_801AE3B0 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
@@ -987,8 +999,8 @@ void func_801B09B4(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
         break;
     case 3:
         arg0->unk028.cv.cd = 2;
-        arg0->unk7 = 255 - arg1 * 255 / 0x1000;
-        arg0->unk7 /= 4;
+        arg0->unk7 = 255 - (arg1 * 255) / 4096;
+        arg0->unk7 = arg0->unk7 / 4;
         break;
     case 1:
         arg0->unk028.cv.cd = 2;
@@ -1000,9 +1012,9 @@ void func_801B09B4(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
         arg0->unk028.cv.cd = 2;
         break;
     }
-    arg0->unk028.cv.r = colour.r - (colour.r * arg1) / 0x1000;
-    arg0->unk028.cv.g = colour.g - (colour.g * arg1) / 0x1000;
-    arg0->unk028.cv.b = colour.b - (colour.b * arg1) / 0x1000;
+    arg0->unk028.cv.r = colour.r - (colour.r * arg1) / 4096;
+    arg0->unk028.cv.g = colour.g - (colour.g * arg1) / 4096;
+    arg0->unk028.cv.b = colour.b - (colour.b * arg1) / 4096;
 }
 
 void func_801B0B28(s16 arg0, s16 arg1) {
@@ -1478,7 +1490,16 @@ static void func_801B3640(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B3654);
+static void func_801B3654(EffectEntity *entity) {
+    if (entity->wait == 0) {
+        g_effectEmitterBank = (EffectEmitter *)D_801E2B40;
+        D_801E2B40 += EFFECT_EMITTER_BANK_BYTES;
+        g_effectParticleBank = (EffectParticle *)D_801E2B40;
+        D_801E2B40 += EFFECT_PARTICLE_BANK_BYTES;
+        effectBanksClear();
+        entity->pc++;
+    }
+}
 
 static void func_801B36C4(EffectEntity *entity) {
     entity->unk063 = 1;
@@ -1525,7 +1546,47 @@ static void func_801B3824(EffectEntity *entity) {
     entity->pc++;
 }
 
-void func_801B3840(void) {
+void func_801B3840(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B3848);
+s32 func_801B3848(EffectEntity *entity) {
+    EffectHandler handlers[11] = {
+        func_801B362C, func_801B3640, func_801B3654, func_801B36C4, func_801B371C,
+        func_801B377C, func_801B3790, func_801B37B8, func_801B37FC, func_801B3824,
+        func_801B3840
+    };
+    MATRIX *view = EFFECT_SCRATCHPAD;
+
+    *view = D_800F02C8;
+    g_effectStackTop = (u8 *)view;
+    g_effectStackBase = view;
+    if (entity->unk05C & EFFECT_FRAME_ODD) {
+        g_effectPrimCursor = D_801E3948;
+        D_801E3944 = (s32)D_801E3950;
+    } else {
+        g_effectPrimCursor = D_801E394C;
+        D_801E3944 = (s32)D_801E3954;
+    }
+    effectCacheAnimSlotAnchors(entity);
+    handlers[entity->pc](entity);
+    g_effectParticleTotal = 0;
+    entity->unk05E = 0;
+    g_effectLiveTotal = 0;
+    entity->unk05E += func_800B2B68(&D_801E3BA0);
+    entity->unk05E += func_800B2B68(&D_801E2E80);
+    entity->unk05E += func_800B2B68(&D_801E2D30);
+    entity->unk05E += func_800B2B68(&g_effectChildPool);
+    entity->unk05E += func_800B2B68(&D_801E4340);
+    entity->unk05E += func_800B2B68(&D_801E78C0);
+    entity->unk05E += func_800B2B68(&D_801E8A00);
+    entity->unk05E += func_800B2B68(&D_801E3110);
+    entity->unk05C++;
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait == 0) {
+            effectReleaseWait(entity);
+            return 2;
+        }
+    }
+    return 0;
+}

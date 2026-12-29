@@ -11,6 +11,14 @@
 #include "effect/lib/particle.h"
 #include "effect/lib/common.h"
 
+void func_801AA038(EffectEntity *entity);
+
+static void func_801A9FB0(EffectEntity *entity);
+
+static void func_801A9F7C(EffectEntity *entity);
+
+static void func_801A9F24(EffectEntity *entity);
+
 #define EFFECT_FRAME_ODD 0x1
 
 #define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
@@ -208,10 +216,29 @@ static void func_801A9FB0(EffectEntity *entity) {
     }
 }
 
-void func_801AA038(void) {
+void func_801AA038(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_078/nonmatchings/effect_078_9718", func_801AA040);
+s32 func_801AA040(EffectEntity *entity) {
+    EffectHandler handlers[4] = { func_801A9F24, func_801A9F7C, func_801A9FB0,
+                                  func_801AA038 };
+
+    effectCacheSlotAnchors(entity);
+    effectUpdateModelBounds(entity);
+    handlers[entity->pc](entity);
+    if (entity->unk024 == 10) {
+        func_800C4764(D_801AA600, 0, 0x80);
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801AA11C(EffectEntity *entity) {
     entity->pc++;
