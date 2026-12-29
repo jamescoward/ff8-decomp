@@ -22,6 +22,7 @@
 #include "battle/bc_object10.h"
 #include "effect/effect_099.h"
 #include "effect/lib/func_801A745C.h"
+#include "effect/lib/rotz.h"
 
 void func_801A0820(EffectEntity *entity);
 

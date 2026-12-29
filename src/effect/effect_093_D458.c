@@ -15,6 +15,7 @@
 #include "effect/effect_093_C61C.h"
 #include "effect/effect_093_1F10.h"
 #include "effect/lib/func_801A745C.h"
+#include "effect/lib/rotz.h"
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x30];

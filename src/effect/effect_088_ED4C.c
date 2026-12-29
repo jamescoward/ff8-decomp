@@ -21,6 +21,7 @@
 #include "battle/bc_object10.h"
 #include "effect/effect_088.h"
 #include "effect/lib/func_801A745C.h"
+#include "effect/lib/rotz.h"
 
 /**
  * The 0x474-byte task that func_801AFC88 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where

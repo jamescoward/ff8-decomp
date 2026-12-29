@@ -10,6 +10,7 @@
 #include "effect/lib/common.h"
 #include "effect/effect_042_C810.h"
 #include "effect/lib/func_801A745C.h"
+#include "effect/lib/rotz.h"
 
 /**
  * The 0x118-byte task that func_801AD6C8 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
