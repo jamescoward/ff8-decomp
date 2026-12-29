@@ -63,6 +63,24 @@
   "status": "matched",
   "updated": "2026-12-29"
  },
+ "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801ADF94": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_800B3960 with the battle effect slot indexed by entity->unk02D, arguments 0xF1 and 0, and a destination at entity->pos, then advances entity->pc by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801AEE0C": {
   "attempts": 1,
   "best_diff": 0,
@@ -99,6 +117,24 @@
   "status": "matched",
   "updated": "2026-12-29"
  },
+ "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801AF3C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "If the entity's unk02E equals its unk02F, it spawns a 0x70-byte task on D_801DFF8C running func_801ADC44 with the entity as owner. It then sets D_801AFEB8->unk4C to 1, sets EFFECT_FLAG_STOP on the entity and advances its pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801AF580": {
   "attempts": 1,
   "best_diff": 0,
@@ -113,6 +149,24 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "If the entity's byte at 0x2E is zero, it calls func_800BB084 to load the data at D_801ECA20 and D_801F4E40. It then sets the entity's field at 0x44 to 1 and increments the script pc byte at 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801AF5E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The function decrements the s16 value at offset 0x44 of the effect entity; when it becomes zero or less, it spawns a task from the D_801E3A1C pool using func_801AF448 and 0x140 bytes, initializes it through func_801ACEF4 with D_801D9F7C and 3, and advances the entity's pc byte."
   ],
   "status": "matched",
   "updated": "2026-12-29"
