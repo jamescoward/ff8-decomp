@@ -760,7 +760,8 @@ typedef struct {
     /* 0x28 */ u8 pad28[0x4];
     /* 0x2C */ s32 unk2C;
     /* 0x30 */ s32 unk30;
-    /* 0x34 */ u8 pad34[0x24];
+    /** 0x34 */ SVECTOR unk34[3];
+    /* 0x4C */ u8 pad4C[0xC];
 } BattleEffectPrim; /* 0x58 */
 
 #define BATTLE_EFFECT_PRIM_FLAG_UNK01 0x01
