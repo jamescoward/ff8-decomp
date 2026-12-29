@@ -392,7 +392,16 @@ void func_801A7B50(void) {
     AddPrim(D_800FA5E8->frontOT, prim1);
 }
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A7D04);
+void func_801A7D04(void) {
+    D_801D2A28->unk2 = 0xA0;
+    D_801D2A28->unk8 = (D_801D2A28->unk8 + 0x80) & 0xFFF;
+    D_801D2A28->unk4 = 0x78;
+    D_801D2A28->unk2 += rsin(D_801D2A28->unk8) * D_801D2A28->unk6 / 0x1000;
+    D_801D2A28->unk4 += rcos(D_801D2A28->unk8) * D_801D2A28->unk6 / 0x1000;
+    D_801D2A28->unkC = (D_801D2A28->unkC + 0x26) & 0xFFF;
+    D_801D2A28->unkA = rsin(D_801D2A28->unkC);
+    D_801D2A28->unkA = D_801D2A28->unkA / 4;
+}
 
 void func_801A7DF8(void) {
     s32 i;
