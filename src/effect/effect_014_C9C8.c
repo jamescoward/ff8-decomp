@@ -204,6 +204,8 @@ extern u8 D_801AFEBC[];
 extern u8 D_801AFFA8[];
 extern u8 D_801E5A40[];
 extern u8 D_801EA434[];
+extern u8 D_801ECA20[];
+extern u8 D_801F4E40[];
 
 void func_801AE4C4(D_801E59BC_Struct *arg0, SVECTOR *arg1, EffectRenderPart *arg2, BattleEffectSlot *arg3);
 void func_801AF000(EffectEntity *entity);
@@ -1064,7 +1066,17 @@ s32 func_801AF448(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801AF580);
+void func_801AF580(EffectEntity *entity) {
+    if (entity->unk02E == 0) {
+        func_800BB084(D_801ECA20);
+        func_800BB084(D_801F4E40);
+        // The match needs this store in both branches. With one store after the if, gcc reads pc first.
+        entity->unk040.vz = 1;
+    } else {
+        entity->unk040.vz = 1;
+    }
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801AF5E4);
 
