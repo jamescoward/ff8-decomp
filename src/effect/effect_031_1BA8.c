@@ -261,7 +261,15 @@ void func_801A2640(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_1BA8", func_801A2694);
+void func_801A2694(EffectEntity *entity) {
+    entity->unk07A += 128;
+    entity->unk07A -= entity->unk07A * 768 / ONE;
+    entity->pos.vy += entity->unk07A / 16;
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A273C(EffectEntity *entity) {
 }
