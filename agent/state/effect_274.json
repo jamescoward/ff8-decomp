@@ -44,6 +44,24 @@
   "status": "matched",
   "updated": "2026-12-28"
  },
+ "asm/ovl/effect_274/nonmatchings/effect_274_32B4/func_801A4260": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the animation state bytes in the second argument (sets unk0, increments unk1 within 0..2, increments unk2 within 0..1 and remembers the previous value in unk3). Using the previous unk2 value to select one of two 16-matrix buffers, it copies each skeleton joint's matrix into the slot given by the joint's signed byte mapping, skipping negative mappings."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
  "asm/ovl/effect_274/nonmatchings/effect_274_32B4/func_801A4370": {
   "attempts": 1,
   "best_diff": 0,

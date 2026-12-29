@@ -37,5 +37,23 @@
   ],
   "status": "matched",
   "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_332/nonmatchings/effect_332_3658/func_801A6538": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Selects one of two buffers from D_801D44E8 based on the low bit of arg0->unkC, stores that address in D_801D44EC, calls func_800B2B68 on D_801D44D8, calls func_801A61B4, increments arg0->unkC, and returns 2 if the count was zero or 0 otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
  }
 }
