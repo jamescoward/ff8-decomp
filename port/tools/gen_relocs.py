@@ -88,6 +88,22 @@ def data_words(bi, bins):
     return out
 
 
+# Words in the data of battle effects that look like an address of their own and are something else, found by the
+# words around them: colours that three effects share, faces, vertices and streams of bits.
+NOT_POINTERS = {
+    "effect_005": {0x801B8BBC},
+    "effect_007": {0x801C9B68},
+    "effect_021": {0x801A63E4},
+    "effect_035": {0x801B9218},
+    "effect_047": {0x801DFB90, 0x801E09CC, 0x801E29C8, 0x801E3804, 0x801E580C, 0x801E6648, 0x801E74E8},
+    "effect_118": {0x801A540C},
+    "effect_200": {0x801ABEE4},
+    "effect_203": {0x801AC9F8, 0x801ACDA0},
+    "effect_206": {0x801BBB54},  # the start of Eden's animation: as a pointer it breaks the pose
+    "effect_263": {0x801B0AA8},
+}
+
+
 def past_file(bi):
     """[lo, hi) of what a battle effect keeps in RAM after its file, which its split doesn't name: up to the last
     address its code uses there."""
@@ -190,7 +206,7 @@ def relocs_of(b, bins, res, report, func_names):
     callable_in = [b, "main"] + (["menumain"] if "menumain" in bi.under else [])
     for lo, hi in regions:
         for vram in range(lo + (-lo % 4), hi - 3, 4):
-            if vram in relocs or vram in words:
+            if vram in relocs or vram in words or vram in NOT_POINTERS.get(b, ()):
                 continue
             off = bi.off_of(vram)
             value = int.from_bytes(bi.bytes[off:off + 4], "little")
