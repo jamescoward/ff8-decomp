@@ -11,4 +11,6 @@ s32 func_801A02F0(s16 arg0);
 
 void func_801A026C(EffectEntity *entity);
 
+extern u8 D_801AF218[];
+
 #endif /* EFFECT_EFFECT_016_H */
