@@ -40,6 +40,11 @@ if ! npm ls -g @earendil-works/pi-coding-agent >/dev/null 2>&1; then
     npm install -g @earendil-works/pi-coding-agent >/dev/null
 fi
 pi --version >/dev/null
+# The models of the Command Code plan (command-code/...). The network proxy adds the key, so the file has none.
+if [ ! -e "$HOME/.pi/agent/models.json" ]; then
+    mkdir -p "$HOME/.pi/agent"
+    cp tools/agent/pi-models.json "$HOME/.pi/agent/models.json"
+fi
 if [ -z "${OPENCODE_API_KEY:-}" ]; then
     echo "setup-cloud: OPENCODE_API_KEY is not set, so the pi workers can't run" >&2
 fi
