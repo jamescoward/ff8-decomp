@@ -20,6 +20,7 @@
 #include "effect/gte_func_801A187C.h"
 #include "effect/gte_func_801A2144.h"
 #include "effect/gte_func_801A459C.h"
+#include "effect/gte_func_801A70DC.h"
 #include "effect/gte_func_801ABBD8.h"
 #include "world/gte_func_800C3674.h"
 
@@ -274,6 +275,8 @@ void port_gte_func_800C3674(u32);
 void port_gte_func_801934CC(void);
 void port_gte_func_8019A970(u32);
 void port_gte_func_801A459C(u32);
+void port_gte_func_801A70DC_ld(u32);
+void port_gte_func_801A70DC_st(u32);
 void port_gte_func_801ABBD8_ldbk(u32);
 void port_gte_func_801ABBD8_ldrot(u32);
 #undef gte_func_801A00DC
@@ -310,6 +313,10 @@ void port_gte_func_801ABBD8_ldrot(u32);
 #define gte_func_8019A970(r0) port_gte_func_8019A970((u32)(r0))
 #undef gte_func_801A459C
 #define gte_func_801A459C(r0) port_gte_func_801A459C((u32)(r0))
+#undef gte_func_801A70DC_ld
+#define gte_func_801A70DC_ld(r0) port_gte_func_801A70DC_ld((u32)(r0))
+#undef gte_func_801A70DC_st
+#define gte_func_801A70DC_st(r0) port_gte_func_801A70DC_st((u32)(r0))
 #undef gte_func_801ABBD8_ldbk
 #define gte_func_801ABBD8_ldbk(r0) port_gte_func_801ABBD8_ldbk((u32)(r0))
 #undef gte_func_801ABBD8_ldrot

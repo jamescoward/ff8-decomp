@@ -73,7 +73,13 @@ matched ones if you plan to send work upstream.
   `include/effect/gte_func_801A0138.h`, and `gte_func_801A119C_ldcm` and `gte_func_801A119C_rt` in
   `include/effect/gte_func_801A119C.h`. They are larger than the others, so look later for a
   smaller form that still matches (`_nt` and `_nq` differ only in their last lines).
+  On 29 December 2026 the owner allowed two more, `gte_func_801A70DC_ld` and `gte_func_801A70DC_st` in
+  `include/effect/gte_func_801A70DC.h`: one loads only the x and y of V0, the other stores only IR1 and
+  IR2 as halfwords.
   The `gte_func` names are placeholders, and the port has its own versions in `port/`. No other inline asm is allowed by this.
+- A `do { } while (0)` that only holds instructions in place is not allowed. On 29 December 2026 the owner
+  allowed one, only around `gte_ldv3` and only as the macro `gte_ldv3_block` in
+  `include/effect/gte_ldv3_block.h`.
 - No raw PSX addresses (`0x80XXXXXX`, `0x1F80XXXX`) in C, cast or not. Use a symbol. Where a
   symbol changes the output, write the main RAM address as `PSX_RAM(type, 0x80XXXXXX)`; reach
   the scratchpad through `getScratchAddr`.

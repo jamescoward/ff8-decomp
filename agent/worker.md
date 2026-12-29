@@ -51,7 +51,8 @@ Three things to check when the structure looks right but the instructions don't:
   may have used another macro or a plain store. This is about macros the original plausibly had:
   never add a `do { } while (0)` to hold instructions in place. The owner allowed one exception on
   24 December 2026: the wrapper around the three matrix calls in `func_801A0F10` of `effect_006`
-  and its byte-identical copies. It covers that family only.
+  and its byte-identical copies. It covers that family only. On 29 December 2026 the owner allowed a second:
+  `gte_ldv3_block` in `include/effect/gte_ldv3_block.h`, which wraps `gte_ldv3` and nothing else.
 
 ## What a match is not allowed to contain
 
