@@ -176,7 +176,26 @@ void func_801A5820(EffectEntity *arg0, s16 arg1) {
     func_800B36B8(sizeof(func_801A5820_scratch));
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A5A40);
+void func_801A5A40(EffectEntity *entity) {
+    func_801A66D4_arg0 *arg0 = (func_801A66D4_arg0 *)entity;
+    func_801A8ACC_arg0 *parent = arg0->unk014;
+
+    arg0->unk01C = parent->unk078;
+    arg0->unk044.vy = parent->unk082;
+    arg0->unk06C = &D_801AD3C4;
+    arg0->unk04C = &D_801AE264;
+    arg0->unk084 = 0x400;
+    arg0->unk070 = &D_801B328C;
+    arg0->unk050 = 0;
+    arg0->unk030.vx = arg0->unk030.vy = arg0->unk030.vz = parent->unk086;
+    func_801A5528(arg0->unk06C, arg0->unk070, arg0->unk04C, arg0->unk084);
+    if (parent->unk088 == 1) {
+        func_801A4F6C(arg0);
+    } else {
+        func_801A4C7C(arg0);
+    }
+    arg0->unk029++;
+}
 
 void func_801A5B2C(EffectEntity *entity) {
     func_801A66D4_arg0 *arg0 = (func_801A66D4_arg0 *)entity;
