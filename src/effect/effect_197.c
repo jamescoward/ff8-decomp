@@ -204,7 +204,7 @@ static s32 func_801A1B18(D_801E88A4_Node *arg0);
 static s32 func_801A1D30(D_801E88A4_Node *arg0);
 static s32 func_801A1EAC(D_801E88A4_Node *arg0);
 static s32 func_801A2998(D_801E88A4_Node *arg0);
-s32 func_801A2C78(D_801E88A4_Node *arg0);
+static s32 func_801A2C78(D_801E88A4_Node *arg0);
 s32 func_801A3064(D_801E88A4_Node *arg0);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
@@ -1055,7 +1055,56 @@ static s32 func_801A2998(D_801E88A4_Node *arg0) {
     return 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_197/nonmatchings/effect_197", func_801A2C78);
+static s32 func_801A2C78(D_801E88A4_Node *arg0) {
+    VECTOR dir;
+    MATRIX unused[2]; // never used, but the stack frame only matches the original with these two
+    SVECTOR unused2;
+    D_801ECC44_Struct *trail;
+    D_801E88A4_Node *task;
+    func_800C71D8_arg1 *work;
+    s32 i; // also holds the joint and the distance to it, which the match needs
+
+    trail = &D_801ECC44[arg0->unk18];
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        i = D_800EF2D0[arg0->unk1A].unk060.mesh->skeleton->count;
+        if (i != 0) {
+            i = rand() % i;
+        }
+        func_800B3960(&D_800EF2D0[arg0->unk1A], i, rand() % 4096, &trail->unk0);
+        dir.vx = trail->unk0.vx - arg0->unk10.vx;
+        dir.vy = trail->unk0.vy - arg0->unk10.vy;
+        dir.vz = trail->unk0.vz - arg0->unk10.vz;
+        VectorNormal(&dir, &dir);
+        i = rand() % 2500 + 1500;
+        trail->unk8.vx = trail->unk0.vx + (i * dir.vx >> 12);
+        trail->unk8.vy = trail->unk0.vy - ((rand() % 1200 + 500) >> 1);
+        trail->unk8.vz = trail->unk0.vz + (i * dir.vz >> 12);
+        trail->unk10[0] = trail->unk0;
+        trail->unk10[1].vx = (trail->unk0.vx + trail->unk8.vx) >> 1;
+        trail->unk10[1].vy = (s16)(((trail->unk0.vy + trail->unk8.vy) >> 1) - 500) - rand() % 1200;
+        trail->unk10[1].vz = (trail->unk0.vz + trail->unk8.vz) >> 1;
+        trail->unk10[2] = trail->unk8;
+        work = func_800B3698(sizeof(func_800C71D8_arg1));
+        func_800C7134(3, trail->unk10, work->unk0);
+        for (i = 0; i < D_801ECC44_POINT_COUNT; i++) {
+            func_800C71D8(3, work, &trail->unk28[i], (i << 12) / (D_801ECC44_POINT_COUNT - 1));
+        }
+        func_800B36B8(sizeof(func_800C71D8_arg1));
+    }
+    if (arg0->unkC == 0) {
+        task = func_800B2A84(&D_801E88A4, func_801A2998);
+        task->unkC = 0;
+        task->unkE = arg0->unk18;
+        task->unk18 = 0;
+        task->unk1A = 5;
+        task->unk10.pad = D_801E96E8++;
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 9) * 2;
+}
 
 #ifdef NON_MATCHING
 s32 func_801A3064(D_801E88A4_Node *arg0) {

@@ -316,7 +316,7 @@ static s32 func_801A2638(D_801E65C8_Node *arg0);
 static s32 func_801A2964(D_801E65C8_Node *arg0);
 static s32 func_801A2A88(D_801E65C8_Node *arg0);
 static s32 func_801A2D80(D_801E65C8_Node *arg0);
-s32 func_801A35D4(D_801E65C8_Node *arg0);
+static s32 func_801A35D4(D_801E65C8_Node *arg0);
 static s32 func_801A392C(D_801E65C8_Node *arg0);
 static s32 func_801A3A70(D_801E65C8_Node *arg0);
 static s32 func_801A3C4C(D_801E65C8_Node *arg0);
@@ -1424,7 +1424,66 @@ static s32 func_801A2D80(D_801E65C8_Node *arg0) {
     return 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A35D4);
+static s32 func_801A35D4(D_801E65C8_Node *arg0) {
+    VECTOR dir;
+    MATRIX unused[2]; // never used, but the stack frame only matches the original with these two
+    SVECTOR unused2;
+    D_801E7418_Struct *spot;
+    D_801EA328_Struct *trail;
+    D_801E65C8_Node *task;
+    func_800C71D8_arg1 *work;
+    s32 i; // also holds the distance, which the match needs
+    s32 dz;
+
+    spot = &D_801E7418[arg0->unkE];
+    trail = &D_801EA328[arg0->unk18];
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        trail->unk0 = spot->unk00;
+        trail->unk8 = arg0->unk10;
+        ApplyMatrixLV(&spot->unk08, &D_801E5714, &dir);
+        i = trail->unk8.vx - trail->unk0.vx;
+        dz = trail->unk8.vz - trail->unk0.vz;
+        i *= i;
+        dz *= dz;
+        i = SquareRoot0(i + dz) >> 1;
+        trail->unk10[0] = trail->unk0;
+        trail->unk10[1].vx = trail->unk0.vx + (i * dir.vx >> 12);
+        trail->unk10[1].vy = trail->unk0.vy + (i * dir.vy >> 12);
+        trail->unk10[1].vz = trail->unk0.vz + (i * dir.vz >> 12);
+        trail->unk10[2] = trail->unk8;
+        work = func_800B3698(sizeof(func_800C71D8_arg1));
+        func_800C7134(3, trail->unk10, work->unk0);
+        for (i = 0; i < D_801EA328_POINT_COUNT; i++) {
+            func_800C71D8(3, work, &trail->unk28[i], (i << 12) / (D_801EA328_POINT_COUNT - 1));
+        }
+        func_800B36B8(sizeof(func_800C71D8_arg1));
+    }
+    if (arg0->unkC == 0) {
+        task = func_800B2A84(&D_801E65C8, func_801A2964);
+        task->unkC = 0;
+        task->unkE = arg0->unk18;
+        task->unk18 = 0;
+        task->unk1A = 5;
+        task->unk1C = rand() % 384 + 0x400;
+        task = func_800B2A84(&D_801E65C8, func_801A2A88);
+        task->unkC = 0;
+        task->unkE = arg0->unk18;
+        task->unk18 = 0;
+        task->unk1A = 5;
+        task->unk10.pad = D_801E740C++;
+        task = func_800B2A84(&D_801E65C8, func_801A2D80);
+        task->unkC = 0;
+        task->unkE = arg0->unk18;
+        task->unk18 = 0;
+        task->unk1A = 5;
+        task->unk10.pad = D_801E740C++;
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 17) * 2;
+}
 
 static s32 func_801A392C(D_801E65C8_Node *arg0) {
     SVECTOR unused; // these three are never used, but the stack frame only matches the original with them
