@@ -269,7 +269,12 @@ s32 func_801AEA04(EffectEntity *entity) {
 void func_801AEAC4(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AEACC);
+void func_801AEACC(EffectEntity *entity) {
+    if (D_801AF214->unk40 == 1) {
+        effectStartChildScript(entity, func_801AE24C, D_801DABC4, 4, 0xF, 0);
+        effectSpawnTask(&D_801DAB94, func_801AE818, 0x8C, entity);
+    }
+}
 
 void func_801AEB44(EffectEntity *entity) {
     func_801AE5C8(entity);

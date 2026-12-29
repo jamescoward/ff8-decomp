@@ -7,6 +7,8 @@
 
 void func_801AEAC4(void);
 
+void func_801AEACC(EffectEntity *entity);
+
 s32 func_801AEF20(EffectEntity *entity);
 
 extern func_800B2A84_List D_801D85A4;
@@ -14,6 +16,8 @@ extern func_800B2A84_List D_801D85A4;
 extern func_800B2A84_List D_801D9024;
 
 extern func_800B2A84_List D_801DAB94;
+
+extern u8 D_801DABC4[];
 
 extern func_800B2A84_List D_801D8834;
 
