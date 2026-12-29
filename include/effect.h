@@ -54,7 +54,10 @@ typedef struct EffectModel {
     /* 0x5A */ u16 unk05A;        /**< How many strands an effect builds from it. */
     /* 0x5C */ u8 pad05C[0x63 - 0x5C];
     /* 0x63 */ u8 unk063;
-    /** 0x64 */ u8 pad064[0x86 - 0x64];
+    /** 0x64 */ u8 pad064[0x78 - 0x64];
+    /** 0x78 */ SVECTOR unk078;
+    /** 0x80 */ s16 unk080;
+    /** 0x82 */ u8 pad082[0x86 - 0x82];
     /** 0x86 */ s16 unk086;
     /** 0x88 */ u8 pad088[0x100 - 0x88];
 } EffectModel; /* >= 0x100 */
@@ -240,9 +243,9 @@ typedef struct {
     /* 0x01 */ u8 flags;          /**< See @c EFFECT_ANIMSET_FLAG_*. */
     /** 0x02 */ u16 unk002;
     /* 0x04 */ EffectAnim *anims;
-    /** 0x08 */ u8 pad008[0x9 - 0x8];
+    /** 0x08 */ u8 unk008;
     /** 0x09 */ u8 unk009;
-    /** 0x0A */ u8 pad00A[0xB - 0xA];
+    /** 0x0A */ u8 unk00A;
     /** 0x0B */ u8 unk00B;
 } EffectAnimSet;
 

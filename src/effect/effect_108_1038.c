@@ -85,7 +85,13 @@ static void func_801A1064(s16 arg0, MATRIX *arg1) {
     arg1->m[2][2] = ONE;
 }
 
-INCLUDE_ASM("asm/ovl/effect_108/nonmatchings/effect_108_1038", func_801A10D8);
+static void func_801A10D8(SVECTOR *arg0, SVECTOR *arg1) {
+    s32 scale = rsin(arg0->vy);
+
+    arg1->vz = -rcos(arg0->vy);
+    arg1->vy = (rsin(arg0->vz) * scale) >> 12;
+    arg1->vx = (-rcos(arg0->vz) * scale) >> 12;
+}
 
 INCLUDE_ASM("asm/ovl/effect_108/nonmatchings/effect_108_1038", func_801A1168);
 
@@ -93,9 +99,37 @@ INCLUDE_ASM("asm/ovl/effect_108/nonmatchings/effect_108_1038", func_801A1534);
 
 INCLUDE_ASM("asm/ovl/effect_108/nonmatchings/effect_108_1038", func_801A18E8);
 
-INCLUDE_ASM("asm/ovl/effect_108/nonmatchings/effect_108_1038", func_801A1A7C);
+s32 func_801A1A7C(s32 arg0, s32 arg1, func_801A1A7C_arg2 *arg2, s16 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
+    s32 *src;
+    s32 *dst;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_108/nonmatchings/effect_108_1038", func_801A1B20);
+    if (arg1 < arg0) {
+        // The entries move up by one slot and the ranges overlap, so the copy has to run from
+        // the end. It goes word by word because assigning whole entries doesn't match.
+        dst = (s32 *)&arg2[arg1 + 1];
+        src = (s32 *)&arg2[arg1];
+        i = arg1 * (sizeof(arg2[0]) / sizeof(s32));
+        while (--i != -1) {
+            *--dst = *--src;
+        }
+        arg1++;
+    }
+    arg2->unk0 = arg3;
+    arg2->unk2 = arg4;
+    arg2->unk4 = arg5;
+    arg2->unk6 = arg6;
+    arg2->unk18 = arg7;
+    arg2->unk1A = arg8;
+    arg2->unk1C = arg9;
+    return arg1;
+}
+
+static void func_801A1B20(SVECTOR *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    arg0->vx = (rcos(arg1) * arg3) >> 14;
+    arg0->vy = (rsin(arg1) * arg3) >> 14;
+    arg0->vz = (arg2 >> 2) - arg2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_108/nonmatchings/effect_108_1038", func_801A1BA4);
 

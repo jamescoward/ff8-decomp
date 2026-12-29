@@ -111,6 +111,7 @@ CALL menuext func_801E61B4 src/menu/menuext/menuext.c # output isn't set when un
 CALL menupty func_80036C74 src/menu/menupty/menupty2.c # reads $a0 and $a1 only through its unset first and second (see func_80036C74), and it takes no arguments, so passing any changes the code (docs/port-requests.md R15)
 DECL effect func_801A0020 src/effect/effect_107.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
 DECL effect func_801A0020 src/effect/effect_137.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
+CALL effect func_801A0020 src/effect/effect_274_41D4.c # false positive: the callee is effect_274.c's own func_801A0020, which takes no arguments, not the library's static function of the same name
 DECL effect func_801A0020 src/effect/effect_274.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
 DECL effect func_801A0020 src/effect/effect_290.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
 DECL effect func_801A0020 src/effect/effect_298.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020

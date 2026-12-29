@@ -669,8 +669,13 @@ the ones the story needs in the summary.
    attacks (179, 180 and 235), the Bite Bug's (234), the Caterchipillar's 154, the Geezard's (113), the Red Bat's (152), the Grat's
    Sleeping Gas (168), Protect (32), Reflect (106), Aura (111), Fira (142), Firaga (143), Regen (147), Meltdown (148) and the Gatling
    Gun (150). Battle 40 with `--every 4` shows an effect on one of the party in full view, and is the best place to compare
-   one. The effect replaces a monster's own attack there. Three effects wait for the owner: Sleep (145, #562), the
-   Caterchipillar's 153 (#551) and the Grat's Gastric Juice (169, #571).
+   one. The effect replaces a monster's own attack there. Sleep (145), the Caterchipillar's 153 and the Grat's Gastric Juice (169)
+   have all their C since (#562, #551 and #571).
+   Since 28 December 2026 these play to their end too, and look like the PS1's: Scan (40), Shell (33), Haste (125), Slow (123),
+   Defend (183), Mad Rush (273), Phoenix Down (5), the healing items (7, 53, 58 and 59), Zell's Burning Rave (212), Quistis's Laser
+   Eye (71) and Ultra Waves (184), the Granaldo's Raldo Ball (19), the Anacondaur's Dark Mist (13) and Breath (129). Two effects of the
+   January demo are left, and both wait for the owner: Seifer's No Mercy (200, #598) and Zell's Duel (274, #601). The missile
+   base's tank (241 to 249, #604) waits too. 34 more effects of that family have most of their C on a branch (R40).
    Quezacotl, Shiva and Ifrit play to their end since 26 December 2026. In Azahar the battle keeps its 15
    pictures a second through all three. Its busiest pictures there take 45 ms of the 67 there are, which says nothing about the
    console's GPU or caches.

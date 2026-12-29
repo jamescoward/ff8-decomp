@@ -1,4 +1,22 @@
 {
+ "asm/ovl/effect_117/nonmatchings/effect_117/func_801A11B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It sets the primitive's offset 0x20 pointer from its dispatch data plus 8 bytes, calls func_801A0274 to build the first part, advances that pointer by 12 bytes, then calls func_801A0A88 to build the second part and returns its result."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
  "asm/ovl/effect_117/nonmatchings/effect_117_1EE4/func_801A2098": {
   "attempts": 0,
   "best_diff": 0,

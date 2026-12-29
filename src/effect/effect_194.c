@@ -10,6 +10,28 @@
 #include "psxsdk/inline_c.h"
 
 typedef struct {
+    /** 0x00 */ SVECTOR unk00;
+    /** 0x08 */ MATRIX unk08;
+} D_801E7418_Struct;
+
+extern D_801E7418_Struct D_801E7418[];
+
+extern void *D_801E73FC;
+
+extern BattleSpriteAnim D_801E031C;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ u16 unk1C;
+    /** 0x1E */ s16 unk1E;
+} D_801E65C8_Node;
+
+typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
@@ -761,7 +783,26 @@ INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A2048);
 
 INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A2394);
 
-INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A2540);
+s32 func_801A2540(D_801E65C8_Node *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
+    s16 angle;
+
+    angle = arg0->unk1C;
+    func_800C96E4(&D_801E7418[arg0->unkE].unk00, angle, -(angle >> 3));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    head = &D_801E73FC;
+    prim->anim = &D_801E031C;
+    prim->frame = arg0->unkC;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkC++;
+    return (prim->nextOffset >> 14) & 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A2638);
 
