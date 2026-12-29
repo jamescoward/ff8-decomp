@@ -279,7 +279,14 @@ void func_801ABE14(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_B7D0", func_801ABE40);
+void func_801ABE40(EffectEntity *entity) {
+    func_801AB7D0_task *task = (func_801AB7D0_task *)entity;
+    BattleEffectSlot *slot = &D_800EF2D0[entity->animSet->slot];
+
+    effectPoseInit(task->unk74, task->unk94, task->unk78);
+    func_800B3960(slot, FUNC_800B3960_UNK_F1, 0, &entity->pos);
+    task->unk29++;
+}
 
 void func_801ABEC8(EffectEntity *entity) {
     func_801AB7D0_task *task = (func_801AB7D0_task *)entity;
