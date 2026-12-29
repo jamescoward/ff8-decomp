@@ -3,6 +3,7 @@
  * @brief Life
  */
 #include "common.h"
+#include "game.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_035.h"
@@ -37,7 +38,28 @@ func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     return &D_801C4504;
 }
 
-INCLUDE_ASM("asm/ovl/effect_035/nonmatchings/effect_035", func_801A0168);
+void func_801A0168(void) {
+    D_801D2654[0] = getMenuString(11)[1];
+    D_801D2654[1] = getMenuString(11)[2];
+    D_801D2654[2] = getMenuString(11)[3];
+    D_801D2654[3] = getMenuString(11)[4];
+    D_801D2654[4] = getMenuString(11)[5];
+    D_801D2654[5] = getMenuString(11)[6];
+    D_801D2654[6] = getMenuString(11)[7];
+    D_801D2654[7] = getMenuString(11)[8];
+    D_801D2654[8] = getMenuString(11)[9];
+    D_801D2654[9] = getMenuString(11)[10];
+    D_801D2654[10] = getMenuString(11)[11];
+    D_801D2654[11] = getMenuString(11)[12];
+    D_801D2654[12] = getMenuString(11)[13];
+    D_801D2654[13] = getMenuString(11)[14];
+    D_801D2654[14] = getMenuString(11)[15];
+    D_801D2654[15] = getMenuString(11)[16];
+    D_801D2654[16] = 0;
+    D_801D2668 = 10;
+    D_801D266C = 20;
+    D_801D2670 = 3;
+}
 
 void func_801A02B8(u32 arg0) {
     u32 *ot = D_800FA5E8->frontOT;
