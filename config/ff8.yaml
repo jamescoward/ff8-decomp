@@ -5206,7 +5206,7 @@ binaries:
     - [0x8D00, .rodata, lib/list]
     - [0x8D2C, .rodata, effect_046_7444]
     - [0x8D50, .rodata, effect_046_78EC]
-    - [0x8D90, bin, effect_046_8D90]
+    - [0x8DBC, bin, effect_046_8DBC]
   - [0x3EB4C]
 - name: effect_047
   sha1: 31d1c6307caad277665598f4c4ddb0c38a10dbb6
