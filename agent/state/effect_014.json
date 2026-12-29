@@ -27,6 +27,24 @@
   "status": "matched",
   "updated": "2026-12-29"
  },
+ "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801AD4B0": {
+  "attempts": 1,
+  "best_diff": 7,
+  "hint_rounds": [
+   {
+    "best_after": 7,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "skipped"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 1: The only remaining difference is that gcc schedules the comparison load of entity->unk130 into the load-delay slot before the store to entity->unk132 (0x74 vs 0x7c). Wrapping the two table assignments in a `do { } while (0)` or a single-pass `while (1) { ...; break; }` produces an exact match, but AGENTS.md forbids such scheduling-barrier constructs outside the listed macros, so no permitted C matches."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801ADA48": {
   "attempts": 1,
   "best_diff": 0,
