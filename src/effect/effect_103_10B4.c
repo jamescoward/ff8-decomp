@@ -5,8 +5,10 @@
 #include "common.h"
 #include "effect/effect_103.h"
 #include "effect/effect_103_10B4.h"
+#include "battle/bc_object16.h"
 #include "effect/lib/fill.h"
 #include "psxsdk/inline_c.h"
+#include "psxsdk/libc.h"
 
 #define FUNC_801A1B84_PIECE_COUNT 223
 
