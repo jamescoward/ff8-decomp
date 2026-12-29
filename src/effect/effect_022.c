@@ -21,8 +21,6 @@ void func_801A84AC(EffectEntity *entity);
 
 void func_801A8384(EffectEntity *entity);
 
-void func_801A8368(EffectEntity *entity);
-
 void func_801A8094(EffectEntity *entity);
 
 void func_801A7F54(EffectEntity *entity);
@@ -636,7 +634,11 @@ static s32 func_801A82B0(EffectEntity *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A8368);
+void func_801A8368(EffectEntity *entity) {
+    entity->unk030.vy = 0;
+    entity->unk030.vz = 1;
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A8384);
 

@@ -74,6 +74,7 @@ void func_801A8184(EffectEntity *arg0);
 void func_801A81E0(EffectEntity *arg0);
 void func_801A8210(EffectEntity *arg0);
 void func_801A824C(EffectEntity *arg0);
+void func_801A8368(EffectEntity *entity);
 s32 func_801A8ACC(EffectEntity *arg0);
 void func_801A8C00(EffectEntity *arg0);
 void func_801A8C14(EffectEntity *arg0);
