@@ -7,6 +7,15 @@
 #include "effect/lib/fill.h"
 #include "psxsdk/inline_c.h"
 
+extern BattleSpriteAnim D_801A4928;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[0x2];
+    /** 0x10 */ SVECTOR unk10;
+} func_801A1CEC_arg0;
+
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
@@ -73,7 +82,20 @@ void *func_801A1BE0(func_801A1BE0_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
 
 INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A1C5C);
 
-INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A1CEC);
+static s32 func_801A1CEC(func_801A1CEC_arg0 *arg0) {
+    BattleSpritePrim *prim = func_800B3698(sizeof(BattleSpritePrim));
+    void *head;
+
+    func_800C96E4(&arg0->unk10, arg0->unk10.pad, -(arg0->unk10.pad >> 2));
+    prim->anim = &D_801A4928;
+    prim->frame = arg0->unkC;
+    prim->flags = 0;
+    head = D_801DD124;
+    D_801DD124 = func_800C9E10(prim, D_800FA5E8->ot, 2, head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unk10.vy -= 16;
+    return ++arg0->unkC > 17 ? 2 : 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A1DAC);
 

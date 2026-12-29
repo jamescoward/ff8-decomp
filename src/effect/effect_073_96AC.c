@@ -10,6 +10,21 @@
 #include "effect/lib/particle.h"
 #include "effect/lib/tables.h"
 #include "effect/lib/common.h"
+#include "battle/bc_object12b.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/draw.h"
+#include "effect/lib/list.h"
+#include "effect/lib/particlestep.h"
+#include "effect/lib/strands.h"
+#include "effect/lib/trail.h"
+
+void func_801A9FB0(EffectEntity *entity);
+
+static void func_801A9F28(EffectEntity *entity);
+
+static void func_801A9EF4(EffectEntity *entity);
+
+void func_801A9E9C(EffectEntity *entity);
 
 void func_801A96AC(EffectDrawScript *script);
 
@@ -67,11 +82,96 @@ static void func_801A9AD8(EffectEntity *entity);
 
 s32 func_801A991C(EffectEntity *entity);
 
-INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801A96AC);
+void func_801A96AC(EffectDrawScript *script) {
+    EffectModel *model = script->model;
+    EffectPoseTables *tables = script->tables;
+    s32 slot = script->slot;
+    EffectDrawList *list = &script->list;
+    SVECTOR from;
+    SVECTOR to;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801A991C);
+    list->held = script->unk29A;
+    list->unk024 = script->unk29C;
+    list->sources = tables->sources;
+    list->unk228 = tables->unk044;
+    list->targets = tables->targets;
+    list->frames = tables->frames;
+    g_effectDrawList = list;
+    if (tables->ready == 0) {
+        effectPoseTablesRelocate(tables);
+        tables->ready = 1;
+    }
+    g_effectDrawList->slot = slot;
+    g_effectDrawList->strandLen = 1;
+    g_effectDrawList->parts[0] =
+        script->animSet->anims[script->anim].parts[script->unk2B].half[0].unk0;
+    g_effectDrawList->span = script->unk29E;
+    effectTrailAim();
+    if (g_effectDrawList->unk024 == 4) {
+        effectTrailPush(script);
+    }
+    effectStrandsAim(script);
+    if (g_effectDrawList->unk024 == 1) {
+        /* Handed the script the others take, though this one reads nothing. */
+        ((void (*)())effectStrandsSeed)(script);
+    }
+    if (g_effectDrawList->unk024 == 3) {
+        effectStrandsPush(script);
+    }
+    from = D_800EF2D0[g_effectDrawList->slot].pos;
+    to = D_800EF2D0[g_effectDrawList->parts[0]].pos;
+    from.vx -= to.vx;
+    from.vy -= to.vy;
+    from.vz -= to.vz;
+    g_effectDrawList->spread =
+        SquareRoot0(from.vx * from.vx + from.vy * from.vy + from.vz * from.vz);
+}
 
-INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801A9A44);
+s32 func_801A991C(EffectEntity *entity) {
+    s32 done = 0;
+
+    g_effectDrawList = &((EffectDrawScript *)entity)->list;
+    switch (g_effectDrawList->phase) {
+    case 0:
+        g_effectDrawList->phase++;
+        break;
+    case 1:
+        effectEmittersOnCue();
+        effectListRun();
+        effectDrawParticles();
+        effectParticleLateStep();
+        g_effectDrawList->age++;
+        if (g_effectDrawList->age >= g_effectDrawList->span) {
+            /* Both counts are tested as one word; neither alone would do. */
+            if (*(s32 *)&g_effectDrawList->count == 0) {
+                g_effectDrawList->phase++;
+            }
+        }
+        break;
+    case 2:
+        done = 1;
+        break;
+    }
+    D_801D5084 += g_effectDrawList->count;
+    D_801D5086 += g_effectDrawList->live;
+    return done;
+}
+
+void func_801A9A44(s16 slot) {
+    BattleEffectSlot *entry = &D_800EF2D0[slot];
+    /* Both heights are subtracted as raw halfwords before the span is taken. */
+    s16 span = (s16)((u16)entry->unk03C - entry->unk036) * 3;
+
+    if (span > 0x4000) {
+        span = 0x4000;
+    } else if (span < 0x400) {
+        span = 0x400;
+    }
+    g_effectDrawList->unk21C = span;
+    g_effectDrawList->unk218 = span;
+    g_effectDrawList->unk214 = span;
+}
 
 static void func_801A9AD8(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
@@ -196,7 +296,10 @@ static s32 func_801A9DFC(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801A9E9C);
+void func_801A9E9C(EffectEntity *entity) {
+    effectStartChildScript(entity, func_801A9DFC, D_801D5DE4, 12, 45, 0);
+    entity->pc++;
+}
 
 static void func_801A9EF4(EffectEntity *entity) {
     if (entity->unk024 == 20) {
@@ -213,10 +316,29 @@ static void func_801A9F28(EffectEntity *entity) {
     }
 }
 
-void func_801A9FB0(void) {
+void func_801A9FB0(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801A9FB8);
+s32 func_801A9FB8(EffectEntity *entity) {
+    EffectHandler handlers[4] = { func_801A9E9C, func_801A9EF4, func_801A9F28,
+                                  func_801A9FB0 };
+
+    effectCacheSlotAnchors(entity);
+    effectUpdateModelBounds(entity);
+    handlers[entity->pc](entity);
+    if (entity->unk024 == 16) {
+        func_800C4764(D_801AA5C8, 0, 0x80);
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801AA094(EffectEntity *entity) {
     entity->pc++;
@@ -226,7 +348,22 @@ static void func_801AA0A8(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801AA0BC);
+void func_801AA0BC(EffectEntity *entity) {
+    BattleEffectSlot *slot;
+
+    if (entity->wait == 0) {
+        g_effectEmitterBank = (EffectEmitter *)D_801D4DD4;
+        D_801D4DD4 += EFFECT_EMITTER_BANK_BYTES;
+        g_effectParticleBank = (EffectParticle *)D_801D4DD4;
+        D_801D4DD4 += EFFECT_PARTICLE_BANK_BYTES;
+        effectBanksClear();
+        effectSpawnTask(&D_801D5064, func_801A9B94, 0x40, entity);
+        slot = &D_800EF2D0[entity->unk02C];
+        func_800B3B54(slot, &D_801D5B34, &D_801AA6D8);
+        func_800C2AB0(slot, 1);
+        entity->pc++;
+    }
+}
 
 static void func_801AA19C(EffectEntity *entity) {
     entity->unk063 = 1;
