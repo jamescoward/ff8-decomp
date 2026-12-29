@@ -12,6 +12,14 @@
 #include "effect/lib/func_801A745C.h"
 #include "effect/lib/rotz.h"
 
+void func_801ADFD8(EffectEntity *entity);
+
+void func_801ADEF4(EffectEntity *entity);
+
+static void func_801ADEC0(EffectEntity *entity);
+
+void func_801ADE00(EffectEntity *entity);
+
 /**
  * The 0x118-byte task that func_801AD6C8 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
  * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
@@ -192,12 +200,41 @@ static void func_801ADEC0(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042", func_801ADEF4);
+void func_801ADEF4(EffectEntity *entity) {
+    s32 i;
 
-void func_801ADFD8(void) {
+    if (entity->unk024 >= 125) {
+        for (i = 0; i < entity->animSet->anims[entity->unk02A].unk010; i++) {
+            func_800BFE1C(&entity->animSet->anims[entity->unk02A].parts[i]);
+        }
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
 }
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042", func_801ADFE0);
+void func_801ADFD8(EffectEntity *entity) {
+}
+
+s32 func_801ADFE0(EffectEntity *entity) {
+    EffectHandler handlers[4] = { func_801ADE00, func_801ADEC0, func_801ADEF4,
+                                  func_801ADFD8 };
+
+    effectCacheSlotAnchors(entity);
+    effectUpdateModelBounds(entity);
+    handlers[entity->pc](entity);
+    if (entity->unk024 == 17) {
+        func_800C4764(D_801AE5A8, 0, 0x80);
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801AE0BC(EffectEntity *entity) {
     entity->pc++;

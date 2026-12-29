@@ -33,15 +33,217 @@ typedef struct {
     /** 0xC */ s32 unkC[1];
 } func_801A11AC_block;
 
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ u16 unk18;
+    /** 0x1A */ u16 unk1A;
+    /** 0x1C */ u32 unk1C;
+    /** 0x20 */ u16 unk20;
+    /** 0x22 */ u16 unk22;
+} func_801A037C_packet;
+
 static func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     return func_801A4BAC(arg0);
 }
 
-INCLUDE_ASM("asm/ovl/effect_272/nonmatchings/effect_272", func_801A0020);
+static void *func_801A0020(func_801A11AC_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    EffectEmitTexQuad *rec;
+    func_801A075C_packet *p;
+    func_801A075C_packet *poly;
+    DR_TPAGE *tpage;
+    u32 *ot;
+    s32 count;
+    s32 i;
+    s32 clip;
+    u32 uv;
+    s32 *verts;
+    s32 *data;
 
-INCLUDE_ASM("asm/ovl/effect_272/nonmatchings/effect_272", func_801A037C);
+    data = arg0->unk34;
+    count = *data;
+    verts = arg0->unk4;
+    arg0->unk34 = data + 1;
+    rec = (EffectEmitTexQuad *)(data + 1);
+    p = arg3;
+    for (i = 0; i < count; i++, rec++) {
+        gte_ldv3(&verts[rec->idx0], &verts[rec->idx1], &verts[rec->idx2]);
+        gte_rtpt();
+        setlen(p, 9);
+        p->unk4 = rec->colour;
+        p->unkC.word = rec->uv0;
+        p->unk14.word = rec->uv1;
+        uv = rec->uv23;
+        p->unk1C.word = uv;
+        p->unk24.word = uv >> 16;
+        gte_stflg(&arg0->unk44);
+        if (!(arg0->unk44 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+            clip = 0;
+            gte_stsxy3(&p->unk8, &p->unk10, &p->unk18);
+            gte_ldv0(&verts[rec->idx3]);
+            gte_rtps();
+            if (p->unk8 >= EFFECT_EMIT_CLIP_X) {
+                clip = EFFECT_CLIP_X0;
+            }
+            if (p->unk10 >= EFFECT_EMIT_CLIP_X) {
+                clip |= EFFECT_CLIP_X1;
+            }
+            if (p->unk18 >= EFFECT_EMIT_CLIP_X) {
+                clip |= EFFECT_CLIP_X2;
+            }
+            if (p->unkA >= EFFECT_EMIT_CLIP_Y) {
+                clip |= EFFECT_CLIP_Y0;
+            }
+            if (p->unk12 >= EFFECT_EMIT_CLIP_Y) {
+                clip |= EFFECT_CLIP_Y1;
+            }
+            if (p->unk1A >= EFFECT_EMIT_CLIP_Y) {
+                clip |= EFFECT_CLIP_Y2;
+            }
+            gte_stsxy(&p->unk20);
+            gte_avsz4();
+            if (p->unk20 >= EFFECT_EMIT_CLIP_X) {
+                clip |= EFFECT_CLIP_X3;
+            }
+            if (p->unk22 >= EFFECT_EMIT_CLIP_Y) {
+                clip |= EFFECT_CLIP_Y3;
+            }
+            if ((clip & EFFECT_CLIP_QUAD_X) != EFFECT_CLIP_QUAD_X &&
+                (clip & EFFECT_CLIP_QUAD_Y) != EFFECT_CLIP_QUAD_Y) {
+                gte_stotz(&arg0->unk40);
+                if (arg0->unkC != 0) {
+                    gte_ldfcb(arg0->unk8.r, arg0->unk8.g, arg0->unk8.b);
+                    gte_ldrgb(&p->unk4);
+                    gte_lddp(arg0->unkC);
+                    gte_dpcs();
+                    gte_strgb(&p->unk4);
+                }
+                arg0->unk40 += arg0->unk18;
+                if (arg0->unk40 < 0) {
+                    arg0->unk40 = 0;
+                }
+                poly = p;
+                p++;
+                tpage = (DR_TPAGE *)p;
+                p = (func_801A075C_packet *)(tpage + 1);
+                ot = &arg1[arg0->unk40 >> arg2];
+                setDrawTPage(tpage, 0, 1, getTPage(0, 1, 0, 0));
+                addPrim(ot, tpage);
+                addPrim(ot, poly);
+            }
+        }
+    }
+    arg0->unk34 = (s32 *)rec;
+    return p;
+}
 
-INCLUDE_ASM("asm/ovl/effect_272/nonmatchings/effect_272", func_801A06B0);
+static void *func_801A037C(func_801A11AC_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    EffectEmitGouraudQuad *rec;
+    func_801A037C_packet *p;
+    func_801A037C_packet *poly;
+    DR_TPAGE *tpage;
+    u32 *ot;
+    s32 count;
+    s32 i;
+    s32 clip;
+    s32 *verts;
+    s32 *data;
+
+    data = arg0->unk34;
+    count = *data;
+    verts = arg0->unk4;
+    arg0->unk34 = data + 1;
+    rec = (EffectEmitGouraudQuad *)(data + 1);
+    p = arg3;
+    for (i = 0; i < count; i++, rec++) {
+        gte_ldv3(&verts[rec->idx0], &verts[rec->idx1], &verts[rec->idx2]);
+        gte_rtpt();
+        setlen(p, 8);
+        p->unk4 = rec->colour0;
+        gte_stflg(&arg0->unk44);
+        if (!(arg0->unk44 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+            clip = 0;
+            gte_stsxy3(&p->unk8, &p->unk10, &p->unk18);
+            gte_ldv0(&verts[rec->idx3]);
+            gte_rtps();
+            if (p->unk8 >= EFFECT_EMIT_CLIP_X) {
+                clip = EFFECT_CLIP_X0;
+            }
+            if (p->unk10 >= EFFECT_EMIT_CLIP_X) {
+                clip |= EFFECT_CLIP_X1;
+            }
+            if (p->unk18 >= EFFECT_EMIT_CLIP_X) {
+                clip |= EFFECT_CLIP_X2;
+            }
+            if (p->unkA >= EFFECT_EMIT_CLIP_Y) {
+                clip |= EFFECT_CLIP_Y0;
+            }
+            if (p->unk12 >= EFFECT_EMIT_CLIP_Y) {
+                clip |= EFFECT_CLIP_Y1;
+            }
+            if (p->unk1A >= EFFECT_EMIT_CLIP_Y) {
+                clip |= EFFECT_CLIP_Y2;
+            }
+            gte_stsxy(&p->unk20);
+            gte_avsz4();
+            if (p->unk20 >= EFFECT_EMIT_CLIP_X) {
+                clip |= EFFECT_CLIP_X3;
+            }
+            if (p->unk22 >= EFFECT_EMIT_CLIP_Y) {
+                clip |= EFFECT_CLIP_Y3;
+            }
+            if ((clip & EFFECT_CLIP_QUAD_X) != EFFECT_CLIP_QUAD_X &&
+                (clip & EFFECT_CLIP_QUAD_Y) != EFFECT_CLIP_QUAD_Y) {
+                gte_stotz(&arg0->unk40);
+                p->unkC = rec->colour1;
+                p->unk14 = rec->colour2;
+                p->unk1C = rec->colour3;
+                arg0->unk40 += arg0->unk18;
+                if (arg0->unk40 < 0) {
+                    arg0->unk40 = 0;
+                }
+                poly = p;
+                p++;
+                tpage = (DR_TPAGE *)p;
+                p = (func_801A037C_packet *)(tpage + 1);
+                ot = &arg1[arg0->unk40 >> arg2];
+                setDrawTPage(tpage, 0, 1, getTPage(0, 1, 0, 0));
+                addPrim(ot, tpage);
+                addPrim(ot, poly);
+                tpage = (DR_TPAGE *)p;
+                p = (func_801A037C_packet *)(tpage + 1);
+                setDrawTPage(tpage, 0, 1, getTPage(0, 2, 0, 0));
+                addPrim(ot, tpage);
+            }
+        }
+    }
+    arg0->unk34 = (s32 *)rec;
+    return p;
+}
+
+void *func_801A06B0(func_801A11AC_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    func_801A11AC_block *block = (func_801A11AC_block *)((u8 *)arg0->unk0 + *arg0->unk0);
+    s32 *data;
+
+    arg0->unk34 = block->unkC;
+    if (block->unkC[0] != 0) {
+        arg3 = func_801A0020(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk34 = block->unkC + 1;
+    }
+    data = arg0->unk34;
+    arg0->unk34 = data + 1;
+    if (data[1] != 0) {
+        arg3 = func_801A037C(arg0, arg1, arg2, arg3);
+    }
+    return arg3;
+}
 
 static void *func_801A075C(func_801A11AC_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     EffectEmitTexQuad *entry;

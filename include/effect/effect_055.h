@@ -1,6 +1,7 @@
 #ifndef EFFECT_EFFECT_055_H
 #define EFFECT_EFFECT_055_H
 
+#include "effect.h"
 #include "common.h"
 
 typedef struct {
@@ -21,5 +22,29 @@ extern D_801A8F08_Struct *D_801A8F08;
 s32 func_801A0228(s16 arg0);
 
 s32 func_801A02F0(s16 arg0);
+
+extern func_800B2A84_List D_801D5A00;
+
+extern u8 D_801D5930[];
+
+extern u8 D_801D5A10[];
+
+extern u8 D_801D5590[];
+
+extern u8 D_801D6580[];
+
+extern u8 D_801DA800[];
+
+extern u8 D_801D5680[];
+
+extern u8 D_801ACB90[];
+
+extern u8 D_801ACCC4[];
+
+extern s32 D_801D5514;
+
+extern u8 *D_801D5520;
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0);
 
 #endif /* EFFECT_EFFECT_055_H */

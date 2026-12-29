@@ -28,7 +28,7 @@ extern D_801D9560_Struct *D_801D9560;
 
 void func_801AE044(void);
 
-void func_801AF4C0(void);
+void func_801AF4C0(EffectEntity *entity);
 
 extern func_800B2A84_List D_801D9F00;
 
@@ -50,5 +50,31 @@ extern SVECTOR D_801D9F10[];
 extern u8 *D_801D93E0;
 
 extern func_800B2A84_List D_801DCC70;
+
+extern s16 D_801D93BC;
+
+extern s16 D_801D93BE;
+
+void func_801AF4C8(EffectEntity *entity);
+
+extern func_800B2A84_List D_801D9720;
+
+extern func_800B2A84_List D_801D95D0;
+
+extern func_800B2A84_List D_801DC4C0;
+
+extern func_800B2A84_List D_801D99B0;
+
+extern u8 *D_801D9CA8;
+
+extern u8 *D_801D9CB0;
+
+extern u8 *D_801D9CAC;
+
+extern u8 *D_801D9CB4;
+
+extern s32 D_801D9CA4;
+
+s32 func_801AFA14(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_047_C808_H */

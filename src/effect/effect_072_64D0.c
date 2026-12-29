@@ -11,6 +11,12 @@
 #include "effect/lib/common.h"
 #include "psxsdk/libetc.h"
 
+s32 func_801A85D0(EffectEntity *entity);
+
+void func_801A6A10(EffectEntity *entity);
+
+static void func_801A67F4(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
+
 #define EFFECT_ENTITY_UNK05C_FLAG_1 0x1
 
 void func_801A8C6C(EffectEntity *entity);
@@ -34,10 +40,6 @@ static void func_801A8B0C(EffectEntity *entity);
 static void func_801A8AF8(EffectEntity *entity);
 
 static void func_801A8AE4(EffectEntity *entity);
-
-s32 func_801A85D0(EffectEntity *entity);
-
-void func_801A6A10(EffectEntity *entity);
 
 extern SVECTOR D_801D55B4;
 
@@ -169,7 +171,33 @@ static void func_801A67F4(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
     func_801A6664(&pos);
 }
 
-INCLUDE_ASM("asm/ovl/effect_072/nonmatchings/effect_072_64D0", func_801A682C);
+void func_801A682C(BattleEffectSlot *arg0) {
+    s32 buttons = GetPressedButtons(0, 0);
+
+    if (buttons & PADLup) {
+        if (++D_801D55BC >= 63) {
+            D_801D55BC = 62;
+        }
+    }
+    if (buttons & PADLdown) {
+        if (--D_801D55BC < 0) {
+            D_801D55BC = 0;
+        }
+    }
+    if (buttons & PADLright) {
+        D_801D55BE += 0x100;
+        if (D_801D55BE > ONE) {
+            D_801D55BE = ONE;
+        }
+    }
+    if (buttons & PADLleft) {
+        D_801D55BE -= 0x100;
+        if (D_801D55BE < 0) {
+            D_801D55BE = 0;
+        }
+    }
+    func_801A67F4(arg0, D_801D55BC, D_801D55BE);
+}
 
 INCLUDE_ASM("asm/ovl/effect_072/nonmatchings/effect_072_64D0", func_801A6940);
 
@@ -401,7 +429,7 @@ void func_801A85C8(void) {
 
 INCLUDE_ASM("asm/ovl/effect_072/nonmatchings/effect_072_64D0", func_801A85D0);
 
-void func_801A869C(void) {
+void func_801A869C(EffectEntity *entity) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_072/nonmatchings/effect_072_64D0", func_801A86A4);

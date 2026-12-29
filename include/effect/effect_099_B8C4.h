@@ -50,4 +50,28 @@ void func_8019BA58(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2);
 
 extern SVECTOR D_801CEC48[];
 
+extern u8 *D_801CDBD8;
+
+extern func_800B2A84_List D_801CDF18;
+
+extern func_800B2A84_List D_801CDDC8;
+
+extern func_800B2A84_List D_801D3AA8;
+
+extern func_800B2A84_List D_801D4198;
+
+extern func_800B2A84_List D_801CE1A8;
+
+extern u8 *D_801CE9E0;
+
+extern u8 *D_801CE9E8;
+
+extern u8 *D_801CE9E4;
+
+extern u8 *D_801CE9EC;
+
+extern s32 D_801CE9DC;
+
+s32 func_801A3230(EffectEntity *entity);
+
 #endif /* EFFECT_EFFECT_099_B8C4_H */

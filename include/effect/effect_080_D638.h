@@ -7,7 +7,7 @@
 #include "battle/bc_object15.h"
 #include "psxsdk/libgte.h"
 
-void func_801B27E8(void);
+void func_801B27E8(EffectEntity *entity);
 
 extern func_800B2A84_List D_801DB5D8;
 
@@ -30,8 +30,32 @@ extern SVECTOR D_801DB5E8[];
 
 extern func_800B2A84_List D_801DEC28;
 
+extern u8 *D_801DA768;
+
+extern s16 D_801D5688;
+
+extern s16 D_801D568A;
+
+void func_801B27F0(EffectEntity *entity);
+
 extern func_800B2A84_List D_801DA8B8;
 
-extern u8 *D_801DA768;
+extern func_800B2A84_List D_801DE1F8;
+
+extern func_800B2A84_List D_801DE4C8;
+
+extern func_800B2A84_List D_801DAB48;
+
+extern u8 *D_801DB380;
+
+extern u8 *D_801DB388;
+
+extern u8 *D_801DB384;
+
+extern u8 *D_801DB38C;
+
+extern s32 D_801DB37C;
+
+s32 func_801B2DA4(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_080_D638_H */
