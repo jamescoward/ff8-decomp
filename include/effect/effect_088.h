@@ -41,4 +41,26 @@ void func_801A0A00(void);
 
 void func_801A02D0(EffectEntity *entity);
 
+extern func_800B2A84_List D_801E9B94;
+
+extern u8 D_801E9AC4[];
+
+extern u8 D_801E9BA4[];
+
+extern u8 D_801E8C64[];
+
+extern u8 D_801E9004[];
+
+extern u8 D_801EF284[];
+
+extern u8 D_801EA2B4[];
+
+extern u8 D_801EBEE4[];
+
+extern u8 D_801E8D54[];
+
+extern u8 D_801EEFB4[];
+
+extern u8 D_801E8B94[];
+
 #endif /* EFFECT_EFFECT_088_H */

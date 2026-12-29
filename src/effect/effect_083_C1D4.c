@@ -13,7 +13,18 @@
 #include "battle/bc_object10.h"
 #include "character.h"
 #include "effect/effect_083.h"
+#include "effect/lib/common.h"
+#include "effect/lib/tables.h"
+#include "effect/lib/packet.h"
+#include "battle/bc_object12.h"
+#include "battle.h"
 #include "psxsdk/libetc.h"
+
+void func_801AF474(EffectEntity *entity);
+
+// EFFECT_SCRATCH_MATRIX, reached with the PsyQ macro.
+#define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
+#define EFFECT_FRAME_ODD 0x1
 
 s32 func_801AEEBC(EffectEntity *entity);
 
@@ -640,7 +651,16 @@ static void func_801AF270(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_083/nonmatchings/effect_083_C1D4", func_801AF284);
+static void func_801AF284(EffectEntity *entity) {
+    if (entity->wait == 0) {
+        g_effectEmitterBank = (EffectEmitter *)D_801DA974;
+        D_801DA974 += EFFECT_EMITTER_BANK_BYTES;
+        g_effectParticleBank = (EffectParticle *)D_801DA974;
+        D_801DA974 += EFFECT_PARTICLE_BANK_BYTES;
+        effectBanksClear();
+        entity->pc++;
+    }
+}
 
 static void func_801AF2F8(EffectEntity *entity) {
     entity->unk063 = 1;
@@ -687,7 +707,46 @@ static void func_801AF458(EffectEntity *entity) {
     entity->pc++;
 }
 
-void func_801AF474(void) {
+void func_801AF474(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_083/nonmatchings/effect_083_C1D4", func_801AF47C);
+s32 func_801AF47C(EffectEntity *entity) {
+    EffectHandler handlers[11] = {
+        func_801AF25C, func_801AF270, func_801AF284, func_801AF2F8, func_801AF350,
+        func_801AF3B0, func_801AF3C4, func_801AF3EC, func_801AF430, func_801AF458,
+        func_801AF474
+    };
+    MATRIX *view = EFFECT_SCRATCHPAD;
+
+    *view = D_800F02C8;
+    g_effectStackTop = (u8 *)view;
+    g_effectStackBase = view;
+    if (entity->unk05C & EFFECT_FRAME_ODD) {
+        g_effectPrimCursor = D_801DB04C;
+        D_801DB048 = (s32)D_801DB054;
+    } else {
+        g_effectPrimCursor = D_801DB050;
+        D_801DB048 = (s32)D_801DB058;
+    }
+    effectCacheAnimSlotAnchors(entity);
+    handlers[entity->pc](entity);
+    g_effectParticleTotal = 0;
+    entity->unk05E = 0;
+    g_effectLiveTotal = 0;
+    entity->unk05E += func_800B2B68(&D_801DB2A4);
+    entity->unk05E += func_800B2B68(&D_801DAAC4);
+    entity->unk05E += func_800B2B68(&D_801DC134);
+    entity->unk05E += func_800B2B68(&g_effectChildPool);
+    entity->unk05E += func_800B2B68(&D_801DB994);
+    entity->unk05E += func_800B2B68(&D_801DBFE4);
+    entity->unk05E += func_800B2B68(&D_801DAD54);
+    entity->unk05C++;
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait == 0) {
+            effectReleaseWait(entity);
+            return 2;
+        }
+    }
+    return 0;
+}

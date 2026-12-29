@@ -54,4 +54,30 @@ extern s16 D_801E321E;
 
 void func_801B606C(EffectEntity *entity);
 
+extern u8 *D_801E97AC;
+
+extern func_800B2A84_List D_801E9AEC;
+
+extern func_800B2A84_List D_801E999C;
+
+extern func_800B2A84_List D_801EFC5C;
+
+extern func_800B2A84_List D_801ECB3C;
+
+extern func_800B2A84_List D_801EFACC;
+
+extern func_800B2A84_List D_801F0A9C;
+
+extern func_800B2A84_List D_801E9D7C;
+
+extern u8 *D_801EA854;
+
+extern u8 *D_801EA85C;
+
+extern u8 *D_801EA858;
+
+extern u8 *D_801EA860;
+
+s32 func_801B650C(EffectEntity *entity);
+
 #endif /* EFFECT_EFFECT_087_ED38_H */

@@ -19,7 +19,19 @@
 #include "effect/lib/common.h"
 #include "effect/lib/func_801A745C.h"
 #include "effect/lib/rotz.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
+#include "effect/lib/tables.h"
+#include "effect/lib/packet.h"
+#include "battle/bc_object12.h"
+#include "battle.h"
 #include "psxsdk/libetc.h"
+
+void func_801ADB28(EffectEntity *entity);
+
+// EFFECT_SCRATCH_MATRIX, reached with the PsyQ macro.
+#define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
+#define EFFECT_FRAME_ODD 0x1
 
 s32 func_801AAB10(EffectEntity *entity);
 
@@ -1578,7 +1590,45 @@ static void func_801ADB0C(EffectEntity *entity) {
     entity->pc++;
 }
 
-void func_801ADB28(void) {
+void func_801ADB28(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_086/nonmatchings/effect_086_7478", func_801ADB30);
+s32 func_801ADB30(EffectEntity *entity) {
+    EffectHandler handlers[11] = {
+        func_801AD95C, func_801AD970, func_801AD984, func_801AD9AC, func_801ADA04,
+        func_801ADA64, func_801ADA78, func_801ADAA0, func_801ADAE4, func_801ADB0C,
+        func_801ADB28
+    };
+    MATRIX *view = EFFECT_SCRATCHPAD;
+
+    *view = D_800F02C8;
+    D_801E26A0 = (u8 *)view;
+    D_801E269C = view;
+    if (entity->unk05C & EFFECT_FRAME_ODD) {
+        g_effectPrimCursor = D_801E2C8C;
+        D_801E2C88 = (s32)D_801E2C94;
+    } else {
+        g_effectPrimCursor = D_801E2C90;
+        D_801E2C88 = (s32)D_801E2C98;
+    }
+    effectCacheAnimSlotAnchors(entity);
+    handlers[entity->pc](entity);
+    entity->unk05E = 0;
+    entity->unk05E += func_800B2B68(&D_801E2EE4);
+    entity->unk05E += func_800B2B68(&D_801E29E4);
+    entity->unk05E += func_800B2B68(&D_801E2894);
+    entity->unk05E += func_800B2B68(&D_801E7854);
+    entity->unk05E += func_800B2B68(&D_801E5334);
+    entity->unk05E += func_800B2B68(&D_801E76E4);
+    entity->unk05E += func_800B2B68(&D_801E9244);
+    entity->unk05E += func_800B2B68(&D_801E2C74);
+    entity->unk05C++;
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait == 0) {
+            effectReleaseWait(entity);
+            return 2;
+        }
+    }
+    return 0;
+}

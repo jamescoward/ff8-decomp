@@ -19,7 +19,19 @@
 #include "battle/bc_object10.h"
 #include "effect/lib/func_801A745C.h"
 #include "effect/lib/rotz.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
+#include "effect/lib/tables.h"
+#include "effect/lib/packet.h"
+#include "battle/bc_object12.h"
+#include "battle.h"
 #include "psxsdk/libetc.h"
+
+void func_8019D704(EffectEntity *entity);
+
+// EFFECT_SCRATCH_MATRIX, reached with the PsyQ macro.
+#define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
+#define EFFECT_FRAME_ODD 0x1
 
 typedef struct {
     /** 0x00 */ u8 unk0;
@@ -1612,7 +1624,43 @@ static void func_8019D6E8(EffectEntity *entity) {
     entity->pc++;
 }
 
-void func_8019D704(void) {
+void func_8019D704(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019D70C);
+s32 func_8019D70C(EffectEntity *entity) {
+    EffectHandler handlers[11] = {
+        func_8019D538, func_8019D54C, func_8019D560, func_8019D588, func_8019D5E0,
+        func_8019D640, func_8019D654, func_8019D67C, func_8019D6C0, func_8019D6E8,
+        func_8019D704
+    };
+    MATRIX *view = EFFECT_SCRATCHPAD;
+
+    *view = D_800F02C8;
+    D_801A5CBC = (u8 *)view;
+    D_801A5CB8 = view;
+    if (entity->unk05C & EFFECT_FRAME_ODD) {
+        g_effectPrimCursor = D_801A6020;
+        D_801A601C = (s32)D_801A6028;
+    } else {
+        g_effectPrimCursor = D_801A6024;
+        D_801A601C = (s32)D_801A602C;
+    }
+    effectCacheAnimSlotAnchors(entity);
+    handlers[entity->pc](entity);
+    entity->unk05E = 0;
+    entity->unk05E += func_800B2B68(&D_801A6278);
+    entity->unk05E += func_800B2B68(&D_801A5FF8);
+    entity->unk05E += func_800B2B68(&D_801A5EA8);
+    entity->unk05E += func_800B2B68(&D_801AB048);
+    entity->unk05E += func_800B2B68(&D_801AAEE8);
+    entity->unk05E += func_800B2B68(&D_801ABA98);
+    entity->unk05C++;
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait == 0) {
+            effectReleaseWait(entity);
+            return 2;
+        }
+    }
+    return 0;
+}
