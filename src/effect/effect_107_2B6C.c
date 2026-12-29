@@ -12,6 +12,7 @@
 #include "effect/effect_107_2B6C.h"
 #include "effect/gte_func_801A459C.h"
 #include "effect/lib/emit_common.h"
+#include "effect/gte_ldv3_block.h"
 #include "psxsdk/inline_c.h"
 #include "psxsdk/libgpu.h"
 
@@ -314,7 +315,6 @@ s16 func_801A3534(BattleEffectSlot *arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4
     return work->unk20.unk5E;
 }
 
-#ifdef NON_MATCHING
 void *func_801A36C4(EffectPrimBuild *arg0, u32 *arg1, s32 arg2, void *arg3) {
     EffectEmitGouraudTri *rec;
     func_801A36C4_packet *p;
@@ -335,7 +335,7 @@ void *func_801A36C4(EffectPrimBuild *arg0, u32 *arg1, s32 arg2, void *arg3) {
     rec = (EffectEmitGouraudTri *)(data + 1);
     p = arg3;
     for (i = 0; i < count; i++, rec++) {
-        gte_ldv3(&verts[rec->idx0], &verts[rec->idx1], &verts[rec->idx2]);
+        gte_ldv3_block(&verts[rec->idx0], &verts[rec->idx1], &verts[rec->idx2]);
         gte_rtpt();
         setlen(p, 6);
         p->unk4 = rec->colour0;
@@ -395,9 +395,6 @@ void *func_801A36C4(EffectPrimBuild *arg0, u32 *arg1, s32 arg2, void *arg3) {
     arg0->cursor = (s32 *)rec;
     return p;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_107/nonmatchings/effect_107_2B6C", func_801A36C4);
-#endif
 
 static void *func_801A39DC(EffectPrimBuild *arg0, u32 *arg1, s32 arg2, void *arg3) {
     EffectEmitGouraudQuad *rec;
