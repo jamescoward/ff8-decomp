@@ -178,7 +178,28 @@ void func_801A5820(EffectEntity *arg0, s16 arg1) {
 
 INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A5A40);
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A5B2C);
+void func_801A5B2C(EffectEntity *entity) {
+    func_801A66D4_arg0 *arg0 = (func_801A66D4_arg0 *)entity;
+    func_801A8ACC_arg0 *parent = arg0->unk014;
+
+    arg0->unk084 += 0x400;
+    if (arg0->unk084 >= ONE) {
+        arg0->unk074 = 4;
+        arg0->unk04C = &D_801B412C;
+        arg0->unk076 = 0;
+        arg0->unk06C = D_801BA9DC[arg0->unk074];
+        arg0->unk070 = D_801BA9DC[arg0->unk076];
+        arg0->unk084 = 0;
+        arg0->unk029++;
+    }
+    func_801A5528(arg0->unk06C, arg0->unk070, arg0->unk04C, arg0->unk084);
+    // The match needs the task passed through entity, not arg0.
+    if (parent->unk088 == 1) {
+        func_801A4F6C((func_801A66D4_arg0 *)entity);
+    } else {
+        func_801A4C7C((func_801A66D4_arg0 *)entity);
+    }
+}
 
 static void func_801A5C14(EffectEntity *entity) {
     func_801A66D4_arg0 *arg0 = (func_801A66D4_arg0 *)entity;
