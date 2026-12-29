@@ -458,6 +458,10 @@ src/effect/effect_206.c | INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_20
 # The first of a loop's four turns in effect 318 asks how far an inner loop, which has not run yet, has got. The PS1 has an address
 # there, which reads as a number far below zero, so that turn always runs.
 src/effect/effect_318_32F4.c |     s32 j;\n\n    if (arg0->unkC == 2) {\n |     s32 j = 0;\n\n    if (arg0->unkC == 2) {\n | 1
+# Effect 140 looks for the nearest of a model's first 87 points for every other point that shares a face with one of them. The model's
+# faces have their points' numbers doubled, so most points find none and take the last one found. The first finds none either, and the
+# PS1 has the address of the caller's list in that register.
+src/effect/effect_140_2990.c |     SVECTOR *nearest;\n |     SVECTOR *nearest = (SVECTOR *)&D_801B2858;\n | 1
 # Their trail reads the one it follows through a pointer that the original leaves unset while the picture stands still, or when the
 # trail only gets shorter. It is the one that the function has just looked up.
 src/effect/effect_203.c |         width = target->unk8C.vx;\n |         target = ((func_801944D0_view *)D_801C3BD4)->unk98;\n        width = target->unk8C.vx;\n | 1
