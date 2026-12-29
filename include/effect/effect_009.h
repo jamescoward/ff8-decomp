@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "psxsdk/libgte.h"
+#include "effect.h"
 
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
@@ -25,5 +26,7 @@ extern D_801AA238_Struct *D_801AA238;
 s32 func_801A0260(s16 arg0);
 
 s32 func_801A0328(s16 arg0);
+
+void func_801A02A4(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_009_H */

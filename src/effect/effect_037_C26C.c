@@ -11,6 +11,9 @@
 #include "effect/lib/bankclear.h"
 #include "psxsdk/libc.h"
 #include "effect/lib/sprite.h"
+#include "psxsdk/libetc.h"
+
+static void func_801AC42C(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
 
 void func_801ADFEC(EffectEntity *entity);
 
@@ -91,7 +94,33 @@ static void func_801AC42C(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
     func_801AC29C(&pos);
 }
 
-INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801AC464);
+void func_801AC464(BattleEffectSlot *arg0) {
+    s32 buttons = GetPressedButtons(0, 0);
+
+    if (buttons & PADLup) {
+        if (++D_801DB1A4 >= 63) {
+            D_801DB1A4 = 62;
+        }
+    }
+    if (buttons & PADLdown) {
+        if (--D_801DB1A4 < 0) {
+            D_801DB1A4 = 0;
+        }
+    }
+    if (buttons & PADLright) {
+        D_801DB1A6 += 0x100;
+        if (D_801DB1A6 > ONE) {
+            D_801DB1A6 = ONE;
+        }
+    }
+    if (buttons & PADLleft) {
+        D_801DB1A6 -= 0x100;
+        if (D_801DB1A6 < 0) {
+            D_801DB1A6 = 0;
+        }
+    }
+    func_801AC42C(arg0, D_801DB1A4, D_801DB1A6);
+}
 
 INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801AC578);
 

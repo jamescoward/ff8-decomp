@@ -21,4 +21,30 @@ typedef struct {
 
 extern SVECTOR D_801D13D0[];
 
+extern func_800B2A84_List D_801D0EC0;
+
+extern MATRIX D_801D0D40;
+
+extern func_800B2A84_List D_801D1870;
+
+extern func_800B2A84_List D_801D20F0;
+
+extern func_800B2A84_List D_801D1150;
+
+extern u8 *D_801D0D6C;
+
+extern MATRIX *D_801D0D68;
+
+extern u8 *D_801D1170;
+
+extern u8 *D_801D1178;
+
+extern u8 *D_801D1174;
+
+extern u8 *D_801D117C;
+
+extern s32 D_801D116C;
+
+s32 func_801A78C4(EffectEntity *entity);
+
 #endif /* EFFECT_EFFECT_045_6820_H */

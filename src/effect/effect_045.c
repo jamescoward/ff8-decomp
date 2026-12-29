@@ -6,8 +6,57 @@
 #include "psxsdk/inline_c.h"
 #include "character.h"
 #include "effect/effect_045.h"
+#include "effect.h"
+#include "effect/lib/common.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
+#include "effect/lib/tables.h"
+#include "effect/lib/packet.h"
+#include "effect/lib/entity.h"
+#include "effect/effect_045_5784.h"
+#include "effect/effect_045_6820.h"
+#include "psxsdk/libetc.h"
+#include "battle/bc_object12.h"
+#include "battle/bc_object11.h"
+#include "battle.h"
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A0000);
+#define EFFECT_BANK_SIZE 0xC000
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    EffectEntity *entity;
+
+    D_801D0D60 = 0;
+    D_801D0D64 = 0;
+    func_800B2A00(&D_801D1250, D_801D1180, 100, 2);
+    entity = effectSpawnTask(&D_801D1250, func_801A78C4, 100, NULL);
+    entity->animSet = arg0;
+    entity->unk02C = arg0->anims[entity->unk02A].unk000;
+    entity->unk02D = entity->animSet->anims[entity->unk02A].parts[entity->unk02B].half[0].unk0;
+    entity->pc = 0;
+    entity->unk05A = arg0->anims->unk010;
+    entity->unk058 = arg0->anims->unk011;
+    entity->unk02F = entity->unk05A - 1;
+    if (entity->unk02F < entity->unk058) {
+        entity->unk02F = entity->unk058;
+    }
+    if (!(arg0->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
+        func_800C3BE0(D_801A7C2C);
+        func_800BB084(D_801A7D18);
+    }
+    D_801D0D70 = D_801A7D18;
+    D_801D1170 = D_801D0D70;
+    D_801D0D70 += EFFECT_BANK_SIZE;
+    D_801D1178 = D_801D0D70;
+    D_801D1174 = D_801D0D70;
+    D_801D0D70 += EFFECT_BANK_SIZE;
+    D_801D117C = D_801D0D70;
+    func_800B2A00(&D_801D13C0, D_801D1260, 88, 4);
+    func_800B2A00(&D_801D0EC0, D_801D0DE0, 72, 3);
+    func_800B2A00(&D_801D20F0, D_801D1880, 720, 3);
+    func_800B2A00(&D_801D1870, D_801D16F0, 48, 8);
+    func_800B2A00(&D_801D1150, D_801D0ED0, 64, 10);
+    return &D_801D1250;
+}
 
 s32 func_801A0228(s16 arg0) {
     s32 changed = 0;

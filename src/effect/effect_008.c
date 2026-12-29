@@ -7,8 +7,61 @@
 #include "effect/effect_008_B7C8.h"
 #include "effect/effect_008.h"
 #include "character.h"
+#include "effect.h"
+#include "effect/effect_008_D3EC.h"
+#include "effect/lib/common.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
+#include "effect/lib/tables.h"
+#include "effect/lib/packet.h"
+#include "effect/lib/entity.h"
+#include "effect/effect_008_1F2C.h"
+#include "effect/effect_008_C73C.h"
+#include "psxsdk/libetc.h"
+#include "battle/bc_object12.h"
+#include "battle/bc_object11.h"
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008", func_801A0000);
+#define EFFECT_BANK_SIZE 0x8000
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    EffectEntity *entity;
+
+    D_801E26FC = 0;
+    D_801E2700 = 0;
+    func_800B2A00(&D_801E30BC, D_801E2FEC, 100, 2);
+    entity = effectSpawnTask(&D_801E30BC, func_801B3348, 100, NULL);
+    entity->animSet = arg0;
+    entity->unk02C = arg0->anims[entity->unk02A].unk000;
+    entity->unk02D = entity->animSet->anims[entity->unk02A].parts[entity->unk02B].half[0].unk0;
+    entity->pc = 0;
+    entity->unk05A = arg0->anims->unk010;
+    entity->unk058 = arg0->anims->unk011;
+    entity->unk02F = entity->unk05A - 1;
+    if (entity->unk02F < entity->unk058) {
+        entity->unk02F = entity->unk058;
+    }
+    if (!(arg0->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
+        func_800C3BE0(D_801B42E4);
+        func_800BB084(D_801B5610);
+    }
+    D_801E270C = D_801B5610;
+    D_801E2FD4 = D_801E270C;
+    D_801E270C += EFFECT_BANK_SIZE;
+    D_801E2FDC = D_801E270C;
+    D_801E2FD8 = D_801E270C;
+    D_801E270C += EFFECT_BANK_SIZE;
+    D_801E2FE0 = D_801E270C;
+    func_800B2A00(&D_801E322C, D_801E30CC, 88, 4);
+    func_800B2A00(&D_801E2A4C, D_801E296C, 72, 3);
+    func_800B2A00(&g_effectChildPool, D_801E2D0C, 676, 1);
+    func_800B2A00(&D_801E732C, D_801E661C, 1112, 3);
+    func_800B2A00(&D_801E61EC, D_801E3F8C, 176, 50);
+    func_800B2A00(&D_801E64BC, D_801E61FC, 88, 8);
+    func_800B2A00(&D_801E2CDC, D_801E2A5C, 64, 10);
+    func_800B2A00(&D_801E660C, D_801E64CC, 320, 1);
+    func_800B2A00(&D_801E28FC, D_801E289C, 48, 2);
+    return &D_801E30BC;
+}
 
 s32 func_801A0298(s16 arg0) {
     s32 changed = 0;
@@ -20,7 +73,18 @@ s32 func_801A0298(s16 arg0) {
     return changed;
 }
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008", func_801A02DC);
+void func_801A02DC(EffectEntity *entity) {
+    D_801B376C->unk46++;
+    if (D_801B376C->unk40 != D_801B376C->unk42) {
+        D_801B376C->unk40 = D_801B376C->unk42;
+        D_801B376C->unk46 = 0;
+        func_801B2D94(entity);
+    }
+    if (D_801B376C->unk42 != D_801B376C->unk44) {
+        D_801B376C->unk42 = D_801B376C->unk44;
+        func_801B2D8C(entity);
+    }
+}
 
 s32 func_801A0360(s16 arg0) {
     return D_801B376C->unk40 >= arg0;
