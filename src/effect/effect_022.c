@@ -91,6 +91,7 @@ static void func_801A6F18(EffectEntity *arg0);
 static void func_801A7098(EffectEntity *arg0);
 static void func_801A74CC(EffectEntity *arg0);
 static void func_801A764C(EffectEntity *arg0);
+static void func_801A776C(EffectEntity *arg0);
 static void func_801A77C8(EffectEntity *arg0);
 static void func_801A7870(EffectEntity *arg0);
 static s32 func_801A7878(EffectEntity *arg0);
@@ -613,7 +614,15 @@ static void func_801A764C(EffectEntity *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A76FC);
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A776C);
+static void func_801A776C(EffectEntity *arg0) {
+    D_801F3118.unk0F2 += 64;
+    if (D_801F3118.unk0F2 > 768) {
+        D_801F3118.unk0F2 = 768;
+    }
+    if (arg0->unk024 >= 26) {
+        arg0->pc++;
+    }
+}
 
 static void func_801A77C8(EffectEntity *arg0) {
     BattleEffectSlot *slot;
