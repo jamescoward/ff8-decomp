@@ -190,6 +190,7 @@ s32 func_801A337C(func_801A337C_arg0 *arg0);
 s32 func_801A34A0(func_801A34A0_arg0 *arg0);
 s32 func_801A3630(s32 arg0, s32 arg1, func_801A3630_node *arg2, SVECTOR *arg3, SVECTOR *arg4, s32 arg5, s32 arg6, s32 arg7);
 void func_801A3AE4(SVECTOR *arg0, MATRIX *arg1);
+s32 func_801A3EC8(CVECTOR *arg0, CVECTOR *arg1);
 s32 func_801A3BC4(func_801A3BC4_arg0 *arg0);
 s32 func_801A42FC(func_801A42FC_arg0 *arg0);
 s32 func_801A45A0(func_801A45A0_arg0 *arg0);
@@ -478,7 +479,33 @@ s32 func_801A3BC4(func_801A3BC4_arg0 *arg0) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104_3048", func_801A3EC8);
+s32 func_801A3EC8(CVECTOR *arg0, CVECTOR *arg1) {
+    s32 value;
+    s32 done = 1;
+
+    value = arg0->r - arg1->r;
+    if (value <= 0) {
+        arg0->r = 0;
+    } else {
+        arg0->r = value;
+        done = 0;
+    }
+    value = arg0->g - arg1->g;
+    if (value <= 0) {
+        arg0->g = 0;
+    } else {
+        arg0->g = value;
+        done = 0;
+    }
+    value = arg0->b - arg1->b;
+    if (value <= 0) {
+        arg0->b = 0;
+    } else {
+        arg0->b = value;
+        done = 0;
+    }
+    return done;
+}
 
 void func_801A3F48(func_801A45A0_shard *arg0, SVECTOR *arg1, func_801A0160_rec *arg2) {
     MATRIX m;
