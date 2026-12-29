@@ -5,11 +5,16 @@
 #include "common.h"
 #include "effect/effect_112_0D38.h"
 #include "battle/bc_object16.h"
+#include "effect/lib/fill.h"
 #include "psxsdk/inline_c.h"
 
 extern s32 D_801A6F9C[];
 extern s16 D_801ECD7C;
 extern s16 D_801ECD7E;
+extern func_800B2A84_List D_801BB858;
+extern D_801ECDAC_Struct D_801BB868;
+extern EffectAnimSet *D_801ECD80;
+extern BattleEffectSlot *D_801ECD84;
 
 // func_801A12AC reads offset 0x18 as a BattleSpriteAnim pointer, while func_801A1360 reads it as an SVECTOR.
 typedef struct {
@@ -34,6 +39,20 @@ typedef struct {
     /** 0x04 */ s32 unk4;
     /** 0x08 */ SVECTOR unk8[1]; // unk4 of them
 } func_801A15AC_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ u8 pad14[0x1C - 0x14];
+} func_801A2EEC_arg0;
+
+extern func_801A15AC_arg0 D_801A5694;
+extern func_801A2EEC_arg0 D_801ECD8C;
+
+s32 func_801A2EEC(func_801A2EEC_arg0 *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A0D38);
 
@@ -156,4 +175,36 @@ INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A1790);
 
 INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A2EEC);
 
-INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A3248);
+func_800B2A84_List *func_801A3248(EffectAnimSet *arg0) {
+    func_801A2EEC_arg0 *task;
+    s16 max;
+    s16 min;
+    s32 count;
+    SVECTOR *sv;
+
+    func_800BB084(&D_801BB868);
+    D_801ECDAC = &D_801BB868;
+    D_801ECD80 = arg0;
+    D_801ECD84 = &D_800EF2D0[arg0->slot];
+    func_800B2A00(&D_801BB858, &D_801ECD8C, sizeof(D_801ECD8C), 1);
+    task = func_800B2A84(&D_801BB858, func_801A2EEC);
+    effectFillWords((s32 *)&task->unkC, 0, 4);
+    sv = D_801A5694.unk8;
+    max = sv->vy;
+    count = D_801A5694.unk4 - 1;
+    sv++;
+    min = max;
+    // the match needs the countdown loop
+    do {
+        if (sv->vy < min) {
+            min = sv->vy;
+        } else if (sv->vy > max) {
+            max = sv->vy;
+        }
+        sv++;
+        count--;
+    } while (count != 0);
+    D_801ECD7C = max;
+    D_801ECD7E = max - min;
+    return &D_801BB858;
+}
