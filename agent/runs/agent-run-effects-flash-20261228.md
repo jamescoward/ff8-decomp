@@ -57,3 +57,27 @@
 | 2026-12-29 | asm/ovl/effect_022/nonmatchings/effect_022/func_801A81E0 | 9 effect | 0x30 | deepseek-v4.1-flash | 1 | yes | 0 | matched | 0 | 0 | Checks the linked EffectModel's s16 field at 0x80; when it is nonzero, clears the entity's pos.vy and advances its pc. It is one handler in the effect_022 step dispatch table. commit 156b886. review: The new `unk080` field is needed: the function reads that offset, and the padding around it still adds up to 0x86.. cost: pi $0.0082, review $0.0874 |
 | 2026-12-29 | asm/ovl/effect_022/nonmatchings/effect_022/func_801A6A7C | 9 effect | 0x3c | deepseek-v4.1-flash | 2 | yes | 0 | matched | 1 | 0 | An opcode handler referenced by the effect_022 table at D_801A8E90. It reads the signed halfword at offset 0x24 of the structure pointed to by the entity's offset 0x14 field, and when that value is at least 30 it sets bit 0 of the entity's u16 at offset 0x26 and increments the byte at offset 0x29. commit a5c42a7. Opus fixed review findings before review accepted it (permuter/_pi/func_801A6A7C-round1-fix.log). review: The C is simple and natural, and it extends the file's existing view with placeholder fields instead of adding a new one. The `s16` change to `unk024` fits the signed compare.. cost: pi $0.0196, review $0.5670 |
 | 2026-12-29 | asm/ovl/effect_022/nonmatchings/effect_022/func_801A8210 | 9 effect | 0x3c | deepseek-v4.1-flash | 1 | yes | 0 | matched | 0 | 0 | Increments the s16 field at offset 0x1E of the effect entity, and once its value reaches 4 or more, increments the opcode counter at offset 0x29. commit 0e826db. cost: pi $0.0061, review $0.0810 |
+
+## Run summary
+
+DeepSeek Flash was the only worker (`--tries 2`, no larger model, no hint rounds), on effect functions under 0x100 bytes,
+the effects the January demo shows first, in the order of `agent/effects-order.md`.
+
+- Functions: 55 tried, 55 matched, all in the first driver run. None was stuck, blocked or skipped. The plan allowed 60, but the four
+  hours ran out first. A function took about 4 minutes on average, setup left out.
+- "Hint given" says yes for every row because `--hint` carried one fixed list of what review sends back most often. It said
+  nothing about the function itself, so these weren't hint rounds.
+- Overlap: 26 of the 55 are in Scan (effect 040). Pull request #603 finished that effect while this run was going, so the merge
+  kept `main`'s version of its files and this run's C for them isn't in the pull request. The other 29 are. Left out from the
+  start: effects 007, 013, 019, 053, 058, 059, 071, 125, 129 and 183, which open pull requests were working on.
+- Review sent 13 of the 55 back, and Opus fixed all 13. The reasons were raw offsets or casts over memory that needs a type (3),
+  a wrong or changed field, parameter or return type (3), a bare flag, marker or hex game value (3), a loop or pointer walk without
+  a reason (2), a second struct type over an `EffectEntity` (1), and a named parameter (1). The orchestrator read every diff and fixed one missing space.
+- Cost: Flash $1.09 and review with its fixes $12.21, so $0.020 and $0.222 per function tried, and $0.24 in all per
+  matched function. Flash didn't run out of credit.
+- Copies: 90 in 17 effect overlays, 55 of them of functions this run matched. The second pass also took what other sessions had matched since
+  this run started, in effects 004, 021, 049, 068, 090, 098 and 099 only. The orchestrator put back the comments that the copy step
+  drops, and gave `effect_068` a header for its entry function. The first try copied nothing: the orchestrator had broken
+  `include/effect.h` while merging, and fixed it before anything was pushed.
+- Port: its host build stopped at the `port/psyz` submodule, which this session doesn't have. None of this run's functions was on the
+  port's path.
