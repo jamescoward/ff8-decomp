@@ -64,7 +64,14 @@ INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A14C4);
 
 INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A15AC);
 
-INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A1698);
+static s32 func_801A1698(func_801A1360_arg0 *arg0) {
+    u8 *ptr = D_801ECDAC->unk1E88[0]; // the match needs the pointer computed before the branch
+    if (arg0->unkC == 0) {
+        func_800B2FF8(ptr, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return arg0->unkE != 0 ? 2 : 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A16F4);
 
