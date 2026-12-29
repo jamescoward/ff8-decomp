@@ -15,6 +15,21 @@
 #include "battle/bc_object11.h"
 
 typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ s16 unk16;
+    /** 0x18 */ s32 unk18;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+    /** 0x20 */ u8 unk20;
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 unk22;
+    /** 0x23 */ u8 pad23;
+} func_80194B88_node;
+
+typedef struct {
     /** 0x00 */ s32 words[4];
     /** 0x10 */ s16 unk10;
 } func_80194424_rot;
@@ -672,7 +687,29 @@ INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80194928);
 
 INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80194A6C);
 
-INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80194B88);
+s32 func_80194B88(s32 arg0, s32 arg1, func_80194B88_node *arg2, SVECTOR *arg3, SVECTOR *arg4, s32 arg5, s32 arg6, s32 arg7) {
+    s32 i;
+
+    if (arg1 < arg0) {
+        // The nodes are copied word by word, last word first, because a struct copy doesn't match.
+        // The loop has to count down for the match too.
+        s32 *dst = (s32 *)&arg2[arg1 + 1];
+        s32 *src = (s32 *)&arg2[arg1];
+
+        for (i = arg1 * (sizeof(func_80194B88_node) / sizeof(s32)) - 1; i != -1; i--) {
+            dst--;
+            src--;
+            *dst = *src;
+        }
+        arg1++;
+    }
+    arg2->unk0 = *arg3;
+    arg2->unk8 = *arg4;
+    arg2->unk20 = arg5;
+    arg2->unk21 = arg6;
+    arg2->unk22 = arg7;
+    return arg1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80194C4C);
 

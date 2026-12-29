@@ -43,4 +43,6 @@ extern func_800B2A84_List D_801D41AC;
 
 s32 func_801A94E4(EffectEntity *entity);
 
+void func_801A7D04(void);
+
 #endif /* EFFECT_EFFECT_049_73E4_H */

@@ -154,6 +154,12 @@ typedef struct {
     /** 0x18928 */ u8 unk18928[2][0x10000];
 } D_801ACF1C_Struct;
 
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ SVECTOR unk8[1];
+} func_801A3160_arg1;
+
 extern BattleSpriteAnim D_801A5BAC;
 extern BattleSpriteAnim D_801A5CBC;
 extern s32 D_801A5E34[];
@@ -173,7 +179,7 @@ extern func_800B2A84_List D_801ACEFC;
 extern func_800B2A84_List D_801ACF0C;
 extern D_801ACF1C_Struct D_801ACF1C;
 extern MATRIX D_801E5844;
-extern s32 D_801E5864[];
+extern func_801A3160_arg1 *D_801E5864[];
 extern s32 D_801E586C;
 extern s16 D_801E5870;
 extern s16 D_801E5872;
@@ -184,18 +190,36 @@ extern u8 *D_801E5890;
 extern D_801ACF1C_Struct *D_801E5894;
 
 void func_801A3048(s16 arg0, MATRIX *arg1, s16 arg2, s16 arg3);
-void func_801A3160(func_801A0160_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_801A3160(func_801A0160_arg0 *arg0, func_801A3160_arg1 *arg1, func_801A3160_arg1 *arg2, s32 arg3);
 s32 func_801A320C(func_801A320C_arg0 *arg0);
 s32 func_801A337C(func_801A337C_arg0 *arg0);
 s32 func_801A34A0(func_801A34A0_arg0 *arg0);
 s32 func_801A3630(s32 arg0, s32 arg1, func_801A3630_node *arg2, SVECTOR *arg3, SVECTOR *arg4, s32 arg5, s32 arg6, s32 arg7);
 void func_801A3AE4(SVECTOR *arg0, MATRIX *arg1);
+s32 func_801A3EC8(CVECTOR *arg0, CVECTOR *arg1);
 s32 func_801A3BC4(func_801A3BC4_arg0 *arg0);
 s32 func_801A42FC(func_801A42FC_arg0 *arg0);
 s32 func_801A45A0(func_801A45A0_arg0 *arg0);
 s32 func_801A55C0(func_801A55C0_arg0 *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104_3048", func_801A3048);
+void func_801A3048(s16 arg0, MATRIX *arg1, s16 arg2, s16 arg3) {
+    s32 sin;
+    s32 cos;
+    s16 scaled;
+
+    sin = rsin(arg0);
+    scaled = (sin * arg2) >> 12;
+    cos = rcos(arg0);
+    arg1->m[0][2] = scaled;
+    arg1->m[0][0] = (cos * arg2) >> 12;
+    arg1->m[0][1] = 0;
+    arg1->m[1][0] = 0;
+    arg1->m[1][1] = arg3;
+    arg1->m[1][2] = 0;
+    arg1->m[2][0] = -scaled;
+    arg1->m[2][1] = 0;
+    arg1->m[2][2] = (cos * arg2) >> 12;
+}
 
 static void func_801A30EC(s16 arg0, MATRIX *arg1) {
     s16 sin;
@@ -214,7 +238,27 @@ static void func_801A30EC(s16 arg0, MATRIX *arg1) {
     arg1->m[2][2] = cos;
 }
 
-INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104_3048", func_801A3160);
+void func_801A3160(func_801A0160_arg0 *arg0, func_801A3160_arg1 *arg1, func_801A3160_arg1 *arg2, s32 arg3) {
+    SVECTOR *out = (SVECTOR *)arg0->unk8; // the triangle indices count words, so the field can't be an SVECTOR pointer
+    s32 count = arg0->unk0[1];
+    s32 weight = ONE - arg3;
+    SVECTOR *a = arg1->unk8;
+    SVECTOR *b = arg2->unk8;
+
+    // The compiled code only matches when the loop counts down.
+    while (--count != -1) {
+        gte_lddp(weight);
+        gte_ldsv(a);
+        gte_gpf1();
+        gte_lddp(arg3);
+        gte_ldsv(b);
+        gte_gpl1();
+        gte_stsv(out);
+        out++;
+        a++;
+        b++;
+    }
+}
 
 s32 func_801A320C(func_801A320C_arg0 *arg0) {
     BattleSpritePrim *prim;
@@ -294,7 +338,29 @@ s32 func_801A34A0(func_801A34A0_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104_3048", func_801A3630);
+s32 func_801A3630(s32 arg0, s32 arg1, func_801A3630_node *arg2, SVECTOR *arg3, SVECTOR *arg4, s32 arg5, s32 arg6, s32 arg7) {
+    s32 i;
+
+    if (arg1 < arg0) {
+        // The nodes are copied word by word, last word first, because a struct copy doesn't match.
+        // The loop has to count down for the match too.
+        s32 *dst = (s32 *)&arg2[arg1 + 1];
+        s32 *src = (s32 *)&arg2[arg1];
+
+        for (i = arg1 * (sizeof(func_801A3630_node) / sizeof(s32)) - 1; i != -1; i--) {
+            dst--;
+            src--;
+            *dst = *src;
+        }
+        arg1++;
+    }
+    arg2->unk0 = *arg3;
+    arg2->unk8 = *arg4;
+    arg2->unk20 = arg5;
+    arg2->unk21 = arg6;
+    arg2->unk22 = arg7;
+    return arg1;
+}
 
 void *func_801A36F4(s32 *arg0, func_801A3630_node *arg1, s32 arg2, u32 *arg3, s32 arg4, void *arg5) {
     POLY_GT4 *prim = arg5;
@@ -403,7 +469,23 @@ static void func_801A3A60(SVECTOR *arg0, s32 arg1, s32 arg2, s32 arg3) {
     arg0->vz = (arg2 >> 2) - arg2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104_3048", func_801A3AE4);
+void func_801A3AE4(SVECTOR *arg0, MATRIX *arg1) {
+    func_801A320C_arg0 *node = func_800B2A84(&D_801ACEEC, func_801A320C);
+
+    if (node != NULL) {
+        effectFillWords((s32 *)&node->unkC, 0, (sizeof(func_801A320C_arg0) - sizeof(func_800B2A84_Node)) / sizeof(s32));
+        node->unk10.vx = arg0->vx;
+        node->unk10.vy = arg0->vy;
+        node->unk10.vz = arg0->vz;
+        node->unk18.vx = node->unk10.vx >> 4;
+        node->unk18.vy = node->unk10.vy >> 4;
+        node->unk18.vz = node->unk10.vz >> 4;
+        node->unk20.vx = node->unk10.vx >> 8;
+        node->unk20.vy = node->unk10.vy >> 8;
+        node->unk20.vz = node->unk10.vz >> 8;
+        node->unk28 = arg1;
+    }
+}
 
 s32 func_801A3BC4(func_801A3BC4_arg0 *arg0) {
     SVECTOR near;
@@ -456,7 +538,33 @@ s32 func_801A3BC4(func_801A3BC4_arg0 *arg0) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104_3048", func_801A3EC8);
+s32 func_801A3EC8(CVECTOR *arg0, CVECTOR *arg1) {
+    s32 value;
+    s32 done = 1;
+
+    value = arg0->r - arg1->r;
+    if (value <= 0) {
+        arg0->r = 0;
+    } else {
+        arg0->r = value;
+        done = 0;
+    }
+    value = arg0->g - arg1->g;
+    if (value <= 0) {
+        arg0->g = 0;
+    } else {
+        arg0->g = value;
+        done = 0;
+    }
+    value = arg0->b - arg1->b;
+    if (value <= 0) {
+        arg0->b = 0;
+    } else {
+        arg0->b = value;
+        done = 0;
+    }
+    return done;
+}
 
 void func_801A3F48(func_801A45A0_shard *arg0, SVECTOR *arg1, func_801A0160_rec *arg2) {
     MATRIX m;
@@ -702,9 +810,9 @@ s32 func_801A45A0(func_801A45A0_arg0 *arg0) {
         mesh->unk28.h = 128;
         if (time < 3) {
             s32 angle = (time << 12) / 3 + 682;
-            s32 *weights = &D_801E5864[angle >> 12];
+            func_801A3160_arg1 **vertexSets = &D_801E5864[angle >> 12];
 
-            func_801A3160(mesh, weights[0], weights[1], angle & 0xFFF);
+            func_801A3160(mesh, vertexSets[0], vertexSets[1], angle & 0xFFF);
         } else if (time == 3) {
             func_801A2FF8(mesh->unk8, D_801A86F4, mesh->unk0[1] * 2);
         }

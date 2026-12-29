@@ -1,0 +1,92 @@
+{
+ "asm/ovl/effect_105/nonmatchings/effect_105_18F0/func_801A29EC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads a count and that many 20-byte records from the stream pointed to by arg0->unk0, advances arg0->unk0 past them, and passes each record's color, vertex indices, UV values and texture data to func_801A2698 to create shards."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_105/nonmatchings/effect_105_18F0/func_801A2ACC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads a record count and records from the list that arg0 points to, advances arg0 to the end of those records, and calls func_801A2698 for each record with its fields."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_105/nonmatchings/effect_105_18F0/func_801A33B8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws a sprite primitive using the task's animation pointer and current frame, advances the frame counter, and returns 2 once the frame count reaches the task's end count."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_105/nonmatchings/effect_105_18F0/func_801A346C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the three colour bytes of a battle effect slot's unk028 colour to white when arg2 equals arg3, to roughly half the supplied CVECTOR colour when arg2 is arg3+1, or copies the CVECTOR into unk028 when arg2 is arg3+2. Callers pass the effect's frame counter and the values 2, 30 and 39."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_105/nonmatchings/effect_105_18F0/func_801A3B94": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the task counter at offset 0xC is zero, it passes the buffer at D_801EF4AC's offset 0x8C1C and the address of the task's 0xE field to func_800B2FF8. It then increments the counter and returns 2 if the 0xE field is nonzero, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ }
+}
