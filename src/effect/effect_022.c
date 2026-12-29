@@ -518,7 +518,19 @@ void func_801A6FCC(EffectEntity *arg0) {
     arg0->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A700C);
+void func_801A700C(EffectEntity *arg0) {
+    func_801A722C_arg0 *child;
+    // 0x30 holds a VECTOR here where EffectEntity has two SVECTORs.
+    func_801A722C_arg0 *view = (func_801A722C_arg0 *)arg0;
+
+    if (effectStepCounter(arg0) != 0) {
+        child = effectSpawnTask(&D_801EC688, func_801A6F20, 0x70, arg0);
+        child->unk068 = view->unk068;
+        child->unk030 = view->unk030;
+        arg0->flags |= EFFECT_FLAG_STOP;
+        arg0->pc++;
+    }
+}
 
 static void func_801A7098(EffectEntity *arg0) {
 }
