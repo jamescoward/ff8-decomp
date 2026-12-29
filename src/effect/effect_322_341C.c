@@ -8,6 +8,7 @@
 #include "effect/effect_322_341C.h"
 #include "effect/lib/pose.h"
 #include "effect/lib/rot.h"
+#include "battle/bc_object10.h"
 #include "battle/bc_object12.h"
 #include "battle/bc_object15.h"
 #include "psxsdk/inline_c.h"
