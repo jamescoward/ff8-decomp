@@ -10,6 +10,7 @@
 #include "effect.h"
 #include "effect/lib/common.h"
 #include "ui/font.h"
+#include "effect/effect_088_ED4C.h"
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088", func_801A0000);
 
@@ -23,7 +24,18 @@ s32 func_801A028C(s16 arg0) {
     return changed;
 }
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088", func_801A02D0);
+void func_801A02D0(EffectEntity *entity) {
+    D_801B614C->unk46++;
+    if (D_801B614C->unk40 != D_801B614C->unk42) {
+        D_801B614C->unk40 = D_801B614C->unk42;
+        D_801B614C->unk46 = 0;
+        func_801B5688(entity);
+    }
+    if (D_801B614C->unk42 != D_801B614C->unk44) {
+        D_801B614C->unk42 = D_801B614C->unk44;
+        func_801B5680(entity);
+    }
+}
 
 s32 func_801A0354(s16 arg0) {
     return D_801B614C->unk40 >= arg0;

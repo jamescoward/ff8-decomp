@@ -21,6 +21,18 @@
 #include "effect/lib/common.h"
 #include "effect/lib/func_801A745C.h"
 #include "effect/lib/rotz.h"
+#include "psxsdk/libetc.h"
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+    /** 0x04 */ u8 unk4;
+    /** 0x05 */ u8 unk5[1][2];
+} func_801B0280_record;
+
+static void func_801B0658(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
 
 /**
  * The 0x458-byte task that func_801AE3C4 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
@@ -935,7 +947,37 @@ static s32 func_801AF954(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801AF9F4);
+void func_801AF9F4(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
+    CVECTOR colour = D_800E3D10;
+
+    if (arg1 == 0) {
+        arg0->unk028.cv = D_800E3D10;
+        arg0->unk028.cv.cd = 0;
+        arg0->unk7 = 0;
+        return;
+    }
+    switch (arg2) {
+    case 0:
+        break;
+    case 3:
+        arg0->unk028.cv.cd = 2;
+        arg0->unk7 = 255 - (arg1 * 255) / 4096;
+        arg0->unk7 = arg0->unk7 / 4;
+        break;
+    case 1:
+        arg0->unk028.cv.cd = 2;
+        colour.r >>= 1;
+        colour.g >>= 1;
+        colour.b >>= 1;
+        break;
+    case 2:
+        arg0->unk028.cv.cd = 2;
+        break;
+    }
+    arg0->unk028.cv.r = colour.r - (colour.r * arg1) / 4096;
+    arg0->unk028.cv.g = colour.g - (colour.g * arg1) / 4096;
+    arg0->unk028.cv.b = colour.b - (colour.b * arg1) / 4096;
+}
 
 void func_801AFB68(s16 arg0, s16 arg1) {
     BattleEffectSlot *slot = D_800EF2D0;
@@ -1024,7 +1066,19 @@ void func_801AFE94(EffectEntity *entity, s16 arg1) {
     func_800BCF6C(&entity->unk090, &entity->unk090.unk00C, arg1);
 }
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801AFEC8);
+s32 func_801AFEC8(EffectEntity *entity) {
+    func_801AFDD4_arg0 *task = (func_801AFDD4_arg0 *)entity;
+    BattleEffectSlot *slot = &task->parts.unk30;
+    s32 result = 0;
+
+    entity->unk136++;
+    if (func_800BCA3C(&slot->unk060, &slot->unk060.unk00C) == 1) {
+        entity->unk138++;
+        func_800BCF6C(&slot->unk060, &slot->unk060.unk00C, slot->unk060.unk00C.unk0.b);
+        result = 1;
+    }
+    return result;
+}
 
 s32 func_801AFF64(EffectEntity *entity) {
     s32 result = 0;
@@ -1047,7 +1101,38 @@ static void func_801B0268(EffectEntity *entity, EffectEntityUnk110 *arg1, u16 ar
     entity->unk132 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B0280);
+void func_801B0280(BattleEffectSlot *arg0, u16 arg1, u16 arg2) {
+    D_800F05F0_Entry *entry = (D_800F05F0_Entry *)arg0->unk084;
+    func_801B0280_record *record;
+    u8 *uv;
+    RECT rect;
+    s32 n;
+    s32 i;
+    s32 x;
+    s32 y;
+
+    if (entry->unk30 == NULL || entry->unk30[arg1] == 0) {
+        return;
+    }
+    record = (func_801B0280_record *)(entry->unk30 + entry->unk30[arg1]);
+    uv = record->unk5[arg2];
+    n = record->unk0;
+    for (i = 0; i < 12; i++) {
+        if ((entry->unk2 >> i) & 1) {
+            if (--n == -1) {
+                n = i;
+                break;
+            }
+        }
+    }
+    x = 832 - (n / 2) * 64;
+    y = (n & 1) * 128;
+    rect.x = uv[0] + x;
+    rect.y = uv[1] + y + 256;
+    rect.w = record->unk3;
+    rect.h = record->unk4;
+    func_800BB140(&rect, record->unk1 + x, record->unk2 + y + 256);
+}
 
 INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B0390);
 
@@ -1087,7 +1172,33 @@ static void func_801B0658(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
     func_801B04C8(&pos);
 }
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B0690);
+void func_801B0690(BattleEffectSlot *arg0) {
+    s32 buttons = GetPressedButtons(0, 0);
+
+    if (buttons & PADLup) {
+        if (++D_801DE71C >= 63) {
+            D_801DE71C = 62;
+        }
+    }
+    if (buttons & PADLdown) {
+        if (--D_801DE71C < 0) {
+            D_801DE71C = 0;
+        }
+    }
+    if (buttons & PADLright) {
+        D_801DE71E += 0x100;
+        if (D_801DE71E > ONE) {
+            D_801DE71E = ONE;
+        }
+    }
+    if (buttons & PADLleft) {
+        D_801DE71E -= 0x100;
+        if (D_801DE71E < 0) {
+            D_801DE71E = 0;
+        }
+    }
+    func_801B0658(arg0, D_801DE71C, D_801DE71E);
+}
 
 INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B07A4);
 
@@ -1316,7 +1427,7 @@ void func_801B2CA8(void) {
 
 INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B2CB0);
 
-void func_801B2D8C(void) {
+void func_801B2D8C(EffectEntity *entity) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B2D94);

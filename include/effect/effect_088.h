@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "psxsdk/libgte.h"
+#include "effect.h"
 
 s32 func_801A028C(s16 arg0);
 
@@ -37,5 +38,7 @@ extern s32 D_801F0010;
 void func_801A0954(u32 arg0);
 
 void func_801A0A00(void);
+
+void func_801A02D0(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_088_H */

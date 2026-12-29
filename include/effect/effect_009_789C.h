@@ -8,7 +8,7 @@
 
 void func_801A9828(EffectEntity *entity);
 void func_801A9954(void);
-void func_801A9A38(void);
+void func_801A9A38(EffectEntity *entity);
 void func_801A9C80(EffectEntity *entity);
 
 extern func_800B2A84_List D_801D3F64;
@@ -27,5 +27,29 @@ typedef struct {
 extern SVECTOR D_801D3F74[];
 
 extern func_800B2A84_List D_801D6FC4;
+
+extern func_800B2A84_List D_801D3A64;
+
+extern func_800B2A84_List D_801D3CF4;
+
+extern s32 D_801D3D10;
+
+extern u8 *D_801D3D14;
+
+extern u8 *D_801D3D18;
+
+extern u8 *D_801D3D1C;
+
+extern u8 *D_801D3D20;
+
+extern func_800B2A84_List D_801D50A4;
+
+extern func_800B2A84_List D_801D62B4;
+
+extern func_800B2A84_List D_801D6404;
+
+s32 func_801A9F1C(EffectEntity *entity);
+
+void func_801A9A40(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_009_789C_H */

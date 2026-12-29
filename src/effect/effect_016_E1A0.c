@@ -10,6 +10,7 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_016_D22C.h"
 #include "effect/effect_016.h"
+#include "psxsdk/libetc.h"
 
 static s32 func_801AEC88(EffectEntity *entity);
 
@@ -113,7 +114,33 @@ static void func_801AE47C(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
     func_801AE2EC(&pos);
 }
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE4B4);
+void func_801AE4B4(BattleEffectSlot *arg0) {
+    s32 buttons = GetPressedButtons(0, 0);
+
+    if (buttons & PADLup) {
+        if (++D_801D8440 >= 63) {
+            D_801D8440 = 62;
+        }
+    }
+    if (buttons & PADLdown) {
+        if (--D_801D8440 < 0) {
+            D_801D8440 = 0;
+        }
+    }
+    if (buttons & PADLright) {
+        D_801D8442 += 0x100;
+        if (D_801D8442 > ONE) {
+            D_801D8442 = ONE;
+        }
+    }
+    if (buttons & PADLleft) {
+        D_801D8442 -= 0x100;
+        if (D_801D8442 < 0) {
+            D_801D8442 = 0;
+        }
+    }
+    func_801AE47C(arg0, D_801D8440, D_801D8442);
+}
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE5C8);
 

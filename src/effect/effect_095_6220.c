@@ -5,6 +5,10 @@
 #include "common.h"
 #include "battle.h"
 #include "effect.h"
+#include "battle/bc_object16.h"
+#include "effect/lib/common.h"
+#include "effect/lib/rotz.h"
+#include "effect/effect_095_6220.h"
 
 extern SVECTOR D_801C3100;
 
@@ -16,7 +20,33 @@ typedef struct {
 
 void MatrixNormal(MATRIX *m, MATRIX *n); // psxsdk/libgte.h has no prototype for it
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_6220", func_80196220);
+void func_80196220(func_80196220_arg0 *arg0) {
+    MATRIX mtx;
+    BattleEffectPrim *prim;
+
+    if (arg0->flags & EFFECT_FLAG_DONE) {
+        return;
+    }
+    effectMatrixIdentity(&mtx);
+    effectMatrixRotY(&mtx, arg0->unk44.vy);
+    effectMatrixRotX(&mtx, arg0->unk44.vx);
+    effectMatrixRotZ(&mtx, arg0->unk44.vz);
+    mtx.t[0] = arg0->pos.vx;
+    mtx.t[1] = arg0->pos.vy;
+    mtx.t[2] = arg0->pos.vz;
+    ScaleMatrix(&mtx, &arg0->unk30);
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = arg0->unk4C;
+    prim->unk08.cv = arg0->unk40;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+    prim->depth = arg0->unk50;
+    prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    g_effectPrimCursor = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)g_effectPrimCursor);
+    func_800B36B8(sizeof(BattleEffectPrim));
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_6220", func_80196340);
 

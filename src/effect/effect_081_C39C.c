@@ -5,6 +5,21 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_081.h"
+#include "psxsdk/libetc.h"
+
+void func_801ACC40(EffectEntity *entity);
+
+static void func_801ACC24(EffectEntity *entity);
+
+void func_801ACBCC(EffectEntity *entity);
+
+void func_801ACB90(EffectEntity *entity);
+
+void func_801ACB1C(EffectEntity *entity);
+
+void func_801ACAD8(EffectEntity *entity);
+
+static void func_801AC678(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
 
 static void func_801AC4E8(SVECTOR *arg0);
 
@@ -106,11 +121,53 @@ static void func_801AC678(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
     func_801AC4E8(&pos);
 }
 
-INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_C39C", func_801AC6B0);
+void func_801AC6B0(BattleEffectSlot *arg0) {
+    s32 buttons = GetPressedButtons(0, 0);
+
+    if (buttons & PADLup) {
+        if (++D_801D637C >= 63) {
+            D_801D637C = 62;
+        }
+    }
+    if (buttons & PADLdown) {
+        if (--D_801D637C < 0) {
+            D_801D637C = 0;
+        }
+    }
+    if (buttons & PADLright) {
+        D_801D637E += 0x100;
+        if (D_801D637E > ONE) {
+            D_801D637E = ONE;
+        }
+    }
+    if (buttons & PADLleft) {
+        D_801D637E -= 0x100;
+        if (D_801D637E < 0) {
+            D_801D637E = 0;
+        }
+    }
+    func_801AC678(arg0, D_801D637C, D_801D637E);
+}
 
 INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_C39C", func_801AC7C4);
 
-INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_C39C", func_801AC8DC);
+void func_801AC8DC(EffectEntity *entity) {
+    BattleTint *tint;
+    s32 i;
+
+    if (entity->unk024 >= 5) {
+        entity->pos.vx = 0;
+        tint = D_800EF738;
+        for (i = 0; i < 4; i++) {
+            tint->level = entity->pos.vx;
+            tint->b = 0;
+            tint->g = 0;
+            tint->r = 0;
+            tint++;
+        }
+        entity->pc++;
+    }
+}
 
 static void func_801AC93C(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
@@ -185,12 +242,27 @@ static void func_801ACC24(EffectEntity *entity) {
     entity->pc++;
 }
 
-void func_801ACC40(void) {
+void func_801ACC40(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_C39C", func_801ACC48);
+static s32 func_801ACC48(EffectEntity *entity) {
+    EffectHandler handlers[6] = { func_801ACAD8, func_801ACB1C, func_801ACB90, func_801ACBCC,
+                                  func_801ACC24, func_801ACC40 };
 
-void func_801ACD08(void) {
+    func_801A026C(entity);
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
+
+void func_801ACD08(EffectEntity *entity) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_C39C", func_801ACD10);

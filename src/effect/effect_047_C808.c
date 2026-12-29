@@ -17,6 +17,9 @@
 #include "effect/lib/common.h"
 #include "effect/lib/func_801A745C.h"
 #include "effect/lib/rotz.h"
+#include "psxsdk/libetc.h"
+
+static void func_801AECD4(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
 
 /**
  * The 0x288-byte task that func_801AD6C4 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
@@ -902,9 +905,46 @@ static void func_801AECD4(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
     func_801AEB44(&pos);
 }
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AED0C);
+void func_801AED0C(BattleEffectSlot *arg0) {
+    s32 buttons = GetPressedButtons(0, 0);
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AEE20);
+    if (buttons & PADLup) {
+        if (++D_801D93BC >= 63) {
+            D_801D93BC = 62;
+        }
+    }
+    if (buttons & PADLdown) {
+        if (--D_801D93BC < 0) {
+            D_801D93BC = 0;
+        }
+    }
+    if (buttons & PADLright) {
+        D_801D93BE += 0x100;
+        if (D_801D93BE > ONE) {
+            D_801D93BE = ONE;
+        }
+    }
+    if (buttons & PADLleft) {
+        D_801D93BE -= 0x100;
+        if (D_801D93BE < 0) {
+            D_801D93BE = 0;
+        }
+    }
+    func_801AECD4(arg0, D_801D93BC, D_801D93BE);
+}
+
+void func_801AEE20(EffectEntity *entity) {
+    SVECTOR delta;
+
+    effectZeroWords(D_801AFD8C, sizeof(D_801AFD8C_Struct));
+    D_801AFD8C->unk8 = D_800EF2D0[entity->unk02D].pos;
+    D_801AFD8C->unk0.vx = 0;
+    D_801AFD8C->unk0.vy = 0;
+    D_801AFD8C->unk0.vz = 0;
+    delta.vx = D_801AFD8C->unk8.vx - D_801AFD8C->unk0.vx;
+    delta.vz = D_801AFD8C->unk8.vz - D_801AFD8C->unk0.vz;
+    D_801AFD8C->unk4A = (ratan2(delta.vx, delta.vz) + 0x800) & 0xFFF;
+}
 
 static void func_801AEEFC(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
@@ -1011,7 +1051,7 @@ void func_801AF3F4(void) {
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AF3FC);
 
-void func_801AF4C0(void) {
+void func_801AF4C0(EffectEntity *entity) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AF4C8);
