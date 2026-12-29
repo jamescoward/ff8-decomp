@@ -697,7 +697,15 @@ void func_801A8C64(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A8C9C);
+void func_801A8C9C(EffectEntity *arg0) {
+    BattleEffectSlot *slot = &D_800EF2D0[arg0->unk02D];
+
+    if (arg0->unk078 != slot->unk074->unk0) {
+        func_800BFE1C(&arg0->animSet->anims[arg0->unk02A].parts[arg0->unk02B]);
+        arg0->flags |= EFFECT_FLAG_STOP;
+        arg0->pc++;
+    }
+}
 
 void func_801A8D50(EffectEntity *arg0) {
 }
