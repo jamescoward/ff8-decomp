@@ -41,16 +41,6 @@ void func_801A72E0(EffectEntity *entity);
 
 void func_801A729C(EffectEntity *entity);
 
-void func_801A738C(EffectEntity *entity);
-
-static void func_801A7370(EffectEntity *entity);
-
-void func_801A7334(EffectEntity *entity);
-
-void func_801A72E0(EffectEntity *entity);
-
-void func_801A729C(EffectEntity *entity);
-
 /**
  * The 0x2D0-byte task that func_801A6820 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
  * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
