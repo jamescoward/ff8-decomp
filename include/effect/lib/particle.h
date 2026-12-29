@@ -239,7 +239,8 @@ typedef struct {
     /* 0x020 */ s16 phase;     /**< Which stage of its life the list is in. */
     /* 0x022 */ u16 held;      /**< One bit per source: set, the source is held off. */
     /* 0x024 */ s16 unk024;
-    /* 0x026 */ u8 pad026[0x2A - 0x26];
+    /* 0x026 */ u8 pad026[0x28 - 0x26];
+    /** 0x028 */ u16 unk028;
     /* 0x02A */ u16 unk02A;
     /* 0x02C */ EffectParticle *head;
     /* 0x030 */ EffectParticle *tail;
