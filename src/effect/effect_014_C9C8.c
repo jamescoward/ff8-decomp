@@ -573,7 +573,23 @@ void func_801AD8C4(EffectEntity *entity) {
     D_801AFEB8->unk4A = (ratan2(delta.vx, delta.vz) + 0x800) & 0xFFF;
 }
 
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801ADA48);
+void func_801ADA48(EffectEntity *entity) {
+    BattleTint *tint;
+    s32 i;
+
+    if (entity->unk024 >= 28) {
+        entity->pos.vx = 0;
+        tint = D_800EF738;
+        for (i = 0; i < 4; i++) {
+            tint->level = entity->pos.vx;
+            tint->b = 0;
+            tint->g = 0;
+            tint->r = 0;
+            tint++;
+        }
+        entity->pc++;
+    }
+}
 
 void func_801ADAA8(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
