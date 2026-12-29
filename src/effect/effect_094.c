@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect/effect_094_B47C.h"
 #include "character.h"
+#include "effect/effect_094.h"
 
 INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094", func_801A0000);
 

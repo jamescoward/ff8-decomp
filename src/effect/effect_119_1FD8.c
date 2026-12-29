@@ -57,7 +57,33 @@ extern u8 D_801ACC78[];
 
 s32 func_801A370C(func_801A370C_arg0 *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_119/nonmatchings/effect_119_1FD8", func_801A1FD8);
+static s32 func_801A1FD8(CVECTOR *arg0, CVECTOR *arg1) {
+    s32 done = 1;
+    s32 left;
+
+    left = arg0->r - arg1->r;
+    if (left <= 0) {
+        arg0->r = 0;
+    } else {
+        arg0->r = left;
+        done = 0;
+    }
+    left = arg0->g - arg1->g;
+    if (left <= 0) {
+        arg0->g = 0;
+    } else {
+        arg0->g = left;
+        done = 0;
+    }
+    left = arg0->b - arg1->b;
+    if (left <= 0) {
+        arg0->b = 0;
+    } else {
+        arg0->b = left;
+        done = 0;
+    }
+    return done;
+}
 
 INCLUDE_ASM("asm/ovl/effect_119/nonmatchings/effect_119_1FD8", func_801A2058);
 

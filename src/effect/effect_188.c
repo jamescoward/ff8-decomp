@@ -111,6 +111,7 @@ s32 func_801A1EC8(D_801CD338_Node *arg0);
 
 static void func_801A0044(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
 
+void func_801A044C(BattleEffectSlot *arg0);
 s32 func_801A0564(D_801CE158_Node *arg0);
 s32 func_801A0A2C(D_801CE158_Node *arg0);
 s32 func_801A0E50(D_801CE158_Node *arg0);

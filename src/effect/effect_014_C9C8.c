@@ -12,6 +12,10 @@
 #include "battle/bc_object10.h"
 #include "character.h"
 
+s32 func_801AF684(EffectEntity *entity);
+
+void func_801AD8C4(EffectEntity *entity);
+
 typedef struct {
     /** 0x00 */ u8 pad00[0x30];
     /** 0x30 */ BattleEffectSlot unk30;
@@ -426,7 +430,11 @@ void func_801AF738(void) {
 void func_801AF740(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801AF748);
+void func_801AF748(EffectEntity *entity) {
+    func_801AD8C4(entity);
+    effectSpawnTask(&D_801DE15C, func_801AF684, 0x48, entity);
+    entity->pc++;
+}
 
 void func_801AF79C(EffectEntity *entity) {
     if (D_801AFEB8->unk48 == 1) {

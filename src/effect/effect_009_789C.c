@@ -148,7 +148,18 @@ static s32 func_801A7E84(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_789C", func_801A7F24);
+static void func_801A7F24(EffectEntity *entity) {
+    SVECTOR delta;
+
+    effectZeroWords(D_801AA238, sizeof(D_801AA238_Struct));
+    D_801AA238->unk8 = D_800EF2D0[entity->unk02D].pos;
+    D_801AA238->unk0.vx = 0;
+    D_801AA238->unk0.vy = 0;
+    D_801AA238->unk0.vz = 0;
+    delta.vx = D_801AA238->unk8.vx - D_801AA238->unk0.vx;
+    delta.vz = D_801AA238->unk8.vz - D_801AA238->unk0.vz;
+    D_801AA238->unk4A = (ratan2(delta.vx, delta.vz) + 0x800) & 0xFFF;
+}
 
 static void func_801A8000(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;

@@ -853,7 +853,18 @@ static void func_801AECD4(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AED0C);
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AEE20);
+static void func_801AEE20(EffectEntity *entity) {
+    SVECTOR delta;
+
+    effectZeroWords(D_801AFD8C, sizeof(D_801AFD8C_Struct));
+    D_801AFD8C->unk8 = D_800EF2D0[entity->unk02D].pos;
+    D_801AFD8C->unk0.vx = 0;
+    D_801AFD8C->unk0.vy = 0;
+    D_801AFD8C->unk0.vz = 0;
+    delta.vx = D_801AFD8C->unk8.vx - D_801AFD8C->unk0.vx;
+    delta.vz = D_801AFD8C->unk8.vz - D_801AFD8C->unk0.vz;
+    D_801AFD8C->unk4A = (ratan2(delta.vx, delta.vz) + 0x800) & 0xFFF;
+}
 
 static void func_801AEEFC(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;

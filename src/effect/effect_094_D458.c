@@ -13,6 +13,18 @@
 #include "character.h"
 #include "effect/effect_094.h"
 
+void func_801AF0C4(EffectEntity *entity);
+
+void func_801AF080(EffectEntity *entity);
+
+void func_801AF020(EffectEntity *entity);
+
+void func_801AEFDC(EffectEntity *entity);
+
+void func_801AEF98(EffectEntity *entity);
+
+void func_801AEF58(EffectEntity *entity);
+
 typedef struct {
     /** 0x00 */ u8 pad00[0x30];
     /** 0x30 */ BattleEffectSlot unk30;
@@ -310,7 +322,18 @@ static void func_801AE75C(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
 
 INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_D458", func_801AE794);
 
-INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_D458", func_801AE8A8);
+static void func_801AE8A8(EffectEntity *entity) {
+    SVECTOR delta;
+
+    effectZeroWords(D_801AF9BC, sizeof(D_801AF9BC_Struct));
+    D_801AF9BC->unk8 = D_800EF2D0[entity->unk02D].pos;
+    D_801AF9BC->unk0.vx = 0;
+    D_801AF9BC->unk0.vy = 0;
+    D_801AF9BC->unk0.vz = 0;
+    delta.vx = D_801AF9BC->unk8.vx - D_801AF9BC->unk0.vx;
+    delta.vz = D_801AF9BC->unk8.vz - D_801AF9BC->unk0.vz;
+    D_801AF9BC->unk4A = (ratan2(delta.vx, delta.vz) + 0x800) & 0xFFF;
+}
 
 INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_D458", func_801AE984);
 
@@ -401,10 +424,25 @@ INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_D458", func_801AF020);
 
 INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_D458", func_801AF080);
 
-void func_801AF0C4(void) {
+void func_801AF0C4(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_D458", func_801AF0CC);
+s32 func_801AF0CC(EffectEntity *entity) {
+    EffectHandler handlers[6] = { func_801AEF58, func_801AEF98, func_801AEFDC, func_801AF020,
+                                  func_801AF080, func_801AF0C4 };
+
+    func_801A02C0(entity);
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 void func_801AF18C(void) {
 }
