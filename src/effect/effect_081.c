@@ -2,9 +2,51 @@
 #include "psxsdk/inline_c.h"
 #include "effect/effect_081.h"
 #include "effect/effect_081_C39C.h"
+#include "effect/lib/drawscript.h"
+#include "effect/lib/tables.h"
+#include "effect/lib/entity.h"
+#include "battle/bc_object11.h"
+#include "battle/bc_object12.h"
+#include "effect/effect_081_1EBC.h"
 #include "character.h"
 
-INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081", func_801A0000);
+#define EFFECT_BANK_SIZE 0x8000
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    EffectEntity *entity;
+
+    D_801D6390 = 0;
+    D_801D6394 = 0;
+    func_800B2A00(&D_801D6E00, D_801D6D30, 100, 2);
+    entity = effectSpawnTask(&D_801D6E00, func_801AD194, 100, NULL);
+    entity->animSet = arg0;
+    entity->unk02C = arg0->anims[entity->unk02A].unk000;
+    entity->unk02D = entity->animSet->anims[entity->unk02A].parts[entity->unk02B].half[0].unk0;
+    entity->pc = 0;
+    entity->unk05A = arg0->anims->unk010;
+    entity->unk058 = arg0->anims->unk011;
+    entity->unk02F = entity->unk05A - 1;
+    if (entity->unk02F < entity->unk058) {
+        entity->unk02F = entity->unk058;
+    }
+    if (!(arg0->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
+        func_800C3BE0(D_801AD59C);
+        func_800BB084(D_801AD754);
+    }
+    D_801D63A0 = D_801AD754;
+    D_801D6D18 = D_801D63A0;
+    D_801D63A0 += EFFECT_BANK_SIZE;
+    D_801D6D20 = D_801D63A0;
+    D_801D6D1C = D_801D63A0;
+    D_801D63A0 += EFFECT_BANK_SIZE;
+    D_801D6D24 = D_801D63A0;
+    func_800B2A00(&D_801D6F70, D_801D6E10, 88, 4);
+    func_800B2A00(&D_801D64F0, D_801D6410, 72, 3);
+    func_800B2A00(&g_effectChildPool, D_801D67B0, 676, 2);
+    func_800B2A00(&D_801D8AE0, D_801D6F80, 140, 50);
+    func_800B2A00(&D_801D6780, D_801D6500, 64, 10);
+    return &D_801D6E00;
+}
 
 s32 func_801A0228(s16 arg0) {
     s32 changed = 0;
@@ -16,7 +58,18 @@ s32 func_801A0228(s16 arg0) {
     return changed;
 }
 
-INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081", func_801A026C);
+void func_801A026C(EffectEntity *entity) {
+    D_801AD488->unk46++;
+    if (D_801AD488->unk40 != D_801AD488->unk42) {
+        D_801AD488->unk40 = D_801AD488->unk42;
+        D_801AD488->unk46 = 0;
+        func_801ACD10(entity);
+    }
+    if (D_801AD488->unk42 != D_801AD488->unk44) {
+        D_801AD488->unk42 = D_801AD488->unk44;
+        func_801ACD08(entity);
+    }
+}
 
 s32 func_801A02F0(s16 arg0) {
     return D_801AD488->unk40 >= arg0;

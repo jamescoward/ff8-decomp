@@ -6,10 +6,13 @@
 #include "psxsdk/inline_c.h"
 #include "effect/effect_016.h"
 #include "effect/effect_016_D22C.h"
+#include "effect/lib/drawscript.h"
+#include "effect/lib/tables.h"
+#include "effect/lib/entity.h"
+#include "battle/bc_object11.h"
+#include "battle/bc_object12.h"
 #include "effect/effect_016_E1A0.h"
 #include "effect/effect_016_1EBC.h"
-#include "effect/lib/entity.h"
-#include "effect/lib/tables.h"
 #include "character.h"
 
 #define EFFECT_BANK_SIZE 0x8000

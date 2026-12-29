@@ -1587,7 +1587,8 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
     fixed, code = {"orig": {}, "draft": {}}, {"orig": {}, "draft": {}}
 
     def run_one(which, t, seeded, call_limit, again, original=None):
-        mem = Mem(t, (dimg if which == "draft" else []) + images, aligned=aligned, all_aligned=again,
+        # Both runs see the compiled C: a read far out of range can land in it.
+        mem = Mem(t, dimg + images, aligned=aligned, all_aligned=again,
                   fixed=fixed[which])
         if seeded:
             for (addr, size), values in sorted(targets.items()):

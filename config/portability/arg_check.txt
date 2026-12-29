@@ -23,6 +23,10 @@ CALL effect func_800C7134 src/effect/effect_332_3658.c # false positive: coef li
 CALL effect func_800C7134 src/effect/effect_333_338C.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
 CALL effect func_800C7134 src/effect/effect_169.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
 CALL effect func_800C7134 src/effect/effect_200.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
+CALL effect func_800C7134 src/effect/effect_151.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
+CALL effect func_800C7134 src/effect/effect_156.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
+CALL effect func_800C7134 src/effect/effect_163.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
+CALL effect func_800C7134 src/effect/effect_251.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
 CALL effect func_8019D140 src/effect/effect_201.c # result isn't set when D_801B2740 isn't 0, so the original returns a leftover $a0; func_8019CED4 ignores the result and func_8019CEF4 only calls it when D_801B2740 is 0
 DECL effect func_801ACAC8 src/effect/effect_243.c # target sits in $a2 and is only read when parent.mtx is NULL, which the path that leaves it unset never makes it; giving it a value there changes the code
 DECL effect func_8019DD80 src/effect/effect_201.c # target sits in $a2 and is only read when parent.mtx is NULL, which the path that leaves it unset never makes it; giving it a value there changes the code

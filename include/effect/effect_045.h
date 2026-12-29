@@ -38,6 +38,30 @@ void func_801A0658(s16 arg0);
 void func_801A06C4(s16 arg0);
 void func_801A0734(s16 arg0);
 
+extern func_800B2A84_List D_801D1250;
+
+extern u8 D_801D1180[];
+
+extern u8 D_801D1260[];
+
+extern u8 D_801D0DE0[];
+
+extern u8 D_801D1880[];
+
+extern u8 D_801D16F0[];
+
+extern u8 D_801D0ED0[];
+
+extern u8 D_801A7C2C[];
+
+extern u8 D_801A7D18[];
+
+extern s32 D_801D0D64;
+
+extern u8 *D_801D0D70;
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0);
+
 void func_801A026C(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_045_H */

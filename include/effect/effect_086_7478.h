@@ -7,7 +7,7 @@
 #include "battle/bc_object15.h"
 #include "psxsdk/libgte.h"
 
-void func_801AD674(void);
+void func_801AD674(EffectEntity *entity);
 
 typedef struct {
     /** 0x000 */ u8 pad0[0x100];
@@ -47,5 +47,39 @@ typedef struct {
 } func_801A757C_arg2;
 
 extern SVECTOR D_801E2EF4[];
+
+extern s16 D_801DBDA4;
+
+extern s16 D_801DBDA6;
+
+void func_801AD67C(EffectEntity *entity);
+
+extern func_800B2A84_List D_801E29E4;
+
+extern func_800B2A84_List D_801E2894;
+
+extern func_800B2A84_List D_801E7854;
+
+extern func_800B2A84_List D_801E5334;
+
+extern func_800B2A84_List D_801E76E4;
+
+extern func_800B2A84_List D_801E9244;
+
+extern func_800B2A84_List D_801E2C74;
+
+extern u8 *D_801E26A0;
+
+extern MATRIX *D_801E269C;
+
+extern u8 *D_801E2C8C;
+
+extern u8 *D_801E2C94;
+
+extern u8 *D_801E2C90;
+
+extern u8 *D_801E2C98;
+
+s32 func_801ADB30(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_086_7478_H */
