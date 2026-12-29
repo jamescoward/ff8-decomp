@@ -81,8 +81,6 @@ extern s32 D_801DF54C[];
 
 extern s32 D_801DFBD4[];
 
-extern u8 D_801E04FC[];
-
 extern EffectAnimSet *D_801E0624;
 
 extern s32 D_801E0628;
@@ -92,12 +90,6 @@ extern s32 D_801E062C;
 extern D_801E0654_Node D_801E0634[D_801E0634_COUNT];
 
 extern D_801E1474_Node D_801E0664[D_801E0664_COUNT];
-
-extern SVECTOR D_801E1494[4];
-
-extern SVECTOR D_801E14B4[4];
-
-extern SVECTOR D_801E14D4[4][4];
 
 extern SVECTOR D_801E1554[4][D_801E1554_POINT_COUNT];
 
@@ -214,7 +206,7 @@ static func_801A17E0_prim *func_801A0128(func_801A17E0_arg0 *arg0, u32 *arg1, s3
 static func_801A17E0_prim *func_801A0630(func_801A17E0_arg0 *arg0, u32 *arg1, s32 arg2, func_801A17E0_prim *arg3);
 static func_801A17E0_prim *func_801A0C30(func_801A17E0_arg0 *arg0, u32 *arg1, s32 arg2, func_801A17E0_prim *arg3);
 static func_801A17E0_prim *func_801A1178(func_801A17E0_arg0 *arg0, u32 *arg1, s32 arg2, func_801A17E0_prim *arg3);
-static s32 func_801A3424(D_801E1474_Node *arg0);
+s32 func_801A3424(D_801E1474_Node *arg0);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801E0654_Node *head;
@@ -1301,148 +1293,7 @@ static s32 func_801A3314(D_801E1474_Node *arg0) {
     return 0;
 }
 
-static s32 func_801A3424(D_801E1474_Node *arg0) {
-    VECTOR dir;
-    VECTOR delta;
-    VECTOR axis;
-    MATRIX unused; // the original's frame has room for it
-    SVECTOR pos;
-    D_801E1474_Node *task;
-    func_800C71D8_arg1 *work;
-    s32 i;
-    s32 j;
-
-    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
-        return 0;
-    }
-    if (arg0->unkC == 0) {
-        func_800B3960(&D_800EF2D0[D_801E062C], 15, ONE, &D_801E1494[arg0->unkE]);
-        pos.vx = 200;
-        pos.vy = -250;
-        pos.vz = -250;
-        ApplyMatrixSV(&D_800EF2D0[D_801E062C].mtx, &pos, &pos);
-        D_801E1494[arg0->unkE].vx += pos.vx;
-        D_801E1494[arg0->unkE].vy += pos.vy;
-        D_801E1494[arg0->unkE].vz += pos.vz;
-        func_800B37E0(D_801E0624->unk002, &D_801E14B4[arg0->unkE]);
-        D_801E14B4[arg0->unkE].vx += rand() % 800 - 400;
-        D_801E14B4[arg0->unkE].vz += rand() % 800 - 400;
-        dir.vx = 0;
-        dir.vy = 0;
-        dir.vz = -ONE;
-        ApplyMatrixLV(&D_800EF2D0[D_801E062C].mtx, &dir, &dir);
-        D_801E14D4[arg0->unkE][0] = D_801E1494[arg0->unkE];
-        D_801E14D4[arg0->unkE][1] = D_801E1494[arg0->unkE];
-        D_801E14D4[arg0->unkE][1].vx += dir.vx * 600 >> 12;
-        D_801E14D4[arg0->unkE][1].vy -= 500;
-        D_801E14D4[arg0->unkE][1].vz += dir.vz * 600 >> 12;
-        D_801E14D4[arg0->unkE][2].vx = (D_801E1494[arg0->unkE].vx + D_801E14B4[arg0->unkE].vx) / 2;
-        D_801E14D4[arg0->unkE][2].vy = D_801E14D4[arg0->unkE][1].vy - 1400;
-        D_801E14D4[arg0->unkE][2].vz = (D_801E1494[arg0->unkE].vz + D_801E14B4[arg0->unkE].vz) / 2;
-        D_801E14D4[arg0->unkE][3] = D_801E14B4[arg0->unkE];
-        work = func_800B3698(sizeof(func_800C71D8_arg1));
-        func_800C7134(4, D_801E14D4[arg0->unkE], work->unk0);
-        for (i = 0; i < D_801E1554_POINT_COUNT; i++) {
-            func_800C71D8(4, work, &D_801E1554[arg0->unkE][i], (i << 12) / (D_801E1554_POINT_COUNT - 1));
-        }
-        func_800B36B8(sizeof(func_800C71D8_arg1));
-        dir.vx = 0;
-        dir.vy = 0;
-        dir.vz = -ONE;
-        delta.vx = D_801E14D4[arg0->unkE][1].vx - D_801E14D4[arg0->unkE][0].vx;
-        delta.vy = D_801E14D4[arg0->unkE][1].vy - D_801E14D4[arg0->unkE][0].vy;
-        delta.vz = D_801E14D4[arg0->unkE][1].vz - D_801E14D4[arg0->unkE][0].vz;
-        VectorNormal(&delta, &delta);
-        func_800C6F88(func_800C6EAC(&dir, &delta, &axis), &D_801E1954[arg0->unkE], &axis);
-        D_801E1954[arg0->unkE].t[0] = D_801E14D4[arg0->unkE][0].vx;
-        D_801E1954[arg0->unkE].t[1] = D_801E14D4[arg0->unkE][0].vy;
-        D_801E1954[arg0->unkE].t[2] = D_801E14D4[arg0->unkE][0].vz;
-    }
-    if (arg0->unkC == 1) {
-        task = func_800B2A84(&D_801E1474, func_801A1B98);
-        task->unkC = 0;
-        task->unkE = arg0->unkE;
-        task->unk18 = rand() % 4096;
-        task->unk1C = task->unk1E = (rand() % 768 + 0x800) / 4;
-        task = func_800B2A84(&D_801E1474, func_801A1D3C);
-        task->unkC = 0;
-        task->unkE = arg0->unkE;
-        task->unk18 = 1 << arg0->unkE;
-        task = func_800B2A84(&D_801E1474, func_801A21D0);
-        task->unkC = 0;
-        task->unkE = arg0->unkE;
-        task->unk18 = rand() % 4096;
-        task->unk1C = rand() % 1536 + 0x1900;
-    }
-    if (arg0->unkC == 1) {
-        task = func_800B2A84(&D_801E1474, func_801A2330);
-        task->unkC = 0;
-        task->unkE = arg0->unkE;
-        task->unk18 = 0;
-        task->unk1A = 5;
-        task->unk1C = rand() % 512 + 0xC00;
-        task = func_800B2A84(&D_801E1474, func_801A2448);
-        task->unkC = 0;
-        task->unkE = arg0->unkE;
-        task->unk18 = 1 << arg0->unkE;
-        task->unk1C = 0;
-        task->unk1E = 5;
-        task = func_800B2A84(&D_801E1474, func_801A2724);
-        task->unkC = 0;
-        task->unkE = arg0->unkE;
-        task->unk18 = 0x100 << arg0->unkE;
-        task->unk1C = 0;
-        task->unk1E = 5;
-        task = func_800B2A84(&D_801E1474, func_801A2AD0);
-        task->unkC = 0;
-        task->unkE = arg0->unkE;
-        task->unk18 = 0x100 << arg0->unkE;
-        task->unk1C = 0;
-        task->unk1E = 5;
-    }
-    if (arg0->unkC == 14) {
-        task = func_800B2A84(&D_801E1474, func_801A2E70);
-        task->unkC = 0;
-        task->unkE = arg0->unkE;
-        task->unk10 = D_801E14B4[arg0->unkE];
-        task->unk18 = rand() % 4096;
-        task->unk1A = rand() % 140 + 80;
-        task->unk1C = task->unk1E = (rand() % 1280 + 0xE00) / 4;
-    }
-    if (arg0->unkC == 14) {
-        task = func_800B2A84(&D_801E1474, func_801A3164);
-        task->unkC = 0;
-        task->unkE = arg0->unkE;
-        task->unk10 = D_801E14B4[arg0->unkE];
-        task->unk18 = rand() % 4096;
-        task->unk1C = task->unk1E = (rand() % 1024 + 0x1E00) / 4;
-    }
-    if (arg0->unkC == 14) {
-        for (i = 0; i < D_801E0624->anims->unk010; i++) {
-            func_800B3960(&D_800EF2D0[D_801E0624->anims->parts[i].half[0].unk0], FUNC_800B3960_UNK_F1, 0, &pos);
-            for (j = 0; j < 5; j++) {
-                task = func_800B2A84(&D_801E1474, func_801A3314);
-                task->unkC = 0;
-                task->unkE = j * 2 + rand() % 6;
-                task->unk10 = pos;
-                task->unk10.vx += rand() % 800 - 400;
-                task->unk10.vy += rand() % 800 - 400;
-                task->unk10.vz += rand() % 800 - 400;
-                task->unk1C = rand() % 2048 + 0x800;
-            }
-        }
-    }
-    if (arg0->unkC >= 14 && arg0->unkC < 18) {
-        D_800F02C0.unk2 += (arg0->unkC & 1) ? 0x40 : -0x40;
-    }
-    if (arg0->unkC == 30) {
-        func_800BFE1C(D_801E0624->anims->parts);
-    }
-    if (arg0->unkC == 1) {
-        func_800C4764(D_801E04FC, 0, 0x80);
-    }
-    return ++arg0->unkC > 40 ? 2 : 0;
-}
+INCLUDE_ASM("asm/ovl/effect_151/nonmatchings/effect_151", func_801A3424);
 
 static s32 func_801A40B4(D_801E0654_Node *arg0) {
     if (arg0->unkC == 1) {

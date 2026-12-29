@@ -6,6 +6,11 @@
 #include "effect.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object14.h"
+#include "battle/bc_object11.h"
+#include "battle/bc_object12.h"
+#include "battle/bc_object12b.h"
+#include "battle/bc_object13.h"
+#include "battle/bc_object15.h"
 
 extern func_800B2A84_List D_801E7A84;
 
@@ -26,7 +31,7 @@ extern MATRIX D_801ECBB4[D_801EC914_JOINT_COUNT];
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ MATRIX unk4[D_801EC914_JOINT_COUNT];
-} D_801EC914_Struct;
+} D_801EC914_Struct; /* 0x84 */
 
 extern D_801EC914_Struct D_801EC914[D_801EC914_COUNT];
 
@@ -55,7 +60,7 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
     /** 0x1E */ s16 unk1E;
     /** 0x20 */ u8 pad20[0x4];
-} D_801E88A4_Node;
+} D_801E88A4_Node; /* 0x24 */
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -72,6 +77,28 @@ typedef struct {
 } func_801A0150_unk078;
 
 static void func_801A0098(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} D_801D6CE0_Node; /* 0x10 */
+
+extern func_800B2A84_List D_801E88A4;
+
+extern func_800B3B54_arg2 D_801A43A4;
+
+extern struct EffectMesh D_801EACD4;
+
+#define D_801E96DC_FLAG_1 0x1
+
+#define D_801E96DC_FLAG_2 0x2
+
+#define D_801E96DC_FLAG_4 0x4
+
+extern s32 D_801E96DC;
+
+extern s32 D_801ECC38;
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801E96D4 = D_801A6770;
@@ -257,11 +284,85 @@ INCLUDE_ASM("asm/ovl/effect_197/nonmatchings/effect_197", func_801A2C78);
 
 INCLUDE_ASM("asm/ovl/effect_197/nonmatchings/effect_197", func_801A3064);
 
-INCLUDE_ASM("asm/ovl/effect_197/nonmatchings/effect_197", func_801A3C84);
+static s32 func_801A3C84(D_801D6CE0_Node *arg0) {
+    D_801E88A4_Node *task;
 
-INCLUDE_ASM("asm/ovl/effect_197/nonmatchings/effect_197", func_801A3DC8);
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) && !(D_801E96DC & D_801E96DC_FLAG_4)) {
+        if (arg0->unkC == 0) {
+            func_800C2AB0(&D_800EF2D0[D_801E7A3C], 2);
+            task = func_800B2A84(&D_801E88A4, func_801A02CC);
+            task->unkE = 8;
+            task->unkC = 0;
+            task->unk18 = 0x800;
+            D_801ECC34 = D_801ECC38;
+        }
+        if (arg0->unkC == 6) {
+            func_800C00D8(D_801E7A34->anims->parts, D_801E7A34->anims->unk010);
+        }
+        arg0->unkC++;
+        if (arg0->unkC >= 14) {
+            D_801E96DC |= D_801E96DC_FLAG_2;
+            D_801E7A34->unk009 = 1;
+            return 2;
+        }
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_197/nonmatchings/effect_197", func_801A3F38);
+static s32 func_801A3DC8(D_801E88A4_Node *arg0) {
+    D_801E88A4_Node *task;
+    s32 i;
+
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        if (arg0->unkC == 0) {
+            func_800B3B54(&D_800EF2D0[D_801E7A3C], &D_801EACD4, &D_801A43A4);
+            func_800C2AB0(&D_800EF2D0[D_801E7A3C], 1);
+            task = func_800B2A84(&D_801E88A4, func_801A021C);
+            task->unkE = 8;
+            task->unkC = 0;
+            task->unk18 = 0x800;
+            task = func_800B2A84(&D_801E88A4, func_801A05B8);
+            task->unkC = 0;
+            D_801ECC34 = 999999;
+            for (i = 0; i < D_801EC914_COUNT; i++) {
+                D_801EC914[i].unk0 = 0;
+            }
+        }
+        arg0->unkC++;
+        if (arg0->unkC >= 7) {
+            D_801E96DC |= D_801E96DC_FLAG_1;
+            D_801E7A34->unk009 = 1;
+            return 2;
+        }
+    }
+    return 0;
+}
+
+s32 func_801A3F38(D_801D6CE0_Node *arg0) {
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (!(D_801E96DC & D_801E96DC_FLAG_1)) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        if (arg0->unkE < 9) {
+            D_801E7A34->unk008 = 2;
+            D_801E7A34->unk009 = 0;
+            func_801A401C();
+        } else {
+            D_801E7A34->unk008 = 1;
+            D_801E7A34->unk009 = 0;
+            func_801A401C();
+        }
+    }
+    if (D_801E7A34->unk009 == 1) {
+        arg0->unkC = -1;
+        arg0->unkE++;
+    }
+    arg0->unkC++;
+    return arg0->unkE >= 10 ? 2 : 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_197/nonmatchings/effect_197", func_801A401C);
 

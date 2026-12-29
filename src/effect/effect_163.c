@@ -166,23 +166,9 @@ extern D_801EFDD8_entry D_801EFDD8[D_801EFDD8_COUNT];
 
 extern SVECTOR D_801F0048[D_801EFDD8_COUNT][3];
 
-#define D_801EFBA8_COUNT 32
-
-extern SVECTOR D_801EFB28[8];
-
-extern SVECTOR D_801EFB68[8];
-
-extern SVECTOR D_801EFBA8[D_801EFBA8_COUNT];
-
-extern SVECTOR D_801EFCA8[D_801EFBA8_COUNT];
-
 extern SVECTOR D_801EFDA8;
 
-extern SVECTOR D_801EFDB0;
-
 extern VECTOR D_801EFDB8;
-
-extern VECTOR D_801EFDC8;
 
 extern MATRIX D_801EFA38;
 
@@ -258,19 +244,6 @@ typedef struct {
     /** 0x1C */ u32 unk1C;
     /** 0x20 */ u32 unk20;
 } func_801B1CB4_packet; /* 0x24 */
-
-typedef struct {
-    /** 0x00 */ u8 pad0[0x8];
-    /** 0x08 */ s32 unk8;
-    /** 0x0C */ s32 unkC;
-    /** 0x10 */ u32 unk10;
-    /** 0x14 */ u32 unk14;
-    /** 0x18 */ u8 pad18[0x4];
-    /** 0x1C */ u32 unk1C;
-    /** 0x20 */ SVECTOR unk20;
-    /** 0x28 */ SVECTOR unk28;
-    /** 0x30 */ VECTOR unk30;
-} func_801B1CB4_work; /* 0x40 */
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x8];
@@ -996,114 +969,7 @@ static void func_801B1BE8(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTO
     }
 }
 
-#ifdef NON_MATCHING
-s32 func_801B1CB4(D_801EFA18_Node *arg0) {
-    func_801B1CB4_work *work;
-    func_800C71D8_arg1 *curve;
-    func_801B1CB4_packet *prim;
-    func_801B1CB4_packet *next;
-    s32 count; // also holds the depth cue, which the match needs
-    s32 i;
-    s32 j;
-
-    work = func_800B3698(sizeof(func_801B1CB4_work));
-    func_801B1BE8(&D_800EF2D0[D_801EEBD0], 1, &work->unk30, &work->unk20);
-    work->unk28.vx = work->unk20.vx + (work->unk30.vx * 666 >> 12);
-    work->unk28.vy = work->unk20.vy + (work->unk30.vy * 666 >> 12);
-    work->unk28.vz = work->unk20.vz + (work->unk30.vz * 666 >> 12);
-    j = arg0->unkC % D_801EFA98_COUNT;
-    D_801EFA98[j].unk0 = 1;
-    D_801EFA98[j].unk4 = work->unk20;
-    D_801EFA98[j].unkC = work->unk28;
-    if (arg0->unkC < 35) {
-        count = D_801EFA98_COUNT;
-    } else {
-        count = 42 - arg0->unkC;
-    }
-    for (i = 0; i < count; i++) {
-        if (D_801EFA98[j].unk0 == 0) {
-            break;
-        }
-        D_801EFB28[i] = D_801EFA98[j].unk4;
-        D_801EFB68[i] = D_801EFA98[j].unkC;
-        j--;
-        if (j < 0) {
-            j = D_801EFA98_COUNT - 1;
-        }
-    }
-    if (i >= 2) {
-        curve = func_800B3698(sizeof(func_800C71D8_arg1));
-        func_800C7134(i, D_801EFB28, curve->unk0);
-        for (j = 0; j < D_801EFBA8_COUNT; j++) {
-            func_800C71D8(i, curve, &D_801EFBA8[j], (j << 12) / (D_801EFBA8_COUNT - 1));
-        }
-        func_800C7134(i, D_801EFB68, curve->unk0);
-        for (j = 0; j < D_801EFBA8_COUNT; j++) {
-            func_800C71D8(i, curve, &D_801EFCA8[j], (j << 12) / (D_801EFBA8_COUNT - 1));
-        }
-        func_800B36B8(sizeof(func_800C71D8_arg1));
-        D_801EFDA8 = D_801EFCA8[0];
-        D_801EFDB8.vx = D_801EFCA8[0].vx - D_801EFCA8[1].vx;
-        D_801EFDB8.vy = D_801EFCA8[0].vy - D_801EFCA8[1].vy;
-        D_801EFDB8.vz = D_801EFCA8[0].vz - D_801EFCA8[1].vz;
-        VectorNormal(&D_801EFDB8, &D_801EFDB8);
-        D_801EFDB0 = D_801EFBA8[0];
-        D_801EFDC8.vx = D_801EFDA8.vx - D_801EFDB0.vx;
-        D_801EFDC8.vy = D_801EFDA8.vy - D_801EFDB0.vy;
-        D_801EFDC8.vz = D_801EFDA8.vz - D_801EFDB0.vz;
-        VectorNormal(&D_801EFDC8, &D_801EFDC8);
-        SetRotMatrix(&D_800F02C8);
-        SetTransMatrix(&D_800F02C8);
-        SetFarColor(0, 0, 0);
-        work->unk14 = 0x3A903030; // POLY_G4 with the semi-transparency bit, and its colour
-        work->unk1C = 0x3A903030;
-        prim = (func_801B1CB4_packet *)D_801EFA2C; // the packet buffer holds every kind of packet
-        next = prim + 1;
-        for (j = 0; j < D_801EFBA8_COUNT - 2; j++) {
-            work->unk10 = work->unk14;
-            prim->tag = 8 << 24;
-            gte_ldv3(&D_801EFBA8[j], &D_801EFBA8[j + 1], &D_801EFCA8[j]);
-            gte_rtpt();
-            gte_stflg(&work->unkC);
-            if (!(work->unkC & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
-                gte_stsxy3(&prim->unk8, &prim->unk10, &prim->unk18);
-                gte_ldv0(&D_801EFCA8[j + 1]);
-                gte_rtps();
-                count = (j << 12) / 30;
-                gte_stsxy(&prim->unk20);
-                gte_avsz4();
-                gte_stotz(&work->unk8);
-                gte_lddp(count);
-                gte_ldrgb(&work->unk1C);
-                gte_dpcs();
-                gte_strgb(&work->unk14);
-                prim->unk4 = prim->unk14 = work->unk10;
-                prim->unkC = prim->unk1C = work->unk14;
-                addPrim(&D_800FA5E8->ot[work->unk8 >> 2], prim);
-                next->tag = 8 << 24;
-                next->unk4 = next->unkC = 0x3A000000;
-                next->unk14 = work->unk10;
-                next->unk1C = work->unk14;
-                next->unk8 = prim->unk8;
-                next->unk10 = prim->unk10;
-                next->unk18 = prim->unk18;
-                next->unk20 = prim->unk20;
-                addPrim(&D_800FA5E8->ot[work->unk8 >> 2], next);
-                prim += 2;
-                next += 2;
-            }
-        }
-        D_801EFA2C = (u8 *)next;
-    }
-    func_800B36B8(sizeof(func_801B1CB4_work));
-    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
-        return 0;
-    }
-    return ++arg0->unkC > 40 ? 2 : 0;
-}
-#else
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B1CB4);
-#endif
 
 static void func_801B23E0(void) {
     D_801EFA18_Node *task;
