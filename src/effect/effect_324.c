@@ -6,6 +6,11 @@
 #include "effect.h"
 #include "effect/effect_324.h"
 
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ func_800BB1B4_arg1 unk20;
+} func_801A0F2C_work;
+
 #define D_801C3528_COUNT 100
 
 #define D_801B26F8_COUNT 100
@@ -108,7 +113,27 @@ static void func_801A0EA4(struct EffectAttachment *arg0, MATRIX *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_324/nonmatchings/effect_324", func_801A0F2C);
+static void func_801A0F2C(BattleEffectSlot *arg0) {
+    func_801A0F2C_work *work = func_800B3698(sizeof(func_801A0F2C_work));
+    struct EffectAttachment *attach = &arg0->unk060;
+    s32 head;
+
+    CompMatrix(&D_800F02C8, &arg0->mtx, &work->unk0);
+    func_800BD1B4(attach, &work->unk0);
+    work->unk20.unk18 = 320;
+    work->unk20.unk14 = 0;
+    work->unk20.unk16 = 0;
+    work->unk20.unk1A = 216;
+
+    work->unk20.unk04 = (func_800BB368_out *)D_800F085C;
+    work->unk20.unk10 = D_800FA4FC;
+    work->unk20.unk1C.word = arg0->unk028.word;
+    work->unk20.unk20 = arg0->unk07C;
+    work->unk20.unk28 = work->unk20.unk29 = work->unk20.unk2A = arg0->unk7;
+    head = D_800FA5F0;
+    D_800FA5F0 = func_800BB1B4(attach->mesh, &work->unk20, D_800FA5E8->ot, 4, head);
+    func_800B36B8(sizeof(func_801A0F2C_work));
+}
 
 INCLUDE_ASM("asm/ovl/effect_324/nonmatchings/effect_324", func_801A101C);
 
