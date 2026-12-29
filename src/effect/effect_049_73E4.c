@@ -555,7 +555,12 @@ void func_801A868C(void) {
     D_800FA5F0 = (s32)line;
 }
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A87B8);
+void func_801A87B8(EffectEntity *entity) {
+    if (entity->unk024 >= 32) {
+        func_801A7DF8();
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A8808);
 
