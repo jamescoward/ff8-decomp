@@ -37,7 +37,7 @@ void func_801A7964(EffectEntity *arg0);
 
 typedef struct {
     /** 0x00 */ u8 pad000[0x24];
-    /** 0x24 */ u16 unk024;
+    /** 0x24 */ s16 unk024;
     /** 0x26 */ u8 pad026[0x82 - 0x26];
     /** 0x82 */ u16 unk082;
     /** 0x84 */ u8 pad084[0x86 - 0x84];
@@ -47,7 +47,9 @@ typedef struct {
 typedef struct {
     /** 0x00 */ u8 pad000[0x14];
     /** 0x14 */ func_801A66D4_parent *unk014;
-    /** 0x18 */ u8 pad018[0x29 - 0x18];
+    /** 0x18 */ u8 pad018[0x26 - 0x18];
+    /** 0x26 */ u16 unk026;
+    /** 0x28 */ u8 pad028[0x29 - 0x28];
     /** 0x29 */ u8 unk029;
     /** 0x2A */ u8 pad02A[0x30 - 0x2A];
     /** 0x30 */ u16 unk030;
@@ -239,7 +241,15 @@ INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A67E8);
 
 INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A6934);
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A6A7C);
+void func_801A6A7C(func_801A66D4_arg0 *arg0) {
+    func_801A66D4_parent *parent;
+
+    parent = arg0->unk014;
+    if (parent->unk024 >= 30) {
+        arg0->unk026 |= EFFECT_FLAG_STOP;
+        arg0->unk029++;
+    }
+}
 
 void func_801A6AB8(void) {
 }
