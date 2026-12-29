@@ -6614,7 +6614,7 @@ binaries:
     - [0x7478, c, effect_086_7478]
     - [0xDD88, .rodata, effect_086_1F10]
     - [0xDDA0, .rodata, effect_086_7478]
-    - [0xDED0, bin, effect_086]
+    - [0xDEFC, bin, effect_086_DEFC]
   - [0x58BD8]
 - name: effect_087
   sha1: 29325d6d03261fdc143799df4f68953882ddc484
