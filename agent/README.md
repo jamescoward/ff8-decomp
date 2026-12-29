@@ -58,6 +58,8 @@ loop again.
 - Setup script: `bash tools/agent/setup-cloud.sh`
 - Secrets: `R2_ENDPOINT`, `R2_BUCKET`, `FF8_DISC_PREFIX`, `AWS_ACCESS_KEY_ID`,
   `AWS_SECRET_ACCESS_KEY`, `OPENCODE_API_KEY`
+- Network secret: the Command Code key for `api.commandcode.ai`. The proxy adds it to requests, and
+  `tools/agent/pi-models.json` lists its models
 - Network: the R2 endpoint and `opencode.ai`, plus the package registries, GitHub and the
   Ubuntu archive.
 - pi is the npm package `@earendil-works/pi-coding-agent` (it used to be
