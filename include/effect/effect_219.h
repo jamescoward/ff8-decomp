@@ -706,4 +706,8 @@ void func_801B0FC0(void);
 void func_801AB8C8(void);
 void func_801A5BC0(void);
 
+#define FUNC_80198084_COUNT 320
+
+#define FUNC_80195C70_COUNT 216
+
 #endif
