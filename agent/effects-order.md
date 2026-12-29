@@ -7,39 +7,27 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | Effect | Battles that missed it | Battles with a monster that uses it | Player, disc 1 | Player, any | Functions with no C |
 |---|---|---|---|---|---|
 | 201 | 0 | 0 | yes | GF | 1 |
-| 13 | 0 | 17 |  |  | 18 |
-| 273 | 0 | 0 | yes | command | 1 |
-| 33 | 4 | 76 | yes | item, magic | 16 |
 | 141 | 0 | 0 |  |  | 1 |
 | 160 | 0 | 0 |  |  | 1 |
 | 259 | 0 | 0 |  |  | 1 |
 | 332 | 0 | 0 |  |  | 2 |
 | 333 | 0 | 0 |  |  | 2 |
 | 163 | 0 | 0 | yes | Renzokuken | 21 |
-| 71 | 0 | 0 | yes | Blue Magic | 20 |
-| 184 | 0 | 0 | yes | Blue Magic | 12 |
-| 274 | 0 | 0 | yes | Duel | 30 |
+| 274 | 0 | 0 | yes | Duel | 29 |
 | 200 | 0 | 0 | yes | guest limit break | 38 |
-| 5 | 0 | 0 | yes | item | 21 |
-| 40 | 0 | 0 | yes | magic | 123 |
-| 19 | 1 | 6 |  |  | 26 |
+| 5 | 0 | 0 | yes | item | 5 |
 | 207 | 0 | 3 |  |  | 1 |
 | 315 | 0 | 2 |  |  | 16 |
 | 303 | 0 | 1 |  |  | 2 |
-| 145 | 25 | 85 | yes | magic | 2 |
-| 123 | 13 | 63 | yes | magic | 1 |
 | 118 | 2 | 60 | yes | magic | 1 |
 | 108 | 22 | 96 | yes | magic | 12 |
-| 169 | 4 | 16 |  |  | 1 |
 | 102 | 1 | 130 | yes | magic | 9 |
 | 105 | 20 | 170 |  | magic | 21 |
 | 107 | 10 | 104 |  | magic | 13 |
 | 12 | 14 | 26 |  |  | 15 |
-| 183 | 0 | 0 | yes | command | 11 |
 | 310 | 0 | 0 |  | item | 2 |
 | 222 | 0 | 2 | yes | magic | 12 |
 | 103 | 9 | 61 | yes | magic | 27 |
-| 125 | 0 | 18 |  | magic | 3 |
 | 205 | 0 | 0 | yes | GF | 14 |
 | 117 | 0 | 17 | yes | magic | 15 |
 | 131 | 7 | 7 |  |  | 11 |
@@ -51,16 +39,11 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 31 | 11 | 13 |  |  | 23 |
 | 192 | 0 | 0 | yes | Shot | 22 |
 | 193 | 0 | 0 | yes | Shot | 22 |
-| 53 | 0 | 0 |  | item | 5 |
-| 58 | 0 | 0 |  | item | 5 |
 | 151 | 5 | 24 |  |  | 12 |
 | 239 | 4 | 8 |  |  | 10 |
-| 59 | 0 | 0 |  | item | 6 |
 | 223 | 2 | 118 |  | item, magic | 16 |
 | 93 | 0 | 0 | yes | other GF | 30 |
 | 232 | 4 | 21 |  |  | 12 |
-| 7 | 0 | 0 |  | item | 7 |
-| 129 | 1 | 17 |  |  | 3 |
 | 73 | 0 | 0 |  | Blue Magic | 8 |
 | 92 | 0 | 0 | yes | other GF | 35 |
 | 271 | 0 | 0 |  | command | 8 |
@@ -104,13 +87,13 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 317 | 0 | 0 |  | Blue Magic | 19 |
 | 318 | 1 | 1 |  |  | 7 |
 | 86 | 0 | 0 | yes | Combine | 82 |
+| 62 | 0 | 0 |  | command | 20 |
 | 203 | 0 | 0 |  | GF | 20 |
 | 149 | 0 | 7 |  | item, magic | 21 |
 | 8 | 0 | 2 | yes | command | 85 |
-| 62 | 0 | 0 |  | command | 21 |
 | 55 | 4 | 6 |  |  | 35 |
 | 234 | 0 | 33 |  |  | 2 |
-| 87 | 0 | 0 | yes | Combine | 94 |
+| 87 | 0 | 0 | yes | Combine | 93 |
 | 195 | 0 | 0 |  | Shot | 24 |
 | 199 | 0 | 0 |  | GF | 24 |
 | 194 | 0 | 0 |  | Shot | 25 |
@@ -124,18 +107,16 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 162 | 0 | 0 |  | Renzokuken | 28 |
 | 304 | 0 | 17 |  |  | 1 |
 | 94 | 0 | 0 |  | other GF | 30 |
-| 212 | 0 | 0 |  | Duel | 30 |
 | 306 | 0 | 0 |  | Blue Magic | 30 |
 | 236 | 1 | 7 |  |  | 12 |
 | 253 | 1 | 1 |  |  | 12 |
 | 45 | 2 | 8 |  |  | 26 |
 | 38 | 2 | 50 |  | magic | 66 |
 | 72 | 0 | 0 |  | Blue Magic | 35 |
+| 216 | 0 | 0 |  | Duel | 36 |
 | 89 | 0 | 0 |  | Combine | 37 |
-| 216 | 0 | 0 |  | Duel | 37 |
 | 291 | 0 | 0 |  | GF | 37 |
 | 21 | 1 | 2 |  | magic | 53 |
-| 153 | 0 | 19 |  |  | 2 |
 | 320 | 1 | 1 |  |  | 15 |
 | 95 | 0 | 0 | yes | GF | 169 |
 | 83 | 0 | 187 |  |  | 31 |
@@ -155,7 +136,7 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 328 | 0 | 0 |  | other GF | 76 |
 | 329 | 0 | 0 |  | other GF | 76 |
 | 330 | 0 | 0 |  | other GF | 76 |
-| 84 | 0 | 0 |  | Combine | 83 |
+| 84 | 0 | 0 |  | Combine | 81 |
 | 97 | 0 | 0 |  | other GF | 85 |
 | 98 | 0 | 0 |  | other GF | 85 |
 | 85 | 0 | 0 |  | magic | 90 |
@@ -163,7 +144,7 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 47 | 1 | 8 |  |  | 42 |
 | 345 | 1 | 23 |  |  | 50 |
 | 90 | 0 | 0 |  | GF | 109 |
-| 88 | 0 | 0 |  | Combine | 113 |
+| 88 | 0 | 0 |  | Combine | 112 |
 | 100 | 0 | 0 |  | other GF | 124 |
 | 99 | 0 | 0 |  | other GF | 125 |
 | 313 | 0 | 24 |  |  | 12 |
@@ -238,8 +219,8 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 312 | 0 | 1 |  |  | 37 |
 | 65 | 0 | 1 |  |  | 47 |
 | 66 | 0 | 1 |  |  | 53 |
+| 68 | 0 | 1 |  |  | 66 |
 | 79 | 0 | 1 |  |  | 80 |
-| 68 | 0 | 1 |  |  | 124 |
 | 18 | 0 | 0 |  |  | 2 |
 | 157 | 0 | 7 |  |  | not split |
 | 158 | 0 | 7 |  |  | not split |
@@ -262,31 +243,22 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 Notes:
 
 - **201:** Ifrit's summon. Ifrit is the first GF won in a battle, in the Fire Cavern.
-- **13:** Anacondaur, on the hill at Dollet.
-- **33:** the elite soldiers at Dollet.
 - **141:** Renzokuken. The target's file gives the effect, by how badly hurt Squall is and a random number: 160, 141, 259, 332 or 333 for nearly every monster. `func_801A2BB0`, `func_801A2F44`, `func_801A3558`, `func_801A3610`, `func_801A36DC`, `func_801A3ED0` and `func_801A4148` are the same in all 16 Renzokuken effects, the single monsters' ones too, so match these first.
 - **160:** Renzokuken, see 141.
 - **259:** Renzokuken, see 141.
 - **332:** Renzokuken, see 141.
 - **333:** Renzokuken, see 141.
 - **163:** Rough Divide, the first finishing move of Renzokuken.
-- **71:** Quistis's first limit break.
-- **184:** Quistis's Blue Magic.
 - **274:** Zell's Duel, six of its ten moves.
 - **200:** Seifer's limit break, at Dollet.
 - **5:** Phoenix Down.
-- **40:** Scan.
-- **19:** Granaldo, in the training centre.
 - **207:** the final battle calls `func_801A86B0`. A plain copy of effect 273's `func_801A146C` fails there, so it needs a worker.
 - **315:** battle 104, the Fake President on disc 1, and 832. Its end also brings in his second form, with `func_800AB11C`.
 - **303:** battle 363, Sphinxaur. Its end also brings in the second form, with `func_800AB11C`.
-- **145:** Sleep. Leave the two functions that are left: they match in #562, which waits for the owner to allow its GTE macros.
-- **169:** Grat, in the training centre. Leave `func_801A347C`: it matches in #571, which waits for the owner.
 - **12:** split, and not handwritten: the functions the split marks that way only move GTE registers.
 - **103:** split, and not handwritten: the functions the split marks that way only move GTE registers.
 - **235:** Bomb, in the Fire Cavern. Leave the two functions that are left: nothing calls `func_801A22E8`, and `func_801ACD34` waits for the owner (R39 in docs/port-requests.md).
 - **234:** Bite Bug, around Balamb. Leave the two functions that are left: nothing calls `func_801A22E8`, and `func_801AD0D0` waits for the owner (R39 in docs/port-requests.md).
-- **153:** Caterchipillar, around Balamb. Leave the two functions that are left: they match in #551, which waits for the owner.
 - **69:** the PS1 emulator crashes in it, in battles 509 and 511, with a read from 0xFFAEFF04 right after it has read another stage's model from the disc (it calls `func_8013ECA8` and `func_8013ECDC` of the stage). The port leaves the effect out, so it doesn't show there. Find out why before comparing this effect with the emulator.
 - **18:** Elvoret's death. Plays to its end. Leave the two functions that are left: nothing calls `func_801A22E8`, and `func_801B0E04` waits for the owner (R39 in docs/port-requests.md).
 - **159:** Renzokuken against X-ATM092, from the monster's file. See 141 for the functions they share.

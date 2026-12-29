@@ -228,7 +228,16 @@ unsigned int ctr_vblanks_missed(void) {
 
 int __real_Psyz_VideoVSync(int mode);
 int __wrap_Psyz_VideoVSync(int mode);
+static int timed_vsync(int mode);
 int __wrap_Psyz_VideoVSync(int mode) {
+    if (mode >= 0 && mode != 1) {
+        port_smooth_vsync();
+        ctr_bottom_between();
+    }
+    return timed_vsync(mode);
+}
+
+static int timed_vsync(int mode) {
     Span s = begin(SHOW, mode >= 0 && mode != 1);
     int result;
     static u32 last;

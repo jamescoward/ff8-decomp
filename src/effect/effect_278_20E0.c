@@ -24,7 +24,6 @@
 #include "peripherals/vibration.h"
 
 // psxsdk/libgte.h has no prototype for it.
-void ReadGeomOffset(s32 *ofx, s32 *ofy);
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x4];

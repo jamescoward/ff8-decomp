@@ -764,7 +764,8 @@ What each function of the game that this hooks into does, from its code, to be c
 What the port adds to the game can be switched off, on a second page of the game's own Config menu. L and R turn to it, or the two
 arrows beside Back, and L1 and R1 at the end of the help line show that it's there. In its first line, Original switches everything off, and
 Enhanced switches on what we suggest. Neither is lit when the switches below say something else. There is a switch each for
-autosaves, the map of a room and of the world, a room's exits on it, sorted spells in the junction menu, the report on the SeeD exam, and junction sets. With Original the lower screen shows only the game's own menus and windows.
+autosaves, the map of a room and of the world, a room's exits on it, sorted spells in the junction menu, the report on the SeeD exam, junction sets
+and smooth battles. With Original the lower screen shows only the game's own menus and windows.
 
 Touch itself, and which screen something is on, have no switch. What is only there so that the owner can choose between two ways
 is in the start menu.
@@ -787,6 +788,49 @@ is in the start menu.
 python3 port/tools/play.py --disc DISC.cue port/scenarios/new_game_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/extras_touch.route
 ```
+
+### Smoother battles
+
+A battle draws 15 pictures a second, as on the PS1. The port draws one more between each two of them, so that the camera and all
+that is solid moves 30 times a second (`port/runtime/smooth.c`). The game itself keeps its pace, and doesn't know: its own pictures and its
+memory are the same with and without this. It is an extra with a switch, which Enhanced leaves off until the owner has seen it on the console.
+`smooth=1` or `0` in a fixture decides it for that fight.
+
+- **Nothing is shown later.** The battle shows a picture only when the next one has been drawn. So both neighbours are there in time, and the
+  picture between gets the last two of the four vblanks.
+- **The stage, the fighters, their weapons and the models of effects** all go through the game's `func_800BB1B4`, which has a matrix for each
+  joint. It is called a second time, with matrices half-way between the two pictures and seen by a camera half-way between, and its packets go to
+  memory of the port's own (`port/include/port_smooth.h`).
+- **The rest**, such as spells, puffs, numbers and shadows, comes out of the game's own list and still changes 15 times a second, but goes
+  with the camera: the GTE tells how far away each point is that it puts on the screen, so the camera between can see it too. A shadow also goes
+  with its fighter. Some effects fly along with the camera, like Ifrit's fire. The points of two pictures show which it is.
+- **What isn't blended:** the picture before a cut of the camera, a fighter who jumps to another place, and one of many equal puffs that has no
+  near neighbour in the last picture.
+- **When there is no picture between,** the game's own stays for all four vblanks: at a cut, while a timed move or the pause is on the screen, when a
+  picture uses itself as a texture (the fade at a battle's start, the mirror on stage 30) and when the game is behind. After a picture that came
+  too late, the next eight go without.
+- It needs the windows on the lower screen. With `--one-screen` there is none of this.
+
+The log says every 150 pictures whether it is on, how many there were between and why others had none, how many came too late, and what the second
+drawing took. `perf battle` has what a whole picture took, and still counts the game's 15. `smooth_check.py` plays fights with and without it. It
+fails when one of the game's own pictures or its memory differs, and puts the oddest pictures between in one image, for a person to look at:
+
+```
+python3 port/tools/smooth_check.py --disc DISC.cue port/scenarios/battle_touch.txt
+python3 port/tools/smooth_check.py --disc DISC.cue --effects 10,28,142-143
+```
+
+In Azahar a picture's work went from 27 to 51 of its 67 ms in the heaviest fight tried (the robot of Dollet, battle 9), and to 37 in an ordinary
+one. The console took about half of what Azahar says for battles before. It hasn't been tried there yet.
+
+What each function of the game that this hooks into does, from its code, to be checked in the running game:
+
+| Function | What it does |
+|---|---|
+| `func_800BB1B4` (battle) | Draws a model: puts the points of each part on the screen with the matrix of their joint, and adds the polygons to the ordering table |
+| `func_800BC060` (battle) | Draws a fighter's shadow |
+| `func_800C675C` (battle) | Ends a picture: waits until the last one is shown, and has the GPU draw the new list |
+| `func_800D0608` (battle) | At each vblank: shows the next picture when the one before has been there for long enough |
 
 ### Autosaves
 
@@ -1076,6 +1120,8 @@ seconds or more each:
 | 7 The menus | Press X: Squall has a full party, every item, spell and Guardian Force. Try every line of the menu with the stylus alone. Nothing can be saved here, so nothing is lost. | |
 | 8 A game of cards | Press Y in the hall: a game starts, and another one after it. Play it with the stylus alone, then with the buttons. Tap a card and then a square. Drag a card to a square, and once beside the board. Is a card easy to hit, and does it stay under the stylus? Is the card on the upper screen good to look at, and does the picture stop for a moment when another is chosen? The winner takes a card. | 60 |
 | 9 A battle by touch | Play it with the stylus alone: attack, magic, an item, a Guardian Force, Draw, and a tap on the row of another member who is ready. Is each line easy to hit and to read? Does a tap ever do nothing, or something else than you meant? | |
+| 10 and 11 The robot | The same fight with 30 and with 15 pictures a second. See "smoother battles" below. | 15 |
+| 12 A battle | Test 9 with 30 pictures a second. | 15 |
 | The game | Let the logos and the staff credits play for a minute: do the fades look jerky? Then press A once for the title menu, then Up for NEW GAME and A, and play as far as it goes. | |
 
 The menus are the new part. Open the main one with X in test 7, and in the game: it should come up on the bottom
@@ -1096,6 +1142,11 @@ autosave before that has to load. If the card is full, "Autosave failed" shows b
 **New: the Extras page.** In the menu, open Config and press R, or touch the arrow beside Back. Original switches off all that the port
 adds, and Enhanced switches it on again. Is it clear that the page is there, and what each switch does? The choice has to be
 the same after the next start.
+
+**New: smoother battles.** Tests 10 and 11 are the same fight against the robot of Dollet, with 30 and with 15 pictures a second. It is the heaviest fight,
+so play it for a minute or two in each, with a Guardian Force and a few spells. Test 12 is the battle of test 9 with 30. In the game itself it is off: open Config, press R, and
+switch on Smooth battles, the last line. Is the camera smoother, and the fighters? Does the fight ever get slower than with 15? Look at camera cuts, dust, shadows,
+the hand at a target and fast weapons for anything that jumps, doubles or tears. Spells and numbers still change 15 times a second.
 
 **New: junction sets.** In test 7, open Junction and choose Squall. Touch Sets, or press Y, and keep his junctions in the first place. Go to another member with a swipe, touch
 Sets again and choose that set. Is it clear what would change, for them and for Squall? Say Yes, and look whether it is what the page said. Is there anything you missed before you said Yes?

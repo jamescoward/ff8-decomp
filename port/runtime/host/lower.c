@@ -20,6 +20,11 @@ static DRAWENV before;
 static RECT screen(int layer) {
     const int upper = layer == PORT_LAYER_UPPER;
     RECT r;
+    if (layer == PORT_LAYER_BETWEEN) {
+        /* In the buffer that isn't shown: a fade reads the other one. */
+        setRECT(&r, before.clip.x < PORT_BETWEEN_W ? 0 : PORT_BETWEEN_W, 0, PORT_BETWEEN_W, PORT_BETWEEN_H);
+        return r;
+    }
     /* the game keeps palettes from line 224 on */
     setRECT(&r, 0, 0, upper ? PORT_UPPER_W : PORT_BOTTOM_W, upper ? PORT_UPPER_H : PORT_BOTTOM_STRIP);
     return r;
@@ -34,15 +39,16 @@ static void mark_drawn(int on) {
 
 int plat_layer_begin(int layer, const void *from, const void *to) {
     DRAWENV env;
-    RECT all = screen(layer);
+    RECT all;
     if (!wanted || from) {
         return -1;
     }
     open_layer = layer;
     GetDrawEnv(&before);
+    all = screen(layer);
     StoreImage(&all, (u_long *)behind);
     ClearImage(&all, 0, 0, 0);
-    SetDefDrawEnv(&env, 0, 0, all.w, all.h);
+    SetDefDrawEnv(&env, all.x, all.y, all.w, all.h);
     env.dtd = 0;
     PutDrawEnv(&env);
     mark_drawn(1);
@@ -56,6 +62,23 @@ void plat_layer_end(void) {
     LoadImage(&all, (u_long *)behind);
     before.isbg = 0; /* the battle draws a layer in the middle of its picture, and goes on with that */
     PutDrawEnv(&before);
+}
+
+int plat_between_x(void) {
+    return screen(PORT_LAYER_BETWEEN).x;
+}
+
+unsigned char *plat_between_picture(int *w, int *h) {
+    unsigned char *rgb = malloc(PORT_BETWEEN_W * PORT_BETWEEN_H * 3);
+    int at, i;
+    for (at = 0; rgb && at < PORT_BETWEEN_W * PORT_BETWEEN_H; at++) {
+        for (i = 0; i < 3; i++) {
+            rgb[at * 3 + i] = (unsigned char)((layers[PORT_LAYER_BETWEEN][at] >> 5 * i & 31) << 3);
+        }
+    }
+    *w = PORT_BETWEEN_W;
+    *h = PORT_BETWEEN_H;
+    return rgb;
 }
 
 int plat_layer_there(void) {

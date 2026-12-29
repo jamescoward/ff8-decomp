@@ -36,11 +36,17 @@ void effectDrawScriptStart(EffectDrawScript *script) {
         tables->ready = 1;
     }
     g_effectDrawList->slot = slot;
+#if EFFECT_LIST_ONE_PART
+    g_effectDrawList->strandLen = 1;
+    g_effectDrawList->parts[0] =
+        script->animSet->anims[script->anim].parts[script->unk2B].half[0].unk0;
+#else
     g_effectDrawList->strandLen = model->unk05A;
     for (i = 0; i < g_effectDrawList->strandLen; i++) {
         g_effectDrawList->parts[i] =
             script->animSet->anims[script->anim].parts[i].half[0].unk0;
     }
+#endif
     g_effectDrawList->span = script->unk29E;
 #if EFFECT_LIST_SCALE
     g_effectDrawList->unk214 = g_effectDrawList->unk218 = g_effectDrawList->unk21C = ONE;

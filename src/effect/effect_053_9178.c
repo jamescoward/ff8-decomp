@@ -1,17 +1,17 @@
 /**
- * @file effect_053_8D4C.c
+ * @file effect_053_9178.c
  * @brief Mega-Potion
  */
 #include "common.h"
 #include "psxsdk/libetc.h"
-#include "effect/effect_053_8D4C.h"
+#include "effect/effect_053_9178.h"
 #include "effect.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
 #include "effect/lib/tables.h"
 #include "effect/lib/entity.h"
 #include "effect/lib/particle.h"
 #include "effect/lib/common.h"
-
-void func_801A8D4C(EffectDrawScript *script);
 
 #define EFFECT_FRAME_ODD 0x1
 
@@ -74,14 +74,6 @@ s32 func_801A9350(EffectEntity *entity);
 s32 func_801A9658(EffectEntity *entity);
 
 s32 func_801A949C(EffectEntity *entity);
-
-s32 func_801A8FBC(EffectEntity *entity);
-
-INCLUDE_ASM("asm/ovl/effect_053/nonmatchings/effect_053_8D4C", func_801A8D4C);
-
-INCLUDE_ASM("asm/ovl/effect_053/nonmatchings/effect_053_8D4C", func_801A8FBC);
-
-INCLUDE_ASM("asm/ovl/effect_053/nonmatchings/effect_053_8D4C", func_801A90E4);
 
 static void func_801A9178(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
@@ -176,14 +168,14 @@ void func_801A93F0(EffectEntity *entity) {
     EffectDrawScript *script = (EffectDrawScript *)entity;
 
     if (entity->unk024 >= script->stopFrame) {
-        func_801A8D4C(script);
-        func_801A8FBC(entity);
+        effectDrawScriptStart(script);
+        effectDrawScriptRun(script);
         entity->pc++;
     }
 }
 
 static void func_801A944C(EffectEntity *entity) {
-    if (func_801A8FBC(entity) != 0) {
+    if (effectDrawScriptRun((EffectDrawScript *)entity) != 0) {
         entity->flags |= EFFECT_FLAG_STOP;
         entity->pc++;
     }
@@ -259,7 +251,18 @@ static void func_801A9748(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_053/nonmatchings/effect_053_8D4C", func_801A975C);
+void func_801A975C(EffectEntity *entity) {
+    if (entity->wait == 0) {
+        // both record banks are carved out of the same byte buffer
+        g_effectEmitterBank = (EffectEmitter *)D_801D5348;
+        D_801D5348 += EFFECT_EMITTER_BANK_BYTES;
+        g_effectParticleBank = (EffectParticle *)D_801D5348;
+        D_801D5348 += EFFECT_PARTICLE_BANK_BYTES;
+        effectBanksClear();
+        effectSpawnTask(&D_801D55D8, func_801A9234, 0x40, entity);
+        entity->pc++;
+    }
+}
 
 static void func_801A97EC(EffectEntity *entity) {
     entity->unk063 = 1;
@@ -330,9 +333,9 @@ s32 func_801A9984(EffectEntity *entity) {
     }
     effectCacheAnimSlotAnchors(entity);
     handlers[entity->pc](entity);
-    D_801D55F8 = 0;
+    g_effectParticleTotal = 0;
     entity->unk05E = 0;
-    D_801D55FA = 0;
+    g_effectLiveTotal = 0;
     entity->unk05E += func_800B2B68(&D_801D6308);
     entity->unk05E += func_800B2B68(&g_effectChildPool);
     entity->unk05E += func_800B2B68(&D_801D55D8);
