@@ -576,7 +576,15 @@ void func_801A88F4(EffectEntity *entity) {
     func_801A7B50();
 }
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A8940);
+void func_801A8940(EffectEntity *entity) {
+    D_801D2A28->unk0 -= 0x80;
+    if (D_801D2A28->unk0 <= 0) {
+        D_801D2A28->unk0 = 0;
+        entity->pc++;
+    }
+    func_801A8628((func_801A8404_arg0 *)entity, 5);
+    func_801A7B50();
+}
 
 static void func_801A89A0(EffectEntity *entity) {
     entity->flags |= EFFECT_FLAG_STOP;
