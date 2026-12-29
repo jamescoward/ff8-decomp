@@ -603,50 +603,51 @@ void *func_801A0F04(s32 arg0, s32 *arg1, s32 *arg2) {
 
     arg1 = (s32 *)((u8 *)arg1 + *arg1);
     count = *arg1++;
-    if (arg0 == 0) {
-        goto found;
+    // One pass: it leaves at the kind of record that was asked for.
+    while (1) {
+        if (arg0 == 0) {
+            break;
+        }
+        arg1 += count * (sizeof(EffectEmitTri) / sizeof(s32));
+        count = *arg1++;
+        if (arg0 == 1) {
+            break;
+        }
+        arg1 += count * (sizeof(EffectEmitQuad) / sizeof(s32));
+        count = *arg1++;
+        if (arg0 == 2) {
+            break;
+        }
+        arg1 += count * (sizeof(EffectEmitTexTri) / sizeof(s32));
+        count = *arg1++;
+        if (arg0 == 3) {
+            break;
+        }
+        arg1 += count * (sizeof(EffectEmitTexQuad) / sizeof(s32));
+        count = *arg1++;
+        if (arg0 == 4) {
+            break;
+        }
+        arg1 += count * (sizeof(EffectEmitGouraudTri) / sizeof(s32));
+        count = *arg1++;
+        if (arg0 == 5) {
+            break;
+        }
+        arg1 += count * (sizeof(EffectEmitGouraudQuad) / sizeof(s32));
+        count = *arg1++;
+        if (arg0 == 6) {
+            break;
+        }
+        arg1 += count * (sizeof(EffectEmitGouraudTexTri) / sizeof(s32));
+        count = *arg1++;
+        if (arg0 == 7) {
+            break;
+        }
+        if (arg2 != NULL) {
+            *arg2 = 0;
+        }
+        return NULL;
     }
-    arg1 += count * (sizeof(EffectEmitTri) / sizeof(s32));
-    count = *arg1++;
-    if (arg0 == 1) {
-        goto found;
-    }
-    arg1 += count * (sizeof(EffectEmitQuad) / sizeof(s32));
-    count = *arg1++;
-    if (arg0 == 2) {
-        goto found;
-    }
-    arg1 += count * (sizeof(EffectEmitTexTri) / sizeof(s32));
-    count = *arg1++;
-    if (arg0 == 3) {
-        goto found;
-    }
-    arg1 += count * (sizeof(EffectEmitTexQuad) / sizeof(s32));
-    count = *arg1++;
-    if (arg0 == 4) {
-        goto found;
-    }
-    arg1 += count * (sizeof(EffectEmitGouraudTri) / sizeof(s32));
-    count = *arg1++;
-    if (arg0 == 5) {
-        goto found;
-    }
-    arg1 += count * (sizeof(EffectEmitGouraudQuad) / sizeof(s32));
-    count = *arg1++;
-    if (arg0 == 6) {
-        goto found;
-    }
-    arg1 += count * (sizeof(EffectEmitGouraudTexTri) / sizeof(s32));
-    count = *arg1++;
-    if (arg0 == 7) {
-        goto found;
-    }
-    if (arg2 != NULL) {
-        *arg2 = 0;
-    }
-    return NULL;
-
-found:
     if (arg2 != NULL) {
         *arg2 = count;
     }
