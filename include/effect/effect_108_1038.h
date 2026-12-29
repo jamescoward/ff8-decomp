@@ -9,10 +9,15 @@ typedef struct {
     /** 0x02 */ s16 unk2;
     /** 0x04 */ s16 unk4;
     /** 0x06 */ s16 unk6;
-    /** 0x08 */ u8 pad8[0x10];
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[0x2];
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ u8 pad16[0x2];
     /** 0x18 */ s16 unk18;
     /** 0x1A */ s16 unk1A;
-    /** 0x1C */ s16 unk1C;
+    /** 0x1C */ u16 unk1C;
     /** 0x1E */ u8 pad1E[0x2];
 } func_801A1A7C_arg2;
 
