@@ -208,6 +208,21 @@ static void effectEmitterSpawn(EffectEmitter *emitter, EffectPoseStep *step, s32
         gte_MulMatrix0(&emitter->mtx, &particle->poses[i], &particle->poses[i]);
         if (step->unk027 == 0) {
             particle->spin[i] = effectRandProduct(step->unk04C, step->unk050);
+#if EFFECT_SPAWN_SPREAD
+            if (particle->unk1D6 < 3) {
+                s32 spread = g_effectDrawList->spread;
+                s32 scale;
+
+                if (spread < 0x800) {
+                    spread = 0x800;
+                } else if (spread > 0x1800) {
+                    spread = 0x1800;
+                }
+                scale = spread * 3328 / ONE;
+                scale /= 256;
+                particle->spin[i] = particle->spin[i] * scale / 16;
+            }
+#endif
             particle->spinRate[i] = effectRandProduct(step->unk054, step->unk058);
         }
     }

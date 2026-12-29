@@ -27,4 +27,26 @@ extern func_800B2A84_List D_801D2DFC;
 
 void func_801A8FEC(EffectEntity *entity);
 
+extern MATRIX *D_801D2CAC;
+
+extern void *D_801D2CB0;
+
+extern func_800B2A84_List D_801D308C;
+
+extern void *D_801D30A8;
+
+extern void *D_801D30AC;
+
+extern void *D_801D30B0;
+
+extern void *D_801D30B4;
+
+extern void *D_801D30B8;
+
+extern func_800B2A84_List D_801D3ACC;
+
+extern func_800B2A84_List D_801D41AC;
+
+s32 func_801A94E4(EffectEntity *entity);
+
 #endif /* EFFECT_EFFECT_049_73E4_H */

@@ -13,6 +13,9 @@
 #include "effect/lib/packet.h"
 #include "effect/lib/particle.h"
 #include "effect/lib/particlestep.h"
+#if EFFECT_POSE_SCROLL
+#include "effect/lib/func_801A199C.h"
+#endif
 
 /** @brief Run the late step on every particle whose source is in the right mode. */
 void effectParticleLateStep(void) {
@@ -232,6 +235,11 @@ void effectParticlePose(EffectParticle *particle, EffectPoseStep *step) {
             /* Called with no arguments: particle and step are already in $a0/$a1. */
             ((void (*)())effectBlendPointSets)();
         }
+#if EFFECT_POSE_SCROLL
+        if (particle->unk1D6 == 0) {
+            func_801A199C(particle->stream, -8);
+        }
+#endif
     }
     switch (step->unk01B) {
     case 0:
@@ -386,6 +394,11 @@ void effectParticlePose(EffectParticle *particle, EffectPoseStep *step) {
         particle->color.b = step->unk0F8[particle->unk1CA];
         particle->unk1CE = step->unk0FC[particle->unk1CA];
         particle->scaleX = step->unk0E4[particle->unk1CA];
+#if EFFECT_POSE_SCROLL
+        if (particle->unk1D6 == 0) {
+            particle->scaleX = g_effectDrawList->spread * 1792 / ONE;
+        }
+#endif
         particle->scaleY = step->unk0E8[particle->unk1CA];
         particle->scaleZ = step->unk0EC[particle->unk1CA];
         scale.vx = particle->scaleX;
