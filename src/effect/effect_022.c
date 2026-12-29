@@ -485,7 +485,16 @@ s32 func_801A6F20(EffectEntity *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A6FCC);
+void func_801A6FCC(EffectEntity *arg0) {
+    arg0->unk040.vx = 0x400;
+    if (arg0->unk068 == 0) {
+        arg0->unk04C = &D_801A9CA8;
+    } else {
+        arg0->unk04C = &D_801A9E1C;
+    }
+    arg0->unk052 = 12;
+    arg0->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A700C);
 
