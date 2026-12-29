@@ -1,0 +1,74 @@
+{
+ "asm/ovl/effect_005/nonmatchings/effect_005/func_801A028C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Formats the low 32 bits of its argument as eight hexadecimal glyphs into a NUL-terminated string, draws that string with func_8002C56C using the overlay's text position and colour globals, stores the returned primitive cursor, and advances the text X position by 0x48."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_005/nonmatchings/effect_005/func_801A0338": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets D_801D200C to 10 and adds 10 to D_801D2010. Its code matches the debug text newline routine in the shared effect library."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_005/nonmatchings/effect_005/func_801A0360": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Writes a 128x128 semi-transparent textured quad into the prim buffer at g_effectPrimCursor, setting its texture page, CLUT, UVs and screen coordinates, then links the primitive with AddPrim and advances the cursor by one prim. The right and bottom edges are the given coordinates plus 0x7F."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ },
+ "asm/ovl/effect_005/nonmatchings/effect_005/func_801A045C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-28",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws a 256x256 semi-transparent textured quad by filling a POLY_FT4 from the effect prim cursor with the given position, texture page and palette arguments, linking it into the D_800FA5E8 primitive list, and advancing the cursor."
+  ],
+  "status": "matched",
+  "updated": "2026-12-28"
+ }
+}

@@ -845,17 +845,15 @@ Ifrit's have copies in the overlays that share his engine (201 to 270).
 The owner wants to show this stretch in late January 2027 (Phase E of `docs/port-plan.md`). It has 57 battles: 10 on the world
 map around Balamb, and the ones that the rooms and their scripts start in the Fire Cavern, the training centre and
 Dollet. These effects can show there, by the monsters' abilities and what the player can have by then, and each
-still stops at a function with no C (24 December, by running all of them with `soak.py --kind effect`; the counts are from 28 December). The battle goes on
+still stops at a function with no C (24 December, by running all of them with `soak.py --kind effect`; the counts are from the night of 28 December). The battle goes on
 without the rest of the effect. `agent/effects-seen.txt` puts them first, in this order:
 
 | Shown by | Effect: functions with no C |
 |---|---|
-| Magic that can be drawn by then | Shell 33: 16, Sleep 145: 2, which wait for the owner (#562) |
-| Monsters around Balamb | Caterchipillar 153: 2, which wait for the owner (#551) |
-| The training centre | Grat 169: 1, which waits for the owner (#571), Granaldo 19: 26 |
-| Dollet | Anacondaur 13: 18, the elite soldiers 33 (above) |
-| Commands and items | 273: 1, 183: 11, Phoenix Down 5: 21, Scan 40: 123 |
-| Limit breaks | Quistis 71: 20 and 184: 12, Zell 274: 30 and 212: 30, Seifer 200: 38 |
+| Limit breaks | Zell 274, which waits for the owner (#601), and Seifer 200, which does too (#598) |
+
+All others of this list play to their end since 28 December 2026 and look like the PS1's: 5, 13, 19, 33, 40, 71, 183, 184, 212
+and 273. Sleep (145), 153 and 169 have all their C since #562, #551 and #571.
 
 A route from NEW GAME to the comm tower, played as in `port/scenarios/`, showed the summons, 11, 13, 18, 110 and 154 of these.
 With monsters of a higher level, 14 and 102 to 105 can show too. Siren (95: 179),
@@ -1014,24 +1012,33 @@ with no C on 28 December, counted over all files of the effect.
 
 | Shown by | Effect: functions with no C |
 |---|---|
-| Phoenix Down, in almost every hard fight | 5: 21 |
-| The guards in the prison (fields 795 to 797 and 816), with Sleep | 145: 2 |
-| The robots and the soldier at the prison's bridge (field 808) | 33: 16 |
-| The soldiers in the missile base (fields 764 to 769) | 31: 23, 33: 16, 43: 12, 48: 10, 49: 37, 102: 9, 103: 27, 104: 43, 105: 21 |
-| The missile base's last fight, the tank BGH251F2 (field 776) | 241: 10, 242: 14, 243: 9, 244: 9, 245: 9, 246: 9, 247: 12, 248: 8 |
-| Elixir | 58: 5 |
-| Zell's and Selphie's limit breaks | 274: 29, 188: 18 |
-| The fights in Balamb Garden (fields 162, 224, 225 and 230) | 129: 3, 325: 41 |
+| The soldiers in the missile base (fields 764 to 769) | 31: 23, 43: 12, 48: 10, 49: 37, 102: 9, 103: 27, 104: 43, 105: 21 |
+| The missile base's last fight, the tank BGH251F2 (field 776) | 241 to 248, which wait for the owner (#604) |
+| Zell's and Selphie's limit breaks | 274, which waits for the owner (#601), 188: 18 |
+| The fights in Balamb Garden (fields 162, 224, 225 and 230) | 325: 41 |
 | The shelter under Balamb Garden (fields 199 and 205), the second with its two Oilboyles | 137: 10, 139: 2 |
-| Master NORG (field 189) | 22: 46, 23: 27, 103: 27, 123: 1 |
-| Fishermans Horizon (fields 626 and 629), the soldiers and the tank in its last form | 190: 15, 249: 10, 298: 32 |
+| Master NORG (field 189) | 22: 46, 23: 27, 103: 27 |
+| Fishermans Horizon (fields 626 and 629), the soldiers and the tank in its last form | 190: 15, 249, which waits for the owner (#604), 298: 32 |
 | Raijin and Fujin in Balamb (field 109) | 322: 5 |
-| The soldiers in the battle of the two Gardens (fields 185 and 233) | 107: 13, 123: 1 |
-| Edea with Seifer in the master's room and the hall of Galbadia Garden (fields 715 and 688) | 14: 46, 102: 9, 104: 43, 123: 1, 207: 1, 251: 19 |
-| Quistis's limit break | 71: 19 |
+| The soldiers in the battle of the two Gardens (fields 185 and 233) | 107: 13 |
+| Edea with Seifer in the master's room and the hall of Galbadia Garden (fields 715 and 688) | 14: 46, 102: 9, 104: 43, 207: 1, 251: 19 |
 
-Protect (32), 106, 111 and 148 showed there, too, and have all their C since. 241 to 249 belong to the same machine and share
-much of their code. Phoenix Down is the one that the player sees most.
+Phoenix Down (5), Elixir (58), Shell (33), Protect (32), Sleep (145), 71, 106, 111, 123, 129 and 148 showed there, too, and have all their C since.
+
+**Copies.** Most of what the effects of the summons' engine (6, 18, 75, 77 and 201 to 270) lack is the same code as in 18, 201 and 235, with
+other addresses. For 34 of them the C is already on the branch `claude/port-battles-copies`: 6, 75, 77, 205, 208, 211, 220, 222, 223,
+228, 230 to 233, 236 to 240, 252, 256 to 258, 261 to 270 and 331. All of them match. What is left there:
+
+- The function with the leftover `$a0` (#604, the owner's decision). Without it an effect stops within its first pictures.
+- `equiv.py` disagrees in one or two trials for 17 functions: the one with 205 instructions (240's `func_801A3DD8`) in 77, 208, 211,
+  240, 261, 264 and 266 to 270 and `func_80195464` in 6, the large mesh function in 75, 220, 261 and 270, and `func_80198DA4` in 6. For the
+  mesh function of 220 it is the check itself, which reads the compiled C at 0x80600000 as data. The others weren't looked into.
+- Plain lines in `equiv.txt` for the functions with weak evidence.
+- One or two functions without a copy: `func_80198744` in 6, `func_801AE21C` in 223, `func_801AAA3C` in 77, `func_801A5AD8` in 261 and
+  `func_801A430C` in 262, which are the same.
+- A look at each in the port next to the PS1.
+
+68 is most of Scan (40) again: 62 of its 66 functions. All 20 of 35 are the same as functions that have C.
 
 ## What the port should do with the unset values (R14, R15, R16, R30)
 

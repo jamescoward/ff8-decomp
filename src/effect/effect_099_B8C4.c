@@ -21,6 +21,14 @@
 #include "battle/bc_object10.h"
 #include "effect/effect_099.h"
 
+void func_801A0820(EffectEntity *entity);
+
+void func_801A07B0(EffectEntity *entity);
+
+void func_801A0774(EffectEntity *entity);
+
+void func_801A0734(EffectEntity *entity);
+
 /**
  * The 0x548-byte task that func_8019C868 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
  * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
@@ -201,7 +209,7 @@ void func_801A1E1C(EffectEntity *entity);
 
 void func_801A1708(EffectEntity *entity);
 
-void func_801A16AC(EffectEntity *entity);
+void func_801A16AC(EffectEntity *arg0);
 
 void func_801A1694(EffectEntity *entity);
 
@@ -1200,10 +1208,24 @@ INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A0774);
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A07B0);
 
-void func_801A0820(void) {
+void func_801A0820(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A0828);
+s32 func_801A0828(EffectEntity *entity) {
+    EffectHandler handlers[4] = { func_801A0734, func_801A0774, func_801A07B0, func_801A0820 };
+
+    handlers[entity->pc](entity);
+    func_801936DC(entity, 0x1800);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A08E0);
 
@@ -1323,7 +1345,23 @@ static s32 func_801A15F4(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A1694);
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A16AC);
+void func_801A16AC(EffectEntity *arg0) {
+
+    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    arg0->pos.vx -= 0x80;
+    if (arg0->pos.vx <= 0) {
+        arg0->pos.vx = 0;
+        arg0->flags |= EFFECT_FLAG_STOP;
+        arg0->pc++;
+    }
+    for (i = 0; i < 4; i++) {
+        tint->level = arg0->pos.vx;
+        tint++;
+    }
+}
 
 void func_801A1708(EffectEntity *entity) {
 }
@@ -1567,7 +1605,7 @@ void func_801A29A8(void) {
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A29B0);
 
-void func_801A2A80(void) {
+void func_801A2A80(EffectEntity *entity) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A2A88);
