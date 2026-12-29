@@ -320,7 +320,18 @@ static s32 func_801A79D4(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A7A74);
+void func_801A7A74(EffectEntity *entity) {
+    SVECTOR delta;
+
+    effectZeroWords(D_801A97AC, sizeof(D_801A97AC_Struct));
+    D_801A97AC->unk8 = D_800EF2D0[entity->unk02D].pos;
+    D_801A97AC->unk0.vx = 0;
+    D_801A97AC->unk0.vy = 0;
+    D_801A97AC->unk0.vz = 0;
+    delta.vx = D_801A97AC->unk8.vx - D_801A97AC->unk0.vx;
+    delta.vz = D_801A97AC->unk8.vz - D_801A97AC->unk0.vz;
+    D_801A97AC->unk4A = (ratan2(delta.vx, delta.vz) + 0x800) & 0xFFF;
+}
 
 void func_801A7B50(void) {
     s32 index = (D_800E3F78 + 1) & 1;
