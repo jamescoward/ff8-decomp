@@ -92,9 +92,10 @@
   ],
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 3"
+   "out of time before round 3",
+   "Has guarded NON_MATCHING C from #608; another matching attempt by the worker ran out of time."
   ],
-  "status": "stuck",
+  "status": "nonmatching",
   "updated": "2026-12-29"
  },
  "asm/ovl/effect_049/nonmatchings/effect_049_73E4/func_801A8628": {
