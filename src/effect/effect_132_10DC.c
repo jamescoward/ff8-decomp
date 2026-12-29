@@ -8,11 +8,22 @@
 #include "psxsdk/inline_c.h"
 #include "effect/lib/func_801A0020.h"
 
+#define D_801A92D0_UNK3BBC_COUNT 128
+
+typedef struct {
+    /** 0x00 */ u8 pad0[6];
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ u8 pad8[0x10];
+    /** 0x18 */ s32 unk18;
+} D_801A92D0_unk3BBC;
+
 typedef struct {
     /** 0x0000 */ u8 unk0[64][0x20];
     /** 0x0800 */ u8 unk800[0x4E8];
     /** 0x0CE8 */ u8 unkCE8[0x1A2C - 0xCE8];
-    /** 0x1A2C */ u8 unk1A2C[2][0x10000];
+    /** 0x1A2C */ u8 unk1A2C[0x2190];
+    /** 0x3BBC */ D_801A92D0_unk3BBC unk3BBC[D_801A92D0_UNK3BBC_COUNT];
+    /** 0x49BC */ u8 unk49BC[0x21A2C - 0x49BC];
 } D_801A92D0_data;
 
 extern D_801A92D0_data *D_801CDD18;
@@ -36,6 +47,8 @@ extern D_801A92D0_data D_801A92D0;
 extern func_800B2A84_List D_801A528C;
 
 extern u8 D_801A4E24[];
+
+static D_801A92D0_unk3BBC *func_801A1A98(s16 arg0);
 
 s32 func_801A27C8(func_801A27C8_arg0 *arg0);
 
@@ -143,7 +156,25 @@ INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A19C8);
 
 INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A1A28);
 
-INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A1A98);
+static D_801A92D0_unk3BBC *func_801A1A98(s16 arg0) {
+    s32 count = D_801A92D0_UNK3BBC_COUNT;
+    D_801A92D0_unk3BBC *entry = D_801CDD18->unk3BBC;
+
+    // The match needs the goto and the countdown: in a for, while or do loop gcc loads the -1
+    // once before the loop, but the original loads it again for every entry.
+loop:
+    if (entry->unk6 != -1) {
+        count--;
+        entry++;
+        if (count == 0) {
+            return NULL;
+        }
+        goto loop;
+    }
+    entry->unk6 = arg0;
+    entry->unk18 = 0;
+    return entry;
+}
 
 INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A1ADC);
 
