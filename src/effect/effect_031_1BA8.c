@@ -4,10 +4,12 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "effect/lib/common.h"
 #include "effect/lib/step.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_031_1BA8.h"
 #include "effect/lib/sprite.h"
+#include "psxsdk/libc.h"
 
 extern SVECTOR D_801EB100;
 

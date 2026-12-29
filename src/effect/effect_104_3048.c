@@ -6,6 +6,7 @@
 #include "effect/effect_104_3048.h"
 #include "effect/effect_104.h"
 #include "effect/lib/fill.h"
+#include "battle/bc_object10.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object16.h"
 #include "psxsdk/libc.h"

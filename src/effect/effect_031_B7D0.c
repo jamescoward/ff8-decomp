@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "psxsdk/libc.h"
 #include "psxsdk/libetc.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_031_B7D0.h"
