@@ -6,6 +6,7 @@
 #include "effect/effect_132_10DC.h"
 #include "effect/lib/fill.h"
 #include "psxsdk/inline_c.h"
+#include "psxsdk/libc.h"
 #include "effect/lib/func_801A0020.h"
 #include "effect/effect_132_024C.h"
 
@@ -57,6 +58,10 @@ extern func_800B2A84_List D_801A526C;
 
 extern EffectPoseModel D_801A48AC;
 
+extern EffectPoseModel D_801A2F6C;
+
+extern EffectPoseModel D_801A3C0C;
+
 extern func_800B2A84_List D_801A528C;
 
 extern u8 D_801A4E24[];
@@ -64,6 +69,8 @@ extern u8 D_801A4E24[];
 static D_801A92D0_unk3BBC *func_801A1A98(s16 arg0);
 
 static void func_801A1A28(SVECTOR *arg0);
+
+s32 func_801A17BC(func_801A19C8_arg0 *arg0);
 
 s32 func_801A27C8(func_801A27C8_arg0 *arg0);
 
@@ -165,7 +172,18 @@ INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A170C);
 
 INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A17BC);
 
-INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A1930);
+static void func_801A1930(SVECTOR *arg0) {
+    func_801A19C8_arg0 *task;
+
+    task = func_800B2A84(&D_801A526C, func_801A17BC);
+    task->unkC = 0;
+    task->unk10 = *arg0;
+    if (rand() & 1) {
+        effectPoseInit(&D_801A2F6C, task->unk18, 0xB0);
+    } else {
+        effectPoseInit(&D_801A3C0C, task->unk18, 0xB0);
+    }
+}
 
 s32 func_801A19C8(func_801A19C8_arg0 *arg0) {
     func_801A0350_arg2 req;
