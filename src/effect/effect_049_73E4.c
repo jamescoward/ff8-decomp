@@ -650,7 +650,19 @@ static s32 func_801A89C4(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A8A88);
+void func_801A8A88(EffectEntity *entity) {
+    BattleEffectSlot *slot = &D_800EF2D0[entity->unk02D];
+
+    switch (rand() & 1) {
+    case 0:
+        entity->unk078 = 4;
+        break;
+    case 1:
+        entity->unk078 = 5;
+        break;
+    }
+    func_800C2BD0(slot, entity->unk078);
+}
 
 static void func_801A8B10(EffectEntity *entity) {
     entity->unk078 = 6;
