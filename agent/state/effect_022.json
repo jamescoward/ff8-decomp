@@ -85,6 +85,24 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A6FCC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the entity's 0x40 vector x to 0x400, selects one of two BattleSpriteAnim objects for its 0x4C animation pointer based on whether unk068 is zero, sets unk052 to 12, and advances the script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A70A0": {
   "attempts": 1,
   "best_diff": 0,
@@ -94,6 +112,42 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A76FC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances two fields of the global render state D_801F3118 by fixed steps, clamping each to its maximum, and advances the effect entity's script pc once the second field reaches its cap."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A776C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "This handler adds 0x40 to D_801F3118.unk0F2 and clamps it to 0x300 once it reaches at least 0x301. When the entity's unk024 reaches 0x1A, it advances the entity's script counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
  },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A7964": {
   "attempts": 1,
