@@ -384,7 +384,19 @@ void func_801ACFB4(EffectEntity *entity, s16 arg1) {
     func_800BCF6C(&entity->unk090, &entity->unk090.unk00C, arg1);
 }
 
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801ACFE8);
+s32 func_801ACFE8(func_801ACEF4_arg0 *arg0) {
+    // The match needs the slot's address as the base, so this doesn't go through entity.unk090.
+    BattleEffectSlot *slot = &arg0->parts.unk30;
+    s32 result = 0;
+
+    arg0->entity.unk136++;
+    if (func_800BCA3C(&slot->unk060, &slot->unk060.unk00C) == 1) {
+        arg0->entity.unk138++;
+        func_800BCF6C(&slot->unk060, &slot->unk060.unk00C, slot->unk060.unk00C.unk0.b);
+        result = 1;
+    }
+    return result;
+}
 
 s32 func_801AD084(EffectEntity *entity) {
     s32 result = 0;
