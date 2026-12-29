@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect.h"
 #include "effect/effect_307.h"
+#include "battle/bc_object12b.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object16.h"
 #include "psxsdk/libc.h"
