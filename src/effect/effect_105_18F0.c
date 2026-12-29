@@ -77,6 +77,23 @@ typedef struct {
 } func_801A2698_arg0;
 
 typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+} func_801A29EC_record;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ func_801A29EC_record unk4[1];
+} func_801A29EC_list;
+
+typedef struct {
     /** 0x00 */ MATRIX unk0;
     /** 0x20 */ MATRIX unk20;
     /** 0x40 */ MATRIX unk40;
@@ -528,7 +545,22 @@ void func_801A2698(func_801A2698_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 a
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_105/nonmatchings/effect_105_18F0", func_801A29EC);
+void func_801A29EC(func_801A2698_arg0 *arg0) {
+    func_801A29EC_list *list = (func_801A29EC_list *)arg0->unk0;
+    func_801A29EC_record *rec = list->unk4;
+    func_801A29EC_record *p;
+    s32 count = list->unk0;
+    s32 i;
+
+    arg0->unk0 = (s32 *)rec;
+    // The match needs the record and the loop pointer in separate variables.
+    p = rec;
+    for (i = 0; i < count; i++) {
+        func_801A2698(arg0, p->unk4, p->unk6, p->unk8, p->unk0, p->unk0, p->unk0, p->unkE, p->unk12, p->unkC, p->unk10, p->unkA);
+        p++;
+    }
+    arg0->unk0 = (s32 *)p;
+}
 
 INCLUDE_ASM("asm/ovl/effect_105/nonmatchings/effect_105_18F0", func_801A2ACC);
 
