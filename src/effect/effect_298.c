@@ -15,7 +15,7 @@ static func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     return func_801A7304(arg0);
 }
 
-void func_801A0020(D_801AF9AC_Struct *arg0) {
+void func_801A0020_298(D_801AF9AC_Struct *arg0) {
     D_801AF9AC = arg0;
     arg0->unk0 = 0;
     D_801AF9AC->unk1 = 0;

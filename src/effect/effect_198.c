@@ -7,6 +7,60 @@
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/inline_c.h"
 #include "psxsdk/libcd.h"
+#include "battle/bc_object14.h"
+#include "battle/bc_object12b.h"
+#include "effect/effect_198.h"
+
+extern u8 *D_801D15D4;
+
+extern func_800B2A84_List D_801CF984;
+
+extern u8 D_801A970C[];
+
+void func_801A7054(void);
+
+#define D_801D15DC_FLAG_1 0x1
+
+#define D_801D5174_COUNT 5
+
+extern s32 D_801D5494;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ MATRIX unk4[4];
+} D_801D5174_Entry;
+
+extern D_801D5174_Entry D_801D5174[D_801D5174_COUNT];
+
+extern struct EffectMesh D_801D2BD4;
+
+extern s32 D_801D15DC;
+
+extern func_800B2A84_List D_801D07A4;
+
+extern s32 D_801CF93C;
+
+extern EffectAnimSet *D_801CF934;
+
+extern func_800B3B54_arg2 D_801A7340;
+
+#define BATTLE_STATE_UNK201 (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+    /** 0x20 */ u8 pad20[0x24 - 0x20];
+} D_801D07A4_Node;
+
+s32 func_801A3DA8(D_801D07A4_Node *arg0);
+
+static s32 func_801A3A0C(D_801D07A4_Node *arg0);
 
 typedef struct {
     /** 0x00 */ EffectPrimBuild build;
@@ -138,7 +192,13 @@ static func_801A34DC_prim *func_801A1C8C(func_801A34DC_arg0 *arg0, u32 *arg1, s3
 static func_801A34DC_prim *func_801A292C(func_801A34DC_arg0 *arg0, u32 *arg1, s32 arg2, func_801A34DC_prim *arg3);
 static func_801A34DC_prim *func_801A2E74(func_801A34DC_arg0 *arg0, u32 *arg1, s32 arg2, func_801A34DC_prim *arg3);
 
-INCLUDE_ASM("asm/ovl/effect_198/nonmatchings/effect_198", func_801A0000);
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    D_801D15D4 = D_801A970C;
+    D_801CF934 = arg0;
+    D_801CF93C = arg0->slot;
+    func_801A7054();
+    return &D_801CF984;
+}
 
 static EffectTri *func_801A0044(func_801A0FF4_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
     EffectEmitTexTri *tri;
@@ -1184,13 +1244,47 @@ static void func_801A3940(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTO
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_198/nonmatchings/effect_198", func_801A3A0C);
+static s32 func_801A3A0C(D_801D07A4_Node *arg0) {
+    func_800C6DB4(arg0->unk18 / arg0->unkE * arg0->unkC, 0);
+    if (D_800EEC5C & BATTLE_STATE_UNK201) {
+        return 0;
+    }
+    arg0->unkC++;
+    return arg0->unkC >= arg0->unkE ? 2 : 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_198/nonmatchings/effect_198", func_801A3ABC);
+static s32 func_801A3ABC(D_801D07A4_Node *arg0) {
+    func_800C6DB4(arg0->unk18 - arg0->unk18 / arg0->unkE * arg0->unkC, 0);
+    if (D_800EEC5C & BATTLE_STATE_UNK201) {
+        return 0;
+    }
+    arg0->unkC++;
+    if (arg0->unkC >= arg0->unkE) {
+        func_800C6DB4(0, 0);
+        return 2;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_198/nonmatchings/effect_198", func_801A3B80);
+static void func_801A3B80(struct EffectAttachment *arg0, MATRIX *arg1) {
+    EffectSkeleton *skeleton = arg0->mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_198/nonmatchings/effect_198", func_801A3C08);
+    for (i = 0; i < skeleton->count; i++) {
+        arg1[i] = joints[i].mtx;
+    }
+}
+
+static void func_801A3C08(struct EffectAttachment *arg0, MATRIX *arg1) {
+    EffectSkeleton *skeleton = arg0->mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    s32 i;
+
+    for (i = 0; i < skeleton->count; i++) {
+        joints[i].mtx = arg1[i];
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_198/nonmatchings/effect_198", func_801A3C90);
 
@@ -1216,7 +1310,34 @@ INCLUDE_ASM("asm/ovl/effect_198/nonmatchings/effect_198", func_801A64AC);
 
 INCLUDE_ASM("asm/ovl/effect_198/nonmatchings/effect_198", func_801A6CC0);
 
-INCLUDE_ASM("asm/ovl/effect_198/nonmatchings/effect_198", func_801A6E04);
+static s32 func_801A6E04(D_801D07A4_Node *arg0) {
+    D_801D07A4_Node *node;
+    s32 i;
+
+    if (!(D_800EEC5C & BATTLE_STATE_UNK201)) {
+        if (arg0->unkC == 0) {
+            func_800B3B54(&D_800EF2D0[D_801CF93C], &D_801D2BD4, &D_801A7340);
+            func_800C2AB0(&D_800EF2D0[D_801CF93C], 1);
+            node = func_800B2A84(&D_801D07A4, func_801A3A0C);
+            node->unkC = 0;
+            node->unkE = 8;
+            node->unk18 = 0x800;
+            node = func_800B2A84(&D_801D07A4, func_801A3DA8);
+            node->unkC = 0;
+            D_801D5494 = 999999;
+            for (i = 0; i < D_801D5174_COUNT; i++) {
+                D_801D5174[i].unk0 = 0;
+            }
+        }
+        arg0->unkC++;
+        if (arg0->unkC >= 7) {
+            D_801D15DC |= D_801D15DC_FLAG_1;
+            D_801CF934->unk009 = 1;
+            return 2;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_198/nonmatchings/effect_198", func_801A6F74);
 
