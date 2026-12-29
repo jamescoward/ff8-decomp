@@ -1018,7 +1018,7 @@ with no C on 28 December, counted over all files of the effect.
 | The fights in Balamb Garden (fields 162, 224, 225 and 230) | None. 325 has all its C since 29 December |
 | The shelter under Balamb Garden (fields 199 and 205), the second with its two Oilboyles | 137: 10, 139: 2 |
 | Master NORG (field 189) | 22: 16, 23: 8. 103 has all its C since 29 December |
-| Fishermans Horizon (fields 626 and 629), the soldiers and the tank in its last form | 249, which waits for the owner (#604), and 298: 1, whose C waits for the owner. 190 has all its C since 29 December |
+| Fishermans Horizon (fields 626 and 629), the soldiers and the tank in its last form | 249, which waits for the owner (#604). 190 and 298 have all their C since 29 December |
 | Raijin and Fujin in Balamb (field 109) | None. 322 has all its C since 29 December |
 | The soldiers in the battle of the two Gardens (fields 185 and 233) | None. 107 has all its C since 29 December |
 | Edea with Seifer in the master's room and the hall of Galbadia Garden (fields 715 and 688) | 14: 16, 104: 5, 207: 1, 251: 1, whose C matches but waits for the owner. 102 has all its C since 29 December |
