@@ -73,7 +73,15 @@ static s32 func_801A1698(func_801A1360_arg0 *arg0) {
     return arg0->unkE != 0 ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A16F4);
+static void func_801A16F4(BattleEffectSlot *arg0, SVECTOR *arg1) {
+    SVECTOR sp10;
+
+    func_800B3960(arg0, 0x15, 0, &sp10);
+    func_800B3960(arg0, 0x16, 0, arg1);
+    arg1->vx = (arg1->vx + sp10.vx) >> 1;
+    arg1->vy = (arg1->vy + sp10.vy) >> 1;
+    arg1->vz = (arg1->vz + sp10.vz) >> 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A1790);
 
