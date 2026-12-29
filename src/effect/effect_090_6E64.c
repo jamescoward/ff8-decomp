@@ -17,6 +17,14 @@
 #include "effect/lib/common.h"
 #include "battle/bc_object10.h"
 
+void func_8019BA7C(EffectEntity *entity);
+
+void func_8019BA0C(EffectEntity *entity);
+
+void func_8019B9D8(EffectEntity *entity);
+
+void func_8019B984(EffectEntity *entity);
+
 /**
  * The 0x520-byte task that func_80197DD0 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
  * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
@@ -1058,10 +1066,24 @@ INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019B9D8);
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019BA0C);
 
-void func_8019BA7C(void) {
+void func_8019BA7C(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019BA84);
+s32 func_8019BA84(EffectEntity *entity) {
+    EffectHandler handlers[4] = { func_8019B984, func_8019B9D8, func_8019BA0C, func_8019BA7C };
+
+    handlers[entity->pc](entity);
+    func_801A6204(entity, 0x100);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019BB3C);
 
@@ -1268,7 +1290,7 @@ void func_8019D114(void) {
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019D11C);
 
-void func_8019D1E0(void) {
+void func_8019D1E0(EffectEntity *entity) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019D1E8);

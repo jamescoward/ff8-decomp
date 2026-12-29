@@ -166,7 +166,7 @@ void func_801A3B6C(EffectEntity *entity);
 
 void func_801A160C(EffectEntity *entity);
 
-void func_801A15B0(EffectEntity *entity);
+void func_801A15B0(EffectEntity *arg0);
 
 void func_801A1598(EffectEntity *entity);
 
@@ -1120,7 +1120,23 @@ static s32 func_801A14F8(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A1598);
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A15B0);
+void func_801A15B0(EffectEntity *arg0) {
+
+    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    arg0->pos.vx -= 0x80;
+    if (arg0->pos.vx <= 0) {
+        arg0->pos.vx = 0;
+        arg0->flags |= EFFECT_FLAG_STOP;
+        arg0->pc++;
+    }
+    for (i = 0; i < 4; i++) {
+        tint->level = arg0->pos.vx;
+        tint++;
+    }
+}
 
 void func_801A160C(EffectEntity *entity) {
 }

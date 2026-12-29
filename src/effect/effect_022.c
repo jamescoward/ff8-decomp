@@ -17,17 +17,27 @@
 #include "psxsdk/inline_c.h"
 #include "psxsdk/libc.h"
 
+void func_801A7578(EffectEntity *arg0);
+
+void func_801A72F8(EffectEntity *arg0);
+
+void func_801A7224(EffectEntity *arg0);
+
+static void func_801A71DC(EffectEntity *entity);
+
+void func_801A7148(EffectEntity *arg0);
+
 void func_801A84AC(EffectEntity *entity);
 
 void func_801A8384(EffectEntity *entity);
 
 void func_801A8094(EffectEntity *entity);
 
-void func_801A7F54(EffectEntity *entity);
+void func_801A7F54(EffectEntity *arg0);
 
 void func_801A7EAC(EffectEntity *entity);
 
-void func_801A7D6C(EffectEntity *entity);
+void func_801A7D6C(EffectEntity *arg0);
 
 void func_801A7CC4(EffectEntity *entity);
 
@@ -337,10 +347,27 @@ static void func_801A71DC(EffectEntity *entity) {
     }
 }
 
-void func_801A7224(void) {
+void func_801A7224(EffectEntity *arg0) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A722C);
+s32 func_801A722C(EffectEntity *arg0) {
+    EffectHandler handlers[3] = { func_801A7148, func_801A71DC, func_801A7224 };
+
+    handlers[arg0->pc](arg0);
+    if (arg0->pos.vy > 0) {
+        arg0->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+    }
+    func_801A568C(arg0, arg0->unk030.vx);
+    arg0->unk024++;
+    if (arg0->flags & EFFECT_FLAG_STOP) {
+        if (arg0->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(arg0);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A72F8);
 
@@ -358,10 +385,27 @@ static void func_801A74CC(EffectEntity *arg0) {
     }
 }
 
-void func_801A7578(void) {
+void func_801A7578(EffectEntity *arg0) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A7580);
+s32 func_801A7580(EffectEntity *arg0) {
+    EffectHandler handlers[3] = { func_801A72F8, func_801A74CC, func_801A7578 };
+
+    handlers[arg0->pc](arg0);
+    if (arg0->pos.vy > 0) {
+        arg0->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+    }
+    func_801A568C(arg0, arg0->unk030.vx);
+    arg0->unk024++;
+    if (arg0->flags & EFFECT_FLAG_STOP) {
+        if (arg0->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(arg0);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801A764C(EffectEntity *arg0) {
     BattleEffectSlot *slot = &D_800EF2D0[arg0->unk02D];
@@ -486,7 +530,12 @@ static s32 func_801A7CCC(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A7D6C);
+void func_801A7D6C(EffectEntity *arg0) {
+    EffectModel *model = arg0->unk014;
+
+    arg0->pos = model->unk078;
+    arg0->pc++;
+}
 
 static void func_801A7DA8(EffectEntity *arg0) {
     func_801A722C_arg0 *child;
@@ -529,7 +578,12 @@ static s32 func_801A7EB4(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A7F54);
+void func_801A7F54(EffectEntity *arg0) {
+    EffectModel *model = arg0->unk014;
+
+    arg0->pos = model->unk078;
+    arg0->pc++;
+}
 
 static void func_801A7F90(EffectEntity *arg0) {
     func_801A722C_arg0 *child;
