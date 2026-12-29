@@ -75,6 +75,24 @@
   "status": "matched",
   "updated": "2026-12-29"
  },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A6C48": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/effect.h, in `EffectEntity` replace `unk060[3]`, `unk063` and `pad064[2]` (0x60..0x65) with a union of that byte layout and a three-`s16` struct member (`vx`, `vy`, `vz`, e.g. `sv`), leaving `unk066` outside it; update the other effect overlays that use `EffectEntity`'s `unk060`/`unk063` if the union is named, and verify with `EFFECTS=all`. Review said: The control flow and statement order look natural. The problem is how the memory at 0x60 is accessed. 1. `((SVECTOR *)arg0->unk060)->vx/vy/vz` casts a shared struct field to another type three times. The comment says these bytes really have two layouts, so that belongs in the `EffectEntity` type. Put a union at 0x60 with the existing `unk060`/`unk063` layout and an `SVECTOR` or three-`s16` member, named for its shape (e.g. `sv`) or with an offset placeholder. If the struct already has a union or `s16` view there, use that. Then read the fields without a cast. 2. The cast also reads past the end of `unk060` into `unk063`, so it silently breaks if either field moves or changes size. The union fixes this too. 3. The comment is inaccurate. An `SVECTOR` is 8 bytes (0x60..0x67), not 0x60..0x65, and \"on this path\" is wrong because the function reads these fields unconditionally. Delete it once the union is in place. If 0x66 is a separate field, use a three-`s16` member instead of `SVECTOR`, so that the union doesn't cover it. `EffectEntity` is shared, so the header change needs the `EFFECTS=all` build to report Match. VERDICT: reject"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A6D04": {
   "attempts": 1,
   "best_diff": 0,
@@ -107,6 +125,24 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Selects one of two sprite animation descriptors based on arg0->unk068, initializes several s16 fields (unk052, unk05A, unk06A, unk06C) using constants and two rand() calls, and advances the script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A6E50": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances an angle field by another field modulo 4096, computes its sine and cosine divided by 128 into two velocity fields, adds those velocities to the entity's position, and, when effectStepCounter returns nonzero, sets the stop flag and advances the script counter."
   ],
   "status": "matched",
   "updated": "2026-12-29"
@@ -317,6 +353,24 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Sets the first two components of the entity's unk030 SVECTOR to 0 and 1, then advances the entity's pc byte by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A86BC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Once the entity's unk024 reaches 2, it spawns a task from pool D_801E4338 with func_801A7CCC at size 0x38, then rechecks unk024 and spawns a task from pool D_801ED278 with func_801A6AC0 at size 0x98, setting that child's unk08C to 1 and advancing the parent's pc."
   ],
   "status": "matched",
   "updated": "2026-12-29"
