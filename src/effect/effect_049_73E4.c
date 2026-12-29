@@ -14,6 +14,7 @@
 #include "psxsdk/libc.h"
 #include "psxsdk/libgpu.h"
 #include "psxsdk/inline_c.h"
+#include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "effect/lib/rotz.h"
 
@@ -595,7 +596,10 @@ static s32 func_801A89C4(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A8A88);
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A8B10);
+static void func_801A8B10(EffectEntity *entity) {
+    entity->unk078 = 6;
+    func_800C2BD0(&D_800EF2D0[entity->unk02D], 6);
+}
 
 INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A8B5C);
 
