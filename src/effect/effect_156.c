@@ -97,6 +97,12 @@ extern s32 D_801E0418;
 
 extern s32 D_801E041C;
 
+extern SVECTOR D_801E1284[4];
+
+extern SVECTOR D_801E12A4[4];
+
+extern SVECTOR D_801E12C4[4][4];
+
 extern D_801E0444_Node D_801E0424[D_801E0424_COUNT];
 
 extern D_801E1264_Node D_801E0454[D_801E0454_COUNT];
@@ -106,7 +112,7 @@ extern D_801E1844_Struct D_801E21A4[D_801E21A4_COUNT];
 extern D_801E1844_Struct D_801E2FB4[D_801E21A4_COUNT];
 
 static s32 func_801A3E58(D_801E0444_Node *arg0);
-s32 func_801A31B8(D_801E1264_Node *arg0);
+static s32 func_801A31B8(D_801E1264_Node *arg0);
 static s32 func_801A3CE8(D_801E1264_Node *arg0);
 
 static s32 func_801A3E00(D_801E0444_Node *arg0);
@@ -1254,7 +1260,135 @@ static s32 func_801A2E94(D_801E1264_Node *arg0) {
     return 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_156/nonmatchings/effect_156", func_801A31B8);
+static s32 func_801A31B8(D_801E1264_Node *arg0) {
+    VECTOR dir;
+    VECTOR delta;
+    VECTOR axis;
+    MATRIX unused; // the original's frame has room for it
+    SVECTOR pos;
+    D_801E1264_Node *task;
+    func_800C71D8_arg1 *work;
+    s32 i;
+    s32 j;
+
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        if (arg0->unkE & 1) {
+            func_800B3960(&D_800EF2D0[D_801E041C], 15, ONE, &D_801E1284[arg0->unkE]);
+            pos.vx = 200;
+        } else {
+            func_800B3960(&D_800EF2D0[D_801E041C], 9, ONE, &D_801E1284[arg0->unkE]);
+            pos.vx = -200;
+        }
+        pos.vy = -250;
+        pos.vz = -250;
+        ApplyMatrixSV(&D_800EF2D0[D_801E041C].mtx, &pos, &pos);
+        D_801E1284[arg0->unkE].vx += pos.vx;
+        D_801E1284[arg0->unkE].vy += pos.vy;
+        D_801E1284[arg0->unkE].vz += pos.vz;
+        func_800B37E0(D_801E0414->unk002, &D_801E12A4[arg0->unkE]);
+        D_801E12A4[arg0->unkE].vx += rand() % 1600 - 800;
+        D_801E12A4[arg0->unkE].vz += rand() % 800 - 400;
+        dir.vx = 0;
+        dir.vy = 0;
+        dir.vz = -ONE;
+        ApplyMatrixLV(&D_800EF2D0[D_801E041C].mtx, &dir, &dir);
+        D_801E12C4[arg0->unkE][0] = D_801E1284[arg0->unkE];
+        D_801E12C4[arg0->unkE][1] = D_801E1284[arg0->unkE];
+        D_801E12C4[arg0->unkE][1].vx += dir.vx * 600 >> 12;
+        D_801E12C4[arg0->unkE][1].vy -= 500;
+        D_801E12C4[arg0->unkE][1].vz += dir.vz * 600 >> 12;
+        D_801E12C4[arg0->unkE][2].vx = (D_801E1284[arg0->unkE].vx + D_801E12A4[arg0->unkE].vx) / 2;
+        D_801E12C4[arg0->unkE][2].vy = D_801E12C4[arg0->unkE][1].vy - 1400;
+        D_801E12C4[arg0->unkE][2].vz = (D_801E1284[arg0->unkE].vz + D_801E12A4[arg0->unkE].vz) / 2;
+        D_801E12C4[arg0->unkE][3] = D_801E12A4[arg0->unkE];
+        work = func_800B3698(sizeof(func_800C71D8_arg1));
+        func_800C7134(4, D_801E12C4[arg0->unkE], work->unk0);
+        for (i = 0; i < D_801E1344_POINT_COUNT; i++) {
+            func_800C71D8(4, work, &D_801E1344[arg0->unkE][i], (i << 12) / (D_801E1344_POINT_COUNT - 1));
+        }
+        func_800B36B8(sizeof(func_800C71D8_arg1));
+        dir.vx = 0;
+        dir.vy = 0;
+        dir.vz = -ONE;
+        delta.vx = D_801E12C4[arg0->unkE][1].vx - D_801E12C4[arg0->unkE][0].vx;
+        delta.vy = D_801E12C4[arg0->unkE][1].vy - D_801E12C4[arg0->unkE][0].vy;
+        delta.vz = D_801E12C4[arg0->unkE][1].vz - D_801E12C4[arg0->unkE][0].vz;
+        VectorNormal(&delta, &delta);
+        func_800C6F88(func_800C6EAC(&dir, &delta, &axis), &D_801E1744[arg0->unkE], &axis);
+        D_801E1744[arg0->unkE].t[0] = D_801E12C4[arg0->unkE][0].vx;
+        D_801E1744[arg0->unkE].t[1] = D_801E12C4[arg0->unkE][0].vy;
+        D_801E1744[arg0->unkE].t[2] = D_801E12C4[arg0->unkE][0].vz;
+        if (arg0->unkC == 0) {
+            task = func_800B2A84(&D_801E1264, func_801A1BB8);
+            task->unkC = 0;
+            task->unkE = arg0->unkE;
+            task->unk18 = rand() % 4096;
+            task->unk1C = task->unk1E = (rand() % 768 + 0x800) / 4;
+            task = func_800B2A84(&D_801E1264, func_801A1D5C);
+            task->unkC = 0;
+            task->unkE = arg0->unkE;
+            task->unk18 = 1 << arg0->unkE;
+            task = func_800B2A84(&D_801E1264, func_801A21F0);
+            task->unkC = 0;
+            task->unkE = arg0->unkE;
+            task->unk18 = rand() % 4096;
+            task->unk1C = rand() % 1536 + 0x1900;
+        }
+        if (arg0->unkC == 0) {
+            task = func_800B2A84(&D_801E1264, func_801A2350);
+            task->unkC = 0;
+            task->unkE = arg0->unkE;
+            task->unk18 = 0;
+            task->unk1A = 5;
+            task->unk1C = rand() % 512 + 0xC00;
+            task = func_800B2A84(&D_801E1264, func_801A2468);
+            task->unkC = 0;
+            task->unkE = arg0->unkE;
+            task->unk18 = 1 << arg0->unkE;
+            task->unk1C = 0;
+            task->unk1E = 5;
+            task = func_800B2A84(&D_801E1264, func_801A2744);
+            task->unkC = 0;
+            task->unkE = arg0->unkE;
+            task->unk18 = 0x100 << arg0->unkE;
+            task->unk1C = 0;
+            task->unk1E = 5;
+        }
+    }
+    if (arg0->unkC == 13) {
+        task = func_800B2A84(&D_801E1264, func_801A2AEC);
+        task->unkC = 0;
+        task->unkE = arg0->unkE;
+        task->unk10 = D_801E12A4[arg0->unkE];
+        task->unk18 = rand() % 4096;
+        task->unk1A = rand() % 140 + 80;
+        task->unk1C = task->unk1E = (rand() % 1280 + 0xE00) / 4;
+    }
+    if (arg0->unkC == 13) {
+        task = func_800B2A84(&D_801E1264, func_801A2CE4);
+        task->unkC = 0;
+        task->unkE = arg0->unkE;
+        task->unk10 = D_801E12A4[arg0->unkE];
+        task->unk18 = rand() % 4096;
+        task->unk1C = task->unk1E = (rand() % 1024 + 0x1E00) / 4;
+    }
+    if (arg0->unkC == 15) {
+        for (i = 0; i < D_801E0414->anims->unk010; i++) {
+            j = D_801E0414->anims->parts[i].half[0].unk0;
+            task = func_800B2A84(&D_801E1264, func_801A2E94);
+            task->unkC = 0;
+            task->unk18 = 0x100 << arg0->unkE;
+            func_800B3960(&D_800EF2D0[j], FUNC_800B3960_UNK_F1, 0, &task->unk10);
+        }
+    }
+    if (arg0->unkC >= 13 && arg0->unkC < 17) {
+        D_800F02C0.unk2 += (arg0->unkC & 1) ? 0x40 : -0x40;
+    }
+    return ++arg0->unkC > 19 ? 2 : 0;
+}
 
 static s32 func_801A3CE8(D_801E1264_Node *arg0) {
     D_801E1264_Node *task;
