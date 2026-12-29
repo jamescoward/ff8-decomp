@@ -27,6 +27,21 @@
 #include "battle/bc_object12.h"
 #include "battle.h"
 #include "psxsdk/libetc.h"
+#include "effect/lib/step.h"
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1C];
+    /** 0x1C */ SVECTOR unk1C;
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 flags;
+    /** 0x28 */ u8 wait;
+    /** 0x29 */ u8 pc;
+    /** 0x2A */ u8 pad2A[0x78 - 0x2A];
+    /** 0x78 */ SVECTOR unk78;
+    /** 0x80 */ s16 unk80;
+    /** 0x82 */ s16 unk82;
+    /** 0x84 */ u8 pad84[0x90 - 0x84];
+} func_801B3E64_task;
 
 void func_801B6504(EffectEntity *entity);
 
@@ -1396,7 +1411,20 @@ void func_801B3E38(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_ED38", func_801B3E64);
+void func_801B3E64(EffectEntity *entity) {
+    func_801B3E64_task *task = (func_801B3E64_task *)entity;
+
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+    task->unk78.vy += task->unk82;
+    task->unk78.vx -= task->unk78.vx / 8;
+    task->unk78.vz -= task->unk78.vz / 8;
+    entity->pos.vx += task->unk78.vx / 16;
+    entity->pos.vy += task->unk78.vy / 16;
+    entity->pos.vz += task->unk78.vz / 16;
+}
 
 void func_801B3F48(EffectEntity *entity) {
 }
@@ -1508,7 +1536,12 @@ void func_801B5EF8(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_ED38", func_801B5F3C);
+void func_801B5F3C(EffectEntity *entity) {
+    if (func_801A0354(3) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801B5F88(void) {
 }

@@ -200,7 +200,17 @@ static void func_801ADEC0(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042", func_801ADEF4);
+void func_801ADEF4(EffectEntity *entity) {
+    s32 i;
+
+    if (entity->unk024 >= 125) {
+        for (i = 0; i < entity->animSet->anims[entity->unk02A].unk010; i++) {
+            func_800BFE1C(&entity->animSet->anims[entity->unk02A].parts[i]);
+        }
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801ADFD8(EffectEntity *entity) {
 }

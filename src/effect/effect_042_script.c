@@ -32,7 +32,20 @@ INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_script", func_801A8E7C);
 
 INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_script", func_801A9124);
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_script", func_801A9398);
+void func_801A9398(s16 slot) {
+    BattleEffectSlot *entry = &D_800EF2D0[slot];
+
+    s16 span = (s16)((u16)entry->unk03C - entry->unk036) * 3;
+
+    if (span > 0x4000) {
+        span = 0x4000;
+    } else if (span < 0x400) {
+        span = 0x400;
+    }
+    g_effectDrawList->unk21C = span;
+    g_effectDrawList->unk218 = span;
+    g_effectDrawList->unk214 = span;
+}
 
 void func_801A942C(EffectEntity *entity) {
     EffectDrawScript *script = (EffectDrawScript *)entity;

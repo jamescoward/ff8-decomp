@@ -34,6 +34,10 @@ void func_801A0634(EffectEntity *entity);
 #define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
 #define EFFECT_FRAME_ODD 0x1
 
+s32 func_8019E5C8(EffectEntity *entity);
+
+void func_8019E4F8(EffectEntity *entity, s16 arg1);
+
 s32 func_8019E52C(EffectEntity *entity);
 
 typedef struct {
@@ -1438,7 +1442,12 @@ INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019F734);
 
 INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019F780);
 
-INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019F7D0);
+void func_8019F7D0(func_8019E438_arg0 *arg0) {
+    if (func_8019E5C8(&arg0->entity) == 1) {
+        func_8019E4F8(&arg0->entity, 5);
+        arg0->entity.pc++;
+    }
+}
 
 void func_8019F81C(func_8019E438_arg0 *arg0) {
     func_8019E52C(&arg0->entity);
