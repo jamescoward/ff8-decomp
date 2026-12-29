@@ -405,7 +405,7 @@ s32 func_801AD084(EffectEntity *entity) {
     return result;
 }
 
-static s32 func_801AD0E4(func_801ACEF4_arg0 *arg0, func_800BB368_out *arg1, s32 arg2) {
+static void *func_801AD0E4(func_801ACEF4_arg0 *arg0, func_800BB368_out *arg1, void *arg2) {
     BattleEffectSlot *slot = &arg0->parts.unk30;
     MATRIX *mtx;
     struct EffectAttachment *attachment;
@@ -432,7 +432,7 @@ static s32 func_801AD0E4(func_801ACEF4_arg0 *arg0, func_800BB368_out *arg1, s32 
     work->unk20.unk24 = 0;
     work->unk20.unk20 = slot->unk07C;
     work->unk20.unk10 = D_801DEEC0;
-    arg2 = func_800BB1B4(attachment->mesh, &work->unk20, D_800FA5E8->ot, 4, arg2);
+    arg2 = (void *)func_800BB1B4(attachment->mesh, &work->unk20, D_800FA5E8->ot, 4, (s32)arg2);
     func_800BC420(attachment);
     func_800BBE48(slot);
     if (arg0->parts.unk13E != ONE) {
@@ -444,7 +444,7 @@ static s32 func_801AD0E4(func_801ACEF4_arg0 *arg0, func_800BB368_out *arg1, s32 
         slot->unk03E = centre.vz + (slot->unk03E - centre.vz) * arg0->parts.unk13E / ONE;
     }
     if (!(slot->flags & 0x20)) {
-        arg2 = func_800BC060(slot, &D_800FA5E8->ot[4104], 16, arg2);
+        arg2 = (void *)func_800BC060(slot, &D_800FA5E8->ot[4104], 16, (s32)arg2);
     }
     func_800B36B8(sizeof(func_801AD0E4_work));
     return arg2;
@@ -997,7 +997,30 @@ void func_801AEE0C(EffectEntity *entity) {
     entity->flags |= EFFECT_FLAG_UNK08;
 }
 
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801AEE60);
+void func_801AEE60(EffectEntity *entity) {
+    func_801ACEF4_arg0 *arg0;
+
+    if (entity->flags & EFFECT_FLAG_DONE) {
+        return;
+    }
+    arg0 = (func_801ACEF4_arg0 *)entity; // the match needs this after the early return
+    if (entity->flags & EFFECT_FLAG_UNK08) {
+        BattleEffectSlot *slot = &arg0->parts.unk30;
+        D_801E59BC_Struct *state = &D_801E59BC; // the match needs this address loaded before the calls
+
+        // The slot keeps its angles as separate fields, but RotMatrixYXZ takes them as one SVECTOR.
+        RotMatrixYXZ((SVECTOR *)&slot->unkC, &slot->mtx);
+        slot->mtx.t[0] = slot->pos.vx;
+        slot->mtx.t[1] = slot->pos.vy;
+        slot->mtx.t[2] = slot->pos.vz;
+        ScaleMatrix(&slot->mtx, &arg0->parts.unk114);
+        func_801AEBC0(state);
+    } else {
+        func_800BB368_out *table = D_801DF12C; // the match needs the table address loaded before the cursor
+
+        g_effectPrimCursor = func_801AD0E4(arg0, table, g_effectPrimCursor);
+    }
+}
 
 void func_801AEF20(EffectEntity *entity) {
     D_801DDFC8->unk20 = 0;
