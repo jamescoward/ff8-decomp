@@ -663,6 +663,11 @@ typedef struct {
 #define D_801C4980_COUNT 2
 #define D_801C4AC0_COUNT 16
 
+#define D_801A1820_COUNT 60
+#define D_801A1910_COUNT 20
+extern void (*D_801A1820[D_801A1820_COUNT])(void);
+extern u8 D_801A1910[D_801A1910_COUNT];
+
 extern u8 D_801A0000[];
 extern s32 D_801A177C[D_801A177C_COUNT];
 extern D_801A17A8_Struct D_801A17A8;
@@ -723,5 +728,7 @@ func_800B2A84_List *func_80190000(EffectAnimSet *arg0);
 void func_80195A8C(void);
 void func_80195BF4(void);
 void func_8019F0C8(void);
+
+#define FUNC_80195C70_COUNT 216
 
 #endif

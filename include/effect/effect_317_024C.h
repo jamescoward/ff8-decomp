@@ -3,7 +3,10 @@
 
 #include "common.h"
 #include "psxsdk/libgte.h"
+#include "effect.h"
+#include "effect/lib/pose.h"
 
 void func_801A024C(MATRIX *arg0, MATRIX *arg1);
+void func_801A0474(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2);
 
 #endif /* EFFECT_EFFECT_317_024C_H */
