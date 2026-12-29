@@ -197,12 +197,15 @@ extern s16 D_801DDF88[];
 extern s16 D_801DDFA8[];
 extern func_800BB368_out D_801DF12C[];
 extern D_801E59BC_Struct D_801E59BC;
+extern SVECTOR D_801E3A7C[];
+extern EffectRenderPart D_801E3A4C;
 extern D_801DDFC8_Struct *D_801DDFC8;
 extern u8 D_801AFEBC[];
 extern u8 D_801AFFA8[];
 extern u8 D_801E5A40[];
 extern u8 D_801EA434[];
 
+void func_801AE4C4(D_801E59BC_Struct *arg0, SVECTOR *arg1, EffectRenderPart *arg2, BattleEffectSlot *arg3);
 void func_801AF000(EffectEntity *entity);
 void func_801AF150(EffectEntity *entity);
 void func_801AF1E0(EffectEntity *entity);
@@ -940,7 +943,12 @@ void func_801AEBC0(D_801E59BC_Struct *arg0) {
     func_800BC420(attachment);
 }
 
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801AEE0C);
+void func_801AEE0C(EffectEntity *entity) {
+    func_801ACEF4_arg0 *arg0 = (func_801ACEF4_arg0 *)entity;
+
+    func_801AE4C4(&D_801E59BC, D_801E3A7C, &D_801E3A4C, &arg0->parts.unk30);
+    entity->flags |= EFFECT_FLAG_UNK08;
+}
 
 INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801AEE60);
 
