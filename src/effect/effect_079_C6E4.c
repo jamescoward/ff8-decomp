@@ -22,6 +22,15 @@
 #include "effect/lib/func_801A745C.h"
 #include "effect/lib/rotz.h"
 
+typedef struct {
+    /** 0x0 */ u8 unk0;
+    /** 0x1 */ u8 unk1;
+    /** 0x2 */ u8 unk2;
+    /** 0x3 */ u8 unk3;
+    /** 0x4 */ u8 unk4;
+    /** 0x5 */ u8 unk5[1][2];
+} func_801AF4D4_record;
+
 /**
  * The 0x2C0-byte task that func_801AD5F8 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
  * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
@@ -960,7 +969,37 @@ static s32 func_801AEBA8(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801AEC48);
+void func_801AEC48(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
+    CVECTOR colour = D_800E3D10;
+
+    if (arg1 == 0) {
+        arg0->unk028.cv = D_800E3D10;
+        arg0->unk028.cv.cd = 0;
+        arg0->unk7 = 0;
+        return;
+    }
+    switch (arg2) {
+    case 0:
+        break;
+    case 3:
+        arg0->unk028.cv.cd = 2;
+        arg0->unk7 = 255 - arg1 * 255 / 0x1000;
+        arg0->unk7 /= 4;
+        break;
+    case 1:
+        arg0->unk028.cv.cd = 2;
+        colour.r >>= 1;
+        colour.g >>= 1;
+        colour.b >>= 1;
+        break;
+    case 2:
+        arg0->unk028.cv.cd = 2;
+        break;
+    }
+    arg0->unk028.cv.r = colour.r - (colour.r * arg1) / 0x1000;
+    arg0->unk028.cv.g = colour.g - (colour.g * arg1) / 0x1000;
+    arg0->unk028.cv.b = colour.b - (colour.b * arg1) / 0x1000;
+}
 
 void func_801AEDBC(s16 arg0, s16 arg1) {
     BattleEffectSlot *slot = D_800EF2D0;
@@ -1072,7 +1111,40 @@ static void func_801AF4BC(EffectEntity *entity, EffectEntityUnk110 *arg1, u16 ar
     entity->unk132 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801AF4D4);
+void func_801AF4D4(BattleEffectSlot *arg0, u16 arg1, u16 arg2) {
+    RECT rect;
+    D_800F05F0_Entry *entry = (D_800F05F0_Entry *)arg0->unk084;
+    func_801AF4D4_record *record;
+    u8 *offsets;
+    u8 *pair;
+    s32 page;
+    s32 x;
+    s32 y;
+    s32 i;
+
+    offsets = entry->unk30;
+    if (offsets != NULL && offsets[arg1] != 0) {
+        record = (func_801AF4D4_record *)(offsets + offsets[arg1]);
+        pair = record->unk5[arg2];
+        page = record->unk0;
+        for (i = 0; i < 12; i++) {
+            if ((entry->unk2 >> i) & 1) {
+                page--;
+                if (page == -1) {
+                    page = i;
+                    break;
+                }
+            }
+        }
+        x = 832 - page / 2 * 64;
+        y = (page & 1) * 128;
+        rect.x = pair[0] + x;
+        rect.y = pair[1] + y + 256;
+        rect.w = record->unk3;
+        rect.h = record->unk4;
+        func_800BB140(&rect, record->unk1 + x, record->unk2 + y + 256);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801AF5E4);
 
@@ -1376,7 +1448,11 @@ static void func_801B2774(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B27AC);
+void func_801B27AC(EffectEntity *entity) {
+    if (func_801A0298(2) != 0) {
+        entity->pc++;
+    }
+}
 
 void func_801B27F0(EffectEntity *entity) {
     if (func_801A0360(2) != 0) {
@@ -1398,7 +1474,7 @@ void func_801B28F0(void) {
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B28F8);
 
-void func_801B29D4(void) {
+void func_801B29D4(EffectEntity *entity) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B29DC);
@@ -1457,7 +1533,16 @@ static void func_801B2DBC(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B2DD0);
+void func_801B2DD0(EffectEntity *entity) {
+    if (entity->wait == 0) {
+        g_effectEmitterBank = (EffectEmitter *)D_801DE15C;
+        D_801DE15C += EFFECT_EMITTER_BANK_BYTES;
+        g_effectParticleBank = (EffectParticle *)D_801DE15C;
+        D_801DE15C += EFFECT_PARTICLE_BANK_BYTES;
+        effectBanksClear();
+        entity->pc++;
+    }
+}
 
 static void func_801B2E40(EffectEntity *entity) {
     entity->unk063 = 1;

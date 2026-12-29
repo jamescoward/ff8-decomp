@@ -2,6 +2,7 @@
 #define EFFECT_EFFECT_045_H
 
 #include "effect.h"
+#include "common.h"
 
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
@@ -37,5 +38,7 @@ void func_801A05E8(s16 arg0);
 void func_801A0658(s16 arg0);
 void func_801A06C4(s16 arg0);
 void func_801A0734(s16 arg0);
+
+void func_801A026C(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_045_H */

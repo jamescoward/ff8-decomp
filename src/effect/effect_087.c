@@ -7,6 +7,8 @@
 #include "effect/effect_087_DB98.h"
 #include "effect/effect_087.h"
 #include "character.h"
+#include "effect.h"
+#include "effect/effect_087_ED38.h"
 
 INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087", func_801A0000);
 
@@ -20,7 +22,18 @@ s32 func_801A028C(s16 arg0) {
     return changed;
 }
 
-INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087", func_801A02D0);
+void func_801A02D0(EffectEntity *entity) {
+    D_801B6958->unk46++;
+    if (D_801B6958->unk40 != D_801B6958->unk42) {
+        D_801B6958->unk40 = D_801B6958->unk42;
+        D_801B6958->unk46 = 0;
+        func_801B606C(entity);
+    }
+    if (D_801B6958->unk42 != D_801B6958->unk44) {
+        D_801B6958->unk42 = D_801B6958->unk44;
+        func_801B6064(entity);
+    }
+}
 
 s32 func_801A0354(s16 arg0) {
     return D_801B6958->unk40 >= arg0;

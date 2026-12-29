@@ -973,7 +973,37 @@ static s32 func_801B0914(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B09B4);
+void func_801B09B4(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
+    CVECTOR colour = D_800E3D10;
+
+    if (arg1 == 0) {
+        arg0->unk028.cv = D_800E3D10;
+        arg0->unk028.cv.cd = 0;
+        arg0->unk7 = 0;
+        return;
+    }
+    switch (arg2) {
+    case 0:
+        break;
+    case 3:
+        arg0->unk028.cv.cd = 2;
+        arg0->unk7 = 255 - arg1 * 255 / 0x1000;
+        arg0->unk7 /= 4;
+        break;
+    case 1:
+        arg0->unk028.cv.cd = 2;
+        colour.r >>= 1;
+        colour.g >>= 1;
+        colour.b >>= 1;
+        break;
+    case 2:
+        arg0->unk028.cv.cd = 2;
+        break;
+    }
+    arg0->unk028.cv.r = colour.r - (colour.r * arg1) / 0x1000;
+    arg0->unk028.cv.g = colour.g - (colour.g * arg1) / 0x1000;
+    arg0->unk028.cv.b = colour.b - (colour.b * arg1) / 0x1000;
+}
 
 void func_801B0B28(s16 arg0, s16 arg1) {
     BattleEffectSlot *slot = D_800EF2D0;
@@ -1398,7 +1428,7 @@ void func_801B30E8(void) {
 
 INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B30F0);
 
-void func_801B31CC(void) {
+void func_801B31CC(EffectEntity *entity) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B31D4);

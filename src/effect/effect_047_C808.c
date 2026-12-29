@@ -1022,7 +1022,7 @@ void func_801AF3F4(void) {
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AF3FC);
 
-void func_801AF4C0(void) {
+void func_801AF4C0(EffectEntity *entity) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AF4C8);

@@ -28,4 +28,6 @@ extern SVECTOR D_801D3F74[];
 
 extern func_800B2A84_List D_801D6FC4;
 
+extern func_800B2A84_List D_801D3A64;
+
 #endif /* EFFECT_EFFECT_009_789C_H */

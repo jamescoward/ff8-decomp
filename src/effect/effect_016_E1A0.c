@@ -241,7 +241,7 @@ s32 func_801AEA04(EffectEntity *entity) {
     return 0;
 }
 
-void func_801AEAC4(void) {
+void func_801AEAC4(EffectEntity *entity) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AEACC);

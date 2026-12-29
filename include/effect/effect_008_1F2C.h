@@ -3,6 +3,8 @@
 
 #include "common.h"
 #include "effect.h"
+#include "effect/lib/emit.h"
+#include "effect/lib/func_801A29E8.h"
 
 extern s32 D_801E26FC;
 
@@ -22,5 +24,7 @@ typedef struct {
 } func_801A548C_arg0;
 
 void func_801A548C(func_801A548C_arg0 *arg0);
+
+EffectTri *func_801A5260(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 
 #endif /* EFFECT_EFFECT_008_1F2C_H */

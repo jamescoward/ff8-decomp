@@ -6,6 +6,7 @@
 #include "psxsdk/inline_c.h"
 #include "character.h"
 #include "effect/effect_045.h"
+#include "effect/effect_045_6820.h"
 
 INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A0000);
 
@@ -19,7 +20,18 @@ s32 func_801A0228(s16 arg0) {
     return changed;
 }
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A026C);
+void func_801A026C(EffectEntity *entity) {
+    D_801A7B80->unk46++;
+    if (D_801A7B80->unk40 != D_801A7B80->unk42) {
+        D_801A7B80->unk40 = D_801A7B80->unk42;
+        D_801A7B80->unk46 = 0;
+        func_801A7454(entity);
+    }
+    if (D_801A7B80->unk42 != D_801A7B80->unk44) {
+        D_801A7B80->unk42 = D_801A7B80->unk44;
+        func_801A744C(entity);
+    }
+}
 
 s32 func_801A02F0(s16 arg0) {
     return D_801A7B80->unk40 >= arg0;

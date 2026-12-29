@@ -14,6 +14,10 @@
 #include "effect/lib/func_801A745C.h"
 #include "effect/lib/rotz.h"
 
+s32 func_801A995C(EffectEntity *entity);
+
+static void func_801A7F24(EffectEntity *entity);
+
 /**
  * The 0x3E4-byte task that func_801A789C spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
  * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
@@ -348,7 +352,11 @@ static void func_801A9720(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_789C", func_801A9758);
+void func_801A9758(EffectEntity *entity) {
+    if (func_801A0260(2) != 0) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_789C", func_801A979C);
 
@@ -393,7 +401,11 @@ void func_801A9A38(void) {
 
 INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_789C", func_801A9A40);
 
-INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_789C", func_801A9B44);
+void func_801A9B44(EffectEntity *entity) {
+    func_801A7F24(entity);
+    effectSpawnTask(&D_801D3A64, func_801A995C, 0x48, entity);
+    entity->pc++;
+}
 
 void func_801A9B98(EffectEntity *entity) {
     if (D_801AA238->unk48 == 1) {

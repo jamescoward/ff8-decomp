@@ -15,6 +15,13 @@
 #include "battle/bc_object11.h"
 
 typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+} D_801B3C68_Entry;
+
+extern D_801B3C68_Entry D_801B3C68[];
+
+typedef struct {
     /** 0x00 */ s32 words[4];
     /** 0x10 */ s16 unk10;
 } func_80194424_rot;
@@ -651,7 +658,17 @@ void func_801944D0(s32 arg0, s32 arg1) {
     D_800E3D70.vz = D_800E3D78.vz + ((dx * sine + dz * cosine) >> 12);
 }
 
-INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80194604);
+static void func_80194604(BattleEffectSlot *arg0, SVECTOR *arg1, SVECTOR *arg2) {
+    MATRIX m;
+    EffectJoint *joints = arg0->unk060.mesh->skeleton->joints;
+
+    CompMatrix(&arg0->mtx, &joints[arg1->pad].mtx, &m);
+    gte_SetRotMatrix(&m);
+    gte_SetTransMatrix(&m);
+    gte_ldv0(arg1);
+    gte_rt();
+    gte_stsv(arg2);
+}
 
 void func_801946D0(BattleEffectSlot *arg0) {
     s32 slot = arg0 - D_800EF2D0;
@@ -686,7 +703,25 @@ INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_8019535C);
 
 INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_801955A8);
 
-INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_801955B0);
+static void func_801955B0(s32 arg0, s16 arg1, MATRIX *arg2) {
+    D_801B3C68_Entry *entry;
+    s32 *word = (s32 *)arg2;
+    s32 x;
+    s32 y;
+    s32 i;
+
+    for (i = 5; i != 0; i--) {
+        *word++ = 0;
+    }
+    entry = &D_801B3C68[arg0 & 0xFFF];
+    x = entry->unk2 * arg1;
+    y = (entry->unk0 * arg1) >> 12;
+    x >>= 12;
+    arg2->m[0][0] = arg1;
+    arg2->m[2][2] = arg2->m[1][1] = x;
+    arg2->m[2][1] = -y;
+    arg2->m[1][2] = y;
+}
 
 INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80195624);
 

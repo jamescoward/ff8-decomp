@@ -428,7 +428,7 @@ void func_801AEDE0(void) {
 
 INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AEDE8);
 
-void func_801AEEB4(void) {
+void func_801AEEB4(EffectEntity *entity) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AEEBC);
@@ -483,7 +483,16 @@ static void func_801AF1C4(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AF1D8);
+void func_801AF1D8(EffectEntity *entity) {
+    if (entity->wait == 0) {
+        g_effectEmitterBank = (EffectEmitter *)D_801D8710;
+        D_801D8710 += EFFECT_EMITTER_BANK_BYTES;
+        g_effectParticleBank = (EffectParticle *)D_801D8710;
+        D_801D8710 += EFFECT_PARTICLE_BANK_BYTES;
+        effectBanksClear();
+        entity->pc++;
+    }
+}
 
 static void func_801AF248(EffectEntity *entity) {
     entity->unk063 = 1;

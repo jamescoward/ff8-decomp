@@ -5,8 +5,80 @@
 #include "common.h"
 #include "effect/effect_345_BA54.h"
 #include "character.h"
+#include "effect.h"
+#include "effect/lib/entity.h"
+#include "effect/lib/tables.h"
+#include "effect/effect_345_C564.h"
+#include "effect/effect_345_1EF4.h"
+#include "effect/effect_345.h"
 
-INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345", func_801A0000);
+extern u8 D_801E3624[];
+
+extern u8 D_801DFF64[];
+
+extern u8 D_801DFAF4[];
+
+extern u8 D_801DEF84[];
+
+extern func_800B2A84_List D_801DEF74;
+
+extern u8 D_801DEEA4[];
+
+extern u8 D_801DE3E4[];
+
+extern u8 D_801DE134[];
+
+extern u8 D_801DE044[];
+
+extern s32 D_801DDFC8;
+
+extern u8 D_801B0138[];
+
+void *func_801A0000(EffectAnimSet *animSet) {
+    u8 *bank0;
+    EffectEntity *entity;
+    u8 *bank1;
+    u8 *frames;
+
+    D_801DDFC4 = 0;
+    D_801DDFC8 = 0;
+    func_800B2A00(&D_801DEF74, D_801DEEA4, 0x64, 2);
+    entity = effectSpawnTask(&D_801DEF74, func_801AFB30, 0x64, NULL);
+    entity->animSet = animSet;
+    entity->unk02C = animSet->anims[entity->unk02A].unk000;
+    entity->unk02D =
+        entity->animSet->anims[entity->unk02A].parts[entity->unk02B].half[0].unk0;
+    entity->pc = 0;
+    entity->unk05A = animSet->anims->unk010;
+    entity->unk058 = animSet->anims->unk011;
+    entity->unk02F = entity->unk05A - 1;
+    if (entity->unk02F < entity->unk058) {
+        entity->unk02F = entity->unk058;
+    }
+    if (!(animSet->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
+        func_800C3BE0(D_801B0138);
+        func_800BB084(D_801B1118);
+    }
+    D_801DDFD4 = D_801B1118;
+    bank0 = D_801B1118;
+    D_801DEE8C = bank0;
+    bank1 = bank0 + 0xE000;
+    D_801DEE94 = (s32)(bank0 + 0xE000);
+    D_801DDFD4 = bank0 + 0xE000;
+    frames = bank1;
+    D_801DEE90 = frames;
+    frames += 0xE000;
+    D_801DDFD4 = frames;
+    D_801DEE98 = (s32)frames;
+    func_800B2A00(&D_801DF0E4, D_801DEF84, 0x58, 4);
+    func_800B2A00(&D_801DE124, D_801DE044, 0x48, 3);
+    func_800B2A00(&g_effectChildPool, D_801DE3E4, 0x2A4, 4);
+    func_800B2A00(&D_801DFF54, D_801DFAF4, 0x70, 0xA);
+    func_800B2A00(&D_801E3614, D_801DFF64, 0x118, 0x32);
+    func_800B2A00(&D_801DE3B4, D_801DE134, 0x40, 0xA);
+    func_800B2A00(&D_801E39E4, D_801E3624, 0x140, 3);
+    return &D_801DEF74;
+}
 
 s32 func_801A0260(s16 arg0) {
     s32 changed = 0;
@@ -18,7 +90,18 @@ s32 func_801A0260(s16 arg0) {
     return changed;
 }
 
-INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345", func_801A02A4);
+void func_801A02A4(EffectEntity *entity) {
+    D_801AFE80->unk46++;
+    if (D_801AFE80->unk40 != D_801AFE80->unk42) {
+        D_801AFE80->unk40 = D_801AFE80->unk42;
+        D_801AFE80->unk46 = 0;
+        func_801AF708(entity);
+    }
+    if (D_801AFE80->unk42 != D_801AFE80->unk44) {
+        D_801AFE80->unk42 = D_801AFE80->unk44;
+        func_801AF700(entity);
+    }
+}
 
 s32 func_801A0328(s16 arg0) {
     return D_801AFE80->unk40 >= arg0;

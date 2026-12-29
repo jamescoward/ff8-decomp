@@ -19,13 +19,13 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
     /** 0x48 */ s16 unk48;
-    /** 0x4A */ u8 pad4A[0x4C - 0x4A];
+    /** 0x4A */ s16 unk4A;
     /** 0x4C */ s16 unk4C;
 } D_801AF71C_Struct;
 
 extern D_801AF71C_Struct *D_801AF71C;
 
-void func_801AEEB4(void);
+void func_801AEEB4(EffectEntity *entity);
 
 extern func_800B2A84_List D_801D92E0;
 
@@ -45,5 +45,9 @@ typedef struct {
 extern SVECTOR D_801D92F0[];
 
 extern func_800B2A84_List D_801DB6E0;
+
+extern u8 *D_801D8710;
+
+void func_801AEEBC(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_060_D420_H */

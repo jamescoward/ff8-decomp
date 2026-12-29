@@ -5,6 +5,9 @@
 #include "common.h"
 #include "effect/effect_079_B544.h"
 #include "character.h"
+#include "effect.h"
+#include "effect/effect_079_C6E4.h"
+#include "effect/effect_079.h"
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079", func_801A0000);
 
@@ -18,7 +21,18 @@ s32 func_801A0298(s16 arg0) {
     return changed;
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079", func_801A02DC);
+void func_801A02DC(EffectEntity *entity) {
+    D_801B34CC->unk46++;
+    if (D_801B34CC->unk40 != D_801B34CC->unk42) {
+        D_801B34CC->unk40 = D_801B34CC->unk42;
+        D_801B34CC->unk46 = 0;
+        func_801B29DC(entity);
+    }
+    if (D_801B34CC->unk42 != D_801B34CC->unk44) {
+        D_801B34CC->unk42 = D_801B34CC->unk44;
+        func_801B29D4(entity);
+    }
+}
 
 s32 func_801A0360(s16 arg0) {
     return D_801B34CC->unk40 >= arg0;

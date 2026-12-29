@@ -2,6 +2,7 @@
 #define EFFECT_EFFECT_086_H
 
 #include "common.h"
+#include "effect.h"
 
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
@@ -14,7 +15,7 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
     /** 0x48 */ s16 unk48;
-    /** 0x4A */ u8 pad4A[0x4C - 0x4A];
+    /** 0x4A */ s16 unk4A;
     /** 0x4C */ s16 unk4C;
 } D_801ADEFC_Struct;
 
@@ -25,5 +26,7 @@ s32 func_801A027C(s16 arg0);
 s32 func_801A0344(s16 arg0);
 
 s32 func_801A0364(s16 arg0);
+
+void func_801A02C0(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_086_H */

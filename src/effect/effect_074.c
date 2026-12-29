@@ -5,8 +5,80 @@
 #include "common.h"
 #include "effect/effect_074_BA54.h"
 #include "character.h"
+#include "effect.h"
+#include "effect/lib/entity.h"
+#include "effect/lib/tables.h"
+#include "effect/effect_074_C564.h"
+#include "effect/effect_074_1EF4.h"
+#include "effect/effect_074.h"
 
-INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074", func_801A0000);
+extern u8 D_801E43C0[];
+
+extern u8 D_801E0D00[];
+
+extern u8 D_801E0890[];
+
+extern u8 D_801DFD20[];
+
+extern func_800B2A84_List D_801DFD10;
+
+extern u8 D_801DFC40[];
+
+extern u8 D_801DF180[];
+
+extern u8 D_801DEED0[];
+
+extern u8 D_801DEDE0[];
+
+extern s32 D_801DED64;
+
+extern u8 D_801B0188[];
+
+void *func_801A0000(EffectAnimSet *animSet) {
+    u8 *bank0;
+    EffectEntity *entity;
+    u8 *bank1;
+    u8 *frames;
+
+    D_801DED60 = 0;
+    D_801DED64 = 0;
+    func_800B2A00(&D_801DFD10, D_801DFC40, 0x64, 2);
+    entity = effectSpawnTask(&D_801DFD10, func_801AFB84, 0x64, NULL);
+    entity->animSet = animSet;
+    entity->unk02C = animSet->anims[entity->unk02A].unk000;
+    entity->unk02D =
+        entity->animSet->anims[entity->unk02A].parts[entity->unk02B].half[0].unk0;
+    entity->pc = 0;
+    entity->unk05A = animSet->anims->unk010;
+    entity->unk058 = animSet->anims->unk011;
+    entity->unk02F = entity->unk05A - 1;
+    if (entity->unk02F < entity->unk058) {
+        entity->unk02F = entity->unk058;
+    }
+    if (!(animSet->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
+        func_800C3BE0(D_801B0188);
+        func_800BB084(D_801B0340);
+    }
+    D_801DED70 = D_801B0340;
+    bank0 = D_801B0340;
+    D_801DFC28 = bank0;
+    bank1 = bank0 + 0xE000;
+    D_801DFC30 = (s32)(bank0 + 0xE000);
+    D_801DED70 = bank0 + 0xE000;
+    frames = bank1;
+    D_801DFC2C = frames;
+    frames += 0xE000;
+    D_801DED70 = frames;
+    D_801DFC34 = (s32)frames;
+    func_800B2A00(&D_801DFE80, D_801DFD20, 0x58, 4);
+    func_800B2A00(&D_801DEEC0, D_801DEDE0, 0x48, 3);
+    func_800B2A00(&g_effectChildPool, D_801DF180, 0x2A4, 4);
+    func_800B2A00(&D_801E0CF0, D_801E0890, 0x70, 0xA);
+    func_800B2A00(&D_801E43B0, D_801E0D00, 0x118, 0x32);
+    func_800B2A00(&D_801DF150, D_801DEED0, 0x40, 0xA);
+    func_800B2A00(&D_801E4780, D_801E43C0, 0x140, 3);
+    return &D_801DFD10;
+}
 
 s32 func_801A0260(s16 arg0) {
     s32 changed = 0;
