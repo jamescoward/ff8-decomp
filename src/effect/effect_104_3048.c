@@ -294,7 +294,29 @@ s32 func_801A34A0(func_801A34A0_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104_3048", func_801A3630);
+s32 func_801A3630(s32 arg0, s32 arg1, func_801A3630_node *arg2, SVECTOR *arg3, SVECTOR *arg4, s32 arg5, s32 arg6, s32 arg7) {
+    s32 i;
+
+    if (arg1 < arg0) {
+        // The nodes are copied word by word, last word first, because a struct copy doesn't match.
+        // The loop has to count down for the match too.
+        s32 *dst = (s32 *)&arg2[arg1 + 1];
+        s32 *src = (s32 *)&arg2[arg1];
+
+        for (i = arg1 * (sizeof(func_801A3630_node) / sizeof(s32)) - 1; i != -1; i--) {
+            dst--;
+            src--;
+            *dst = *src;
+        }
+        arg1++;
+    }
+    arg2->unk0 = *arg3;
+    arg2->unk8 = *arg4;
+    arg2->unk20 = arg5;
+    arg2->unk21 = arg6;
+    arg2->unk22 = arg7;
+    return arg1;
+}
 
 void *func_801A36F4(s32 *arg0, func_801A3630_node *arg1, s32 arg2, u32 *arg3, s32 arg4, void *arg5) {
     POLY_GT4 *prim = arg5;
