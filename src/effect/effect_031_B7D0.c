@@ -20,6 +20,8 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/particle.h"
 #include "effect/lib/packet.h"
+#include "effect/lib/bankclear.h"
+#include "effect/effect_031.h"
 
 /**
  * The 0x1B0-byte task that func_801AB7D0 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
@@ -129,7 +131,7 @@ static void func_801ACCCC(EffectEntity *entity);
 
 static void func_801ACCE0(EffectEntity *entity);
 
-void func_801ACCF4(EffectEntity *entity);
+static void func_801ACCF4(EffectEntity *entity);
 
 static void func_801ACD80(EffectEntity *entity);
 
@@ -568,7 +570,18 @@ static void func_801ACCE0(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_B7D0", func_801ACCF4);
+static void func_801ACCF4(EffectEntity *entity) {
+    if (entity->wait == 0) {
+        // both record banks are carved out of the same byte buffer
+        g_effectEmitterBank = (EffectEmitter *)D_801EB140;
+        D_801EB140 += EFFECT_EMITTER_BANK_BYTES;
+        g_effectParticleBank = (EffectParticle *)D_801EB140;
+        D_801EB140 += EFFECT_PARTICLE_BANK_BYTES;
+        effectBanksClear();
+        effectSpawnTask(&D_801EB3D0, func_801AA494, 0x40, entity);
+        entity->pc++;
+    }
+}
 
 static void func_801ACD80(EffectEntity *entity) {
     entity->unk063 = 1;
