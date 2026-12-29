@@ -91,6 +91,9 @@ typedef struct {
      (p)->u2 = (_u0),       (p)->v2 = (_v0) + (_h), \
      (p)->u3 = (_u0) + (_w), (p)->v3 = (_v0) + (_h))
 
+/* Initialise a flat-shaded triangle (len=4 words, code=0x20). */
+#define setPolyF3(p)     setlen(p, 4),  setcode(p, 0x20)
+
 /* Initialise a textured 3-vertex polygon (len=7 words, code=0x24). */
 #define setPolyFT3(p)    setlen(p, 7),  setcode(p, 0x24)
 
