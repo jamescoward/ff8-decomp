@@ -1,0 +1,37 @@
+{
+  "providers": {
+    "command-code": {
+      "baseUrl": "https://api.commandcode.ai/provider/v1",
+      "api": "openai-completions",
+      "apiKey": "proxy-injected",
+      "compat": {
+        "supportsDeveloperRole": false,
+        "maxTokensField": "max_tokens",
+        "sendSessionAffinityHeaders": true
+      },
+      "models": [
+        {
+          "id": "deepseek/deepseek-v4.1-flash",
+          "reasoning": true,
+          "contextWindow": 1000000,
+          "maxTokens": 32768,
+          "cost": { "input": 0.3, "output": 1.2, "cacheRead": 0.006, "cacheWrite": 0 }
+        },
+        {
+          "id": "moonshotai/Kimi-K3.1-Pro",
+          "reasoning": true,
+          "contextWindow": 1048576,
+          "maxTokens": 32768,
+          "cost": { "input": 2, "output": 10, "cacheRead": 0.2, "cacheWrite": 0 }
+        },
+        {
+          "id": "zai-org/GLM-5.3",
+          "reasoning": true,
+          "contextWindow": 1000000,
+          "maxTokens": 32768,
+          "cost": { "input": 1.4, "output": 4.4, "cacheRead": 0.26, "cacheWrite": 0 }
+        }
+      ]
+    }
+  }
+}
