@@ -6,6 +6,7 @@
 #include "effect/effect_300_10C8.h"
 #include "effect/lib/fill.h"
 #include "psxsdk/inline_c.h"
+#include "battle/bc_object12b.h"
 
 extern BattleSpriteAnim D_801A4928;
 
@@ -80,7 +81,18 @@ void *func_801A1BE0(func_801A1BE0_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     return func_801A15D8(arg0, arg1, arg2, arg3);
 }
 
-INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A1C5C);
+void func_801A1C5C(s32 arg0) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        BattleEffectSlot *slot = &D_800EF2D0[i];
+
+        if ((slot->flags & BATTLE_SLOT_FLAG_UNK02) &&
+            !(slot->unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK01 | BATTLE_SLOT_UNK8_FLAG_UNK02)) && slot != D_801DD104) {
+            func_800C2AB0(slot, arg0);
+        }
+    }
+}
 
 static s32 func_801A1CEC(func_801A1CEC_arg0 *arg0) {
     BattleSpritePrim *prim = func_800B3698(sizeof(BattleSpritePrim));
