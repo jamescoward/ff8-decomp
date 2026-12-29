@@ -1,0 +1,73 @@
+{
+ "asm/ovl/effect_177/nonmatchings/effect_177/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initialises a battle effect overlay by storing the animation set, first part count and slot, building a one-entry root pool with a 100-entry task pool and their callbacks, clearing two 300-entry arrays, calling func_800C3BE0 and func_800BB084 on the asset tables, and returning the root pool list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_177/nonmatchings/effect_177/func_801A0114": {
+  "attempts": 1,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_177/nonmatchings/effect_177/func_801A0318": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the three diagonal entries of the global matrix D_801A1418 to arg1, loads the GTE rotation and translation matrices from D_800F02C8, projects arg0 with rtps, then fills the matrix translation with the projected x minus 160, the projected y minus 108, and D_800FA500 plus arg2. It loads the matrix back as the rotation matrix and returns the matrix pointer, whose translation fields the caller in func_801A03D4 uses."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_177/nonmatchings/effect_177/func_801A0E70": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances a 1,000 Needles effect script's counter each frame, triggering a battle effect slot call at count 0, spawning a child task and copying its position at count 1, playing a sound at count 50, clearing something in the 1,000 Needles state at count 1, and returning 2 once the counter exceeds 55 (or immediately returning 0 during battle states 0x1/0x200)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ }
+}
