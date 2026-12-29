@@ -606,7 +606,12 @@ static s32 func_801ADB18(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801ADBB8);
+void func_801ADBB8(EffectEntity *entity) {
+    if (entity->unk024 >= 0) {
+        entity->pos.vx = 0x600;
+        entity->pc++;
+    }
+}
 
 void func_801ADBE0(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
