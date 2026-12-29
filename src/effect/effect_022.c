@@ -252,10 +252,27 @@ INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A6BC0);
 
 INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A6C48);
 
-void func_801A6CFC(void) {
+void func_801A6CFC(EffectEntity *arg0) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A6D04);
+s32 func_801A6D04(EffectEntity *arg0) {
+    EffectHandler handlers[3] = { func_801A6BC0, func_801A6C48, func_801A6CFC };
+
+    handlers[arg0->pc](arg0);
+    if (arg0->pos.vy > 0) {
+        arg0->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+    }
+    func_801A568C(arg0, arg0->unk030.vx);
+    arg0->unk024++;
+    if (arg0->flags & EFFECT_FLAG_STOP) {
+        if (arg0->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(arg0);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A6DD0);
 
