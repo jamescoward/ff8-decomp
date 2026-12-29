@@ -210,7 +210,17 @@ void func_801AD784(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801AD7E8);
 
-INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801AD8CC);
+void func_801AD8CC(EffectEntity *entity) {
+    func_801AD784_arg0 *arg0 = (func_801AD784_arg0 *)entity;
+
+    effectPoseInit(arg0->unk74, arg0->unk94, arg0->unk78);
+    D_801AF5F0->unk48 = 1;
+    arg0->unk50.vx = arg0->unk50.vy = arg0->unk50.vz = ONE;
+    arg0->unk30 = D_801D8754->unk0;
+    arg0->unk1C = D_801D8754->unk30;
+    func_801AD658(entity);
+    arg0->unk29++;
+}
 
 void func_801AD9A8(EffectEntity *entity) {
     if (func_801AD658(entity) == 0) {
