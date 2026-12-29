@@ -716,7 +716,21 @@ s32 func_801A32A4(func_801A32A4_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_105/nonmatchings/effect_105_18F0", func_801A33B8);
 
-INCLUDE_ASM("asm/ovl/effect_105/nonmatchings/effect_105_18F0", func_801A346C);
+void func_801A346C(BattleEffectSlot *arg0, CVECTOR *arg1, s32 arg2, s32 arg3) {
+    if (arg2 == arg3) {
+        arg0->unk028.cv.r = arg0->unk028.cv.g = arg0->unk028.cv.b = 0xFF;
+        return;
+    }
+    if (arg2 == arg3 + 1) {
+        arg0->unk028.cv.r = (arg1->r + 0xFF) >> 1;
+        arg0->unk028.cv.g = (arg1->g + 0xFF) >> 1;
+        arg0->unk028.cv.b = (arg1->b + 0xFF) >> 1;
+        return;
+    }
+    if (arg2 == arg3 + 2) {
+        arg0->unk028.cv = *arg1;
+    }
+}
 
 s32 func_801A34FC(func_801A34FC_arg0 *arg0) {
     func_801A18F0_arg2 req;
