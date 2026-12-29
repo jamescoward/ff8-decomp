@@ -714,7 +714,21 @@ s32 func_801A32A4(func_801A32A4_arg0 *arg0) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/effect_105/nonmatchings/effect_105_18F0", func_801A33B8);
+s32 func_801A33B8(func_801A32A4_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    s32 result;
+
+    func_800C96E4(&arg0->unk14, arg0->unk14.pad, -(arg0->unk14.pad >> 2));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = arg0->unk10;
+    prim->frame = arg0->unkC;
+    prim->flags = 0;
+    D_801EF4A4 = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801EF4A4);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unkC++;
+    result = arg0->unkC >= arg0->unkE ? 2 : 0;
+    return result;
+}
 
 void func_801A346C(BattleEffectSlot *arg0, CVECTOR *arg1, s32 arg2, s32 arg3) {
     if (arg2 == arg3) {
