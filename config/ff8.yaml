@@ -10244,7 +10244,9 @@ binaries:
     - [0x2118, c, effect_274_2118]
     - [0x28B8, c, lib/pose]
     - [0x32B4, c, effect_274_32B4]
-    - [0x8810, .rodata, effect_274_32B4]
+    - [0x35C4, c, lib/func_801A3EA4]
+    - [0x41D4, c, effect_274_41D4]
+    - [0x8810, .rodata, effect_274_41D4]
     - [0x8844, bin, effect_274]
   - [0x5E33C]
 - name: effect_275
