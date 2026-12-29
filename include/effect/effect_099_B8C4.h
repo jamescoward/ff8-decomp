@@ -5,6 +5,8 @@
 #include "effect.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object15.h"
+#include "effect/lib/pose.h"
+#include "psxsdk/libgte.h"
 
 void func_801A2A80(EffectEntity *entity);
 
@@ -43,5 +45,9 @@ extern BattleSpriteAnim D_801A41B0;
 extern func_800B2A84_List D_801D63E8;
 
 void func_801A2A88(EffectEntity *entity);
+
+void func_8019BA58(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2);
+
+extern SVECTOR D_801CEC48[];
 
 #endif /* EFFECT_EFFECT_099_B8C4_H */

@@ -3,6 +3,7 @@
  * @brief Angelo Reverse
  */
 #include "common.h"
+#include "effect/effect_094_C61C.h"
 #include "effect/lib/func_801A0370.h"
 
 void func_801AC61C(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
