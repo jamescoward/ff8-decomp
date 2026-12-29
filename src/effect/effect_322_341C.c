@@ -470,7 +470,7 @@ static s32 func_801A4460(func_801A4460_arg0 *arg0) {
                 task->unk10 = &D_800EF2D0[D_801A788C->anims->parts->half[0].unk0];
                 func_800C6DEC(task->unk10, task->unk14);
             }
-            func_801A0020((D_801A7918_Struct *)D_801A7914->unkCA4);
+            func_801A0020_322((D_801A7918_Struct *)D_801A7914->unkCA4);
         }
     }
     if (arg0->unkF != 0) {

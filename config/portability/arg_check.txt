@@ -115,5 +115,4 @@ DECL effect func_801A0020 src/effect/effect_308.c # false positive: the caller i
 DECL effect func_801A0020 src/effect/effect_310.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
 DECL effect func_801A0020 src/effect/effect_314.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
 DECL effect func_801A0020 src/effect/effect_318.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
-DECL effect func_801A0020 src/effect/effect_322.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
 DECL effect func_8019D140 src/effect/effect_201.c # the same: the leftover $a0 is returned, not an argument
