@@ -33,6 +33,7 @@ effectModelRandomY = 0x80191784; // type:func
 effectModelCentreY = 0x8019183C; // type:func
 effectModelCentre = 0x80191890; // type:func
 effectZeroWords = 0x801918FC; // type:func
+func_801A199C = 0x80193E0C; // type:func
 effectStepCounter = 0x80194A58; // type:func
 effectRandBetween = 0x80194C34; // type:func
 effectRandProduct = 0x80194CB8; // type:func
