@@ -469,7 +469,23 @@ static void func_801A3A60(SVECTOR *arg0, s32 arg1, s32 arg2, s32 arg3) {
     arg0->vz = (arg2 >> 2) - arg2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104_3048", func_801A3AE4);
+void func_801A3AE4(SVECTOR *arg0, MATRIX *arg1) {
+    func_801A320C_arg0 *node = func_800B2A84(&D_801ACEEC, func_801A320C);
+
+    if (node != NULL) {
+        effectFillWords((s32 *)&node->unkC, 0, (sizeof(func_801A320C_arg0) - sizeof(func_800B2A84_Node)) / sizeof(s32));
+        node->unk10.vx = arg0->vx;
+        node->unk10.vy = arg0->vy;
+        node->unk10.vz = arg0->vz;
+        node->unk18.vx = node->unk10.vx >> 4;
+        node->unk18.vy = node->unk10.vy >> 4;
+        node->unk18.vz = node->unk10.vz >> 4;
+        node->unk20.vx = node->unk10.vx >> 8;
+        node->unk20.vy = node->unk10.vy >> 8;
+        node->unk20.vz = node->unk10.vz >> 8;
+        node->unk28 = arg1;
+    }
+}
 
 s32 func_801A3BC4(func_801A3BC4_arg0 *arg0) {
     SVECTOR near;
