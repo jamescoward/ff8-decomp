@@ -36,6 +36,7 @@ extern BattleSpriteAnim D_801A9CA8;
 extern BattleSpriteAnim D_801A9E1C;
 extern BattleSpriteAnim D_801A9F90;
 extern BattleSpriteAnim D_801AA0D4;
+extern BattleSpriteAnim D_801AA234;
 extern EffectPointSet D_801AA6C0;
 extern EffectPointSet D_801AC818;
 extern EffectPointSet *D_801AD3A8[];

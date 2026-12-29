@@ -11,6 +11,7 @@
 #include "battle/bc_object13.h"
 #include "effect/lib/common.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/scatter.h"
 #include "effect/lib/step.h"
 #include "effect/lib/tint.h"
 #include "effect/effect_022_0D00.h"
@@ -551,7 +552,15 @@ s32 func_801A70A0(EffectEntity *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A7148);
+void func_801A7148(EffectEntity *arg0) {
+    EffectModel *model = arg0->unk014;
+
+    arg0->pos = model->unk078;
+    effectScatter(arg0, model->unk086 * 0x300 / 4096);
+    arg0->unk04C = &D_801AA234;
+    arg0->unk052 = 15;
+    arg0->pc++;
+}
 
 static void func_801A71DC(EffectEntity *entity) {
     if (effectStepCounter(entity) != 0) {
