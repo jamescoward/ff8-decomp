@@ -561,7 +561,52 @@ s32 func_801A3EC0(func_801A3EC0_arg0 *arg0) {
 INCLUDE_ASM("asm/ovl/effect_318/nonmatchings/effect_318_32F4", func_801A3EC0);
 #endif
 
-INCLUDE_ASM("asm/ovl/effect_318/nonmatchings/effect_318_32F4", func_801A467C);
+s32 func_801A467C(func_801A467C_arg0 *arg0) {
+    func_801A3EC0_arg0 *task;
+    s32 running;
+    s32 scales;
+    s32 sparks;
+    s32 unused[4]; // the original reserves this stack space
+
+    if (arg0->unk10 != 0) {
+        arg0->unk10 = 0;
+        D_801AB9AC = D_801ABA30->unk1DE0[0];
+    } else {
+        arg0->unk10 = 1;
+        D_801AB9AC = D_801ABA30->unk1DE0[1];
+    }
+    if (arg0->unkC == 1) {
+        if (arg0->unkE == 0) {
+            arg0->unkE = 1;
+            func_800B2A00(&D_801AB9DC, &D_801ABA30->unk0, sizeof(D_801ABA30->unk0), 1);
+            func_800B2A00(&D_801AB9CC, D_801ABA30->unk1304, sizeof(D_801ABA30->unk1304[0]), 5);
+            func_800B2A00(&D_801AB9BC, D_801ABA30->unk1390, sizeof(D_801ABA30->unk1390[0]), 32);
+        }
+        task = func_800B2A84(&D_801AB9DC, func_801A3EC0);
+        effectFillWords((s32 *)&task->unkC, 0, (sizeof(func_801A3EC0_arg0) - sizeof(func_800B2A84_Node)) / sizeof(s32));
+        task->unk58 = &D_800EF2D0[D_801AB9B4->anims->parts[0].half[0].unk0];
+        func_800C6DEC(task->unk58, &task->unk64);
+        task->unk1300 = task->unkB00;
+        effectPoseInit(&D_801AACDC, task->unkE4, sizeof(task->unkE4));
+        effectPoseInit(&D_801A60DC, task->unk1D0, sizeof(task->unk1D0));
+        effectPoseInit(&D_801A87F0, task->unk7B8, sizeof(task->unk7B8));
+        func_801A0020(&D_801ABA30->unk1990);
+    }
+    if (arg0->unkE != 0) {
+        running = func_800B2B68(&D_801AB9DC);
+        scales = func_800B2B68(&D_801AB9CC);
+        sparks = func_800B2B68(&D_801AB9BC);
+    }
+    if (arg0->unkE != 0) {
+        if (running == 0 && scales == 0 && sparks == 0) {
+            return 2;
+        }
+        arg0->unkC = 2;
+        return 0;
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 func_800B2A84_List *func_801A48BC(EffectAnimSet *arg0) {
     func_801A467C_arg0 *task;
