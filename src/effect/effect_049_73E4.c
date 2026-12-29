@@ -173,6 +173,8 @@ void func_801A8C2C(EffectEntity *entity);
 
 void func_801A8BB0(EffectEntity *entity);
 
+void func_801A8A88(EffectEntity *entity);
+
 void func_801A8B5C(EffectEntity *entity);
 
 void func_801A9248(EffectEntity *entity);
@@ -606,7 +608,12 @@ static void func_801A8B10(EffectEntity *entity) {
     func_800C2BD0(&D_800EF2D0[entity->unk02D], 6);
 }
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A8B5C);
+void func_801A8B5C(EffectEntity *entity) {
+    if (D_801A97AC->unk46 >= 28) {
+        func_801A8A88(entity);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A8BB0);
 
