@@ -5,8 +5,11 @@
 #include "common.h"
 #include "effect/effect_112_0D38.h"
 #include "battle/bc_object16.h"
+#include "psxsdk/inline_c.h"
 
 extern s32 D_801A6F9C[];
+extern s16 D_801ECD7C;
+extern s16 D_801ECD7E;
 
 // func_801A12AC reads offset 0x18 as a BattleSpriteAnim pointer, while func_801A1360 reads it as an SVECTOR.
 typedef struct {
@@ -25,6 +28,12 @@ typedef struct {
     /** 0x14 */ SVECTOR unk14;
     /** 0x1C */ SVECTOR unk1C;
 } func_801A14C4_arg0;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ SVECTOR unk8[1]; // unk4 of them
+} func_801A15AC_arg0;
 
 INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A0D38);
 
@@ -107,7 +116,22 @@ static s32 func_801A14C4(func_801A14C4_arg0 *arg0) {
     return ++arg0->unkC >= arg0->unkE ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A15AC);
+static void func_801A15AC(func_801A15AC_arg0 *arg0, SVECTOR *arg1, s16 arg2) {
+    SVECTOR *out = arg1;
+    SVECTOR *from = arg0->unk8;
+    s32 count = arg0->unk4;
+
+    // the match needs the countdown loop and the decrement before out++
+    do {
+        gte_ldv0(from);
+        gte_rt();
+        gte_stsv(out);
+        out->vz -= (rsin(rsin((((D_801ECD7C - out->vy) << 10) / D_801ECD7E) - 0x400) >> 2) + 0x1000) * arg2 >> 12;
+        from++;
+        count--;
+        out++;
+    } while (count != 0);
+}
 
 static s32 func_801A1698(func_801A1360_arg0 *arg0) {
     u8 *ptr = D_801ECDAC->unk1E88[0]; // the match needs the pointer computed before the branch
