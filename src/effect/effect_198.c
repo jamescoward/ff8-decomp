@@ -1272,7 +1272,18 @@ static func_801A34DC_prim *func_801A2E74(func_801A34DC_arg0 *arg0, u32 *arg1, s3
 
 INCLUDE_ASM("asm/ovl/effect_198/nonmatchings/effect_198", func_801A34DC);
 
-INCLUDE_ASM("asm/ovl/effect_198/nonmatchings/effect_198", func_801A3834);
+static u32 func_801A3834(BattleEffectSlot *arg0) {
+    s32 height;
+
+    height = arg0->unk026;
+    if (height > 0x1100) {
+        height = 0x1100;
+    }
+    if (height < 0x600) {
+        height = 0x600;
+    }
+    return height;
+}
 
 static void func_801A3864(MATRIX *arg0) {
     // The first eight elements are cleared as four packed words.

@@ -13,6 +13,10 @@
 #include "battle/bc_object13.h"
 #include "battle/bc_object15.h"
 
+extern void *D_801E96D8;
+
+extern func_800B2A84_List D_801E96C4;
+
 extern func_800B2A84_List D_801E7A84;
 
 extern EffectAnimSet *D_801E7A34;
@@ -69,6 +73,8 @@ typedef struct {
     /** 0x0E */ s16 unkE;
 } D_801E7A84_Node;
 
+static s32 func_801A423C(D_801E7A84_Node *arg0);
+
 extern u8 *D_801E96D4;
 
 typedef struct {
@@ -109,7 +115,18 @@ func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     return &D_801E7A84;
 }
 
-INCLUDE_ASM("asm/ovl/effect_197/nonmatchings/effect_197", func_801A0044);
+static u32 func_801A0044(BattleEffectSlot *arg0) {
+    s32 height;
+
+    height = arg0->unk026;
+    if (height > 0x1100) {
+        height = 0x1100;
+    }
+    if (height < 0x600) {
+        height = 0x600;
+    }
+    return height;
+}
 
 static void func_801A0074(MATRIX *arg0) {
     // The first eight elements are cleared as four packed words.
@@ -375,4 +392,25 @@ static s32 func_801A423C(D_801E7A84_Node *arg0) {
     return (arg0->unkE != 0) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_197/nonmatchings/effect_197", func_801A4294);
+static s32 func_801A4294(D_801E7A84_Node *arg0) {
+    D_801E7A84_Node *node;
+    s32 shotsRunning;
+    s32 running;
+
+    D_801E96D8 = (arg0->unkC & 1) ? D_801E96D4 + 0xC000 : D_801E96D4;
+    shotsRunning = func_800B2B68(&D_801E96C4);
+    running = func_800B2B68(&D_801E88A4);
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        D_801ECC38++;
+    }
+    if (running == 0 && (D_801E96DC & D_801E96DC_FLAG_2)) {
+        node = func_800B2A84(&D_801E7A84, func_801A423C);
+        node->unkC = 0;
+        node->unkE = 0;
+    }
+    arg0->unkC++;
+    if (running != 0 || shotsRunning != 0 || !(D_801E96DC & D_801E96DC_FLAG_2)) {
+        return 0;
+    }
+    return 2;
+}

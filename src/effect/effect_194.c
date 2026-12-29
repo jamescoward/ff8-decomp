@@ -15,6 +15,8 @@
 #include "battle/bc_object13.h"
 #include "battle/bc_object15.h"
 
+extern func_800B2A84_List D_801E73E8;
+
 extern func_800B2A84_List D_801E57A8;
 
 extern s32 D_801E5760;
@@ -58,6 +60,8 @@ typedef struct {
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
 } D_801E57A8_Node;
+
+static s32 func_801A53B0(D_801E57A8_Node *arg0);
 
 extern u8 *D_801E73F8;
 
@@ -1116,4 +1120,25 @@ static s32 func_801A53B0(D_801E57A8_Node *arg0) {
     return (arg0->unkE != 0) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A5408);
+static s32 func_801A5408(D_801E57A8_Node *arg0) {
+    D_801E57A8_Node *node;
+    s32 shotsRunning;
+    s32 running;
+
+    D_801E73FC = (arg0->unkC & 1) ? D_801E73F8 + 0xC000 : D_801E73F8;
+    shotsRunning = func_800B2B68(&D_801E73E8);
+    running = func_800B2B68(&D_801E65C8);
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        D_801EA31C++;
+    }
+    if (running == 0 && (D_801E7400 & D_801E7400_FLAG_2)) {
+        node = func_800B2A84(&D_801E57A8, func_801A53B0);
+        node->unkC = 0;
+        node->unkE = 0;
+    }
+    arg0->unkC++;
+    if (running != 0 || shotsRunning != 0 || !(D_801E7400 & D_801E7400_FLAG_2)) {
+        return 0;
+    }
+    return 2;
+}
