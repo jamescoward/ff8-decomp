@@ -105,5 +105,23 @@
   ],
   "status": "matched",
   "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_112/nonmatchings/effect_112_0D38/func_801A3248": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes the effect 112 state by calling func_800BB084 on D_801BB868, pointing D_801ECDAC at it, storing the animation set and selected battle slot, setting up a one-entry task pool for func_801A2EEC with its payload cleared, then scans the 208-entry vector array at D_801A5694 for minimum and maximum vy and stores the maximum and its range. Returns the task pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
  }
 }
