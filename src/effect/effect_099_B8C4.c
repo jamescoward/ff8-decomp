@@ -13,6 +13,7 @@
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_099_A720.h"
 #include "effect/effect_099_1DA4.h"
+#include "effect/effect_099_311C.h"
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
 #include "battle/bc_object16.h"
