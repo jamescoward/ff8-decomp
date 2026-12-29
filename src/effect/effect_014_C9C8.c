@@ -139,17 +139,13 @@ typedef struct {
 } func_801AD3A0_record;
 
 typedef struct {
-    /** 0x0 */ u8 pad0[0x4];
-    /** 0x4 */ SVECTOR *unk4;
-} D_801E59BC_unk44;
-
-typedef struct {
     /** 0x00 */ MATRIX unk0;
     /** 0x20 */ MATRIX unk20;
-    /** 0x40 */ u8 pad40[0x4];
-    /** 0x44 */ D_801E59BC_unk44 *unk44;
+    /** 0x40 */ SVECTOR *unk40;
+    /** 0x44 */ EffectRenderPart *unk44;
     /** 0x48 */ BattleEffectSlot *unk48;
-    /** 0x4C */ s32 *unk4C;
+    /** 0x4C */ void **unk4C;
+    /** 0x50 */ void **unk50;
 } D_801E59BC_Struct;
 
 typedef struct {
@@ -826,7 +822,24 @@ static s32 func_801AE424(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801AE4C4);
+void func_801AE4C4(D_801E59BC_Struct *arg0, SVECTOR *arg1, EffectRenderPart *arg2, BattleEffectSlot *arg3) {
+    effectZeroWords(arg0, sizeof(D_801E59BC_Struct));
+    arg0->unk4C = &g_effectPrimCursor;
+    arg0->unk50 = &g_effectPrimCursor;
+    arg0->unk40 = arg1;
+    arg0->unk44 = arg2;
+    arg0->unk48 = arg3;
+    arg2->unk018 = 320;
+    arg2->r = 128;
+    arg2->g = 128;
+    arg2->b = 128;
+    arg2->unk004 = arg1;
+    arg2->unk014 = 0;
+    arg2->unk016 = 0;
+    arg2->unk01A = 0;
+    arg2->unk020 = -1;
+    arg2->unk024 = 0;
+}
 
 void func_801AE564(EffectMesh *arg0, u32 *arg1, s32 arg2, D_801E59BC_Struct *arg3) {
     EffectJoint *joints;
@@ -851,9 +864,9 @@ void func_801AE564(EffectMesh *arg0, u32 *arg1, s32 arg2, D_801E59BC_Struct *arg
     s32 k;
 
     part = arg0->parts;
-    head = *arg3->unk4C;
+    head = (s32)*arg3->unk4C;
     joints = arg0->skeleton->joints;
-    verts = arg3->unk44->unk4;
+    verts = arg3->unk44->unk004;
     parts = *part;
     slot = arg3->unk48;
     part++;
@@ -952,7 +965,7 @@ void func_801AE564(EffectMesh *arg0, u32 *arg1, s32 arg2, D_801E59BC_Struct *arg
             head = (s32)poly;
         }
     }
-    *arg3->unk4C = head;
+    *arg3->unk4C = (void *)head;
     func_800B36B8(sizeof(func_801AE564_work));
 }
 
@@ -968,7 +981,7 @@ void func_801AEBC0(D_801E59BC_Struct *arg0) {
     gte_ldlv0(arg0->unk0.t);
     gte_rt();
     gte_stlvnl(arg0->unk20.t);
-    *arg0->unk4C = func_800BC060(slot, &D_800FA5E8->ot[4095], 16, *arg0->unk4C);
+    *arg0->unk4C = (void *)func_800BC060(slot, &D_800FA5E8->ot[4095], 16, (s32)*arg0->unk4C);
     func_801AE564(slot->unk060.mesh, D_800FA5E8->ot, 4, arg0);
     other = slot->unk078;
     if (other != NULL) {
