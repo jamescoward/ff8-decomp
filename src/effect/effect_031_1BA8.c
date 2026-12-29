@@ -109,10 +109,24 @@ void func_801A1D3C(EffectEntity *entity) {
     }
 }
 
-void func_801A1E68(void) {
+void func_801A1E68(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_1BA8", func_801A1E70);
+s32 func_801A1E70(EffectEntity *entity) {
+    EffectHandler handlers[2] = { func_801A1D3C, func_801A1E68 };
+
+    handlers[entity->pc](entity);
+    effectDrawSprite(entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801A1F10(EffectEntity *arg0, BattleSpriteAnim *arg1, s16 arg2, s16 arg3) {
     func_801A2484_task *task = (func_801A2484_task *)arg0;
