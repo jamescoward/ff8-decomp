@@ -7,5 +7,23 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_049/nonmatchings/effect_049_73E4/func_801A7A74": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Zeroes a 0x54-byte global struct, copies battle slot D_800EF2D0[entity->unk02D].pos into it, zeroes three s16 channels, and computes an angle from the x/z difference plus 0x800 masked to 0xFFF, stored at offset 0x4A. Called from func_801A9158 before it spawns a task and advances the entity's pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
  }
 }
