@@ -13,6 +13,7 @@
 #include "psxsdk/libgpu.h"
 #include "psxsdk/inline_c.h"
 #include "effect/lib/emit.h"
+#include "effect/gte_ldv3_block.h"
 
 #define FUNC_801A2620_XY(x, y) ((x) | ((y) << 16))
 
@@ -510,7 +511,6 @@ static EffectTri *func_801A40A4(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, E
 EffectTri *func_801A4448(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 static EffectTri *func_801A4AD4(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 
-#ifdef NON_MATCHING
 EffectTri *func_801A2A20(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
     func_801A29E8_entry *tri;
     EffectTri *prim;
@@ -527,7 +527,7 @@ EffectTri *func_801A2A20(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTr
     arg0->unk2C.word = cursor + 1;
     tri = arg0->unk2C.entry;
     for (i = 0; i < count; i++, tri++) {
-        gte_ldv3(&verts[tri->unk4], &verts[tri->unk6], &verts[tri->unk8]);
+        gte_ldv3_block(&verts[tri->unk4], &verts[tri->unk6], &verts[tri->unk8]);
         gte_rtpt();
         setlen(prim, 4);
         prim->rgb = tri->unk0;
@@ -587,9 +587,6 @@ EffectTri *func_801A2A20(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTr
     arg0->unk2C.entry = tri;
     return prim;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_1EF4", func_801A2A20);
-#endif
 
 static EffectTri *func_801A2D08(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
     func_801A29E8_entry *quad;
@@ -681,7 +678,6 @@ static EffectTri *func_801A2D08(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, E
     return (EffectTri *)prim;
 }
 
-#ifdef NON_MATCHING
 EffectTri *func_801A3048(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
     EffectEmitTexTri *tri;
     func_801A3048_prim *prim;
@@ -705,7 +701,7 @@ EffectTri *func_801A3048(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTr
     arg0->unk2C.word = cursor + 1;
     tri = arg0->unk2C.texTri;
     for (i = 0; i < count; i++, tri++) {
-        gte_ldv3(&verts[tri->idx0], &verts[tri->idx1], &verts[(u16)tri->idx2uv2]);
+        gte_ldv3_block(&verts[tri->idx0], &verts[tri->idx1], &verts[(u16)tri->idx2uv2]);
         gte_rtpt();
         setlen(prim, 7);
         prim->rgb = tri->colour;
@@ -814,9 +810,6 @@ EffectTri *func_801A3048(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTr
     arg0->unk2C.texTri = tri;
     return (EffectTri *)prim;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_1EF4", func_801A3048);
-#endif
 
 static EffectTri *func_801A3694(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
     EffectEmitTexQuad *quad;
@@ -972,7 +965,6 @@ static EffectTri *func_801A3694(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, E
     return (EffectTri *)prim;
 }
 
-#ifdef NON_MATCHING
 EffectTri *func_801A3D80(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
     func_801A3BB0_entry *tri;
     func_801A3D80_prim *prim;
@@ -989,7 +981,7 @@ EffectTri *func_801A3D80(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTr
     arg0->unk2C.word = cursor + 1;
     tri = arg0->unk2C.entry14;
     for (i = 0; i < count; i++, tri++) {
-        gte_ldv3(&verts[tri->unk4], &verts[tri->unk6], &verts[tri->unk8]);
+        gte_ldv3_block(&verts[tri->unk4], &verts[tri->unk6], &verts[tri->unk8]);
         gte_rtpt();
         setlen(prim, 6);
         prim->rgb0 = tri->unk0;
@@ -1052,9 +1044,6 @@ EffectTri *func_801A3D80(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTr
     arg0->unk2C.entry14 = tri;
     return (EffectTri *)prim;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_1EF4", func_801A3D80);
-#endif
 
 static EffectTri *func_801A40A4(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
     func_801A3ED4_entry *quad;
@@ -1153,7 +1142,6 @@ static EffectTri *func_801A40A4(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, E
     return (EffectTri *)prim;
 }
 
-#ifdef NON_MATCHING
 EffectTri *func_801A4448(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
     EffectEmitGouraudTexTri *tri;
     func_801A4448_prim *prim;
@@ -1177,7 +1165,7 @@ EffectTri *func_801A4448(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTr
     arg0->unk2C.word = cursor + 1;
     tri = arg0->unk2C.gouraudTexTri;
     for (i = 0; i < count; i++, tri++) {
-        gte_ldv3(&verts[tri->idx0], &verts[tri->idx1], &verts[(u16)tri->idx2uv2]);
+        gte_ldv3_block(&verts[tri->idx0], &verts[tri->idx1], &verts[(u16)tri->idx2uv2]);
         gte_rtpt();
         setlen(prim, 9);
         prim->rgb0 = tri->colour0;
@@ -1289,9 +1277,6 @@ EffectTri *func_801A4448(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTr
     arg0->unk2C.gouraudTexTri = tri;
     return (EffectTri *)prim;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_1EF4", func_801A4448);
-#endif
 
 static EffectTri *func_801A4AD4(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
     EffectEmitGouraudTexQuad *quad;
