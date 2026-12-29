@@ -12,6 +12,8 @@ extern func_800B2A84_List D_801DF11C;
 
 extern u8 D_801B1150[];
 
+extern s32 D_801B0060[];
+
 extern func_800B2A84_List D_801E3A1C;
 
 extern func_800B2A84_List D_801DE15C;
