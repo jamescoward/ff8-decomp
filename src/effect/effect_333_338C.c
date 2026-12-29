@@ -57,7 +57,10 @@ static void func_801A3DEC(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTO
 
 extern s32 D_801D42DC;
 
-extern u8 *D_801D42D0;
+#define D_801A624C_COUNT 2
+#define D_801A624C_SIZE 0x8000
+
+extern u8 (*D_801D42D0)[D_801A624C_SIZE];
 
 extern func_800B2A84_List D_801D42C0;
 
@@ -91,7 +94,7 @@ extern s32 D_801D3484;
 
 extern EffectAnimSet *D_801D3480;
 
-extern u8 D_801A624C[];
+extern u8 D_801A624C[D_801A624C_COUNT][D_801A624C_SIZE];
 
 extern u8 D_801A0430[];
 
@@ -915,4 +918,13 @@ static void func_801A5E4C(void) {
     func_800B36B8(sizeof(BattleSpritePrim));
 }
 
-INCLUDE_ASM("asm/ovl/effect_333/nonmatchings/effect_333_338C", func_801A61D0);
+s32 func_801A61D0(func_801A61D0_arg0 *arg0) {
+    s32 count;
+
+    // D_801D42D4 holds the address as a word.
+    D_801D42D4 = (s32)((arg0->unkC & 1) ? D_801D42D0[1] : D_801D42D0[0]);
+    count = func_800B2B68(&D_801D42C0);
+    func_801A5E4C();
+    arg0->unkC++;
+    return count == 0 ? 2 : 0;
+}

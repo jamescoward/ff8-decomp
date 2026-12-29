@@ -29,6 +29,42 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_016/nonmatchings/effect_016/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes two state values to zero, sets up a pool and spawns an effect entity from it, copies animation fields from the supplied anim set, uploads assets when the anim set is not marked loaded, assigns two memory bank pointers, and initializes several more pools with fixed stride and count values before returning the first pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016/func_801A026C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It increments the state field at 0x46. If the field at 0x40 differs from the field at 0x42, it copies 0x42 to 0x40, clears 0x46, and calls func_801AEACC with the entity. If 0x42 differs from 0x44, it copies 0x44 to 0x42 and calls func_801AEAC4 with the entity."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_016/nonmatchings/effect_016_1EBC/func_801A2260": {
   "attempts": 1,
   "best_diff": 0,
@@ -217,6 +253,24 @@
   "status": "skipped",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_016/nonmatchings/effect_016_E1A0/func_801AE5C8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Clears the effect's 0x54-byte state block, copies positions from battle effect slots selected by entity fields 0x2D and 0x2C into its unk8 and unk0 fields, then stores the angle between those positions, offset by 0x800 and masked to 12 bits, at unk4A. It is called during effect setup by func_801AEB44."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_016/nonmatchings/effect_016_E1A0/func_801AE8C8": {
   "attempts": 1,
   "best_diff": 0,
@@ -227,6 +281,42 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_016/nonmatchings/effect_016_E1A0/func_801AE90C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Checks whether the effect state's value at D_801AF214->unk40 has reached 1, and if so clears a 0x80-byte block at D_801AF218 through the battle sound sequence routine and advances the entity script's pc byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_E1A0/func_801AE960": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads the effect state's 16-bit counter at offset 0x46; once it is at least 40, sets its 16-bit flag at offset 0x48 to 1 and advances the effect entity's program counter byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_016/nonmatchings/effect_016_E1A0/func_801AE99C": {
   "attempts": 1,
   "best_diff": 0,
@@ -236,5 +326,59 @@
   ],
   "status": "matched",
   "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_E1A0/func_801AEACC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the state field at offset 0x40 equals 1, it starts a child script with the handler at 0x801AE24C, data at 0x801DABC4, and arguments 4 and 15, then spawns a task from the 0x801DAB94 pool with handler 0x801AE818 and size 0x8C, passing the entity through."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_E1A0/func_801AEB44": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801AE5C8 to reset the effect state, spawns a 0x48-byte task from the D_801D85A4 pool running func_801AEA04 with the entity as owner, then increments the entity's byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_E1A0/func_801AEF20": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Copies the 11-entry handler table to the stack, stages the current world matrix onto the effect scratchpad and sets the stack pointers, picks the next primitive cursor pair from the entity's frame parity, caches the animation slot anchors, and invokes the handler selected by the entity's pc. Then clears the particle and live totals, sums the running counts of five effect lists into the entity's count field, increments the frame and script counters, and if the stop flag is set either releases the wait and returns 2, or returns 0 while the wait is still pending."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
  }
 }

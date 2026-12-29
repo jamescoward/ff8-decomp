@@ -50,20 +50,6 @@ typedef struct {
     /** 0x14 */ u32 xy3;
 } func_801A227C_prim;
 
-typedef struct {
-    /** 0x00 */ u8 pad0[0x24];
-    /** 0x24 */ s16 unk24;
-    /** 0x26 */ u16 flags;
-    /** 0x28 */ u8 pad28[0x30 - 0x28];
-    /** 0x30 */ union {
-        EffectTintStep step;
-        u32 word;
-    } unk30;
-    /** 0x34 */ EffectTintStep *unk34;
-    /** 0x38 */ s16 unk38;
-    /** 0x3A */ s16 unk3A;
-} func_801A227C_arg0;
-
 static void func_801A2938(EffectEntity *entity);
 
 static void func_801A2918(EffectEntity *entity);

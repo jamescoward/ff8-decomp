@@ -48,6 +48,24 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_204/nonmatchings/effect_204/func_80198708": {
+  "attempts": 1,
+  "best_diff": 134,
+  "hint_rounds": [
+   {
+    "best_after": 134,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "skipped"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 1: The function is hand-written assembly that needs inline sequences outside the allowed SDK macros: the target loads SXY with `mtc2 $12,$13,$14` while `gte_ldsxy3` emits `$12,$14,$13`, reads MAC0 with `mfc2 $v0,$24` while `gte_stopz` uses `swc2` through memory, and stores the length with `ori $at` while `setPrimLen` uses `$v0`; these require an owner decision to allow a game GTE macro, and compiled C also does not reproduce the hand-written register allocation."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_204/nonmatchings/effect_204/func_8019BF04": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
