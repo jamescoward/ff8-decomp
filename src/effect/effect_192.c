@@ -5,6 +5,17 @@
 #include "common.h"
 #include "effect.h"
 #include "battle/bc_object9.h"
+#include "effect/effect_192.h"
+
+extern func_800B2A84_List D_801D6CE0;
+
+extern s32 D_801D6C98;
+
+extern EffectAnimSet *D_801D6C90;
+
+extern u8 D_801A4184[];
+
+void func_801A2894(void);
 
 typedef struct {
     /** 0x00 */ SVECTOR unk00;
@@ -44,7 +55,13 @@ typedef struct {
 
 static void func_801A0044(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
 
-INCLUDE_ASM("asm/ovl/effect_192/nonmatchings/effect_192", func_801A0000);
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    D_801D8930 = D_801A4184;
+    D_801D6C90 = arg0;
+    D_801D6C98 = arg0->slot;
+    func_801A2894();
+    return &D_801D6CE0;
+}
 
 static void func_801A0044(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3) {
     EffectSkeleton *skeleton = arg0->mesh->skeleton;
@@ -83,9 +100,25 @@ INCLUDE_ASM("asm/ovl/effect_192/nonmatchings/effect_192", func_801A01C8);
 
 INCLUDE_ASM("asm/ovl/effect_192/nonmatchings/effect_192", func_801A0278);
 
-INCLUDE_ASM("asm/ovl/effect_192/nonmatchings/effect_192", func_801A033C);
+static void func_801A033C(struct EffectAttachment *arg0, MATRIX *arg1) {
+    EffectSkeleton *skeleton = arg0->mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_192/nonmatchings/effect_192", func_801A03C4);
+    for (i = 0; i < skeleton->count; i++) {
+        arg1[i] = joints[i].mtx;
+    }
+}
+
+static void func_801A03C4(struct EffectAttachment *arg0, MATRIX *arg1) {
+    EffectSkeleton *skeleton = arg0->mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    s32 i;
+
+    for (i = 0; i < skeleton->count; i++) {
+        joints[i].mtx = arg1[i];
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_192/nonmatchings/effect_192", func_801A044C);
 

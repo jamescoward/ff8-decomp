@@ -2,6 +2,8 @@
 #include "effect/effect_063_38D8.h"
 #include "psxsdk/inline_c.h"
 
+POLY_F4 *func_801A3E48(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4);
+
 extern BattleEffectSlot *D_801AD574;
 
 void func_801A38D8(SVECTOR *arg0, SVECTOR *arg1) {
@@ -45,7 +47,22 @@ POLY_F4 *func_801A3E48(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
     return arg4 + 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_063/nonmatchings/effect_063_38D8", func_801A3F04);
+void func_801A3F04(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+    s32 end;
+    s32 last;
+
+    if (arg0 < arg4) {
+        D_801AD5BC = func_801A3E48(arg1, arg2, arg3, ((arg0 + 1) << 12) / arg4, D_801AD5BC);
+    } else {
+        end = arg5 + arg4;
+        if (arg0 < end) {
+            D_801AD5BC = func_801A3E48(arg1, arg2, arg3, ONE, D_801AD5BC);
+        } else {
+            last = end - 1;
+            D_801AD5BC = func_801A3E48(arg1, arg2, arg3, ONE - ((arg0 - last) << 12) / arg6, D_801AD5BC);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_063/nonmatchings/effect_063_38D8", func_801A3FD4);
 

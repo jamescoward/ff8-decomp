@@ -8,4 +8,6 @@ s32 func_801A0228(s16 arg0);
 
 s32 func_801A02F0(s16 arg0);
 
+void func_801A026C(EffectEntity *entity);
+
 #endif /* EFFECT_EFFECT_081_H */
