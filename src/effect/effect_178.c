@@ -9,6 +9,8 @@
 #include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
 
+extern MATRIX D_801A1498;
+
 extern u8 D_801A1308[];
 extern EffectAnimSet *D_801A14B8;
 extern s32 D_801A14BC;
@@ -38,7 +40,23 @@ INCLUDE_ASM("asm/ovl/effect_178/nonmatchings/effect_178", func_801A0000);
 
 INCLUDE_ASM("asm/ovl/effect_178/nonmatchings/effect_178", func_801A0114);
 
-INCLUDE_ASM("asm/ovl/effect_178/nonmatchings/effect_178", func_801A0318);
+static MATRIX *func_801A0318(SVECTOR *arg0, s16 arg1, s32 arg2) {
+    DVECTOR sxy;
+
+    D_801A1498.m[2][2] = arg1;
+    D_801A1498.m[1][1] = arg1;
+    D_801A1498.m[0][0] = arg1;
+    SetRotMatrix(&D_800F02C8);
+    SetTransMatrix(&D_800F02C8);
+    gte_ldv0(arg0);
+    gte_rtps();
+    gte_stsxy(&sxy);
+    D_801A1498.t[0] = sxy.vx - 160;
+    D_801A1498.t[1] = sxy.vy - 108;
+    D_801A1498.t[2] = D_800FA500 + arg2;
+    SetRotMatrix(&D_801A1498);
+    return &D_801A1498;
+}
 
 INCLUDE_ASM("asm/ovl/effect_178/nonmatchings/effect_178", func_801A03D4);
 
