@@ -121,7 +121,12 @@ void func_801A7A74(EffectEntity *entity);
 typedef struct {
     /** 0x00 */ u8 pad00[0x1C];
     /** 0x1C */ SVECTOR unk1C;
-    /** 0x24 */ u8 pad24[0x30 - 0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u8 pad26[0x29 - 0x26];
+    /** 0x29 */ u8 unk29;
+    /** 0x2A */ u8 pad2A[0x2C - 0x2A];
+    /** 0x2C */ u8 unk2C;
+    /** 0x2D */ u8 pad2D[0x30 - 0x2D];
     /** 0x30 */ MATRIX unk30;
     /** 0x50 */ VECTOR unk50;
     /** 0x60 */ SVECTOR unk60;
@@ -266,7 +271,23 @@ void func_801A76B8(EffectEntity *entity) {
     effectPoseWalk(task->unk94, func_801A66E0, (EffectDrawRequest *)&req);
 }
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A771C);
+void func_801A771C(EffectEntity *entity) {
+    func_801A76B8_arg0 *task = (func_801A76B8_arg0 *)entity;
+    BattleEffectSlot *slot;
+
+    if (task->unk24 >= 20) {
+        slot = &D_800EF2D0[task->unk2C];
+        effectPoseInit(task->unk74, task->unk94, task->unk78);
+        func_800B3960(slot, 0xF0, 0x1000, &task->unk1C);
+        task->unk50.vz = 0x1000;
+        task->unk50.vy = 0x1000;
+        task->unk50.vx = 0x1000;
+        task->unk88 = -0x80;
+        task->unk60.vy = slot->facing;
+        func_801A745C(task);
+        task->unk29++;
+    }
+}
 
 void func_801A77D8(EffectEntity *entity) {
     if (func_801A745C((func_801A76B8_arg0 *)entity) == 0) {
