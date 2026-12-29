@@ -7,6 +7,9 @@
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/libcd.h"
 #include "battle/bc_object10.h"
+#include "effect.h"
+#include "battle/bc_object9.h"
+#include "battle/bc_object14.h"
 
 extern func_800BB368_out *D_801978CC;
 
@@ -63,6 +66,18 @@ typedef struct {
 } D_80198C24_Node;
 
 INCLUDE_ASM("asm/ovl/effect_199/nonmatchings/effect_199", func_80190000);
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+    /** 0x20 */ u8 pad20[0x4];
+} func_8019170C_arg0; /* 0x24 */
 
 static void func_80190274(BattleEffectSlot *arg0, D_800F05F0_Entry *arg1, func_80190274_arg2 *arg2, u16 arg3) {
     EffectMesh *mesh = &arg1->unkC.mesh;
@@ -226,9 +241,26 @@ static void func_801916E8(MATRIX *arg0) {
     arg0->m[0][0] = arg0->m[1][1] = arg0->m[2][2] = ONE;
 }
 
-INCLUDE_ASM("asm/ovl/effect_199/nonmatchings/effect_199", func_8019170C);
+static s32 func_8019170C(func_8019170C_arg0 *arg0) {
+    func_800C6DB4(arg0->unk18 / arg0->unkE * arg0->unkC, 0);
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    return ++arg0->unkC >= arg0->unkE ? 2 : 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_199/nonmatchings/effect_199", func_801917BC);
+static s32 func_801917BC(func_8019170C_arg0 *arg0) {
+    func_800C6DB4(arg0->unk18 - arg0->unk18 / arg0->unkE * arg0->unkC, 0);
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkC++;
+    if (arg0->unkC >= arg0->unkE) {
+        func_800C6DB4(0, 0);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_199/nonmatchings/effect_199", func_80191880);
 
