@@ -5,10 +5,56 @@
 #include "common.h"
 #include "effect/effect_093_B47C.h"
 #include "character.h"
-#include "effect/effect_093.h"
+#include "effect.h"
 #include "effect/effect_093_D458.h"
+#include "effect/effect_093.h"
+#include "effect/effect_093_1F10.h"
+#include "effect/lib/drawscript.h"
+#include "effect/lib/tables.h"
+#include "effect/lib/entity.h"
+#include "battle/bc_object11.h"
+#include "battle/bc_object12.h"
 
-INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093", func_801A0000);
+#define EFFECT_BANK_SIZE 0x8000
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    EffectEntity *entity;
+
+    D_801DD228 = 0;
+    D_801DD22C = 0;
+    func_800B2A00(&D_801DD9F8, D_801DD928, 100, 2);
+    entity = effectSpawnTask(&D_801DD9F8, func_801AF660, 100, NULL);
+    entity->animSet = arg0;
+    entity->unk02C = arg0->anims[entity->unk02A].unk000;
+    entity->unk02D = entity->animSet->anims[entity->unk02A].parts[entity->unk02B].half[0].unk0;
+    entity->pc = 0;
+    entity->unk05A = arg0->anims->unk010;
+    entity->unk058 = arg0->anims->unk011;
+    entity->unk02F = entity->unk05A - 1;
+    if (entity->unk02F < entity->unk058) {
+        entity->unk02F = entity->unk058;
+    }
+    if (!(arg0->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
+        func_800C3BE0(D_801AFB58);
+        func_800BB084(D_801AFF68);
+    }
+    D_801DD238 = D_801AFF68;
+    D_801DD910 = D_801DD238;
+    D_801DD238 += EFFECT_BANK_SIZE;
+    D_801DD918 = D_801DD238;
+    D_801DD914 = D_801DD238;
+    D_801DD238 += EFFECT_BANK_SIZE;
+    D_801DD91C = D_801DD238;
+    func_800B2A00(&D_801DDB68, D_801DDA08, 88, 4);
+    func_800B2A00(&D_801DD388, D_801DD2A8, 72, 3);
+    func_800B2A00(&g_effectChildPool, D_801DD648, 676, 1);
+    func_800B2A00(&D_801DFA68, D_801DF768, 380, 2);
+    func_800B2A00(&D_801DF338, D_801DE578, 176, 20);
+    func_800B2A00(&D_801DF608, D_801DF348, 88, 8);
+    func_800B2A00(&D_801DD618, D_801DD398, 64, 10);
+    func_800B2A00(&D_801DF758, D_801DF618, 320, 1);
+    return &D_801DD9F8;
+}
 
 s32 func_801A027C(s16 arg0) {
     s32 changed = 0;

@@ -10,7 +10,7 @@
 #include "effect.h"
 #include "effect/lib/common.h"
 #include "ui/font.h"
-#include "effect/effect_088_ED4C.h"
+#include "game.h"
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088", func_801A0000);
 
@@ -24,18 +24,7 @@ s32 func_801A028C(s16 arg0) {
     return changed;
 }
 
-void func_801A02D0(EffectEntity *entity) {
-    D_801B614C->unk46++;
-    if (D_801B614C->unk40 != D_801B614C->unk42) {
-        D_801B614C->unk40 = D_801B614C->unk42;
-        D_801B614C->unk46 = 0;
-        func_801B5688(entity);
-    }
-    if (D_801B614C->unk42 != D_801B614C->unk44) {
-        D_801B614C->unk42 = D_801B614C->unk44;
-        func_801B5680(entity);
-    }
-}
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088", func_801A02D0);
 
 s32 func_801A0354(s16 arg0) {
     return D_801B614C->unk40 >= arg0;
@@ -197,7 +186,28 @@ void func_801A0798(s16 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088", func_801A0804);
+void func_801A0804(void) {
+    D_801EFFF4[0] = getMenuString(11)[1];
+    D_801EFFF4[1] = getMenuString(11)[2];
+    D_801EFFF4[2] = getMenuString(11)[3];
+    D_801EFFF4[3] = getMenuString(11)[4];
+    D_801EFFF4[4] = getMenuString(11)[5];
+    D_801EFFF4[5] = getMenuString(11)[6];
+    D_801EFFF4[6] = getMenuString(11)[7];
+    D_801EFFF4[7] = getMenuString(11)[8];
+    D_801EFFF4[8] = getMenuString(11)[9];
+    D_801EFFF4[9] = getMenuString(11)[10];
+    D_801EFFF4[10] = getMenuString(11)[11];
+    D_801EFFF4[11] = getMenuString(11)[12];
+    D_801EFFF4[12] = getMenuString(11)[13];
+    D_801EFFF4[13] = getMenuString(11)[14];
+    D_801EFFF4[14] = getMenuString(11)[15];
+    D_801EFFF4[15] = getMenuString(11)[16];
+    D_801EFFF4[16] = 0;
+    D_801F0008 = 10;
+    D_801F000C = 20;
+    D_801F0010 = 3;
+}
 
 void func_801A0954(u32 arg0) {
     u32 *ot = D_800FA5E8->frontOT;
