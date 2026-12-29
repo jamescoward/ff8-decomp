@@ -8,6 +8,17 @@
 #include "battle/bc_object14.h"
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/inline_c.h"
+#include "effect/effect_194.h"
+
+extern func_800B2A84_List D_801E57A8;
+
+extern s32 D_801E5760;
+
+extern EffectAnimSet *D_801E5758;
+
+extern u8 D_801A70D8[];
+
+void func_801A5190(void);
 
 typedef struct {
     /** 0x00 */ SVECTOR unk00;
@@ -155,7 +166,13 @@ static func_801A16FC_prim *func_801A054C(func_801A16FC_arg0 *arg0, u32 *arg1, s3
 static func_801A16FC_prim *func_801A0B4C(func_801A16FC_arg0 *arg0, u32 *arg1, s32 arg2, func_801A16FC_prim *arg3);
 static func_801A16FC_prim *func_801A1094(func_801A16FC_arg0 *arg0, u32 *arg1, s32 arg2, func_801A16FC_prim *arg3);
 
-INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A0000);
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    D_801E73F8 = D_801A70D8;
+    D_801E5758 = arg0;
+    D_801E5760 = arg0->slot;
+    func_801A5190();
+    return &D_801E57A8;
+}
 
 static func_801A16FC_prim *func_801A0044(func_801A16FC_arg0 *arg0, u32 *arg1, s32 arg2, func_801A16FC_prim *arg3) {
     EffectEmitTexTri *tri;
@@ -773,9 +790,25 @@ INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A1CAC);
 
 INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A1D5C);
 
-INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A1E20);
+static void func_801A1E20(struct EffectAttachment *arg0, MATRIX *arg1) {
+    EffectSkeleton *skeleton = arg0->mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A1EA8);
+    for (i = 0; i < skeleton->count; i++) {
+        arg1[i] = joints[i].mtx;
+    }
+}
+
+static void func_801A1EA8(struct EffectAttachment *arg0, MATRIX *arg1) {
+    EffectSkeleton *skeleton = arg0->mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    s32 i;
+
+    for (i = 0; i < skeleton->count; i++) {
+        joints[i].mtx = arg1[i];
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A1F30);
 

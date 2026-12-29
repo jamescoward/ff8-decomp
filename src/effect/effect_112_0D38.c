@@ -4,6 +4,9 @@
  */
 #include "common.h"
 #include "effect/effect_112_0D38.h"
+#include "battle/bc_object16.h"
+
+extern s32 D_801A6F9C[];
 
 INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A0D38);
 
@@ -28,7 +31,34 @@ static void func_801A1238(s16 arg0, MATRIX *arg1) {
 
 INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A12AC);
 
-INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A1360);
+static s32 func_801A1360(func_801A1360_arg0 *arg0) {
+    MATRIX m;
+    BattleEffectPrim *prim = func_800B3698(sizeof(BattleEffectPrim));
+
+    RotMatrix(&arg0->unk20, &m);
+    m.t[0] = arg0->unk10.vx;
+    m.t[1] = arg0->unk10.vy;
+    m.t[2] = arg0->unk10.vz;
+    CompMatrix(&D_800F02C8, &m, &m);
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+    prim->dispatch = D_801A6F9C;
+    prim->flags = 0;
+    D_801ECDA8 = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801ECDA8);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    arg0->unk20.vx += arg0->unk28.vx;
+    arg0->unk20.vy += arg0->unk28.vy;
+    arg0->unk20.vz += arg0->unk28.vz;
+    arg0->unk18.vy += 10;
+    arg0->unk10.vx += arg0->unk18.vx;
+    arg0->unk10.vy += arg0->unk18.vy;
+    arg0->unk10.vz += arg0->unk18.vz;
+    if (arg0->unk10.vy > 0) {
+        arg0->unk10.vy = 0;
+        arg0->unk18.vy = (arg0->unk18.vy >> 2) - arg0->unk18.vy;
+    }
+    return ++arg0->unkC > 29 ? 2 : 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A14C4);
 

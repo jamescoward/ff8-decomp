@@ -88,9 +88,25 @@ INCLUDE_ASM("asm/ovl/effect_324/nonmatchings/effect_324", func_801A06B4);
 
 INCLUDE_ASM("asm/ovl/effect_324/nonmatchings/effect_324", func_801A0C14);
 
-INCLUDE_ASM("asm/ovl/effect_324/nonmatchings/effect_324", func_801A0E1C);
+static void func_801A0E1C(struct EffectAttachment *arg0, MATRIX *arg1) {
+    EffectSkeleton *skeleton = arg0->mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_324/nonmatchings/effect_324", func_801A0EA4);
+    for (i = 0; i < skeleton->count; i++) {
+        arg1[i] = joints[i].mtx;
+    }
+}
+
+static void func_801A0EA4(struct EffectAttachment *arg0, MATRIX *arg1) {
+    EffectSkeleton *skeleton = arg0->mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    s32 i;
+
+    for (i = 0; i < skeleton->count; i++) {
+        joints[i].mtx = arg1[i];
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_324/nonmatchings/effect_324", func_801A0F2C);
 

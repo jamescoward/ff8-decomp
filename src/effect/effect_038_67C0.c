@@ -7,6 +7,19 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_038_67C0.h"
 #include "effect/lib/sprite.h"
+#include "effect/lib/common.h"
+
+#define EFFECT_ENTITY_UNK05C_FLAG_1 0x1
+
+void func_801A9D48(EffectEntity *entity);
+
+static void func_801A9D18(EffectEntity *entity);
+
+static void func_801A9CC8(EffectEntity *entity);
+
+static void func_801A9C70(EffectEntity *entity);
+
+static void func_801A9C5C(EffectEntity *entity);
 
 void func_801A6F90(EffectEntity *entity);
 
@@ -259,7 +272,32 @@ static void func_801A9D18(EffectEntity *entity) {
     }
 }
 
-void func_801A9D48(void) {
+void func_801A9D48(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_038/nonmatchings/effect_038_67C0", func_801A9D50);
+s32 func_801A9D50(EffectEntity *entity) {
+    EffectHandler handlers[5] = { func_801A9C5C, func_801A9C70, func_801A9CC8, func_801A9D18,
+                                  func_801A9D48 };
+
+    if (entity->unk05C & EFFECT_ENTITY_UNK05C_FLAG_1) {
+        g_effectPrimCursor = D_801AB3BC;
+    } else {
+        g_effectPrimCursor = D_801AB3C0;
+    }
+    effectCacheAnimSlotAnchors(entity);
+    handlers[entity->pc](entity);
+    entity->unk05E = func_800B2B68(&D_801AB614);
+    entity->unk05E += func_800B2B68(&D_801AB834);
+    entity->unk05E += func_800B2B68(&D_801AFB74);
+    entity->unk05E += func_800B2B68(&D_801B1704);
+    entity->unk05C++;
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
