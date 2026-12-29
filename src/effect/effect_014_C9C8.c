@@ -149,7 +149,10 @@ typedef struct {
 } D_801E59BC_Struct;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x20];
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ SVECTOR unk18;
     /** 0x20 */ s16 unk20;
 } D_801DDFC8_Struct;
 
@@ -1026,7 +1029,26 @@ void func_801AEF20(EffectEntity *entity) {
     D_801DDFC8->unk20 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801AEF30);
+void func_801AEF30(func_801ACEF4_arg0 *arg0) {
+    BattleEffectSlot *slot = &arg0->parts.unk30;
+
+    switch (D_801DDFC8->unk20) {
+    case 0:
+        if (arg0->entity.unk136 == 107) {
+            func_800B3960(slot, 27, 0, &D_801DDFC8->unk0);
+            func_800B3960(slot, 27, 0x1000, &D_801DDFC8->unk8);
+            D_801DDFC8->unk20++;
+        }
+        break;
+    case 1:
+        func_800B3960(slot, 27, 0, &D_801DDFC8->unk10);
+        func_800B3960(slot, 27, 0x1000, &D_801DDFC8->unk18);
+        D_801DDFC8->unk20++;
+        break;
+    case 2: // does nothing, but the compiled code only matches the original with it
+        break;
+    }
+}
 
 void func_801AF000(EffectEntity *entity) {
     func_801ACEF4_arg0 *arg0 = (func_801ACEF4_arg0 *)entity;
