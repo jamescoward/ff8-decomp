@@ -18,3 +18,4 @@ effectPoseFindWords = 0x801A2358; // type:func
 effectPoseStepChannel = 0x801A23C0; // type:func
 effectPoseWalk = 0x801A25B0; // type:func
 effectInterpolateFrames = 0x801A3E08; // type:func
+D_801DB8D4 = 0x801DB8D4; // size:0x20

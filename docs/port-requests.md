@@ -1012,16 +1012,16 @@ with no C on 28 December, counted over all files of the effect.
 
 | Shown by | Effect: functions with no C |
 |---|---|
-| The soldiers in the missile base (fields 764 to 769) | 31: 7, 49: 20, 103: 27, 104: 5, 105: 5. 43, 48 and 102 have all their C since 29 December |
+| The soldiers in the missile base (fields 764 to 769) | 31: 7, 49: 20, 104: 5, 105: 5. 43, 48, 102 and 103 have all their C since 29 December |
 | The missile base's last fight, the tank BGH251F2 (field 776) | 241 to 248, which wait for the owner (#604) |
-| Zell's and Selphie's limit breaks | 274, which waits for the owner (#601), 188: 18 |
-| The fights in Balamb Garden (fields 162, 224, 225 and 230) | 325: 41 |
+| Zell's and Selphie's limit breaks | 274, which waits for the owner (#601). 188 has all its C since 29 December |
+| The fights in Balamb Garden (fields 162, 224, 225 and 230) | None. 325 has all its C since 29 December |
 | The shelter under Balamb Garden (fields 199 and 205), the second with its two Oilboyles | 137: 10, 139: 2 |
-| Master NORG (field 189) | 22: 46, 23: 27, 103: 27 |
-| Fishermans Horizon (fields 626 and 629), the soldiers and the tank in its last form | 190: 15, 249, which waits for the owner (#604), 298: 32 |
-| Raijin and Fujin in Balamb (field 109) | 322: 5 |
-| The soldiers in the battle of the two Gardens (fields 185 and 233) | 107: 13 |
-| Edea with Seifer in the master's room and the hall of Galbadia Garden (fields 715 and 688) | 14: 46, 102: 9, 104: 43, 207: 1, 251: 19 |
+| Master NORG (field 189) | 22: 16, 23: 8. 103 has all its C since 29 December |
+| Fishermans Horizon (fields 626 and 629), the soldiers and the tank in its last form | 249, which waits for the owner (#604), and 298: 1, whose C waits for the owner. 190 has all its C since 29 December |
+| Raijin and Fujin in Balamb (field 109) | None. 322 has all its C since 29 December |
+| The soldiers in the battle of the two Gardens (fields 185 and 233) | None. 107 has all its C since 29 December |
+| Edea with Seifer in the master's room and the hall of Galbadia Garden (fields 715 and 688) | 14: 16, 104: 5, 207: 1, 251: 1, whose C matches but waits for the owner. 102 has all its C since 29 December |
 
 Phoenix Down (5), Elixir (58), Shell (33), Protect (32), Sleep (145), 71, 106, 111, 123, 129 and 148 showed there, too, and have all their C since.
 

@@ -35,6 +35,10 @@ static void func_801A8AF8(EffectEntity *entity);
 
 static void func_801A8AE4(EffectEntity *entity);
 
+s32 func_801A85D0(EffectEntity *entity);
+
+void func_801A6A10(EffectEntity *entity);
+
 extern SVECTOR D_801D55B4;
 
 typedef struct {
@@ -402,7 +406,11 @@ void func_801A869C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_072/nonmatchings/effect_072_64D0", func_801A86A4);
 
-INCLUDE_ASM("asm/ovl/effect_072/nonmatchings/effect_072_64D0", func_801A8884);
+void func_801A8884(EffectEntity *entity) {
+    func_801A6A10(entity);
+    effectSpawnTask(&D_801D72B4, func_801A85D0, 0x48, entity);
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_072/nonmatchings/effect_072_64D0", func_801A88D8);
 

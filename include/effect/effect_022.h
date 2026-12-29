@@ -2,6 +2,10 @@
 #define EFFECT_EFFECT_022_H
 
 #include "effect.h"
+#include "effect/effect_022_0D00.h"
+#include "effect/effect_022_4C7C.h"
+#include "effect/lib/particle.h"
+#include "effect/lib/tint.h"
 
 typedef struct {
     /** 0x00 */ u8 pad000[0x1C];
@@ -23,11 +27,18 @@ typedef struct {
     /** 0x6A */ u8 pad06A[0x70 - 0x6A];
 } func_801A722C_arg0;
 
-extern BattleSpriteAnim D_801AC818;
-extern BattleSpriteAnim *D_801AD3A8[];
+extern u8 D_801A8F80[];
+extern func_801A0DD0_arg0 D_801A90C4;
+extern func_801A0DD0_arg0 *D_801A9944[];
+extern BattleSpriteAnim D_801A9F90;
+extern EffectPointSet D_801AA6C0;
+extern EffectPointSet D_801AC818;
+extern EffectPointSet *D_801AD3A8[];
+extern EffectPointSet *D_801BA9DC[];
 extern u8 D_801BA9F0;
 extern u8 D_801BB308;
 extern u8 D_801C7308;
+extern EffectTintStep D_801E3D38[];
 extern u8 D_801E3D48[];
 extern u8 D_801E3D68[];
 extern u8 D_801E3D88[];
@@ -54,7 +65,7 @@ extern EffectRender D_801F3118;
 void func_801A568C(EffectEntity *arg0, s16 arg1);
 void func_801A5724(EffectEntity *arg0);
 void func_801A5820(EffectEntity *arg0, s16 arg1);
-s32 func_801A6AC0(EffectEntity *arg0);
+s32 func_801A6AC0(func_801A66D4_arg0 *arg0);
 void func_801A6BC0(EffectEntity *arg0);
 void func_801A6C48(EffectEntity *arg0);
 void func_801A6CFC(EffectEntity *arg0);

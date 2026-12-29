@@ -25,6 +25,6 @@ typedef struct {
     /** 0x08 */ D_801A7918_Entry unk8[0];
 } D_801A7918_Struct;
 
-void func_801A0020(D_801A7918_Struct *arg0);
+void func_801A0020_322(D_801A7918_Struct *arg0);
 
 #endif /* EFFECT_EFFECT_322_H */
