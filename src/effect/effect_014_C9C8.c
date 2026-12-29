@@ -153,6 +153,11 @@ typedef struct {
 } D_801E59BC_Struct;
 
 typedef struct {
+    /** 0x00 */ u8 pad0[0x20];
+    /** 0x20 */ s16 unk20;
+} D_801DDFC8_Struct;
+
+typedef struct {
     /** 0x00 */ u8 pad0[0x28];
     /** 0x28 */ SVECTOR unk28;
     /** 0x30 */ u8 pad30[0x38 - 0x30];
@@ -192,6 +197,7 @@ extern s16 D_801DDF88[];
 extern s16 D_801DDFA8[];
 extern func_800BB368_out D_801DF12C[];
 extern D_801E59BC_Struct D_801E59BC;
+extern D_801DDFC8_Struct *D_801DDFC8;
 extern u8 D_801AFEBC[];
 extern u8 D_801AFFA8[];
 extern u8 D_801E5A40[];
@@ -924,7 +930,9 @@ INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801AEE0C);
 
 INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801AEE60);
 
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801AEF20);
+void func_801AEF20(EffectEntity *entity) {
+    D_801DDFC8->unk20 = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801AEF30);
 
