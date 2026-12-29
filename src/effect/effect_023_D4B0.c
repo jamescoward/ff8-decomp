@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect/effect_023_D4B0.h"
 #include "effect/effect_023.h"
+#include "effect/effect_023_1ED8.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
 #include "effect/lib/bankclear.h"
@@ -25,6 +26,8 @@
 #include "battle/bc_object13.h"
 
 extern u8 D_801AF5F4[];
+// effect_params.h includes this file's header, so the header can't use a type of particle.h.
+extern EffectPoseTables D_801DBAC4;
 
 s32 func_801AECFC(EffectEntity *entity);
 
@@ -632,7 +635,18 @@ s32 func_801AECFC(EffectEntity *entity) {
 void func_801AEDBC(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801AEDC4);
+void func_801AEDC4(EffectEntity *entity) {
+    func_801A227C_arg0 *task;
+
+    if (D_801AF5F0->unk40 == 1) {
+        effectStartChildScript(entity, func_801AE114, &D_801DBAC4, 0, 0x28, 4);
+        func_801AD4B0(entity, func_801ADFA0, &D_801DF828, 0xD8, 0, 0);
+        func_801AD4B0(entity, func_801ADDC4, &D_801E1784, 0x58, 1, 0);
+        task = effectSpawnTask(&D_801D8B64, func_801A2540, sizeof(func_801A227C_arg0), entity);
+        task->unk34 = D_801D8764;
+        task->unk38 = 39;
+    }
+}
 
 void func_801AEEA4(EffectEntity *entity) {
     func_801AE490(entity);
