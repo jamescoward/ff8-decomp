@@ -116,6 +116,10 @@ void func_801A7A74(EffectEntity *entity);
 
 void func_801A8628(func_801A8404_arg0 *arg0, s32 arg1);
 
+void func_801A80F4(s32 arg0);
+
+void func_801A81C8(func_801A8404_arg0 *arg0, s32 arg1, s16 arg2);
+
 /**
  * The 0x368-byte task that func_801A73E4 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
  * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
@@ -459,7 +463,7 @@ void func_801A7EFC(s16 *arg0, s16 *arg1) {
 INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A80F4);
 
 #ifdef NON_MATCHING
-void func_801A81C8(s32 arg0, s32 arg1, s16 arg2) {
+void func_801A81C8(func_801A8404_arg0 *arg0, s32 arg1, s16 arg2) {
     POLY_FT4 template;
     func_801A81C8_prim *prim = (func_801A81C8_prim *)D_800FA5F0;
     u32 *ot = &D_800FA5E8->unk0000[arg1];
@@ -533,7 +537,13 @@ void func_801A8404(func_801A8404_arg0 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A8628);
+void func_801A8628(func_801A8404_arg0 *arg0, s32 arg1) {
+    func_801A8404(arg0);
+    func_801A80F4(1);
+    func_801A81C8(arg0, arg1, 1);
+    func_801A80F4(0);
+    func_801A81C8(arg0, arg1, 0);
+}
 
 void func_801A868C(void) {
     LINE_F2 *line = (LINE_F2 *)D_800FA5F0;
