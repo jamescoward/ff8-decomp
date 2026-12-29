@@ -4055,7 +4055,7 @@ binaries:
     - [0xFDE4, pad]
     - [0xFDE8, .rodata, lib/list]
     - [0xFE14, .rodata, effect_014_C9C8]
-    - [0xFE8C, bin, effect_014_FE8C]
+    - [0xFEB8, bin, effect_014_FEB8]
   - [0x59060]
 - name: effect_015
   sha1: 87756194aaad00815b2154cc357de77e2ab74db8
