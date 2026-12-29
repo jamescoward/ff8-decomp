@@ -12,6 +12,7 @@
 #include "effect/lib/common.h"
 #include "effect/lib/entity.h"
 #include "effect/lib/scatter.h"
+#include "effect/lib/rotz.h"
 #include "effect/lib/step.h"
 #include "effect/lib/tint.h"
 #include "effect/effect_022_0D00.h"
@@ -71,6 +72,20 @@ typedef struct {
     /** 0x10 */ MATRIX unk10;
 } func_801A5820_scratch;
 
+// EffectEntity holds an SVECTOR at 0x30, but this function passes it to ScaleMatrix as a VECTOR.
+typedef struct {
+    /** 0x00 */ u8 pad00[0x1C];
+    /** 0x1C */ SVECTOR pos;
+    /** 0x24 */ u8 pad24[0x26 - 0x24];
+    /** 0x26 */ u16 flags;
+    /** 0x28 */ u8 pad28[0x30 - 0x28];
+    /** 0x30 */ VECTOR unk30;
+    /** 0x40 */ SVECTOR unk40;
+    /** 0x48 */ u8 pad48[0x4C - 0x48];
+    /** 0x4C */ BattleSpriteAnim *unk4C;
+    /** 0x50 */ s16 unk50;
+} func_801A5724_arg0;
+
 void func_801A5A40(EffectEntity *arg0);
 void func_801A5B2C(EffectEntity *arg0);
 static void func_801A5C14(EffectEntity *arg0);
@@ -125,7 +140,32 @@ void func_801A568C(EffectEntity *arg0, s16 arg1) {
     func_800B36B8(sizeof(BattleSpritePrim));
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A5724);
+void func_801A5724(EffectEntity *arg0) {
+    func_801A5724_arg0 *entity = (func_801A5724_arg0 *)arg0;
+    MATRIX mtx;
+    BattleSpritePrim *prim;
+
+    if (entity->flags & EFFECT_FLAG_DONE) {
+        return;
+    }
+    effectMatrixIdentity(&mtx);
+    effectMatrixRotY(&mtx, entity->unk40.vy);
+    effectMatrixRotZ(&mtx, entity->unk40.vz);
+    effectMatrixRotX(&mtx, entity->unk40.vx);
+    ScaleMatrix(&mtx, &entity->unk30);
+    mtx.t[0] = entity->pos.vx;
+    mtx.t[1] = entity->pos.vy;
+    mtx.t[2] = entity->pos.vz;
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = entity->unk4C;
+    prim->frame = entity->unk50;
+    prim->flags = 0;
+    g_effectPrimCursor = func_800C9E10(prim, D_800FA5E8->ot, 2, g_effectPrimCursor);
+    func_800B36B8(sizeof(BattleSpritePrim));
+}
 
 void func_801A5820(EffectEntity *arg0, s16 arg1) {
     func_801A5820_arg0 *entity;
