@@ -318,7 +318,18 @@ static s32 func_801ADDC4(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801ADE70);
+void func_801ADE70(EffectEntity *entity) {
+    func_801AD784_arg0 *arg0 = (func_801AD784_arg0 *)entity;
+
+    if (arg0->unk24 >= 35) {
+        effectPoseInit(arg0->unk74, arg0->unk94, arg0->unk78);
+        arg0->unk50.vx = arg0->unk50.vy = arg0->unk50.vz = ONE;
+        arg0->unk30 = D_801D8754->unk0;
+        arg0->unk1C = D_801D8754->unk28;
+        func_801AD658(entity);
+        arg0->unk29++;
+    }
+}
 
 void func_801ADF50(EffectEntity *entity) {
     if (func_801AD658(entity) == 0) {
