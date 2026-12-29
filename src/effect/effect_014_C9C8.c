@@ -721,7 +721,10 @@ s32 func_801ADD60(func_801ADD60_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801ADF94);
+void func_801ADF94(EffectEntity *entity) {
+    func_800B3960(&D_800EF2D0[entity->unk02D], 0xF1, 0, &entity->pos);
+    entity->pc++;
+}
 
 void func_801ADFFC(EffectEntity *entity) {
     MATRIX mtx;
