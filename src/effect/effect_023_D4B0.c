@@ -540,7 +540,12 @@ static void func_801AE9E0(EffectEntity *entity) {
     effectMatrixLookAt(&D_801D8754->unk0, &D_801D8754->unk28, &D_801D8754->unk30);
 }
 
-INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801AEBA4);
+void func_801AEBA4(EffectEntity *entity) {
+    if (func_801A0244(1) != 0) {
+        func_801AE9E0(entity);
+        entity->pc++;
+    }
+}
 
 void func_801AEBF0(EffectEntity *entity) {
     if (func_801A030C(1) != 0) {
