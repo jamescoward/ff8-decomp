@@ -4,6 +4,7 @@
 #include "effect/lib/common.h"
 #include "effect/lib/aim.h"
 #include "psxsdk/inline_c.h"
+#include "psxsdk/libc.h"
 
 static void func_801A168C(EffectMesh *arg0, u32 *arg1, s32 arg2, EffectRender *arg3);
 
@@ -43,7 +44,28 @@ typedef struct {
 
 extern MATRIX D_801F3238[];
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022_0D00", func_801A0D00);
+void func_801A0D00(EffectEntity *arg0, s16 arg1) {
+    MATRIX mtx;
+    SVECTOR rot;
+    SVECTOR offset;
+    SVECTOR out;
+
+    if (arg1 == 0) {
+        arg1 = 1;
+    }
+    rot.vy = rand() & 0xFFF;
+    rot.vx = rand() & 0xFFF;
+    effectMatrixIdentity(&mtx);
+    effectMatrixRotY(&mtx, rot.vy);
+    effectMatrixRotX(&mtx, rot.vx);
+    offset.vx = 0;
+    offset.vy = 0;
+    offset.vz = arg1;
+    ApplyMatrixSV(&mtx, &offset, &out);
+    arg0->pos.vx += out.vx;
+    arg0->pos.vy += out.vy;
+    arg0->pos.vz += out.vz;
+}
 
 void func_801A0DD0(func_801A0DD0_arg0 *arg0, func_801A0DD0_arg0 *arg1, func_801A0DD0_arg0 *arg2, s16 arg3, s16 arg4) {
     u16 *a = arg0->unk14;
