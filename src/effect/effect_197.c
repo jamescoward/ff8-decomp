@@ -12,6 +12,9 @@
 #include "battle/bc_object12b.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object15.h"
+#include "effect/gte_func_801ABBD8.h"
+#include "psxsdk/inline_c.h"
+#include "psxsdk/libc.h"
 
 extern void *D_801E96D8;
 
@@ -106,6 +109,29 @@ extern struct EffectMesh D_801EACD4;
 extern s32 D_801E96DC;
 
 extern s32 D_801ECC38;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ SVECTOR unk10;
+} D_801EACF4_Struct; /* 0x18 */
+
+#define D_801EACF4_COUNT 150
+
+extern D_801EACF4_Struct D_801EACF4[D_801EACF4_COUNT];
+
+extern D_801EACF4_Struct D_801EBB04[D_801EACF4_COUNT];
+
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ MATRIX unk8;
+    /** 0x28 */ VECTOR unk28;
+    /** 0x38 */ VECTOR unk38;
+} func_801A2444_work; /* 0x48 */
+
+extern BattleSpriteAnim D_801DFD90;
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801E96D4 = D_801A6770;
@@ -294,7 +320,88 @@ INCLUDE_ASM("asm/ovl/effect_197/nonmatchings/effect_197", func_801A1D30);
 
 INCLUDE_ASM("asm/ovl/effect_197/nonmatchings/effect_197", func_801A1EAC);
 
-INCLUDE_ASM("asm/ovl/effect_197/nonmatchings/effect_197", func_801A2444);
+static s32 func_801A2444(D_801E88A4_Node *arg0) {
+    D_801EACF4_Struct *pool;
+    BattleSpritePrim *prim;
+    func_801A2444_work *work;
+    s32 alive;
+    s32 count;
+    s32 joint;
+    s32 id;
+    s32 i; // also holds the distance to move a sprite along its view direction, which the match needs
+    s32 j;
+
+    if (arg0->unkE & 1) {
+        pool = D_801EACF4;
+    } else {
+        pool = D_801EBB04;
+    }
+    work = func_800B3698(sizeof(func_801A2444_work));
+    id = arg0->unkE + 1;
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) && arg0->unkC < 3) {
+        count = D_800EF2D0[arg0->unk1A].unk060.mesh->skeleton->count;
+        for (i = 0; i < 3; i++) {
+            for (j = 0; j < D_801EACF4_COUNT; j++) {
+                if (pool[j].unk0 == 0) {
+                    break;
+                }
+            }
+            if (j >= D_801EACF4_COUNT) {
+                break;
+            }
+            pool[j].unk0 = id;
+            pool[j].unk4 = 0;
+            pool[j].unk6 = rand() % 2560 + 0x580;
+            if (count != 0) {
+                joint = rand() % count;
+            } else {
+                joint = 0;
+            }
+            func_800B3960(&D_800EF2D0[arg0->unk1A], joint, rand() % 4096, &pool[j].unk8);
+            pool[j].unk8.vx += rand() % 1000 - 500;
+            pool[j].unk8.vy += rand() % 1000 - 500;
+            pool[j].unk8.vz += rand() % 1000 - 500;
+        }
+    }
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    alive = 0;
+    prim->anim = &D_801DFD90;
+    prim->flags = 0;
+    work->unk8 = D_800F02C8;
+    gte_SetLightMatrix(&work->unk8);
+    gte_func_801ABBD8_ldbk(&work->unk8);
+    i = -arg0->unk10.pad;
+    for (j = 0; j < D_801EACF4_COUNT; j++) {
+        if (pool[j].unk0 == id) {
+            gte_ldv0(&pool[j].unk8);
+            gte_mvmva(1, 1, 0, 1, 0);
+            gte_func_801ABBD8_ldrot(pool[j].unk6);
+            prim->frame = pool[j].unk4;
+            gte_stlvnl(&work->unk38);
+            VectorNormal(&work->unk38, &work->unk28);
+            work->unk38.vx += work->unk28.vx * i >> 12;
+            work->unk38.vy += work->unk28.vy * i >> 12;
+            work->unk38.vz += work->unk28.vz * i >> 12;
+            gte_SetTransVector(&work->unk38);
+            D_801E96D8 = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801E96D8);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                pool[j].unk4++;
+                if ((s16)prim->nextOffset < 0) {
+                    pool[j].unk0 = 0;
+                } else {
+                    alive++;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(BattleSpritePrim));
+    func_800B36B8(sizeof(func_801A2444_work));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkC++;
+    return alive == 0 ? 2 : 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_197/nonmatchings/effect_197", func_801A2998);
 
