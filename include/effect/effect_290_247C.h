@@ -1,0 +1,19 @@
+#ifndef EFFECT_EFFECT_290_247C_H
+#define EFFECT_EFFECT_290_247C_H
+
+#include "common.h"
+#include "psxsdk/libgte.h"
+#include "effect/lib/pose.h"
+
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ VECTOR unk20;
+    /** 0x30 */ s32 unk30;
+    /** 0x34 */ SVECTOR *unk34;
+} func_801A2610_arg2;
+
+extern void *D_801AA750;
+
+void func_801A2610(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2);
+
+#endif /* EFFECT_EFFECT_290_247C_H */
