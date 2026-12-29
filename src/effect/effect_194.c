@@ -9,6 +9,21 @@
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/inline_c.h"
 
+extern func_800B2A84_List D_801E57A8;
+
+extern s32 D_801E5760;
+
+extern EffectAnimSet *D_801E5758;
+
+extern u8 D_801A70D8[];
+
+void func_801A5190(void);
+
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ func_800BB1B4_arg1 unk20;
+} func_801A1F30_work;
+
 typedef struct {
     /** 0x00 */ SVECTOR unk00;
     /** 0x08 */ MATRIX unk08;
@@ -155,7 +170,13 @@ static func_801A16FC_prim *func_801A054C(func_801A16FC_arg0 *arg0, u32 *arg1, s3
 static func_801A16FC_prim *func_801A0B4C(func_801A16FC_arg0 *arg0, u32 *arg1, s32 arg2, func_801A16FC_prim *arg3);
 static func_801A16FC_prim *func_801A1094(func_801A16FC_arg0 *arg0, u32 *arg1, s32 arg2, func_801A16FC_prim *arg3);
 
-INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A0000);
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    D_801E73F8 = D_801A70D8;
+    D_801E5758 = arg0;
+    D_801E5760 = arg0->slot;
+    func_801A5190();
+    return &D_801E57A8;
+}
 
 static func_801A16FC_prim *func_801A0044(func_801A16FC_arg0 *arg0, u32 *arg1, s32 arg2, func_801A16FC_prim *arg3) {
     EffectEmitTexTri *tri;
@@ -773,11 +794,49 @@ INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A1CAC);
 
 INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A1D5C);
 
-INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A1E20);
+static void func_801A1E20(struct EffectAttachment *arg0, MATRIX *arg1) {
+    EffectSkeleton *skeleton = arg0->mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A1EA8);
+    for (i = 0; i < skeleton->count; i++) {
+        arg1[i] = joints[i].mtx;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A1F30);
+static void func_801A1EA8(struct EffectAttachment *arg0, MATRIX *arg1) {
+    EffectSkeleton *skeleton = arg0->mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    s32 i;
+
+    for (i = 0; i < skeleton->count; i++) {
+        joints[i].mtx = arg1[i];
+    }
+}
+
+static void func_801A1F30(BattleEffectSlot *arg0) {
+    func_801A1F30_work *work;
+    struct EffectAttachment *attach;
+
+    work = func_800B3698(sizeof(func_801A1F30_work));
+    if (arg0->unk078 != NULL && !(arg0->flags & BATTLE_SLOT_FLAG_UNK200)) {
+        CompMatrix(&D_800F02C8, &arg0->mtx, &work->unk0);
+        work->unk20.unk18 = 320;
+        work->unk20.unk1A = 216;
+        work->unk20.unk14 = 0;
+        work->unk20.unk16 = 0;
+        attach = arg0->unk078;
+        work->unk20.unk04 = (func_800BB368_out *)D_800F085C;
+        work->unk20.unk10 = D_800FA4FC;
+        work->unk20.unk1C.word = arg0->unk028.word;
+        work->unk20.unk20 = -1;
+        work->unk20.unk28 = work->unk20.unk29 = work->unk20.unk2A = arg0->unk7;
+        CompMatrix(&work->unk0, &((func_801A1BE0_unk078 *)arg0->unk078)->unk24, &work->unk0);
+        func_800BD1B4(attach, &work->unk0);
+        D_800FA5F0 = func_800BB1B4(attach->mesh, &work->unk20, D_800FA5E8->ot, 4, D_800FA5F0);
+    }
+    func_800B36B8(sizeof(func_801A1F30_work));
+}
 
 INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A2048);
 
