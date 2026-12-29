@@ -22,6 +22,9 @@
 #include "psxsdk/inline_c.h"
 #include "psxsdk/libc.h"
 #include "effect/effect_023_C5E4.h"
+#include "battle/bc_object13.h"
+
+extern u8 D_801AF5F4[];
 
 s32 func_801AECFC(EffectEntity *entity);
 
@@ -553,7 +556,12 @@ void func_801AEBF0(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801AEC34);
+void func_801AEC34(EffectEntity *entity) {
+    if (D_801AF5F0->unk46 >= 4) {
+        func_800C4764(D_801AF5F4, 0, 128);
+        entity->pc++;
+    }
+}
 
 void func_801AEC94(EffectEntity *entity) {
     if (func_801A0244(2) != 0) {
