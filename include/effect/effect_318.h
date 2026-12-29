@@ -22,7 +22,7 @@ typedef struct {
     /** 0x03 */ u8 unk3;
     /** 0x04 */ u8 unk4;
     /** 0x05 */ u8 pad5[3];
-    /** 0x08 */ D_801AB9B0_Entry unk8[0];
+    /** 0x08 */ D_801AB9B0_Entry unk8[8];
 } D_801AB9B0_Struct;
 
 void func_801A0020(D_801AB9B0_Struct *arg0);
