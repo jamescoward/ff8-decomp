@@ -21,6 +21,8 @@ typedef struct {
 
 extern BattleSpriteAnim D_801ADC40;
 
+extern BattleSpriteAnim D_801ADAAC;
+
 extern BattleSpriteAnim D_801ADD1C;
 
 void MatrixNormal(MATRIX *m, MATRIX *n); // psxsdk/libgte.h has no prototype for it
@@ -238,7 +240,12 @@ s32 func_801A2598(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_1BA8", func_801A2640);
+void func_801A2640(EffectEntity *entity) {
+    entity->unk04C = &D_801ADAAC;
+    entity->unk052 = 14;
+    entity->unk07A = -(rand() & 0x1FF);
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_1BA8", func_801A2694);
 
