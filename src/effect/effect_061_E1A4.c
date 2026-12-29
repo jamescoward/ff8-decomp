@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "effect/effect_061_E1A4.h"
+#include "effect/effect_061.h"
 #include "effect.h"
 #include "effect/lib/common.h"
 #include "effect/lib/bankclear.h"
