@@ -276,7 +276,7 @@ static void func_801A4328(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *ar
                         }
                         angle.vx = rand();
                         angle.vy = rand();
-                        func_801A0020(&angle, &spark->unk14);
+                        func_801A0020_107(&angle, &spark->unk14);
                         size = arg1->scale[0] >> 2;
                         radius = (rand() * size >> 17) + size;
                         spark->unk14.vx = req->unk0.vx + (spark->unk14.vx * radius >> 12);
