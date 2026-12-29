@@ -13,7 +13,7 @@ typedef struct {
     /** 0x08 */ s32 unk8[1]; // variable length
 } func_801A11B4_block;
 
-void *func_801A0274(BattleEffectPrim *arg0,u32 *arg1, s32 arg2, void *arg3);
+void *func_801A0274(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, void *arg3);
 void *func_801A0A88(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, void *arg3);
 
 static void *func_801A0000(EffectAnimSet *arg0) {
