@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect/effect_047_C808.h"
 #include "effect.h"
+#include "effect/effect_047.h"
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
@@ -987,7 +988,11 @@ static void func_801AEF48(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AEFA4);
+void func_801AEFA4(EffectEntity *entity) {
+    if (func_801A0324(3) != 0) {
+        entity->pc++;
+    }
+}
 
 static void func_801AEFE8(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
@@ -1024,9 +1029,18 @@ static s32 func_801AF04C(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AF0FC);
+void func_801AF0FC(EffectEntity *entity) {
+    if (func_801A025C(1) != 0) {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AF140);
+void func_801AF140(EffectEntity *entity) {
+    if (func_801A0324(1) != 0) {
+        func_800C4764(D_801AFD90, 0, 128);
+        entity->pc++;
+    }
+}
 
 static void func_801AF194(EffectEntity *entity) {
     if (func_801AE0F8() == 1) {
@@ -1042,15 +1056,36 @@ static void func_801AF254(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AF28C);
+void func_801AF28C(EffectEntity *entity) {
+    if (func_801A025C(2) != 0) {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AF2D0);
+void func_801AF2D0(EffectEntity *entity) {
+    if (func_801A0324(2) != 0) {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AF314);
+void func_801AF314(EffectEntity *entity) {
+    if (D_801AFD8C->unk46 >= 51) {
+        D_801AFD8C->unk48 = 1;
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AF350);
+void func_801AF350(EffectEntity *entity) {
+    if (func_801A025C(3) != 0) {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AF394);
+void func_801AF394(EffectEntity *entity) {
+    if (func_801A0324(3) != 0) {
+        entity->pc++;
+    }
+}
 
 static void func_801AF3D8(EffectEntity *entity) {
     entity->flags |= EFFECT_FLAG_STOP;

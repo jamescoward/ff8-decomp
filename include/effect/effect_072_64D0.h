@@ -45,4 +45,6 @@ extern s16 D_801D55BE;
 
 void func_801A86A4(EffectEntity *entity);
 
+extern u8 D_801A8F6C[];
+
 #endif /* EFFECT_EFFECT_072_64D0_H */

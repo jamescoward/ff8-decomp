@@ -7,7 +7,7 @@
 #include "battle/bc_object15.h"
 #include "psxsdk/libgte.h"
 
-void func_801A863C(void);
+void func_801A863C(EffectEntity *entity);
 
 extern func_800B2A84_List D_801D5B70;
 
@@ -42,5 +42,9 @@ s32 func_801A8C14(EffectEntity *entity);
 extern s16 D_801D54EC;
 
 extern s16 D_801D54EE;
+
+extern u8 D_801A8F0C[];
+
+void func_801A8644(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_055_64D0_H */
