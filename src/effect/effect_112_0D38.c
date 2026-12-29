@@ -8,6 +8,15 @@
 
 extern s32 D_801A6F9C[];
 
+// func_801A12AC reads offset 0x18 as a BattleSpriteAnim pointer, while func_801A1360 reads it as an SVECTOR.
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ BattleSpriteAnim *unk18;
+} func_801A12AC_arg0;
+
 INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A0D38);
 
 INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A1130);
@@ -29,7 +38,21 @@ static void func_801A1238(s16 arg0, MATRIX *arg1) {
     arg1->m[2][2] = cos;
 }
 
-INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A12AC);
+static s32 func_801A12AC(func_801A12AC_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    s32 result;
+
+    func_800C96E4(&arg0->unk10, arg0->unk10.pad, -(arg0->unk10.pad >> 2));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = arg0->unk18;
+    prim->frame = arg0->unkC;
+    prim->flags = 0;
+    D_801ECDA8 = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801ECDA8);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unkC++;
+    result = arg0->unkC >= arg0->unkE ? 2 : 0;
+    return result;
+}
 
 static s32 func_801A1360(func_801A1360_arg0 *arg0) {
     MATRIX m;
