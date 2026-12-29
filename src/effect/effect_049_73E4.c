@@ -30,7 +30,10 @@ typedef struct {
 } D_801D2A28_Struct;
 
 typedef struct {
-    /** 0x00 */ u32 xy;
+    /** 0x00 */ union {
+        u32 xy;
+        s16 h[2];
+    } unk0;
     /** 0x04 */ union {
         u8 b[8];
         u16 h[4];
@@ -465,7 +468,36 @@ void func_801A7EFC(s16 *arg0, s16 *arg1) {
     *arg1 = pos.vy + D_801D2A28->unk4;
 }
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A80F4);
+void func_801A80F4(s32 arg0) {
+    s32 i;
+    s32 j;
+    s16 x = 0;
+
+    for (i = 0; i < 11; i++) {
+        s16 y = 0;
+
+        for (j = 0; j < 8; j++) {
+            D_801D423C_Struct *p = &D_801D423C[i][j];
+
+            if (i == 0) {
+                p->unk0.h[0] = 0;
+            } else if (i == 10) {
+                p->unk0.h[0] = 0x140;
+            } else {
+                p->unk0.h[0] = D_801D41EC[j][arg0] + x;
+            }
+            if (j == 0) {
+                p->unk0.h[1] = 0;
+            } else if (j == 7) {
+                p->unk0.h[1] = 0xF0;
+            } else {
+                p->unk0.h[1] = D_801D420C[i][arg0] + y;
+            }
+            y += 0x20;
+        }
+        x += 0x20;
+    }
+}
 
 #ifdef NON_MATCHING
 void func_801A81C8(func_801A8404_arg0 *arg0, s32 arg1, s16 arg2) {
@@ -493,10 +525,10 @@ void func_801A81C8(func_801A8404_arg0 *arg0, s32 arg1, s16 arg2) {
             *(u16 *)&prim->poly.u1 = D_801D423C[i][j].uv.h[1];
             *(u16 *)&prim->poly.u2 = D_801D423C[i][j].uv.h[2];
             *(u16 *)&prim->poly.u3 = D_801D423C[i][j].uv.h[3];
-            *(u32 *)&prim->poly.x0 = D_801D423C[i][j].xy;
-            *(u32 *)&prim->poly.x1 = D_801D423C[i + 1][j].xy;
-            *(u32 *)&prim->poly.x2 = D_801D423C[i][j + 1].xy;
-            *(u32 *)&prim->poly.x3 = D_801D423C[i + 1][j + 1].xy;
+            *(u32 *)&prim->poly.x0 = D_801D423C[i][j].unk0.xy;
+            *(u32 *)&prim->poly.x1 = D_801D423C[i + 1][j].unk0.xy;
+            *(u32 *)&prim->poly.x2 = D_801D423C[i][j + 1].unk0.xy;
+            *(u32 *)&prim->poly.x3 = D_801D423C[i + 1][j + 1].unk0.xy;
             prim->poly.tpage = tpage;
             SetDrawMode(&prim->mode, 0, 0, GetTPage(0, 1, 0, 0), NULL);
             addPrim(ot, &prim->mode);
