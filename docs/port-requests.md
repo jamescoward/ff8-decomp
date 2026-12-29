@@ -1021,7 +1021,7 @@ with no C on 28 December, counted over all files of the effect.
 | Fishermans Horizon (fields 626 and 629), the soldiers and the tank in its last form | 249, which waits for the owner (#604). 190 and 298 have all their C since 29 December |
 | Raijin and Fujin in Balamb (field 109) | None. 322 has all its C since 29 December |
 | The soldiers in the battle of the two Gardens (fields 185 and 233) | None. 107 has all its C since 29 December |
-| Edea with Seifer in the master's room and the hall of Galbadia Garden (fields 715 and 688) | 14: 16, 104: 5, 207: 1. 102 has all its C since 29 December, and 251 has it, too |
+| Edea with Seifer in the master's room and the hall of Galbadia Garden (fields 715 and 688) | 14: 16, 104: 5. 102, 207 and 251 have all their C since 29 December |
 
 Phoenix Down (5), Elixir (58), Shell (33), Protect (32), Sleep (145), 71, 106, 111, 123, 129 and 148 showed there, too, and have all their C since.
 

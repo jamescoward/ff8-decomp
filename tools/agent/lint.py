@@ -441,6 +441,19 @@ ALLOWED_ASM = {
     : "r"(r0) \
     : "$12", "$13")
 ''',),
+    "include/effect/gte_func_801A70DC.h": (r'''#define gte_func_801A70DC_ld(r0) __asm__ volatile ( \
+    "lwc2   $0, 0( %0 )" \
+    : \
+    : "r"(r0))
+''', r'''#define gte_func_801A70DC_st(r0) __asm__ volatile ( \
+    "mfc2   $12, $9;" \
+    "mfc2   $13, $10;" \
+    "sh     $12, 0( %0 );" \
+    "sh     $13, 2( %0 )" \
+    : \
+    : "r"(r0) \
+    : "$12", "$13", "memory")
+''',),
     "include/effect/gte_func_801ABBD8.h": (r'''#define gte_func_801ABBD8_ldbk(r0) __asm__ volatile ( \
     "lw     $12, 20( %0 );" \
     "lw     $13, 24( %0 );" \
