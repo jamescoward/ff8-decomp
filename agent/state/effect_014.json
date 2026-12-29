@@ -99,6 +99,24 @@
   "status": "matched",
   "updated": "2026-12-29"
  },
+ "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801AE4C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Zeroes a render-state structure, stores the vertex array, render part, battle effect slot, and primitive cursor pointers in it, and initializes the render part's dimensions, colour, mesh pointer, and remaining fields."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801AEE0C": {
   "attempts": 1,
   "best_diff": 0,
@@ -117,6 +135,24 @@
   "status": "matched",
   "updated": "2026-12-29"
  },
+ "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801AEE60": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Tests the effect entity's flags: returns when the done bit is set; when the 0x8 bit is set it builds a slot rotation/scale matrix from the slot's angles and position and calls func_801AEBC0 with the global render state; otherwise it appends a primitive through func_801AD0E4 and updates g_effectPrimCursor."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801AEF20": {
   "attempts": 1,
   "best_diff": 0,
@@ -131,6 +167,24 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Loads the global pointer at D_801DDFC8 and clears the 16-bit field at offset 0x20 of the structure it points to. It is called from func_801AF000 as part of the effect's setup."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801AEF30": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads the current state from D_801DDFC8->unk20 and, in state 0 only when arg0->unk136 equals 0x6B, samples two points from the effect slot with func_800B3960 into the first two vectors and advances the state. In state 1 it samples two points into the next two vectors and advances the state."
   ],
   "status": "matched",
   "updated": "2026-12-29"
