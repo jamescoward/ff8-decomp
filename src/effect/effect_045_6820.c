@@ -295,11 +295,25 @@ static s32 func_801A71EC(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_6820", func_801A729C);
+void func_801A729C(EffectEntity *entity) {
+    if (func_801A0228(1) != 0) {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_6820", func_801A72E0);
+void func_801A72E0(EffectEntity *entity) {
+    if (func_801A02F0(1) != 0) {
+        func_800C4764(D_801A7B84, 0, 128);
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_6820", func_801A7334);
+void func_801A7334(EffectEntity *entity) {
+    if (D_801A7B80->unk46 >= 32) {
+        D_801A7B80->unk48 = 1;
+        entity->pc++;
+    }
+}
 
 static void func_801A7370(EffectEntity *entity) {
     entity->flags |= EFFECT_FLAG_STOP;
@@ -325,7 +339,7 @@ s32 func_801A7394(EffectEntity *entity) {
     return 0;
 }
 
-void func_801A744C(void) {
+void func_801A744C(EffectEntity *entity) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_6820", func_801A7454);

@@ -8,6 +8,13 @@
 typedef struct {
     /** 0x0 */ s16 unk0;
     /** 0x2 */ s16 unk2;
+} D_801C1570_Entry;
+
+extern D_801C1570_Entry D_801C1570[];
+
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
     /** 0x4 */ s16 unk4;
 } func_801A544C_vec;
 
@@ -155,7 +162,25 @@ INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A4714);
 
 INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A493C);
 
-INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A4944);
+static void func_801A4944(s32 arg0, s16 arg1, MATRIX *arg2) {
+    D_801C1570_Entry *entry;
+    s32 *word = (s32 *)arg2;
+    s32 x;
+    s32 y;
+    s32 i;
+
+    for (i = 5; i != 0; i--) {
+        *word++ = 0;
+    }
+    entry = &D_801C1570[arg0 & 0xFFF];
+    x = entry->unk2 * arg1;
+    y = (entry->unk0 * arg1) >> 12;
+    x >>= 12;
+    arg2->m[0][0] = arg1;
+    arg2->m[2][2] = arg2->m[1][1] = x;
+    arg2->m[2][1] = -y;
+    arg2->m[1][2] = y;
+}
 
 INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A49B8);
 

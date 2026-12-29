@@ -52,4 +52,6 @@ s32 func_801A9F1C(EffectEntity *entity);
 
 void func_801A9A40(EffectEntity *entity);
 
+extern u8 D_801AA23C[];
+
 #endif /* EFFECT_EFFECT_009_789C_H */

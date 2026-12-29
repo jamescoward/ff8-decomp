@@ -28,4 +28,6 @@ extern s32 D_801DED64;
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0);
 
+void func_801A02A4(EffectEntity *entity);
+
 #endif /* EFFECT_EFFECT_074_H */
