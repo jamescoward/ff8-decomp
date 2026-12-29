@@ -9,6 +9,8 @@
 #include "effect/lib/pose.h"
 #include "effect/lib/common.h"
 #include "effect/effect_042_C810.h"
+#include "effect/lib/func_801A745C.h"
+#include "effect/lib/rotz.h"
 
 /**
  * The 0x118-byte task that func_801AD6C8 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
@@ -53,9 +55,56 @@ void func_801AD6C8(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseMo
     task->unk82 = arg5;
 }
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042", func_801AD740);
+s32 func_801AD740(func_801A745C_arg0 *arg0) {
+    func_801A66E0_arg2 req;
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042", func_801AD864);
+    effectMatrixIdentity(&req.unk0);
+    if (arg0->unk60.vy != 0) {
+        effectMatrixRotY(&req.unk0, arg0->unk60.vy);
+    }
+    if (arg0->unk60.vx != 0) {
+        effectMatrixRotX(&req.unk0, arg0->unk60.vx);
+    }
+    if (arg0->unk60.vz != 0) {
+        effectMatrixRotZ(&req.unk0, arg0->unk60.vz);
+    }
+    ScaleMatrix(&req.unk0, &arg0->unk50);
+    req.unk0.t[0] = arg0->unk1C.vx;
+    req.unk0.t[1] = arg0->unk1C.vy;
+    req.unk0.t[2] = arg0->unk1C.vz;
+    CompMatrix(&D_800F02C8, &req.unk0, &req.unk0);
+    req.unk48 = D_801DD040;
+    req.unk54 = arg0->unk86;
+    req.unk44 = arg0->unk7C;
+    req.unk38 = arg0->unk70;
+    req.unk4C = arg0->unk8C;
+    req.unk4E = arg0->unk8E;
+    req.unk50 = arg0->unk90;
+    req.unk52 = arg0->unk92;
+    req.unk56 = arg0->unk80;
+    return effectPoseWalk(arg0->unk94, func_801AC9A4, (EffectDrawRequest *)&req);
+}
+
+void func_801AD864(func_801A745C_arg0 *arg0) {
+    func_801A66E0_arg2 req;
+
+    req.unk0 = arg0->unk30;
+    ScaleMatrix(&req.unk0, &arg0->unk50);
+    req.unk0.t[0] = arg0->unk1C.vx;
+    req.unk0.t[1] = arg0->unk1C.vy;
+    req.unk0.t[2] = arg0->unk1C.vz;
+    CompMatrix(&D_800F02C8, &req.unk0, &req.unk0);
+    req.unk48 = D_801DD040;
+    req.unk54 = arg0->unk86;
+    req.unk44 = arg0->unk7C;
+    req.unk38 = arg0->unk70;
+    req.unk4C = arg0->unk8C;
+    req.unk4E = arg0->unk8E;
+    req.unk50 = arg0->unk90;
+    req.unk52 = arg0->unk92;
+    req.unk56 = arg0->unk80;
+    effectPoseWalk(arg0->unk94, func_801AC9A4, (EffectDrawRequest *)&req);
+}
 
 void func_801AD984(EffectEntity *entity) {
     func_801AD6C8_task *task = (func_801AD6C8_task *)entity;

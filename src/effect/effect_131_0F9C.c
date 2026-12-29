@@ -37,11 +37,32 @@ extern u8 D_801A6274[];
 
 s32 func_801A273C(func_801A273C_arg0 *arg0);
 
+typedef struct {
+    /** 0x0 */ s32 unk0[3];
+    /** 0xC */ s32 unkC[1]; // variable length
+} func_801A1AB4_block;
+
+typedef struct {
+    /** 0x00 */ s32 *unk0;
+    /** 0x04 */ u8 pad04[0x24 - 0x04];
+    /** 0x24 */ s32 *unk24;
+} func_801A1AB4_arg0;
+
+void *func_801A0F9C(func_801A1AB4_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+void *func_801A14AC(func_801A1AB4_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+
 INCLUDE_ASM("asm/ovl/effect_131/nonmatchings/effect_131_0F9C", func_801A0F9C);
 
 INCLUDE_ASM("asm/ovl/effect_131/nonmatchings/effect_131_0F9C", func_801A14AC);
 
-INCLUDE_ASM("asm/ovl/effect_131/nonmatchings/effect_131_0F9C", func_801A1AB4);
+void *func_801A1AB4(func_801A1AB4_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    func_801A1AB4_block *block = (func_801A1AB4_block *)((u8 *)arg0->unk0 + *arg0->unk0);
+
+    arg0->unk24 = block->unkC;
+    arg3 = func_801A0F9C(arg0, arg1, arg2, arg3);
+    arg0->unk24 += 3;
+    return func_801A14AC(arg0, arg1, arg2, arg3);
+}
 
 INCLUDE_ASM("asm/ovl/effect_131/nonmatchings/effect_131_0F9C", func_801A1B30);
 

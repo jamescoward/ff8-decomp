@@ -5,7 +5,6 @@
 #include "effect.h"
 #include "psxsdk/libgte.h"
 
-void func_8019280C(EffectEntity *arg0, s16 arg1);
 
 void func_801918FC(SVECTOR *arg0);
 

@@ -19,6 +19,8 @@
 #include "effect/lib/common.h"
 #include "battle/bc_object10.h"
 #include "effect/effect_097.h"
+#include "effect/lib/func_801A745C.h"
+#include "effect/lib/rotz.h"
 
 /**
  * The 0x540-byte task that func_8019B8E8 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
@@ -40,7 +42,7 @@ static s32 func_8019B2C8(s32 *arg0, EffectPartFn arg1, EffectDrawRequest *arg2);
 
 void func_8019AAD8(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2);
 
-s32 func_8019B960(EffectEntity *entity);
+s32 func_8019B960(func_801A745C_arg0 *arg0);
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x04];
@@ -588,9 +590,56 @@ void func_8019B8E8(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseMo
     task->unk82 = arg5;
 }
 
-INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019B960);
+s32 func_8019B960(func_801A745C_arg0 *arg0) {
+    func_801A66E0_arg2 req;
 
-INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019BA84);
+    effectMatrixIdentity(&req.unk0);
+    if (arg0->unk60.vy != 0) {
+        effectMatrixRotY(&req.unk0, arg0->unk60.vy);
+    }
+    if (arg0->unk60.vx != 0) {
+        effectMatrixRotX(&req.unk0, arg0->unk60.vx);
+    }
+    if (arg0->unk60.vz != 0) {
+        effectMatrixRotZ(&req.unk0, arg0->unk60.vz);
+    }
+    ScaleMatrix(&req.unk0, &arg0->unk50);
+    req.unk0.t[0] = arg0->unk1C.vx;
+    req.unk0.t[1] = arg0->unk1C.vy;
+    req.unk0.t[2] = arg0->unk1C.vz;
+    CompMatrix(&D_800F02C8, &req.unk0, &req.unk0);
+    req.unk48 = D_801CAB5C;
+    req.unk54 = arg0->unk86;
+    req.unk44 = arg0->unk7C;
+    req.unk38 = arg0->unk70;
+    req.unk4C = arg0->unk8C;
+    req.unk4E = arg0->unk8E;
+    req.unk50 = arg0->unk90;
+    req.unk52 = arg0->unk92;
+    req.unk56 = arg0->unk80;
+    return func_8019B2C8(arg0->unk94, func_8019AAD8, (EffectDrawRequest *)&req);
+}
+
+void func_8019BA84(func_801A745C_arg0 *arg0) {
+    func_801A66E0_arg2 req;
+
+    req.unk0 = arg0->unk30;
+    ScaleMatrix(&req.unk0, &arg0->unk50);
+    req.unk0.t[0] = arg0->unk1C.vx;
+    req.unk0.t[1] = arg0->unk1C.vy;
+    req.unk0.t[2] = arg0->unk1C.vz;
+    CompMatrix(&D_800F02C8, &req.unk0, &req.unk0);
+    req.unk48 = D_801CAB5C;
+    req.unk54 = arg0->unk86;
+    req.unk44 = arg0->unk7C;
+    req.unk38 = arg0->unk70;
+    req.unk4C = arg0->unk8C;
+    req.unk4E = arg0->unk8E;
+    req.unk50 = arg0->unk90;
+    req.unk52 = arg0->unk92;
+    req.unk56 = arg0->unk80;
+    func_8019B2C8(arg0->unk94, func_8019AAD8, (EffectDrawRequest *)&req);
+}
 
 void func_8019BBA4(EffectEntity *entity) {
     func_8019B8E8_task *task = (func_8019B8E8_task *)entity;
@@ -607,7 +656,7 @@ void func_8019BBA4(EffectEntity *entity) {
 INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019BC08);
 
 void func_8019BCA0(EffectEntity *entity) {
-    if (func_8019B960(entity) == 0) {
+    if (func_8019B960((func_801A745C_arg0 *)entity) == 0) {
         entity->flags |= EFFECT_FLAG_STOP;
         entity->pc++;
     }
@@ -634,7 +683,7 @@ static s32 func_8019BCF0(EffectEntity *entity) {
 INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019BD90);
 
 void func_8019BE20(EffectEntity *entity) {
-    if (func_8019B960(entity) == 0) {
+    if (func_8019B960((func_801A745C_arg0 *)entity) == 0) {
         entity->flags |= EFFECT_FLAG_STOP;
         entity->pc++;
     }
@@ -648,7 +697,7 @@ INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019BE70);
 INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019BF70);
 
 void func_8019C004(EffectEntity *entity) {
-    if (func_8019B960(entity) == 0) {
+    if (func_8019B960((func_801A745C_arg0 *)entity) == 0) {
         entity->flags |= EFFECT_FLAG_STOP;
         entity->pc++;
     }
@@ -662,7 +711,7 @@ INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019C054);
 INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019C124);
 
 void func_8019C1A8(EffectEntity *entity) {
-    if (func_8019B960(entity) == 0) {
+    if (func_8019B960((func_801A745C_arg0 *)entity) == 0) {
         entity->flags |= EFFECT_FLAG_STOP;
         entity->pc++;
     }

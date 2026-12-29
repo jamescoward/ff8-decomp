@@ -1,5 +1,5 @@
-#ifndef EFFECT_EFFECT_048_96B8_H
-#define EFFECT_EFFECT_048_96B8_H
+#ifndef EFFECT_EFFECT_048_9C10_H
+#define EFFECT_EFFECT_048_9C10_H
 
 #include "common.h"
 #include "battle/bc_object9.h"
@@ -21,4 +21,16 @@ extern EffectPoseTables D_801B3160;
 
 extern func_800B2A84_List D_801E1050;
 
-#endif /* EFFECT_EFFECT_048_96B8_H */
+extern u8 *D_801DFB70;
+
+extern u8 *D_801E0638;
+
+extern u8 *D_801E063C;
+
+extern u8 *D_801E0640;
+
+extern u8 *D_801E0644;
+
+s32 func_801AA528(EffectEntity *entity);
+
+#endif /* EFFECT_EFFECT_048_9C10_H */

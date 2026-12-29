@@ -79,8 +79,38 @@ void effectDrawScriptStart(EffectDrawScript *script) {
  */
 s32 effectDrawScriptRun(EffectDrawScript *script) {
     s32 done = 0;
+#if EFFECT_LIST_AT_SLOT
+    BattleEffectSlot *slot;
+    MATRIX unused1; // neither unused is read, but the stack frame only matches the original with them
+    SVECTOR pos;
+#if EFFECT_LIST_FLOOR_POINT
+    BattleEffectSlot *floorSlot;
+    SVECTOR floor;
+#endif
+    SVECTOR unused2;
+#endif
 
     g_effectDrawList = &script->list;
+#if EFFECT_LIST_AT_SLOT
+    slot = &D_800EF2D0[g_effectDrawList->slot];
+    if (g_effectDrawList->unk024 != 2) {
+        func_800B3960(slot, EFFECT_LIST_AT_SLOT, 0, &pos);
+    }
+    pos.vz += 256;
+    g_effectDrawList->trail[4].vx = pos.vx << 16;
+    g_effectDrawList->trail[4].vy = pos.vy << 16;
+    g_effectDrawList->trail[4].vz = pos.vz << 16;
+#if EFFECT_LIST_FLOOR_POINT
+    floorSlot = &D_800EF2D0[g_effectDrawList->slot];
+    if (g_effectDrawList->unk024 != 2) {
+        func_800B3960(floorSlot, EFFECT_LIST_AT_SLOT, 0, &floor);
+    }
+    floor.vz += 256;
+    g_effectDrawList->trail[5].vx = floor.vx << 16;
+    g_effectDrawList->trail[5].vy = 0;
+    g_effectDrawList->trail[5].vz = floor.vz << 16;
+#endif
+#endif
     switch (g_effectDrawList->phase) {
     case 0:
         g_effectDrawList->phase++;

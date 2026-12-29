@@ -3,6 +3,7 @@
  * @brief Angel Wing
  */
 #include "common.h"
+#include "effect/effect_084_E868.h"
 #include "effect.h"
 #include "effect/lib/rot.h"
 #include "effect/lib/func_801A0370.h"
