@@ -9,6 +9,24 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801ACFE8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Increments a counter on the effect entity, calls func_800BCA3C on its attachment and attachment state, and if that returns 1 increments another counter, calls func_800BCF6C with the attachment state's first byte, and returns 1; otherwise returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801ADA48": {
   "attempts": 1,
   "best_diff": 0,
@@ -113,6 +131,42 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Loads the global pointer at D_801DDFC8 and clears the 16-bit field at offset 0x20 of the structure it points to. It is called from func_801AF000 as part of the effect's setup."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801AF150": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the entity's unk136 equals 20, clears the EFFECT_FLAG_UNK08 bit from its flags, then calls func_801AD084; if that returns 1 it clears the same flag again, calls func_801ACFB4 with 6, clears 0x80 bytes at D_801AFFA8, and advances entity->pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801AF340": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801AD084 on the entity, advances a s16 at offset 0x13A by 0x200, clamps it to 0x1000 when reached while setting bit 4 of the flags at 0x26 and incrementing the byte at 0x29, copies 0x13A to 0x13C, then calls func_801ACE3C with argument 1 and func_801ACE6C."
   ],
   "status": "matched",
   "updated": "2026-12-29"
