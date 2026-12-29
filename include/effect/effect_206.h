@@ -922,6 +922,11 @@ extern void (*D_801A8D5C[D_801A8D5C_COUNT])(void);
 extern u16 D_801A8DA4[D_801A8DA4_COUNT];
 extern u16 D_801A8DB0[D_801A8DB0_COUNT];
 
+#define D_801A8DDC_COUNT 60
+#define D_801A8ECC_COUNT 20
+extern void (*D_801A8DDC[D_801A8DDC_COUNT])(void);
+extern u8 D_801A8ECC[D_801A8ECC_COUNT];
+
 extern void (*D_801A8EE0[D_801A8EE0_COUNT])(void);
 extern void (*D_801A8F0C[D_801A8F0C_COUNT])(void);
 extern void (*D_801A8F20[D_801A8F20_COUNT])(void);
