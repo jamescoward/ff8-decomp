@@ -44,6 +44,59 @@
   "status": "matched",
   "updated": "2026-12-29"
  },
+ "asm/ovl/effect_049/nonmatchings/effect_049_73E4/func_801A7D04": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Updates fields of the global D_801D2A28 structure: initializes two fields, advances two 12-bit angles, and adds scaled rsin/rcos products into two other fields. It also stores rsin of one angle back into the structure and overwrites it with that value divided by four."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_049/nonmatchings/effect_049_73E4/func_801A80F4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Fills both s16 coordinate halves of each 11 by 8 entry in D_801D423C for the selected axis arg0, using edge constants for the first and last rows and columns and adding 32-step offsets elsewhere. It is called with 1 and 0 around func_801A81C8 to set up the grid coordinates."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_049/nonmatchings/effect_049_73E4/func_801A81C8": {
+  "attempts": 1,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_049/nonmatchings/effect_049_73E4/func_801A8628": {
   "attempts": 1,
   "best_diff": 0,
@@ -76,6 +129,24 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "When the entity's unk024 value is at least 32, it calls func_801A7DF8 and advances the entity's script pc at 0x29 by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_049/nonmatchings/effect_049_73E4/func_801A8808": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes fields of the 0x80-byte effect task at offsets 0x58 through 0x7E (the angle rows and three bytes set to 0x80), then calls func_801A8628 with argument 5, calls func_801A7B50, and advances the task's script pc."
   ],
   "status": "matched",
   "updated": "2026-12-29"
@@ -134,6 +205,24 @@
   "status": "matched",
   "updated": "2026-12-29"
  },
+ "asm/ovl/effect_049/nonmatchings/effect_049_73E4/func_801A8A88": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Picks a battle slot from the effect entity's slot index, sets the entity's unk078 value to 4 or 5 based on a random bit, then calls func_800C2BD0 with that slot and value."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_049/nonmatchings/effect_049_73E4/func_801A8B10": {
   "attempts": 1,
   "best_diff": 0,
@@ -188,6 +277,24 @@
   "status": "matched",
   "updated": "2026-12-29"
  },
+ "asm/ovl/effect_049/nonmatchings/effect_049_73E4/func_801A8C9C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "One handler in an effect script dispatch table. It checks whether the entity's unk078 equals the battle slot's effect struct unk0; when they differ, it submits the entity's selected animation part to func_800BFE1C, sets EFFECT_FLAG_STOP and advances pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_049/nonmatchings/effect_049_73E4/func_801A8E98": {
   "attempts": 1,
   "best_diff": 0,
@@ -220,6 +327,24 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Sets the s16 field at offset 0x48 of D_801A97AC to 1, sets the entity's STOP flag, and increments the entity's pc byte. It is one of the handlers selected by func_801A8F2C from the table at D_801A9758."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_049/nonmatchings/effect_049_73E4/func_801A8F2C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801A026C with the entity, dispatches one of five handler functions selected by the entity's pc byte, increments the entity's unk024 counter, and if the stop flag is set either returns 0 while wait is nonzero or releases the wait and returns 2."
   ],
   "status": "matched",
   "updated": "2026-12-29"
