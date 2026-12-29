@@ -9,6 +9,24 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801ADA48": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Once the entity's frame counter at unk024 reaches 28, zeroes its x position, clears the level/r/g/b fields of the four BattleTint entries at D_800EF738 to zero and advances the script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801ADBB8": {
   "attempts": 1,
   "best_diff": 0,
@@ -45,6 +63,24 @@
   "status": "matched",
   "updated": "2026-12-29"
  },
+ "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801AEE0C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801AE4C4 with D_801E59BC, D_801E3A7C, D_801E3A4C and the battle slot embedded at offset 0x30 of the entity, then sets bit 0x8 in the entity's flags at offset 0x26."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801AEF20": {
   "attempts": 1,
   "best_diff": 0,
@@ -59,6 +95,24 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Loads the global pointer at D_801DDFC8 and clears the 16-bit field at offset 0x20 of the structure it points to. It is called from func_801AF000 as part of the effect's setup."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_014/nonmatchings/effect_014_C9C8/func_801AF580": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "If the entity's byte at 0x2E is zero, it calls func_800BB084 to load the data at D_801ECA20 and D_801F4E40. It then sets the entity's field at 0x44 to 1 and increments the script pc byte at 0x29."
   ],
   "status": "matched",
   "updated": "2026-12-29"
