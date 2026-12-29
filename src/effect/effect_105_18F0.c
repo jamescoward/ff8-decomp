@@ -193,7 +193,7 @@ s32 func_801A32A4(func_801A32A4_arg0 *arg0);
 s32 func_801A33B8(func_801A32A4_arg0 *arg0);
 void func_801A346C(BattleEffectSlot *arg0, CVECTOR *arg1, s32 arg2, s32 arg3);
 s32 func_801A34FC(func_801A34FC_arg0 *arg0);
-s32 func_801A3B94(func_801A32A4_arg0 *arg0);
+static s32 func_801A3B94(func_801A32A4_arg0 *arg0);
 s32 func_801A3BF4(func_801A3BF4_arg0 *arg0);
 
 void func_801A18F0(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
@@ -838,7 +838,13 @@ s32 func_801A34FC(func_801A34FC_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_105/nonmatchings/effect_105_18F0", func_801A3B94);
+static s32 func_801A3B94(func_801A32A4_arg0 *arg0) {
+    if (arg0->unkC == 0) {
+        func_800B2FF8(D_801EF4AC->unk8C1C[0], (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
 s32 func_801A3BF4(func_801A3BF4_arg0 *arg0) {
     BattleEffectSlot *slot;
