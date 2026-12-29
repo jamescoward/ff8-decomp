@@ -60,7 +60,18 @@ s32 func_801A0228(s16 arg0) {
     return changed;
 }
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016", func_801A026C);
+void func_801A026C(EffectEntity *entity) {
+    D_801AF214->unk46++;
+    if (D_801AF214->unk40 != D_801AF214->unk42) {
+        D_801AF214->unk40 = D_801AF214->unk42;
+        D_801AF214->unk46 = 0;
+        func_801AEACC(entity);
+    }
+    if (D_801AF214->unk42 != D_801AF214->unk44) {
+        D_801AF214->unk42 = D_801AF214->unk44;
+        func_801AEAC4(entity);
+    }
+}
 
 s32 func_801A02F0(s16 arg0) {
     return D_801AF214->unk40 >= arg0;

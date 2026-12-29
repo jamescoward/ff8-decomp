@@ -266,7 +266,7 @@ s32 func_801AEA04(EffectEntity *entity) {
     return 0;
 }
 
-void func_801AEAC4(void) {
+void func_801AEAC4(EffectEntity *entity) {
 }
 
 void func_801AEACC(EffectEntity *entity) {
