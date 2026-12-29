@@ -273,7 +273,21 @@ void func_801ADBA8(EffectEntity *entity) {
     func_801AD658((EffectEntity *)arg0);
 }
 
-INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801ADD3C);
+void func_801ADD3C(EffectEntity *entity) {
+    func_801AD784_arg0 *arg0 = (func_801AD784_arg0 *)entity;
+
+    if (arg0->unk50.vz == ONE) {
+        arg0->unk50.vz = 0x800;
+    } else if (arg0->unk50.vz == 0x800) {
+        arg0->unk50.vz = 0x400;
+    } else if (arg0->unk50.vz == 0x400) {
+        arg0->unk26 |= EFFECT_FLAG_STOP;
+        arg0->unk29++;
+    }
+    // Passing entity to either call instead of casting arg0 breaks the match.
+    func_801AD7E8((EffectEntity *)arg0, &arg0->unk1C);
+    func_801AD658((EffectEntity *)arg0);
+}
 
 void func_801ADDBC(EffectEntity *entity) {
 }
