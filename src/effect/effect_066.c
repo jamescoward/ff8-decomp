@@ -3873,19 +3873,20 @@ s32 func_801AA16C(D_801B45C4_Node *arg0) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 void func_801AA39C(void) {
     D_801B45C4_Node *task;
+    s32 size;
 
     task = func_800B2A84(&D_801B45C4, func_801AA16C);
     task->unkC = 0;
     task->unkE = 34;
     task->unk10 = D_801B45DC;
-    task->unk10.pad = 8;
     task->unk10.vy -= 1000;
+    task->unk10.pad = 8;
     task->unk18 = rand() % 2048;
     task->unk1A = 30;
-    task->unk1C = 0x1800;
+    size = 0x1800; // set through a local, which the match needs
+    task->unk1C = size;
     task->unk1E = 1;
     task->unk20 = 0x1000;
     task->unk22 = 12;
@@ -3893,8 +3894,8 @@ void func_801AA39C(void) {
     task->unkC = 0;
     task->unkE = 36;
     task->unk10 = D_801B45DC;
+    task->unk10.vy += 0; // changes nothing, but the original loads the value here and drops it
     task->unk10.pad = 12;
-    task->unk10.vy += 0;
     task->unk18 = rand() % 2048;
     task->unk1A = 55;
     task->unk1C = 0x1800;
@@ -3905,8 +3906,8 @@ void func_801AA39C(void) {
     task->unkC = 0;
     task->unkE = 32;
     task->unk10 = D_801B45DC;
-    task->unk10.pad = 10;
     task->unk10.vy += 1200;
+    task->unk10.pad = 10;
     task->unk18 = rand() % 2048;
     task->unk1A = 40;
     task->unk1C = 0x1000;
@@ -3914,9 +3915,6 @@ void func_801AA39C(void) {
     task->unk20 = 0xA00;
     task->unk22 = 10;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801AA39C);
-#endif
 
 s32 func_801AA5B8(D_801B45C4_Node *arg0) {
     SVECTOR angle;
