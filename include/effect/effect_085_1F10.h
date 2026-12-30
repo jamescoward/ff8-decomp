@@ -59,7 +59,9 @@ typedef struct {
     /** 0x34 */ u8 pad34[0x38 - 0x34];
     /** 0x38 */ s32 unk38;
     /** 0x3C */ u32 unk3C;
-    /** 0x40 */ u8 pad40[0x68 - 0x40];
+    /** 0x40 */ u8 pad40[0x64 - 0x40];
+    /** 0x64 */ u16 unk64;
+    /** 0x66 */ u8 pad66[0x68 - 0x66];
 } func_801A569C_arg0; /* 0x68 */
 
 EffectTri *func_801A569C(func_801A569C_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
