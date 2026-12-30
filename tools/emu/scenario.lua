@@ -50,6 +50,7 @@ local TITLE_HAND_SIG = '9dab070c000000005c008596'
 local TITLE_CURSOR = 0x50
 
 local function rd8(a) return mem[bit.band(a, 0x1fffff)] end
+local function wr8(a, value) mem[bit.band(a, 0x1fffff)] = value end
 
 local function matches(a, sig)
   for i = 0, #sig / 2 - 1 do
@@ -201,6 +202,9 @@ if forced or wanted then
         (command ~= AT_801B0000 or forced.at == 0x801B0000) and (not forced.monsters or entity >= FIRST_MONSTER) then
       number = forced.number
       regs.GPR.n.a0 = number
+      -- The four effects of Gilgamesh, 327 to 330, look at the action's number to tell which one they are.
+      wr8(action + 6, bit.band(number, 0xff))
+      wr8(action + 7, bit.rshift(number, 8))
     end
     loaded = number
     print(string.format('EFFECT %d loads in frame %d, entity %d, command %d', number, frames, entity, command))

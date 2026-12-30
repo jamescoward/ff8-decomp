@@ -253,7 +253,7 @@ typedef struct {
     /* 0x00 */ u8 unk000;
     /* 0x01 */ u8 pad001[0x4 - 0x1];
     /* 0x04 */ u16 unk004;
-    /* 0x06 */ u8 pad006[0x8 - 0x6];
+    /* 0x06 */ u16 unk006;
     /* 0x08 */ SubEntry *parts;
     /* 0x0C */ u8 pad00C[0x10 - 0xC];
     /* 0x10 */ u8 unk010;
