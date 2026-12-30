@@ -1768,7 +1768,16 @@ static s32 func_801A1710(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A17B0);
+void func_801A17B0(EffectEntity *entity) {
+    func_8019F834_arg0 *arg0 = (func_8019F834_arg0 *)entity;
+
+    arg0->parts.unk30.pos = D_801A3774->unk0;
+    arg0->parts.unk30.unk030 = &arg0->parts.unk114;
+    arg0->parts.unk114.vx = arg0->parts.unk114.vy = arg0->parts.unk114.vz = 0x1800;
+    func_8019F8F4(entity, 0);
+    func_8019FCC8(entity, D_801CDB84, 0);
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A1840);
 

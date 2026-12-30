@@ -11,6 +11,8 @@
 
 void func_801A2A80(EffectEntity *entity);
 
+void func_801A17B0(EffectEntity *entity);
+
 void func_801A19B0(EffectEntity *entity);
 
 typedef struct {
@@ -69,6 +71,8 @@ extern EffectTintStep D_801CDBA4[];
 extern EffectTintStep D_801CDBB8[];
 
 extern s32 D_801CDBCC;
+
+extern EffectEntityUnk110 D_801CDB84[];
 
 extern func_800B2A84_List D_801D4428;
 
