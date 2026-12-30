@@ -122,37 +122,11 @@ extern func_800B2A84_List D_801CDB74;
 extern D_801CE994_Node D_801CDB84[D_801CDB84_COUNT];
 extern D_801CED14_Entry D_801CED14[D_801CED14_COUNT];
 
-static EffectTri *func_801A0C5C(func_801A10B8_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
-
-static EffectTri *func_801A088C(func_801A10B8_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
-
-static EffectTri *func_801A0498(func_801A10B8_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
-
-static EffectTri *func_801A0108(func_801A10B8_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
-
 extern s32 D_801CE9A8;
 
 extern u8 *D_801CE9A4;
 
 extern func_800B2A84_List D_801CE994;
-
-static void *func_801A1248(func_801A18B8_arg1 *arg0, u32 *arg1, s32 arg2, void *arg3);
-
-static void func_801A1D70(func_801A18B8_arg1 *arg0, BattleEffectSlot *arg1);
-
-static s32 func_801A202C(D_801CE994_Node *arg0);
-
-static s32 func_801A21E0(D_801CE994_Node *arg0);
-
-static s32 func_801A252C(D_801CE994_Node *arg0);
-
-static s32 func_801A2918(D_801CE994_Node *arg0);
-
-static s32 func_801A2AB8(D_801CE994_Node *arg0);
-
-static s32 func_801A2DCC(D_801CE994_Node *arg0);
-
-static s32 func_801A350C(D_801CE994_Node *arg0);
 
 static s32 func_801A3B34(D_801CE994_Node *arg0);
 

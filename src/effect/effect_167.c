@@ -23,8 +23,6 @@
 #include "psxsdk/libc.h"
 #include "effect/effect_167.h"
 
-static void func_801A010C(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
-
 extern s32 D_801C7110;
 
 extern u8 *D_801C710C;

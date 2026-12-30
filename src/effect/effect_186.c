@@ -143,8 +143,6 @@ static s32 func_801A1A10(D_801DE7C0_Node *arg0);
 
 static s32 func_801A20D4(D_801DD9A0_Node *arg0);
 
-static s32 func_801A207C(D_801DD9A0_Node *arg0);
-
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801DD9A0_Node *task;
     D_801DE7C0_Node *node;

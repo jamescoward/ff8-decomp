@@ -23,19 +23,11 @@
 
 void func_801AC53C(EffectEntity *entity);
 
-static void func_801AC520(EffectEntity *entity);
-
-static void func_801AC4C0(EffectEntity *entity);
-
 void func_801AB0CC(EffectEntity *entity);
-
-static void func_801AB0B0(EffectEntity *entity);
 
 void func_801AAE10(EffectEntity *entity);
 
 void func_801AAAF0(EffectEntity *entity);
-
-static void func_801AAAD4(EffectEntity *entity);
 
 void func_801AA908(EffectEntity *entity);
 
@@ -116,8 +108,6 @@ typedef struct {
     /** 0x40 */ SVECTOR unk40;
 } func_801AAE10_work; /* 0x48 */
 
-static void func_801A990C(EffectMesh *mesh, u32 *ot, s32 otShift, D_801E9BC0_Struct *render);
-
 static void func_801A97F0(D_801E9BC0_Struct *arg0, s32 *arg1, EffectRenderPart *arg2, void *arg3, BattleEffectSlot *arg4,
                           s32 arg5) {
     effectZeroWords(arg0, sizeof(D_801E9BC0_Struct));
@@ -138,50 +128,6 @@ static void func_801A97F0(D_801E9BC0_Struct *arg0, s32 *arg1, EffectRenderPart *
     arg2->unk020 = -1;
     arg2->unk024 = 0;
 }
-
-static void func_801A97F0(D_801E9BC0_Struct *arg0, s32 *arg1, EffectRenderPart *arg2, void *arg3, BattleEffectSlot *arg4, s32 arg5);
-
-static void func_801AA420(D_801E9BC0_Struct *arg0);
-
-static void func_801AA6B0(EffectEntity *entity);
-
-static s32 func_801AA808(EffectEntity *entity);
-
-static void func_801AB3BC(EffectEntity *entity, D_801E9BC0_Struct *arg1);
-
-static void func_801AB528(EffectEntity *entity, D_801E9BC0_Struct *arg1);
-
-static void func_801AAB98(EffectEntity *entity);
-
-static s32 func_801AAD18(EffectEntity *entity);
-
-static void func_801AB174(EffectEntity *entity, D_801E9BC0_Struct *arg1);
-
-static void func_801AB1D0(EffectEntity *entity, D_801E9BC0_Struct *arg1);
-
-static s32 func_801AB788(EffectEntity *entity);
-
-static void func_801ABAA8(EffectEntity *entity);
-
-static void func_801ABC18(EffectEntity *entity);
-
-static void func_801ABC8C(EffectEntity *entity);
-
-static void func_801ABD18(EffectEntity *entity);
-
-static void func_801ABD88(EffectEntity *entity);
-
-static void func_801ABE14(EffectEntity *entity);
-
-static void func_801ABFB4(EffectEntity *entity);
-
-static void func_801AC154(EffectEntity *entity);
-
-static void func_801AC190(EffectEntity *entity);
-
-static void func_801AC264(EffectEntity *entity);
-
-static void func_801AC33C(EffectEntity *entity);
 
 s32 func_801A98AC(s32 arg0) {
     s32 root;

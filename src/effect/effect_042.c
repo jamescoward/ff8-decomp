@@ -29,8 +29,6 @@ void func_801ADFD8(EffectEntity *entity);
 
 void func_801ADEF4(EffectEntity *entity);
 
-static void func_801ADEC0(EffectEntity *entity);
-
 void func_801ADE00(EffectEntity *entity);
 
 /**
@@ -50,8 +48,6 @@ typedef struct {
 } func_801AD6C8_task;
 
 void func_801ADBFC(EffectEntity *entity);
-
-static void func_801ADBE0(EffectEntity *entity);
 
 void func_801ADB40(EffectEntity *entity);
 
@@ -75,8 +71,6 @@ void func_801AD6C8(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseMo
     task->unk80 = arg4;
     task->unk82 = arg5;
 }
-
-static void func_801AE0E4(EffectEntity *entity);
 
 s32 func_801AD740(func_801A745C_arg0 *arg0) {
     func_801A66E0_arg2 req;

@@ -37,8 +37,6 @@ typedef struct {
     /** 0x90 */ MATRIX unk90;
 } func_801A0D60_arg0; /* 0xB0 */
 
-static void *func_801A0124(func_801A0D60_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
-
 /** A POLY_FT3 with its own texture window, and one that puts the window back. */
 typedef struct {
     /** 0x00 */ u32 tag;

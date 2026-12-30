@@ -20,8 +20,6 @@ void func_801A8E60(EffectDrawScript *script);
 
 void func_801A9518(EffectEntity *entity);
 
-static void func_801A94D0(EffectEntity *entity);
-
 void func_801A9474(EffectEntity *entity);
 
 s32 func_801A9108(EffectEntity *entity);

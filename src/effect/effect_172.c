@@ -143,24 +143,6 @@ typedef struct {
 
 s32 func_801A0FB0(EffectMesh *arg0, func_801A1234_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 
-static void *func_801A00F4(func_801A1234_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
-
-static void func_801A13C8(void);
-
-static void func_801A144C(s32 arg0);
-
-static void func_801A1578(s32 arg0);
-
-static s32 func_801A16A4(D_801C63F4_Node *arg0);
-
-static s32 func_801A1814(D_801C63F4_Node *arg0);
-
-static s32 func_801A1988(D_801C63F4_Node *arg0);
-
-static s32 func_801A1DC0(D_801C63F4_Node *arg0);
-
-static s32 func_801A1FEC(D_801C63F4_Node *arg0);
-
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801C63D4_Node *task;
     D_801C63F4_Node *node;

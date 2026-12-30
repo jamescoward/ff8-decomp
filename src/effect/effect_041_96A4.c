@@ -78,25 +78,13 @@ typedef struct {
 
 void func_801ABA20(EffectEntity *entity);
 
-static void func_801AB998(EffectEntity *entity);
-
-static void func_801AB964(EffectEntity *entity);
-
 void func_801AB8F0(EffectEntity *entity);
 
 void func_801AB848(EffectEntity *entity);
 
-static void func_801AB82C(EffectEntity *entity);
-
-static void func_801AB7CC(EffectEntity *entity);
-
 void func_801AA9A4(EffectEntity *entity);
 
-static void func_801AA988(EffectEntity *entity);
-
 void func_801AA7BC(EffectEntity *entity);
-
-static s32 func_801AB850(EffectEntity *entity);
 
 s32 func_801AB64C(EffectEntity *entity);
 
@@ -122,42 +110,6 @@ static void func_801A96A4(D_801E2BCC_Struct *arg0, s32 *arg1, EffectRenderPart *
     arg2->unk020 = -1;
     arg2->unk024 = 0;
 }
-
-static void func_801A96A4(D_801E2BCC_Struct *arg0, s32 *arg1, EffectRenderPart *arg2, void *arg3, BattleEffectSlot *arg4, s32 arg5);
-
-static void func_801A97C0(EffectMesh *arg0, u32 *arg1, s32 arg2, D_801E2BCC_Struct *arg3);
-
-static void func_801AA2D4(D_801E2BCC_Struct *arg0);
-
-static void func_801AA564(EffectEntity *entity);
-
-static s32 func_801AA6BC(EffectEntity *entity);
-
-static void func_801AAA4C(EffectEntity *entity, D_801E2BCC_Struct *arg1);
-
-static void func_801AAA9C(EffectEntity *entity, D_801E2BCC_Struct *arg1);
-
-static void func_801AAC24(EffectEntity *entity, D_801E2BCC_Struct *arg1);
-
-static void func_801AAE50(EffectEntity *entity);
-
-static void func_801AAF70(EffectEntity *entity);
-
-static void func_801AAFE4(EffectEntity *entity);
-
-static void func_801AB070(EffectEntity *entity);
-
-static void func_801AB0D4(EffectEntity *entity);
-
-static void func_801AB1D0(EffectEntity *entity);
-
-static void func_801AB37C(EffectEntity *entity);
-
-static void func_801AB3D4(EffectEntity *entity);
-
-static void func_801AB4E0(EffectEntity *entity);
-
-static void func_801AB5DC(EffectEntity *entity);
 
 s32 func_801A9760(s32 arg0) {
     s32 root;
