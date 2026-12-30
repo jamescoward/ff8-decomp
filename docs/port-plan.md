@@ -490,6 +490,7 @@ So far (28 December 2026): battles show 30 pictures a second, with a switch on t
 has seen it ("Smoother battles" in `port/README.md`). The camera, the stage, the fighters and the models of effects are drawn again between two pictures. Spells and other effects change
 15 times a second as before, but go with the camera. No delay is added: the battle shows a picture only when the next is drawn. The game's
 own pictures and memory are the same as without it, in 60 stretches of fights with `port/tools/smooth_check.py`.
+Since 30 December the opening sweep is smooth as well, and the pictures between have the game's dither pattern.
 **For the owner to try on the console:** tests 10 to 12 of the kit, a summon, and the `perf battle` and `smooth:` lines of the log. Then decide whether Enhanced has it. Left for later: effects at 30,
 the picture between while a timed move is on the screen, and Doomtrain's arrival, which hasn't been looked at.
 

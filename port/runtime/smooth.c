@@ -89,6 +89,7 @@ typedef struct {
     const uint32_t *table; /* the game's */
     int x, y;              /* of its drawing area */
     int shake_x, shake_y;  /* some effects move the whole picture by so much */
+    int dither;            /* whether the game has the GPU dither it */
 } Picture;
 
 static Picture pictures[2];
@@ -101,6 +102,7 @@ static int is_shown;
 static uint32_t projection[3]; /* the GTE's before a model is drawn again: its middle and how far away the screen is */
 static int rest; /* so many pictures go without: the game was behind */
 #define REST 8
+static int calm = 2 * REST; /* so many pictures ago it was behind before that: one that is late alone is only something being loaded */
 #define TOLD_EVERY 150 /* pictures: 10 seconds */
 /* What the battle draws over its picture at each vblank, but for the windows that are on the lower screen: a hand at a target. */
 static struct {
@@ -269,6 +271,7 @@ static void begin_picture(const MATRIX *view) {
     for (i = 0; i < FIGHTERS; i++) {
         now->shadow[i].there = 0;
     }
+    calm += calm < 2 * REST;
     if (rest > 0) {
         rest--;
         return;
@@ -750,11 +753,115 @@ static int signed_11(uint32_t value) {
 
 static int own_page;            /* sprites have their texture from where the picture itself is drawn */
 
-/* Whether a texture page is in the drawing area at x: a fade draws the picture again, darker, from there. The picture between isn't
- * there, but in a layer. */
+/* Whether a texture page is in the drawing area at x: a fade draws the picture again, darker, from there (fade_strip). The picture between
+ * isn't there, but in a layer. */
 static int is_own_page(uint32_t page, int x) {
     const int left = (int)(page & 15) * 64, wide = 64 << (page >> 7 & 3 ? page >> 7 & 3 : 0);
     return !(page & 0x10) && left < x + PORT_BETWEEN_W && left + (wide > 256 ? 256 : wide) > x;
+}
+
+/* A battle's picture comes out of the dark at the start, and goes back at some ends: the last thing in its list is the picture itself once
+ * more, in strips, each at its own place and all in one grey. That makes everything before it darker by the same share. The
+ * picture between gets that without a copy: whatever mixes colors on the PS1 does it in proportion, so darker primitives make the same picture. */
+#define LIGHT 128 /* the grey that changes nothing */
+#define LOOKS 3 /* pictures */
+static int shade = LIGHT;            /* of what is drawn now */
+static int faded;                    /* the strips have been there */
+static int look_for_fade;            /* in so many pictures more: there was one, or something was refused */
+static int fade_before, fade_picture; /* the last picture's grey, 0 when nobody knows, and in which one that was */
+
+/* The grey of a strip, or 0 when the command is something else. */
+static int fade_strip(const uint32_t *words, int x, int y) {
+    const uint32_t page = words[4] >> 16;
+    const int grey = (int)(words[0] & 0xFF);
+    int i;
+    if (words[0] >> 24 != 0x2C || (words[0] & 0xFFFFFF) != (uint32_t)grey * 0x10101 || (page & 0x180) != 0x100 || grey > LIGHT) {
+        return 0;
+    }
+    for (i = 0; i < 4; i++) {
+        const uint32_t at = words[1 + i * 2], from = words[2 + i * 2];
+        if ((int)((page & 15) * 64 + (from & 0xFF)) != x + (short)at || (int)((page & 0x10) * 16 + (from >> 8 & 0xFF)) != y + (short)(at >> 16)) {
+            return 0;
+        }
+    }
+    return grey;
+}
+
+/* The grey that the last picture's list ends with, LIGHT when it has no fade, or 0 when the strips aren't the whole picture's or not all the same. */
+static int find_fade(void) {
+    const uint32_t first = (uint32_t)(uintptr_t)last->table & END;
+    uint32_t tag = first + (OT_LEN - 1) * 4;
+    int grey = 0, covered = 0, steps;
+    for (steps = 0; tag != END && steps < 0x10000; steps++) {
+        const uint32_t *packet = (const uint32_t *)(psx_ram + (tag & (PSX_RAM_SIZE - 1)));
+        const int one = packet[0] >> 24 == 9 ? fade_strip(&packet[1], last->x, last->y) : 0;
+        if (one) {
+            if (grey && one != grey) {
+                return 0;
+            }
+            grey = one;
+            covered += ((short)packet[4] - (short)packet[2]) * ((short)(packet[6] >> 16) - (short)(packet[2] >> 16));
+        }
+        tag = packet[0] & END;
+    }
+    return !grey ? LIGHT : covered == PORT_BETWEEN_W * PORT_BETWEEN_H ? grey : 0;
+}
+
+/* Half-way between the last picture's and the one's before. */
+static void begin_fade(void) {
+    static int count;
+    int grey = LIGHT;
+    faded = 0;
+    count++;
+    if (look_for_fade > 0) {
+        look_for_fade--;
+        grey = find_fade();
+        if (grey && grey < LIGHT) {
+            look_for_fade = LOOKS;
+        }
+    }
+    shade = !grey ? LIGHT : fade_picture == count - 1 && fade_before ? (grey + fade_before) / 2 : grey;
+    fade_before = grey;
+    fade_picture = count;
+}
+
+/* In the game's picture the colors have been rounded down to one of 32 steps before the strips make them darker, and are again after that. Here
+ * it is only once. The first time takes half a step off, which the strips make smaller too. So take that off here: a quad in
+ * a grey that dithering makes a step of at some of the points, and nothing at the others. */
+static void lose_step(void) {
+    static const uint32_t corners[4] = {0, PORT_BETWEEN_W, PORT_BETWEEN_H << 16, PORT_BETWEEN_H << 16 | PORT_BETWEEN_W};
+    uint32_t *to;
+    const uint32_t grey = 4 + (uint32_t)(4 * shade + LIGHT / 2) / LIGHT;
+    int i;
+    if (!last->dither) {
+        return;
+    }
+    to = run_room(9);
+    to[0] = 0xE1000000 | 1 << 9 | 2 << 5; /* dithered, and what is there less the new */
+    for (i = 0; i < 4; i++) {
+        to[1 + i * 2] = grey * 0x10101 | (i ? 0 : 0x3Au << 24);
+        to[2 + i * 2] = corners[i];
+    }
+    run_used += 9;
+}
+
+/* Makes a command's colors darker. A texture that is drawn as it is gets a color for that. */
+static void darken(uint32_t *words) {
+    const unsigned int code = words[0] >> 24;
+    const int kind = code >> 5, textured = kind != 2 && code & 4;
+    const int corners = kind == 1 ? (code & 8 ? 4 : 3) : kind == 2 ? 2 : 1;
+    const int stride = code & 0x10 && kind != 3 ? 2 + (textured ? 1 : 0) : 0;
+    int i, c;
+    if (textured && code & 1) {
+        words[0] = (code & ~1u) << 24 | LIGHT * 0x10101u;
+    }
+    for (i = 0; i < (stride ? corners : 1); i++) {
+        uint32_t color = words[i * stride] & 0xFF000000;
+        for (c = 0; c < 24; c += 8) {
+            color |= (words[i * stride] >> c & 0xFF) * (uint32_t)shade / LIGHT << c;
+        }
+        words[i * stride] = color;
+    }
 }
 
 /* Draws one of the game's own packets. moves: with the camera. Returns 0 when the picture between can't have it. */
@@ -799,7 +906,20 @@ static int draw_theirs(const uint32_t *packet, int x, int y, int moves, const fl
         } else if (code >= 0x20 && code < 0x80) {
             const int page = code < 0x40 && code & 4;
             if (page ? is_own_page(words[code & 0x10 ? 5 : 4] >> 16, x) : (code & 0x64) == 0x64 && own_page) {
+                const int grey = n == 9 ? fade_strip(words, x, y) : 0;
+                if (grey && grey == fade_before) {
+                    if (!faded) {
+                        lose_step();
+                    }
+                    faded = 1;
+                    shade = LIGHT; /* for what comes after the fade */
+                    continue;
+                }
+                fade_before = grey; /* it may have just begun: the next picture then knows */
                 return 0;
+            }
+            if (shade < LIGHT) {
+                darken(copy);
             }
             if (moves && (shift ? !last->still || shift[0] != 0 || shift[1] != 0 || shift[2] != 0 : !last->still && !last->along)) {
                 move_corners(copy, shift);
@@ -839,7 +959,7 @@ static uint32_t draw_mine(uint32_t tag, uint32_t down_to) {
         if (!m || m->from < down_to) {
             break;
         }
-        if (offset_x || offset_y) {
+        if (offset_x || offset_y || shade < LIGHT) {
             draw_theirs(packet, last->x, last->y, 0, NULL);
         } else {
             copy = run_room(count);
@@ -857,6 +977,13 @@ static int draw_all(void) {
     const uint32_t first = (uint32_t)(uintptr_t)last->table & END;
     uint32_t tag = first + (OT_LEN - 1) * 4, mine = END, from = END, to = 0;
     int i, steps;
+    begin_fade();
+    if (!fade_before) {
+        return 0;
+    }
+    /* The game's list begins with the GPU's state from its drawing environment, which a layer doesn't have. */
+    *run_room(1) = 0xE1000000 | (uint32_t)last->dither << 9;
+    run_used++;
     offset_x = last->shake_x;
     offset_y = last->shake_y;
     own_page = 0;
@@ -913,6 +1040,7 @@ void port_smooth_picture(const void *table, const short *corner, const short *of
         now->table = table;
         now->x = corner[0];
         now->y = corner[1];
+        now->dither = ((const DRAWENV *)corner)->dtd != 0; /* the corner is the first thing in the game's DRAWENV */
         now->shake_x = offset[0] - corner[0];
         now->shake_y = offset[1] - corner[1];
         now->along = go_along();
@@ -969,7 +1097,8 @@ void port_smooth_flipped(int vblanks) {
     told.late += due != 0;
     /* A scripted run is always behind on the console: there the vblanks that pass while the game works don't count. */
     if (!port_script_repeats() && (unsigned int)VSync(-1) - flipped > period + 1) {
-        rest = REST;
+        rest = calm < 2 * REST ? REST : 1;
+        calm = 0;
     }
     flipped = (unsigned int)VSync(-1);
     period = (unsigned int)vblanks;
@@ -1000,6 +1129,7 @@ void port_smooth_vsync(void) {
             flush_run();
             plat_layer_end();
             told.refused += !ready;
+            look_for_fade = ready ? look_for_fade : LOOKS;
             told.between += ready;
         }
         took += Psyz_OsNowUs() - began;
