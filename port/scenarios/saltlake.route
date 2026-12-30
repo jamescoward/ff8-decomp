@@ -42,6 +42,7 @@ exit 514
 wait 60
 through 300
 heal
+battles plan
 cross 0
 talk 300 battle
 boss
@@ -328,10 +329,12 @@ tap left
 wait 40
 tap cross
 wait 100
-tap down
-wait 40
+# Cloud's is the next one. A longer press goes too far.
+hold down 2
+wait 60
 tap cross
-mode script-menu 300
+# Now and then the shop gives something away first.
+talk 60 script-menu
 wait 200
 buy 0 40 1 5
 wait 200

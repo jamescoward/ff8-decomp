@@ -1,0 +1,43 @@
+# Irvine's Shot with Fast Ammo, which is battle effect 196: effect_compare.py --natural --fixture port/scenarios/battle_shot.txt 196
+# The other ammunition: Normal 188, Shotgun 192, Fire 194, Demolition 195, AP 197, Pulse 198. The list has four to a page. Right goes to the
+# next page at 225, and Down one row on at 235, so without the first it is Shotgun, and with Down three times Pulse.
+kind=battle
+battle=9
+buffer=1
+kit=4
+party1=1
+party2=2
+seed=5
+pad=43:32
+pad=45:0
+pad=183:32
+pad=185:0
+pad=196:32
+pad=198:0
+pad=208:8192
+pad=214:8256
+pad=216:0
+pad=225:8192
+pad=227:0
+pad=235:16384
+pad=237:0
+pad=243:64
+pad=245:0
+pad=263:64
+pad=265:0
+pad=318:8
+pad=320:0
+pad=323:8
+pad=325:0
+pad=328:8
+pad=330:0
+pad=333:8
+pad=335:0
+pad=338:8
+pad=340:0
+pad=343:8
+pad=345:0
+pad=348:8
+pad=350:0
+pad=353:8
+pad=355:0

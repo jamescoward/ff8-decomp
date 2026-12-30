@@ -20,12 +20,14 @@ exit 836
 wait 20
 walk 400 -400
 wait 200
+boss
 through 300
 heal
 exit 842
 wait 20
 walk 0 500
 wait 200
+boss
 through 300
 heal
 exit 829
@@ -37,24 +39,28 @@ wait 60
 through 300
 walk 0 1300
 wait 200
+boss
 through 300
 heal
 exit 836
 wait 20
 walk 400 -400
 wait 200
+boss
 through 300
 heal
 exit 842
 wait 60
 exit 829
 wait 300
+boss
 through 300
 heal
 exit 840
 wait 60
 walk 0 200
 wait 200
+boss
 through 300
 heal
 exit 844
@@ -76,6 +82,7 @@ exit 832
 wait 60
 walk 0 -400
 wait 200
+boss
 through 300
 heal
 exit 844
@@ -84,6 +91,7 @@ wait 60
 walk 0 700
 walk 0 640
 wait 200
+boss
 through 300
 heal
 exit 844
@@ -125,7 +133,7 @@ story 3165 6000
 exit 841
 wait 60
 use 0 60
-mode world 6000
+talk 600 world
 wait 300
 # The help for the ship's controls, and then down for the save.
 tap cross
