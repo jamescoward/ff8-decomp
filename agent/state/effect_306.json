@@ -1,0 +1,20 @@
+{
+ "asm/ovl/effect_306/nonmatchings/effect_306/func_801A3AE4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Loops over the seven battle slot records and their matching state records. When a state record is marked active, it allocates a task node, installs func_801A35E0 as its callback, and initializes the node with the slot index, the passed argument, and the slot flags masked with 0x800."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ }
+}

@@ -5,11 +5,26 @@
 #include "psxsdk/libc.h"
 #include "battle/bc_object12b.h"
 
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4; // byte offset of a func_800B3B54_arg2, from the start of this struct
+    /** 0x08 */ s32 unk8; // byte offset of another func_800B3B54_arg2, from the start of this struct
+} func_801A749C_arg3;
+
 extern VECTOR D_801DA914;
 
 extern SVECTOR D_801DA904;
 
 extern func_800B2A84_List D_801D9D14;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad4[0x20 - 0x4];
+} D_801DB084_entry;
+
+#define D_801DB084_COUNT 100
+
+extern D_801DB084_entry D_801DB084[D_801DB084_COUNT];
 
 #define D_801DA934_COUNT 12
 
@@ -104,6 +119,17 @@ typedef struct {
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
 } func_801A5F94_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ u8 pad10[0x1C - 0x10];
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+} func_801A7214_arg0;
+
+static func_801A7214_arg0 *func_801A7414(s32 (*arg0)(func_801A7214_arg0 *));
 
 #define D_801A048C_COUNT 8
 
@@ -533,9 +559,31 @@ INCLUDE_ASM("asm/ovl/effect_335/nonmatchings/effect_335_4BFC", func_801A6C78);
 
 INCLUDE_ASM("asm/ovl/effect_335/nonmatchings/effect_335_4BFC", func_801A7214);
 
-INCLUDE_ASM("asm/ovl/effect_335/nonmatchings/effect_335_4BFC", func_801A7414);
+static func_801A7214_arg0 *func_801A7414(s32 (*arg0)(func_801A7214_arg0 *)) {
+    func_801A7214_arg0 *task;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_335/nonmatchings/effect_335_4BFC", func_801A749C);
+    for (i = 0; i < D_801DB084_COUNT; i++) {
+        if (D_801DB084[i].unk0 == 0) {
+            break;
+        }
+    }
+    if (i < D_801DB084_COUNT) {
+        D_801DB084[i].unk0 = -1;
+        task = func_800B2A84(&D_801D9D14, arg0);
+        task->unkC = 0;
+        task->unkE = i;
+        return task;
+    }
+    return NULL;
+}
+
+static void func_801A749C(BattleEffectSlot *arg0, BattleEffectSlot *arg1, EffectMesh *arg2, func_801A749C_arg3 *arg3, s32 arg4) {
+    func_800B3B54(arg1, func_800B3B54(arg0, arg2, (func_800B3B54_arg2 *)((u8 *)arg3 + arg3->unk4)),
+                  (func_800B3B54_arg2 *)((u8 *)arg3 + arg3->unk8));
+    func_800C2AB0(arg0, arg4);
+    func_800C2AB0(arg1, 1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_335/nonmatchings/effect_335_4BFC", func_801A7520);
 

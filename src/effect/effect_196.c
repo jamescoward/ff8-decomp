@@ -130,6 +130,7 @@ extern func_800B3B54_arg2 D_801A1BFC;
 extern struct EffectMesh D_801C74B4;
 
 #define D_801C64FC_FLAG_1 0x1
+#define D_801C64FC_FLAG_2 0x2
 
 extern s32 D_801C64FC;
 
@@ -440,4 +441,19 @@ static void func_801A1910(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_196/nonmatchings/effect_196", func_801A1B28);
+s32 func_801A1B28(D_801C48A4_Node *arg0) {
+    s32 count;
+    s32 count2;
+
+    D_801C64F8 = (arg0->unkC & 1) ? D_801C64F4 + 0xC000 : D_801C64F4;
+    count = func_800B2B68(&D_801C64E4);
+    count2 = func_800B2B68(&D_801C56C4);
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        D_801C9418++;
+    }
+    arg0->unkC++;
+    if (count2 != 0 || count != 0 || !(D_801C64FC & D_801C64FC_FLAG_2)) {
+        return 0;
+    }
+    return 2;
+}

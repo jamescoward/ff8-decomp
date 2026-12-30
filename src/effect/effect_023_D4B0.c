@@ -213,18 +213,18 @@ void func_801AD784(EffectEntity *entity) {
 
 void func_801AD7E8(EffectEntity *entity, SVECTOR *arg1) {
     func_801AD784_arg0 *arg0 = (func_801AD784_arg0 *)entity;
-    SVECTOR offset;
-    MATRIX m;
+    SVECTOR vec;
+    MATRIX mtx;
 
-    offset.vx = 0;
-    offset.vy = 0;
-    offset.vz = -0x200;
-    m = arg0->unk30;
-    ScaleMatrix(&m, &arg0->unk50);
-    ApplyMatrixSV(&m, &offset, &offset);
-    arg1->vx = D_801D8754->unk30.vx + offset.vx;
-    arg1->vy = D_801D8754->unk30.vy + offset.vy;
-    arg1->vz = D_801D8754->unk30.vz + offset.vz;
+    vec.vx = 0;
+    vec.vy = 0;
+    vec.vz = -0x200;
+    mtx = arg0->unk30;
+    ScaleMatrix(&mtx, &arg0->unk50);
+    ApplyMatrixSV(&mtx, &vec, &vec);
+    arg1->vx = D_801D8754->unk30.vx + vec.vx;
+    arg1->vy = D_801D8754->unk30.vy + vec.vy;
+    arg1->vz = D_801D8754->unk30.vz + vec.vz;
 }
 
 void func_801AD8CC(EffectEntity *entity) {
@@ -373,16 +373,7 @@ static s32 func_801ADFA0(EffectEntity *entity) {
     return 0;
 }
 
-void func_801AE040(EffectEntity *entity) {
-    EffectDrawScript *script = (EffectDrawScript *)entity;
-
-    if (entity->unk024 >= script->stopFrame) {
-        script->unk290 = D_801D8754->unk20;
-        effectDrawScriptStart(script);
-        effectDrawScriptRun(script);
-        entity->pc++;
-    }
-}
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801AE040);
 
 void func_801AE0C4(EffectEntity *entity) {
     if (effectDrawScriptRun((EffectDrawScript *)entity) != 0) {
