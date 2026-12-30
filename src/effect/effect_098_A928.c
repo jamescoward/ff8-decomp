@@ -29,6 +29,8 @@
 #include "battle/bc_object12.h"
 #include "battle.h"
 
+extern u8 D_801A0A48[];
+
 s32 func_8019E134(D_801CA1F8_unk0 *arg0, s16 *arg1);
 
 void func_8019D468(void);
@@ -850,7 +852,16 @@ static s32 func_8019BE44(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019BEDC);
+void func_8019BEDC(EffectEntity *entity) {
+    func_801A745C_arg0 *model = (func_801A745C_arg0 *)entity;
+
+    func_8019AE50(model->unk74, model->unk94, model->unk78);
+    model->unk1C = D_801A0A44->unk0;
+    model->unk50.vx = model->unk50.vy = model->unk50.vz = ONE;
+    func_8019B944(model);
+    func_800C4764(D_801A0A48, 0, 128);
+    model->unk29++;
+}
 
 void func_8019BF74(EffectEntity *entity) {
     if (func_8019B944((func_801A745C_arg0 *)entity) == 0) {
