@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that NON_MATCHING C behaves like the asm it stands for (differential testing).
 
-    python3 tools/portability/equiv.py [--trials N] [--seed N] [-v] [SRC --func NAME]
+    python3 tools/portability/equiv.py [--trials N] [--seed N] [-v] [--part K/N | SRC --func NAME]
 
 Needs a built tree (`make build`) and asm/ (`make split`). With no SRC, checks every function
 defined inside an `#ifdef NON_MATCHING` block under src/. The original comes from the built
@@ -1694,6 +1694,26 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
     return ran - bad, ran, "\n    ".join([msg] + first), weak
 
 
+def part_of(sizes, copy_of, part, parts):
+    """The numbers of the jobs in one of the parts, and copy_of with the places they have there. The largest
+    check goes first, each to the part that has the least so far, and a copy goes where the check
+    that stands for it goes. The same sizes always give the same parts."""
+    total, share = [0] * parts, {}
+    for i in sorted((i for i in range(len(sizes)) if i not in copy_of), key=lambda i: (-sizes[i], i)):
+        share[i] = total.index(min(total))
+        total[share[i]] += max(sizes[i], 1)
+    mine = [i for i in range(len(sizes)) if share[copy_of.get(i, i)] == part - 1]
+    place = {i: at for at, i in enumerate(mine)}
+    return mine, {place[i]: place[copy_of[i]] for i in mine if i in copy_of}
+
+
+def part_argument(text):
+    m = re.fullmatch(r"(\d+)/(\d+)", text)
+    if not m or not 1 <= int(m[1]) <= int(m[2]):
+        raise argparse.ArgumentTypeError("%s isn't K/N with K from 1 to N" % text)
+    return int(m[1]), int(m[2])
+
+
 def parse_baseline_key(line):
     """An equiv.txt key (binary, function, file) and its options (see "Per-function options")."""
     words, opts = [], {}
@@ -1747,7 +1767,12 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=0, help="the first trial's seed (trial N uses seed + N)")
     ap.add_argument("-j", type=int, default=os.cpu_count(), help="how many functions to check at once")
     ap.add_argument("-v", action="store_true", help="show up to five differing trials")
+    ap.add_argument("--part", type=part_argument, default=(1, 1), metavar="K/N",
+                    help="only the Kth of N parts, which together check every function once")
     a = ap.parse_args(argv)
+    part, parts = a.part
+    if a.src and parts > 1:
+        sys.exit("--part is for a run over every function")
     if a.src:
         if not a.func:
             sys.exit("give --func")
@@ -1783,6 +1808,10 @@ def main(argv=None):
         pool = multiprocessing.get_context("fork").Pool(min(a.j, len(jobs)))
     imap = pool.imap if pool else map
     copy_of = same_as(jobs, imap)
+    everything = {key for key, _, _ in jobs}
+    if parts > 1:
+        mine, copy_of = part_of([asm_size(*args[:2]) for _, _, args in jobs], copy_of, part, parts)
+        jobs = [jobs[i] for i in mine]
     stands_for = collections.Counter(copy_of.values())
     checks = [args for i, (_, _, args) in enumerate(jobs) if i not in copy_of]
     if pool:
@@ -1824,10 +1853,14 @@ def main(argv=None):
         thin += status == "weak" and key not in baseline
         print("%-4s %s %s: %s" % (status, src, func, msg), flush=True)
     if not a.src and a.trials >= 200:
-        for key in sorted(k for k in baseline if k not in seen):
+        # With parts, each speaks for its own functions, and the first for the lines that have none.
+        here = {key for key, _, _ in jobs}
+        for key in sorted(k for k in baseline if k not in seen and (k in here or part == 1 and k not in everything)):
             print("not weak any more, remove from %s: %s" % (os.path.relpath(common.baseline_path("equiv"), ROOT), key))
+    if parts > 1:
+        print("equiv: part %d of %d, %d of the %d functions" % (part, parts, len(jobs), len(everything)))
     print("equiv: %d functions in %d checks, %d differ or failed, %d with weak evidence that the baseline "
-          "doesn't list" % (len(todo), len(jobs) - len(copy_of), failed, thin))
+          "doesn't list" % (len(jobs) if parts > 1 else len(todo), len(jobs) - len(copy_of), failed, thin))
     return 1 if failed or thin else 0
 
 
