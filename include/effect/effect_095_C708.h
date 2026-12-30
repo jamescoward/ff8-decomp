@@ -7,6 +7,8 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object15.h"
 #include "psxsdk/libgte.h"
+#include "effect/lib/tint.h"
+#include "battle.h"
 
 void func_801A2A5C(EffectEntity *entity);
 void func_801A3D5C(EffectEntity *entity);
@@ -90,8 +92,6 @@ typedef struct {
 
 extern SVECTOR D_801C5D40[];
 
-void func_801A8058(EffectEntity *entity);
-
 extern u8 *D_801C3730;
 
 extern func_800B2A84_List D_801C3A70;
@@ -174,6 +174,129 @@ typedef struct {
 
 extern D_801C3288_Struct *D_801C3288;
 
-s32 func_801A8AF8(EffectEntity *entity);
+s32 func_801A7F8C(EffectEntity *entity);
+
+void func_801A1E7C(EffectEntity *entity);
+
+s32 func_8019F3E0(EffectEntity *entity);
+
+void func_8019EF8C(void);
+
+// unk30 to unk38 are three words here, where EffectEntity has two SVECTORs that other scripts use.
+typedef union {
+    EffectEntity entity;
+    struct {
+        /** 0x00 */ u8 pad0[0x30];
+        /** 0x30 */ s32 unk30;
+        /** 0x34 */ s32 unk34;
+        /** 0x38 */ s32 unk38;
+        /** 0x3C */ u8 pad3C[0x48 - 0x3C];
+        /** 0x48 */ s16 unk48;
+        /** 0x4A */ u8 pad4A[0x60 - 0x4A];
+        /** 0x60 */ u16 unk60;
+    } parts;
+} func_801A4A14_arg0;
+
+// The task keeps vector arrays at 0x6C and 0xAC, where EffectEntity has separate fields.
+typedef union {
+    EffectEntity entity;
+    struct {
+        /** 0x00 */ u8 pad0[0x6C];
+        /** 0x6C */ SVECTOR unk6C[4];
+        /** 0x8C */ u8 pad8C[0xAC - 0x8C];
+        /** 0xAC */ SVECTOR unkAC[4];
+        /** 0xCC */ s16 unkCC[4];
+        /** 0xD4 */ s16 unkD4[4];
+    } parts;
+} func_801A3080_arg0;
+
+// unk30 overlaps EffectEntity's fields from unk030 to unk0C4, which hold separate values in other scripts.
+typedef union {
+    EffectEntity entity;
+    struct {
+        /** 0x000 */ u8 pad0[0x30];
+        /** 0x030 */ BattleEffectSlot unk30;
+        /** 0x0CC */ EffectMesh unkCC;
+        /** 0x0DC */ D_800F05F0_Entry unkDC;
+        /** 0x110 */ u8 pad110[0x114 - 0x110];
+        /** 0x114 */ VECTOR unk114;
+        /** 0x124 */ u8 pad124[0x13E - 0x124];
+        /** 0x13E */ s16 unk13E;
+    } parts;
+} func_801A1788_arg0;
+
+void func_801A1788(func_801A1788_arg0 *arg0, func_801A1788_arg1 *arg1, u16 arg2);
+
+EffectEntity *func_8019D7E8(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2,
+                            s16 arg3, s16 arg4, s16 arg5);
+
+s32 func_8019DC14(EffectEntity *entity);
+s32 func_8019DDC8(EffectEntity *entity);
+s32 func_8019E04C(EffectEntity *entity);
+s32 func_801A7618(EffectEntity *entity);
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 flags;
+    /** 0x28 */ u8 pad28[0x30 - 0x28];
+    /** 0x30 */ union {
+        EffectTintStep step;
+        u32 word;
+    } unk30;
+    /** 0x34 */ EffectTintStep *unk34;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+} func_801A0C50_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 flags;
+    /** 0x28 */ u8 pad28[0x30 - 0x28];
+    /** 0x30 */ union {
+        EffectTintStep step;
+        u32 word;
+    } unk30;
+    /** 0x34 */ EffectTintStep *unk34;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+} func_801A08C8_arg0;
+
+s32 func_8019E250(EffectEntity *entity);
+
+s32 func_8019E414(EffectEntity *entity);
+
+s32 func_8019E654(EffectEntity *entity);
+
+s32 func_8019E8B8(EffectEntity *entity);
+
+s32 func_8019EAE8(EffectEntity *arg0);
+
+s32 func_8019EC8C(EffectEntity *entity);
+
+s32 func_801A10FC(EffectEntity *entity);
+
+s32 func_801A276C(EffectEntity *entity);
+
+s32 func_801A2EF8(EffectEntity *entity);
+
+s32 func_801A34C4(EffectEntity *entity);
+
+s32 func_801A3A14(EffectEntity *entity);
+
+s32 func_801A4658(EffectEntity *entity);
+
+s32 func_801A4968(EffectEntity *entity);
+
+s32 func_801A4F30(EffectEntity *entity);
+
+s32 func_801A5410(EffectEntity *entity);
+
+s32 func_801A67B0(EffectEntity *arg0);
+
+s32 func_801A6EA4(EffectEntity *entity);
+
+s32 func_801A7024(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_095_C708_H */

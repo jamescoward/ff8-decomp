@@ -9,6 +9,7 @@
 #include "character.h"
 #include "effect.h"
 #include "effect/effect_095_C708.h"
+#include "effect/effect_095_18058.h"
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095", func_80190000);
 

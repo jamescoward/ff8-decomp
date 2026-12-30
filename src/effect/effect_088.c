@@ -14,6 +14,7 @@
 #include "ui/font.h"
 #include "effect/effect_088_1E44.h"
 #include "effect/effect_088_ED4C.h"
+#include "effect/effect_088_13988.h"
 #include "game.h"
 
 #define EFFECT_BANK_SIZE 0xA000

@@ -7,6 +7,7 @@
 #include "character.h"
 #include "effect.h"
 #include "effect/effect_085_D2D0.h"
+#include "effect/effect_085_131D4.h"
 #include "effect/effect_085.h"
 #include "effect/lib/common.h"
 #include "effect/lib/bankclear.h"

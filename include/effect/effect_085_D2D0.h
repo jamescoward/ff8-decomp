@@ -2,6 +2,7 @@
 #define EFFECT_EFFECT_085_D2D0_H
 
 #include "common.h"
+#include "effect/lib/pose.h"
 #include "effect.h"
 #include "battle/bc_object9.h"
 #include "psxsdk/libgte.h"
@@ -57,8 +58,6 @@ typedef struct {
 
 extern SVECTOR D_801E3BB0[];
 
-void func_801B31D4(EffectEntity *entity);
-
 extern u8 *D_801E2B40;
 
 extern func_800B2A84_List D_801E2E80;
@@ -82,8 +81,6 @@ extern u8 *D_801E394C;
 extern u8 *D_801E3954;
 
 extern s32 D_801E3944;
-
-s32 func_801B3848(EffectEntity *entity);
 
 extern u8 D_801B3CD0[];
 
@@ -146,5 +143,57 @@ typedef struct {
 } D_801E295C_Struct;
 
 extern D_801E295C_Struct *D_801E295C;
+
+s32 func_801B30F0(EffectEntity *entity);
+
+void func_801B0CDC(EffectEntity *entity);
+
+s32 func_801AF3C8(EffectEntity *entity);
+
+void func_801AEFB0(void);
+
+s32 func_801AE940(EffectEntity *entity);
+
+s32 func_801AECA4(EffectEntity *entity);
+
+s32 func_801B1294(EffectEntity *entity);
+
+s32 func_801B148C(EffectEntity *entity);
+
+s32 func_801B166C(EffectEntity *entity);
+
+s32 func_801B1D5C(EffectEntity *entity);
+
+s32 func_801B248C(EffectEntity *entity);
+
+s32 func_801B2730(EffectEntity *entity);
+
+s32 func_801B2A14(EffectEntity *entity);
+
+/**
+ * The 0x2DC-byte task that func_801AE3B0 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
+ * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
+ * attachment and other fields.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad00[0x74];
+    /** 0x74 */ EffectPoseModel *unk74;
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
+    /** 0x80 */ s16 unk80;
+    /** 0x82 */ s16 unk82;
+    /** 0x84 */ u8 pad84[0x8A - 0x84];
+    /** 0x8A */ s16 unk8A;
+    /** 0x8C */ u8 pad8C[0x94 - 0x8C];
+    /** 0x94 */ s32 unk94[146];
+} func_801AE684_arg0;
+
+func_801AE684_arg0 *func_801AE3B0(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2, s16 arg3, s16 arg4, s16 arg5);
+
+s32 func_801B1EAC(EffectEntity *entity);
+
+extern EffectPoseModel D_801EC814;
+
+extern EffectPoseModel D_801EFD5C;
 
 #endif /* EFFECT_EFFECT_085_D2D0_H */

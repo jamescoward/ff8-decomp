@@ -9,6 +9,7 @@
 #include "character.h"
 #include "effect.h"
 #include "effect/effect_099_B8C4.h"
+#include "effect/effect_099_12A88.h"
 #include "effect/effect_099_311C.h"
 #include "effect/lib/entity.h"
 #include "effect/lib/tables.h"
