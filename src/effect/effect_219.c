@@ -578,6 +578,15 @@ typedef struct {
 } func_801A9424_view;
 
 /**
+ * func_801A22E8 keeps four vectors in a row from 0xD0. The first two cover the memory where D_801C9C9C_Struct has the
+ * matrix unkD0, and the last two that of unkF0.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad0[0xD0];
+    /** 0xD0 */ VECTOR unkD0[4];
+} func_801A22E8_view;
+
+/**
  * func_801A247C keeps three vectors in a row from 0xD0, the last one in unkF0. The first two cover the memory
  * where D_801C9C9C_Struct has the matrix unkD0.
  */
@@ -2134,7 +2143,34 @@ MATRIX *func_801A21F8(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX 
     return &D_801C9C9C->unkD0.mtx;
 }
 
-INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801A22E8);
+void func_801A22E8(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2) {
+    VECTOR *axis; // the original never sets it, and nothing calls this function
+    VECTOR *axes = ((func_801A22E8_view *)D_801C9C9C)->unkD0;
+
+    axes[3].vx = arg1->vx - arg0->vx;
+    axes[3].vy = arg1->vy - arg0->vy;
+    axes[3].vz = arg1->vz - arg0->vz;
+    SquareRoot0(VectorNormal(&axes[3], &axes[3]));
+    axis[1].vz = -axes[3].vx;
+    axis[1].vy = 0;
+    axis[1].vx = axes[3].vz;
+    VectorNormal(&axes[1], &axes[1]);
+    OuterProduct12(&axes[3], &axes[1], &axes[2]);
+    VectorNormal(&axes[2], &axes[2]);
+    arg2->m[0][0] = axes[1].vx;
+    arg2->m[0][1] = axes[1].vy;
+    arg2->m[0][2] = axes[1].vz;
+    arg2->m[1][0] = axes[2].vx;
+    arg2->m[1][1] = axes[2].vy;
+    arg2->m[1][2] = axes[2].vz;
+    arg2->m[2][0] = axes[3].vx;
+    arg2->m[2][1] = axes[3].vy;
+    arg2->m[2][2] = axes[3].vz;
+    axes[0].vx = -arg0->vx;
+    axes[0].vy = -arg0->vy;
+    axes[0].vz = -arg0->vz;
+    ApplyMatrixLV(arg2, &axes[0], (VECTOR *)arg2->t);
+}
 
 s32 func_801A247C(VECTOR *arg0, MATRIX *arg1) {
     s32 ret;
@@ -6949,7 +6985,55 @@ void func_801AC744(void) {
 void func_801AC74C(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801AC754(void) {
+    s16 *script = D_801C9CBC;
+    D_801C9CAC_Struct *value = D_801C9CA0->unk0.unk10;
+    s32 mask = script[1];
+
+    switch (D_801C9CA0->unk4A >> 12) {
+    case 0:
+        value->unk2 |= mask;
+        script += 2;
+        break;
+    case 1:
+        value->unk2 &= ~mask;
+        script += 2;
+        break;
+    case 2:
+        if (value->unk2 & mask) {
+            script = GET_OFFSET(s16, script, script[2]);
+        } else {
+            script += 3;
+        }
+        break;
+    case 3:
+        if (value->unk2 & mask) {
+            script += 3;
+        } else {
+            script = GET_OFFSET(s16, script, script[2]);
+        }
+        break;
+    case 4:
+        if (value->unk2 & mask) {
+            D_801C9CA0->unk3E = D_801C9CB8->unkC8;
+        } else {
+            script += 2;
+        }
+        break;
+    case 5:
+        if (value->unk2 & mask) {
+            script += 2;
+        } else {
+            D_801C9CA0->unk3E = D_801C9CB8->unkC8;
+        }
+        break;
+    }
+    D_801C9CBC = script;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_219/nonmatchings/effect_219", func_801AC754);
+#endif
 
 static void func_801AC864(void) {
     s32 value = D_801C9CB8->unk4A; // the match needs one local for the flags and, below, for the script offset
