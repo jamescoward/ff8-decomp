@@ -1981,7 +1981,11 @@ static void func_801A2528(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A256C);
+void func_801A256C(EffectEntity *entity) {
+    if (D_801CDD54->unk166 == 0 && func_80190288(1) != 0) {
+        entity->pc++;
+    }
+}
 
 void func_801A25C4(EffectEntity *entity) {
     if (func_80190350(2) != 0) {
