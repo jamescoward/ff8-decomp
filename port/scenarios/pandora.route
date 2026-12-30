@@ -37,6 +37,8 @@ through 300
 exit 537
 wait 40
 through 900
+wait 300
+through 900
 cross 0
 wait 100
 through 900
@@ -93,10 +95,12 @@ exit 375
 wait 40
 through 300
 cross 0
-wait 60
+field 371 900
+wait 200
 through 600
 cross 2
-wait 60
+field 392 900
+wait 600
 through 600
 exit 401
 wait 60

@@ -1361,7 +1361,7 @@ class Game:
 
     def fly(self, x, y, vblanks, near=150):
         """Fly the Ragnarok, or steer the Garden, until so near to the place. Esthar's landing pad is twice 150 wide."""
-        end = self.vblank + vblanks
+        end, still = self.vblank + vblanks, 0
         while self.vblank < end:
             u, v = self.world_place()
             x, y = u + (x - u + 131072) % 262144 - 131072, v + (y - v + 98304) % 196608 - 98304  # over the map's edge
@@ -1374,6 +1374,10 @@ class Game:
             if self.mode() != MODES["world"]:
                 return
             a, b = self.world_place()
+            still = still + 1 if math.dist((a, b), (u, v)) < 5 else 0
+            if still > 6:  # aground
+                self.hold(buttons("triangle+left"), 50)
+                still = 0
             if not 0 < math.dist((a, b), (u, v)) < 100000:
                 continue
             off = math.degrees(math.atan2(y - b, x - a) - math.atan2(b - v, a - u))

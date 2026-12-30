@@ -303,7 +303,7 @@ field 402 4000
 wait 200
 through 300
 exit 420
-wait 200
+wait 1000
 through 300
 exit 422
 wait 200
