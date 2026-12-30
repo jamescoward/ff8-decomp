@@ -895,6 +895,8 @@ the scene itself, which the game always drew past its edges. It is an extra with
 - **What ends at the old edge only because the picture did** goes on past it (`port/runtime/wide.c`, a primitive at a time): washes and flashes in one colour or shaded,
   and copies of the screen, also when they are zoomed or waved. A scene that an effect draws elsewhere in the video memory first gets the same treatment.
   The middle of the picture never changes by this.
+- **Some effects need more**, each in a table or a function with its number in `wide.c`: a sky, clouds or a wind that end a little past the old edges are stretched
+  from there on, flames are faded out, a frame around the picture is carried on, and a place that an effect copies the screen to keeps the sides too.
 - **An effect that still has a seam** is in the table `narrow` in `wide.c`, with the reason. While it plays, the battle is as without this, with the soft sides.
 - **Smoother battles** have their pictures between just as wide.
 
