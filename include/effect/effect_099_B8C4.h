@@ -15,7 +15,8 @@ typedef struct {
     /** 0x100 */ s32 unk100;
     /** 0x104 */ u8 pad104[0x164 - 0x104];
     /** 0x164 */ s16 unk164;
-    /** 0x166 */ u8 pad166[0x16A - 0x166];
+    /** 0x166 */ s16 unk166;
+    /** 0x168 */ u8 pad168[0x16A - 0x168];
     /** 0x16A */ u8 unk16A;
 } D_801CDD54_Struct;
 

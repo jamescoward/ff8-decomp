@@ -1014,7 +1014,17 @@ void func_8019DD94(void) {
     D_801CDD54->unk164 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019DDA4);
+s32 func_8019DDA4(void) {
+    if (D_801CDD54->unk166 != 0) {
+        return 0;
+    }
+    if (D_801CDD58->unk0 != 0) {
+        return 0;
+    }
+    D_801CDD54->unk166 = 1;
+    D_801CDD58++;
+    return 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019DDF8);
 
