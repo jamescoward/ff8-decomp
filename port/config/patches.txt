@@ -104,6 +104,9 @@ src/tripletriad/be_object1.c | void flipBuffers(void) {\n    flipTextBuffer();\n
 src/menu/menumain/menumain2.c |         func_801F0038();\n        func_801F1584();\n |         func_801F0038();\n        port_scenario_frame();\n        func_801F1584();\n | 1
 src/battle_results/display.c |     ClearOTag(buf->ot, 2);\n    active = g_resultsDisplay;\n |     ClearOTag(buf->ot, 2);\n    port_scenario_frame();\n    active = g_resultsDisplay;\n | 1
 
+# The world map takes the d-pad before the stick, and the Circle Pad gives both (port/runtime/stick.c).
+src/world/we_object3.c | applyButtonRemapTranslation(D_800C9ED0) | applyButtonRemapTranslation(D_800C9ED0 & ~port_stick_dpad) | 1
+
 # While the Ragnarok lands or takes off, func_800A3C9C returns yaw without setting it. On the PS1 it is
 # $s1, which holds the low half of the address of D_800D2BE8 there.
 src/world/we_object3.c |     s16 yaw;\n    /* The 0x31 path needs |     s16 yaw = 0x2BE8;\n    /* The 0x31 path needs | 1

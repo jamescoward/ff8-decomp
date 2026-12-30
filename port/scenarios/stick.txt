@@ -1,0 +1,10 @@
+# The left stick of a DualShock at odd angles, in the hall of Balamb Garden: running, walking slowly, and hardly pushed. For
+# ram_compare.py --player: the PS1 has to get to the same place.
+kind=field
+field=165
+x=-2765
+y=-5421
+triangle=212
+facing=192
+seed=1
+stick=20:0xEE44,60:0x8080,70:0x4FA3,130:0xA880,150:0x3C1A,190:0x8080
