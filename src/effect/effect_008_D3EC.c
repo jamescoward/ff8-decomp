@@ -27,6 +27,18 @@
 #include "battle/bc_object12.h"
 #include "psxsdk/libetc.h"
 
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ MATRIX unk20;
+    /** 0x40 */ SVECTOR *unk40;
+    /** 0x44 */ EffectRenderPart *unk44;
+    /** 0x48 */ BattleEffectSlot *unk48;
+    /** 0x4C */ void **unk4C;
+    /** 0x50 */ void **unk50;
+} D_801E59BC_Struct;
+
+void func_801B0BD0(EffectMesh *arg0, u32 *arg1, s32 arg2, D_801E59BC_Struct *arg3);
+
 s32 func_801AFF64(EffectEntity *entity);
 
 void func_801AFE94(EffectEntity *entity, s16 arg1);
@@ -1344,7 +1356,26 @@ INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B0B30);
 
 INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B0BD0);
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B1814);
+void func_801B1814(D_801E59BC_Struct *arg0) {
+    BattleEffectSlot *slot = arg0->unk48;
+    struct EffectAttachment *attachment = &slot->unk060;
+    struct EffectAttachment *other;
+
+    arg0->unk0 = slot->mtx;
+    func_800BC420(attachment);
+    gte_MulMatrix0(&D_800F02C8, &arg0->unk0, &arg0->unk20);
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_ldlv0(arg0->unk0.t);
+    gte_rt();
+    gte_stlvnl(arg0->unk20.t);
+    *arg0->unk4C = (void *)func_800BC060(slot, &D_800FA5E8->ot[4095], 16, (s32)*arg0->unk4C);
+    func_801B0BD0(slot->unk060.mesh, D_800FA5E8->ot, 4, arg0);
+    other = slot->unk078;
+    if (other != NULL) {
+        func_801B0BD0(other->mesh, D_800FA5E8->ot, 4, arg0);
+    }
+    func_800BC420(attachment);
+}
 
 INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B1A60);
 

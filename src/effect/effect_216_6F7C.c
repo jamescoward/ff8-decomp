@@ -11,6 +11,40 @@
 #include "battle/bc_object13.h"
 #include "battle/bc_object11.h"
 
+extern s32 D_801AF708[];
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ SVECTOR unkC;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ s16 unk16;
+    /** 0x18 */ s8 unk18;
+    /** 0x19 */ s8 unk19;
+    /** 0x1A */ s8 unk1A;
+    /** 0x1B */ s8 unk1B;
+    /** 0x1C */ s8 unk1C;
+    /** 0x1D */ s8 unk1D;
+    /** 0x1E */ s8 unk1E;
+    /** 0x1F */ s8 unk1F;
+    /** 0x20 */ s16 unk20;
+    /** 0x22 */ u8 pad22[0x2];
+} func_801A5028_arg0;
+
+s32 func_801A7D10(func_801A5028_arg0 *arg0, s32 *arg1);
+
+extern s16 D_801C3C50;
+
+extern SVECTOR D_801C3C4C;
+
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ s16 unk4;
+    /** 0x6 */ s16 unk6;
+    /** 0x8 */ s16 unk8;
+    /** 0xA */ s16 unkA;
+} func_801A9D8C_arg1;
+
 POLY_F4 *func_801A7628(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4);
 
 typedef struct {
@@ -138,7 +172,29 @@ static MATRIX *func_801A7318(BattleEffectSlot *arg0, s32 arg1) {
     return &joints[arg1].mtx;
 }
 
-INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A7338);
+s32 func_801A7338(BattleEffectSlot *arg0, s32 arg1, s32 arg2, SVECTOR *arg3) {
+    EffectSkeleton *skeleton = arg0->unk060.mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    EffectJoint *joint;
+    EffectJoint *parent;
+
+    if (arg1 >= EFFECT_SKELETON_UNK_F0) {
+        arg1 = skeleton->unk004[arg1 - EFFECT_SKELETON_UNK_F0];
+    }
+    joint = &joints[arg1];
+    if (joint->unk000 >= 0) {
+        parent = &joints[joint->unk000];
+        D_801C3C50 = (parent->unk002 * arg2) >> 12;
+    } else {
+        D_801C3C50 = 0;
+    }
+    SetRotMatrix(&joint->mtx);
+    SetTransMatrix(&joint->mtx);
+    gte_ldv0(&D_801C3C4C);
+    gte_rt();
+    gte_stsv(arg3);
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A7424);
 
@@ -197,9 +253,13 @@ void func_801A7C64(s16 arg0, s16 arg1, MATRIX *arg2) {
 
 INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A7D10);
 
-INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A7ED0);
+s32 func_801A7ED0(func_801A5028_arg0 *arg0) {
+    return func_801A7D10(arg0, D_801AF708);
+}
 
-INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A7EF4);
+s32 func_801A7EF4(func_801A5028_arg0 *arg0) {
+    return func_801A7D10(arg0, D_801AF708);
+}
 
 INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A7F18);
 
@@ -230,7 +290,44 @@ INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A845C);
 
 INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A8698);
 
-INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A9D8C);
+void func_801A9D8C(s32 *arg0, func_801A9D8C_arg1 *arg1) {
+    SVECTOR *vertex;
+    s32 count;
+    s16 x;
+    s16 y;
+    s16 z;
+    s32 total;
+
+    arg0++;
+    total = *arg0;
+    vertex = (SVECTOR *)(arg0 + 2);
+    count = total - 1;
+    arg1->unk0 = arg1->unk6 = vertex->vx;
+    arg1->unk2 = arg1->unk8 = vertex->vy;
+    arg1->unk4 = arg1->unkA = vertex->vz;
+    do {
+        vertex++;
+        x = vertex->vx;
+        if (arg1->unk0 > x) {
+            arg1->unk0 = x;
+        } else if (arg1->unk6 < x) {
+            arg1->unk6 = x;
+        }
+        y = vertex->vy;
+        if (arg1->unk2 > y) {
+            arg1->unk2 = y;
+        } else if (arg1->unk8 < y) {
+            arg1->unk8 = y;
+        }
+        z = vertex->vz;
+        if (arg1->unk4 > z) {
+            arg1->unk4 = z;
+        } else if (arg1->unkA < z) {
+            arg1->unkA = z;
+        }
+        count--;
+    } while (count != 0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A9E84);
 

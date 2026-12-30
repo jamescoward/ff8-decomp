@@ -195,9 +195,25 @@ void func_801A3D54(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A3D8C);
+void func_801A3D8C(void) {
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A3DCC);
+    for (i = 3; i < 7; i++) {
+        if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+            D_800EF2D0[i].flags |= BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
+
+void func_801A3DCC(void) {
+    s32 i;
+
+    for (i = 3; i < 7; i++) {
+        if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+            D_800EF2D0[i].flags = (D_800EF2D0[i].flags & ~BATTLE_SLOT_FLAG_UNK04) | (D_801C8594[i] & BATTLE_SLOT_FLAG_UNK04);
+        }
+    }
+}
 
 void func_801A3E2C(void) {
     s32 i;
