@@ -507,6 +507,22 @@ src/effect/effect_268.c | %leftover_a0 | func_801B0C7C D_801E95E8 func_801B0E3C 
 src/effect/effect_269.c | %leftover_a0 | func_801B1684 D_801DCB34 func_801B1900 D_801DBC6C func_801B198C D_801DBC50 D_801DBC68
 src/effect/effect_270.c | %leftover_a0 | func_801B0C7C D_801DD5CC func_801B0E3C D_801DC704 func_801B0EC8 D_801DC6E8 D_801DC700
 src/effect/effect_331.c | %leftover_a0 | func_801AC4D8 D_801D9174 func_801AC698 D_801D82AC func_801AC724 D_801D8290 D_801D82A8
+# Many of them draw a mesh with this function too, which keeps a register of its caller's in the work area. equiv.py sees that in the
+# one trial of 200 in which the mesh's points lie there as well, so there it has no C in src/ (docs/port-requests.md R40).
+%func_801A3DD8 | INCLUDE_ASM("asm/ovl/$0/nonmatchings/$0", $1); | @func_801A3DD8.c | 1
+src/effect/effect_006.c | %func_801A3DD8 | func_80195464 D_801A7584 D_801A75A0
+src/effect/effect_077.c | %func_801A3DD8 | func_801A3F90 D_801C7410 D_801C742C
+src/effect/effect_206.c | %func_801A3DD8 | func_80193F90 D_801C5B20 D_801C5B3C
+src/effect/effect_208.c | %func_801A3DD8 | func_801A4E20 D_801E93D8 D_801E93F4
+src/effect/effect_211.c | %func_801A3DD8 | func_801A4A48 D_801E847C D_801E8498
+src/effect/effect_240.c | %func_801A3DD8 | func_801A3DD8 D_801D7464 D_801D7480
+src/effect/effect_261.c | %func_801A3DD8 | func_801A3DD8 D_801F8928 D_801F8944
+src/effect/effect_264.c | %func_801A3DD8 | func_801A4124 D_801DBD1C D_801DBD38
+src/effect/effect_266.c | %func_801A3DD8 | func_801A4124 D_801E771C D_801E7738
+src/effect/effect_267.c | %func_801A3DD8 | func_801A4124 D_801BE274 D_801BE290
+src/effect/effect_268.c | %func_801A3DD8 | func_801A4124 D_801E8700 D_801E871C
+src/effect/effect_269.c | %func_801A3DD8 | func_801A4A48 D_801DBC4C D_801DBC68
+src/effect/effect_270.c | %func_801A3DD8 | func_801A4124 D_801DC6E4 D_801DC700
 # The first of a loop's four turns in effect 318 asks how far an inner loop, which has not run yet, has got. The PS1 has an address
 # there, which reads as a number far below zero, so that turn always runs.
 src/effect/effect_318_32F4.c |     s32 j;\n\n    if (arg0->unkC == 2) {\n |     s32 j = 0;\n\n    if (arg0->unkC == 2) {\n | 1

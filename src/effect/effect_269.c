@@ -554,8 +554,6 @@ typedef struct {
     /** 0x12 */ u16 unk12;
 } func_801A9F50_record; /* 0x14 */
 
-#define FUNC_801A4A48_MASK_FFF 0xFFF
-
 typedef struct {
     /** 0x0 */ u32 unk0;
     /** 0x4 */ u16 unk4[4];
@@ -571,22 +569,6 @@ typedef struct {
     /** 0x18 */ s32 unk18;
     /** 0x1C */ s32 unk1C;
 } func_801AA348_prim; /* 0x20 */
-
-// func_801A4A48 keeps its own values where D_801DBC4C_Struct has matrices and vectors.
-typedef struct {
-    /** 0x00 */ u8 pad0[0xD0];
-    /** 0xD0 */ u16 unkD0;
-    /** 0xD2 */ u16 unkD2;
-    /** 0xD4 */ u8 padD4[0xE0 - 0xD4];
-    /** 0xE0 */ u32 *unkE0;
-    /** 0xE4 */ func_800BB368_out *unkE4;
-    /** 0xE8 */ s32 unkE8;
-    /** 0xEC */ u8 padEC[0xF0 - 0xEC];
-    /** 0xF0 */ void *unkF0;
-    /** 0xF4 */ void *unkF4;
-    /** 0xF8 */ u8 padF8[0xFC - 0xF8];
-    /** 0xFC */ s32 unkFC;
-} func_801A4A48_view;
 
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
@@ -3016,125 +2998,7 @@ void func_801A49C0(s16 *arg0, func_800BB368_out *arg1) {
 INCLUDE_ASM("asm/ovl/effect_269/nonmatchings/effect_269", func_801A49C0);
 #endif
 
-#ifdef NON_MATCHING
-s32 func_801A4A48(func_800BB1B4_arg1 *arg0, u32 *arg1, s32 arg2, s32 arg3) {
-    func_801A4A48_view *view = (func_801A4A48_view *)D_801DBC4C;
-    func_800BB368_out *verts[4];
-    func_801A5874_triangle *triangle;
-    func_801A5874_quad *quad;
-    POLY_FT3 *poly3;
-    POLY_FT4 *poly4;
-    u32 *table;
-    s32 xy[4];
-    s32 bothSides;
-    s32 clip;
-    s32 depth;
-    s32 count;
-    s32 colour;
-    u16 uv0;
-    u16 uv1;
-    u16 uv2;
-    u16 uv3;
-    u16 page;
-    s32 i;
-
-    // What is read and written goes in the original's order: the arguments can lie in the memory it writes.
-    view->unkF0 = arg0->unk00;
-    view->unkF4 = (void *)arg3;
-    bothSides = D_801DBC68->unkDE;
-    view->unkE0 = arg1;
-    view->unkFC = bothSides;
-    view->unkE4 = arg0->unk04;
-    view->unkE8 = (D_801DBC68->unkCC & FUNC_801A17B8_MASK_2FFFFFF) | 0x24000000;
-    view->unkD0 = arg0->unk08;
-    view->unkD2 = arg0->unk0A;
-    view = (func_801A4A48_view *)D_801DBC4C;
-    poly3 = view->unkF4;
-    triangle = view->unkF0;
-    table = view->unkE0;
-    count = view->unkD0;
-    bothSides = view->unkFC;
-    // Each loop runs at least once, as in the original.
-    do {
-        for (i = 0; i < 3; i++) {
-            verts[i] = &view->unkE4[triangle->unk0[i] & FUNC_801A4A48_MASK_FFF];
-            xy[i] = verts[i]->unk0;
-        }
-        *(s32 *)&poly3->x0 = xy[0];
-        *(s32 *)&poly3->x1 = xy[1];
-        *(s32 *)&poly3->x2 = xy[2];
-        if (!bothSides) {
-            gte_ldsxy3(xy[0], xy[1], xy[2]);
-            gte_nclip();
-            gte_stopz(&clip);
-            if (clip < 0) {
-                continue;
-            }
-        }
-        depth = (u16)verts[0]->unk4 + (u16)verts[1]->unk4 + (u16)verts[2]->unk4;
-        setlen(poly3, 7);
-        page = triangle->unkE;
-        uv1 = triangle->unkA;
-        poly3->tpage = page;
-        uv0 = triangle->unk8;
-        poly3->clut = uv1;
-        *(u16 *)&poly3->u0 = uv0;
-        uv1 = triangle->unkC;
-        uv2 = triangle->unk6;
-        colour = view->unkE8;
-        *(u16 *)&poly3->u1 = uv1;
-        *(u16 *)&poly3->u2 = uv2;
-        *(s32 *)&poly3->r0 = colour;
-        addPrim(&table[depth / 3 >> 4], poly3);
-        poly3 = (POLY_FT3 *)PSX_LINK_ADDR(poly3) + 1;
-    } while (triangle++, --count > 0);
-    view->unkE8 = (view->unkE8 & FUNC_801A17B8_MASK_2FFFFFF) | 0x2C000000;
-    quad = (func_801A5874_quad *)triangle;
-    poly4 = (POLY_FT4 *)poly3;
-    count = view->unkD2;
-    do {
-        for (i = 0; i < 4; i++) {
-            verts[i] = &view->unkE4[quad->unk0[i] & FUNC_801A4A48_MASK_FFF];
-            xy[i] = verts[i]->unk0;
-        }
-        *(s32 *)&poly4->x0 = xy[0];
-        *(s32 *)&poly4->x1 = xy[1];
-        *(s32 *)&poly4->x2 = xy[2];
-        *(s32 *)&poly4->x3 = xy[3];
-        if (!bothSides) {
-            gte_ldsxy3(xy[0], xy[1], xy[2]);
-            gte_nclip();
-            gte_stopz(&clip);
-            if (clip < 0) {
-                continue;
-            }
-        }
-        depth = (u16)verts[0]->unk4 + (u16)verts[1]->unk4 + (u16)verts[2]->unk4 + (u16)verts[3]->unk4;
-        setlen(poly4, 9);
-        page = quad->unkE;
-        uv1 = quad->unkA;
-        poly4->tpage = page;
-        poly4->clut = uv1;
-        uv0 = quad->unk8;
-        uv1 = quad->unkC;
-        uv2 = quad->unk10;
-        uv3 = quad->unk12;
-        colour = view->unkE8;
-        *(u16 *)&poly4->u0 = uv0;
-        *(u16 *)&poly4->u1 = uv1;
-        *(u16 *)&poly4->u2 = uv2;
-        *(u16 *)&poly4->u3 = uv3;
-        *(s32 *)&poly4->r0 = colour;
-        addPrim(&table[depth >> 6], poly4);
-        poly4 = (POLY_FT4 *)PSX_LINK_ADDR(poly4) + 1;
-    } while (quad++, --count > 0);
-    view->unkF4 = poly4;
-    view->unkF0 = quad;
-    return (s32)poly4;
-}
-#else
 INCLUDE_ASM("asm/ovl/effect_269/nonmatchings/effect_269", func_801A4A48);
-#endif
 
 s32 func_801A4D7C(EffectMesh *arg0, func_800BB1B4_arg1 *arg1, u32 *arg2, s32 arg3, s32 arg4) {
     EffectSkeleton *skeleton;
