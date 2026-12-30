@@ -212,6 +212,15 @@ typedef struct {
     /** 0x20 */ s16 unk20;
 } D_801E5B88_Node;
 
+#define D_801E7D28_COUNT 7
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad4[0x18 - 0x4];
+} D_801E7D28_Entry;
+
+extern D_801E7D28_Entry D_801E7D28[D_801E7D28_COUNT];
+
 INCLUDE_ASM("asm/ovl/effect_306/nonmatchings/effect_306", func_801A0000);
 
 static void *func_801A0104(func_801A13A8_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
@@ -1401,7 +1410,20 @@ static s32 func_801A385C(D_801E5B88_Node *arg0) {
     return 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_306/nonmatchings/effect_306", func_801A3AE4);
+static void func_801A3AE4(s16 arg0) {
+    D_801E5B88_Node *node;
+    s32 i;
+
+    for (i = 0; i < D_801E7D28_COUNT; i++) {
+        if (D_801E7D28[i].unk0 != 0) {
+            node = func_800B2A84(&D_801E5B88, func_801A35E0);
+            node->unkC = 0;
+            node->unkE = i;
+            node->unk18 = arg0;
+            node->unk1A = D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK800;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_306/nonmatchings/effect_306", func_801A3B84);
 

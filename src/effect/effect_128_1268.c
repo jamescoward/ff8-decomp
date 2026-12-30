@@ -44,7 +44,7 @@ typedef struct {
 
 s32 func_801A26FC(func_801A26FC_arg0 *arg0);
 
-func_801A2270_ret *func_801A2270(SVECTOR *arg0, s32 arg1);
+static func_801A2270_ret *func_801A2270(SVECTOR *arg0, s32 arg1);
 
 typedef struct func_801A2364_ret {
     /** 0x00 */ SVECTOR unk0;
@@ -65,6 +65,8 @@ extern BattleSpriteAnim D_801A459C;
 
 extern BattleSpriteAnim D_801A46FC;
 
+extern BattleSpriteAnim D_801A48A8;
+
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s32 unkC;
@@ -75,7 +77,7 @@ typedef struct {
 typedef struct {
     /** 0x00 */ u8 pad0[0x4];
     /** 0x04 */ s16 *unk4;
-    /** 0x08 */ s8 *unk8;
+    /** 0x08 */ u8 *unk8;
 } func_801A1D60_arg0;
 
 void func_801A1D60(func_801A1D60_arg0 *arg0);
@@ -119,11 +121,19 @@ static void func_801A19F4(func_801A1268_arg0 *arg0);
 
 static void *func_801A1268(func_801A1268_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 
+static void func_801A1F48(BattleEffectSlot *arg0);
+
+#define D_801A8C8C_UNK16E8_COUNT 256
+
 typedef struct {
-    /** 0x0000 */ u8 unk0[64][0x20];
-    /** 0x0800 */ u8 unk800[0x4E8];
-    /** 0x0CE8 */ u8 unkCE8[0x1A2C - 0xCE8];
-    /** 0x1A2C */ u8 unk1A2C[2][0x10000];
+    /** 0x0000 */ func_801A1FFC_arg0 unk0[128];
+    /** 0x1000 */ func_801A26FC_arg0 unk1000[8];
+    /** 0x1280 */ u8 unk1280[0x268];
+    /** 0x14E8 */ EffectMesh unk14E8[2];
+    /** 0x1508 */ SVECTOR unk1508[60];
+    /** 0x16E8 */ func_801A2270_ret unk16E8[D_801A8C8C_UNK16E8_COUNT];
+    /** 0x3EE8 */ u8 unk3EE8[0x800];
+    /** 0x46E8 */ u8 unk46E8[2][0x10000];
 } D_801A8C8C_data;
 
 extern D_801A8C8C_data *D_801D16D0;
@@ -320,7 +330,7 @@ INCLUDE_ASM("asm/ovl/effect_128/nonmatchings/effect_128_1268", func_801A1BF8);
 #ifdef NON_MATCHING
 void func_801A1D60(func_801A1D60_arg0 *arg0) {
     s16 *stream = arg0->unk4;
-    s8 *out = arg0->unk8;
+    u8 *out = arg0->unk8;
     s32 count = *stream++;
     SVECTOR v;
 
@@ -359,7 +369,23 @@ static void func_801A1E38(func_801A1D60_arg0 *arg0, struct EffectAttachment *arg
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_128/nonmatchings/effect_128_1268", func_801A1F48);
+static void func_801A1F48(BattleEffectSlot *arg0) {
+    func_801A1D60_arg0 *work = func_800B3698(sizeof(func_801A1D60_arg0));
+    struct EffectAttachment *attach = &arg0->unk060;
+    struct EffectAttachment *second;
+
+    work->unk8 = D_801D16D0->unk3EE8;
+    func_800BD1B4(attach, &arg0->mtx);
+    func_801A1E38(work, attach);
+    func_800BC420(attach);
+    second = arg0->unk078;
+    if (second != NULL) {
+        func_800BD1B4(second, &arg0->mtx);
+        func_801A1E38(work, second);
+        func_800BC420(second);
+    }
+    func_800B36B8(sizeof(func_801A1D60_arg0));
+}
 
 static s32 func_801A1FFC(func_801A1FFC_arg0 *arg0) {
     BattleSpritePrim *prim;
@@ -377,7 +403,24 @@ static s32 func_801A1FFC(func_801A1FFC_arg0 *arg0) {
     return arg0->unkC >= 16 ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_128/nonmatchings/effect_128_1268", func_801A20AC);
+static s32 func_801A20AC(func_801A1FFC_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    void *head;
+
+    func_800C96E4(&arg0->unk10, arg0->unk10.pad, -(arg0->unk10.pad >> 2));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = &D_801A48A8;
+    head = D_801D16AC;
+    prim->frame = arg0->unkC;
+    prim->flags = 0;
+    D_801D16AC = func_800C9E10(prim, D_800FA5E8->ot, 2, head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unk10.vx += arg0->unk18.vx;
+    arg0->unk10.vy += arg0->unk18.vy;
+    arg0->unk10.vz += arg0->unk18.vz;
+    arg0->unkC++;
+    return arg0->unkC >= 9 ? 2 : 0;
+}
 
 static s32 func_801A2188(func_801A1FFC_arg0 *arg0) {
     BattleSpritePrim *prim;
@@ -399,7 +442,28 @@ static s32 func_801A2188(func_801A1FFC_arg0 *arg0) {
     return arg0->unkC >= 13 ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_128/nonmatchings/effect_128_1268", func_801A2270);
+static func_801A2270_ret *func_801A2270(SVECTOR *arg0, s32 arg1) {
+    func_801A2270_ret *point = D_801D16D0->unk16E8;
+    s32 i = D_801A8C8C_UNK16E8_COUNT;
+
+    // The match needs the count to go down, and the goto: with the entry filled inside the loop, the code differs.
+    do {
+        i--;
+        if (point->unk0.pad == -1) {
+            goto found;
+        }
+        point++;
+    } while (i != 0);
+    return NULL;
+
+found:
+    point->unk0 = *arg0;
+    point->unk0.pad = arg1;
+    point->unk8.pad = 10;
+    point->unk20 = 0x800;
+    point->unk24 = NULL;
+    return point;
+}
 
 INCLUDE_ASM("asm/ovl/effect_128/nonmatchings/effect_128_1268", func_801A22EC);
 
