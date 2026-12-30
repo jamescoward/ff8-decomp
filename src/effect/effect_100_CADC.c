@@ -73,6 +73,8 @@ typedef struct {
 
 static s32 func_8019D4A4(s32 *arg0, EffectPartFn arg1, EffectDrawRequest *arg2);
 
+static void func_8019E820(void);
+
 void func_8019CC70(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2);
 
 s32 func_8019DB3C(func_801A745C_arg0 *arg0);
@@ -844,7 +846,11 @@ INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_8019E6D0);
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_8019E724);
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_8019E820);
+static void func_8019E820(void) {
+    D_801CE26C->unk0[D_801CE26C->unk168] = D_801CE270->unkC;
+    D_801CE26C->unk80[D_801CE26C->unk168] = D_801CE270->unkC + D_801CE270->unk8;
+    D_801CE26C->unk168++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_8019E874);
 
