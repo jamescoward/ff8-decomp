@@ -392,6 +392,12 @@ unsigned char *plat_lower_picture(void);
  * has to be moved by. */
 unsigned char *plat_between_picture(int *w, int *h);
 int plat_between_x(void);
+/* Puts the game's picture on the upper screen now, and not at the next VSync. The one in a layer can then be drawn at once, to
+ * show at a later vblank by itself, whatever the game does meanwhile: 0, or -1 when that can't be. plat_forget_later ends that, and says how many vblanks
+ * after its time it was there, or -1 if it never was. The host has no use for any of this, and says -1. */
+int plat_present_now(void);
+int plat_present_later(int layer, unsigned int vblank);
+int plat_forget_later(void);
 void plat_lower_always(void);
 /* On the host: write the whole upper screen as the 3DS would show it, soft sides included (host/sides.c). The first takes what follows
  * --screens and returns -1 when that is wrong, the second is for each vblank. */

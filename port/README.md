@@ -845,6 +845,11 @@ memory are the same with and without this. It is an extra with a switch, which E
 
 - **Nothing is shown later.** The battle shows a picture only when the next one has been drawn. So both neighbours are there in time, and the
   picture between gets the last two of the four vblanks.
+- **Each at its own vblank.** On the 3DS the game's picture goes to the screen as soon as it is its turn, not at the next VSync, which comes when the game
+  has done its work for the one after. The picture between is drawn next, before the rest of that work, into a framebuffer of its own, and a thread
+  shows it when it is time (`Psyz_3dsPresentNow` and `Psyz_3dsPresentLater` in PSY-Z). So both stay for two vblanks each as long as all the work for them
+  fits in the four. With the hand at a target on the screen, which moves at each vblank, the picture between is drawn as late as possible instead. So it
+  is in a scripted run, to be the same each time.
 - **The stage, the fighters, their weapons and the models of effects** all go through the game's `func_800BB1B4`, which has a matrix for each
   joint. It is called a second time, with matrices half-way between the two pictures and seen by a camera half-way between, and its packets go to
   memory of the port's own (`port/include/port_smooth.h`).
@@ -853,16 +858,18 @@ memory are the same with and without this. It is an extra with a switch, which E
   with its fighter. Some effects fly along with the camera, like Ifrit's fire. The points of two pictures show which it is.
 - **What isn't blended:** the picture before a cut of the camera, a fighter who jumps to another place, and one of many equal puffs that has no
   near neighbour in the last picture.
+- **What has to stay in one piece:** the parts of a lightning bolt or a trail share their corners with the next part. A corner goes the same way in all of them, with the point
+  that it is beside.
 - **When there is no picture between,** the game's own stays for all four vblanks: at a cut, while a timed move or the pause is on the screen, when a
   picture uses itself as a texture (the mirror on stage 30) and when the game is behind. After a picture that came
-  too late the next one goes without, and when that happens again soon, the next eight.
+  too late the next one goes without. When that happens again within a second, the next two seconds do: a steady 15 looks better than going back and forth.
 - **The fade at a battle's start** also draws the picture onto itself, darker. The picture between has its own primitives' colors made darker by as much
   instead, half-way between its neighbours, so that the camera's opening sweep is smooth too.
 - **The dither pattern** is the game's in every picture. Without it, as at first, every second picture was smoother than the ones beside it: a faint shimmer.
 - It needs the windows on the lower screen. With `--one-screen` there is none of this.
 
-The log says every 150 pictures whether it is on, how many there were between and why others had none, how many came too late, and what the second
-drawing took. `perf battle` has what a whole picture took, and still counts the game's 15. `smooth_check.py` plays fights with and without it. It
+The log says every 150 pictures whether it is on, how many there were between and why others had none, how many came too late (`late`: not at all, `slow`:
+a vblank or more after their time), and what the second drawing took. `perf battle` has what a whole picture took, and still counts the game's 15. `smooth_check.py` plays fights with and without it. It
 fails when one of the game's own pictures or its memory differs, and puts the oddest pictures between in one image, for a person to look at:
 
 ```
@@ -1283,6 +1290,10 @@ the same after the next start.
 so play it for a minute or two in each, with a Guardian Force and a few spells. Test 12 is the battle of test 9 with 30. In the game itself it is off: open Config, touch Extras, and
 switch on Smooth battles, the last line but one. Is the camera smoother, and the fighters? Does the fight ever get slower than with 15? Look at camera cuts, dust, shadows,
 the hand at a target and fast weapons for anything that jumps, doubles or tears. Spells and numbers still change 15 times a second.
+
+**New: summons that stay even.** In test 10, call Quezacotl and Shiva again: is it still like slowing down in places? Are his bolts whole, where they fell to pieces before? Then call one with
+`Widescreen` on in Extras too. The street that shows for a moment in the middle of his strike belongs there. In the middle of a summon, shut the lid for a few seconds, and another time press HOME and go
+back: does the picture go on, on both screens, and just as evenly? Close the program from HOME in the middle of one, too: does it end as it should?
 
 **New: soft sides.** The black beside the picture is filled with its own colours, blurred. Tests 15 and 16 are the same room with and without them. Stay a minute in each, for the log.
 Is there anything at the edges that shouldn't be: a line, a speck, a flicker, a colour that isn't the picture's? Walk through doors, fight, and watch a film. Do the sides ever come too late, or

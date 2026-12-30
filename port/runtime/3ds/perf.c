@@ -220,6 +220,24 @@ void *__wrap_PutDispEnv(short *env) {
     return __real_PutDispEnv(env);
 }
 
+/* The picture that a battle shows at once, and the one between (Psyz_3dsPresentNow and Psyz_3dsPresentLater). */
+void __real_Psyz_3dsPresentNow(void);
+void __wrap_Psyz_3dsPresentNow(void);
+void __wrap_Psyz_3dsPresentNow(void) {
+    Span s = begin(SHOW, 1);
+    __real_Psyz_3dsPresentNow();
+    end(&s);
+}
+
+int __real_Psyz_3dsPresentLater(int layer, unsigned int vblank);
+int __wrap_Psyz_3dsPresentLater(int layer, unsigned int vblank);
+int __wrap_Psyz_3dsPresentLater(int layer, unsigned int vblank) {
+    Span s = begin(SHOW, 1);
+    const int result = __real_Psyz_3dsPresentLater(layer, vblank);
+    end(&s);
+    return result;
+}
+
 static unsigned int missed;
 static int was_away; /* since the last VSync */
 
