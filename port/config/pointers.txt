@@ -1,0 +1,73 @@
+# Words in the binaries' data that look like main RAM addresses and whose value alone doesn't say whether they
+# are (guesses() in port/tools/gen_relocs.py), and words that point into code but not at a function.
+#
+#   BINARY pointer|keep ADDRESS... # WHY
+#
+# pointer: it is one, and becomes a psx_ram address or a function of the program.
+# keep: it isn't, or nothing in the port follows it. It stays as it is on the disc.
+#
+# gen_relocs.py --strict fails on a word in doubt that has no line here, and on a line that no longer fits.
+# Find out what reads a word before you add it: the code that loads it, or the words around it and what
+# reads those. A pointer left out breaks one thing at once. A number taken for a pointer can go unnoticed.
+
+# Not pointers.
+main keep 80051A60 80051A6C # two of the square waves the sound driver's vibrato uses, 0x7FFF then 0x8001
+main keep 80051C30 80051CE0 80051D10 # the troughs of its sine waves
+main keep 80051E30 # noise in the table after them
+main keep 800565DC 800565E0 800565E4 800565E8 # inside the SDK's libpad, which the port replaces
+main keep 8005EB9C 8005EBA0 8005EBAC 8005EBB0 # inside the SDK, which the port replaces
+main keep 8005EAB0 # a primitive of the SDK's ClearOTag
+effect_005 keep 801B8BBC # colours that effects 5, 7 and 35 share
+effect_007 keep 801C9B68
+effect_035 keep 801B9218
+effect_021 keep 801A63E4 # a model's faces
+effect_036 keep 801B9CFC # pixels: as a pointer it becomes a function of main's
+effect_040 keep 801AD8E4 801AD8F4 801AD904 # a texture's palette, a ramp of 16 colours in each row
+effect_068 keep 801AD874 801AD884 801AD894 # the same palette
+effect_047 keep 801DFB90 801E09CC 801E29C8 801E3804 801E580C 801E6648 801E74E8 # a model's faces
+effect_118 keep 801A540C # a model's faces
+effect_200 keep 801ABEE4 # a stream of bits
+effect_203 keep 801AC9F8 801ACDA0 # texture coordinates of a model's faces
+effect_206 keep 801BBB54 # the start of Eden's animation, a stream of bits: as a pointer it breaks the pose
+effect_223 keep 801B69F4 801B6A54 801B6AB4 801B6B14 801B6B74 801B6BD4 # texture coordinates of a model's faces
+effect_263 keep 801B0AA8 # a stream of bits
+
+# Pointers.
+main pointer 80053CE4 80053CEC # file names in the table of overlays, D_80053C58
+main pointer 800562C4 # g_fieldVars, which leads into g_gameState
+battle pointer 800E3DA0
+menucfg pointer 801E6FE0 801E6FF0 801E7070 801E7080 # Config's rows, each with a function
+menuitem pointer 801EB320 801EB328 # the character grids of the naming screen
+# D_801F7E6C's functions, each with a number
+menumain pointer 801F7E6C 801F7E74 801F7E7C 801F7E84 801F7E8C 801F7E94 801F7E9C 801F7EA4 801F7EAC 801F7EB4 801F7EBC
+menumain pointer 801F7EC4 801F7ECC 801F7ED4 801F7EDC 801F7EE4 801F7EEC 801F7EF4 801F7EFC 801F7F04 801F7F0C 801F7F14
+menumain pointer 801F7F1C 801F7F24 801F7F2C 801F7F34 801F7F3C 801F7F44 801F7F4C 801F7F54 801F7F5C 801F7F64 801F7F6C
+# D_8013EF38 points into the files of other stages, made for the same address. Where it lands in this one doesn't matter,
+# and for the first, fifth and eighth that is code.
+stage_137 pointer 8013EF38 8013EF48 8013EF54
+stage_142 pointer 8013EF94 8013EF98 # into the files of other stages too
+world pointer 800C4ECC 800C4EEC 800C4F4C 800C4F5C 800C4F6C 800C4F7C 800C4F8C 800C4F9C # names of the files to stream
+effect_008 pointer 801DE638
+effect_014 pointer 801DDFC8
+effect_040 pointer 801AA320
+effect_044 pointer 801B0620 801B0638 801B0650 801B0668 801B0698 # one in each entry of D_801B0608
+effect_048 pointer 801B3164 801B3168
+effect_064 pointer 801A6ED4 801A6ED8 801AAED8 801AAEE4
+effect_068 pointer 801AA2B0
+effect_074 pointer 801DD1B8
+effect_084 pointer 801DE1CC 801E1540 801E15AC
+effect_085 pointer 801E295C
+effect_086 pointer 801DBDA0 801E08CC
+effect_087 pointer 801E3218 801E8318 801E84A0 801E8528
+effect_088 pointer 801E05F0
+effect_089 pointer 801C83BC 801C83CC 801C83DC 801C83EC 801C83FC # one in each entry of D_801C83BC
+effect_090 pointer 8019E294 801A569C 801A56A8 801A5700 801A5758 # the last four lead to the curves before them
+effect_095 pointer 801C3288 801C33BC 801C33C0 801C3400 801C3440 801C34D4 801C34D8 # all but the first lead to curves
+effect_096 pointer 801CA1EC
+effect_098 pointer 801CA31C 801CA364
+effect_274 pointer 801D4B00 801D4B08 801D4B10 801D4B18 801D4B20 # one in each entry of D_801D4B00
+effect_276 pointer 801A9F60 801A9FE0 801AA060 801AA0E0 801AA160 # one at the end of each part of a model
+effect_298 pointer 801AB648 801AB650 801AB658 801AB660 # one in each entry of D_801AB648
+effect_301 pointer 801A6F84
+effect_308 pointer 801ABC20 801ABC28 801ABC30 801ABC38 # one in each entry of D_801ABC20
+effect_345 pointer 801DDF90

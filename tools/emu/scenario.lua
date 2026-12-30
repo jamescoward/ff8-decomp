@@ -14,6 +14,7 @@
 --                       whether it is the one a new game wants, too
 --   pad FRAME BUTTONS   hold these buttons on pad 1 from that frame on, counted as EMU_RAM_AT counts
 --                       them, as the game's pad word has them (0x0040 Cross, 0x1000 Up, 0 none)
+--   stick FRAME X Y     pad 1 is a DualShock, and from that frame on its left stick is at X, Y (0 to 255)
 --   effect N AT MONSTERS  show battle effect N, which runs at the address AT, in place of every action's, or of the
 --                       monsters' only when MONSTERS is 1, as the port does (port_effect_load)
 -- They are applied where main is about to enter the first mode of a new game, which is where
@@ -49,6 +50,7 @@ local TITLE_HAND_SIG = '9dab070c000000005c008596'
 local TITLE_CURSOR = 0x50
 
 local function rd8(a) return mem[bit.band(a, 0x1fffff)] end
+local function wr8(a, value) mem[bit.band(a, 0x1fffff)] = value end
 
 local function matches(a, sig)
   for i = 0, #sig / 2 - 1 do
@@ -59,7 +61,7 @@ end
 
 local function rd32(a) return rd8(a) + rd8(a + 1) * 0x100 + rd8(a + 2) * 0x10000 + rd8(a + 3) * 0x1000000 end
 
-local pokes, pads, seed, disc, forced = {}, {}, nil, nil, nil
+local pokes, pads, sticks, seed, disc, forced = {}, {}, {}, nil, nil, nil
 for line in io.lines(os.getenv('EMU_SCENARIO')) do
   local addr, bytes = line:match('^(%x%x%x%x%x%x%x%x)%s+(%x+)')
   if addr then
@@ -74,6 +76,9 @@ for line in io.lines(os.getenv('EMU_SCENARIO')) do
   elseif line:match('^pad%s') then
     local frame, buttons = line:match('^pad%s+(%d+)%s+(%d+)')
     pads[#pads + 1] = { frame = tonumber(frame), buttons = tonumber(buttons) }
+  elseif line:match('^stick%s') then
+    local frame, x, y = line:match('^stick%s+(%d+)%s+(%d+)%s+(%d+)')
+    sticks[#sticks + 1] = { frame = tonumber(frame), x = tonumber(x), y = tonumber(y) }
   end
 end
 
@@ -197,6 +202,9 @@ if forced or wanted then
         (command ~= AT_801B0000 or forced.at == 0x801B0000) and (not forced.monsters or entity >= FIRST_MONSTER) then
       number = forced.number
       regs.GPR.n.a0 = number
+      -- The four effects of Gilgamesh, 327 to 330, look at the action's number to tell which one they are.
+      wr8(action + 6, bit.band(number, 0xff))
+      wr8(action + 7, bit.rshift(number, 8))
     end
     loaded = number
     print(string.format('EFFECT %d loads in frame %d, entity %d, command %d', number, frames, entity, command))
@@ -215,6 +223,24 @@ if forced or wanted then
   end
 end
 
+-- The emulator's pad has no stick to set from here, so the game finds a DualShock's answer where libpad has put the digital
+-- pad's: its kind, the two bytes of buttons, the right stick and the left.
+local RECORD_PAD, PAD_BUFFER, DUALSHOCK, CENTER = 0x800275D4, 0x80082DD0 + 0x188, 0x73, 0x80
+local stickLead = 0
+if #sticks > 0 then
+  scenarioStick = PCSX.addBreakpoint(RECORD_PAD, 'Exec', 4, 'scenario stick', function()
+    if state < 2 then return true end
+    local x, y = CENTER, CENTER
+    for _, s in ipairs(sticks) do
+      if s.frame <= frames + stickLead then x, y = s.x, s.y end
+    end
+    local at = bit.band(PAD_BUFFER, 0x1fffff)
+    mem[at + 1] = DUALSHOCK
+    mem[at + 4], mem[at + 5], mem[at + 6], mem[at + 7] = CENTER, CENTER, x, y
+    return true
+  end)
+end
+
 scenarioMarks = {}
 for addr, markSig, lead in (os.getenv('EMU_MARK') or ''):gmatch('(%x+)%s+(%x+)%s*(%d*)') do
   local markAddr = tonumber(addr, 16)
@@ -222,6 +248,7 @@ for addr, markSig, lead in (os.getenv('EMU_MARK') or ''):gmatch('(%x+)%s+(%x+)%s
   scenarioMarks[#scenarioMarks + 1] = PCSX.addBreakpoint(markAddr, 'Exec', 4, 'scenario frame', function()
     if state < 2 or not matches(markAddr, markSig) then return true end
     frames = frames + 1
+    stickLead = lead
     while pads[nextPad] and pads[nextPad].frame <= frames + lead do
       hold(pads[nextPad].buttons)
       nextPad = nextPad + 1

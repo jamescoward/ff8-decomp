@@ -9,6 +9,7 @@
 #include "effect/effect_072_1D44.h"
 #include "character.h"
 #include "effect/lib/tint.h"
+#include "psxsdk/libgte.h"
 
 #define FUNC_801A25D4_XY(x, y) ((x) | ((y) << 16))
 
@@ -165,7 +166,30 @@ static void func_801A1F74(SVECTOR *arg0) {
     arg0->vz = (minZ + maxZ) / 2;
 }
 
+#ifdef NON_MATCHING
+s32 func_801A20A0(EffectEntity *entity) {
+    BattleEffectSlot *slot = &D_800EF2D0[entity->unk02C];
+    BattleEffectSlot *target;
+    s32 i;
+    s32 dx;
+    s32 dz;
+    s32 dist;
+    s32 max;
+
+    for (i = 0, max = 0; i < entity->animSet->anims[entity->unk02A].unk010; i++) {
+        target = &D_800EF2D0[entity->animSet->anims[entity->unk02A].parts[i].half[0].unk0];
+        dx = target->pos.vx - slot->pos.vx;
+        dz = target->pos.vz - slot->pos.vz;
+        dist = SquareRoot0(dx * dx + dz * dz);
+        if (dist > max) {
+            max = dist;
+        }
+    }
+    return max;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_072/nonmatchings/effect_072_1D44", func_801A20A0);
+#endif
 
 void func_801A2204(EffectEntity *entity) {
     if (D_801D7154 == 0) {

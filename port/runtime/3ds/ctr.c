@@ -391,11 +391,11 @@ void ctr_set_buttons(void) {
     Psyz_3dsSetButtons(map, sizeof map / sizeof map[0]);
 }
 
-unsigned int ctr_circle_pad(void) {
+void ctr_circle_pad(int *right, int *up) {
     circlePosition at; /* up to about 156 each way */
     hidCircleRead(&at);
-    return (at.dy > 60 ? 0x1000u : 0) | (at.dx > 60 ? 0x2000u : 0) | (at.dy < -60 ? 0x4000u : 0) |
-           (at.dx < -60 ? 0x8000u : 0);
+    *right = at.dx;
+    *up = at.dy;
 }
 
 void ctr_wait_for_start(void) {

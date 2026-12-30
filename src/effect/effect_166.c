@@ -571,9 +571,9 @@ static s32 func_801A63B8(D_801D27D0_Node *arg0);
 static s32 func_801A6580(D_801D27D0_Node *arg0);
 static s32 func_801A673C(D_801D27D0_Node *arg0);
 static s32 func_801A68E4(D_801D27D0_Node *arg0);
-s32 func_801A6BA0(D_801D27D0_Node *arg0);
+static s32 func_801A6BA0(D_801D27D0_Node *arg0);
 s32 func_801A71B8(D_801D27D0_Node *arg0);
-s32 func_801A7884(D_801D27D0_Node *arg0);
+static s32 func_801A7884(D_801D27D0_Node *arg0);
 static s32 func_801A7E80(D_801D27D0_Node *arg0);
 static s32 func_801A7FE4(D_801D27D0_Node *arg0);
 static s32 func_801A8160(D_801D27D0_Node *arg0);
@@ -3128,7 +3128,105 @@ static s32 func_801A68E4(D_801D27D0_Node *arg0) {
     return (arg0->unk18 >= D_801D2820_UNK38_COUNT) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_166/nonmatchings/effect_166", func_801A6BA0);
+static s32 func_801A6BA0(D_801D27D0_Node *arg0) {
+    D_801D2820_Entry *entry = &D_801D2820[arg0->unkE];
+    func_801A6BA0_work *work;
+    func_800C71D8_arg1 *curve;
+    POLY_G4 *front;
+    POLY_G4 *back;
+    s32 i;
+    s32 j;
+    s32 count;
+
+    work = func_800B3698(sizeof(func_801A6BA0_work));
+    j = arg0->unkC % D_801D2820_UNK1B8_COUNT;
+    entry->unk1B8[j].unk0 = 1;
+    entry->unk1B8[j].unk4 = D_801D27E8;
+    entry->unk1B8[j].unkC = entry->unk38[arg0->unk18];
+    if (arg0->unkC < 21) {
+        count = D_801D2820_UNK1B8_COUNT;
+    } else {
+        count = 24 - arg0->unkC;
+    }
+    for (i = 0; i < count; i++) {
+        if (entry->unk1B8[j].unk0 == 0) {
+            break;
+        }
+        entry->unk1F4[i] = entry->unk1B8[j].unk4;
+        entry->unk214[i] = entry->unk1B8[j].unkC;
+        j--;
+        if (j < 0) {
+            j = D_801D2820_UNK1B8_COUNT - 1;
+        }
+    }
+    if (i >= 2) {
+        curve = func_800B3698(sizeof(func_800C71D8_arg1));
+        func_800C7134(i, entry->unk1F4, curve->unk0);
+        for (j = 0; j < 16; j++) {
+            func_800C71D8(i, curve, &entry->unk234[j], (j << 12) / 15);
+        }
+        func_800C7134(i, entry->unk214, curve->unk0);
+        for (j = 0; j < 16; j++) {
+            func_800C71D8(i, curve, &entry->unk2B4[j], (j << 12) / 15);
+        }
+        func_800B36B8(sizeof(func_800C71D8_arg1));
+        SetRotMatrix(&D_800F02C8);
+        SetTransMatrix(&D_800F02C8);
+        SetFarColor(0, 0, 0);
+        work->unk1C = work->unk14 = D_801D18CC[arg0->unkC % 12] | 0x3A000000;
+        front = (POLY_G4 *)D_801D27E4;
+        back = front + 1;
+        for (j = 0; j < 14; j++) {
+            work->unk10 = work->unk14;
+            front->tag = 8 << 24;
+            gte_ldv3(&entry->unk234[j], &entry->unk234[j + 1], &entry->unk2B4[j]);
+            gte_rtpt();
+            gte_stflg(&work->unkC);
+            if (!(work->unkC & EFFECT_GTE_OUT_OF_RANGE)) {
+                gte_stsxy3(&front->x0, &front->x1, &front->x2);
+                gte_ldv0(&entry->unk2B4[j + 1]);
+                gte_rtps();
+
+                // Reusing count for the fade is needed for the match: it puts the value in the right register.
+                count = (j << 12) / 14;
+                gte_stsxy(&front->x3);
+                gte_avsz4();
+                gte_stotz(&work->unk8);
+                gte_lddp(count);
+                gte_ldrgb(&work->unk1C);
+                gte_dpcs();
+                gte_strgb(&work->unk14);
+
+                // The colour words carry the primitive code, and the GTE packs each x and y into one word.
+                *(u32 *)&front->r0 = *(u32 *)&front->r2 = work->unk10;
+                *(u32 *)&front->r1 = *(u32 *)&front->r3 = work->unk14;
+                addPrim(&D_800FA5E8->ot[work->unk8 >> 2], front);
+                back->tag = 8 << 24;
+                *(u32 *)&back->r0 = *(u32 *)&back->r1 = 0x3A000000;
+                *(u32 *)&back->r2 = work->unk10;
+                *(u32 *)&back->r3 = work->unk14;
+                *(u32 *)&back->x0 = *(u32 *)&front->x0;
+                *(u32 *)&back->x1 = *(u32 *)&front->x1;
+                *(u32 *)&back->x2 = *(u32 *)&front->x2;
+                *(u32 *)&back->x3 = *(u32 *)&front->x3;
+                addPrim(&D_800FA5E8->ot[work->unk8 >> 2], back);
+                front += 2;
+                back += 2;
+            }
+        }
+        D_801D27E4 = (u8 *)back;
+    }
+    func_800B36B8(sizeof(func_801A6BA0_work));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk18 += arg0->unk1A;
+    if (arg0->unk1A >= 3) {
+        arg0->unk1A--;
+    }
+    arg0->unkC++;
+    return (arg0->unk18 >= D_801D2820_UNK38_COUNT) * 2;
+}
 
 #ifdef NON_MATCHING
 s32 func_801A71B8(D_801D27D0_Node *arg0) {
@@ -3247,7 +3345,70 @@ s32 func_801A71B8(D_801D27D0_Node *arg0) {
 INCLUDE_ASM("asm/ovl/effect_166/nonmatchings/effect_166", func_801A71B8);
 #endif
 
-INCLUDE_ASM("asm/ovl/effect_166/nonmatchings/effect_166", func_801A7884);
+static s32 func_801A7884(D_801D27D0_Node *arg0) {
+    D_801D2820_Entry *entry = &D_801D2820[arg0->unkE];
+    VECTOR dir;
+    func_800C71D8_arg1 *curve;
+    D_801D27D0_Node *task;
+    s32 i; // the distance too: the match needs one variable for both
+
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        entry->unk8 = D_801D27F0;
+        entry->unk0 = entry->unk8;
+        entry->unk0.vx += rand() % 7400 - 3700;
+        entry->unk0.vz += rand() % 7400 - 3700;
+        entry->unk8.vx += rand() % 7400 - 3700;
+        entry->unk8.vz += rand() % 7400 - 3700;
+        dir.vx = entry->unk8.vx - entry->unk0.vx;
+        dir.vz = entry->unk8.vz - entry->unk0.vz;
+        i = SquareRoot0(dir.vx * dir.vx + dir.vz * dir.vz);
+        entry->unk10[0] = entry->unk0;
+        entry->unk10[4] = entry->unk8;
+        entry->unk10[1].vy = entry->unk10[2].vy = entry->unk10[3].vy = 0;
+        entry->unk10[2].vx = (entry->unk0.vx + entry->unk8.vx) >> 1;
+        entry->unk10[2].vz = (entry->unk0.vz + entry->unk8.vz) >> 1;
+        entry->unk10[1].vx = (entry->unk10[2].vx + entry->unk0.vx) >> 1;
+        entry->unk10[1].vz = (entry->unk10[2].vz + entry->unk0.vz) >> 1;
+        entry->unk10[3].vx = (entry->unk10[2].vx + entry->unk8.vx) >> 1;
+        entry->unk10[3].vz = (entry->unk10[2].vz + entry->unk8.vz) >> 1;
+        entry->unk10[1].vx += rand() % (i * 2) - i;
+        entry->unk10[1].vz += rand() % (i * 2) - i;
+        entry->unk10[2].vx += rand() % (i * 2) - i;
+        entry->unk10[2].vz += rand() % (i * 2) - i;
+        entry->unk10[3].vx += rand() % (i * 2) - i;
+        entry->unk10[3].vz += rand() % (i * 2) - i;
+        curve = func_800B3698(sizeof(func_800C71D8_arg1));
+        func_800C7134(5, entry->unk10, curve->unk0);
+        for (i = 0; i < D_801D2820_UNK38_COUNT; i++) {
+            func_800C71D8(5, curve, &entry->unk38[i], (i << 12) / (D_801D2820_UNK38_COUNT - 1));
+        }
+        func_800B36B8(sizeof(func_800C71D8_arg1));
+        task = func_800B2A84(&D_801D27D0, func_801A68E4);
+        task->unkC = 0;
+        task->unkE = arg0->unkE;
+        task->unk18 = 0;
+        task->unk1A = 2;
+        task->unk1C = rand() % 512 + 0x200;
+        task = func_800B2A84(&D_801D27D0, func_801A6BA0);
+        task->unkC = 0;
+        task->unkE = arg0->unkE;
+        task->unk18 = 0;
+        task->unk1A = 2;
+        for (i = 0; i < D_801D2820_UNK1B8_COUNT; i++) {
+            entry->unk1B8[i].unk0 = 0;
+        }
+        task = func_800B2A84(&D_801D27D0, func_801A71B8);
+        task->unkC = 0;
+        task->unkE = arg0->unkE;
+        task->unk18 = 0;
+        task->unk1A = 2;
+    }
+    arg0->unkC++;
+    return (arg0->unkC >= 16) * 2;
+}
 
 static s32 func_801A7E80(D_801D27D0_Node *arg0) {
     SVECTOR rot;
