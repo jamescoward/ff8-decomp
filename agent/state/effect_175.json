@@ -1,4 +1,22 @@
 {
+ "asm/ovl/effect_175/nonmatchings/effect_175/func_801A33E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Chooses an index range of 0 to 3 or 3 to 7 based on the global at D_801D2B1C and walks the battle slots and the 0x18-byte entries of D_801F26C4 in that range. For each entry whose first word is nonzero, it allocates a task from D_801D3964 with callback func_801A2E9C and fills its fields at 0x0C, 0x0E, 0x18, and 0x1A, with the last set to the matching slot's 0x800 flag bit."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_175/nonmatchings/effect_175/func_801A4B8C": {
   "attempts": 1,
   "best_diff": 0,
