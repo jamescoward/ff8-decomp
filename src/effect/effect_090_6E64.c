@@ -268,6 +268,8 @@ static s32 func_8019D478(EffectEntity *entity);
 
 static void func_8019C5CC(EffectEntity *entity);
 
+static void func_8019C61C(func_8019A568_arg0 *arg0);
+
 void func_8019C228(EffectEntity *entity);
 
 void func_8019C128(EffectEntity *entity);
@@ -2232,7 +2234,13 @@ static void func_8019C5CC(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019C61C);
+static void func_8019C61C(func_8019A568_arg0 *arg0) {
+    func_8019A65C(&arg0->entity);
+    if (arg0->entity.unk138 >= 3) {
+        arg0->parts.unk140 = arg0->parts.unk124;
+        arg0->entity.pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019C688);
 

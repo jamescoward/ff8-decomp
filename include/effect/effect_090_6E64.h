@@ -129,13 +129,14 @@ typedef union {
         /** 0x0DC */ D_800F05F0_Entry unkDC;
         /** 0x110 */ u8 pad110[0x114 - 0x110];
         /** 0x114 */ VECTOR unk114;
-        /** 0x124 */ u8 pad124[0x134 - 0x124];
+        /** 0x124 */ SVECTOR unk124;
+        /** 0x12C */ u8 pad12C[0x134 - 0x12C];
         /** 0x134 */ s16 unk134;
         /** 0x136 */ u8 pad136[0x13A - 0x136];
         /** 0x13A */ s16 unk13A;
         /** 0x13C */ s16 unk13C;
         /** 0x13E */ s16 unk13E;
-        /** 0x140 */ u8 pad140[0x148 - 0x140];
+        /** 0x140 */ SVECTOR unk140;
     } parts;
 } func_8019A568_arg0;
 
