@@ -372,6 +372,11 @@ void port_strip_drawn(void);
 /* The field is about to show a picture of this room: the log gets each room the player comes to. */
 void port_field_room(int room);
 
+/* A frame of a film is about to show, with these flags (MOVIE_FRAME_* in src/movie/movie.c), and the film has ended: soft sides
+ * (port/runtime/sides.c) stay with one that plays in a room. */
+void port_sides_film(int flags);
+void port_sides_film_ends(void);
+
 /* Memory in psx_ram for a display list that the game builds on its stack (patches in
  * port/config/patches.txt). *kept is NULL before the first call, and holds the memory after it. */
 void *port_list_memory(void **kept, unsigned int size);

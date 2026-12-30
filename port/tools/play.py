@@ -426,6 +426,8 @@ class Game:
             command += ["--scenario", os.path.abspath(args.scenario)]
         if args.autosave:
             command += ["--autosave", "--autosave-ram", "autosaves"]
+        if args.screens:
+            command += ["--screens", args.screens]
         with open(os.path.join(self.out, "log"), "w") as log:
             self.program = subprocess.Popen(command + ["--no-wait"] * (not args.real_time), cwd=self.out, stdout=log,
                                             stderr=subprocess.STDOUT, pass_fds=(orders, answers))
@@ -2134,6 +2136,7 @@ def main():
     ap.add_argument("--scenario")
     ap.add_argument("--autosave", action="store_true")
     ap.add_argument("--autosave-from")
+    ap.add_argument("--screens", metavar="FROM-TO:FILE", help="write the 3DS's upper screen at these vblanks, as the host program does (port/runtime/host/sides.c)")
     ap.add_argument("--real-time", action="store_true")
     ap.add_argument("--battles-by-touch", action="store_true")
     ap.add_argument("--azahar", action="store_true")
