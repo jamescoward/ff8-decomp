@@ -1075,10 +1075,11 @@ _SITES = {}
 
 @functools.lru_cache(maxsize=None)
 def callers():
-    """function -> the files of the split asm with a `jal` to it, in grep's order."""
+    """function -> the files of the split asm with a `jal` to it, in the order of their
+    names: the trials pick from them and copies are grouped by them, so every machine needs the same."""
     out = {}
     p = subprocess.run(["grep", "-roE", r"\bjal\s+\w+", "asm"], capture_output=True, text=True, cwd=ROOT)
-    for line in p.stdout.splitlines():
+    for line in sorted(p.stdout.splitlines()):
         path, _, jal = line.partition(":")
         out.setdefault(jal.split()[1], {})[path] = None
     return out
