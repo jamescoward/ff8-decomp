@@ -10,11 +10,11 @@
 
 int port_sides_on;
 
-#define INNER 200 /* of 255, beside the picture */
-#define OUTER 140 /* at the edges of the screen */
-#define STEPS 12  /* vblanks from none to all, when a film takes the place of a room */
+#define INNER 210 /* of 255, beside the picture */
+#define OUTER 150 /* at the edges of the screen */
+#define STEPS 12  /* vblanks from none to all, when a film goes on in the room */
 #define CUT 30    /* so many vblanks after another room has begun the sides follow at once */
-#define MENU_W 384
+#define MENU_W 384 /* on the upper screen. Triple Triad is as wide */
 #define TOLD_EVERY 600 /* vblanks: 10 seconds */
 
 /* A frame of a film has these bits (MOVIE_FRAME_* in src/movie/movie.c). */
@@ -22,10 +22,11 @@ int port_sides_on;
 #define FILM_HIDES_ACTORS 0x40
 
 static int film, whole; /* one plays, and it has nothing to do with the room */
-static int level, cut;
+static int drawn; /* pictures of the room since the last one ended */
+static int level, rising, cut;
 static const PsxOverlay *mode;
 static struct {
-    unsigned int vblanks, shown, cuts, fades;
+    unsigned int vblanks, shown, cuts;
 } told;
 
 /* A film that begins in the room, with people in front of it, stays a part of the room to its end, also where it fills the picture for
@@ -38,12 +39,21 @@ void port_sides_film(int flags) {
         port_log("sides: a film %s\n", whole ? "of its own" : "in the room");
     } else if (whole && in_room) {
         whole = 0;
+        rising = 1;
         port_log("sides: the film goes on in the room\n");
     }
 }
 
+/* Its last picture stays on the screen until the room is drawn again, or another one. */
 void port_sides_film_ends(void) {
-    film = whole = 0;
+    film = drawn = 0;
+}
+
+void port_sides_room(void) {
+    if (whole && !film && ++drawn == 2) { /* the first is on the screen now */
+        whole = 0;
+        rising = !cut; /* in another room they are there with its first picture */
+    }
 }
 
 void port_sides_cut(void) {
@@ -56,38 +66,40 @@ static int is(const char *path) {
 }
 
 static int wanted(void) {
-    if (is("bin/battle/battle.ovl")) {
-        int x, y, w, h;
-        plat_upper_area(&x, &y, &w, &h);
-        return w != MENU_W; /* what follows it is a menu */
+    int x, y, w, h;
+    if (is("bin/card/card.ovl")) {
+        return 1;
     }
-    return is("bin/world/world.ovl") || is("bin/card/card.ovl") || (is("bin/field/field.ovl") && !whole);
+    plat_upper_area(&x, &y, &w, &h);
+    if (w == MENU_W) {
+        return 0;
+    }
+    return is("bin/world/world.ovl") || is("bin/battle/battle.ovl") || (is("bin/field/field.ovl") && !whole);
 }
 
 void port_sides_vsync(void) {
     const PsxOverlay *now = psx_overlay_by_id(psx_ovl_resident[0]);
-    int goal;
     if (!port_sides_on && !level) {
         return;
     }
     if (now != mode) {
         mode = now;
-        level = wanted() ? STEPS : 0;
+        whole = whole && film;
         port_sides_cut();
     }
-    goal = port_sides_on && wanted() ? STEPS : 0;
-    if (!port_sides_on) {
-        level = 0;
+    if (!port_sides_on || !wanted()) {
+        level = rising = 0;
+    } else {
+        level = rising ? level + 1 : STEPS;
+        rising = rising && level < STEPS;
     }
-    told.fades += level != goal && (level == 0 || level == STEPS);
-    level += level < goal ? 1 : level > goal ? -1 : 0;
     plat_sides(INNER * level / STEPS, OUTER * level / STEPS, cut > 0);
     cut -= cut > 0;
     told.shown += level > 0;
     if (++told.vblanks == TOLD_EVERY) {
         int x, y, w, h;
         plat_upper_area(&x, &y, &w, &h);
-        port_log("sides: %u of %u vblanks, %u cuts, %u fades, around %dx%d\n", told.shown, told.vblanks, told.cuts, told.fades, w, h);
-        told.vblanks = told.shown = told.cuts = told.fades = 0;
+        port_log("sides: %u of %u vblanks, %u cuts, around %dx%d\n", told.shown, told.vblanks, told.cuts, w, h);
+        told.vblanks = told.shown = told.cuts = 0;
     }
 }

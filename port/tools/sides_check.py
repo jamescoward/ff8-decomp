@@ -7,11 +7,11 @@
 Plays each fixture three times to the same vblanks: in Azahar with black sides, in Azahar with soft ones, and on the host, which
 works the soft ones out in a way of its own (--screens, port/runtime/host/sides.c). It fails when
 
-- the sides aren't black without them, or the picture between them isn't the same with them,
+- the sides aren't black without them,
+- a frame that the program read back from the GPU isn't the same with and without them, or the picture on the screen isn't that frame,
 - a pixel of the soft ones is more than LIMIT of 255 from the host's, on the average of the 8 by 8 pixels around it.
 
-DIR/FIXTURE-VBLANK.png has the three, the host's last. Pictures that move differ a little, since Azahar's window shows a vblank or
-two later than the one asked for. Needs numpy and Pillow. Everything in --out comes from the game: keep it in build/.
+DIR/FIXTURE-VBLANK.png has the three, the host's last. Needs numpy and Pillow. Everything in --out comes from the game: keep it in build/.
 """
 import argparse
 import concurrent.futures
@@ -25,6 +25,7 @@ from PIL import Image
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 WIDTH, HEIGHT = 400, 240
 LIMIT = 8
+NEAR = 3  # the window shows a vblank or two later than the one asked for, and not always by as many
 
 
 def run(command, log):
@@ -40,10 +41,17 @@ def read_screens(path):
     return np.frombuffer(data[:count * (size + head)], np.uint8).reshape(count, size + head)[:, head:].reshape(count, HEIGHT, WIDTH, 3)
 
 
-def around(at, size):
-    """The first and the last of a picture's rows or columns, from which of them it covers."""
-    there = np.flatnonzero(at)
-    return (there[0], there[-1] + 1) if len(there) else (0, size)
+def window(base, kind, at):
+    return np.asarray(Image.open(os.path.join(base, kind, "%d.window.png" % at)).convert("RGB"))[:HEIGHT]
+
+
+def frame(base, kind, at):
+    return np.asarray(Image.open(os.path.join(base, kind, "%d.png" % at)).convert("RGB"))
+
+
+def distance(soft, inside, reference):
+    apart = np.where(inside[..., None], 0, soft.astype(int) - reference)
+    return float(np.abs(apart.reshape(HEIGHT // 8, 8, WIDTH // 8, 8, 3).mean((1, 3))).max())
 
 
 def check(args, fixture):
@@ -52,9 +60,9 @@ def check(args, fixture):
     os.makedirs(base, exist_ok=True)
     screens = os.path.join(base, "host.ppms")
     azahar = [sys.executable, os.path.join(ROOT, "port", "tools", "azahar.py"), "--disc", args.disc, "--scenario", fixture]
-    shots = [word for at in args.at for word in ("--frame", str(at))]
+    shots = [word for at in args.at for i in range(NEAR + 1) for word in ("--frame", str(at + i))]
     host = [os.path.join(ROOT, "build", "port", "host", "ff8"), "--software", "--no-wait", "--disc", args.disc, "--scenario", fixture,
-            "--extras", "sides", "--frames", str(max(args.at) + 1), "--screens", "%d-%d:%s" % (min(args.at), max(args.at), screens)]
+            "--extras", "sides", "--frames", str(max(args.at) + NEAR + 1), "--screens", "%d-%d:%s" % (min(args.at), max(args.at) + NEAR, screens)]
     commands = [azahar + shots + ["--extras", "original", "--out", os.path.join(base, "black")],
                 azahar + shots + ["--extras", "sides", "--out", os.path.join(base, "soft")], host]
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
@@ -64,22 +72,25 @@ def check(args, fixture):
     said, bad = [], False
     reference = read_screens(screens)
     for at in args.at:
-        black, soft = (np.asarray(Image.open(os.path.join(base, kind, "%d.window.png" % at)).convert("RGB"))[:HEIGHT] for kind in ("black", "soft"))
-        theirs = reference[at - min(args.at)]
-        left, right = around(black.any((0, 2)), WIDTH)
-        top, bottom = around(black.any((1, 2)), HEIGHT)
-        left, right = min(left, WIDTH - right), max(right, WIDTH - left)
-        top, bottom = min(top, HEIGHT - bottom), max(bottom, HEIGHT - top)
+        black, soft = window(base, "black", at), window(base, "soft", at)
+        height, width = frame(base, "black", at).shape[:2]
+        left, top = (WIDTH - width) // 2, (HEIGHT - height) // 2
         inside = np.zeros((HEIGHT, WIDTH), bool)
-        inside[top:bottom, left:right] = True
-        changed = int((black != soft).any(2)[inside].sum())
-        apart = np.where(inside[..., None], 0, soft.astype(int) - theirs)
-        apart = np.abs(apart.reshape(HEIGHT // 8, 8, WIDTH // 8, 8, 3).mean((1, 3)))
+        inside[top:top + height, left:left + width] = True
+        near = [at + i for i in range(NEAR + 1)]
+        lit = int(black[~inside].any(1).sum())
+        # 5 bits a channel, which the screen and the frames that are read back widen in different ways
+        shown = max(min(int((screen[inside] >> 3 != frame(base, kind, i).reshape(-1, 3) >> 3).any(1).sum()) for i in near)
+                    for kind, screen in (("black", black), ("soft", soft)))
+        changed = max(int((frame(base, "black", i) != frame(base, "soft", i)).any(2).sum()) for i in near)
+        apart, theirs = min((distance(soft, inside, reference[i - min(args.at)]), i) for i in near)
+        theirs = reference[theirs - min(args.at)]
         light = soft[~inside].mean() if (~inside).any() else 0
-        failed = changed > 0 or apart.max() > LIMIT
+        failed = lit + shown + changed > 0 or apart > LIMIT
         bad |= failed
-        said.append("%s %d: picture %dx%d, %d of its pixels changed, sides %.0f bright, at most %.1f from the host's%s"
-                    % (name, at, right - left, bottom - top, changed, light, apart.max(), "  <-- look" if failed else ""))
+        said.append("%s %d: picture %dx%d, %d pixels changed, %d not on the screen as they are, %d lit beside it without the sides; "
+                    "these %.0f bright, at most %.1f from the host's%s"
+                    % (name, at, width, height, changed, shown, lit, light, apart, "  <-- look" if failed else ""))
         Image.fromarray(np.concatenate([black, soft, theirs])).save(os.path.join(args.out, "%s-%d.png" % (name, at)))
     return "\n".join(said), bad
 

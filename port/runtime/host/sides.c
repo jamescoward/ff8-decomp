@@ -15,6 +15,7 @@
 
 enum { SCREEN_W = 400, SCREEN_H = 240, SMALL_W = 64, SMALL_H = 32 };
 #define PACE 3.0f /* of 255 a vblank */
+#define BEFORE 90 /* so many vblanks earlier it begins, since the sides follow what was there before */
 
 typedef float Small[SMALL_H][SMALL_W][3];
 
@@ -117,7 +118,7 @@ void plat_screens_vsync(void) {
     static int there;
     int w, h, x, y, c, left, top, pw, ph;
     unsigned char *rgb;
-    if (!file || port_script_vblank() < first || port_script_vblank() > last) {
+    if (!file || port_script_vblank() + BEFORE < first || port_script_vblank() > last) {
         return;
     }
     rgb = port_smooth_shows() ? plat_between_picture(&w, &h) : NULL;
@@ -169,6 +170,9 @@ void plat_screens_vsync(void) {
         }
     }
     free(rgb);
+    if (port_script_vblank() < first) {
+        return;
+    }
     fprintf(file, "P6\n%d %d\n255\n", SCREEN_W, SCREEN_H);
     fwrite(screen, 1, sizeof screen, file);
     fflush(file);

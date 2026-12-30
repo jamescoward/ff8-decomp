@@ -376,6 +376,8 @@ void port_field_room(int room);
  * (port/runtime/sides.c) stay with one that plays in a room. */
 void port_sides_film(int flags);
 void port_sides_film_ends(void);
+/* The room has been drawn. */
+void port_sides_room(void);
 
 /* Memory in psx_ram for a display list that the game builds on its stack (patches in
  * port/config/patches.txt). *kept is NULL before the first call, and holds the memory after it. */
