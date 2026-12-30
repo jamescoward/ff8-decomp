@@ -170,6 +170,15 @@ typedef struct {
 } func_80199628_view;
 
 /**
+ * func_80192544 keeps four vectors in a row from 0xD0. The first two cover the memory where D_801BBE00_Struct has the
+ * matrix unkD0, and the last two that of unkF0.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad0[0xD0];
+    /** 0xD0 */ VECTOR unkD0[4];
+} func_80192544_view;
+
+/**
  * func_801926D8 keeps three vectors in a row from 0xD0, the last one in unkF0. The first two cover the memory
  * where D_801BBE00_Struct has the matrix unkD0.
  */
@@ -1746,7 +1755,34 @@ MATRIX *func_80192454(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX 
     return &D_801BBE00->unkD0.mtx;
 }
 
-INCLUDE_ASM("asm/ovl/effect_202/nonmatchings/effect_202", func_80192544);
+void func_80192544(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2) {
+    VECTOR *axis; // the original never sets it, and nothing calls this function
+    VECTOR *axes = ((func_80192544_view *)D_801BBE00)->unkD0;
+
+    axes[3].vx = arg1->vx - arg0->vx;
+    axes[3].vy = arg1->vy - arg0->vy;
+    axes[3].vz = arg1->vz - arg0->vz;
+    SquareRoot0(VectorNormal(&axes[3], &axes[3]));
+    axis[1].vz = -axes[3].vx;
+    axis[1].vy = 0;
+    axis[1].vx = axes[3].vz;
+    VectorNormal(&axes[1], &axes[1]);
+    OuterProduct12(&axes[3], &axes[1], &axes[2]);
+    VectorNormal(&axes[2], &axes[2]);
+    arg2->m[0][0] = axes[1].vx;
+    arg2->m[0][1] = axes[1].vy;
+    arg2->m[0][2] = axes[1].vz;
+    arg2->m[1][0] = axes[2].vx;
+    arg2->m[1][1] = axes[2].vy;
+    arg2->m[1][2] = axes[2].vz;
+    arg2->m[2][0] = axes[3].vx;
+    arg2->m[2][1] = axes[3].vy;
+    arg2->m[2][2] = axes[3].vz;
+    axes[0].vx = -arg0->vx;
+    axes[0].vy = -arg0->vy;
+    axes[0].vz = -arg0->vz;
+    ApplyMatrixLV(arg2, &axes[0], (VECTOR *)arg2->t);
+}
 
 s32 func_801926D8(VECTOR *arg0, MATRIX *arg1) {
     s32 ret;
