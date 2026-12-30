@@ -286,6 +286,35 @@ void effectEmitterOnTrail(EffectEmitter *emitter) {
     emitter->pos.vz += turned.vz << 16;
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_90C8", effectEmitterOnOwner);
+void effectEmitterOnOwner(EffectEmitter *emitter) {
+    EffectPoseStep *step = g_effectDrawList->sources[emitter->unk06A];
+    EffectParticle *owner = emitter->owner;
+
+    if (owner != NULL) {
+        SVECTOR offset;
+        SVECTOR turned;
+
+        if (step->midpoint == 1) {
+            emitter->pos.vx = (owner->pos[0].vx + owner->lastPos.vx) / 2;
+            emitter->pos.vy = (owner->pos[0].vy + owner->lastPos.vy) / 2;
+            emitter->pos.vz = (owner->pos[0].vz + owner->lastPos.vz) / 2;
+        } else {
+            emitter->pos = owner->pos[0];
+        }
+        if (step->unk01C == 3) {
+            emitter->mtx = owner->orient;
+            offset.vx = step->offsetX / 0x10000;
+            offset.vy = step->offsetY / 0x10000;
+            offset.vz = step->offsetZ / 0x10000;
+            gte_SetRotMatrix(&emitter->mtx);
+            gte_ldv0(&offset);
+            gte_mvmva(1, 0, 0, 3, 0);
+            gte_stsv(&turned);
+            emitter->pos.vx += turned.vx << 16;
+            emitter->pos.vy += turned.vy << 16;
+            emitter->pos.vz += turned.vz << 16;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_90C8", effectEmitterSlide);

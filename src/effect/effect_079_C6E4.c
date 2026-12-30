@@ -35,6 +35,8 @@
 #include "psxsdk/inline_c.h"
 #include "effect/effect_079_1F2C.h"
 
+void func_801B0714(EffectEntity *entity);
+
 s32 func_801B28F8(EffectEntity *entity);
 
 void func_801AF9F8(EffectEntity *entity);
@@ -1026,7 +1028,19 @@ static s32 func_801ADBF8(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801ADC98);
+void func_801ADC98(EffectEntity *entity) {
+    func_801A745C_arg0 *arg0 = (func_801A745C_arg0 *)entity;
+    BattleEffectSlot *slot;
+
+    slot = &D_800EF2D0[arg0->unk2C];
+    func_801ACB7C(arg0->unk74, arg0->unk94, arg0->unk78);
+    arg0->unk50.vx = arg0->unk50.vy = arg0->unk50.vz = ONE;
+    arg0->unk1C = slot->pos;
+    arg0->unk88 = -0x200;
+    arg0->unk1C.vy -= 0x800;
+    func_801AD670(arg0);
+    arg0->unk29++;
+}
 
 void func_801ADD54(EffectEntity *entity) {
     if (func_801AD670((func_801A745C_arg0 *)entity) == 0) {
@@ -1887,7 +1901,14 @@ void func_801B083C(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B0854);
+void func_801B0854(EffectEntity *entity) {
+    func_801B0714(entity);
+    entity->unk0B0--;
+    if (entity->unk0B0 <= 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801B08B0(EffectEntity *entity) {
 }

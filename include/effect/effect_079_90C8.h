@@ -9,4 +9,6 @@ void func_801A9BCC(EffectEmitter *emitter);
 void effectEmitterStep(EffectEmitter *emitter);
 void effectEmitterOnTrail(EffectEmitter *emitter);
 
+void effectEmitterOnOwner(EffectEmitter *emitter);
+
 #endif /* EFFECT_EFFECT_079_90C8_H */
