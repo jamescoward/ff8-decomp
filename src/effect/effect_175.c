@@ -6,6 +6,7 @@
 #include "battle.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
+#include "effect.h"
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -13,7 +14,11 @@ typedef struct {
     /** 0x0E */ s16 unkE;
 } D_801D2B44_Node;
 
+extern EffectAnimSet *D_801D2B18;
+extern func_800B2A84_List D_801D2B44;
+extern func_800B2A84_List D_801D3964;
 extern u8 *D_801D3974;
+extern u8 *D_801D3978;
 
 INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A0000);
 
@@ -101,4 +106,17 @@ static s32 func_801A5BC8(D_801D2B44_Node *arg0) {
     return (arg0->unkE != 0) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A5C20);
+static s32 func_801A5C20(D_801D2B44_Node *arg0) {
+    s32 count;
+    D_801D2B44_Node *node;
+
+    D_801D3978 = (arg0->unkC & 1) ? D_801D3974 + 0xC000 : D_801D3974;
+    count = func_800B2B68(&D_801D3964);
+    if (count == 0 && !(D_801D2B18->flags & EFFECT_ANIMSET_FLAG_UNK02)) {
+        node = func_800B2A84(&D_801D2B44, func_801A5BC8);
+        node->unkC = 0;
+        node->unkE = 0;
+    }
+    arg0->unkC++;
+    return (count == 0) * 2;
+}
