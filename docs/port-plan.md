@@ -675,7 +675,8 @@ the ones the story needs in the summary.
    Defend (183), Mad Rush (273), Phoenix Down (5), the healing items (7, 53, 58 and 59), Zell's Burning Rave (212), Quistis's Laser
    Eye (71) and Ultra Waves (184), the Granaldo's Raldo Ball (19), the Anacondaur's Dark Mist (13) and Breath (129). The last two effects of
    the January demo followed on 29 December: Seifer's No Mercy (200, #598) and Zell's Duel (274, #601). So did the attacks of the missile
-   base's tank (241 to 249) on 30 December. 34 more effects of that family have most of their C on a branch (R40).
+   base's tank (241 to 249) on 30 December. The other effects of that family, most of the summons
+   among them, have their C since the same day too (R40).
    Quezacotl, Shiva and Ifrit play to their end since 26 December 2026. In Azahar the battle keeps its 15
    pictures a second through all three. Its busiest pictures there take 45 ms of the 67 there are, which says nothing about the
    console's GPU or caches.
