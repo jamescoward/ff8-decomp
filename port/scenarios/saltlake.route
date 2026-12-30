@@ -2,7 +2,11 @@
 # needs disc 3 alone.
 saved
 battles down flee
-travel 48380 2176 foot
+# The way down to the lake isn't in the first map of the world that the tool reads, so these steps look for it.
+travel 49888 2683 foot
+travel 50300 3300 foot
+travel 51000 2700 foot
+travel 50300 1900 foot
 field 516
 wait 100
 talk 300 script-menu
