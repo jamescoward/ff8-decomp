@@ -203,10 +203,12 @@ src/effect/effect_116_30F0.c |     DVECTOR step;\n |     static DVECTOR step;\n 
 src/effect/effect_126_118C.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 2
 src/effect/effect_128_1268.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 1
 src/effect/effect_129_2FF8.c |     DVECTOR step;\n |     static DVECTOR step;\n | 2
+src/effect/effect_132_10DC.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 1
 src/effect/effect_138_2FF8.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 1
 src/effect/effect_275_118C.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 2
 src/effect/effect_276_3320.c |     DVECTOR step;\n |     static DVECTOR step;\n | 1
 src/effect/effect_279_2FF8.c |     DVECTOR step;\n |     static DVECTOR step;\n | 2
+src/effect/effect_287_3C54.c |     DVECTOR step;\n |     static DVECTOR step;\n | 1
 src/effect/effect_317_1268.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 1
 # The PS1 has the address of the task here, below 0 as a number, so the level it is compared with always wins.
 src/effect/effect_112_0D38.c |     s32 level; // never set |     s32 level = 0; // never set | 1
@@ -588,9 +590,10 @@ src/battle/bc_object14.c |         ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 
 # instruction. So it returns what $v0 holds: the start of the battle's data plus the member's offset.
 src/effect/effect_068_382C.c |     return func_801AA040(D_800ED148.entities[arg0 & 0xFF].comFileId); |     return (u8 *)&D_800ED148 + (arg0 & 0xFF) * sizeof(D_800ED148.entities[0]); | 1
 # The original never sets this member, so it holds whatever the stack had. The size it switches on is set just above. In 109, 276
-# and 309 it was never 0 on the PS1. Hero (309) and Holy War (310) were too large without it.
+# and 309 it was never 0 on the PS1, and in 123 only for one frame. Hero (309) and Holy War (310) were too large without it.
 src/effect/effect_300_10C8.c |     req.unk18 = D_801DD170->unk85C; |     req.unk8.pad = 1;\n    req.unk18 = D_801DD170->unk85C; | 1
 src/effect/effect_109_3028.c |         req.unk18 = -0x100; |         req.unk8.pad = 1;\n        req.unk18 = -0x100; | 1
+src/effect/effect_123_1320.c |     request.unk30 = D_801DC6D0->unk162C; |     request.unk20.pad = 1;\n    request.unk30 = D_801DC6D0->unk162C; | 1
 src/effect/effect_276_3320.c |     req.unk18 = -0x80; |     req.unk8.pad = 1;\n    req.unk18 = -0x80; | 1
 src/effect/effect_309_3058.c |             req.unk18 = 0; |             req.unk8.pad = 1;\n            req.unk18 = 0; | 1
 src/effect/effect_309_3058.c |         req.unk18 = -arg0->unkE / 8; |         req.unk8.pad = 1;\n        req.unk18 = -arg0->unkE / 8; | 1
