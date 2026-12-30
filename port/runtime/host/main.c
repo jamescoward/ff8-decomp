@@ -108,6 +108,16 @@ void port_spu_output(const int16_t *samples, unsigned int frames) {
 
 void ff8main(void); /* the game's main (src/main.c), renamed by port/tools/ff8link.py */
 
+/* This program is never in a HOME Menu, and doesn't sleep. */
+void plat_rest_point(PortWorker worker) {
+    (void)worker;
+}
+
+void plat_away(int sleep, unsigned int seconds) {
+    (void)sleep;
+    (void)seconds;
+}
+
 uint64_t plat_ticks(void) {
     struct timespec now;
     clock_gettime(CLOCK_MONOTONIC, &now);

@@ -48,7 +48,20 @@ s32 func_801ABA28(EffectEntity *entity);
 
 INCLUDE_ASM("asm/ovl/effect_041/nonmatchings/effect_041_96A4", func_801A96A4);
 
-INCLUDE_ASM("asm/ovl/effect_041/nonmatchings/effect_041_96A4", func_801A9760);
+s32 func_801A9760(s32 arg0) {
+    s32 root;
+    s32 last;
+
+    if (arg0 > 0) {
+        root = arg0;
+        do {
+            last = root;
+            root = (arg0 / last + last) >> 1;
+        } while (root < last);
+        return root;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_041/nonmatchings/effect_041_96A4", func_801A97C0);
 

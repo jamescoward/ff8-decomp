@@ -17,6 +17,8 @@
  *   --frame VBLANK:FILE    write the frame shown at that vblank to FILE, a binary PPM
  *   --after-battle N       say how the fixture's battle ended, and end the program N vblanks after the
  *                          game has left it for the map, the field or, after a defeat, the intro
+ *   --away VBLANK:HOW:N    at that vblank, as if the player had opened the HOME Menu (HOW: home) or shut the lid (sleep), and
+ *                          come back after N seconds (3ds/rest.c). The host only says so
  *   --frames N             end the program, with status 0, at that vblank
  *   --pad-random SEED      instead of --pad, press buttons at random: mostly walking and Cross, at times
  *                          the others, except Circle, which opens the menu. The same seed presses the same buttons
@@ -49,6 +51,12 @@ static struct {
     int held, x, y;
 } touch_steps[MAX_TOUCH_STEPS];
 static int ntouch_steps;
+#define MAX_AWAYS 32
+static struct {
+    unsigned int vblank, seconds;
+    int sleep;
+} aways[MAX_AWAYS];
+static int naways, away_step;
 static unsigned int vblanks, last_vblank, after_battle, after_battle_wait;
 static uint32_t random_state;
 static unsigned int random_until;
@@ -87,9 +95,16 @@ static void write_frame(const char *path) {
  * and nothing in port 2 (0xFF, then what the buffer held, which is zeros). */
 void port_script_hold(unsigned int pressed) {
     char frame[PSYZ_PAD_BUF_LEN] = {0};
+    port_stick_dpad = 0; /* whatever the 3DS's own pad does */
     frame[1] = 0x41;
     frame[2] = (char)~(pressed >> 8);
     frame[3] = (char)~(pressed & 0xFF);
+    if (port_scenario_stick() >= 0) { /* stick= in the fixture */
+        frame[1] = 0x73;
+        frame[4] = frame[5] = (char)0x80;
+        frame[6] = (char)(port_scenario_stick() >> 8);
+        frame[7] = (char)port_scenario_stick();
+    }
     Psyz_PadsSet(0, frame, sizeof frame);
     frame[0] = (char)0xFF;
     frame[1] = frame[2] = frame[3] = 0;
@@ -210,6 +225,11 @@ void port_script_vsync(void) {
         plat_exit(0);
     }
     script_pad();
+    while (away_step < naways && aways[away_step].vblank <= vblanks) {
+        port_log("away: %s at vblank %u\n", aways[away_step].sleep ? "sleep" : "home", vblanks);
+        plat_away(aways[away_step].sleep, aways[away_step].seconds);
+        away_step++;
+    }
 }
 
 static int parse_frame(const char *arg) {
@@ -222,6 +242,22 @@ static int parse_frame(const char *arg) {
     frames[nframes].vblank = (unsigned int)vblank;
     frames[nframes].path = end + 1;
     nframes++;
+    return 0;
+}
+
+static int parse_away(const char *arg) {
+    char how[8];
+    unsigned int vblank, seconds;
+    int end = 0;
+    if (naways == MAX_AWAYS || sscanf(arg, "%u:%7[a-z]:%u%n", &vblank, how, &seconds, &end) != 3 || arg[end]) {
+        return -1;
+    }
+    aways[naways].sleep = port_strcmp(how, "sleep") == 0;
+    if (!aways[naways].sleep && port_strcmp(how, "home") != 0) {
+        return -1;
+    }
+    aways[naways].vblank = vblank;
+    aways[naways++].seconds = seconds;
     return 0;
 }
 
@@ -313,6 +349,9 @@ int port_script_option(const char *name, const char *value) {
     if (port_strcmp(name, "--autosave-ram") == 0) {
         port_autosave_ram(value);
         return 2;
+    }
+    if (port_strcmp(name, "--away") == 0) {
+        return parse_away(value) == 0 ? 2 : -1;
     }
     if (port_strcmp(name, "--pad") == 0) {
         return parse_pad(value) == 0 ? 2 : -1;

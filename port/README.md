@@ -54,7 +54,9 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   `python3 port/tools/gen_relocs.py build/port/host/gen/linkinfo.json build/port/psxrel.bin
   build/port/relocs.txt`. It holds no game bytes but is derived from them, so it is made on
   the player's machine and never committed or shared. `port/config/trampolines.txt` lists
-  extra addresses that need a trampoline, when it asks for one.
+  extra addresses that need a trampoline, when it asks for one. `port/config/pointers.txt` says of each word
+  whose value alone makes it look like a pointer whether it is one. CI runs it with `--strict`, which fails
+  on such a word the file doesn't have.
 - The host build also links the program you can run, `build/port/host/ff8`: the game's code,
   the runtime in `port/runtime/` and the C library. Every function still listed in `program.txt`
   is a stub (`port/tools/gen_stubs.py`) that stops the program and names the function the game
@@ -346,7 +348,7 @@ build/port/3ds/gen/linkinfo.json build/port/3ds/psxrel.bin build/port/3ds/relocs
 `bu10/`), the autosaves are in `autosave/` ("Autosaves", below), and the program writes `ff8.log` at each start. Sound needs the DSP's firmware in
 `sdmc:/3ds/dspfirm.cdc`, which the DSP1 homebrew dumps from the console; without it the game runs silent.
 With a `tests` folder of fixtures there, and none of the files below, a menu on the bottom screen asks what to
-start, and each start's log goes to `logs/` instead. The Circle Pad counts as the d-pad.
+start, and each start's log goes to `logs/` instead.
 A fixture copied there as `scenario.txt` starts the program in it, as `--scenario` does on the host,
 and a `run.txt` with `--pad`, `--frame`, `--frames`, `--wav` and `--continue-missing`, one on each line,
 does what they do there (`port/runtime/script.c`).
@@ -361,17 +363,53 @@ The buttons, from the table in `ctr_set_buttons` (`port/runtime/3ds/ctr.c`), whi
 | Y | Square | challenge to cards |
 | L, R, ZL, ZR | L1, R1, L2, R2 | |
 
-START, SELECT and the d-pad are the same, and the Circle Pad counts as the d-pad. `--pad`, `run.txt`, fixtures and
+START, SELECT and the d-pad are the same. `--pad`, `run.txt`, fixtures and
 routes name the PS1's buttons and go round the table. The game still draws the PS1's symbols.
+
+**The Circle Pad** is the left stick of a DualShock (`port/runtime/stick.c`), as the PS1 game has it: it walks in any direction in fields, on the world map and in
+vehicles, slowly when it is pushed a little and running from about three quarters on. It has no switch, since that is the original. In windows, menus, battles, cards and small games
+it goes on being the d-pad too: the original takes the stick for the d-pad in most of these, but some of a battle's code looks at the buttons alone. The Config menu has the
+game's "ANALOG input" now, which it greys out for a pad without sticks. "Vibration function" stays grey, as the 3DS has no motors. The C-stick does nothing.
+
+A scripted run has a digital pad as before, so that recorded routes play the same. A fixture can ask for a stick with `stick=` (`port/runtime/scenario.c`), and
+these two walk and run at odd angles, in a field and on the world map. After 200 frames the player stands on exactly the same spot as on the PS1 and looks the same way:
+
+```
+python3 port/tools/ram_compare.py --disc DISC.cue --frame 200 --player port/scenarios/stick.txt
+python3 port/tools/ram_compare.py --disc DISC.cue --frame 200 --player port/scenarios/stick_world.txt
+```
 
 In Azahar 2127.1 the program boots to the title menu as the host does (`field_init`, `intro`,
 then `menumain` and `menusav` once a button is pressed), on PSY-Z's citro3d renderer, and the
 d-pad moves the hand. The intro's music plays, with the SPU on core 2. How much of that core it takes
 hasn't been measured on a console yet, and Azahar's clock doesn't tell (it counts up to 1 ms of each
-4.2 ms tick with no voice playing). Azahar's HOME button needs the console's HOME Menu, so HOME and
-sleep themselves have not been tried. What the program does for them has: a test build told PSY-Z's
-clock and NDSP to pause, held the game's thread for 5 seconds and told them to go on, three times in
-the opening movie, and its sound went on each time where it had stopped.
+4.2 ms tick with no voice playing).
+
+### Sleep and the HOME Menu
+
+With the lid shut the console sleeps, wherever the player is, and the game goes on where it was when it opens. The same goes for the
+HOME Menu. `port/runtime/3ds/rest.c` stops everything the program has going meanwhile, so that nothing keeps the console busy: the game's
+clock, its sound driver, the sound's thread, the reads from the disc and the watchdog of `hwrun.py`. An autosave that is being written gets to its end first, and the log is on
+the card. The buttons and the stylus that are down when the player comes back count once they have been let go.
+
+- **The log** says `system: the console goes to sleep, battery 84%`, and at waking how long it was, what the battery has then, whether
+  something ran meanwhile, and whether the disc is still read. The processor's clock in that line shows whether the console really slept: it should have counted much
+  less than the time that passed. That is a guess until a console has shown it. With the lid shut for 10 seconds and no sleep, the log says so.
+- **Two screens used to stay awake for good.** "Update from a phone" has the Wi-Fi on, with which a console can't sleep. It now switches it off when no phone has
+  asked for anything for four minutes, or one minute after the logs were sent, never in the middle of a transfer, and A switches it on again with the same code. And the screen
+  after a crash didn't answer the lid or HOME.
+- `agent.txt` keeps the console awake on purpose, between runs too. Delete it when the runs are done.
+
+Azahar has neither the HOME Menu nor sleep. `--away VBLANK:sleep:SECONDS` and `--away VBLANK:home:SECONDS` do what libctru does for the program, without
+the system's part. `away_check.py` plays eight scenes with and without it, and compares the pictures, the sound, the saves and what ran meanwhile: a room, the world map, a
+battle in the middle of a spell, a movie, a load, a save, the menus and a dialogue with music.
+
+```
+python3 port/tools/away_check.py --disc DISC.cue
+```
+
+What only a console shows: whether it goes to sleep and wakes up, what the battery loses, and whether the screens, the sound chip, the Wi-Fi, ZL and ZR and
+the card are as before. The start menu has two tests for that (13 and 14).
 
 ### The menu on the lower screen
 
@@ -807,8 +845,11 @@ memory are the same with and without this. It is an extra with a switch, which E
 - **What isn't blended:** the picture before a cut of the camera, a fighter who jumps to another place, and one of many equal puffs that has no
   near neighbour in the last picture.
 - **When there is no picture between,** the game's own stays for all four vblanks: at a cut, while a timed move or the pause is on the screen, when a
-  picture uses itself as a texture (the fade at a battle's start, the mirror on stage 30) and when the game is behind. After a picture that came
-  too late, the next eight go without.
+  picture uses itself as a texture (the mirror on stage 30) and when the game is behind. After a picture that came
+  too late the next one goes without, and when that happens again soon, the next eight.
+- **The fade at a battle's start** also draws the picture onto itself, darker. The picture between has its own primitives' colors made darker by as much
+  instead, half-way between its neighbours, so that the camera's opening sweep is smooth too.
+- **The dither pattern** is the game's in every picture. Without it, as at first, every second picture was smoother than the ones beside it: a faint shimmer.
 - It needs the windows on the lower screen. With `--one-screen` there is none of this.
 
 The log says every 150 pictures whether it is on, how many there were between and why others had none, how many came too late, and what the second
@@ -896,7 +937,7 @@ software drivers, devkitPro in `/opt/devkitpro` when it isn't there (out of the 
 image, without Docker, as devkitPro's own server isn't reachable from everywhere), and a pinned
 Azahar in `emu/azahar/`. The disc has to be extracted and split (`make setup`), for `psxrel.bin`.
 
-`--build` runs `make port-3ds` first. `--touch`, `--one-screen` and `--extras` are as above. The harness makes `psxrel.bin` when the link changed, puts the
+`--build` runs `make port-3ds` first. `--away` pretends that the lid was shut ("Sleep and the HOME Menu"). `--touch`, `--one-screen` and `--extras` are as above. The harness makes `psxrel.bin` when the link changed, puts the
 program's data folder on an SD card of its own (the disc is a link, not a copy) and writes the
 options as `run.txt`. `--frame VBLANK[:NAME]`, `--pad`, `--frames`, `--wav` and `--continue-missing`
 mean the same as on the host, and vblanks count from the scenario's start. Everything lands in
@@ -1122,6 +1163,8 @@ seconds or more each:
 | 9 A battle by touch | Play it with the stylus alone: attack, magic, an item, a Guardian Force, Draw, and a tap on the row of another member who is ready. Is each line easy to hit and to read? Does a tap ever do nothing, or something else than you meant? | |
 | 10 and 11 The robot | The same fight with 30 and with 15 pictures a second. See "smoother battles" below. | 15 |
 | 12 A battle | Test 9 with 30 pictures a second. | 15 |
+| 13 Sleep (5 minutes) | Follow the lower screen: off the charger, wait for the music, shut the lid. Open it after five minutes. The screen says how it went. Then touch Close and walk on: is the picture whole on both screens, does the music go on, and does every button work, ZL and ZR too? | 30 |
+| 14 Sleep (a whole night) | The same in the evening, and open it in the morning. The screen shows what the battery lost in an hour. A console that sleeps should lose only 1 or 2% an hour, and one that stays awake loses far more. | 30 |
 | The game | Let the logos and the staff credits play for a minute: do the fades look jerky? Then press A once for the title menu, then Up for NEW GAME and A, and play as far as it goes. | |
 
 The menus are the new part. Open the main one with X in test 7, and in the game: it should come up on the bottom
@@ -1131,6 +1174,14 @@ along a list. Turn the pages of a long list with the small arrows in its lower c
 Config, slide along the bars. Go back with Back and with B. Does anything do something else than you meant? Do the
 buttons still do all they did? The title has its picture on the top screen and its lines on the bottom one: are they easy to tap? Names are given on the bottom one too. Two arrows beside Back
 go to the next member where L and R do. Y in the start menu puts the menus back on the top screen.
+
+**New: sleep.** Do tests 13 and 14 first, then shut the lid for a few seconds while you play: in a room, on the world map, in a battle, in the middle of a spell, in a movie, while a
+room loads, while you save, in the menus and while somebody talks. Do the same with HOME. Does the picture ever stay dark, the music stop, get out of step with a movie or hold one note, or a button
+stay down?
+
+**New: the Circle Pad is a real stick.** In test 1 and in test 3, walk in a circle, and in any odd direction: does he go exactly where you push? Push it a little: he walks. Push it
+further: he runs. Is it easy to walk without running, and to run without pushing hard? Does he ever move while you don't touch it? Go through a menu, a dialog with a question, a battle and
+a game of cards with the Circle Pad: it should do what the d-pad does there. The d-pad itself walks in eight directions as before.
 
 **New: autosaves.** Play the game itself, and walk through a few rooms. Does the picture stop for a moment when a new room has just
 come up? Then press HOME and close the program, start it again, and choose Autosave on the title: the rooms you were in last are there. Lose a
@@ -1202,7 +1253,8 @@ the console is switched off. When it goes off while the files take their names, 
 only program is `ff8-old.3dsx`: start that one if the Homebrew Launcher shows no other. A kit packed before this was there is
 refused, as its program doesn't carry the id.
 
-**The network** is on only while that screen is there. The console answers what comes to its port 5080 and calls nobody. Nothing but the page itself is
+**The network** is on only while that screen is there. After four minutes without a phone, or one after the logs were sent, it goes off so that the console can sleep,
+and the screen says so: A switches it on again. The console answers what comes to its port 5080 and calls nobody. Nothing but the page itself is
 served without the code, which is new each time, and after five wrong ones the screen has to be opened again. What is sent isn't encrypted, so
 use a network of your own.
 

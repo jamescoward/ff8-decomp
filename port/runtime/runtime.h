@@ -59,6 +59,10 @@ typedef enum {
 int plat_async(PortWorker worker, void (*fn)(void *), void *arg);
 /* Wait until the worker has nothing to do. */
 void plat_async_wait(PortWorker worker);
+/* A worker calls it between two pieces of long work: it waits there while the console is asleep or in the HOME Menu. */
+void plat_rest_point(PortWorker worker);
+/* For tests, on the 3DS: as if the player had opened the HOME Menu, or shut the lid, and come back after so many seconds. */
+void plat_away(int sleep, unsigned int seconds);
 
 /* --- messages ------------------------------------------------------------------------------------ */
 
@@ -134,9 +138,18 @@ void port_disc_load(PortDiscLoad *load);
 uint64_t port_disc_waited(void);
 /* The blocks alone, from any thread. */
 uint32_t port_disc_reads(void);
+/* Whether the image can still be read, after the console has slept. */
+int port_disc_there(void);
 /* The platform's clock, in ticks of its own, and how many milliseconds so many are. */
 uint64_t plat_ticks(void);
 unsigned int plat_ms(uint64_t ticks);
+
+/* --- the stick (stick.c) -------------------------------------------------------------------------- */
+
+/* A DualShock's left stick, from how far the Circle Pad is to the right and up (some 156 at most). */
+void port_stick_axes(int right, int up, unsigned char *x, unsigned char *y);
+/* The d-pad's directions for it, as libetc's PADL* bits. */
+unsigned int port_stick_ways(unsigned char x, unsigned char y);
 
 /* --- the extras (extras.c, port_mem.h) ------------------------------------------------------------ */
 
@@ -206,6 +219,8 @@ void port_scenario_load(const char *path);
 unsigned int port_scenario_title_pad(void);
 /* Pad 1's buttons in this frame of the fixture (pad=). */
 unsigned int port_scenario_pad(void);
+/* The left stick of the fixture's pad, 0xXXYY, or -1 when it has a digital one. */
+int port_scenario_stick(void);
 /* Write what the fixture sets in psx_ram to path when the game applies it, for the emulator
  * (tools/emu/scenario.lua). */
 void port_scenario_write_pokes(const char *path);

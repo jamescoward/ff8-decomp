@@ -10,6 +10,21 @@
 #include "character.h"
 #include "effect/effect_100_4400.h"
 #include "effect/lib/func_801A199C.h"
+#include "effect/lib/emit_common.h"
+#include "effect/gte_ldv3_block.h"
+
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 rgb;
+    /** 0x08 */ u16 x0;
+    /** 0x0A */ u16 y0;
+    /** 0x0C */ u16 x1;
+    /** 0x0E */ u16 y1;
+    /** 0x10 */ u16 x2;
+    /** 0x12 */ u16 y2;
+} func_80191DC8_packet;
+
+static func_80191DC8_packet *func_80191DC8(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, func_80191DC8_packet *arg3, s16 arg4);
 
 void func_80191D20(EffectEntity *entity);
 
@@ -130,7 +145,83 @@ s32 func_80191D28(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_1934", func_80191DC8);
+static func_80191DC8_packet *func_80191DC8(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, func_80191DC8_packet *arg3, s16 arg4) {
+    EffectEmitTri *entry;
+    func_80191DC8_packet *tri;
+    s32 *cursor;
+    s32 *next;
+    u32 *verts;
+    u32 colour;
+    s32 count;
+    s32 reject;
+    s32 i;
+
+    cursor = arg0->unk20;
+    verts = arg0->unk04;
+    count = cursor[0];
+    next = cursor + 1;
+    arg0->unk20 = next;
+    entry = (EffectEmitTri *)next;
+    for (i = 0, tri = arg3; i < count; i++, entry++) {
+        gte_ldv3_block(&verts[entry->idx0], &verts[entry->idx1], &verts[entry->idx2]);
+        gte_rtpt();
+        setlen(tri, 4);
+        colour = entry->colour;
+        tri->rgb = colour;
+        if (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK01) {
+            tri->rgb = colour | EFFECT_PRIM_CODE(2);
+        }
+        if (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK04) {
+            tri->rgb &= ~EFFECT_PRIM_CODE(2);
+        }
+        gte_stflg(&arg0->unk30);
+        if (!(arg0->unk30 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+            gte_nclip();
+            reject = 0;
+            gte_stopz(&arg0->unk24);
+            if (arg0->unk24 >= 0 || (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK10)) {
+                gte_stsxy3(&tri->x0, &tri->x1, &tri->x2);
+                gte_avsz3();
+                if (tri->x0 >= EFFECT_EMIT_CLIP_X) {
+                    reject = EFFECT_CLIP_X0;
+                }
+                if (tri->x1 >= EFFECT_EMIT_CLIP_X) {
+                    reject |= EFFECT_CLIP_X1;
+                }
+                if (tri->x2 >= EFFECT_EMIT_CLIP_X) {
+                    reject |= EFFECT_CLIP_X2;
+                }
+                if (tri->y0 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y0;
+                }
+                if (tri->y1 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y1;
+                }
+                if (tri->y2 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y2;
+                }
+                if ((reject & EFFECT_CLIP_TRI_X) != EFFECT_CLIP_TRI_X &&
+                    (reject & EFFECT_CLIP_TRI_Y) != EFFECT_CLIP_TRI_Y) {
+                    gte_stotz(&arg0->unk2C);
+                    if (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK40) {
+                        gte_ldrgb(&tri->rgb);
+                        gte_lddp(arg0->depth);
+                        gte_dpcs();
+                        gte_strgb(&tri->rgb);
+                    }
+                    arg0->unk2C += arg4;
+                    if (arg0->unk2C < 16) {
+                        arg0->unk2C = 16;
+                    }
+                    addPrim(&arg1[arg0->unk2C >> arg2], tri);
+                    tri++;
+                }
+            }
+        }
+    }
+    arg0->unk20 = (s32 *)entry;
+    return tri;
+}
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_1934", func_801920C8);
 

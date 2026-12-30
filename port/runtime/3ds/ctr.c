@@ -130,6 +130,10 @@ void ctr_screen_write(const char *text, size_t len) {
     }
 }
 
+void ctr_log_flush(void) {
+    drain();
+}
+
 /* --- crashes -------------------------------------------------------------------------------------- */
 
 #define EXCEPTION_STACK 0x2000
@@ -147,6 +151,13 @@ static int lock_soon(LightLock *lock) {
         svcSleepThread(10000000);
     }
     return 0;
+}
+
+static void *volatile crashed; /* the thread that did */
+static void *game_thread;
+
+int ctr_crashed(void) {
+    return crashed != NULL;
 }
 
 static void crash_log_list(const char *fmt, va_list ap) {
@@ -241,7 +252,6 @@ void ctr_log_calls(const char *word, uint32_t sp) {
  * its own screen. The handler has a stack of its own, since the faulting thread's may be what went wrong. */
 static void __attribute__((noreturn)) on_exception(ERRF_ExceptionInfo *e, CpuRegisters *r) {
     static const char *const names[4] = {"prefetch abort", "data abort", "undefined instruction", "VFP"};
-    static void *volatile crashed;
     void *self = getThreadLocalStorage(), *first = __sync_val_compare_and_swap(&crashed, NULL, self);
     Held held;
     int i;
@@ -271,6 +281,11 @@ static void __attribute__((noreturn)) on_exception(ERRF_ExceptionInfo *e, CpuReg
     crash_log("\nThe program crashed. The log is saved.\nSTART: end it (Luma3DS may show a screen of its own)\n");
     ctr_bottom_log_only();
     while (1) {
+        /* The game's thread answers HOME and the lid, or else the console would stay awake here until it is flat. After a
+         * crash on another thread the game's goes on doing so in VSync. */
+        if (getThreadLocalStorage() == game_thread && !aptMainLoop()) {
+            break;
+        }
         hidScanInput();
         if (hidKeysDown() & KEY_START) {
             break;
@@ -294,31 +309,19 @@ void ctr_watch_thread(const char *name) {
     }
 }
 
-static aptHookCookie apt_cookie;
 static int log_open;
-
-/* The HOME Menu and sleep, into the log only: the screens are being handed over. APTHOOK_ONEXIT isn't here, since it
- * comes after the log is closed. */
-static void on_apt(APT_HookType type, void *arg) {
-    const char *text = type == APTHOOK_ONSUSPEND   ? "system: the HOME Menu opens\n"
-                       : type == APTHOOK_ONRESTORE ? "system: back from the HOME Menu\n"
-                       : type == APTHOOK_ONSLEEP   ? "system: the console goes to sleep\n"
-                       : type == APTHOOK_ONWAKEUP  ? "system: the console wakes up\n"
-                                                   : "";
-    (void)arg;
-    ctr_log_write(text, strlen(text));
-}
 
 void ctr_log_init(const char *path) {
     LightLock_Init(&ring_lock);
     LightLock_Init(&file_lock);
     LightEvent_Init(&ring_filled, RESET_ONESHOT);
     ctr_watch_thread("game");
+    game_thread = getThreadLocalStorage();
     log_file = fopen(path, "w");
     if (ctr_is_new3ds()) {
         log_thread = threadCreate(log_main, NULL, 8 * 1024, 0x3F, 2, false);
     }
-    aptHook(&apt_cookie, on_apt, NULL);
+    ctr_rest_start();
     log_open = 1;
     stderr_prev = devoptab_list[STD_ERR];
     stderr_tee = *stderr_prev;
@@ -335,7 +338,7 @@ void ctr_log_close(void) {
         return;
     }
     log_open = 0;
-    aptUnhook(&apt_cookie);
+    ctr_rest_stop();
     if (log_thread) {
         log_quit = 1;
         LightEvent_Signal(&ring_filled);
@@ -388,11 +391,11 @@ void ctr_set_buttons(void) {
     Psyz_3dsSetButtons(map, sizeof map / sizeof map[0]);
 }
 
-unsigned int ctr_circle_pad(void) {
+void ctr_circle_pad(int *right, int *up) {
     circlePosition at; /* up to about 156 each way */
     hidCircleRead(&at);
-    return (at.dy > 60 ? 0x1000u : 0) | (at.dx > 60 ? 0x2000u : 0) | (at.dy < -60 ? 0x4000u : 0) |
-           (at.dx < -60 ? 0x8000u : 0);
+    *right = at.dx;
+    *up = at.dy;
 }
 
 void ctr_wait_for_start(void) {

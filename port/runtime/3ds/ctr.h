@@ -26,6 +26,28 @@ void ctr_log_close(void);
 /* The thread that calls it: its CPU exceptions go to the log too, under that name. Again does nothing. */
 void ctr_watch_thread(const char *name);
 
+/* The HOME Menu and sleep (rest.c). From ctr_rest_start to ctr_rest_stop, the threads stop while the console is away. */
+void ctr_rest_start(void);
+void ctr_rest_stop(void);
+/* A thread's, when it has nothing to do or between two pieces of work: returns when the console is there, at once when
+ * it has been all along. Returns whether it was away. */
+int ctr_rest_wait(void);
+/* The program ends: nobody waits there any more. */
+void ctr_rest_over(void);
+/* How often the console has been away. */
+unsigned int ctr_rest_times(void);
+/* After each VSync. */
+void ctr_rest_vsync(void);
+/* A thread did some work: counted while the console is away, when none should. */
+enum { CTR_RAN_SOUND, CTR_RAN_DRIVER, CTR_RAN_DISC, CTR_RAN_GUARD, CTR_RAN_KINDS };
+void ctr_rest_ran(int who);
+/* Wait until every worker has nothing to do or waits in ctr_rest_wait (async.c). Returns 0 when one doesn't in time. */
+int ctr_workers_rest(int ms);
+/* Write what there is of the log to the card, and return once it is there. */
+void ctr_log_flush(void);
+/* The game's thread has crashed. */
+int ctr_crashed(void);
+
 /* How long things take (perf.c). Once the game starts, a line every 5 seconds in the log and one a second
  * at the foot of the bottom screen. */
 void ctr_perf_start(void);
@@ -34,6 +56,8 @@ void ctr_perf_vsync(void);
 /* Around a wait that isn't to count as the console's time. */
 void ctr_perf_away(void);
 void ctr_perf_back(void);
+/* The console was away for so many system ticks, in ctr_perf_away. */
+void ctr_perf_was_away(uint64_t ticks);
 /* The vblanks that passed before the last VSync began to wait, while the game was working. */
 unsigned int ctr_vblanks_missed(void);
 /* System ticks that core 2 has spent mixing, the longest tick of the sound driver, and the 11.6 ms buffers
@@ -61,14 +85,16 @@ void ctr_bottom_vsync(void);
 void ctr_bottom_between(void);
 /* The rows of text that the log and the statistics have. */
 int ctr_log_rows(void);
+/* A page of text in the log's place, until Close: the first line large, lines that start with ! in red, 38 letters each. */
+void ctr_bottom_page(const char *text);
 /* The program has stopped: show what the log has now, and nothing else any more. */
 void ctr_bottom_log_only(void);
 
 /* Which button of the PS1 each of the 3DS's presses. */
 void ctr_set_buttons(void);
 
-/* The directions the Circle Pad points in, as libetc's PADL* bits. */
-unsigned int ctr_circle_pad(void);
+/* Where the Circle Pad is, some 156 each way at most. */
+void ctr_circle_pad(int *right, int *up);
 
 /* After a fatal stop: keep the log on the bottom screen until START is pressed or the system asks the
  * program to close. */
