@@ -187,6 +187,8 @@ src/peripherals/memcard.c | GetMemoryCardChannelPort(chanId) | GetMemoryCardChan
 src/peripherals/memcard.c | GetMemoryCardChannelSlot(chanId) | GetMemoryCardChannelSlot(chan) | 1
 # Which tracks to stop: 0 stops the ones the handle names. The PS1 has 0 unless a button repeats that frame.
 src/menu/menusav/menusav.c | sndCmd21(D_801EC2F8); | sndCmd21(D_801EC2F8, 0); | 1
+# The PS1 has the address of the task here, below 0 as a number, so the level it is compared with always wins.
+src/effect/effect_112_0D38.c |     s32 level; // never set |     s32 level = 0; // never set | 1
 # A full queue of images: the PS1 returns the queue.
 src/battle/bc_object11.c |     // The original returns nothing when the queue is full, so callers must not rely on the result then.\n |     return (Tim *)D_800F1468;\n | 1
 # Command 1001 has no handler. The PS1 would stop at an unaligned write, so no working battle sends it.
