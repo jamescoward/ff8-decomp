@@ -515,7 +515,33 @@ The owner added three checks on 29 December 2026:
   and checking the outer 40 columns.
 - There is no visible jump between a room at 320 and a battle at 400.
 
+What to do first (30 December 2026). ff9-3ds v0.8 (`c7566b9`, 26 December 2026) has battles, the world map and rooms in widescreen:
+
+- Read `ff9-3ds:docs/widescreen.md`, `port/psx/wide.c`, `port/game/wide_grid.c` and `port/game/field_wide.c` before starting. They are GPL, so
+  their code goes only into `port/`, outside `port/psyz`.
+- Its approach: the PS1's own 320 picture stays as it is in video memory, so that everything that copies the screen sees what it always did. A
+  second plane of 400x240 gets the scene past the edges. On the 3DS each frame is drawn once, into the plane, and copied back only when something
+  reads it. It shows one pixel for one, unscaled, and all 240 lines.
+- What broke in its battles, the most frequent first:
+  1. Washes and flashes built from upright rectangles that end at the old edge. 46 of 156 spells had a seam, and spreading the rectangles that
+     touch the edge left 14.
+  2. Effects that draw the picture on the screen back over the next, zoomed, turned or waved. They need the wide plane as their source.
+  3. Grids laid out over 320.
+  4. The lines above and below.
+  5. Cones and pictures that end just outside the old frame.
+- Its swirl into a battle kept black sides. Ours has to cover them (above).
+- Its test: a sweep plays every spell and every enemy attack wide on the host, takes a picture every 20 frames and scores it for a seam at the old
+  frame's edges. Somebody looks at each high score. Build ours on `port/tools/effect_compare.py`, with the effects that play.
+- Test on the console early. The PICA200 drops a triangle whole when a corner lies past x 1024 of the render target, and Azahar doesn't show
+  that. Cut those in software.
+- What it costs there: about a quarter more to fill, and what is newly visible. Its battle background is drawn past the edges without any culling.
+
 Rooms are painted pictures, so only those wider than the screen could show more. The world map could follow later. Neither is planned yet.
+
+**Rooms in widescreen** are undecided, the owner's call. ff9-3ds shows a room wide where its picture is wider than 320, pulls the camera's limits in by 40
+at each side, and masks the rest black. The hard part was people waiting just outside the old picture. Of the 301 rooms on disc 1 that have
+data, 69 have a picture of 400 or more, going by the first camera range in the room's file, and three more by another of its ranges. 211 are exactly
+320 wide. The other discs aren't counted yet. Soft sides stay for all the others.
 
 **Soft sides for rooms** (the owner's idea after FF8 Reborn, 28 December 2026), a small job that can go before or after widescreen battles. The
 black around a room's picture is filled with a very blurred, mirrored continuation of the picture's edges, so that its colours reach the edge of the
@@ -1274,9 +1300,24 @@ FFX notes for its other parts.
    - A bad or oversized file must not crash the console.
    - FFVIII Crystal is made for the PC and Remaster versions and may change the program too. Compare the formats before promising anything.
    - Nobody's mod is shipped or converted without their yes.
+5. **Volume sliders** for music, sound effects and movies, on the Extras page or a page of their own (the owner, on 30 December 2026). Small.
+   ff9-3ds has them, and the log below, in its `port/`: GPL, so only into `port/`, outside `port/psyz`.
+6. **A log of past dialogue** on the lower screen that can be scrolled back (the owner, on 30 December 2026). Small. It is cleared at the title, shows a
+   line as its window showed it, and leaves choices out.
+7. **One remembered setup for each character** in place of the eight numbered junction sets (at the end of this plan). The owner likes the idea and
+   wants to play more first. It is updated on leaving the junction menu, but not when the character has no Guardian Forces then or the
+   story takes them away.
 
-**A website that builds the game** (the owner, on 27 December 2026) belongs to this too, once the game plays through: so that people can make
-the game from their own discs without a terminal. It makes the one data file described above, or an installable app that holds it.
+**Easy to install** (the owner, on 27 and 30 December 2026) belongs to this too, once the game plays through: people make the game from their own
+discs without a terminal. This is packaging, so the feature freeze doesn't stop it.
+
+- A title for the HOME Menu, a `.cia` with an icon and a banner of our own, beside the `.3dsx`.
+- A builder that makes the player's own copy from their discs: the one data file described above, or an installable app that holds it. ff9-3ds has
+  one (`builder/`, and `tools/make_banner.py` for the banner).
+- Ideally the builder is also a website, as below.
+- The releases hold no game data, and a check proves it.
+
+The website:
 
 - A static page, for example on GitHub Pages, with no server behind it. The discs are read in the browser on the player's own
   computer and never uploaded, and the page holds nothing from the discs.
