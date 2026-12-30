@@ -23,6 +23,8 @@ typedef struct {
     /** 0x16A */ u8 unk16A;
 } D_801E2CBC_Struct;
 
+extern D_801E2CBC_Struct D_801E2B50;
+
 extern D_801E2CBC_Struct *D_801E2CBC;
 
 extern func_800B2A84_List D_801E3BA0;
@@ -35,6 +37,8 @@ typedef struct {
     /** 0x08 */ s32 unk8;
     /** 0x0C */ u8 *unkC;
 } D_801E2CC0_Struct;
+
+extern D_801E2CC0_Struct D_801E290C[];
 
 extern D_801E2CC0_Struct *D_801E2CC0;
 
@@ -96,6 +100,8 @@ typedef struct {
     /** 0x12 */ u8 pad12[2];
 } D_801E295C_unk0;
 
+typedef struct func_801B0160_arg0 func_801B0160_arg0;
+
 typedef struct {
     /** 0x00 */ D_801E295C_unk0 unk0[4];
     /** 0x50 */ u16 *unk50;
@@ -105,7 +111,10 @@ typedef struct {
     /** 0x6C */ SVECTOR unk6C;
     /** 0x74 */ SVECTOR unk74;
     /** 0x7C */ SVECTOR unk7C;
-    /** 0x84 */ u8 pad84[0xB4 - 0x84];
+    /** 0x84 */ u8 pad84[0xA4 - 0x84];
+    /** 0xA4 */ SVECTOR unkA4;
+    /** 0xAC */ func_801B0160_arg0 *unkAC;
+    /** 0xB0 */ u8 padB0[0xB4 - 0xB0];
     /** 0xB4 */ s16 unkB4;
     /** 0xB6 */ s16 unkB6;
     /** 0xB8 */ s16 unkB8;
@@ -132,7 +141,8 @@ typedef struct {
     /** 0xE2 */ u16 unkE2;
     /** 0xE4 */ u8 padE4[0xE6 - 0xE4];
     /** 0xE6 */ s16 unkE6;
-    /** 0xE8 */ u8 padE8[0xEC - 0xE8];
+    /** 0xE8 */ s16 unkE8;
+    /** 0xEA */ u8 padEA[0xEC - 0xEA];
 } D_801E295C_Struct;
 
 extern D_801E295C_Struct *D_801E295C;
