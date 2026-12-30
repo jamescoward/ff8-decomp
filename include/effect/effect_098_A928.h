@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "effect.h"
+#include "effect/lib/pose.h"
 #include "battle/bc_object9.h"
 #include "psxsdk/libgte.h"
 #include "battle/bc_object15.h"
@@ -17,7 +18,10 @@ typedef struct {
     /** 0x100 */ u8 *unk100;
     /** 0x104 */ u8 *unk104[4];
     /** 0x114 */ u8 *unk114[4];
-    /** 0x124 */ u8 *unk124[8];
+    /** 0x124 */ union {
+        /** 0x00 */ u8 *ptr[8];
+        /** 0x00 */ EffectPoseModel *model[8];
+    } unk124;
     /** 0x144 */ u8 *unk144[8];
     /** 0x164 */ s16 unk164;
     /** 0x166 */ s16 unk166;
