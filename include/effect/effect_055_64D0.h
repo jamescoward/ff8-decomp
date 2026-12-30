@@ -11,7 +11,17 @@ void func_801A863C(EffectEntity *entity);
 
 extern func_800B2A84_List D_801D5B70;
 
+extern s32 D_801AC1C8[];
+
+extern s32 D_801A9860[];
+
+extern BattleSpriteAnim D_801A9134;
+
 extern BattleSpriteAnim D_801A9554;
+
+extern BattleSpriteAnim *D_801D54F0[4];
+
+extern BattleSpriteAnim *D_801D5500[4];
 
 extern BattleSpriteAnim D_801A9294;
 

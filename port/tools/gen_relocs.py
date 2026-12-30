@@ -199,8 +199,8 @@ def relocs_of(b, bins, res, report, func_names):
         return relocs
     known_data = data_ranges(b)
     after = past_file(bi) if b.startswith("effect_") else (0, 0)
-    # Effect 186 reaches a part of it only through a table, so no line of its code names those addresses.
-    further = (after[0], after[0] + 0x2000) if b.startswith("effect_") else (0, 0)
+    # Effects 173 and 186 reach a part of it only through a table, so no line of their code names those addresses.
+    further = (after[0], after[0] + 0x4000) if b.startswith("effect_") else (0, 0)
     # A menu screen's tables also point at menumain's functions. A battle effect's data has too many
     # words that only look like the battle's.
     callable_in = [b, "main"] + (["menumain"] if "menumain" in bi.under else [])

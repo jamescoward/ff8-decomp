@@ -4,6 +4,7 @@
 #include "common.h"
 #include "effect.h"
 #include "battle/bc_object9.h"
+#include "effect/lib/pose.h"
 #include "psxsdk/libgte.h"
 
 void func_801A744C(EffectEntity *entity);
@@ -18,6 +19,10 @@ typedef struct {
     /** 0x48 */ SVECTOR *unk48;
     /** 0x4C */ u8 pad4C[0x14];
 } func_801A5A3C_arg2;
+
+extern EffectPoseModel D_801D2120;
+
+extern EffectPoseModel D_801D3D94;
 
 extern SVECTOR D_801D13D0[];
 
