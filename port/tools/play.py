@@ -24,6 +24,7 @@ The lines:
     hand [X Y]          fail unless the menu's hand points there, as func_801F0954 is told. Alone, print the place
     dragon              Laguna's fight with the dragon in his film (field 948): block when it strikes and hit it otherwise, and try
                         again until he wins
+    rescue              Squall's flight to Rinoa in space (field 878): steer until he has her, and try again when he misses her
     talk N [FIELD|NAME] tap Cross up to N times, but stop when the field or the mode changes, or only once that
                         field or mode is there
     scene N             tap Cross up to N times, until the player can move, a battle starts, or the field or the
@@ -120,6 +121,7 @@ The lines:
                         and go on from here, up to 5 times
     field ID [N]        wait up to N vblanks (default 600) for that field, and fail without it
     mode NAME [N]       the same for the game's mode: field, world, battle, results, menu, script-menu
+    crew ID...          in the menu where the game asks for a party of three (Switch), pick these characters, by number, and leave
     party ID...         fail unless these characters, by number, are the battle party
     extras WHICH        from here on, have the port add this to the game: original, enhanced, or some of the switches in
                         port/runtime/extras.c, such as map,exits. A route starts with original, as the PS1 is
@@ -182,7 +184,9 @@ DIALOG_SIZE, DIALOG_FOCUS, NO_CHOICE = 0x3C, 8 * 0x3C + 0xC, 0xFF  # g_dialogs (
 CONTEXT_CONTROL_OFF = 0x15  # unk015. userControlOff can stay set when the player is free again
 DUEL, DUEL_LOST = 152, 95
 DUEL_BLOCKED = 340  # the scripts' variable with the blows that Squall has blocked in it
+RESCUE_OFFSET = 1040  # the variables 1040 and 1044 of field 878, how far she is to the right and up
 DRAGON, DRAGON_STRIKES = 2, 2  # the actor in field 948, and its animation
+MENU_TASKS, MENU_TASK_SIZE, CREW = 0x801FA550, 0x78, 0x44  # D_801FA550, and unk44 and unk47 of the Switch menu's work
 TITLE_FIELD = 75  # the intro and Game Over
 PARTY, PARTY_LOCK, BATTLE_PARTY = 0xAF4, 0xD22, 0xD38  # in g_gameState (include/gamestate.h)
 GAME_STATE_SIZE = 0x13A0  # of g_gameState
@@ -1123,6 +1127,47 @@ class Game:
         if now != EQUIP:
             raise Stop("the commands of member %d are %s" % (who, now))
 
+    def crew(self, wanted):
+        def look():
+            """Who is in the three places of the party, and in those of the others."""
+            for i in range(10):
+                them = self.read(MENU_TASKS + i * MENU_TASK_SIZE + CREW, "11B")
+                ids = [who for who in them if who != 0xFF]
+                if len(ids) > 2 and len(set(ids)) == len(ids) and max(ids) < 8:
+                    return them[:3], them[3:]
+            raise Stop("the game doesn't ask for a party")
+
+        def point(column, row):
+            """Columns 1 to 4 are the others'."""
+            for _ in range(12):
+                x, y = self.hand()
+                at = (0 if x < 200 else 1 + round((x - 208) / 38), round((y - 76) / (50 if x < 200 else 55)))
+                if at == (column, row):
+                    return
+                if (column == 0) != (at[0] == 0) or at[1] == row:
+                    tap(self, BUTTONS["left" if column < at[0] else "right"], 1)
+                else:
+                    tap(self, BUTTONS["up" if row < at[1] else "down"], 1)
+                self.hold(0, 20)
+            raise Stop("the hand is at %d %d" % self.hand())
+
+        self.hold(0, 100)
+        for who in wanted:
+            slots, others = look()
+            if who in slots:
+                continue
+            if who not in others:
+                raise Stop("character %d isn't there" % who)
+            point(0, min(range(3), key=lambda i: (slots[i] != 0xFF, slots[i] in wanted)))
+            tap(self, BUTTONS["cross"], 1)
+            self.hold(0, 30)
+            point(1 + others.index(who) % 4, others.index(who) // 4)
+            tap(self, BUTTONS["cross"], 1)
+            self.hold(0, 60)
+        if sorted(look()[0]) != sorted(wanted):
+            raise Stop("the party is %s" % (look()[0],))
+        self.back()
+
     def strong(self):
         characters = self.at["g_gameState"] + CHARACTERS
         for at in range(characters, characters + 8 * CHARACTER_SIZE, CHARACTER_SIZE):
@@ -1805,6 +1850,21 @@ def do(game, line):
         else:
             raise Stop("the dragon always wins")
         game.hold(0, 1)
+    elif name == "rescue":
+        offset = game.at["g_gameState"] + SCRIPT_VARIABLES + RESCUE_OFFSET
+        for _ in range(4000):
+            if game.field() != field:
+                break
+            if game.question():
+                game.ask(0, 20)
+            x, _, y = game.read(offset, "3h")
+            held = BUTTONS["triangle"]
+            held |= 0 if abs(x) < 60 else BUTTONS["right" if x > 0 else "left"]
+            held |= 0 if abs(y) < 60 else BUTTONS["up" if y > 0 else "down"]
+            game.hold(held, 4)
+        else:
+            raise Stop("she is always out of reach")
+        game.hold(0, 1)
     elif name == "mash":
         for _ in range(n[0]):
             game.hold(buttons(words[0]), 1)
@@ -1819,11 +1879,11 @@ def do(game, line):
         elif len(words) > 1:
             there = lambda: game.mode() == MODES[words[1]]
         if len(words) > 1 and words[1] == "script-menu":
-            # Only while a window waits for it: one press more would choose something in the menu.
+            # Only while a window or a battle's results wait for it: one press more would choose something in the menu.
             for _ in range(n[0]):
                 if there():
                     break
-                waits = game.read(game.at["g_dialogs"] + DIALOG_FOCUS, "b")[0] >= 0
+                waits = game.read(game.at["g_dialogs"] + DIALOG_FOCUS, "b")[0] >= 0 or not game.loaded()
                 game.hold(BUTTONS["cross"] if waits else 0, 6)
                 game.hold(0, 14)
         else:
@@ -2068,6 +2128,8 @@ def do(game, line):
         game.await_("field", game.field, n[0], n[1] if len(n) > 1 else 600)
     elif name == "mode":
         game.await_("the mode", game.mode, MODES[words[0]], n[0] if n else 600)
+    elif name == "crew":
+        game.crew(n)
     elif name == "party":
         party = [c for c in game.read(game.at["g_gameState"] + BATTLE_PARTY, "3B") if c != 0xFF]
         if sorted(party) != sorted(n):
