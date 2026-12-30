@@ -286,6 +286,43 @@ static int copy(const PsyzWideDraw *draw, const Quad *q, int semi, int plain, un
                                                    (!plain && draw->tpage & 0x200 ? PSYZ_WIDE_DITHER : 0)) == 0 && whole;
 }
 
+/* The flames that Phoenix (effect 140) rises from are a grid of quads that ends some 20 pixels past the old picture's right edge at first. While the
+ * picture before showed that end, they fade out from the last corners inside of the old picture. */
+enum { PHOENIX = 140, FLAMES_PAGE = 0xB8 };
+
+static struct {
+    unsigned int picture;
+    int right, last_right; /* how far they reach, in this picture and in the one before */
+} flames;
+
+static int fades_out(const u_long *words, unsigned int code, unsigned int tpage, int off_x) {
+    const int step = code & SHADED ? 3 : 2;
+    u_long p[12];
+    int i, past = 0;
+    if (port_effect_number() != PHOENIX || (tpage & 0x1FF) != FLAMES_PAGE) {
+        return 0;
+    }
+    if (flames.picture != pictures) {
+        flames.last_right = pictures - flames.picture == 1 ? flames.right : 0;
+        flames.picture = pictures;
+        flames.right = 0;
+    }
+    for (i = 0; i < 4; i++) {
+        const int x = signed_11((uint32_t)words[1 + i * step]) + off_x;
+        flames.right = x > flames.right ? x : flames.right;
+        past += x >= W;
+        p[i * 3] = x >= W ? 0 : words[code & SHADED ? i * step : 0] & 0xFFFFFF;
+        p[i * 3 + 1] = words[1 + i * step];
+        p[i * 3 + 2] = words[2 + i * step];
+    }
+    if (!past || flames.last_right >= RIGHT) {
+        return 0;
+    }
+    p[0] |= (u_long)(code | SHADED) << 24;
+    Psyz_WidePrim(p, 12);
+    return 1;
+}
+
 /* PSY-Z calls this before it draws a primitive to the larger picture. */
 static int wide_prim(const u_long *words, int len, const PsyzWideDraw *draw) {
     const unsigned int code = (unsigned int)(words[0] >> 24) & 0xFF;
@@ -326,7 +363,7 @@ static int wide_prim(const u_long *words, int len, const PsyzWideDraw *draw) {
     if (textured) {
         tpage = (unsigned int)words[code & SHADED ? 5 : 4] >> 16;
         if ((tpage & 0x180) != 0x100) {
-            return 0;
+            return fades_out(words, code, tpage, off_x);
         }
     }
     for (i = 0; i < 4; i++) {
