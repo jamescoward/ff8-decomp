@@ -203,10 +203,12 @@ src/effect/effect_116_30F0.c |     DVECTOR step;\n |     static DVECTOR step;\n 
 src/effect/effect_126_118C.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 2
 src/effect/effect_128_1268.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 1
 src/effect/effect_129_2FF8.c |     DVECTOR step;\n |     static DVECTOR step;\n | 2
+src/effect/effect_132_10DC.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 1
 src/effect/effect_138_2FF8.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 1
 src/effect/effect_275_118C.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 2
 src/effect/effect_276_3320.c |     DVECTOR step;\n |     static DVECTOR step;\n | 1
 src/effect/effect_279_2FF8.c |     DVECTOR step;\n |     static DVECTOR step;\n | 2
+src/effect/effect_287_3C54.c |     DVECTOR step;\n |     static DVECTOR step;\n | 1
 src/effect/effect_317_1268.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 1
 # The PS1 has the address of the task here, below 0 as a number, so the level it is compared with always wins.
 src/effect/effect_112_0D38.c |     s32 level; // never set |     s32 level = 0; // never set | 1
@@ -562,6 +564,19 @@ src/effect/effect_140_2990.c |     SVECTOR *nearest;\n |     SVECTOR *nearest = 
 # trail only gets shorter. It is the one that the function has just looked up.
 src/effect/effect_203.c |         width = target->unk8C.vx;\n |         target = ((func_801944D0_view *)D_801C3BD4)->unk98;\n        width = target->unk8C.vx;\n | 1
 src/effect/effect_206.c |         width = target->unk8C.vx;\n |         target = ((func_8019A72C_view *)D_801C5B20)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_202.c |         width = target->unk8C.vx;\n |         target = ((func_80194A78_view *)D_801BBE00)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_204.c |         width = target->unk8C.vx;\n |         target = ((func_80194628_view *)D_801B4960)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_219.c |         width = target->unk8C.vx;\n |         target = ((func_801A45DC_view *)D_801C9C9C)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_221.c |         width = target->unk8C.vx;\n |         target = ((func_801A5488_view *)D_801C5FA4)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_229.c |         width = target->unk8C.vx;\n |         target = ((func_801A40F0_view *)D_801DA398)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_250.c |         width = target->unk8C.vx;\n |         target = ((func_801A41C4_view *)D_801B85E8)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_253.c |         width = target->unk8C.vx;\n |         target = ((func_801A406C_view *)D_801D417C)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_254.c |         width = target->unk8C.vx;\n |         target = ((func_801A406C_view *)D_801D4024)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_255.c |         width = target->unk8C.vx;\n |         target = ((func_801A406C_view *)D_801D4064)->unk98;\n        width = target->unk8C.vx;\n | 1
+# The original copies the three numbers of a matrix's place as the four of a VECTOR. The fourth lands behind the matrix, where the PS1 has
+# a local that is set later. The port may have a register there that it saved for the caller.
+src/effect/effect_166.c |     *(VECTOR *)m.t = *(VECTOR *)D_801D2800.t; |     m.t[0] = D_801D2800.t[0];\n    m.t[1] = D_801D2800.t[1];\n    m.t[2] = D_801D2800.t[2]; | 1
+src/effect/effect_312.c |     *(VECTOR *)m.t = *(VECTOR *)D_801D2758.t; |     m.t[0] = D_801D2758.t[0];\n    m.t[1] = D_801D2758.t[1];\n    m.t[2] = D_801D2758.t[2]; | 1
 
 # Sleep. The original gives the GTE the address of pos.pad where it means its value. The function always runs at the
 # same depth of the PS1's stack, so the weight is always the low half of 0x801FFE5E.
@@ -600,8 +615,20 @@ src/world/we_object4.c |     while (x < 0x140) {\n        setPolyGT4(prim);\n | 
 # Effect 68's copy of a function of Scan (40) calls an address of Scan's overlay, which here is its own next
 # instruction. So it returns what $v0 holds: the start of the battle's data plus the member's offset.
 src/effect/effect_068_382C.c |     return func_801AA040(D_800ED148.entities[arg0 & 0xFF].comFileId); |     return (u8 *)&D_800ED148 + (arg0 & 0xFF) * sizeof(D_800ED148.entities[0]); | 1
-# The original never sets this member, so it holds whatever the stack had. The size it switches on is set just above.
+# The original never sets this member, so it holds whatever the stack had. The size it switches on is set just above. In 109, 276
+# and 309 it was never 0 on the PS1, and in 123 only for one frame. Hero (309) and Holy War (310) were too large without it.
 src/effect/effect_300_10C8.c |     req.unk18 = D_801DD170->unk85C; |     req.unk8.pad = 1;\n    req.unk18 = D_801DD170->unk85C; | 1
+src/effect/effect_109_3028.c |         req.unk18 = -0x100; |         req.unk8.pad = 1;\n        req.unk18 = -0x100; | 1
+src/effect/effect_123_1320.c |     request.unk30 = D_801DC6D0->unk162C; |     request.unk20.pad = 1;\n    request.unk30 = D_801DC6D0->unk162C; | 1
+src/effect/effect_276_3320.c |     req.unk18 = -0x80; |     req.unk8.pad = 1;\n    req.unk18 = -0x80; | 1
+src/effect/effect_309_3058.c |             req.unk18 = 0; |             req.unk8.pad = 1;\n            req.unk18 = 0; | 1
+src/effect/effect_309_3058.c |         req.unk18 = -arg0->unkE / 8; |         req.unk8.pad = 1;\n        req.unk18 = -arg0->unkE / 8; | 1
+src/effect/effect_310_3128.c |             req.unk18 = 0; |             req.unk8.pad = 1;\n            req.unk18 = 0; | 1
+src/effect/effect_310_3128.c |         req.unk18 = -arg0->unkE / 8; |         req.unk8.pad = 1;\n        req.unk18 = -arg0->unkE / 8; | 1
+# The same for the fade in Seifer's Demon Slice (251). Without a 0 there, its ring and its red burst turned black.
+src/effect/effect_251_4158.c |     req.unk24 = -0x80; |     req.unk24 = -0x80;\n    req.unk28 = 0; | 1
+# Where its ring of 16 puffs of smoke starts, which the original never sets either. Any angle does, but the same one in each build.
+src/effect/effect_251_4158.c |     s32 angle;\n    s32 i;\n\n    if (arg0->unkC < 0x71) {\n |     s32 angle = 0;\n    s32 i;\n\n    if (arg0->unkC < 0x71) {\n | 1
 
 # My Final Heaven's (215) and Different Beat's (216) main tasks return nothing until their last frame. On the PS1 $v0 still holds the result of
 # the comparison before it, which is 1, so the battle keeps the task.
@@ -611,5 +638,3 @@ src/effect/effect_216_6F7C.c |     return; // the match needs the bare return | 
 # Soft sides (port/runtime/sides.c) want to know whether a film plays in the room or in its place.
 src/movie/movie.c |         if (value & MOVIE_FRAME_HIDE_FIELD) {\n |         port_sides_film(value);\n        if (value & MOVIE_FRAME_HIDE_FIELD) {\n | 1
 src/movie/movie.c |         ExitMovieMode();\n        g_fieldContext.movieMaskOff = 1;\n |         ExitMovieMode();\n        port_sides_film_ends();\n        g_fieldContext.movieMaskOff = 1;\n | 1
-# The original never sets this member, so it holds whatever the stack had. The size it switches on is set just above.
-src/effect/effect_300_10C8.c |     req.unk18 = D_801DD170->unk85C; |     req.unk8.pad = 1;\n    req.unk18 = D_801DD170->unk85C; | 1

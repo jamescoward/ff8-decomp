@@ -207,6 +207,11 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   two up by the battle's frames, says where the port's picture changes in another way than the PS1's, and makes a film of both side by side.
   `--film --summon 116 185` does it for Guardian Forces, `--azahar` with the 3DS program in place of the host's, and `--smooth` also looks at the
   pictures that smoother battles put between.
+- `python3 port/tools/unset_check.py --disc DISC.cue 1-20 251` finds what depends on a local variable that the game never sets. The
+  original gets what is left on the PS1's stack there, and the port gets something else in each build, so a picture or a pointer can be right
+  on the host and wrong on the 3DS. It builds the host program twice, with such locals filled with zeros and with a pattern (`make -f port/Makefile
+  port-host UNSET=zero PORT_OUT=build/port-zero`), plays each effect or fixture with both and compares every picture. Run it on each
+  effect that gains its last C. It works for rooms, menus and the world map too, given a fixture that goes there.
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
