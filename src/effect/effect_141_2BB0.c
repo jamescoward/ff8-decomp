@@ -1,6 +1,8 @@
 #include "common.h"
 #include "effect.h"
+#include "battle/bc_object9.h"
 #include "battle/bc_object12b.h"
+#include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
 #include "battle/bc_object16.h"
@@ -122,10 +124,13 @@ typedef struct {
     /** 0x30 */ VECTOR unk30;
 } func_801A37FC_work;
 
+extern u8 D_801A0008[];
 extern s32 D_801A020C[];
 extern u16 D_801A0384[D_801A0384_COUNT];
 extern u16 D_801A0394[D_801A0394_COUNT];
+extern EffectMesh D_801A03A4;
 extern u8 D_801A03D4[];
+extern func_800B3B54_arg2 D_801A0E78;
 extern u8 D_801A5700[D_801A5700_COUNT][D_801A5700_SIZE];
 extern BattleSpriteAnim D_801CF720;
 extern BattleSpriteAnim D_801CF8CC;
@@ -738,7 +743,99 @@ static s32 func_801A4B54(func_801A4148_arg0 *arg0) {
     return (arg0->unkC >= 14) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A4D1C);
+s32 func_801A4D1C(func_801A4D1C_arg0 *arg0) {
+    MATRIX unused; // never used, but the stack frame only matches the original with it
+    u32 colour;
+    func_801A5684_arg0 *root;
+    func_801A4148_arg0 *spawned;
+    func_801A2BB0_arg0 *hit;
+    s32 i;
+    s32 level;
+
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        arg0->unkE = D_800EF2D0[D_801D19AC].flags & BATTLE_SLOT_FLAG_UNK800;
+        D_800EF2D0[D_801D19AC].flags |= BATTLE_SLOT_FLAG_UNK800;
+    }
+    if (arg0->unkC == 1) {
+        func_800B3B54(&D_800EF2D0[D_801D19AC], &D_801A03A4, &D_801A0E78);
+        i = 1;
+        if (D_801D2800 != 0) {
+            i = 2;
+        }
+        func_800C2AB0(&D_800EF2D0[D_801D19AC], i);
+    }
+    if (arg0->unkC == 2) {
+        D_801D27FC = 0;
+        for (i = 1; i <= D_800E3F48[0] + 1; i++) {
+            D_801D27FC += D_800E3F48[i];
+        }
+    }
+    if (arg0->unkC == 2) {
+        hit = func_800B2A84(&D_801D27E4, func_801A37FC);
+        hit->unkC = 0;
+        for (i = 0; i < D_801D2804_COUNT; i++) {
+            D_801D2804[i].unk0 = 0;
+        }
+        spawned = func_800B2A84(&D_801D27E4, func_801A3ED0);
+        spawned->unkC = 0;
+        spawned->unkE = rand() % 24;
+        root = func_800B2A84(&D_801D27E4, func_801A44CC);
+        root->unkC = 0;
+    }
+    if (D_801D2800 != 0 && arg0->unkC == D_801D27FC) {
+        hit = func_800B2A84((func_800B2A84_List *)D_800FB408, func_801A2F44);
+        hit->unkC = 0;
+        hit->unk1A = D_801D19AC;
+    }
+    if (arg0->unkC == 51) {
+        spawned = func_800B2A84(&D_801D27E4, func_801A4B54);
+        spawned->unkC = 0;
+        spawned->unk1C = spawned->unk1E = (rand() % 2560 + 7168) / 3;
+        D_801D3B44 = D_801D33D4;
+        D_801D3B54 = D_801D33E4;
+    }
+    level = arg0->unkC;
+    if (level < 17) {
+        func_800C6DB4(level << 7, 0);
+    } else if (level >= D_801D27FC - 8 && level >= 5 && D_801D2800 == 0) {
+        func_800C6DB4(0x800 - ((level - (D_801D27FC - 8)) << 8), 0);
+    }
+    level = arg0->unkC;
+    if (level < 9) {
+        gte_SetFarColor(240, 96, 64);
+        level <<= 9;
+        colour = *(u32 *)&D_800E3D10; // the four colour bytes are read as a word
+        gte_ldrgb(&colour);
+        gte_lddp(level);
+        gte_dpcs();
+        gte_strgb(&D_800EF2D0[D_801D19AC].unk028.cv);
+    } else if (level >= D_801D27FC - 8 && level >= 5) {
+        gte_SetFarColor(240, 96, 64);
+        level = ONE - ((level - (D_801D27FC - 8)) << 9);
+        colour = *(u32 *)&D_800E3D10;
+        gte_ldrgb(&colour);
+        gte_lddp(level);
+        gte_dpcs();
+        gte_strgb(&D_800EF2D0[D_801D19AC].unk028.cv);
+    }
+    if (arg0->unkC == 1) {
+        func_800C4764(D_801A0008, 0x8000, 128);
+    }
+    arg0->unkC++;
+    if (arg0->unkC <= D_801D27FC) {
+        return 0;
+    }
+    if (D_801D2800 == 0) {
+        func_800C6DB4(0, 0);
+    }
+    D_800EF2D0[D_801D19AC].unk028.cv = D_800E3D10;
+    D_800EF2D0[D_801D19AC].flags &= ~BATTLE_SLOT_FLAG_UNK800;
+    D_800EF2D0[D_801D19AC].flags |= arg0->unkE;
+    return 2;
+}
 
 static void func_801A5300(void) {
     BattleSpritePrim *prim;

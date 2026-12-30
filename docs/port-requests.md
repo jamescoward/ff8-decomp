@@ -978,7 +978,7 @@ it had none. Lightning is a chain of strips, and each needs the direction of the
 camera, or in the same place as the second, the original never sets the first direction and uses what is on the stack. In the port that is
 something else in each build. Now the last chain's direction stays (`port/config/patches.txt`), which is most likely what the PS1 has too: the
 frames that differed between builds are closer to the PS1's or as close, but for three that are off by three pixels more at most. The same code
-is in effects 128, 129, 138, 275, 276, 279 and 317, which have the same patch.
+is in effects 126, 128, 129, 138, 275, 276, 279 and 317, which have the same patch.
 
 ## R39. `func_801B0E04` of effect 18, Elvoret's death
 
@@ -991,8 +991,7 @@ that a 0 there isn't what the original passes. Without the argument, as in Ifrit
 portability checks report the unset result. For Ifrit the owner accepted that in `config/portability/arg_check.txt`.
 
 For now `src/` keeps the asm, and `port/config/patches.txt` has the C for the port, with a 0. **For the owner:** may effect 18 have the
-same two lines in `arg_check.txt` as effect 201? Then the function matches and the patch goes. `func_801A22E8` is left
-in effect 18 too. Nothing calls it, and it writes through a register that it never sets.
+same two lines in `arg_check.txt` as effect 201? Then the function matches and the patch goes.
 
 All effects that share the summons' engine have this function. In each that has the rest of its C, the port gets it from one
 template in `port/config/patches.txt` (`%leftover_a0`), with a line of names for the effect.
@@ -1033,18 +1032,18 @@ with no C on 28 December, counted over all files of the effect.
 
 Phoenix Down (5), Elixir (58), Shell (33), Protect (32), Sleep (145), 71, 106, 111, 123, 129 and 148 showed there, too, and have all their C since.
 
-**Copies.** Most of what the effects of the summons' engine (6, 18, 75, 77 and 201 to 270) lack is the same code as in 18, 201 and 235, with
-other addresses. For 34 of them the C is already on the branch `claude/port-battles-copies`: 6, 75, 77, 205, 208, 211, 220, 222, 223,
-228, 230 to 233, 236 to 240, 252, 256 to 258, 261 to 270 and 331. All of them match. What is left there:
+**Copies.** The effects of the summons' engine (6, 18, 75, 77, 201 to 270 and 331) share most of their code, at other addresses.
+Since 30 December they have C for everything that the port needs, but for the first point here:
 
-- The function with the leftover `$a0` (#604, the owner's decision). Without it an effect stops within its first pictures.
-- `equiv.py` disagrees in one or two trials for 17 functions: the one with 205 instructions (240's `func_801A3DD8`) in 77, 208, 211,
-  240, 261, 264 and 266 to 270 and `func_80195464` in 6, the large mesh function in 75, 220, 261 and 270, and `func_80198DA4` in 6. For the
-  mesh function of 220 it is the check itself, which reads the compiled C at 0x80600000 as data. The others weren't looked into.
-- Plain lines in `equiv.txt` for the functions with weak evidence.
-- One or two functions without a copy: `func_80198744` in 6, `func_801AE21C` in 223, `func_801AAA3C` in 77, `func_801A5AD8` in 261 and
-  `func_801A430C` in 262, which are the same.
-- A look at each in the port next to the PS1.
+- `func_801A5AD8` in 261 and `func_801A430C` in 262, which are the same, draw a trail with `func_800C7134`. Their C waits for the
+  false positive about that function (the first point of the R40 above).
+- The function with the leftover `$a0` (R39) stays asm in all but 201, and the port has its C from one template in
+  `port/config/patches.txt`.
+- One handwritten function (240's `func_801A3DD8`, with 206 instructions) keeps the caller's `$s0` in the work area while it reads the
+  mesh. In a random state whose points lie in that very word, `equiv.py` sees another vertex than the C has. That is so in 6, 77, 206,
+  208, 211, 240, 261, 264 and 266 to 270, which keep the asm, and the port gets the C from `port/config/func_801A3DD8.c`. In 18, 234
+  and 265 no random state does that, and the same C is in `src/`. **For the owner:** `equiv.py` could skip a trial in which the
+  original reads the word where it has saved a register. Then all of them can have the C in `src/`.
 
 68 is most of Scan (40) again: 62 of its 66 functions. All 20 of 35 are the same as functions that have C.
 

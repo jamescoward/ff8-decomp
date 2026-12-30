@@ -639,7 +639,82 @@ void func_801A40D4(func_801A3EC4_arg0 *arg0) {
 INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A40D4);
 #endif
 
+#ifdef NON_MATCHING
+void func_801A431C(EffectJoint *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3) {
+    SVECTOR corners[3];
+    VECTOR edge0;
+    VECTOR edge1;
+    VECTOR normal;
+    VECTOR squares;
+    s32 zeros;
+    MATRIX *mtx;
+    s32 largest;
+    s32 length;
+    s32 shift;
+    s32 half;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        mtx = &arg0[arg1[i].pad].mtx;
+        gte_SetRotMatrix(mtx);
+        gte_SetTransMatrix(mtx);
+        gte_ldv0(&arg1[i]);
+        gte_rt();
+        gte_stsv(&corners[i]);
+    }
+    edge0.vx = corners[0].vx - corners[1].vx;
+    edge0.vy = corners[0].vy - corners[1].vy;
+    edge0.vz = corners[0].vz - corners[1].vz;
+    edge1.vx = corners[2].vx - corners[0].vx;
+    edge1.vy = corners[2].vy - corners[0].vy;
+    edge1.vz = corners[2].vz - corners[0].vz;
+    gte_ldopv1(&edge0);
+    gte_ldopv2(&edge1);
+    gte_op0();
+    gte_stlvnl(&normal);
+    largest = ABS(normal.vx);
+    if (largest < ABS(normal.vy)) {
+        largest = ABS(normal.vy);
+    }
+    if (largest < ABS(normal.vz)) {
+        largest = ABS(normal.vz);
+    }
+    gte_ldlzc(largest);
+    // The middle of the three corners: 21845 is a third of 65536.
+    arg2->vx = ((corners[0].vx + corners[1].vx + corners[2].vx) * 21845) >> 16;
+    arg2->vy = ((corners[0].vy + corners[1].vy + corners[2].vy) * 21845) >> 16;
+    arg2->vz = ((corners[0].vz + corners[1].vz + corners[2].vz) * 21845) >> 16;
+    gte_stlzc(&zeros);
+    if (zeros < 18) {
+        zeros = 18 - zeros;
+        normal.vx >>= zeros;
+        normal.vy >>= zeros;
+        normal.vz >>= zeros;
+    }
+    gte_ldlvl(&normal);
+    gte_SQR(0);
+    gte_stlvnl(&squares);
+    length = squares.vx + squares.vy + squares.vz;
+    gte_ldlzc(length);
+    gte_nop();
+    gte_nop();
+    gte_stlzc(&zeros);
+    zeros &= ~1;
+    shift = zeros - 24;
+    half = (31 - zeros) >> 1;
+    if (shift <= 0) {
+        shift = length >> (24 - zeros);
+    } else {
+        shift = length << shift;
+    }
+    length = (D_801B0528[shift] << half) >> 12;
+    arg3->vx = (normal.vx << 12) / length;
+    arg3->vy = (normal.vy << 12) / length;
+    arg3->vz = (normal.vz << 12) / length;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A431C);
+#endif
 
 s32 func_801A46C4(void) {
 

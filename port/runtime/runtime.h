@@ -312,6 +312,7 @@ enum {
     PORT_BUTTON_INFO,
     PORT_BUTTON_REPORT,
     PORT_BUTTON_SETS,
+    PORT_BUTTON_EXTRAS,
     PORT_BUTTON_LOG,
     PORT_BUTTON_COUNT
 };
@@ -335,7 +336,7 @@ typedef struct {
     int pages;   /* and a list has more pages than are shown: the arrows, to turn them */
     int results; /* the menu is what a battle brought, where a tap goes on, without Back */
     int styled;  /* the game has drawn the buttons (port_bottom_strip) */
-    int failed;  /* the last autosave couldn't be written: the port says so for a while */
+    int says;    /* what the port says beside Menu for a while: PORT_SAYS_FAILED or PORT_SAYS_SAVING */
     int report;  /* the report on the SeeD exam in a layer, in the place of the map or of the menu, and Back */
     int above;   /* the upper screen has the third layer over the room that it keeps */
     int log;     /* the log and the statistics in place of all that, until Log is touched again */
@@ -345,10 +346,9 @@ extern PortBottom port_bottom;
 
 /* The strip in which the game has drawn that button as it is now, or NULL before the first menu. */
 const unsigned short *port_bottom_strip(int button);
-/* The same for what it says when an autosave couldn't be written, beside Menu. */
-#define PORT_FAILED_X 104
-#define PORT_FAILED_W 156
-const unsigned short *port_bottom_failed(void);
+/* The same for what it says about an autosave beside Menu, and where that is. */
+enum { PORT_SAYS_NOTHING, PORT_SAYS_FAILED, PORT_SAYS_SAVING };
+const unsigned short *port_bottom_said(int *x, int *width);
 /* Whether it is there now. */
 int port_button_shows(int button);
 /* Where a button is in the strip: its left edge and its width. */
@@ -357,6 +357,8 @@ int port_bottom_button_x(int button, int *width);
 void port_touch_vsync(int held, int x, int y);
 /* How many vblanks it has told of, also when a person plays and there is no script to count them. */
 extern unsigned int port_touch_vblanks;
+/* Say that an autosave is being written. */
+void port_touch_say_saving(void);
 /* Say that an autosave couldn't be written. */
 void port_touch_say_failed(void);
 /* Whether the screen asks for Square, and what for, in place of what port_touch_square told. */

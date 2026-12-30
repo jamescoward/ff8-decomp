@@ -17,7 +17,7 @@
 
 /* The game's code for a letter, once its text is decoded. */
 static int port_strip_letter(int c) {
-    return c == ' ' ? 0x20 : c >= 'a' ? c - 'a' + 0x5F : c - 'A' + 0x45;
+    return c == ' ' ? 0x20 : c == '.' ? 0x3B : c >= 'a' ? c - 'a' + 0x5F : c - 'A' + 0x45;
 }
 
 /* A window of the game's with text in the middle of it. */
