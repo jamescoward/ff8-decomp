@@ -2252,7 +2252,10 @@ static s32 func_801A3A14(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A3AC0);
+void func_801A3AC0(EffectEntity *entity) {
+    entity->pos = D_801A9128->unk8;
+    entity->pc++;
+}
 
 static void func_801A3B00(EffectEntity *entity) {
     entity->pc++;
