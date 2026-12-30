@@ -1055,7 +1055,7 @@ static s32 func_801A85CC(func_801A85CC_arg0 *arg0) {
     s32 running;
 
     // Indexing with arg0->unkC & 1 directly doesn't match: the original branches here.
-    D_801D6DC0 = (arg0->unkC & 1) ? D_801D6DBC[1] : D_801D6DBC[0];
+    D_801D6DC0 = (s32)((arg0->unkC & 1) ? D_801D6DBC[1] : D_801D6DBC[0]);
     running = func_800B2B68(&D_801D6DAC);
     func_801A8248();
     arg0->unkC++;
