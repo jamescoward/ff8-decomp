@@ -200,6 +200,8 @@ $(PORT_OUT)/addresses.txt: $(PORT_HDRS) $(foreach b,$(PORT_BINS),$(addprefix $(P
                $(PORT_OUT)/3ds/rt/sdk/layout_game.o
 3ds_PROGRAM := $(PORT_OUT)/3ds/ff8.3dsx
 3ds_PSYZ := $(PORT_OUT)/3ds/psyz
+# A battle's picture takes 9% less of the CPU than with -O2.
+3ds_PSYZ_FLAGS := -DCMAKE_C_FLAGS_RELEASE="-O3 -DNDEBUG"
 3ds_SDK_LIBS := $(3ds_PSYZ)/libpsyz.a
 3ds_CTRU := -L$(DEVKITPRO)/libctru/lib -lcitro3d -lctru -lm
 3ds_RT_CFLAGS := -Iport/runtime/3ds/include -I$(DEVKITPRO)/libctru/include
@@ -245,7 +247,7 @@ $(3ds_PSYZ)/stamp: FORCE
 	@mkdir -p $(dir $@)
 	@test -f $(PSYZ_SRC)/psyz/CMakeLists.txt || { echo "port/psyz is empty: git submodule update --init --checkout port/psyz" >&2; exit 1; }
 	@test -f $(3ds_PSYZ)/CMakeCache.txt || DEVKITPRO=$(DEVKITPRO) cmake -S $(PSYZ_SRC)/psyz -B $(3ds_PSYZ) --log-level=WARNING \
-		-DCMAKE_TOOLCHAIN_FILE=$(abspath $(PSYZ_SRC))/psyz/src/3ds/3ds.cmake $(PSYZ_CMAKE) > $(3ds_PSYZ).log 2>&1 || { cat $(3ds_PSYZ).log; exit 1; }
+		-DCMAKE_TOOLCHAIN_FILE=$(abspath $(PSYZ_SRC))/psyz/src/3ds/3ds.cmake $(PSYZ_CMAKE) $(3ds_PSYZ_FLAGS) > $(3ds_PSYZ).log 2>&1 || { cat $(3ds_PSYZ).log; exit 1; }
 	@cmake --build $(3ds_PSYZ) --target psyz psyz_3ds_shader_bin -j8 >> $(3ds_PSYZ).log 2>&1 || { cat $(3ds_PSYZ).log; exit 1; }
 	@for l in $(3ds_SDK_LIBS); do test $$l -ot $@ || { touch $@; break; }; done
 $(3ds_SDK_LIBS): $(3ds_PSYZ)/stamp
