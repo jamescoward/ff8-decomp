@@ -43,4 +43,7 @@ void func_801A02D0(EffectEntity *entity);
 
 void func_801A0804(void);
 
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0);
+
 #endif /* EFFECT_EFFECT_088_H */

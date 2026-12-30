@@ -19,7 +19,6 @@
 #include "battle/bc_object16.h"
 #include "battle/bc_object14.h"
 #include "effect/lib/common.h"
-#include "battle/bc_object10.h"
 #include "effect/effect_088.h"
 #include "effect/lib/func_801A745C.h"
 #include "effect/lib/rotz.h"

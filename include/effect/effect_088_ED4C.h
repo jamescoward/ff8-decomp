@@ -27,6 +27,12 @@ extern D_801E8B80_Struct *D_801E8B80;
 
 extern func_800B2A84_List D_801E9D04;
 
+extern func_800B2A84_List D_801E9B94;
+
+extern u8 D_801E9AC4[];
+
+extern u8 D_801E9BA4[];
+
 typedef struct {
     /** 0x00 */ u16 unk0;
     /** 0x02 */ u16 unk2;
@@ -37,6 +43,8 @@ typedef struct {
 } D_801E8B84_Struct;
 
 extern D_801E8B84_Struct *D_801E8B84;
+
+extern u8 D_801E8C64[];
 
 extern u8 D_801B7148[];
 
@@ -62,6 +70,20 @@ extern s16 D_801E05F4;
 extern s16 D_801E05F6;
 
 extern u8 *D_801E8A04;
+
+extern u8 D_801E9004[];
+
+extern u8 D_801EF284[];
+
+extern u8 D_801EA2B4[];
+
+extern u8 D_801EBEE4[];
+
+extern u8 D_801EEFB4[];
+
+extern u8 D_801E8B94[];
+
+extern u8 D_801E8D54[];
 
 void func_801B5688(EffectEntity *entity);
 
