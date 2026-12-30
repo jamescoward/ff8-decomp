@@ -13,6 +13,7 @@
 #include "battle/bc_object11.h"
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_100_B938.h"
+#include "effect/effect_100_4400.h"
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
 #include "battle/bc_object16.h"
@@ -268,6 +269,18 @@ void func_801A1598(EffectEntity *entity);
 void func_801A14F0(EffectEntity *entity);
 
 void func_801A1488(EffectEntity *entity);
+
+static s32 func_801A1378(EffectEntity *arg0);
+
+void func_801A1370(EffectEntity *arg0);
+
+void func_801A12BC(EffectEntity *arg0);
+
+void func_801A1270(EffectEntity *arg0);
+
+void func_801A1234(EffectEntity *arg0);
+
+void func_801A11B0(EffectEntity *arg0);
 
 static void func_801A143C(EffectEntity *entity);
 
@@ -1490,10 +1503,27 @@ static void func_801A1328(EffectEntity *entity) {
     }
 }
 
-void func_801A1370(void) {
+void func_801A1370(EffectEntity *arg0) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A1378);
+static s32 func_801A1378(EffectEntity *arg0) {
+    EffectHandler handlers[6] = {
+        func_801A11B0, func_801A1234, func_801A1270,
+        func_801A12BC, func_801A1328, func_801A1370
+    };
+
+    handlers[arg0->pc](arg0);
+    func_801949C0(arg0, 0x800);
+    arg0->unk024++;
+    if (arg0->flags & EFFECT_FLAG_STOP) {
+        if (arg0->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(arg0);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801A143C(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
