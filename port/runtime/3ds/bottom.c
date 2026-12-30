@@ -253,6 +253,23 @@ void ctr_bottom_between(void) {
     }
 }
 
+void plat_sides(int inner, int outer, int cut) {
+    if (cut) {
+        Psyz_3dsCutSides();
+    }
+    if (Psyz_3dsSetSides(inner, outer) != 0) {
+        port_sides_on = 0;
+    }
+}
+
+void plat_upper_area(int *x, int *y, int *w, int *h) {
+    const PsyzRect area = Psyz_3dsUpperArea();
+    *x = area.sx;
+    *y = area.sy;
+    *w = area.ex - area.sx;
+    *h = area.ey - area.sy;
+}
+
 int plat_between_x(void) {
     return 0;
 }

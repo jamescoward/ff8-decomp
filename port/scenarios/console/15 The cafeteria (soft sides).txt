@@ -1,0 +1,4 @@
+# Test 2 with the black beside the picture filled. Compare its perf lines with those of test 16.
+kind=field
+field=156
+sides=1

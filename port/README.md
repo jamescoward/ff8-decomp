@@ -811,8 +811,8 @@ What each function of the game that this hooks into does, from its code, to be c
 What the port adds to the game can be switched off, on a second page of the game's own Config menu. Extras, beside Back, goes there and back again. So do L and R and the two
 arrows, and L1 and R1 at the end of the help line show that it's there. In its first line, Original switches everything off, and
 Enhanced switches on what we suggest. Neither is lit when the switches below say something else. There is a switch each for
-autosaves, the map of a room and of the world, a room's exits on it, sorted spells in the junction menu, the report on the SeeD exam, junction sets
-and smooth battles. With Original the lower screen shows only the game's own menus and windows.
+autosaves, the map of a room and of the world, a room's exits on it, sorted spells in the junction menu, the report on the SeeD exam, junction sets,
+smooth battles and soft sides. With Original the lower screen shows only the game's own menus and windows.
 
 Touch itself, and which screen something is on, have no switch. What is only there so that the owner can choose between two ways
 is in the start menu.
@@ -881,6 +881,34 @@ What each function of the game that this hooks into does, from its code, to be c
 | `func_800BC060` (battle) | Draws a fighter's shadow |
 | `func_800C675C` (battle) | Ends a picture: waits until the last one is shown, and has the GPU draw the new list |
 | `func_800D0608` (battle) | At each vblank: shows the next picture when the one before has been there for long enough |
+
+### Soft sides
+
+The game's picture is 320 pixels wide and the 3DS's upper screen 400. What is left around it, 8 to 12 lines above and below included, shows the picture's
+own edges, mirrored, a little darker, and so much blurred that nothing in them can be made out. The picture itself is neither stretched nor moved. It is an extra
+with a switch, `sides`, and `sides=1` or `0` in a fixture decides it there. Without it the screen is what it was, pixel for pixel.
+
+- **The GPU does it all** (`UpdateSides` in PSY-Z's `3ds_gpu.c`), at each vblank and from the picture that is about to be shown, one between two of a
+  battle's included: it is shrunk to 64 by 32 pixels, each of the picture's pixels counted, blurred across and down, and drawn around the picture.
+- **Smooth over time:** they follow the picture by 3 of 255 steps a vblank, so somebody who walks by an edge, or a lamp that flickers, doesn't show as such.
+  But they are never further from it than a quarter of its brightness, so fades, washes and flashes come through at once. In another room, or another part of the
+  game, they begin anew.
+- **Where:** rooms, the world map, battles, the swirl before them, and Triple Triad (`port/runtime/sides.c`). Menus, titles and films have black sides, as before. While a
+  menu is on the lower screen, the room above it is kept with its sides.
+- **Films:** one that begins in the room, with people in front of it, keeps the sides to its end. Some of those fill the picture for a
+  while and come back to the room, and the sides would come and go. A film that begins by itself has none, and they come back within 12 vblanks when it goes on in the room.
+- **One place says which part of the screen the picture covers** (`plat_upper_area`, `PresentRect` in PSY-Z). A picture that covers it all has no sides.
+
+The log has a `sides:` line every ten seconds: for how many vblanks they were there, how often they began anew, and the picture's size. What they cost is in
+the `perf` lines, as `show` (the game's core) and `GPU draws`: compare tests 15 and 16 of the start menu, which are one room with and without them. In Azahar `show` went from 1.5
+to 2.3 ms for a battle's picture, of its 67. What the GPU takes only a console tells: it fills some 110,000 pixels more a vblank, about as many as the screen has.
+
+`--screens FROM-TO:FILE` has the host program write the whole upper screen at each of these vblanks. It works the sides out by itself (`port/runtime/host/sides.c`),
+and `sides_check.py` compares the two, and the picture with and without them:
+
+```
+python3 port/tools/sides_check.py --disc DISC.cue --at 100 --at 300 port/scenarios/field.txt port/scenarios/world.txt port/scenarios/battle.txt
+```
 
 ### Autosaves
 
@@ -1217,8 +1245,12 @@ the same after the next start.
 
 **New: smoother battles.** Tests 10 and 11 are the same fight against the robot of Dollet, with 30 and with 15 pictures a second. It is the heaviest fight,
 so play it for a minute or two in each, with a Guardian Force and a few spells. Test 12 is the battle of test 9 with 30. In the game itself it is off: open Config, touch Extras, and
-switch on Smooth battles, the last line. Is the camera smoother, and the fighters? Does the fight ever get slower than with 15? Look at camera cuts, dust, shadows,
+switch on Smooth battles, the last line but one. Is the camera smoother, and the fighters? Does the fight ever get slower than with 15? Look at camera cuts, dust, shadows,
 the hand at a target and fast weapons for anything that jumps, doubles or tears. Spells and numbers still change 15 times a second.
+
+**New: soft sides.** The black beside the picture is filled with its own colours, blurred. Tests 15 and 16 are the same room with and without them. Stay a minute in each, for the log.
+Is there anything at the edges that shouldn't be: a line, a speck, a flicker, a colour that isn't the picture's? Walk through doors, fight, and watch a film. Do the sides ever come too late, or
+stay when the picture is black? Do they draw your eye away from the game?
 
 **New: what an ability does.** In test 7, open Junction, choose Squall, then Ability, and one of the two lower places. Hold the stylus on HP+20%, Str+20% and the like: the upper
 screen shows what each would change, with arrows and colours as for a spell. Do it with one that he has on already, too: it shows what he would lose.

@@ -1,0 +1,4 @@
+# The same with black sides, as in the original.
+kind=field
+field=156
+sides=0
