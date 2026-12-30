@@ -20,7 +20,8 @@ typedef struct {
 } func_801A1788_arg1;
 
 typedef struct {
-    /** 0x000 */ u8 pad0[0x100];
+    /** 0x000 */ u8 *unk0[32];
+    /** 0x080 */ u8 *unk80[32];
     /** 0x100 */ s32 unk100;
     /** 0x104 */ u8 pad104[0x10C - 0x104];
     /** 0x10C */ s32 *unk10C;
@@ -37,7 +38,8 @@ typedef struct {
     /** 0x144 */ BattleSpriteAnim *unk144;
     /** 0x148 */ u8 pad148[0x164 - 0x148];
     /** 0x164 */ s16 unk164;
-    /** 0x166 */ u8 pad166[0x16A - 0x166];
+    /** 0x166 */ s16 unk166;
+    /** 0x168 */ s16 unk168;
     /** 0x16A */ u8 unk16A;
 } D_801C38AC_Struct;
 
@@ -55,13 +57,6 @@ typedef struct {
 } D_801C38B0_Struct;
 
 extern D_801C38B0_Struct *D_801C38B0;
-
-typedef struct {
-    /** 0x00 */ u8 pad0[0xE0];
-    /** 0xE0 */ s16 unkE0;
-} D_801C3288_Struct;
-
-extern D_801C3288_Struct *D_801C3288;
 
 extern EffectPoseModel D_801D4F64;
 
@@ -109,6 +104,34 @@ extern u8 *D_801C5ADC;
 extern u8 *D_801C5AE4;
 
 extern s32 D_801C5AD4;
+
+typedef struct {
+    /** 0x00 */ s16 **unk0;
+    /** 0x04 */ s16 *unk4;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ u8 pad12[2];
+} D_801C3288_unk0;
+
+typedef struct {
+    /** 0x00 */ D_801C3288_unk0 unk0[4];
+    /** 0x50 */ u8 pad50[0x5E - 0x50];
+    /** 0x5E */ s16 unk5E;
+    /** 0x60 */ u8 pad60[0xD8 - 0x60];
+    /** 0xD8 */ s16 unkD8;
+    /** 0xDA */ s16 unkDA;
+    /** 0xDC */ u8 padDC[0xDE - 0xDC];
+    /** 0xDE */ s16 unkDE;
+    /** 0xE0 */ s16 unkE0;
+    /** 0xE2 */ u8 padE2[0xE6 - 0xE2];
+    /** 0xE6 */ s16 unkE6;
+    /** 0xE8 */ u8 padE8[0xEC - 0xE8];
+} D_801C3288_Struct;
+
+extern D_801C3288_Struct *D_801C3288;
 
 s32 func_801A8AF8(EffectEntity *entity);
 
