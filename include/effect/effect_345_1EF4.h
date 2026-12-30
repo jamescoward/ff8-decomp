@@ -46,4 +46,6 @@ EffectTri *func_801A5228(func_801A5228_arg0 *arg0, u32 *arg1, s32 arg2, EffectTr
 
 extern s32 D_801DDFC4;
 
+void func_801A55AC(func_801A5718_arg0 *arg0, MATRIX *arg1);
+
 #endif /* EFFECT_EFFECT_345_1EF4_H */

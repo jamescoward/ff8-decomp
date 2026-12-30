@@ -10,6 +10,13 @@
 #include "effect/lib/entity.h"
 #include "effect/lib/particle.h"
 #include "effect/lib/common.h"
+#include "effect/lib/bankclear.h"
+#include "effect/effect_078.h"
+#include "effect/lib/draw.h"
+#include "effect/lib/list.h"
+#include "effect/effect_078_44FC.h"
+
+static s32 func_801A9C10(EffectEntity *entity);
 
 void func_801AA038(EffectEntity *entity);
 
@@ -77,9 +84,50 @@ s32 func_801A9998(EffectEntity *entity);
 
 INCLUDE_ASM("asm/ovl/effect_078/nonmatchings/effect_078_9718", func_801A9718);
 
-INCLUDE_ASM("asm/ovl/effect_078/nonmatchings/effect_078_9718", func_801A9998);
+s32 func_801A9998(EffectEntity *entity) {
+    s32 done = 0;
 
-INCLUDE_ASM("asm/ovl/effect_078/nonmatchings/effect_078_9718", func_801A9AC0);
+    g_effectDrawList = &((EffectDrawScript *)entity)->list;
+    switch (g_effectDrawList->phase) {
+    case 0:
+        g_effectDrawList->phase++;
+        break;
+    case 1:
+        effectEmittersOnCue();
+        effectListRun();
+        effectDrawParticles();
+        func_801A4784();
+        g_effectDrawList->age++;
+        if (g_effectDrawList->age >= g_effectDrawList->span) {
+
+            if (*(s32 *)&g_effectDrawList->count == 0) {
+                g_effectDrawList->phase++;
+            }
+        }
+        break;
+    case 2:
+        done = 1;
+        break;
+    }
+    D_801D3544 += g_effectDrawList->count;
+    D_801D3546 += g_effectDrawList->live;
+    return done;
+}
+
+void func_801A9AC0(s16 slot) {
+    BattleEffectSlot *entry = &D_800EF2D0[slot];
+
+    s16 span = (s16)((u16)entry->unk03C - entry->unk036) * 3;
+
+    if (span > 0x4000) {
+        span = 0x4000;
+    } else if (span < 0x400) {
+        span = 0x400;
+    }
+    g_effectDrawList->unk21C = span;
+    g_effectDrawList->unk218 = span;
+    g_effectDrawList->unk214 = span;
+}
 
 static void func_801A9B54(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
@@ -248,7 +296,18 @@ static void func_801AA130(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_078/nonmatchings/effect_078_9718", func_801AA144);
+void func_801AA144(EffectEntity *entity) {
+    if (entity->wait == 0) {
+
+        g_effectEmitterBank = (EffectEmitter *)D_801D3294;
+        D_801D3294 += EFFECT_EMITTER_BANK_BYTES;
+        g_effectParticleBank = (EffectParticle *)D_801D3294;
+        D_801D3294 += EFFECT_PARTICLE_BANK_BYTES;
+        effectBanksClear();
+        effectSpawnTask(&D_801D3524, func_801A9C10, 0x40, entity);
+        entity->pc++;
+    }
+}
 
 static void func_801AA1D4(EffectEntity *entity) {
     entity->unk063 = 1;

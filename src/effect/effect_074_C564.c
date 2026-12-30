@@ -24,6 +24,32 @@
 #include "effect/lib/list.h"
 #include "effect/lib/strands.h"
 #include "psxsdk/inline_c.h"
+#include "effect/lib/rotz.h"
+#include "psxsdk/libc.h"
+
+extern s16 D_801DD198[];
+
+extern s16 D_801DD178[];
+
+extern s16 D_801DD158[];
+
+extern s16 D_801DD138[];
+
+typedef struct {
+    /** 0x000 */ func_801A5718_arg0 unk0;
+    /** 0x054 */ MATRIX unk54[4];
+    /** 0x0D4 */ SVECTOR unkD4[4];
+    /** 0x0F4 */ SVECTOR unkF4[4];
+    /** 0x114 */ u8 pad114[0x118 - 0x114];
+} func_801ADD28_arg0;
+
+s32 func_801ADD28(func_801ADD28_arg0 *arg0);
+
+void func_801ADD20(EffectEntity *entity);
+
+void func_801ADCEC(EffectEntity *entity);
+
+void func_801ADCAC(EffectEntity *entity);
 
 static s32 func_801ADC0C(EffectEntity *entity);
 
@@ -759,17 +785,114 @@ void func_801ADCEC(EffectEntity *entity) {
     }
 }
 
-void func_801ADD20(void) {
+void func_801ADD20(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801ADD28);
+s32 func_801ADD28(func_801ADD28_arg0 *arg0) {
+    EffectHandler handlers[3] = { func_801ADCAC, func_801ADCEC, func_801ADD20 };
+    s32 i;
+
+    handlers[arg0->unk0.pc]((EffectEntity *)arg0);
+    for (i = 0; i < 4; i++) {
+        arg0->unkF4[i].vx -= arg0->unkF4[i].vx / 4;
+        arg0->unkF4[i].vy -= arg0->unkF4[i].vy / 4;
+        arg0->unkF4[i].vz -= arg0->unkF4[i].vz / 4;
+        arg0->unkD4[i].vx += arg0->unkF4[i].vx / 16;
+        arg0->unkD4[i].vy += arg0->unkF4[i].vy / 16;
+        arg0->unkD4[i].vz += arg0->unkF4[i].vz / 16;
+    }
+    arg0->unk0.unk30.vx = D_801DD138[arg0->unk0.unk24];
+    arg0->unk0.unk30.vy = D_801DD158[arg0->unk0.unk24];
+    arg0->unk0.unk30.vz = D_801DD178[arg0->unk0.unk24];
+    arg0->unk0.unk50 = D_801DD198[arg0->unk0.unk24];
+    for (i = 0; i < 4; i++) {
+        arg0->unk0.unk1C = arg0->unkD4[i];
+        func_801A55AC(&arg0->unk0, &arg0->unk54[i]);
+    }
+    arg0->unk0.unk24++;
+    if (arg0->unk0.flags & EFFECT_FLAG_STOP) {
+        if (arg0->unk0.wait != 0) {
+            return 0;
+        }
+        effectReleaseWait((EffectEntity *)arg0);
+        return 2;
+    }
+    return 0;
+}
 
 void func_801ADF5C(EffectEntity *entity) {
     func_800B3960(&D_800EF2D0[entity->unk02D], 0xF1, 0, &entity->pos);
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801ADFC4);
+void func_801ADFC4(EffectEntity *entity) {
+    MATRIX mtx;
+    MATRIX base;
+    SVECTOR rot;
+    func_801ADD28_arg0 *part;
+    BattleEffectSlot *slot;
+    s32 count;
+    s32 i;
+    s32 j;
+
+    slot = &D_800EF2D0[entity->unk02D];
+    effectMatrixIdentity(&base);
+    effectMatrixRotY(&base, slot->facing);
+    count = 0;
+    effectMatrixRotZ(&base, 0x155);
+    effectMatrixRotX(&base, 0xEAB);
+    if (entity->unk024 == 1) {
+        count = 4;
+    } else if (entity->unk024 == 2) {
+        count = 3;
+    } else if (entity->unk024 == 3) {
+        count = 2;
+    } else if (entity->unk024 == 4) {
+        count = 1;
+    }
+    for (i = 0; i < count; i++) {
+        part = effectSpawnTask(&D_801E43B0, func_801ADD28, sizeof(func_801ADD28_arg0), entity);
+        for (j = 0; j < 4; j++) {
+            part->unkD4[j] = entity->pos;
+            rot.vy = rand() & 0xFFF;
+            rot.vx = ((rand() & 0x1FF) - 0x100) & 0xFFF;
+            mtx = base;
+            effectMatrixRotY(&mtx, rot.vy);
+            effectMatrixRotX(&mtx, rot.vx);
+            part->unk54[j] = mtx;
+            part->unkF4[j].vy = -(rand() & 0x1FFF) - 0x1000;
+            ApplyMatrixSV(&mtx, &part->unkF4[j], &part->unkF4[j]);
+        }
+    }
+    count = 0;
+    if (entity->unk024 == 1) {
+        count = 2;
+    } else if (entity->unk024 == 2) {
+        count = 2;
+    } else if (entity->unk024 == 3) {
+        count = 1;
+    } else if (entity->unk024 == 4) {
+        count = 1;
+    }
+    for (i = 0; i < count; i++) {
+        part = effectSpawnTask(&D_801E43B0, func_801ADD28, sizeof(func_801ADD28_arg0), entity);
+        for (j = 0; j < 4; j++) {
+            part->unkD4[j] = entity->pos;
+            rot.vy = rand() & 0xFFF;
+            rot.vx = (rand() & 0xFF) + 0x380;
+            mtx = base;
+            effectMatrixRotY(&mtx, rot.vy);
+            effectMatrixRotX(&mtx, rot.vx);
+            part->unk54[j] = mtx;
+            part->unkF4[j].vy = -(rand() & 0x1FFF) - 0x1000;
+            ApplyMatrixSV(&mtx, &part->unkF4[j], &part->unkF4[j]);
+        }
+    }
+    if (entity->unk024 >= 4) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801AE3E4(EffectEntity *entity) {
 }
