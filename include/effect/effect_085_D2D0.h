@@ -16,12 +16,18 @@ typedef struct {
     /** 0x3C */ u8 pad3C[0x4C - 0x3C];
     /** 0x4C */ BattleSpriteAnim *unk4C;
     /** 0x50 */ s16 unk50;
-    /** 0x52 */ u8 pad52[0xE4 - 0x52];
+    /** 0x52 */ u8 pad52[0xE0 - 0x52];
+    /** 0xE0 */ s16 unkE0;
+    /** 0xE2 */ u8 padE2[0xE4 - 0xE2];
 } func_801B20F8_task;
 
 extern BattleSpriteAnim D_801B40D4;
 
+extern BattleSpriteAnim D_801B4134;
+
 void func_801B1F58(func_801B20F8_task *arg0);
+
+void func_801B1DFC(func_801B20F8_task *arg0);
 
 void func_801B31CC(EffectEntity *entity);
 void func_801B2D64(EffectEntity *entity);

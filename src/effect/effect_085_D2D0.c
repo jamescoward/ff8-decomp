@@ -1905,7 +1905,14 @@ static s32 func_801B1D5C(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B1DFC);
+void func_801B1DFC(func_801B20F8_task *arg0) {
+    arg0->unk4C = &D_801B4134;
+    arg0->unk38 = 0x1000;
+    arg0->unk34 = 0x1000;
+    arg0->unk30 = 0x1000;
+    arg0->unkE0 = 0x80;
+    arg0->unk29++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B1E30);
 
