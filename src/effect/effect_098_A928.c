@@ -39,7 +39,7 @@ void func_8019FB74(EffectEntity *entity);
 void func_8019FD40(EffectEntity *entity);
 void func_8019FDB8(EffectEntity *entity);
 void func_8019FE70(EffectEntity *entity);
-s32 func_8019C660(EffectEntity *entity);
+static s32 func_8019C660(EffectEntity *entity);
 void func_8019FEB8(EffectEntity *entity);
 
 void func_8019EB2C(EffectEntity *arg0);
@@ -173,13 +173,16 @@ static void func_8019EBC8(EffectEntity *entity);
 void func_8019EB78(EffectEntity *entity);
 
 // EffectPoseModel cannot hold these because effect_121 reads from 0x08 on as its variable-length
-// mesh offset list and effect_116 embeds the model before fields at fixed offsets. unk08 and unk14
-// are byte offsets from the start of the model.
+// mesh offset list and effect_116 embeds the model before fields at fixed offsets. unk08, unk0C,
+// unk10, unk14 and unk1C are byte offsets from the start of the model.
 typedef struct {
     /** 0x00 */ u8 pad00[0x08];
     /** 0x08 */ s32 unk08;
-    /** 0x0C */ u8 pad0C[0x14 - 0x0C];
+    /** 0x0C */ s32 unk0C;
+    /** 0x10 */ s32 unk10;
     /** 0x14 */ s32 unk14;
+    /** 0x18 */ u8 pad18[0x1C - 0x18];
+    /** 0x1C */ s32 unk1C;
 } func_8019C144_unk74;
 
 /**
@@ -1088,10 +1091,28 @@ void func_8019C610(EffectEntity *entity) {
     }
 }
 
-void func_8019C658(void) {
+void func_8019C658(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019C660);
+static s32 func_8019C660(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_8019C58C, func_8019C610, func_8019C658 };
+    func_8019B8CC_task *task = (func_8019B8CC_task *)entity;
+
+    handlers[entity->pc](entity);
+    func_801A199C(task->unk74.words + task->unk74.offsets->unk08 / 4, 6);
+    func_801A199C(task->unk74.words + task->unk74.offsets->unk0C / 4, 4);
+    func_801A199C(task->unk74.words + task->unk74.offsets->unk10 / 4, 6);
+    func_801A199C(task->unk74.words + task->unk74.offsets->unk1C / 4, 8);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_8019C7C0(s32 arg0) {
     if (arg0 == 0) {
