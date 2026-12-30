@@ -789,7 +789,13 @@ void func_80198274(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_801982B8);
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_80198304);
+void func_80198304(EffectEntity *entity) {
+    // The drawer reads the same task as a different struct: from 0x30 on, its fields don't fit EffectEntity's.
+    if (func_80190314(3) != 0 || func_80197E48((func_801A745C_arg0 *)entity) == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_80198360(void) {
 }
