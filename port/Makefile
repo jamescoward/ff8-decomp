@@ -63,6 +63,9 @@ DECOMP_CFLAGS := -std=gnu89 -fpermissive -O2 -fsigned-char -fno-short-enums -fwr
                  -fno-delete-null-pointer-checks -fno-builtin -fcommon -ffunction-sections \
                  -fdata-sections -fkeep-static-functions -w -DNON_MATCHING -DPORT \
                  -Iport/include -I$(PORT_OUT)/include -include port_prelude.h
+# UNSET=zero or UNSET=pattern fills the game's locals before they are set, to find what depends on one that never is
+# (port/tools/unset_check.py). Objects don't know which one they were built with, so give each its own PORT_OUT.
+DECOMP_CFLAGS += $(if $(UNSET),-ftrivial-auto-var-init=$(UNSET))
 
 host_CC      := gcc
 host_ARCH    := -m32 -fno-pie -fno-stack-protector
