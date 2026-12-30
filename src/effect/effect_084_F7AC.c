@@ -488,7 +488,104 @@ void func_801B01AC(void) {
     D_800F02A0 = D_801DE1CC->unkDC;
 }
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B03DC);
+s32 func_801B03DC(void) {
+    s32 result = 0;
+
+    D_801DE1CC->unkE2 = D_801DE1CC->unkE2 + 1;
+    if (D_801DE1CC->unk50 == NULL) {
+        D_801DE1CC->unkD2 = D_801DE1CC->unkD2 + D_801DE1CC->unkD4;
+        if (D_801DE1CC->unkD4 > 0) {
+            if (D_801DE1CC->unkD6 < D_801DE1CC->unkD2) {
+                D_801DE1CC->unkD2 = D_801DE1CC->unkD6;
+            }
+        } else if (D_801DE1CC->unkD4 < 0) {
+            if (D_801DE1CC->unkD2 < D_801DE1CC->unkD6) {
+                D_801DE1CC->unkD2 = D_801DE1CC->unkD6;
+            }
+        }
+        D_801DE1CC->unkD0 = D_801DE1CC->unkD0 + D_801DE1CC->unkD2;
+    } else {
+        D_801DE1CC->unkD0 = *D_801DE1CC->unk50;
+        if (D_801DE1CC->unkD0 != 0x1000) {
+            D_801DE1CC->unk50++;
+        }
+    }
+    if (D_801DE1CC->unkD0 >= 0x1000) {
+        D_801DE1CC->unkD0 = 0x1000;
+        result = 1;
+    }
+    if (D_801DE1CC->unkB4 == 0) {
+        s16 a = D_801DE1CC->unkC2;
+        s16 b = D_801DE1CC->unkC4;
+        if (a > b) {
+            b += 0x1000;
+        }
+        D_801DE1CC->unkD8 = (a + (b - a) * D_801DE1CC->unkD0 / 4096) & 0xFFF;
+    } else {
+        s16 a = D_801DE1CC->unkC2;
+        s16 b = D_801DE1CC->unkC4;
+        if (a < b) {
+            a += 0x1000;
+        }
+        D_801DE1CC->unkD8 = (a + (b - a) * D_801DE1CC->unkD0 / 4096) & 0xFFF;
+    }
+    switch (D_801DE1CC->unkB6) {
+    case 0:
+        {
+            s16 a = D_801DE1CC->unkC6;
+            s16 b = D_801DE1CC->unkC8;
+            if (a > b) {
+                b += 0x1000;
+            }
+            D_801DE1CC->unkDA = (a + (b - a) * D_801DE1CC->unkD0 / 4096) & 0xFFF;
+        }
+        break;
+    case 1:
+        {
+            s16 a = D_801DE1CC->unkC6;
+            s16 b = D_801DE1CC->unkC8;
+            if (a < b) {
+                a += 0x1000;
+            }
+            D_801DE1CC->unkDA = (a + (b - a) * D_801DE1CC->unkD0 / 4096) & 0xFFF;
+        }
+        break;
+    case 2:
+        // the match needs this empty case
+        break;
+    }
+    if (D_801DE1CC->unkB8 == 0) {
+        s16 a = D_801DE1CC->unkCA;
+        s16 b = D_801DE1CC->unkCC;
+        if (a > b) {
+            b += 0x1000;
+        }
+        D_801DE1CC->unkDC = (a + (b - a) * D_801DE1CC->unkD0 / 4096) & 0xFFF;
+    } else {
+        s16 a = D_801DE1CC->unkCA;
+        s16 b = D_801DE1CC->unkCC;
+        if (a < b) {
+            a += 0x1000;
+        }
+        D_801DE1CC->unkDC = (a + (b - a) * D_801DE1CC->unkD0 / 4096) & 0xFFF;
+    }
+    D_801DE1CC->unkE0 = D_801DE1CC->unkBA + (D_801DE1CC->unkBC - D_801DE1CC->unkBA) * D_801DE1CC->unkD0 / 4096;
+    D_801DE1CC->unkDE = D_801DE1CC->unkBE + (D_801DE1CC->unkC0 - D_801DE1CC->unkBE) * D_801DE1CC->unkD0 / 4096;
+    switch (D_801DE1CC->unkCE) {
+    case 0:
+        D_801DE1CC->unk5C.vx = D_801DE1CC->unk64.vx + (D_801DE1CC->unk6C.vx - D_801DE1CC->unk64.vx) * D_801DE1CC->unkD0 / 4096;
+        D_801DE1CC->unk5C.vy = D_801DE1CC->unk64.vy + (D_801DE1CC->unk6C.vy - D_801DE1CC->unk64.vy) * D_801DE1CC->unkD0 / 4096;
+        D_801DE1CC->unk5C.vz = D_801DE1CC->unk64.vz + (D_801DE1CC->unk6C.vz - D_801DE1CC->unk64.vz) * D_801DE1CC->unkD0 / 4096;
+        break;
+    case 1:
+        D_801DE1CC->unk54.vx = D_801DE1CC->unk74.vx + (D_801DE1CC->unk7C.vx - D_801DE1CC->unk74.vx) * D_801DE1CC->unkD0 / 4096;
+        D_801DE1CC->unk54.vy = D_801DE1CC->unk74.vy + (D_801DE1CC->unk7C.vy - D_801DE1CC->unk74.vy) * D_801DE1CC->unkD0 / 4096;
+        D_801DE1CC->unk54.vz = D_801DE1CC->unk74.vz + (D_801DE1CC->unk7C.vz - D_801DE1CC->unk74.vz) * D_801DE1CC->unkD0 / 4096;
+        break;
+    }
+    func_801B01AC();
+    return result;
+}
 
 void func_801B08F8(void) {
     effectZeroWords(D_801DE1CC, sizeof(D_801DE1CC_Struct));
@@ -1442,7 +1539,12 @@ static void func_801B4390(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B43C8);
+void func_801B43C8(EffectEntity *entity) {
+    if (func_801A0270(5) != 0) {
+        D_801B4E68->unk48 = 1;
+        entity->pc++;
+    }
+}
 
 static void func_801B4418(EffectEntity *entity) {
     entity->flags |= EFFECT_FLAG_STOP;

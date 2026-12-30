@@ -13,6 +13,11 @@
 #include "effect/lib/emit_common.h"
 #include "effect/gte_ldv3_block.h"
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x34];
+    /** 0x34 */ s16 *unk34;
+} func_80191CC4_arg0;
+
 static EffectTri *func_80191DC8(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, EffectTri *arg3, s16 arg4);
 
 EffectTri *func_801920C8(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, EffectTri *arg3, s16 arg4);
@@ -30,10 +35,6 @@ EffectTri *func_801932EC(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, EffectTri 
 EffectTri *func_801936DC(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, EffectTri *arg3, s16 arg4);
 
 void func_80191D20(EffectEntity *entity);
-
-void func_80191CC4(EffectEntity *entity);
-
-void func_80191C90(EffectEntity *entity);
 
 void func_80191934(SVECTOR *arg0) {
     SVECTOR unused;
@@ -126,9 +127,25 @@ static void func_80191B64(SVECTOR *arg0) {
     arg0->vz = (minZ + maxZ) / 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_1934", func_80191C90);
+void func_80191C90(EffectEntity *entity) {
+    entity->unk038.vx--;
+    if (entity->unk038.vx <= 0) {
+        entity->unk038.vx = 0;
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_1934", func_80191CC4);
+void func_80191CC4(EffectEntity *entity) {
+    func_80191CC4_arg0 *script = (func_80191CC4_arg0 *)entity;
+
+    if (script->unk34[entity->unk038.vx] == 0x7F) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    } else {
+        D_800F02C2 = script->unk34[entity->unk038.vx];
+    }
+    entity->unk038.vx++;
+}
 
 void func_80191D20(EffectEntity *entity) {
 }

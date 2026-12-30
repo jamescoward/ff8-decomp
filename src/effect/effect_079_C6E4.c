@@ -1549,7 +1549,20 @@ void func_801AF8E4(BattleEffectSlot *arg0) {
     func_801AF8AC(arg0, D_801DE148, D_801DE14A);
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801AF9F8);
+void func_801AF9F8(EffectEntity *entity) {
+    SVECTOR delta;
+
+    effectZeroWords(D_801B34CC, sizeof(D_801B34CC_Struct));
+    D_801B34CC->unk8 = D_800EF2D0[entity->unk02D].pos;
+    D_801B34CC->unk0.vx = 0;
+    D_801B34CC->unk0.vy = 0;
+    D_801B34CC->unk0.vz = 0;
+    delta.vx = D_801B34CC->unk8.vx - D_801B34CC->unk0.vx;
+    delta.vz = D_801B34CC->unk8.vz - D_801B34CC->unk0.vz;
+    D_801B34CC->unk4A = (ratan2(delta.vx, delta.vz) + 2048) & 0xFFF;
+    effectMatrixIdentity(&D_800F1A30);
+    effectMatrixRotY(&D_800F1A30, D_801B34CC->unk4A);
+}
 
 static void func_801AFAF8(EffectEntity *entity) {
     entity->unk04C = &D_801B3BF0;
@@ -1718,7 +1731,12 @@ static s32 func_801B0A14(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B0AB4);
+void func_801B0AB4(EffectEntity *entity) {
+    if (entity->unk024 >= 91) {
+        entity->pos.vx = 2048;
+        entity->pc++;
+    }
+}
 
 void func_801B0AE0(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;

@@ -70,4 +70,6 @@ extern s32 D_801E2B30;
 
 s32 func_801A2578(EffectEntity *entity);
 
+void func_801A5AC0(EffectEntity *entity);
+
 #endif /* EFFECT_EFFECT_085_1F10_H */

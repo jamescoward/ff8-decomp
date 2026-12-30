@@ -7,6 +7,7 @@
 #include "battle/bc_object14.h"
 #include "effect.h"
 #include "effect/lib/common.h"
+#include "effect/effect_090_5CF0.h"
 
 extern SVECTOR D_8019E1D4;
 
@@ -89,7 +90,45 @@ s32 func_80195CF0(BattleEffectSlot *arg0, s32 arg1, s32 arg2, MATRIX *arg3) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_5CF0", func_80195E84);
+void func_80195E84(s32 *arg0, func_80195E84_arg1 *arg1) {
+    SVECTOR *vertex;
+    s32 count;
+    s16 x;
+    s16 y;
+    s16 z;
+    s32 total;
+
+    arg0++;
+    total = *arg0;
+    arg0 += 2;
+    vertex = (SVECTOR *)arg0;
+    count = total - 1; // the match needs the count to go down
+    arg1->unk0 = arg1->unk6 = vertex->vx;
+    arg1->unk2 = arg1->unk8 = vertex->vy;
+    arg1->unk4 = arg1->unkA = vertex->vz;
+    do {
+        vertex++;
+        x = vertex->vx;
+        if (arg1->unk0 > x) {
+            arg1->unk0 = x;
+        } else if (arg1->unk6 < x) {
+            arg1->unk6 = x;
+        }
+        y = vertex->vy;
+        if (arg1->unk2 > y) {
+            arg1->unk2 = y;
+        } else if (arg1->unk8 < y) {
+            arg1->unk8 = y;
+        }
+        z = vertex->vz;
+        if (arg1->unk4 > z) {
+            arg1->unk4 = z;
+        } else if (arg1->unkA < z) {
+            arg1->unkA = z;
+        }
+        count--;
+    } while (count != 0);
+}
 
 void func_80195F7C(SVECTOR *arg0, func_80195F7C_arg1 *arg1) {
     SVECTOR unusedPos; // the original stack frame has room for it
