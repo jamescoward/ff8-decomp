@@ -85,6 +85,8 @@ extern u8 D_801E8B94[];
 
 extern u8 D_801E8D54[];
 
+s32 func_801B36E4(EffectEntity *entity);
+
 void func_801B5688(EffectEntity *entity);
 
 extern func_800B2A84_List D_801E8D44;
