@@ -27,6 +27,8 @@ src/ and include/ are never modified. The copy differs from SRC in these ways:
   `psx_ram`, which is 16 MiB aligned (docs/port-design.md section 7).
 - An effect's use of its own first function as memory, `(u8 *)func_801A0000`, becomes the address in `psx_ram` where
   the overlay is loaded.
+- The effects leave out polygons that are wholly outside of the PS1's picture, going by bits that they set for each corner. In
+  widescreen battles that begins further out (port_wide_beside and port_wide_above in port/include/port_mem.h).
 - Inline asm left after that fails the build, unless it is empty (a register allocation
   barrier), inside a `#ifndef NON_MATCHING` branch, which the port never compiles, or in a
   macro definition, which fails where the port compiles a use of it.
@@ -49,6 +51,16 @@ RAM = re.compile(r"(?<!\w)0x80[0-9A-Fa-f]{6}\b")
 LINK_BIT = re.compile(r"#define \w*(?:D_800FA5F0|UNK7C)_FLAG_80000000 (0x80000000)\b")
 # An effect reaches the data in its own overlay by an offset from the overlay's start, whose symbol is a function's.
 EFFECT_START = re.compile(r"(?<=\*\))&?func_(801A0000|80190000)\b(?!\s*\()")
+# How the effects, and the battle for them, find what is wholly outside of the PS1's picture: a flag for each corner that is past an
+# edge. The edge is a number, a macro for that, or a member that has been set to it. FLAG is what follows: the flag, and not a corner
+# that is moved to the edge.
+FLAG = r"(?=\)\s*\{\s*[\w.>\[\]-]+ (?:\|= |= (?!-?\d+;)))"
+EDGES = {"320": (320, "beside"), "321": (321, "beside"), "WIDTH": (320, "beside"),
+         "216": (216, "above"), "217": (217, "above"), "HEIGHT": (216, "above"), "224": (224, "above")}
+PAST = re.compile(r"(?:(?<=if \()|(?<=clip = )|(?<=reject = ))((?:\([us]16\))?\w+->[\w.\[\]]+(?: >> 16)?) (>=?) "
+                  r"(?:FUNC_\w+_SCREEN_|EFFECT_LIMIT_UNK)?(320|321|216|217|224|WIDTH|HEIGHT)\b(?:%s|(?=;))" % FLAG)
+BEFORE = re.compile(r"(?<=if \()(\(s16\)out->unk0|out->unk0 >> 16|\w+->unk0\.v[xy]) < 0%s" % FLAG)
+CORNER = re.compile(r"(?<=if \()(\w+->unk(?:1C|24|30)(?:\[0\])?\.unk(?:0\.v([xy])|([02]))) (<|>=) (\w+->unk\w+)%s" % FLAG)
 REG_PIN = re.compile(r'(\bregister\b[^;=()]*?)\s*(?:__asm__|asm)\s*\(\s*"[^"]*"\s*\)')
 EMPTY_CALL = re.compile(r"(\(\(\w[\w ]*\**\s*\(\*\)\(\)\)\s*\w+\))\(\)")
 # A new entry in a list of the battle's tasks, NULL when the list is full.
@@ -276,6 +288,14 @@ def portify(rel, text, report):
 
     if rel.startswith("src/effect/"):
         text = substitute(text, EFFECT_START, lambda m, code: "PSX_ADDR(0x%s)" % m.group(1))
+    if rel.startswith("src/effect/") or rel == "src/battle/bc_object16.c":
+        text = substitute(text, PAST, lambda m, code: "PORT_PAST(%s, %d, port_wide_%s)" % (
+            m.group(1), EDGES[m.group(3)][0] - (m.group(2) == ">="), EDGES[m.group(3)][1]))
+        text = substitute(text, BEFORE, lambda m, code: "%s < -port_wide_%s" % (
+            m.group(1), "above" if m.group(1)[-1] in "y6" else "beside"))
+        text = substitute(text, CORNER, lambda m, code: "%s %s %s %s port_wide_%s" % (
+            m.group(1), m.group(4), m.group(5), "-" if m.group(4) == "<" else "+",
+            "above" if m.group(2) == "y" or m.group(3) == "2" else "beside"))
 
     text = substitute(text, NEW_TASK, nullable_task)
 
