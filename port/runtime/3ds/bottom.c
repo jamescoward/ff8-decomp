@@ -227,6 +227,9 @@ int plat_layer_begin(int layer, const void *from, const void *to) {
     if (!log_pixels) {
         return -1;
     }
+    if (layer == PORT_LAYER_BETWEEN && port_wide_between()) {
+        return Psyz_3dsBeginLayerWide(layer, PORT_BETWEEN_W, PORT_BETWEEN_H);
+    }
     return layer == PORT_LAYER_BETWEEN ? Psyz_3dsBeginLayerOnce(layer) : Psyz_3dsBeginLayer(layer, from, to);
 }
 
@@ -251,6 +254,23 @@ void ctr_bottom_between(void) {
     if (log_pixels) {
         Psyz_3dsShowLayerInstead(port_smooth_shows() ? PORT_LAYER_BETWEEN : -1);
     }
+}
+
+void plat_sides(int inner, int outer, int cut) {
+    if (cut) {
+        Psyz_3dsCutSides();
+    }
+    if (Psyz_3dsSetSides(inner, outer) != 0) {
+        port_sides_on = 0;
+    }
+}
+
+void plat_upper_area(int *x, int *y, int *w, int *h) {
+    const PsyzRect area = Psyz_3dsUpperArea();
+    *x = area.sx;
+    *y = area.sy;
+    *w = area.ex - area.sx;
+    *h = area.ey - area.sy;
 }
 
 int plat_between_x(void) {

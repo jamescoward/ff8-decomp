@@ -25,6 +25,8 @@ static const struct {
     {"exam", "Exam report", "See how the SeeD exam went", &port_exam_on, 1},
     {"sets", "Junction sets", "Keep junctions for later", &port_sets_on, 1},
     {"smooth", "Smooth battles", "Show twice as many pictures", &port_smooth_on, 0},
+    {"wide", "Wide battles", "Fill the whole screen", &port_wide_on, 0},
+    {"sides", "Soft sides", "Fill the black at the sides", &port_sides_on, 1},
 };
 #define COUNT ((int)(sizeof extras / sizeof *extras))
 
@@ -103,8 +105,8 @@ void port_extras_answer(int enhanced) {
 unsigned char *port_letters(unsigned char *to, const char *from) {
     int i;
     for (i = 0; from[i]; i++) {
-        static const char marks[] = ":?+-.,";
-        static const unsigned char codes[] = {0x2D, 0x2F, 0x31, 0x32, 0x3B, 0x3C};
+        static const char marks[] = ":?+-.,()'";
+        static const unsigned char codes[] = {0x2D, 0x2F, 0x31, 0x32, 0x3B, 0x3C, 0x38, 0x39, 0x43};
         const char c = from[i], *mark = port_strchr(marks, c);
         to[i] = c >= 'a' ? c - 'a' + 0x5F : c >= 'A' ? c - 'A' + 0x45 : mark ? codes[mark - marks] : c >= '0' ? c - '0' + 0x21 : 0x20;
     }
