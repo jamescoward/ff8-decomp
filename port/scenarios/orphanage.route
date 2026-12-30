@@ -1,0 +1,61 @@
+# Disc 3 begins in the infirmary. It goes on from the save that edea.route ends with, needs the discs 2 and 3, and ends in Edea's room,
+# where the Garden brings the party back for the way to the White SeeDs: play.py --disc DISC1.cue --disc DISC2.cue --disc DISC3.cue ...
+# load.route orphanage.route
+# Squall lies on his bed first.
+field 245 3000
+wait 200
+through 3000
+field 180 3000
+wait 100
+through 600
+wait 200
+through 600
+story 912
+through 300
+# Rinoa lies there and doesn't wake. The way to the bridge: the hall, the lift, and the platform behind the headmaster's room.
+cross 0
+wait 60
+through 100
+cross 0
+wait 60
+through 100
+cross 2
+wait 100
+through 200
+exit 172
+wait 100
+through 100
+cross 0
+wait 60
+ask 2 20
+wait 300
+through 60
+cross 1
+wait 200
+through 300
+to 1
+field 257 2000
+wait 100
+through 300
+# Nida takes the Garden to Edea's house, with Zell and Quistis.
+to 3
+ask 0 30
+wait 150
+talk 60 script-menu
+crew 0 1 3
+mode world
+wait 300
+frame garden-disc-3
+tap cross
+wait 60
+battles down flee
+travel -27400 -65700 garden
+tap cross
+wait 200
+travel -29425 -69458 foot
+go -29425 -69700 100
+go -29425 -70000 200
+field 505
+wait 100
+through 300
+frame orphanage

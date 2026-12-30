@@ -21,8 +21,9 @@ UNUSABLE = 2  # in the last byte of an argument
 
 
 class Fighter(by_touch.Battle):
-    def __init__(self, game, stop, draws=0):
+    def __init__(self, game, stop, draws=0, spare=None):
         super().__init__(game, stop, photos=False)
+        self.spare = spare
         self.draws, self.drawn, self.wish = draws, 0, None
         self.rolls = 0  # for a limit break
         self.spells, self.row_drawn = {}, None  # the spell in each row of the enemy's, as far as drawn
@@ -172,11 +173,11 @@ class Fighter(by_touch.Battle):
         there = [i for i in range(3) if hp[i]]
         down = [i for i in there if hp[i][0] <= 0]
         # A Guardian Force hurts all enemies, and takes the blows for who calls it. So it comes first, but not for the last one standing.
-        summons = self.can(who, by_touch.GF) and self.drawn >= self.draws
+        summons = self.can(who, by_touch.GF) and self.drawn >= self.draws and self.spare is None
         if down and PHOENIX_DOWN in items and (len(down) > 1 or not summons):
             self.wish = PHOENIX_DOWN, down[0]
             return "item"
-        if limit and not summons:
+        if limit and not summons and self.spare is None:
             return "limit"
         stone = [i for i in there if self.game.read(by_touch.ENTITIES + i * 0xD0 + 0x80, "H")[0] & STONE]
         softeners = [item for item in SOFTENERS if item in items]
@@ -186,7 +187,7 @@ class Fighter(by_touch.Battle):
         if summons:
             return "gf"
         # Who is hurt this much can have a limit break, worth many attacks. Each time the turn goes round the game rolls for it again.
-        if hp[who] and hp[who][0] < CRISIS * hp[who][1] and self.rolls < 12:
+        if hp[who] and hp[who][0] < CRISIS * hp[who][1] and self.rolls < 12 and self.spare is None:
             self.rolls += 1
             return "wait"
         self.rolls = 0
@@ -202,7 +203,7 @@ class Fighter(by_touch.Battle):
                 return "draw"
             if len([left for left in self.enemies() if left > 0]) == 1:
                 return "wait"  # or there would be nobody left to draw from
-        return "gf"
+        return "gf" if self.spare is None else "attack"
 
     def fight(self):
         """Until the results. Whether the party has won."""

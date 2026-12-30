@@ -89,7 +89,8 @@ The lines:
     go X Y [N]          on the world map, walk there, for up to N vblanks (default 20000), and win the battles on the
                         way
     drive X Y [N]       the same in a car
-    fly X Y             the same in the Ragnarok, to within 150 of the place. Cross lands it there or enters the town below
+    fly X Y             the same in the Ragnarok, to within 150 of the place. Cross lands it there or enters the town below, and
+                        at the Lunatic Pandora the game goes on by itself
     travel X Y [WITH]   on the world map, go there on foot, or WITH car or garden, by a way that the map's triangles allow. It
                         needs the disc's files as "make extract" unpacks them
     roam N              on the world map, walk about for up to N vblanks, until a battle starts
@@ -99,6 +100,7 @@ The lines:
     boss [N]            the same with the d-pad and a plan (play_fight.py): revive and heal with items, draw magic to stock N times
                         (the one that is best for Str, and the others leave one enemy alive for it), then Guardian Forces and
                         attacks. Members need the commands for it, which "equip" sets
+    boss spare ENEMY    the same with attacks and items only, and never on that enemy, counted from 0: Rinoa in the fight with Adel
     flee N [BUTTON]     the same, but escape whenever the battle allows it
     battles BUTTON [flee]
                         from here on, win the battles met on the way with that button, as fight does, or escape. "plan"
@@ -403,6 +405,7 @@ class Game:
         self.arrived = lambda: False
         self.line_now, self.battles_line = ("", 0, ""), ""
         self.came, self.kept = None, {}
+        self.height = None  # of the exit that the player is on the way to: stairs can pass above and below it
         self.sold = 0  # in the shop, which writes it down only when one leaves
         self.autosave = args.autosave
         self.extras = False
@@ -677,12 +680,12 @@ class Game:
         others = [i for i in range(self.value("g_fieldActorCount", "B")) if i not in party]
         return [self.place(actors + i * ACTOR_SIZE) for i in others]
 
-    def exits(self):
+    def exits(self, heights=False):
         info, out = self.value("g_curFieldInfo", "I"), []
         for i in range(GATEWAY_COUNT):
-            x0, y0, _, x1, y1, _, _, _, triangle, field = self.read(info + GATEWAYS + i * GATEWAY_SIZE, "6h2h2H")
+            x0, y0, z0, x1, y1, z1, _, _, triangle, field = self.read(info + GATEWAYS + i * GATEWAY_SIZE, "6h2h2H")
             if field not in UNUSED and triangle != 0xFFFF:
-                out.append((field, (x0, y0, x1, y1)))
+                out.append((field, (x0, y0, x1, y1)) + (((z0 + z1) / 2,) if heights else ()))
         return out
 
     def line(self, i):
@@ -698,12 +701,13 @@ class Game:
         if not count:
             raise Stop("no walkmesh")
         flat, near = self.read(corners, "%dh" % (count * 12)), self.read(links, "%dh" % (count * 3))
-        return [[flat[i * 12 + c * 4:i * 12 + c * 4 + 2] for c in range(3)] for i in range(count)], near
+        heights = [sum(flat[i * 12 + 2:i * 12 + 12:4]) / 3 for i in range(count)]
+        return [[flat[i * 12 + c * 4:i * 12 + c * 4 + 2] for c in range(3)] for i in range(count)], near, heights
 
     def path(self, x, y, avoid=()):
         """Points on the way to the place, or to the nearest one that can be reached. Not through an exit, over a line of the
         scripts, which can be a way out too, or by the places to avoid, if possible."""
-        triangles, near = self.mesh()
+        triangles, near, heights = self.mesh()
         count = len(triangles)
         middle = [(sum(p[0] for p in t) / 3, sum(p[1] for p in t) / 3) for t in triangles]
 
@@ -721,9 +725,10 @@ class Game:
             if i in seen:
                 continue
             seen.add(i)
-            if holds(triangles[i], x, y):
+            off = 0 if self.height is None else max(0, abs(heights[i] - self.height) - 300)
+            if holds(triangles[i], x, y) and not off:
                 return way + ((x, y),)
-            best = min(best, (math.dist(middle[i], (x, y)), way + (middle[i],)))
+            best = min(best, (math.dist(middle[i], (x, y)) + off, way + (middle[i],)))
             for side in range(3):
                 j = near[i * 3 + side]
                 if 0 <= j < count and j not in seen:
@@ -1336,6 +1341,8 @@ class Game:
             self.hold(BUTTONS["square"], 6 if left > 3000 else 2)
             if left < 3000:
                 self.hold(0, 20)  # it glides on
+            if self.mode() != MODES["world"]:
+                return
             a, b = self.world_place()
             if not 0 < math.dist((a, b), (u, v)) < 100000:
                 continue
@@ -1492,9 +1499,9 @@ def check_member(game, words):
         raise Stop("the junction menu isn't about character %s, but %s" % (words[0], told[1:2]))
 
 
-def fight_by_plan(game, draws=0):
+def fight_by_plan(game, draws=0, spare=None):
     import play_fight
-    if game.mode() == MODES["battle"] and not play_fight.Fighter(game, Stop, draws).fight():
+    if game.mode() == MODES["battle"] and not play_fight.Fighter(game, Stop, draws, spare).fight():
         raise Lost("the party lost the battle")
     fight(game, 900)  # its results
 
@@ -2019,12 +2026,16 @@ def do(game, line):
         else:
             raise Stop("nothing came of it")
     elif name == "exit":
-        lines = [p for f, p in game.exits() if f == n[0]]
+        lines = [e[1:] for e in game.exits(heights=True) if e[0] == n[0]]
         if not lines:
             raise Stop("field %d has no exit to %d" % (field, n[0]))
-        way = lines[n[1] if len(n) > 1 else 0]
+        way, height = lines[n[1] if len(n) > 1 else 0]
         for tries in range(3):
-            game.over(way)
+            game.height = height
+            try:
+                game.over(way)
+            finally:
+                game.height = None
             while game.win():
                 if game.field() == field:
                     game.over(way)
@@ -2127,7 +2138,10 @@ def do(game, line):
     elif name == "fight":
         fight(game, n[0], *words[1:])
     elif name == "boss":
-        fight_by_plan(game, n[0] if n else 0)
+        if "spare" in words:
+            fight_by_plan(game, 0, n[0])
+        else:
+            fight_by_plan(game, n[0] if n else 0)
         if game.mode() in (MODES["world"], MODES["field"]) and not tap(game, BUTTONS["cross"], 100, game.loaded):
             raise Stop("the results don't end")
     elif name == "flee":
