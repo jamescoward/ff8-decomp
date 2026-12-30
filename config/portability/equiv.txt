@@ -543,3 +543,8 @@ effect func_80196008 src/effect/effect_329.c # 87/87 trials agree, 13 paths, 68%
 effect func_80191E20 src/effect/effect_330.c # 86/86 trials agree, 12 paths, 68% of the instructions ran, 42% in 5 or more trials; with --trials 1500 608/608 agree on 36 paths, 100% ran, 85% in 5 or more
 effect func_8019527C src/effect/effect_330.c # 87/87 trials agree, 13 paths, 67% of the instructions ran, 41% in 5 or more trials; with --trials 1500 597/597 agree on 38 paths, 100% ran, 67% in 5 or more
 effect func_80196008 src/effect/effect_330.c # 87/87 trials agree, 13 paths, 68% of the instructions ran, 44% in 5 or more trials; with --trials 1500 598/598 agree on 39 paths, 100% ran, 68% in 5 or more
+effect func_801955D8 src/effect/effect_187.c # 89/89 trials agree (111 skipped), 14 paths, 100% of the instructions ran, 41% in 5 or more trials; with --trials 1000 414/414 agree on 27 paths, 67% in 5 or more
+effect func_80195A9C src/effect/effect_326.c # 89/89 trials agree (111 skipped), 14 paths, 100% of the instructions ran, 41% in 5 or more trials; with --trials 1000 414/414 agree on 27 paths, 67% in 5 or more
+effect func_80199028 src/effect/effect_187.c # 71/71 trials agree (229 skipped), 71 paths, 55% of the instructions ran, 55% in 5 or more trials; with --trials 1000 381/381 agree on 381 paths
+effect func_8019A5EC src/effect/effect_187.c # 154/154 trials agree (146 skipped), 4 paths, 42% of the instructions ran, 42% in 5 or more trials; with --trials 1000 773/773 agree
+effect func_8019A8A0 src/effect/effect_326.c # 154/154 trials agree (146 skipped), 4 paths, 42% of the instructions ran, 42% in 5 or more trials; with --trials 1000 773/773 agree
