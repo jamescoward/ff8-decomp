@@ -28,6 +28,7 @@
 #include "battle/bc_object12.h"
 #include "battle.h"
 #include "psxsdk/libetc.h"
+#include "psxsdk/libc.h"
 #include "effect/lib/step.h"
 
 s32 func_801B1C38(D_801E05F0_unk0 *arg0, s16 *arg1);
@@ -1669,7 +1670,64 @@ static s32 func_801B38E0(EffectEntity *entity) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+void func_801B3988(func_801B231C_arg0 *arg0, s16 arg1) {
+    BattleEffectSlot *slot = &arg0->parts.unk30;
+    func_801B37F4_task *task;
+    MATRIX m;
+    SVECTOR unused; // never used, but the stack frame only matches the original with it
+    s32 count;
+    s32 i;
+
+    count = 2;
+    if (arg1 < 4) {
+        count = 4;
+    }
+    for (i = 0; i < count; i++) {
+        task = effectSpawnTask(&D_801EBED4, func_801B38E0, sizeof(func_801B37F4_task), &arg0->entity);
+        switch (arg1) {
+        case 0:
+            func_800B3960(slot, 30, 0, &task->unk1C);
+            break;
+        case 1:
+            func_800B3960(slot, 33, 0, &task->unk1C);
+            break;
+        case 2:
+        case 4:
+            func_800B3960(slot, 28, 0, &task->unk1C);
+            break;
+        case 3:
+        case 5:
+            func_800B3960(slot, 29, 0, &task->unk1C);
+            break;
+        }
+        if (arg1 < 4) {
+            task->unk1C.vx += (rand() & 0xFF) - 128;
+            task->unk1C.vz += (rand() & 0xFF) - 128;
+            task->unk1C.vy = 0;
+            effectMatrixIdentity(&m);
+            effectMatrixRotY(&m, ((rand() & 0x3FF) - 512) & 0xFFF);
+            task->unk82 = -(rand() % 96);
+            task->unk78.vx = 0;
+            task->unk78.vy = 0;
+            task->unk78.vz = (rand() & 0xFFF) + 512;
+        } else {
+            task->unk1C.vx += (rand() & 0x7F) - 64;
+            task->unk1C.vz += (rand() & 0x7F) - 64;
+            task->unk1C.vy = (task->unk1C.vy * ((rand() & 0x3F) | 0xC0)) / 256;
+            effectMatrixIdentity(&m);
+            effectMatrixRotY(&m, ((rand() & 0x3FF) - 512) & 0xFFF);
+            task->unk82 = -(rand() % 96);
+            task->unk78.vx = 0;
+            task->unk78.vy = 0;
+            task->unk78.vz = 0;
+        }
+        ApplyMatrixSV(&m, &task->unk78, &task->unk78);
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B3988);
+#endif
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B3C2C);
 

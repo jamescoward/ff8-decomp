@@ -90,6 +90,10 @@ s32 func_8019CB24(EffectEntity *entity);
 
 s32 func_8019C8E0(func_801A745C_arg0 *arg0);
 
+s32 func_8019CDF0(EffectEntity *entity);
+
+s32 func_8019CFD4(EffectEntity *entity);
+
 typedef struct {
     /** 0x00 */ u8 pad00[0x04];
     /** 0x04 */ s32 unk04;
@@ -170,6 +174,14 @@ typedef union {
 } func_8019C248_table;
 
 static s32 *func_8019C03C(s32 arg0, u8 *arg1, s32 **arg2, s32 *arg3, s32 arg4, s16 *arg5);
+
+// The task keeps a tint script pointer at 0x34 and an s16 at 0x38, inside EffectEntity's SVECTORs.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x34];
+    /** 0x34 */ EffectTintStep *unk34;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ u8 pad3A[0x40 - 0x3A];
+} func_801A2A88_task;
 
 #define FUNC_8019BFD4_END (-1)
 
@@ -1954,7 +1966,53 @@ INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A29B0);
 void func_801A2A80(EffectEntity *entity) {
 }
 
+#ifdef NON_MATCHING
+void func_801A2A88(EffectEntity *entity) {
+    func_801A2A88_task *task;
+    func_801A2A88_task *task2;
+
+    switch (D_801A3774->unk40) {
+    case 2:
+        func_8019C868(entity, func_8019CDF0, D_801CDD54->unk128, 1100, 1, 0);
+        effectSpawnTask(&D_801D3AA8, func_801A1494, 0xB0, entity);
+        break;
+    case 4:
+        func_8019C868(entity, func_8019CFD4, D_801CDD54->unk12C, 368, 2, 0);
+        break;
+    case 5:
+        func_8019C868(entity, func_8019D16C, D_801CDD54->unk130, 176, 3, 0);
+        effectSpawnTask(&D_801D3AA8, func_801A1710, 0xB0, entity);
+        effectSpawnTask(&D_801D3AA8, func_801A0828, 0xB0, entity);
+        effectSpawnTask(&D_801D3AA8, func_801A0BC8, 0xB0, entity);
+        break;
+    case 7:
+        effectSpawnTask(&D_801D3AA8, func_801A2088, 0xB0, entity);
+        break;
+    case 8:
+        effectSpawnTask(&D_801D4198, func_801A1C48, 0x58, entity);
+        effectSpawnTask(&D_801D4198, func_801A1D74, 0x58, entity);
+        func_8019C868(entity, func_8019D6C4, D_801CDD54->unk134, 44, 4, 0);
+        func_8019C868(entity, func_8019D820, D_801CDD54->unk138, 404, 5, 0);
+        func_8019C868(entity, func_8019D98C, D_801CDD54->unk13C, 48, 6, 0);
+        func_8019C868(entity, func_8019DAF8, D_801CDD54->unk140, 488, 7, 0);
+        break;
+    case 9:
+        effectSpawnTask(&D_801D3AA8, func_801A1ED8, 0xB0, entity);
+        break;
+    case 10:
+        effectStartChildScript(entity, func_8019F794, D_801CDD54->unk108, 4, 45, 2);
+        task = effectSpawnTask(&D_801CE1A8, func_80192198, 0x40, entity);
+        task->unk34 = D_801CDBA4;
+        task->unk38 = 8;
+        task2 = effectSpawnTask(&D_801CE1A8, func_80192544, 0x40, entity);
+        task2->unk34 = D_801CDBB8;
+        task2->unk38 = 9;
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A2A88);
+#endif
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A2D8C);
 

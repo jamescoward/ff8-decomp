@@ -42,7 +42,8 @@ typedef struct {
     /** 0xDA */ s16 unkDA;
     /** 0xDC */ u8 padDC[0xDE - 0xDC];
     /** 0xDE */ s16 unkDE;
-    /** 0xE0 */ u8 padE0[0xE6 - 0xE0];
+    /** 0xE0 */ s16 unkE0;
+    /** 0xE2 */ u8 padE2[0xE6 - 0xE2];
     /** 0xE6 */ s16 unkE6;
     /** 0xE8 */ u8 padE8[0xEC - 0xE8];
 } D_801CA1F8_Struct;

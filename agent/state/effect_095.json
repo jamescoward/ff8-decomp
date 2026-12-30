@@ -71,5 +71,13 @@
   ],
   "status": "matched",
   "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_801A8058": {
+  "attempts": 0,
+  "notes": [
+   "The C compiles to the same instructions as the original, but can't go in as a match yet: the file's .rodata starts at 4 mod 8, and gcc's .align 3 puts four bytes in front of the switch table. It should match once config/ff8.yaml starts a new C file at this function, as was done for bc_object12b."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-30"
  }
 }

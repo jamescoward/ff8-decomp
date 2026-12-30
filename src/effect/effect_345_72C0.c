@@ -10,10 +10,10 @@
 #include "effect/effect_345_72C0.h"
 
 void effectBuildMeshPacket(EffectParticle *particle, EffectPoseStep *step) {
-    func_801A5228_arg0 *prim;
+    func_801A4EC0_arg0 *prim;
 
-    g_effectStackTop -= sizeof(func_801A5228_arg0);
-    prim = (func_801A5228_arg0 *)g_effectStackTop;
+    g_effectStackTop -= sizeof(func_801A4EC0_arg0);
+    prim = (func_801A4EC0_arg0 *)g_effectStackTop;
     prim->unk0 = particle->stream;
     prim->unk14 = 0;
     if (step->unk03A == 0) {
@@ -25,16 +25,16 @@ void effectBuildMeshPacket(EffectParticle *particle, EffectPoseStep *step) {
         prim->unkC = particle->unk1CE;
     }
     prim->unk10 = 0;
-    prim->unk1E = 0;
-    prim->unk1C = 0;
-    prim->unk22 = 0x100;
-    prim->unk20 = 0x100;
+    prim->unk1C.y = 0;
+    prim->unk1C.x = 0;
+    prim->unk1C.h = 0x100;
+    prim->unk1C.w = 0x100;
     prim->unk18 = 0;
     prim->unk1A = 0;
-    prim->unk26 = 0;
-    prim->unk24 = 0;
-    prim->unk2A = 0x100;
-    prim->unk28 = 0x100;
+    prim->unk24.y = 0;
+    prim->unk24.x = 0;
+    prim->unk24.h = 0x100;
+    prim->unk24.w = 0x100;
     if (particle->copies == 1) {
         gte_SetRotMatrix(&particle->mtx);
         gte_SetTransMatrix(&particle->mtx);
@@ -51,5 +51,5 @@ void effectBuildMeshPacket(EffectParticle *particle, EffectPoseStep *step) {
             g_effectPrimCursor = func_801A5228(prim, D_800FA5E8->ot, 2, g_effectPrimCursor);
         }
     }
-    g_effectStackTop += sizeof(func_801A5228_arg0);
+    g_effectStackTop += sizeof(func_801A4EC0_arg0);
 }

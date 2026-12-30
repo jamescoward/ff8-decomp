@@ -9,7 +9,7 @@ typedef struct {
     /** 0x08 */ SVECTOR unk8;
     /** 0x10 */ u8 pad10[0x20 - 0x10];
     /** 0x20 */ s32 unk20[D_800EF2D0_COUNT];
-    /** 0x3C */ u8 pad3C[0x40 - 0x3C];
+    /** 0x3C */ s32 unk3C;
     /** 0x40 */ s16 unk40;
     /** 0x42 */ s16 unk42;
     /** 0x44 */ s16 unk44;

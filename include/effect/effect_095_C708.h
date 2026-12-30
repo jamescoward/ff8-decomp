@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "effect.h"
+#include "effect/lib/pose.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object15.h"
 #include "psxsdk/libgte.h"
@@ -11,10 +12,31 @@ void func_801A6E9C(EffectEntity *entity);
 void func_801A8050(EffectEntity *entity);
 
 typedef struct {
+    /** 0x00 */ u8 pad00[0x04];
+    /** 0x04 */ s32 unk04;
+    /** 0x08 */ s32 unk08;
+    /** 0x0C */ s32 unk0C;
+    /** 0x10 */ s32 unk10;
+} func_801A1788_arg1;
+
+typedef struct {
     /** 0x000 */ u8 *unk0[32];
     /** 0x080 */ u8 *unk80[32];
     /** 0x100 */ s32 unk100;
-    /** 0x104 */ u8 pad104[0x164 - 0x104];
+    /** 0x104 */ u8 pad104[0x10C - 0x104];
+    /** 0x10C */ s32 *unk10C;
+    /** 0x110 */ u8 pad110[0x114 - 0x110];
+    /** 0x114 */ func_801A1788_arg1 *unk114;
+    /** 0x118 */ u8 pad118[0x128 - 0x118];
+    /** 0x128 */ EffectPoseModel *unk128;
+    /** 0x12C */ EffectPoseModel *unk12C;
+    /** 0x130 */ EffectPoseModel *unk130;
+    /** 0x134 */ EffectPoseModel *unk134;
+    /** 0x138 */ EffectPoseModel *unk138;
+    /** 0x13C */ EffectPoseModel *unk13C;
+    /** 0x140 */ u8 pad140[0x144 - 0x140];
+    /** 0x144 */ BattleSpriteAnim *unk144;
+    /** 0x148 */ u8 pad148[0x164 - 0x148];
     /** 0x164 */ s16 unk164;
     /** 0x166 */ s16 unk166;
     /** 0x168 */ s16 unk168;
@@ -35,6 +57,8 @@ typedef struct {
 } D_801C38B0_Struct;
 
 extern D_801C38B0_Struct *D_801C38B0;
+
+extern EffectPoseModel D_801D4F64;
 
 extern u8 D_801A9EE0[];
 
@@ -101,7 +125,8 @@ typedef struct {
     /** 0xDA */ s16 unkDA;
     /** 0xDC */ u8 padDC[0xDE - 0xDC];
     /** 0xDE */ s16 unkDE;
-    /** 0xE0 */ u8 padE0[0xE6 - 0xE0];
+    /** 0xE0 */ s16 unkE0;
+    /** 0xE2 */ u8 padE2[0xE6 - 0xE2];
     /** 0xE6 */ s16 unkE6;
     /** 0xE8 */ u8 padE8[0xEC - 0xE8];
 } D_801C3288_Struct;
