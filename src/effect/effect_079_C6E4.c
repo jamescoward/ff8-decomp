@@ -60,11 +60,20 @@ typedef struct {
 } func_801AF4D4_record;
 
 typedef struct {
-    /** 0x00 */ u8 pad00[0x78];
+    /** 0x00 */ u8 pad00[0x20];
+    /** 0x20 */ MATRIX unk20;
+    /** 0x40 */ MATRIX unk40;
+    /** 0x60 */ u8 pad60[0x18];
     /** 0x78 */ SVECTOR unk78;
+    /** 0x80 */ u8 pad80[0x28];
+    /** 0xA8 */ s16 unkA8;
 } D_801EA26C_Struct;
 
 extern D_801EA26C_Struct D_801EA26C;
+
+static void func_801B17D8(D_801EA26C_Struct *arg0);
+
+void func_801B0CF0(EffectMesh *arg0, u32 *arg1, s32 arg2, D_801EA26C_Struct *arg3);
 
 static void func_801AF8AC(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
 
@@ -1600,7 +1609,22 @@ s32 func_801B0C90(s32 arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B0CF0);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B17D8);
+static void func_801B17D8(D_801EA26C_Struct *arg0) {
+    BattleEffectSlot *slot = &D_800EF2D0[arg0->unkA8];
+
+    arg0->unk20 = slot->mtx;
+    func_800BC420(&slot->unk060);
+    gte_MulMatrix0(&D_800F02C8, &arg0->unk20, &arg0->unk40);
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_ldlv0(arg0->unk20.t);
+    gte_rt();
+    gte_stlvnl(arg0->unk40.t);
+    func_801B0CF0(slot->unk060.mesh, D_800FA5E8->ot, 4, arg0);
+    if (slot->unk078 != NULL) {
+        func_801B0CF0(slot->unk078->mesh, D_800FA5E8->ot, 4, arg0);
+    }
+    func_800BC420(&slot->unk060);
+}
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B1A20);
 
