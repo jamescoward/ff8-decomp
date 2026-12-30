@@ -21,6 +21,8 @@ extern D_801C9EF8_Struct *D_801C9EF8;
 
 void func_8019FB74(EffectEntity *entity);
 
+void func_8019E704(EffectEntity *entity);
+
 extern func_800B2A84_List D_801CAB4C;
 
 typedef struct {

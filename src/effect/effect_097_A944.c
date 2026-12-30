@@ -43,6 +43,36 @@ typedef struct {
 
 void func_8019DB2C(D_801C9C28_unk0 *arg0, s16 *arg1);
 
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ SVECTOR unk4;
+    /** 0x0C */ SVECTOR unkC;
+    /** 0x14 */ SVECTOR unk14;
+    /** 0x1C */ SVECTOR unk1C;
+    /** 0x24 */ u16 unk24;
+    /** 0x26 */ u16 unk26;
+    /** 0x28 */ u16 unk28;
+    /** 0x2A */ u16 unk2A;
+    /** 0x2C */ u16 unk2C;
+    /** 0x2E */ u16 unk2E;
+    /** 0x30 */ u16 unk30;
+    /** 0x32 */ u16 unk32;
+    /** 0x34 */ u16 unk34;
+    /** 0x36 */ u16 unk36;
+    /** 0x38 */ u16 unk38;
+    /** 0x3A */ u16 unk3A;
+    /** 0x3C */ u16 unk3C;
+    /** 0x3E */ u16 unk3E;
+    /** 0x40 */ u16 unk40;
+    /** 0x42 */ u16 unk42;
+    /** 0x44 */ u16 unk44;
+    /** 0x46 */ u8 pad46[2];
+} func_8019D770_arg0;
+
+extern func_8019D770_arg0 D_801C9C2C;
+
+void func_8019D770(func_8019D770_arg0 *arg0, SVECTOR *arg1, s16 arg2);
+
 #define FUNC_8019DBC8_END 0x7FFF
 
 #define FUNC_8019DB2C_VALUE_7FFE 0x7FFE
@@ -1274,7 +1304,11 @@ static void func_8019E660(EffectEntity *arg0, void *arg1, func_8019DFC4_arg1 *ar
 
 INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019E6B8);
 
-INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019E704);
+void func_8019E704(EffectEntity *entity) {
+    func_8019D740();
+    func_8019D770(&D_801C9C2C, &D_801A053C->unk0, 0);
+    entity->pc++;
+}
 
 static void func_8019E754(EffectEntity *entity) {
     if (func_8019D224() == 1) {
