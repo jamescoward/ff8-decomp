@@ -33,6 +33,7 @@ void func_801A0634(EffectEntity *entity);
 // EFFECT_SCRATCH_MATRIX, reached with the PsyQ macro.
 #define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
 #define EFFECT_FRAME_ODD 0x1
+#define FUNC_8019DFA0_VALUE_7FFE 0x7FFE
 
 s32 func_8019E5C8(EffectEntity *entity);
 
@@ -1087,7 +1088,28 @@ void func_8019DBDC(void) {
 
 INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019DBE4);
 
-INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019DFA0);
+void func_8019DFA0(D_801CA1F8_unk0 *arg0, s16 *arg1) {
+    s16 *data = *arg0->unk0;
+    s16 value = *data++;
+    arg0->unk8 = value;
+    switch (value) {
+    case 0:
+        break;
+    case 1:
+        if (*data == FUNC_8019DFA0_VALUE_7FFE) {
+            arg0->unkA = *arg1;
+        } else {
+            arg0->unkA = *data;
+        }
+        data++;
+        arg0->unkC = *data++;
+        break;
+    case 2:
+        arg0->unk10 = *data++;
+        break;
+    }
+    arg0->unk4 = data;
+}
 
 INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019E03C);
 

@@ -21,7 +21,19 @@ typedef struct {
 extern D_801CA558_Struct *D_801CA558;
 
 typedef struct {
-    /** 0x000 */ u8 pad0[0xEC];
+    /** 0x00 */ s16 **unk0;
+    /** 0x04 */ s16 *unk4;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ u8 pad12[2];
+} D_801CA1F8_unk0;
+
+typedef struct {
+    /** 0x000 */ D_801CA1F8_unk0 unk0[4];
+    /** 0x050 */ u8 pad50[0xEC - 0x50];
 } D_801CA1F8_Struct;
 
 extern D_801CA1F8_Struct *D_801CA1F8;
