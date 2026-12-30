@@ -3,6 +3,7 @@
  * @brief Mighty Guard
  */
 #include "common.h"
+#include "effect/effect_078_44FC.h"
 #include "effect/lib/particlestep.h"
 #include "effect/lib/common.h"
 #include "effect/lib/func_801A29E8.h"
