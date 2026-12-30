@@ -690,6 +690,13 @@ static void move_corners(uint32_t *words, const float *shift) {
     if (kind == 2 && code & 8) {
         return;
     }
+    if (kind == 3 && (code & 0x18) == 0) {
+        /* One corner and a size. A flash over the whole picture can be 54 of these, 160 by 8, and has nothing to do with any point. */
+        const uint32_t size = words[code & 4 ? 3 : 2];
+        if ((size & 0x3FF) >= SMALL || (size >> 16 & 0x1FF) >= SMALL) {
+            return;
+        }
+    }
     for (i = 0; i < corners; i++) {
         uint32_t *at = &words[1 + i * stride];
         const Point *point = find_point(*at);
