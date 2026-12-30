@@ -2394,7 +2394,7 @@ void func_80193694(void) {
 }
 
 void func_801936BC(void) {
-    D_801BBE1C_Struct *src = func_801911DC(*D_801BBE1C->unkA0);
+    D_801BBE1C_Struct *src = func_801911DC(*PSX_NULLABLE(D_801BBE1C->unkA0));
     D_801BBE1C_Struct *dst = D_801BBE1C;
 
     dst->unk94.vx = src->unk94.vx;
@@ -2403,7 +2403,7 @@ void func_801936BC(void) {
 }
 
 void func_80193720(void) {
-    D_801BBE1C_Struct *src = func_801911DC(*D_801BBE1C->unkA0);
+    D_801BBE1C_Struct *src = func_801911DC(*PSX_NULLABLE(D_801BBE1C->unkA0));
     D_801BBE1C_Struct *dst = D_801BBE1C;
     s32 val5E = dst->unk50[3].half.unk2;
     s32 val62 = dst->unk50[4].half.unk2;
@@ -2470,7 +2470,7 @@ void func_801939BC(void) {
 }
 
 void func_801939C4(void) {
-    s16 *args = D_801BBE1C->unkA0;
+    s16 *args = PSX_NULLABLE(D_801BBE1C->unkA0);
     D_801BBE1C_Struct *from = func_801911DC(args[0]);
     D_801BBE1C_Struct *to = func_801911DC(args[1]);
     D_801BBE1C_Struct *dst;
@@ -2500,7 +2500,7 @@ void func_80193AD0(void) {
 void func_80193AD8(void) {
     D_801BBE1C_Struct *temp = D_801BBE1C;
     EffectSkeleton *skeleton = D_801BBE10->unk60[temp->unk18.bytes[3]]->unk060.mesh->skeleton;
-    s32 flags = *temp->unkA0;
+    s32 flags = *PSX_NULLABLE(temp->unkA0);
     s32 scale = skeleton->unk002;
     s32 value;
 
