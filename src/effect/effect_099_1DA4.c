@@ -79,8 +79,6 @@ void func_80192190(EffectEntity *entity);
 
 void func_80192134(EffectEntity *entity);
 
-void func_80192100(EffectEntity *entity);
-
 void func_80192608(EffectEntity *entity);
 
 void func_80191DA4(SVECTOR *arg0) {
@@ -174,7 +172,13 @@ static void func_80191FD4(SVECTOR *arg0) {
     arg0->vz = (minZ + maxZ) / 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_1DA4", func_80192100);
+void func_80192100(EffectEntity *entity) {
+    entity->unk038.vx--;
+    if (entity->unk038.vx <= 0) {
+        entity->unk038.vx = 0;
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_1DA4", func_80192134);
 
