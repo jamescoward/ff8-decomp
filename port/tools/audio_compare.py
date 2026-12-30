@@ -23,13 +23,16 @@ Needs numpy (.venv/bin/pip install numpy).
 """
 import argparse
 import os
-import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 try:
     import numpy as np
 except ImportError:
     sys.exit("audio_compare.py needs numpy: .venv/bin/pip install numpy")
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ram_compare import run  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 EMU = os.path.join(ROOT, "emu", "squashfs-root", "usr", "bin", "pcsx-redux")
@@ -38,6 +41,9 @@ PIECE = 2 * RATE
 BANDS = (0, 150, 400, 1000, 2500, 6000, 12000, 20000)
 HOST_VBLANKS = 1800
 EMU_VSYNCS = 3300  # the BIOS and slower disc reads come first
+PORT_SECONDS = 600
+EMU_SECONDS = 180  # a whole recording takes about 45
+EMU_ATTEMPTS = 3
 
 
 def read_wav(path):
@@ -68,17 +74,28 @@ def record(disc, out):
     with open(schedule, "w") as f:
         f.write("%d quit\n" % EMU_VSYNCS)
     env = dict(os.environ, EMU_OUT=out, EMU_SCHED=schedule, SDL_AUDIO_DRIVER="disk", SDL_AUDIO_DISK_OUTPUT_FILE=raw)
-    with open(os.path.join(out, "port.log"), "wb") as port_log, open(os.path.join(out, "emu.log"), "wb") as emu_log:
-        runs = [subprocess.Popen([os.path.join(ROOT, "build", "port", "host", "ff8"), "--disc", disc, "--frames",
-                                  str(HOST_VBLANKS), "--wav", port], cwd=ROOT, stdout=port_log, stderr=port_log),
-                subprocess.Popen([EMU, "-no-ui", "-safe", "-testmode", "-noupdate", "-softgpu", "-dynarec", "-memcard1=" +
-                                  os.path.join(out, "card.mcd"), "-iso", disc, "-run", "-dofile",
-                                  os.path.join(ROOT, "tools", "emu", "drive.lua")], cwd=out, env=env,
-                                 stdout=emu_log, stderr=emu_log)]
-        for run in runs:
-            run.wait(600)
-    if runs[0].returncode != 0 or not os.path.exists(raw):
-        sys.exit("a run failed: see port.log and emu.log in %s" % out)
+    port_command = [os.path.join(ROOT, "build", "port", "host", "ff8"), "--disc", disc, "--frames", str(HOST_VBLANKS),
+                    "--wav", port]
+    emu_command = [EMU, "-no-ui", "-safe", "-testmode", "-noupdate", "-softgpu", "-dynarec",
+                   "-memcard1=" + os.path.join(out, "card.mcd"), "-iso", disc, "-run",
+                   "-dofile", os.path.join(ROOT, "tools", "emu", "drive.lua")]
+    with ThreadPoolExecutor(1) as beside:
+        program = beside.submit(run, port_command, os.path.join(out, "port.log"), PORT_SECONDS)
+        # Now and then PCSX-Redux stops for good on a read from the CD, before it has made its recording
+        # (ram_compare.py). Such a run has nothing to compare, so it is ended and begun again.
+        for attempt in range(EMU_ATTEMPTS):
+            if os.path.exists(raw):
+                os.remove(raw)
+            status = run(emu_command, os.path.join(out, "emu.log"), EMU_SECONDS, env, out)
+            if status is not None:
+                break
+            print("the emulator didn't finish (attempt %d of %d)" % (attempt + 1, EMU_ATTEMPTS), flush=True)
+    for name, ended in (("port", program.result()), ("emu", status)):
+        if ended != 0:
+            sys.stdout.write(open(os.path.join(out, name + ".log"), errors="replace").read()[-2000:])
+            sys.exit("%s.log: %s" % (name, "it didn't finish" if ended is None else "it ended with status %d" % ended))
+    if not os.path.exists(raw):
+        sys.exit("the emulator recorded no sound: see emu.log in %s" % out)
     write_emu(raw, emu)
     return read_wav(port), read_wav(emu)
 

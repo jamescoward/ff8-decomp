@@ -372,10 +372,33 @@ In Azahar 2127.1 the program boots to the title menu as the host does (`field_in
 then `menumain` and `menusav` once a button is pressed), on PSY-Z's citro3d renderer, and the
 d-pad moves the hand. The intro's music plays, with the SPU on core 2. How much of that core it takes
 hasn't been measured on a console yet, and Azahar's clock doesn't tell (it counts up to 1 ms of each
-4.2 ms tick with no voice playing). Azahar's HOME button needs the console's HOME Menu, so HOME and
-sleep themselves have not been tried. What the program does for them has: a test build told PSY-Z's
-clock and NDSP to pause, held the game's thread for 5 seconds and told them to go on, three times in
-the opening movie, and its sound went on each time where it had stopped.
+4.2 ms tick with no voice playing).
+
+### Sleep and the HOME Menu
+
+With the lid shut the console sleeps, wherever the player is, and the game goes on where it was when it opens. The same goes for the
+HOME Menu. `port/runtime/3ds/rest.c` stops everything the program has going meanwhile, so that nothing keeps the console busy: the game's
+clock, its sound driver, the sound's thread, the reads from the disc and the watchdog of `hwrun.py`. An autosave that is being written gets to its end first, and the log is on
+the card. The buttons and the stylus that are down when the player comes back count once they have been let go.
+
+- **The log** says `system: the console goes to sleep, battery 84%`, and at waking how long it was, what the battery has then, whether
+  something ran meanwhile, and whether the disc is still read. The processor's clock in that line shows whether the console really slept: it should have counted much
+  less than the time that passed. That is a guess until a console has shown it. With the lid shut for 10 seconds and no sleep, the log says so.
+- **Two screens used to stay awake for good.** "Update from a phone" has the Wi-Fi on, with which a console can't sleep. It now switches it off when no phone has
+  asked for anything for four minutes, or one minute after the logs were sent, never in the middle of a transfer, and A switches it on again with the same code. And the screen
+  after a crash didn't answer the lid or HOME.
+- `agent.txt` keeps the console awake on purpose, between runs too. Delete it when the runs are done.
+
+Azahar has neither the HOME Menu nor sleep. `--away VBLANK:sleep:SECONDS` and `--away VBLANK:home:SECONDS` do what libctru does for the program, without
+the system's part. `away_check.py` plays eight scenes with and without it, and compares the pictures, the sound, the saves and what ran meanwhile: a room, the world map, a
+battle in the middle of a spell, a movie, a load, a save, the menus and a dialogue with music.
+
+```
+python3 port/tools/away_check.py --disc DISC.cue
+```
+
+What only a console shows: whether it goes to sleep and wakes up, what the battery loses, and whether the screens, the sound chip, the Wi-Fi, ZL and ZR and
+the card are as before. The start menu has two tests for that (13 and 14).
 
 ### The menu on the lower screen
 
@@ -900,7 +923,7 @@ software drivers, devkitPro in `/opt/devkitpro` when it isn't there (out of the 
 image, without Docker, as devkitPro's own server isn't reachable from everywhere), and a pinned
 Azahar in `emu/azahar/`. The disc has to be extracted and split (`make setup`), for `psxrel.bin`.
 
-`--build` runs `make port-3ds` first. `--touch`, `--one-screen` and `--extras` are as above. The harness makes `psxrel.bin` when the link changed, puts the
+`--build` runs `make port-3ds` first. `--away` pretends that the lid was shut ("Sleep and the HOME Menu"). `--touch`, `--one-screen` and `--extras` are as above. The harness makes `psxrel.bin` when the link changed, puts the
 program's data folder on an SD card of its own (the disc is a link, not a copy) and writes the
 options as `run.txt`. `--frame VBLANK[:NAME]`, `--pad`, `--frames`, `--wav` and `--continue-missing`
 mean the same as on the host, and vblanks count from the scenario's start. Everything lands in
@@ -1126,6 +1149,8 @@ seconds or more each:
 | 9 A battle by touch | Play it with the stylus alone: attack, magic, an item, a Guardian Force, Draw, and a tap on the row of another member who is ready. Is each line easy to hit and to read? Does a tap ever do nothing, or something else than you meant? | |
 | 10 and 11 The robot | The same fight with 30 and with 15 pictures a second. See "smoother battles" below. | 15 |
 | 12 A battle | Test 9 with 30 pictures a second. | 15 |
+| 13 Sleep (5 minutes) | Follow the lower screen: off the charger, wait for the music, shut the lid. Open it after five minutes. The screen says how it went. Then touch Close and walk on: is the picture whole on both screens, does the music go on, and does every button work, ZL and ZR too? | 30 |
+| 14 Sleep (a whole night) | The same in the evening, and open it in the morning. The screen shows what the battery lost in an hour. A console that sleeps should lose only 1 or 2% an hour, and one that stays awake loses far more. | 30 |
 | The game | Let the logos and the staff credits play for a minute: do the fades look jerky? Then press A once for the title menu, then Up for NEW GAME and A, and play as far as it goes. | |
 
 The menus are the new part. Open the main one with X in test 7, and in the game: it should come up on the bottom
@@ -1135,6 +1160,10 @@ along a list. Turn the pages of a long list with the small arrows in its lower c
 Config, slide along the bars. Go back with Back and with B. Does anything do something else than you meant? Do the
 buttons still do all they did? The title has its picture on the top screen and its lines on the bottom one: are they easy to tap? Names are given on the bottom one too. Two arrows beside Back
 go to the next member where L and R do. Y in the start menu puts the menus back on the top screen.
+
+**New: sleep.** Do tests 13 and 14 first, then shut the lid for a few seconds while you play: in a room, on the world map, in a battle, in the middle of a spell, in a movie, while a
+room loads, while you save, in the menus and while somebody talks. Do the same with HOME. Does the picture ever stay dark, the music stop, get out of step with a movie or hold one note, or a button
+stay down?
 
 **New: autosaves.** Play the game itself, and walk through a few rooms. Does the picture stop for a moment when a new room has just
 come up? Then press HOME and close the program, start it again, and choose Autosave on the title: the rooms you were in last are there. Lose a
@@ -1206,7 +1235,8 @@ the console is switched off. When it goes off while the files take their names, 
 only program is `ff8-old.3dsx`: start that one if the Homebrew Launcher shows no other. A kit packed before this was there is
 refused, as its program doesn't carry the id.
 
-**The network** is on only while that screen is there. The console answers what comes to its port 5080 and calls nobody. Nothing but the page itself is
+**The network** is on only while that screen is there. After four minutes without a phone, or one after the logs were sent, it goes off so that the console can sleep,
+and the screen says so: A switches it on again. The console answers what comes to its port 5080 and calls nobody. Nothing but the page itself is
 served without the code, which is new each time, and after five wrong ones the screen has to be opened again. What is sent isn't encrypted, so
 use a network of your own.
 

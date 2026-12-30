@@ -4,7 +4,7 @@
 (docs/port-plan.md task D5).
 
     azahar.py --disc DISC [--disc DISC]... [--build] [--scenario FIXTURE] [--frames N] [--frame VBLANK[:NAME]]...
-              [--pad VBLANK:BUTTONS]... [--touch VBLANK:X,Y|off]... [--one-screen] [--extras WHICH] [--continue-missing] [--seconds N] [--out DIR]
+              [--pad VBLANK:BUTTONS]... [--touch VBLANK:X,Y|off]... [--away VBLANK:home|sleep:SECONDS]... [--one-screen] [--extras WHICH] [--continue-missing] [--seconds N] [--out DIR]
               [--wav FILE] [--disc-speed N] [--data FILE]... [--program build/port/3ds/ff8.3dsx] [--renderer vulkan] [--verbose]
 
 Needs the 3DS build's tools and the emulator: bash port/tools/setup_3ds.sh.
@@ -12,7 +12,7 @@ Needs the 3DS build's tools and the emulator: bash port/tools/setup_3ds.sh.
 --build runs make port-3ds first, and psxrel.bin is made again whenever the program's link
 changed (make extract and make split first). The program and its data folder go on an SD card
 under --out (default build/port/azahar): the disc as a link, psxrel.bin, the fixture, and a
-run.txt with --frames, --frame, --pad, --touch, --one-screen, --extras, --wav, --disc-speed and --continue-missing, which mean what they do for the
+run.txt with --frames, --frame, --pad, --touch, --away, --one-screen, --extras, --wav, --disc-speed and --continue-missing, which mean what they do for the
 host program (port/runtime/script.c); --wav's file goes to FILE. --data puts another file in the data folder.
 
 For each --frame, --out gets NAME.ppm, the PS1 frame the program read back from the GPU (what the
@@ -107,8 +107,10 @@ def run_script(args, folder="", replay="frame.gpu"):
     """The run's options as the program reads them from run.txt, with its frames and sound written to
     folder, and --replay's frame read from replay."""
     lines = ["--pad " + step for step in args.pad] + ["--touch " + step for step in args.touch]
+    lines += ["--away " + step for step in getattr(args, "away", [])]
     lines += ["--one-screen"] * args.one_screen
     lines += ["--extras " + args.extras] if args.extras else []
+    lines += ["--autosave"] * getattr(args, "autosave", False)
     lines += ["--frame %d:%s%s.ppm" % (vblank, folder, name) for vblank, name in args.frame]
     lines += ["--film %s:%sfilm.rgb" % (args.film, folder)] if args.film else []
     lines += ["--frames %d" % args.frames] + ["--continue-missing"] * args.continue_missing
@@ -313,7 +315,10 @@ def add_run_options(ap):
     ap.add_argument("--film", metavar="VBLANK:COUNT", help="every vblank's frame from that one on, in OUT/film.rgb (port/runtime/script.c)")
     ap.add_argument("--pad", action="append", default=[])
     ap.add_argument("--touch", action="append", default=[], help="VBLANK:X,Y or VBLANK:off, on the lower screen")
+    ap.add_argument("--away", action="append", default=[], metavar="VBLANK:HOW:SECONDS",
+                    help="as if the HOME Menu were opened (home) or the lid shut (sleep), for so long (port/runtime/3ds/rest.c)")
     ap.add_argument("--one-screen", action="store_true", help="the menu on the upper screen, without touch")
+    ap.add_argument("--autosave", action="store_true", help="write autosaves, also in a fixture")
     ap.add_argument("--extras", help="what the port adds to the game: original (as without it), enhanced, or some of the switches")
     ap.add_argument("--wav", help="where to put the sound the program made")
     ap.add_argument("--continue-missing", action="store_true")
