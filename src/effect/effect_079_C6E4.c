@@ -82,7 +82,9 @@ typedef struct {
     /** 0xA4 */ s16 unkA4;
     /** 0xA6 */ s16 unkA6;
     /** 0xA8 */ s16 unkA8;
-    /** 0xAA */ u8 padAA[0xD0 - 0xAA];
+    /** 0xAA */ u8 padAA[0xC6 - 0xAA];
+    /** 0xC6 */ s16 unkC6;
+    /** 0xC8 */ u8 padC8[0xD0 - 0xC8];
     /** 0xD0 */ s16 unkD0;
 } D_801EA26C_Struct;
 
@@ -2131,7 +2133,16 @@ INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B1F08);
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B1FC4);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B204C);
+void func_801B204C(EffectEntity *entity) {
+    D_801EA26C_Struct *arg = &D_801EA26C;
+
+    func_801B1C10(entity, 1);
+    func_801B1A20(entity, arg);
+    if (arg->unk92 < -0x7FF) {
+        arg->unkC6 = 0x100;
+        entity->pc++;
+    }
+}
 
 void func_801B20BC(EffectEntity *entity) {
     D_801EA26C_Struct *arg = &D_801EA26C;
