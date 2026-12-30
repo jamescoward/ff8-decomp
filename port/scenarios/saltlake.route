@@ -243,7 +243,7 @@ through 600
 boss
 wait 200
 through 600
-use 600 180
+walk 600 180
 wait 60
 through 300
 wait 30
