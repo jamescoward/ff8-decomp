@@ -57,7 +57,68 @@ typedef struct {
 
 extern D_801CDD54_Struct *D_801CDD54;
 
+/**
+ * The 0x548-byte task that func_8019C868 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
+ * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
+ * attachment and other fields.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad00[0x74];
+    /** 0x74 */ EffectPoseModel *unk74;
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
+    /** 0x80 */ s16 unk80;
+    /** 0x82 */ s16 unk82;
+    /** 0x84 */ u8 pad84[0x94 - 0x84];
+    /** 0x94 */ s32 unk94[301];
+} func_8019C868_task;
+
+// unk30 overlaps EffectEntity's fields from unk030 to unk0C4, which hold separate values in other scripts.
+typedef union {
+    EffectEntity entity;
+    struct {
+        /** 0x000 */ u8 pad0[0x30];
+        /** 0x030 */ BattleEffectSlot unk30;
+        /** 0x0CC */ EffectMesh unkCC;
+        /** 0x0DC */ D_800F05F0_Entry unkDC;
+        /** 0x110 */ u8 pad110[0x114 - 0x110];
+        /** 0x114 */ VECTOR unk114;
+        /** 0x124 */ u8 pad124[0x13E - 0x124];
+        /** 0x13E */ s16 unk13E;
+    } parts;
+} func_8019F834_arg0;
+
+// The task keeps a tint script pointer at 0x34 and an s16 at 0x38, inside EffectEntity's SVECTORs.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x34];
+    /** 0x34 */ EffectTintStep *unk34;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ u8 pad3A[0x40 - 0x3A];
+} func_801A2A88_task;
+
 extern func_800B2A84_List D_801CEC38;
+
+extern func_800B2A84_List D_801CEAC8;
+
+extern u8 D_801CE9F8[];
+
+extern u8 D_801CEAD8[];
+
+extern u8 D_801CDE38[];
+
+extern u8 D_801CE1D8[];
+
+extern u8 D_801D4438[];
+
+extern u8 D_801D03A8[];
+
+extern u8 D_801D3AB8[];
+
+extern u8 D_801CDF28[];
+
+extern u8 D_801D41A8[];
+
+extern u8 D_801CDD68[];
 
 typedef struct {
     /** 0x00 */ u16 unk0;
