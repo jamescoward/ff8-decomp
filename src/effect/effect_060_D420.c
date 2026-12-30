@@ -16,6 +16,10 @@
 #include "battle/bc_object11.h"
 #include "psxsdk/libetc.h"
 
+s32 func_801AEDE8(EffectEntity *entity);
+
+static void func_801AE490(EffectEntity *entity);
+
 void func_801AF3C4(EffectEntity *entity);
 
 // EFFECT_SCRATCH_MATRIX, reached with the PsyQ macro.
@@ -342,7 +346,16 @@ void func_801AE37C(BattleEffectSlot *arg0) {
     func_801AE344(arg0, D_801D86FC, D_801D86FE);
 }
 
-INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AE490);
+static void func_801AE490(EffectEntity *entity) {
+    SVECTOR delta;
+
+    effectZeroWords(D_801AF71C, sizeof(D_801AF71C_Struct));
+    D_801AF71C->unk8 = D_800EF2D0[entity->unk02D].pos;
+    D_801AF71C->unk0 = D_800EF2D0[entity->unk02C].pos;
+    delta.vx = D_801AF71C->unk8.vx - D_801AF71C->unk0.vx;
+    delta.vz = D_801AF71C->unk8.vz - D_801AF71C->unk0.vz;
+    D_801AF71C->unk4A = (ratan2(delta.vx, delta.vz) + 0x800) & 0xFFF;
+}
 
 void func_801AE5A8(EffectEntity *entity) {
     BattleTint *tint;
@@ -469,7 +482,12 @@ static void func_801AED0C(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AED44);
+void func_801AED44(EffectEntity *entity) {
+    if (D_801AF71C->unk46 >= 36) {
+        D_801AF71C->unk48 = 1;
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AED80);
 
@@ -488,7 +506,11 @@ void func_801AEEB4(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AEEBC);
 
-INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AEFAC);
+void func_801AEFAC(EffectEntity *entity) {
+    func_801AE490(entity);
+    effectSpawnTask(&D_801D8860, func_801AEDE8, 0x48, entity);
+    entity->pc++;
+}
 
 void func_801AF000(EffectEntity *entity) {
     if (D_801AF71C->unk48 == 1) {
