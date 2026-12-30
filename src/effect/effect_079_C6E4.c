@@ -2262,7 +2262,7 @@ static s32 func_801B2CD8(EffectEntity *entity) {
     return 0;
 }
 
-void func_801B2D98(void) {
+void func_801B2D98(s32 arg0) {
     D_801EA36C = VERSION_USA;
 }
 
@@ -2308,7 +2308,13 @@ static void func_801B2EF8(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B2F0C);
+void func_801B2F0C(EffectEntity *entity) {
+    if (entity->unk05E == 0) {
+        D_801EA36C = 0;
+        func_8009B5C4(0x191, D_801B4C8C, 0, func_801B2D98);
+        entity->pc++;
+    }
+}
 
 void func_801B2F70(EffectEntity *entity) {
     if (D_801EA36C == 1) {
