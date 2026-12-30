@@ -35,6 +35,13 @@ s32 func_801A06C8(D_801C3288_unk0 *arg0, s16 *arg1);
 
 void func_8019F9FC(void);
 
+extern SVECTOR D_801C3E10[];
+extern SVECTOR D_801C4010;
+extern VECTOR D_801C4020;
+
+void func_801A2FA4(EffectEntity *entity);
+void func_801A3020(EffectEntity *entity);
+
 static s32 func_801A05D0(D_801C3288_unk0 *arg0, s16 *arg1);
 
 #define FUNC_801A05D0_END 0x7FFF
@@ -81,6 +88,16 @@ typedef struct {
     /** 0x6C */ SVECTOR unk6C[4];
     /** 0x8C */ SVECTOR unk8C[4];
 } func_801A2438_arg0; /* 0xAC */
+
+// The task keeps vector arrays at 0x6C and 0xAC, where EffectEntity has separate fields.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x6C];
+    /** 0x6C */ SVECTOR unk6C[4];
+    /** 0x8C */ u8 pad8C[0xAC - 0x8C];
+    /** 0xAC */ SVECTOR unkAC[4];
+    /** 0xCC */ s16 unkCC[4];
+    /** 0xD4 */ s16 unkD4[4];
+} func_801A3080_arg0;
 
 typedef struct {
     /** 0x00 */ s16 **unk0;
@@ -2184,10 +2201,54 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A2FA4);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A3020);
 
-void func_801A3078(void) {
+void func_801A3078(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A3080);
+s32 func_801A3080(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A2FA4, func_801A3020, func_801A3078 };
+    MATRIX mtx;
+    SVECTOR sv;
+    SVECTOR *frame;
+    SVECTOR *next;
+    s32 i;
+
+    handlers[entity->pc](entity);
+    effectMatrixIdentity(&mtx);
+    effectMatrixRotY(&mtx, 0x800);
+    ScaleMatrix(&mtx, &D_801C4020);
+    mtx.t[0] = D_801C4010.vx;
+    mtx.t[1] = D_801C4010.vy;
+    mtx.t[2] = D_801C4010.vz + D_801A9128->unk8.vz - 0x2000;
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    // The casts are repeated because keeping the converted pointer in a local changes the register allocation.
+    for (i = 0; i < 4; i++) {
+        frame = &D_801C3E10[((func_801A3080_arg0 *)entity)->unkCC[i]];
+        next = &D_801C3E10[((func_801A3080_arg0 *)entity)->unkCC[i] + 1];
+        sv.vx = frame->vx + ((next->vx - frame->vx) * ((func_801A3080_arg0 *)entity)->unkD4[i]) / 16;
+        sv.vy = frame->vy + ((next->vy - frame->vy) * ((func_801A3080_arg0 *)entity)->unkD4[i]) / 16;
+        sv.vz = frame->vz + ((next->vz - frame->vz) * ((func_801A3080_arg0 *)entity)->unkD4[i]) / 16;
+        sv.vx += ((func_801A3080_arg0 *)entity)->unkAC[i].vx;
+        sv.vy += ((func_801A3080_arg0 *)entity)->unkAC[i].vy;
+        sv.vz += ((func_801A3080_arg0 *)entity)->unkAC[i].vz;
+        gte_ldv0(&sv);
+        gte_rt();
+        gte_stsv(&((func_801A3080_arg0 *)entity)->unk6C[i]);
+    }
+    for (i = 0; i < 4; i++) {
+        entity->pos = ((func_801A3080_arg0 *)entity)->unk6C[i];
+        func_801A5AD8(entity);
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A3324);
 
