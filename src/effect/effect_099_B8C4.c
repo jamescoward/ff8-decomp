@@ -1730,7 +1730,10 @@ static s32 func_801A15F4(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A1694);
+void func_801A1694(EffectEntity *entity) {
+    entity->pos.vx = 0xC00;
+    entity->pc++;
+}
 
 void func_801A16AC(EffectEntity *arg0) {
 
