@@ -343,7 +343,8 @@ typedef struct EffectEntity {
     /** 0xA4 */ u8 pad0A4[0xAC - 0xA4];
     /** 0xAC */ s16 unk0AC;
     /** 0xAE */ s16 unk0AE;
-    /** 0xB0 */ u8 pad0B0[0xB4 - 0xB0];
+    /** 0xB0 */ s16 unk0B0;
+    /** 0xB2 */ s16 unk0B2;
     /** 0xB4 */ s16 unk0B4;
     /** 0xB6 */ s16 unk0B6;
     /** 0xB8 */ u8 pad0B8[0xC4 - 0xB8];

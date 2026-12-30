@@ -211,9 +211,10 @@
   ],
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "for a person: blocked in round 1: needs shared header: EffectEntity needs a 16-bit placeholder field at offset 0xB0, split out of pad0B0[0xB4 - 0xB0] in include/effect.h, because the function reads entity->pc, stores 0x32 at 0xB0, increments and stores pc."
+   "for a person: blocked in round 1: needs shared header: EffectEntity needs a 16-bit placeholder field at offset 0xB0, split out of pad0B0[0xB4 - 0xB0] in include/effect.h, because the function reads entity->pc, stores 0x32 at 0xB0, increments and stores pc.",
+   "the field at 0xB0 of EffectEntity was added by hand afterwards, and it matches"
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-30"
  },
  "asm/ovl/effect_079/nonmatchings/effect_079_C6E4/func_801AFEB0": {
@@ -229,9 +230,10 @@
   ],
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "matches, but review needs a change outside its overlay: include/effect.h, in `EffectEntity` replace `/** 0xB0 */ u8 pad0B0[0xB4 - 0xB0];` with `/** 0xB0 */ s16 unk0B0;` and `/** 0xB2 */ u8 pad0B2[2];`. Review said: The logic is fine, but the struct view isn't: 1. `func_801AFCD4_task` is a second type over memory that already has one, `EffectEntity`, and the function uses both on the same pointer. Use `EffectEntity`'s member at 0xB0 as an `s16`, adding a placeholder field or union member there if it has none. Then drop the typedef, the `task` local and the cast. A view is only right if those bytes really are read as two different things, and nothing in the diff shows that. 2. If a view does turn out to be needed, it is named after the wrong function. `func_801AFCD4` is still `INCLUDE_ASM` and doesn't use the type; the only user is `func_801AFEB0`. Name it after that function (`func_801AFEB0_arg0`), and add a short comment saying what else those bytes are read as. VERDICT: reject"
+   "matches, but review needs a change outside its overlay: include/effect.h, in `EffectEntity` replace `/** 0xB0 */ u8 pad0B0[0xB4 - 0xB0];` with `/** 0xB0 */ s16 unk0B0;` and `/** 0xB2 */ u8 pad0B2[2];`. Review said: The logic is fine, but the struct view isn't: 1. `func_801AFCD4_task` is a second type over memory that already has one, `EffectEntity`, and the function uses both on the same pointer. Use `EffectEntity`'s member at 0xB0 as an `s16`, adding a placeholder field or union member there if it has none. Then drop the typedef, the `task` local and the cast. A view is only right if those bytes really are read as two different things, and nothing in the diff shows that. 2. If a view does turn out to be needed, it is named after the wrong function. `func_801AFCD4` is still `INCLUDE_ASM` and doesn't use the type; the only user is `func_801AFEB0`. Name it after that function (`func_801AFEB0_arg0`), and add a short comment saying what else those bytes are read as. VERDICT: reject",
+   "the field at 0xB0 of EffectEntity was added by hand afterwards, and it matches"
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-30"
  },
  "asm/ovl/effect_079/nonmatchings/effect_079_C6E4/func_801B03B4": {
@@ -247,9 +249,10 @@
   ],
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "for a person: blocked in round 1: needs shared header: `include/effect.h` `EffectEntity` has only padding at 0xB0 (`pad0B0`), but this function stores an s16 there. A function-named view matches byte-for-byte in `permuter/func_801B03B4/base.c`, but extending the shared struct is required for the real source change under the one-struct-per-memory rule."
+   "for a person: blocked in round 1: needs shared header: `include/effect.h` `EffectEntity` has only padding at 0xB0 (`pad0B0`), but this function stores an s16 there. A function-named view matches byte-for-byte in `permuter/func_801B03B4/base.c`, but extending the shared struct is required for the real source change under the one-struct-per-memory rule.",
+   "the field at 0xB0 of EffectEntity was added by hand afterwards, and it matches"
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-30"
  },
  "asm/ovl/effect_079/nonmatchings/effect_079_C6E4/func_801B0414": {
@@ -265,9 +268,10 @@
   ],
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "for a person: blocked in round 1: needs shared header: include/effect.h `EffectEntity` has only `pad0B0[0xB4 - 0xB0]` at offsets 0xB0 and 0xB2, but this function reads and writes both as 16-bit fields (`lhu`/`sh`). The C matches byte-for-byte using a function-named view in `permuter/func_801B0414/base.c`, but the real source change needs two placeholder fields split out of `pad0B0`."
+   "for a person: blocked in round 1: needs shared header: include/effect.h `EffectEntity` has only `pad0B0[0xB4 - 0xB0]` at offsets 0xB0 and 0xB2, but this function reads and writes both as 16-bit fields (`lhu`/`sh`). The C matches byte-for-byte using a function-named view in `permuter/func_801B0414/base.c`, but the real source change needs two placeholder fields split out of `pad0B0`.",
+   "the field at 0xB0 of EffectEntity was added by hand afterwards, and it matches"
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-30"
  },
  "asm/ovl/effect_079/nonmatchings/effect_079_C6E4/func_801B0498": {
@@ -283,9 +287,10 @@
   ],
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "matches, but review needs a change outside its overlay: include/effect.h, in `EffectEntity` replace `/** 0xB0 */ u8 pad0B0[0xB4 - 0xB0];` with `/** 0xB0 */ s16 unk0B0;` and `/** 0xB2 */ u8 pad0B2[2];` (other offsets and the size stay the same), then in src/effect/effect_079_C6E4.c remove the `func_801B0498_arg0` typedef, its comment, the `arg0` local and the cast, and use `entity->unk0B0`. Review said: The logic is simple and reads naturally, but the way it reaches 0xB0 breaks a Judgement rule. 1. `func_801B0498_arg0` is a function-named view over memory that already has a struct type, `EffectEntity`. The diff's own comment says `EffectEntity` only has padding at 0xB0, so these bytes aren't being read as two different things. Split that padding in `EffectEntity` and add `/** 0xB0 */ s16 unkB0;`, keeping every other offset and the struct's size unchanged. 2. Remove the `func_801B0498_arg0` typedef and its comment, which goes stale once the field exists. 3. Remove the `arg0` local and its `(func_801B0498_arg0 *)entity` cast. Use `entity->unkB0--;` and `if (entity->unkB0 <= 0)` instead. If `EffectEntity` is in a header the effect overlays share, the change needs the `EFFECTS=all` build. If the direct field breaks the match, say so in a comment on the view, because the current comment doesn't justify it. VERDICT: reject"
+   "matches, but review needs a change outside its overlay: include/effect.h, in `EffectEntity` replace `/** 0xB0 */ u8 pad0B0[0xB4 - 0xB0];` with `/** 0xB0 */ s16 unk0B0;` and `/** 0xB2 */ u8 pad0B2[2];` (other offsets and the size stay the same), then in src/effect/effect_079_C6E4.c remove the `func_801B0498_arg0` typedef, its comment, the `arg0` local and the cast, and use `entity->unk0B0`. Review said: The logic is simple and reads naturally, but the way it reaches 0xB0 breaks a Judgement rule. 1. `func_801B0498_arg0` is a function-named view over memory that already has a struct type, `EffectEntity`. The diff's own comment says `EffectEntity` only has padding at 0xB0, so these bytes aren't being read as two different things. Split that padding in `EffectEntity` and add `/** 0xB0 */ s16 unkB0;`, keeping every other offset and the struct's size unchanged. 2. Remove the `func_801B0498_arg0` typedef and its comment, which goes stale once the field exists. 3. Remove the `arg0` local and its `(func_801B0498_arg0 *)entity` cast. Use `entity->unkB0--;` and `if (entity->unkB0 <= 0)` instead. If `EffectEntity` is in a header the effect overlays share, the change needs the `EFFECTS=all` build. If the direct field breaks the match, say so in a comment on the view, because the current comment doesn't justify it. VERDICT: reject",
+   "the field at 0xB0 of EffectEntity was added by hand afterwards, and it matches"
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-30"
  },
  "asm/ovl/effect_079/nonmatchings/effect_079_C6E4/func_801B062C": {
