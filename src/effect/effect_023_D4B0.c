@@ -211,7 +211,21 @@ void func_801AD784(EffectEntity *entity) {
     effectPoseWalk(task->unk94, func_801AC6E8, (EffectDrawRequest *)&req);
 }
 
-INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801AD7E8);
+void func_801AD7E8(EffectEntity *entity, SVECTOR *arg1) {
+    func_801AD784_arg0 *arg0 = (func_801AD784_arg0 *)entity;
+    SVECTOR vec;
+    MATRIX mtx;
+
+    vec.vx = 0;
+    vec.vy = 0;
+    vec.vz = -0x200;
+    mtx = arg0->unk30;
+    ScaleMatrix(&mtx, &arg0->unk50);
+    ApplyMatrixSV(&mtx, &vec, &vec);
+    arg1->vx = D_801D8754->unk30.vx + vec.vx;
+    arg1->vy = D_801D8754->unk30.vy + vec.vy;
+    arg1->vz = D_801D8754->unk30.vz + vec.vz;
+}
 
 void func_801AD8CC(EffectEntity *entity) {
     func_801AD784_arg0 *arg0 = (func_801AD784_arg0 *)entity;

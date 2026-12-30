@@ -15,6 +15,7 @@
 #include "runtime.h"
 
 static FILE *disc;
+static char disc_file[1024]; /* its name */
 static uint32_t raw_size;   /* bytes per sector in the file: 2352 or 2048 */
 static uint32_t data_at;    /* offset of the user data in a sector: 24 for MODE2/2352, 16 for MODE1 */
 static uint32_t sectors;    /* in the image */
@@ -123,6 +124,7 @@ static int open_image(const char *path) {
         port_log("disc: can't open %s\n", path);
         return 0;
     }
+    snprintf(disc_file, sizeof disc_file, "%s", path);
     fseek(disc, 0, SEEK_END);
     size = ftell(disc);
     raw_size = size % 2352 == 0 ? 2352 : 2048;
@@ -212,9 +214,26 @@ uint64_t port_disc_waited(void) {
     return load.waited;
 }
 
+static int read_once(uint32_t lba, uint32_t count, unsigned char *out) {
+    return disc && fseek(disc, (long)lba * (long)raw_size, SEEK_SET) == 0 && fread(out, raw_size, count, disc) == count;
+}
+
+/* After a read that failed, such as when the console has slept: another try with the file opened anew. */
+static int read_anew(uint32_t lba, uint32_t count, unsigned char *out) {
+    FILE *f = fopen(disc_file, "rb");
+    port_log("disc: a read of %u sectors at %u failed; %s again\n", (unsigned int)count, (unsigned int)lba, f ? "opened" : "can't open it");
+    if (!f) {
+        return 0;
+    }
+    fclose(disc);
+    disc = f;
+    setvbuf(disc, NULL, _IONBF, 0);
+    return read_once(lba, count, out);
+}
+
 static uint32_t read_sectors(uint32_t lba, uint32_t count, unsigned char *out) {
     uint64_t start = plat_ticks();
-    if (fseek(disc, (long)lba * (long)raw_size, SEEK_SET) != 0 || fread(out, raw_size, count, disc) != count) {
+    if (!read_once(lba, count, out) && !read_anew(lba, count, out)) {
         count = 0;
     }
     start = plat_ticks() - start;
@@ -242,9 +261,14 @@ void port_disc_background(int speed) {
 }
 
 static void read_ahead(void *arg) {
-    while (!ahead.stop && ahead.filled < ahead.count) {
-        uint32_t left = ahead.count - ahead.filled;
-        uint32_t n = read_sectors(ahead.lba + ahead.filled, left < BLOCK ? left : BLOCK, ahead.data + ahead.filled * raw_size);
+    while (1) {
+        uint32_t left, n;
+        plat_rest_point(PORT_WORKER_DISC);
+        if (ahead.stop || ahead.filled >= ahead.count) {
+            break;
+        }
+        left = ahead.count - ahead.filled;
+        n = read_sectors(ahead.lba + ahead.filled, left < BLOCK ? left : BLOCK, ahead.data + ahead.filled * raw_size);
         if (n == 0) {
             ahead.failed = 1;
             break;
@@ -458,6 +482,15 @@ static int same_name(const unsigned char *rec, const char *name, size_t n) {
         }
     }
     return 1;
+}
+
+int port_disc_there(void) {
+    static unsigned char sector[2352];
+    if (!disc) {
+        return 0;
+    }
+    wait_worker();
+    return read_sectors(16, 1, sector) == 1 && port_memcmp(sector + data_at + 1, "CD001", 5) == 0;
 }
 
 static int has_file_system(void) {

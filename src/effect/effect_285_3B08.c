@@ -13,6 +13,10 @@
 
 extern s32 D_801AFFA0[];
 
+extern BattleSpriteAnim D_801A4D24;
+
+extern void *D_801AFF60;
+
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ SVECTOR unkC;
@@ -45,7 +49,14 @@ extern BattleEffectSlot *D_801AFF14;
 
 extern EffectAnimSet *D_801AFF10;
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ SVECTOR unkC;
+} func_801A4264_arg0;
+
 s32 func_801A49E8(func_801A49E8_arg0 *arg0);
+
+s32 func_801A4264(func_801A4264_arg0 *arg0);
 
 void func_801A3B40(s32 arg0);
 
@@ -178,7 +189,22 @@ void func_801A40C8(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_285/nonmatchings/effect_285_3B08", func_801A4100);
+void func_801A4100(s32 arg0) {
+    s32 i;
+    s32 j;
+
+    // The match needs both loops to count down through the arrays.
+    for (i = 3; i != -1; i--) {
+        D_800EF738[i].unk001_1 = arg0 & 1;
+    }
+    for (j = D_800EF2D0_COUNT - 1; j != -1; j--) {
+        if (arg0 != 0) {
+            D_800EF2D0[j].flags = (D_800EF2D0[j].flags & ~BATTLE_SLOT_FLAG_UNK04) | (D_801AFFA0[j] & BATTLE_SLOT_FLAG_UNK04);
+        } else {
+            D_800EF2D0[j].flags |= BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
 
 POLY_F4 *func_801A41A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
     arg4->x1 = arg4->x3 = 320;
@@ -193,7 +219,21 @@ POLY_F4 *func_801A41A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
     return arg4 + 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_285/nonmatchings/effect_285_3B08", func_801A4264);
+s32 func_801A4264(func_801A4264_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
+
+    func_800C96E4(&arg0->unkC, 2048, -512);
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    head = &D_801AFF60;
+    prim->anim = &D_801A4D24;
+    prim->frame = arg0->unkC.pad;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unkC.pad++;
+    return arg0->unkC.pad >= 7 ? 2 : 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_285/nonmatchings/effect_285_3B08", func_801A4308);
 
