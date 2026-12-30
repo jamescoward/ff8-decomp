@@ -182,6 +182,8 @@ extern s32 D_801A601C;
 
 extern s16 *D_801A6014;
 
+extern BattleSpriteAnim D_8019E000;
+
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
@@ -2057,7 +2059,12 @@ s32 func_8019BA84(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019BB3C);
+void func_8019BB3C(EffectEntity *entity) {
+    entity->unk04C = &D_8019E000;
+    entity->unk056 = 0;
+    entity->unk052 = 6;
+    entity->pc++;
+}
 
 void func_8019BB64(EffectEntity *entity) {
     if (effectStepCounter(entity) != 0) {
