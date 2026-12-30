@@ -414,6 +414,7 @@ void port_field_room(int room) {
     static int last = -1;
     if (room != last) {
         port_log("field: room %d\n", room);
+        port_exam_room(room);
         last = room;
     }
 }

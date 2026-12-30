@@ -321,7 +321,7 @@ static s32 port_field_exam(s32 walks, s32 no_room) {
     PortExam exam;
     s32 shows;
     port_exam_read(&exam);
-    shows = port_exam_field(g_curFieldId, getOpenDialogScale(0) != 0, walks, no_room, &exam);
+    shows = port_exam_field(g_curFieldId, getOpenDialogScale(0) != 0, no_room, &exam);
     if (shows != PORT_EXAM_NONE) {
         port_exam_show(&exam, shows == PORT_EXAM_NEW);
     }
@@ -340,7 +340,8 @@ static void port_field_map(void) {
     s32 again;
     const s32 walks = g_fieldContext.unk015 == 0 && g_fieldContext.userControlOff == 0;
     const s32 no_room = g_fieldContext.entityIndex[0] == 0xFF || g_curFieldId == PORT_MAP_TITLE_ROOM || func_800BE274() != 0;
-    if (port_field_exam(walks, no_room) || !port_field_shown(g_curFieldId, walks, no_room, &again)) {
+    if (port_field_exam(walks, no_room) ||
+        !port_field_shown(g_curFieldId, walks, no_room, port_exam_awaited(PORT_EXAM_WORD(256)), &again)) {
         return;
     }
     actor = &g_fieldActors[g_fieldContext.entityIndex[0]];

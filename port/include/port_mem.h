@@ -161,7 +161,7 @@ int port_touch_sides(int buttons);
 /* The same where they bring another member of the party or another Guardian Force, as a swipe then does too. */
 int port_touch_members(int buttons);
 /* A screen would do that on Square: its button shows, beside Back. Returns PADRleft (Square) once after a tap on it, else 0. */
-enum { PORT_SQUARE_NOTHING, PORT_SQUARE_REMOVE, PORT_SQUARE_INFO, PORT_SQUARE_REPORT, PORT_SQUARE_SETS };
+enum { PORT_SQUARE_NOTHING, PORT_SQUARE_REMOVE, PORT_SQUARE_INFO, PORT_SQUARE_REPORT, PORT_SQUARE_SETS, PORT_SQUARE_EXTRAS };
 int port_touch_square(int what);
 /* Whether Triangle comes from the Back button in this picture, for a screen that has another button for that. */
 int port_touch_went_back(void);
@@ -261,7 +261,7 @@ int port_smooth_shows(void);
  * the map is to be drawn, and sets again when that means all of it. The loop calls the second when it is over, with
  * whether another room follows, and the third to know if Menu was touched, which opens the menu as Circle does. The
  * place's name is in the game's letters. */
-int port_field_shown(int room, int walks, int no_room, int *again);
+int port_field_shown(int room, int walks, int no_room, int stays, int *again);
 void port_field_left(int room_follows);
 int port_touch_menu_button(void);
 extern int port_map_show_exits;
@@ -303,10 +303,14 @@ typedef struct {
 void port_exam_marks(const PortExam *exam, PortExamReport *report);
 /* Once for each picture of the field, with whether the room shows a message. NEW: the report is to be drawn. SHOWS: it is there, and no map. */
 enum { PORT_EXAM_NONE, PORT_EXAM_SHOWS, PORT_EXAM_NEW };
-int port_exam_field(int room, int result, int walks, int no_room, const PortExam *exam);
+int port_exam_field(int room, int result, int no_room, const PortExam *exam);
 /* Whether the exam is over for the game that is played, by how far its story is. When its values are no longer the exam's, exam
  * becomes what was kept of them. */
 int port_exam_past(PortExam *exam, int story);
+/* Whether the report is still to come, in the scenes before the result: a map shows all the time until then. */
+int port_exam_awaited(int story);
+/* The game goes to another room, where the report doesn't belong any more. */
+void port_exam_room(int room);
 /* In the main menu, the report takes the place of the menu's picture. */
 void port_report_open(const PortExam *exam);
 void port_report_close(void);
