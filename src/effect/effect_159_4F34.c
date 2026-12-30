@@ -117,7 +117,6 @@ static void func_801A58DC(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2,
 #define D_801D6DCC_COUNT 7
 #define D_801D6E5C_COUNT 8
 #define D_801D5ECC_COUNT 12
-#define D_801A62BC_UNK_SIZE 0xC000
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;

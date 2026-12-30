@@ -157,8 +157,6 @@ static void func_801AA358(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2,
 #define D_801DEFD8_COUNT 7
 #define D_801DF0E8_COUNT 32
 #define D_801DF068_COUNT 8
-#define D_801D6BE8_COUNT 40
-#define D_801D6F08_COUNT 30
 #define D_801E0328_COUNT 100
 
 typedef struct {
@@ -223,25 +221,6 @@ typedef struct {
     /** 0x04 */ SVECTOR unk4;
     /** 0x0C */ SVECTOR unkC;
 } D_801DEFD8_entry;
-
-typedef struct {
-    /** 0x00 */ func_800B2A84_Node node;
-    /** 0x0C */ s16 unkC;
-    /** 0x0E */ s16 unkE;
-    /** 0x10 */ SVECTOR unk10;
-    /** 0x18 */ s16 unk18;
-    /** 0x1A */ s16 unk1A;
-    /** 0x1C */ s16 unk1C;
-    /** 0x1E */ u8 pad1E[0x20 - 0x1E];
-    /** 0x20 */ s16 unk20;
-} func_801A67B0_arg0;
-
-typedef struct {
-    /** 0x00 */ s16 unk0;
-    /** 0x02 */ s16 unk2;
-    /** 0x04 */ SVECTOR unk4;
-    /** 0x0C */ SVECTOR unkC;
-} D_801D68C8_entry;
 
 extern u8 D_801A04DC[];
 extern u8 D_801AD2E8[D_801AD2E8_COUNT][D_801AD2E8_SIZE];
@@ -1100,7 +1079,7 @@ static s32 func_801AC844(D_801DEFB8_Node *arg0) {
     VECTOR dir;
     u32 colour; // a CVECTOR
     D_801DEFB8_Node *task;
-    func_801A67B0_arg0 *other;
+    func_801A9990_arg0 *other;
     s32 i;
     s32 j;
     s32 value;
