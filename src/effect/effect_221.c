@@ -2953,14 +2953,14 @@ void func_801A4198(void) {
     if (bits & 0x8000) {
         // The match needs the three loops to count down.
         for (; count > 0; count--) {
-            slot = D_801C5FB4->unk60[index];
+            slot = PSX_NULLABLE(D_801C5FB4->unk60[index]);
             slot->flags = D_801C5FB4->unk4E[index];
             index++;
         }
     }
     if (bits == 0) {
         for (; count > 0; count--) {
-            D_801C5FB4->unk60[index]->flags |= BATTLE_SLOT_FLAG_UNK04 | BATTLE_SLOT_FLAG_UNK08;
+            PSX_NULLABLE(D_801C5FB4->unk60[index])->flags |= BATTLE_SLOT_FLAG_UNK04 | BATTLE_SLOT_FLAG_UNK08;
             index++;
         }
     }
@@ -2970,7 +2970,7 @@ void func_801A4198(void) {
         value |= (u8)D_801C5FC0->unk94.vz << 16;
         value |= 0x2000000;
         for (; count > 0; count--) {
-            slot = D_801C5FB4->unk60[index];
+            slot = PSX_NULLABLE(D_801C5FB4->unk60[index]);
             slot->flags = D_801C5FB4->unk4E[index] | BATTLE_SLOT_FLAG_UNK800;
             // The match needs this store made through a pointer.
             dst = (s32 *)&slot->unk028.word;
