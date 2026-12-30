@@ -1039,8 +1039,11 @@ static void func_801A9894(EffectEntity *entity) {
 }
 
 static void func_801A98EC(EffectEntity *entity) {
-    D_800F02C0.unk2 = D_801AB384[entity->unk024 & 0xF];
-    if (entity->unk024 >= 96) {
+    // The match needs the frame read through a pointer.
+    s16 *frame = &entity->unk024;
+
+    D_800F02C2 = D_801AB384[*frame & 0xF];
+    if (*frame >= 96) {
         entity->flags |= EFFECT_FLAG_STOP;
         entity->pc++;
     }
