@@ -712,6 +712,11 @@ typedef struct {
     /** 0x04 */ func_801A48B0_triangle unk4[0];
 } func_801A48B0_arg0;
 
+#define D_801B3324_COUNT 60
+#define D_801B3414_COUNT 20
+extern void (*D_801B3324[D_801B3324_COUNT])(void);
+extern u8 D_801B3414[D_801B3414_COUNT];
+
 extern s32 D_801B3280[D_801B3280_COUNT];
 extern D_801B32AC_Struct D_801B32AC;
 extern u8 D_801B3434[D_801B3434_COUNT];

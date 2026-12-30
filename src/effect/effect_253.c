@@ -5645,7 +5645,55 @@ void func_801AA0A4(void) {
 void func_801AA0AC(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801AA0B4(void) {
+    s16 *script = D_801D419C;
+    D_801D418C_Struct *value = D_801D4180->unk0.unk10;
+    s32 mask = script[1];
+
+    switch (D_801D4180->unk4A >> 12) {
+    case 0:
+        value->unk2 |= mask;
+        script += 2;
+        break;
+    case 1:
+        value->unk2 &= ~mask;
+        script += 2;
+        break;
+    case 2:
+        if (value->unk2 & mask) {
+            script = GET_OFFSET(s16, script, script[2]);
+        } else {
+            script += 3;
+        }
+        break;
+    case 3:
+        if (value->unk2 & mask) {
+            script += 3;
+        } else {
+            script = GET_OFFSET(s16, script, script[2]);
+        }
+        break;
+    case 4:
+        if (value->unk2 & mask) {
+            D_801D4180->unk3E = D_801D4198->unkC8;
+        } else {
+            script += 2;
+        }
+        break;
+    case 5:
+        if (value->unk2 & mask) {
+            script += 2;
+        } else {
+            D_801D4180->unk3E = D_801D4198->unkC8;
+        }
+        break;
+    }
+    D_801D419C = script;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_253/nonmatchings/effect_253", func_801AA0B4);
+#endif
 
 static void func_801AA1C4(void) {
     s32 value = D_801D4198->unk4A; // the match needs one local for the flags and, below, for the script offset
