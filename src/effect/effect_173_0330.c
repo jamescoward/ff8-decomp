@@ -1083,7 +1083,7 @@ static s32 func_801A28B8(D_801E8FBC_Node *arg0) {
     prim = func_800B3698(sizeof(BattleSpritePrim));
     active = 0;
     prim->anim = &D_801E4738;
-    prim->flags = 4;
+    prim->flags = BATTLE_SPRITE_FLAG_COLOUR;
     for (i = 0; i < D_801E904C_COUNT; i++) {
         if (D_801E904C[i].unk0 & D_801E904C_UNK0_FLAG_2) {
             prim->frame = D_801E904C[i].unk4;
@@ -1206,7 +1206,7 @@ static s32 func_801A3040(D_801E8FBC_Node *arg0) {
     work = func_800B3698(sizeof(func_801A3040_work));
     active = 0;
     prim->anim = &D_801E48E4;
-    prim->flags = 8;
+    prim->flags = BATTLE_SPRITE_FLAG_UV_INSET;
     work->unk58.vx = -ONE;
     work->unk58.vy = 0;
     work->unk58.vz = 0;
