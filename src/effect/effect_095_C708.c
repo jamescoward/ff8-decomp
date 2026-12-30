@@ -2284,7 +2284,12 @@ static s32 func_801A3C40(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A3CEC);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A3D5C);
+void func_801A3D5C(EffectEntity *entity) {
+    if (func_80190350(3) != 0 || effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+}
 
 void func_801A3DB8(void) {
 }
