@@ -34,7 +34,7 @@ exit 18
 mode world
 wait 100
 travel -27038 -65402 foot
-board -27667 -65709
+board garden
 # The ship lies in a bay behind a strait that is hardly wider than the Garden can turn.
 travel -24700 -57500 garden
 drive -24700 -52500 3000

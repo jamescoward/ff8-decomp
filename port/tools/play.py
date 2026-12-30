@@ -89,7 +89,8 @@ The lines:
     go X Y [N]          on the world map, walk there, for up to N vblanks (default 20000), and win the battles on the
                         way
     drive X Y [N]       the same in a car
-    board X Y           walk up to the Garden, the Ragnarok or a car that stands there, and get in
+    board garden        walk up to the Garden, wherever it stands, and get in
+    board X Y           walk up to the Ragnarok or a car that stands there, and get in
     fly X Y             the same in the Ragnarok, to within 150 of the place. Cross lands it there or enters the town below, and
                         at the Lunatic Pandora the game goes on by itself
     travel X Y [WITH]   on the world map, go there on foot, or WITH car or garden, by a way that the map's triangles allow. It
@@ -207,6 +208,7 @@ SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
 LOCK_DIGIT, LOCK_PRESSED, LOCK_CODES, LOCK_DOWN = 1033, 1036, 1038, 1041  # those of the locks in fields 902 and 903
 BATTLE_FLAGS, BATTLE_RESULT, GAME_OVER = 2, 7, 1  # in g_battleConfig (include/battle.h)
 WORLD_VEHICLE, GARDEN = 0x800C4D38, 0x30  # what the party goes in: 0x30 to 0x32 the Garden, a chocobo and the Ragnarok, 0x20 to 0x28 a car
+WORLD_SLOTS, WORLD_SLOT_SIZE, WORLD_SLOT_COUNT, GARDEN_MODEL = 0x800DBFB8, 40, 8, 0x40  # D_800DBFB8, SlotEntry, its marker
 WORLD_PLACE = 0x800C9748  # D_800C9748, x, height and y (include/world/we_object1.h)
 GATEWAYS, GATEWAY_SIZE, GATEWAY_COUNT, UNUSED = 0x64, 0x20, 12, (0x7FFF, 0xFFFF)
 
@@ -1311,13 +1313,16 @@ class Game:
 
     def drive(self, x, y, vblanks):
         """Drive on the world map until within 300 of the place, or into a field."""
-        end, still = self.vblank + vblanks, 0
+        end, still, off = self.vblank + vblanks, 0, 0
         steer = "square"
         while self.vblank < end:
             u, v = self.world_place()
             x, y = u + (x - u + 131072) % 262144 - 131072, v + (y - v + 98304) % 196608 - 98304  # over the map's edge
             if math.dist((x, y), (u, v)) < 300:
                 self.hold(0, 60)
+                return
+            if abs(off) > 20 and math.dist((x, y), (u, v)) < 3500 and self.read(WORLD_VEHICLE, "I")[0] == GARDEN:
+                self.fly(x, y, end - self.vblank, 300)  # or it goes round the place for ever
                 return
             self.hold(buttons(steer), 6)
             if self.mode() != MODES["world"]:
@@ -1335,9 +1340,6 @@ class Game:
             off = math.degrees(math.atan2(y - b, x - a) - math.atan2(b - v, a - u))
             off = (off + 180) % 360 - 180
             steer = "square" if abs(off) < 12 else "square+left" if off > 0 else "square+right"
-            if abs(off) > 20 and math.dist((x, y), (a, b)) < 3500 and self.read(WORLD_VEHICLE, "I")[0] == GARDEN:
-                self.hold(BUTTONS["left" if off > 0 else "right"], 8)  # on the spot, or it goes round the place for ever
-                steer = "square"
         raise Stop("still at %d %d" % self.world_place())
 
     def board(self, x, y):
@@ -1357,14 +1359,14 @@ class Game:
             self.hold(BUTTONS[("left", "up", "right", "down")[tries % 4]], 30)
         raise Stop("no way into it from %d %d" % self.world_place())
 
-    def fly(self, x, y, vblanks):
-        """Fly the Ragnarok until within 150 of the place, which is half as wide as Esthar's landing pad."""
+    def fly(self, x, y, vblanks, near=150):
+        """Fly the Ragnarok, or steer the Garden, until so near to the place. Esthar's landing pad is twice 150 wide."""
         end = self.vblank + vblanks
         while self.vblank < end:
             u, v = self.world_place()
             x, y = u + (x - u + 131072) % 262144 - 131072, v + (y - v + 98304) % 196608 - 98304  # over the map's edge
             left = math.dist((x, y), (u, v))
-            if left < 150:
+            if left < near:
                 return
             self.hold(BUTTONS["square"], 6 if left > 3000 else 2)
             if left < 3000:
@@ -2133,7 +2135,16 @@ def do(game, line):
     elif name == "drive":
         game.drive(n[0], n[1], n[2] if len(n) > 2 else 6000)
     elif name == "board":
-        game.board(n[0], n[1])
+        if words[0] == "garden":
+            for i in range(WORLD_SLOT_COUNT):
+                x, _, y, _, model = game.read(WORLD_SLOTS + i * WORLD_SLOT_SIZE, "4iB")
+                if model == GARDEN_MODEL:
+                    break
+            else:
+                raise Stop("the Garden isn't on the map")
+            game.board(x, y)
+        else:
+            game.board(n[0], n[1])
     elif name == "fly":
         game.fly(n[0], n[1], n[2] if len(n) > 2 else 6000)
     elif name == "travel":
