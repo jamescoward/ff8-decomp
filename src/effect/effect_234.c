@@ -115,6 +115,15 @@ typedef struct {
 } func_801A6944_view;
 
 /**
+ * func_801A22E8 keeps four vectors in a row from 0xD0. The first two cover the memory where D_801C665C_Struct has the
+ * matrix unkD0, and the last two that of unkF0.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad0[0xD0];
+    /** 0xD0 */ VECTOR unkD0[4];
+} func_801A22E8_view;
+
+/**
  * func_801A247C keeps three vectors in a row from 0xD0, the last one in unkF0. The first two cover the memory
  * where D_801C665C_Struct has the matrix unkD0.
  */
@@ -1760,7 +1769,34 @@ MATRIX *func_801A21F8(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX 
     return &D_801C665C->unkD0.mtx;
 }
 
-INCLUDE_ASM("asm/ovl/effect_234/nonmatchings/effect_234", func_801A22E8);
+void func_801A22E8(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2) {
+    VECTOR *axis; // the original never sets it, and nothing calls this function
+    VECTOR *axes = ((func_801A22E8_view *)D_801C665C)->unkD0;
+
+    axes[3].vx = arg1->vx - arg0->vx;
+    axes[3].vy = arg1->vy - arg0->vy;
+    axes[3].vz = arg1->vz - arg0->vz;
+    SquareRoot0(VectorNormal(&axes[3], &axes[3]));
+    axis[1].vz = -axes[3].vx;
+    axis[1].vy = 0;
+    axis[1].vx = axes[3].vz;
+    VectorNormal(&axes[1], &axes[1]);
+    OuterProduct12(&axes[3], &axes[1], &axes[2]);
+    VectorNormal(&axes[2], &axes[2]);
+    arg2->m[0][0] = axes[1].vx;
+    arg2->m[0][1] = axes[1].vy;
+    arg2->m[0][2] = axes[1].vz;
+    arg2->m[1][0] = axes[2].vx;
+    arg2->m[1][1] = axes[2].vy;
+    arg2->m[1][2] = axes[2].vz;
+    arg2->m[2][0] = axes[3].vx;
+    arg2->m[2][1] = axes[3].vy;
+    arg2->m[2][2] = axes[3].vz;
+    axes[0].vx = -arg0->vx;
+    axes[0].vy = -arg0->vy;
+    axes[0].vz = -arg0->vz;
+    ApplyMatrixLV(arg2, &axes[0], (VECTOR *)arg2->t);
+}
 
 s32 func_801A247C(VECTOR *arg0, MATRIX *arg1) {
     s32 ret;
@@ -2112,7 +2148,7 @@ void func_801A3438(void) {
 }
 
 void func_801A3460(void) {
-    D_801C6678_Struct *src = func_801A11DC(*D_801C6678->unkA0);
+    D_801C6678_Struct *src = func_801A11DC(*PSX_NULLABLE(D_801C6678->unkA0));
     D_801C6678_Struct *dst = D_801C6678;
 
     dst->unk94.vx = src->unk94.vx;
@@ -2121,7 +2157,7 @@ void func_801A3460(void) {
 }
 
 void func_801A34C4(void) {
-    D_801C6678_Struct *src = func_801A11DC(*D_801C6678->unkA0);
+    D_801C6678_Struct *src = func_801A11DC(*PSX_NULLABLE(D_801C6678->unkA0));
     D_801C6678_Struct *dst = D_801C6678;
     s32 val5E = dst->unk50[3].half.unk2;
     s32 val62 = dst->unk50[4].half.unk2;
@@ -2188,7 +2224,7 @@ void func_801A3760(void) {
 }
 
 void func_801A3768(void) {
-    s16 *args = D_801C6678->unkA0;
+    s16 *args = PSX_NULLABLE(D_801C6678->unkA0);
     D_801C6678_Struct *from = func_801A11DC(args[0]);
     D_801C6678_Struct *to = func_801A11DC(args[1]);
     D_801C6678_Struct *dst;
@@ -2218,7 +2254,7 @@ void func_801A3874(void) {
 void func_801A387C(void) {
     D_801C6678_Struct *temp = D_801C6678;
     EffectSkeleton *skeleton = D_801C666C->unk60[temp->unk18.bytes[3]]->unk060.mesh->skeleton;
-    s32 flags = *temp->unkA0;
+    s32 flags = *PSX_NULLABLE(temp->unkA0);
     s32 scale = skeleton->unk002;
     s32 value;
 

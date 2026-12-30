@@ -142,6 +142,8 @@ extern EffectPoseModel D_801A64F4;
 extern s32 D_801A639C[];
 extern u8 D_801A4C60[];
 extern s16 *D_801A6F84;
+extern BattleSpriteAnim D_801A6040;
+extern u8 D_801A6D20[];
 
 extern BattleSpriteAnim D_801A61A0;
 extern u8 D_801A6BE4[];
@@ -258,7 +260,41 @@ void *func_801A2E38(BattleSpritePrim *arg0, u32 *arg1, s32 arg2, void *arg3) {
     return p;
 }
 
+#ifdef NON_MATCHING
+void func_801A3258(BattleSpritePrim *arg0, func_801A3258_arg1 *arg1) {
+    BattleSpriteAnim *anim;
+    s32 *sprites;
+    s32 left;
+    u16 *offsets;
+    SVECTOR pos;
+
+    pos.vx = arg1->unk0;
+    pos.vy = 0;
+    pos.vz = arg1->unk2;
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_ldv0(&pos);
+    gte_rt();
+    gte_stlvnl(arg0->mtx.t);
+    arg0->mtx.m[0][0] = arg0->mtx.m[1][1] = arg0->mtx.m[2][2] = ONE;
+    anim = &D_801A6040;
+    arg0->anim = anim;
+    left = arg1->unk6 + 1;
+    offsets = anim->offsets;
+    sprites = (s32 *)((u8 *)anim + offsets[anim->frameCount - left]);
+    arg0->sprites = (BattleSprite *)sprites;
+    arg0->spriteCount = *sprites;
+    arg0->sprites = (BattleSprite *)(sprites + 1);
+    D_801A6F68 = func_801A2E38(arg0, D_800FA5E8->ot, 2, D_801A6F68);
+    arg1->unk6--;
+    if (arg1->unk6 == 0) {
+        D_801A6F80->unk0.unk4AC[arg1->unk4] = 0xFF;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_301/nonmatchings/effect_301_2E38", func_801A3258);
+#endif
+
 
 void func_801A33A0(func_801A4660_arg0 *arg0) {
     BattleSpritePrim *work;
@@ -614,7 +650,52 @@ void func_801A455C(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_301/nonmatchings/effect_301_2E38", func_801A4660);
+s32 func_801A4660(func_801A4660_arg0 *arg0) {
+    func_801A21E4_arg2 request;
+    SVECTOR unused; // never used, but the match needs its stack space
+    u32 time;
+
+    arg0->unkC++;
+    if (arg0->unkC >= 142) {
+        D_801A6F10->flags &= ~(BATTLE_SLOT_FLAG_UNK04 | BATTLE_SLOT_FLAG_UNK08);
+        return 2;
+    }
+    D_801A6F10->flags &= ~BATTLE_SLOT_FLAG_UNK08;
+    time = arg0->unkC;
+    if (time < 122) {
+        request.unk0 = arg0->unk14;
+        request.unk8 = 0x100;
+        request.unkC = (SVECTOR *)D_801A6F80->unk1494;
+        effectPoseWalk(arg0->unk1C, func_801A21E4, (EffectDrawRequest *)&request);
+        D_801A6F10->flags |= BATTLE_SLOT_FLAG_UNK04;
+        func_801A4094(D_801A6F10, time, 64, (func_801A3E90_vertex *)D_801A6F80->unk1494);
+        if (time < 102) {
+            func_801A440C();
+            func_801A455C();
+        }
+    } else {
+        D_801A6F10->flags &= ~(BATTLE_SLOT_FLAG_UNK04 | BATTLE_SLOT_FLAG_UNK08);
+    }
+    time = arg0->unkC - 122;
+    if (time < 21) {
+        gte_lddp(ONE - rsin(((s32)(20 - time) << 10) / 20));
+        gte_ldcv(&arg0->unkE10);
+        gte_gpf1();
+        gte_stcv(&D_801A6F10->unk02C);
+        D_801A6F10->unk02C.cv.cd = 0x32;
+        if (time == 20) {
+            D_801A6F10->unk02C.cv = arg0->unkE10;
+        }
+    }
+    func_801A33A0(arg0);
+    if (arg0->unkC == 1) {
+        func_800C4764(D_801A6D20, 0, 0x80);
+    } else if (arg0->unkC == 138) {
+        stopVibration(arg0->unk10);
+    }
+    return 0;
+}
+
 
 s32 func_801A48B4(func_801A48B4_arg0 *arg0) {
     func_801A4660_arg0 *task;

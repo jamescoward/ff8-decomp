@@ -643,6 +643,11 @@ typedef struct {
 #define D_801B564C_COUNT 2
 #define D_801B570C_COUNT 2
 #define D_801B584C_COUNT 16
+#define D_801A1C90_COUNT 60
+#define D_801A1D80_COUNT 20
+extern void (*D_801A1C90[D_801A1C90_COUNT])(void);
+extern u8 D_801A1D80[D_801A1D80_COUNT];
+
 extern u8 D_801A0000[];
 extern s32 D_801A1BEC[D_801A1BEC_COUNT];
 extern D_801A1C18_Struct D_801A1C18;

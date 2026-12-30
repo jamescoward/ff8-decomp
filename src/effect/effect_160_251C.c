@@ -1,5 +1,7 @@
 #include "common.h"
 #include "effect.h"
+#include "battle/bc_object9.h"
+#include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object16.h"
 #include "psxsdk/libc.h"
@@ -104,6 +106,12 @@ typedef struct {
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
 } func_801A46D8_arg0;
+
+extern u8 D_801A0008[];
+
+extern EffectMesh D_801A0388;
+
+extern func_800B3B54_arg2 D_801A0DF0;
 
 s32 func_801A46D8(func_801A46D8_arg0 *arg0);
 
@@ -797,7 +805,102 @@ static s32 func_801A44C0(func_801A2BB0_arg0 *arg0) {
     return (arg0->unkC >= 12) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_160/nonmatchings/effect_160_251C", func_801A46D8);
+s32 func_801A46D8(func_801A46D8_arg0 *arg0) {
+    MATRIX unused; // never used, but the stack frame only matches the original with it
+    u32 colour;
+    func_801A4FE8_arg0 *root;
+    func_801A2BB0_arg0 *spawned;
+    func_801A2BB0_arg0 *hit;
+    s32 i;
+    s32 level;
+
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        arg0->unkE = D_800EF2D0[D_801D0C20].flags & BATTLE_SLOT_FLAG_UNK800;
+        D_800EF2D0[D_801D0C20].flags |= BATTLE_SLOT_FLAG_UNK800;
+    }
+    if (arg0->unkC == 1) {
+        func_800B3B54(&D_800EF2D0[D_801D0C20], &D_801A0388, &D_801A0DF0);
+        i = 1;
+        if (D_801D1A74 != 0) {
+            i = 2;
+        }
+        func_800C2AB0(&D_800EF2D0[D_801D0C20], i);
+    }
+    if (arg0->unkC == 2) {
+        D_801D1A70 = 0;
+        for (i = 1; i <= D_800E3F48[0] + 1; i++) {
+            D_801D1A70 += D_800E3F48[i];
+        }
+    }
+    if (arg0->unkC == 2) {
+        hit = func_800B2A84(&D_801D1A58, func_801A3168);
+        hit->unkC = 0;
+        for (i = 0; i < D_801D1A78_COUNT; i++) {
+            D_801D1A78[i].unk0 = 0;
+        }
+        spawned = func_800B2A84(&D_801D1A58, func_801A383C);
+        spawned->unkC = 0;
+        spawned->unkE = rand() % 24;
+        root = func_800B2A84(&D_801D1A58, func_801A3E38);
+        root->unkC = 0;
+    }
+    if (D_801D1A74 != 0 && arg0->unkC == D_801D1A70) {
+        hit = func_800B2A84((func_800B2A84_List *)D_800FB408, func_801A28B0);
+        hit->unkC = 0;
+        hit->unk1A = D_801D0C20;
+    }
+    if (arg0->unkC == 45) {
+        spawned = func_800B2A84(&D_801D1A58, func_801A44C0);
+        spawned->unkC = 0;
+        spawned->unk10.vx = D_801D2648.vx;
+        spawned->unk10.vy = 0;
+        spawned->unk10.vz = D_801D2648.vz;
+        spawned->unk18 = D_800EF2D0[D_801D0C20].facing;
+        spawned->unk20 = ONE;
+        spawned->unk22 = ONE / 5;
+    }
+    level = arg0->unkC;
+    if (level < 17) {
+        func_800C6DB4(level << 7, 0);
+    } else if (level >= D_801D1A70 - 8 && level >= 5 && D_801D1A74 == 0) {
+        func_800C6DB4(0x800 - ((level - (D_801D1A70 - 8)) << 8), 0);
+    }
+    level = arg0->unkC;
+    if (level < 9) {
+        gte_SetFarColor(240, 96, 64);
+        level <<= 9;
+        colour = *(u32 *)&D_800E3D10; // the four colour bytes are read as a word
+        gte_ldrgb(&colour);
+        gte_lddp(level);
+        gte_dpcs();
+        gte_strgb(&D_800EF2D0[D_801D0C20].unk028.cv);
+    } else if (level >= D_801D1A70 - 8 && level >= 5) {
+        gte_SetFarColor(240, 96, 64);
+        level = ONE - ((level - (D_801D1A70 - 8)) << 9);
+        colour = *(u32 *)&D_800E3D10;
+        gte_ldrgb(&colour);
+        gte_lddp(level);
+        gte_dpcs();
+        gte_strgb(&D_800EF2D0[D_801D0C20].unk028.cv);
+    }
+    if (arg0->unkC == 1) {
+        func_800C4764(D_801A0008, 0x8000, 128);
+    }
+    arg0->unkC++;
+    if (arg0->unkC <= D_801D1A70) {
+        return 0;
+    }
+    if (D_801D1A74 == 0) {
+        func_800C6DB4(0, 0);
+    }
+    D_800EF2D0[D_801D0C20].unk028.cv = D_800E3D10;
+    D_800EF2D0[D_801D0C20].flags &= ~BATTLE_SLOT_FLAG_UNK800;
+    D_800EF2D0[D_801D0C20].flags |= arg0->unkE;
+    return 2;
+}
 
 static void func_801A4C64(void) {
     BattleSpritePrim *prim;

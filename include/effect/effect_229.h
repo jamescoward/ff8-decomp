@@ -608,6 +608,11 @@ typedef struct {
     /** 0x03 */ u8 unk3;
 } D_801B019C_Struct;
 
+#define D_801AFE74_COUNT 60
+#define D_801AFF64_COUNT 20
+extern void (*D_801AFE74[D_801AFE74_COUNT])(void);
+extern u8 D_801AFF64[D_801AFF64_COUNT];
+
 #define D_801AFDD0_COUNT 8
 #define D_801AFE2C_COUNT 12
 #define D_801AFF78_COUNT 11
