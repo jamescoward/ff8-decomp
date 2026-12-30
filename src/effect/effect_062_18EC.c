@@ -92,6 +92,16 @@ void func_801A1A68(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
 
 void func_801A1BDC(s16 arg0, s16 arg1);
 
+// EffectEntity has a BattleSpriteAnim pointer at 0x4C, while this script uses 0x4C as a halfword.
+typedef struct {
+    /** 0x00 */ u8 pad000[0x24];
+    /** 0x24 */ s16 unk024;
+    /** 0x26 */ u8 pad026[0x29 - 0x26];
+    /** 0x29 */ u8 pc;
+    /** 0x2A */ u8 pad02A[0x4C - 0x2A];
+    /** 0x4C */ s16 unk04C;
+} func_801A2230_arg0;
+
 INCLUDE_ASM("asm/ovl/effect_062/nonmatchings/effect_062_18EC", func_801A18EC);
 
 void func_801A1A68(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
@@ -205,7 +215,14 @@ INCLUDE_ASM("asm/ovl/effect_062/nonmatchings/effect_062_18EC", func_801A2108);
 
 INCLUDE_ASM("asm/ovl/effect_062/nonmatchings/effect_062_18EC", func_801A215C);
 
-INCLUDE_ASM("asm/ovl/effect_062/nonmatchings/effect_062_18EC", func_801A2230);
+void func_801A2230(EffectEntity *arg0) {
+    func_801A2230_arg0 *view = (func_801A2230_arg0 *)arg0;
+
+    if (view->unk024 >= 84) {
+        view->unk04C = 0x1000;
+        view->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_062/nonmatchings/effect_062_18EC", func_801A225C);
 
