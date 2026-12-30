@@ -4,6 +4,6 @@
 #include "common.h"
 #include "effect/lib/particle.h"
 
-void effectParticleAgeHold(EffectParticle *particle, EffectPoseStep *step);
+void effectBuildMeshPacket(EffectParticle *particle, EffectPoseStep *step);
 
 #endif /* EFFECT_EFFECT_078_44FC_H */

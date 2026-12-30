@@ -346,7 +346,7 @@ build/port/3ds/gen/linkinfo.json build/port/3ds/psxrel.bin build/port/3ds/relocs
 `bu10/`), the autosaves are in `autosave/` ("Autosaves", below), and the program writes `ff8.log` at each start. Sound needs the DSP's firmware in
 `sdmc:/3ds/dspfirm.cdc`, which the DSP1 homebrew dumps from the console; without it the game runs silent.
 With a `tests` folder of fixtures there, and none of the files below, a menu on the bottom screen asks what to
-start, and each start's log goes to `logs/` instead. The Circle Pad counts as the d-pad.
+start, and each start's log goes to `logs/` instead.
 A fixture copied there as `scenario.txt` starts the program in it, as `--scenario` does on the host,
 and a `run.txt` with `--pad`, `--frame`, `--frames`, `--wav` and `--continue-missing`, one on each line,
 does what they do there (`port/runtime/script.c`).
@@ -361,8 +361,21 @@ The buttons, from the table in `ctr_set_buttons` (`port/runtime/3ds/ctr.c`), whi
 | Y | Square | challenge to cards |
 | L, R, ZL, ZR | L1, R1, L2, R2 | |
 
-START, SELECT and the d-pad are the same, and the Circle Pad counts as the d-pad. `--pad`, `run.txt`, fixtures and
+START, SELECT and the d-pad are the same. `--pad`, `run.txt`, fixtures and
 routes name the PS1's buttons and go round the table. The game still draws the PS1's symbols.
+
+**The Circle Pad** is the left stick of a DualShock (`port/runtime/stick.c`), as the PS1 game has it: it walks in any direction in fields, on the world map and in
+vehicles, slowly when it is pushed a little and running from about three quarters on. It has no switch, since that is the original. In windows, menus, battles, cards and small games
+it goes on being the d-pad too: the original takes the stick for the d-pad in most of these, but some of a battle's code looks at the buttons alone. The Config menu has the
+game's "ANALOG input" now, which it greys out for a pad without sticks. "Vibration function" stays grey, as the 3DS has no motors. The C-stick does nothing.
+
+A scripted run has a digital pad as before, so that recorded routes play the same. A fixture can ask for a stick with `stick=` (`port/runtime/scenario.c`), and
+these two walk and run at odd angles, in a field and on the world map. After 200 frames the player stands on exactly the same spot as on the PS1 and looks the same way:
+
+```
+python3 port/tools/ram_compare.py --disc DISC.cue --frame 200 --player port/scenarios/stick.txt
+python3 port/tools/ram_compare.py --disc DISC.cue --frame 200 --player port/scenarios/stick_world.txt
+```
 
 In Azahar 2127.1 the program boots to the title menu as the host does (`field_init`, `intro`,
 then `menumain` and `menusav` once a button is pressed), on PSY-Z's citro3d renderer, and the
@@ -830,8 +843,11 @@ memory are the same with and without this. It is an extra with a switch, which E
 - **What isn't blended:** the picture before a cut of the camera, a fighter who jumps to another place, and one of many equal puffs that has no
   near neighbour in the last picture.
 - **When there is no picture between,** the game's own stays for all four vblanks: at a cut, while a timed move or the pause is on the screen, when a
-  picture uses itself as a texture (the fade at a battle's start, the mirror on stage 30) and when the game is behind. After a picture that came
-  too late, the next eight go without.
+  picture uses itself as a texture (the mirror on stage 30) and when the game is behind. After a picture that came
+  too late the next one goes without, and when that happens again soon, the next eight.
+- **The fade at a battle's start** also draws the picture onto itself, darker. The picture between has its own primitives' colors made darker by as much
+  instead, half-way between its neighbours, so that the camera's opening sweep is smooth too.
+- **The dither pattern** is the game's in every picture. Without it, as at first, every second picture was smoother than the ones beside it: a faint shimmer.
 - It needs the windows on the lower screen. With `--one-screen` there is none of this.
 
 The log says every 150 pictures whether it is on, how many there were between and why others had none, how many came too late, and what the second
@@ -1160,6 +1176,10 @@ go to the next member where L and R do. Y in the start menu puts the menus back 
 **New: sleep.** Do tests 13 and 14 first, then shut the lid for a few seconds while you play: in a room, on the world map, in a battle, in the middle of a spell, in a movie, while a
 room loads, while you save, in the menus and while somebody talks. Do the same with HOME. Does the picture ever stay dark, the music stop, get out of step with a movie or hold one note, or a button
 stay down?
+
+**New: the Circle Pad is a real stick.** In test 1 and in test 3, walk in a circle, and in any odd direction: does he go exactly where you push? Push it a little: he walks. Push it
+further: he runs. Is it easy to walk without running, and to run without pushing hard? Does he ever move while you don't touch it? Go through a menu, a dialog with a question, a battle and
+a game of cards with the Circle Pad: it should do what the d-pad does there. The d-pad itself walks in eight directions as before.
 
 **New: autosaves.** Play the game itself, and walk through a few rooms. Does the picture stop for a moment when a new room has just
 come up? Then press HOME and close the program, start it again, and choose Autosave on the title: the rooms you were in last are there. Lose a
