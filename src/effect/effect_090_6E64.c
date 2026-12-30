@@ -134,22 +134,6 @@ void func_8019B260(EffectEntity *entity);
 
 void func_8019B1D0(EffectEntity *arg0);
 
-/**
- * The 0x520-byte task that func_80197DD0 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
- * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
- * attachment and other fields.
- */
-typedef struct {
-    /** 0x00 */ u8 pad00[0x74];
-    /** 0x74 */ EffectPoseModel *unk74;
-    /** 0x78 */ s32 unk78;
-    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
-    /** 0x80 */ s16 unk80;
-    /** 0x82 */ s16 unk82;
-    /** 0x84 */ u8 pad84[0x94 - 0x84];
-    /** 0x94 */ s32 unk94[291];
-} func_80197DD0_task;
-
 static s32 func_801977B0(s32 *arg0, EffectPartFn arg1, EffectDrawRequest *arg2);
 
 void func_80196F68(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2);
@@ -177,22 +161,6 @@ typedef struct {
     /** 0x0C */ s32 unk0C;
     /** 0x10 */ s32 unk10;
 } func_8019A568_arg1;
-
-// unk30 overlaps EffectEntity's fields from unk030 to unk0C4, which hold separate values in other scripts.
-typedef union {
-    EffectEntity entity;
-    struct {
-        /** 0x000 */ u8 pad0[0x30];
-        /** 0x030 */ BattleEffectSlot unk30;
-        /** 0x0CC */ EffectMesh unkCC;
-        /** 0x0DC */ D_800F05F0_Entry unkDC;
-        /** 0x110 */ u8 pad110[0x114 - 0x110];
-        /** 0x114 */ VECTOR unk114;
-        /** 0x124 */ u8 pad124[0x13E - 0x124];
-        /** 0x13E */ s16 unk13E;
-        /** 0x140 */ u8 pad140[0x148 - 0x140];
-    } parts;
-} func_8019A568_arg0;
 
 typedef struct {
     /** 0x00 */ MATRIX unk0;

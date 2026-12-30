@@ -8,8 +8,47 @@
 #include "character.h"
 #include "effect.h"
 #include "effect/effect_090_6E64.h"
+#include "effect/lib/entity.h"
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090", func_80190000);
+#define EFFECT_BANK_SIZE 0x6000
+
+func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
+    EffectEntity *entity;
+
+    D_801A5CB0 = 0;
+    D_801A5CB4 = 0;
+    func_800B2A00(&D_801A6108, D_801A6038, 100, 2);
+    entity = effectSpawnTask(&D_801A6108, func_8019D70C, 100, NULL);
+    entity->animSet = arg0;
+    entity->unk02C = arg0->anims[entity->unk02A].unk000;
+    entity->unk02D = entity->animSet->anims[entity->unk02A].parts[entity->unk02B].half[0].unk0;
+    entity->pc = 0;
+    entity->unk05A = arg0->anims->unk010;
+    entity->unk058 = arg0->anims->unk011;
+    entity->unk02F = entity->unk05A - 1;
+    if (entity->unk02F < entity->unk058) {
+        entity->unk02F = entity->unk058;
+    }
+    if (!(arg0->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
+        func_800BB084(D_801CEDC0);
+        func_800BB084(D_801DF1E0);
+        func_800BB084(D_801E7600);
+    }
+    D_801A5CC0 = D_801CEDC0;
+    D_801A6020 = D_801A5CC0;
+    D_801A5CC0 += EFFECT_BANK_SIZE;
+    D_801A6028 = D_801A5CC0;
+    D_801A6024 = D_801A5CC0;
+    D_801A5CC0 += EFFECT_BANK_SIZE;
+    D_801A602C = D_801A5CC0;
+    func_800B2A00(&D_801A6278, D_801A6118, 88, 4);
+    func_800B2A00(&D_801A5FF8, D_801A5F18, 72, 3);
+    func_800B2A00(&D_801ABA98, D_801AB058, sizeof(func_80197DD0_task), 2);
+    func_800B2A00(&D_801AAEE8, D_801A7E78, 124, 100);
+    func_800B2A00(&D_801AB048, D_801AAEF8, sizeof(func_8019A568_arg0), 1);
+    func_800B2A00(&D_801A5EA8, D_801A5E48, 48, 2);
+    return &D_801A6108;
+}
 
 s32 func_8019024C(s16 arg0) {
     s32 changed = 0;
