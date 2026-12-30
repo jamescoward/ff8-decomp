@@ -563,3 +563,5 @@ effect func_80195A9C src/effect/effect_326.c # 89/89 trials agree (111 skipped),
 effect func_80199028 src/effect/effect_187.c # 71/71 trials agree (229 skipped), 71 paths, 55% of the instructions ran, 55% in 5 or more trials; with --trials 1000 381/381 agree on 381 paths
 effect func_8019A5EC src/effect/effect_187.c # 154/154 trials agree (146 skipped), 4 paths, 42% of the instructions ran, 42% in 5 or more trials; with --trials 1000 773/773 agree
 effect func_8019A8A0 src/effect/effect_326.c # 154/154 trials agree (146 skipped), 4 paths, 42% of the instructions ran, 42% in 5 or more trials; with --trials 1000 773/773 agree
+effect func_801A56E0 src/effect/effect_066.c # 92/92 trials agree (108 skipped), 14 paths, 57% of the instructions ran, 20% in 5 or more trials; with --trials 400 178/181 agree, 82% ran, and the other three divide by zero, where the original stores unk2C before the trap and the C after it
+effect func_801A5CB8 src/effect/effect_066.c # 112/112 trials agree (188 skipped), 24 paths, 99% of the instructions ran, 56% in 5 or more trials
