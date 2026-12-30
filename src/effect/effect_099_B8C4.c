@@ -1234,7 +1234,8 @@ void func_8019DA98(EffectEntity *entity) {
         entity->flags |= EFFECT_FLAG_STOP;
         entity->pc++;
     } else {
-
+        // This task holds a scale, a rotation and a pose buffer in bytes where EffectEntity has other fields. The cast is
+        // here because func_8019C8E0 only matches when its parameter already has the task's type.
         func_8019C8E0((func_801A745C_arg0 *)entity);
     }
 }
@@ -2189,7 +2190,7 @@ static void func_801A13D8(EffectEntity *entity) {
 }
 
 void func_801A1424(EffectEntity *entity) {
-
+    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
     BattleTint *tint = D_800EF738;
     s32 i;
 

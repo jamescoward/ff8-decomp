@@ -1944,7 +1944,7 @@ void func_801A11B0(EffectEntity *entity) {
     entity->unk052 = 0x13;
     entity->flags |= EFFECT_FLAG_DONE;
     entity->pos = D_801A44D0->unk0;
-    entity->pos.vx = entity->pos.vx;
+    entity->pos.vx = entity->pos.vx; // The original loads this field here and never uses it.
     entity->pos.vy -= 0x300;
     entity->unk054 = -0x100;
     entity->unk06C = 4;
@@ -2024,7 +2024,7 @@ static void func_801A143C(EffectEntity *entity) {
 }
 
 void func_801A1488(EffectEntity *entity) {
-
+    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
     BattleTint *tint = D_800EF738;
     s32 i;
 

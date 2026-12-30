@@ -1743,7 +1743,7 @@ static void func_8019EC8C(EffectEntity *entity) {
 }
 
 void func_8019ECD8(EffectEntity *entity) {
-
+    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
     BattleTint *tint = D_800EF738;
     s32 i;
 

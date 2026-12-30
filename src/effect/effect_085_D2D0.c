@@ -798,7 +798,7 @@ void func_801AE684(EffectEntity *entity) {
 INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801AE6E8);
 
 void func_801AE758(EffectEntity *entity) {
-
+    // The drawer reads the same task as a different struct: from 0x30 on, its fields don't fit EffectEntity's.
     if (func_801A0344(3) != 0 || func_801AE428((func_801A745C_arg0 *)entity) == 0) {
         entity->flags |= EFFECT_FLAG_STOP;
         entity->pc++;
