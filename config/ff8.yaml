@@ -6660,11 +6660,13 @@ binaries:
     - [0xEB0C, c, lib/fill]
     - [0xEB30, c, lib/rot]
     - [0xED38, c, effect_087_ED38]
+    - [0x12D2C, c, effect_087_12D2C]
     - [0x1678C, .rodata, effect_087_1F20]
     - [0x167A4, .rodata, lib/particlestep]
     - [0x167B8, pad]
     - [0x167BC, .rodata, lib/list]
     - [0x167E8, .rodata, effect_087_ED38]
+    - [0x16824, .rodata, effect_087_12D2C]
     - [0x16958, bin, effect_087_16958]
   - [0x5BB34]
 - name: effect_088
@@ -8339,7 +8341,13 @@ binaries:
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_157.txt]
   segments:
-  - [0x0, bin, effect_157]
+  - name: effect_157
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_157]
+    - [0x229C, bin, effect_157]
   - [0x47C0C]
 - name: effect_158
   sha1: 504550fd457e467c88b46635c05bff2514f9c670
@@ -8348,7 +8356,13 @@ binaries:
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_158.txt]
   segments:
-  - [0x0, bin, effect_158]
+  - name: effect_158
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_158]
+    - [0x1948, bin, effect_158]
   - [0x2AF74]
 - name: effect_159
   sha1: b55b0fcf7ff61914e03919e2b88c1c6c9d7a7715
@@ -8718,7 +8732,13 @@ binaries:
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_182.txt]
   segments:
-  - [0x0, bin, effect_182]
+  - name: effect_182
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_182]
+    - [0x2224, bin, effect_182]
   - [0x2EAB0]
 - name: effect_183
   sha1: 319cdbf5ac24ee6c770d60a794238156fa38a398
@@ -9267,8 +9287,12 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_215]
+    - [0x21C, c, lib/func_801A2ABC]
     - [0x2934, c, lib/fill]
-    - [0x2958, c, effect_215_2958]
+    - [0x2958, c, lib/rot]
+    - [0x2B50, c, effect_215_2958]
+    - [0x36F0, c, lib/pose]
+    - [0x40E4, c, effect_215_40E4]
     - [0x737C, .rodata, effect_215_2958]
     - [0x73CC, bin, effect_215]
   - [0x5E990]
@@ -9286,6 +9310,8 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_216]
+    - [0x20, c, lib/func_801A3EA4]
+    - [0xC38, c, effect_216_0C38]
     - [0xDA8, c, lib/func_801A2ABC]
     - [0x34EC, c, effect_216_34EC]
     - [0x5AF8, c, lib/fill]
@@ -10912,7 +10938,13 @@ binaries:
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_305.txt]
   segments:
-  - [0x0, bin, effect_305]
+  - name: effect_305
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_305]
+    - [0x1EC4, bin, effect_305]
   - [0x156B8]
 - name: effect_306
   sha1: 59690fe5087e02d2e7b43be61bd3729d77611abc
@@ -11210,7 +11242,13 @@ binaries:
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_321.txt]
   segments:
-  - [0x0, bin, effect_321]
+  - name: effect_321
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_321]
+    - [0x2128, bin, effect_321]
   - [0x1C3A0]
 - name: effect_322
   sha1: ece7d2e027b40c2a9c600edb5810706180ec2f08
@@ -11616,7 +11654,13 @@ binaries:
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_344.txt]
   segments:
-  - [0x0, bin, effect_344]
+  - name: effect_344
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_344]
+    - [0x27C, bin, effect_344]
   - [0x227D8]
 - name: effect_345
   sha1: 98031fbaa8f7ba355ea868a748c66a01e7b85174

@@ -7,7 +7,6 @@
 #include "psxsdk/libgte.h"
 
 void func_801A9828(EffectEntity *entity);
-void func_801A9954(void);
 void func_801A9A38(EffectEntity *entity);
 void func_801A9C80(EffectEntity *entity);
 

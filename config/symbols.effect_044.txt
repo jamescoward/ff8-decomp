@@ -8,3 +8,4 @@ effectPoseFindShorts = 0x801A0AA0; // type:func
 effectPoseFindWords = 0x801A0B08; // type:func
 effectPoseStepChannel = 0x801A0B70; // type:func
 effectPoseWalk = 0x801A0D60; // type:func
+D_801A29E4 = 0x801A29E4; // size:0x160

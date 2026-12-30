@@ -101,14 +101,21 @@ EXPAND_DIV_SRCS := src/snd_bank.c src/snd_param.c src/snd_note.c src/snd_track.c
 # overlays expand unless listed above, and nothing else expands.
 expand_div = $(if $(filter $(2),$(EXPAND_DIV_SRCS)),--expand-div,$(if $(filter effect_%,$(1)),$(if $(filter $(1),$(NO_EXPAND_DIV)),,--expand-div)))
 
-# Source files compiled with PsyQ 4.3 (default is PsyQ 4.1)
+# Source files compiled with PsyQ 4.3 (default is PsyQ 4.1). A file of src/effect/lib/ is
+# compiled with it only for the overlay named in front of it, as <overlay>:<source>.
 PSYQ43_SRCS := src/snd_init.c src/snd_dma.c src/snd_voice.c src/snd_bank.c src/snd_param.c src/snd_note.c src/snd_track.c \
                src/world/we_object0.c \
                src/world/we_object1.c src/world/we_object2.c src/world/we_object3.c \
                src/world/we_object4.c src/world/we_object5.c src/world/we_object6.c \
                src/world/we_object7.c src/world/we_object8.c src/world/we_object9.c \
                src/world/we_object10.c \
-               src/field/fe_object1b.c src/field/fe_object2.c
+               src/field/fe_object1b.c src/field/fe_object2.c \
+               src/effect/effect_215.c src/effect/effect_215_2958.c src/effect/effect_215_40E4.c \
+               effect_215:src/effect/lib/func_801A2ABC.c effect_215:src/effect/lib/fill.c \
+               effect_215:src/effect/lib/rot.c effect_215:src/effect/lib/pose.c
+
+# $(call is_psyq43,<binary>,<source>)
+is_psyq43 = $(filter $(2) $(1):$(2),$(PSYQ43_SRCS))
 
 # Source files compiled without -G0 (default is -G0)
 NO_G0_SRCS := src/main.c
@@ -134,18 +141,18 @@ USE_ASPSX ?= 0
 ASPSX_DIR := tools/aspsx-c
 ASPSX ?= $(ASPSX_DIR)/build/aspsx
 
-aspsx_version = $(if $(filter $(1),$(PSYQ43_SRCS)),2.77,$(if $(filter $(1),$(O0_SRCS)),2.56,2.67))
+aspsx_version = $(if $(call is_psyq43,$(2),$(1)),2.77,$(if $(filter $(1),$(O0_SRCS)),2.56,2.67))
 
 gp_size = $(if $(filter $(1),$(G4_SRCS)),-G4,$(if $(filter $(1),$(NO_G0_SRCS)),-G8,-G0))
 
 ifeq ($(USE_ASPSX),1)
 ASPSX_TOOL := $(ASPSX)
 # ignore exit 2 for warnings
-assemble = { $(ASPSX) --as=$(call aspsx_version,$(1)) --gas -q $(call gp_size,$(1)) \
+assemble = { $(ASPSX) --as=$(call aspsx_version,$(1),$(2)) --gas -q $(call gp_size,$(1)) \
 		$(if $(call expand_div,$(2),$(1)),,-0) $(3) -o$(3:.s=.gas.s) || test $$? -eq 2; } && \
 	$(AS) $(ASFLAGS) $(AS_DEPFLAGS) -o $(4) $(3:.s=.gas.s)
 else
-assemble = cat $(3) | $(MASPSX) --aspsx-version=$(call aspsx_version,$(1)) $(call expand_div,$(2),$(1)) \
+assemble = cat $(3) | $(MASPSX) --aspsx-version=$(call aspsx_version,$(1),$(2)) $(call expand_div,$(2),$(1)) \
 	--run-assembler $(ASFLAGS) $(AS_DEPFLAGS) -o $(4)
 endif
 
@@ -185,7 +192,7 @@ CODE_OVERLAYS := field_init intro field \
 # The battle stages split so far.
 STAGE_OVERLAYS := $(filter stage_%,$(SPLAT_BINARIES))
 ALL_EFFECT_OVERLAYS := $(filter effect_%,$(SPLAT_BINARIES))
-EFFECTS ?= effect_001 effect_025 effect_028 effect_052 effect_039 effect_056 effect_050 effect_051 effect_036 effect_027 effect_002 effect_022 effect_003 effect_004 effect_005 effect_007 effect_008 effect_009 effect_010 effect_011 effect_012 effect_013 effect_014 effect_015 effect_016 effect_017 effect_019 effect_020 effect_021 effect_023 effect_024 effect_026 effect_029 effect_030 effect_031 effect_032 effect_033 effect_034 effect_035 effect_037 effect_038 effect_040 effect_041 effect_043 effect_044 effect_045 effect_046 effect_047 effect_048 effect_049 effect_053 effect_054 effect_055 effect_057 effect_058 effect_059 effect_060 effect_061 effect_062 effect_063 effect_064 effect_065 effect_067 effect_068 effect_069 effect_070 effect_071 effect_072 effect_073 effect_074 effect_078 effect_079 effect_080 effect_081 effect_082 effect_083 effect_084 effect_085 effect_086 effect_087 effect_088 effect_089 effect_090 effect_091 effect_092 effect_093 effect_094 effect_095 effect_096 effect_097 effect_098 effect_099 effect_100 effect_101 effect_102 effect_103 effect_104 effect_105 effect_106 effect_107 effect_108 effect_109 effect_110 effect_111 effect_112 effect_113 effect_114 effect_115 effect_116 effect_117 effect_118 effect_119 effect_120 effect_121 effect_122 effect_123 effect_124 effect_125 effect_126 effect_127 effect_128 effect_129 effect_130 effect_131 effect_132 effect_133 effect_134 effect_135 effect_136 effect_137 effect_138 effect_139 effect_140 effect_173 effect_207 effect_210 effect_212 effect_213 effect_214 effect_215 effect_216 effect_217 effect_226 effect_227 effect_251 effect_260 effect_271 effect_272 effect_273 effect_274 effect_275 effect_276 effect_277 effect_278 effect_279 effect_280 effect_281 effect_282 effect_283 effect_284 effect_285 effect_286 effect_287 effect_288 effect_289 effect_290 effect_291 effect_292 effect_293 effect_294 effect_295 effect_296 effect_297 effect_298 effect_299 effect_300 effect_301 effect_302 effect_303 effect_304 effect_308 effect_309 effect_310 effect_311 effect_314 effect_316 effect_317 effect_318 effect_319 effect_320 effect_322 effect_323 effect_325 effect_338 effect_345 effect_042 effect_076 effect_167 effect_168 effect_187 effect_243 effect_244 effect_245 effect_006 effect_018 effect_075 effect_077 effect_191 effect_201 effect_202 effect_203 effect_204 effect_205 effect_206 effect_208 effect_211 effect_219 effect_220 effect_221 effect_222 effect_223 effect_228 effect_229 effect_230 effect_231 effect_232 effect_233 effect_234 effect_235 effect_236 effect_237 effect_238 effect_239 effect_240 effect_241 effect_242 effect_246 effect_247 effect_248 effect_249 effect_250 effect_252 effect_253 effect_254 effect_255 effect_256 effect_257 effect_258 effect_261 effect_262 effect_263 effect_264 effect_265 effect_266 effect_267 effect_268 effect_269 effect_270 effect_327 effect_328 effect_329 effect_330 effect_331 effect_326 effect_145 effect_178 effect_181 effect_146 effect_148 effect_149 effect_194 effect_066 effect_141 effect_160 effect_259 effect_332 effect_333 effect_159 effect_161 effect_334 effect_335 effect_336 effect_337 effect_339 effect_340 effect_341 effect_342 effect_343 effect_144 effect_162 effect_163 effect_164 effect_165 effect_169 effect_170 effect_171 effect_172 effect_174 effect_177 effect_179 effect_180 effect_185 effect_199 effect_200 effect_209 effect_218 effect_306 effect_188 effect_192 effect_193 effect_195 effect_196 effect_197 effect_198 effect_151 effect_153 effect_154 effect_156 effect_166 effect_175 effect_184 effect_189 effect_312 effect_315 effect_152 effect_186 effect_307 effect_313 effect_324 effect_142 effect_143 effect_147 effect_150 effect_190 effect_155
+EFFECTS ?= effect_001 effect_025 effect_028 effect_052 effect_039 effect_056 effect_050 effect_051 effect_036 effect_027 effect_002 effect_022 effect_003 effect_004 effect_005 effect_007 effect_008 effect_009 effect_010 effect_011 effect_012 effect_013 effect_014 effect_015 effect_016 effect_017 effect_019 effect_020 effect_021 effect_023 effect_024 effect_026 effect_029 effect_030 effect_031 effect_032 effect_033 effect_034 effect_035 effect_037 effect_038 effect_040 effect_041 effect_043 effect_044 effect_045 effect_046 effect_047 effect_048 effect_049 effect_053 effect_054 effect_055 effect_057 effect_058 effect_059 effect_060 effect_061 effect_062 effect_063 effect_064 effect_065 effect_067 effect_068 effect_069 effect_070 effect_071 effect_072 effect_073 effect_074 effect_078 effect_079 effect_080 effect_081 effect_082 effect_083 effect_084 effect_085 effect_086 effect_087 effect_088 effect_089 effect_090 effect_091 effect_092 effect_093 effect_094 effect_095 effect_096 effect_097 effect_098 effect_099 effect_100 effect_101 effect_102 effect_103 effect_104 effect_105 effect_106 effect_107 effect_108 effect_109 effect_110 effect_111 effect_112 effect_113 effect_114 effect_115 effect_116 effect_117 effect_118 effect_119 effect_120 effect_121 effect_122 effect_123 effect_124 effect_125 effect_126 effect_127 effect_128 effect_129 effect_130 effect_131 effect_132 effect_133 effect_134 effect_135 effect_136 effect_137 effect_138 effect_139 effect_140 effect_173 effect_207 effect_210 effect_212 effect_213 effect_214 effect_215 effect_216 effect_217 effect_226 effect_227 effect_251 effect_260 effect_271 effect_272 effect_273 effect_274 effect_275 effect_276 effect_277 effect_278 effect_279 effect_280 effect_281 effect_282 effect_283 effect_284 effect_285 effect_286 effect_287 effect_288 effect_289 effect_290 effect_291 effect_292 effect_293 effect_294 effect_295 effect_296 effect_297 effect_298 effect_299 effect_300 effect_301 effect_302 effect_303 effect_304 effect_308 effect_309 effect_310 effect_311 effect_314 effect_316 effect_317 effect_318 effect_319 effect_320 effect_322 effect_323 effect_325 effect_338 effect_345 effect_042 effect_076 effect_167 effect_168 effect_187 effect_243 effect_244 effect_245 effect_006 effect_018 effect_075 effect_077 effect_191 effect_201 effect_202 effect_203 effect_204 effect_205 effect_206 effect_208 effect_211 effect_219 effect_220 effect_221 effect_222 effect_223 effect_228 effect_229 effect_230 effect_231 effect_232 effect_233 effect_234 effect_235 effect_236 effect_237 effect_238 effect_239 effect_240 effect_241 effect_242 effect_246 effect_247 effect_248 effect_249 effect_250 effect_252 effect_253 effect_254 effect_255 effect_256 effect_257 effect_258 effect_261 effect_262 effect_263 effect_264 effect_265 effect_266 effect_267 effect_268 effect_269 effect_270 effect_327 effect_328 effect_329 effect_330 effect_331 effect_326 effect_145 effect_178 effect_181 effect_146 effect_148 effect_149 effect_194 effect_066 effect_141 effect_160 effect_259 effect_332 effect_333 effect_159 effect_161 effect_334 effect_335 effect_336 effect_337 effect_339 effect_340 effect_341 effect_342 effect_343 effect_144 effect_162 effect_163 effect_164 effect_165 effect_169 effect_170 effect_171 effect_172 effect_174 effect_177 effect_179 effect_180 effect_185 effect_199 effect_200 effect_209 effect_218 effect_306 effect_188 effect_192 effect_193 effect_195 effect_196 effect_197 effect_198 effect_151 effect_153 effect_154 effect_156 effect_166 effect_175 effect_184 effect_189 effect_312 effect_315 effect_152 effect_186 effect_307 effect_313 effect_324 effect_142 effect_143 effect_147 effect_150 effect_190 effect_155 effect_157 effect_158 effect_182 effect_305 effect_321 effect_344
 EFFECT_OVERLAYS := $(if $(filter all,$(EFFECTS)),$(ALL_EFFECT_OVERLAYS),$(EFFECTS))
 OVERLAYS      := $(MENU_OVERLAYS) $(CODE_OVERLAYS) $(STAGE_OVERLAYS) $(EFFECT_OVERLAYS)
 ALL_OVERLAYS  := $(MENU_OVERLAYS) $(CODE_OVERLAYS) $(STAGE_OVERLAYS) $(ALL_EFFECT_OVERLAYS)
@@ -369,7 +376,7 @@ $$(patsubst %.s,$$($(1)_DIR)/%.o,$$(HASM_SRCS)): $$($(1)_DIR)/%.o: %.s
 $$($(1)_DIR)/%.o: %.c $$$$(call nonmatching_changed,$$$$*.c,$$$$@) | $$(ASPSX_TOOL)
 	@mkdir -p $$(dir $$@)
 	$$(CPP) -E -lang-c -nostdinc -Iinclude $$(NON_MATCHING_FLAGS) $$(CPP_DEPFLAGS) $$(if $$(wildcard include/effect/params/$(1)),-Iinclude/effect/params/$(1)) $$< -o $$(@:.o=.i) && \
-	$$(if $$(filter $$<,$$(PSYQ43_SRCS)), \
+	$$(if $$(call is_psyq43,$(1),$$<), \
 		$$(PSYQ43_CC1) -quiet $$(CC_FLAGS) $$(@:.o=.i) -o $$(@:.o=.s) && \
 		$$(call assemble,$$<,$(1),$$(@:.o=.s),$$@), \
 		$$(PSYQ41_CC1) -quiet $$(CC_FLAGS) $$(@:.o=.i) -o $$(@:.o=.s) && \

@@ -33,6 +33,8 @@
  *   card_confirm=1  a card that is put on a square by touch waits there to be placed (port_cards_confirm)
  *   atb_wait=N      Config's ATB is on Wait (1), as in a new game, or on Active (0)
  *   smooth=N        battle: 30 pictures a second (1) or 15 (0), whatever the Extras page says. In the port only
+ *   wide=N          battle: 400 by 240 pixels (1) or the PS1's picture (0), whatever the Extras page says. In the port only
+ *   sides=N         soft sides (1) or black ones (0), whatever the Extras page says. In the port only
  *   seed_rank=N     Squall is a SeeD of that rank, 1 to 31
  *   menu=N menu_arg=N
  *                   field: the menu that the menu button opens in place of the main one, and its argument, as
@@ -112,6 +114,7 @@ static const struct {
     {"card_rules", &port_scenario.card_rules}, {"card_trade", &port_scenario.card_trade}, {"card_game", &port_scenario.card_game}, {"card_confirm", &port_scenario.card_confirm},
     {"atb_wait", &port_scenario.atb_wait},
     {"smooth", &port_scenario.smooth},     {"sleep", &port_scenario.sleep},
+    {"sides", &port_scenario.sides},       {"wide", &port_scenario.wide},
 };
 
 /* No fixture yet. Before the program's main, since the game asks for these without a fixture too. */
@@ -339,6 +342,12 @@ void port_scenario_started(void) {
     if (port_scenario.smooth != PORT_SCENARIO_UNSET) {
         port_smooth_on = port_scenario.smooth;
     }
+    if (port_scenario.sides != PORT_SCENARIO_UNSET) {
+        port_sides_on = port_scenario.sides;
+    }
+    if (port_scenario.wide != PORT_SCENARIO_UNSET) {
+        port_wide_on = port_scenario.wide;
+    }
     port_log("scenario: %s started, %u vblanks after the game\n", kind_names[port_scenario.kind], title_vblanks);
     if (pokes) {
         if (port_scenario.seed != PORT_SCENARIO_UNSET) {
@@ -440,6 +449,7 @@ void port_field_room(int room) {
     if (room != last) {
         port_log("field: room %d\n", room);
         port_exam_room(room);
+        port_sides_cut();
         last = room;
     }
 }

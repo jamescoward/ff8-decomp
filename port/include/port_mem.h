@@ -258,6 +258,15 @@ void port_smooth_timed(int on);
 void port_smooth_vsync(void);
 int port_smooth_shows(void);
 
+/* Battles in widescreen (port/runtime/wide.c): the battle begins to draw the one of its two pictures that is at this place in the video
+ * memory, and the camera is where the matrix says for the next. port_wide_fighter hears where a fighter's shadow is. The game leaves out what is wholly outside of its picture. That
+ * is so many pixels further out, on either side and above and below, or 0. */
+extern int port_wide_on, port_wide_beside, port_wide_above;
+#define PORT_PAST(v, last, further) /* v is past the last pixel; the PS1's code counts what is below 0 too when v has no sign */ \
+    ((__typeof__(v))-1 > 0 ? (unsigned short)((v) + (further)) > (last) + 2 * (further) : (v) > (last) + (further))
+void port_wide_begin(int x, int y, const void *view);
+void port_wide_fighter(int fighter, const int *at);
+
 /* The room's map on the lower screen (port_field_map.h, touch.c). The field's loop calls the first once for each
  * picture, with whether the player can walk, and whether there is no room to show, as in a movie. It returns 1 when
  * the map is to be drawn, and sets again when that means all of it. The loop calls the second when it is over, with
@@ -371,6 +380,13 @@ void port_strip_drawn(void);
 
 /* The field is about to show a picture of this room: the log gets each room the player comes to. */
 void port_field_room(int room);
+
+/* A frame of a film is about to show, with these flags (MOVIE_FRAME_* in src/movie/movie.c), and the film has ended: soft sides
+ * (port/runtime/sides.c) stay with one that plays in a room. */
+void port_sides_film(int flags);
+void port_sides_film_ends(void);
+/* The room has been drawn. */
+void port_sides_room(void);
 
 /* Memory in psx_ram for a display list that the game builds on its stack (patches in
  * port/config/patches.txt). *kept is NULL before the first call, and holds the memory after it. */
