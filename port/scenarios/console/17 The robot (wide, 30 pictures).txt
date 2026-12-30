@@ -1,0 +1,10 @@
+# Test 10 in widescreen: compare its perf lines with those of test 10. The fight fills the upper screen, with 30 pictures a second.
+kind=battle
+battle=9
+buffer=1
+kit=1
+party1=3
+party2=5
+seed=1
+smooth=1
+wide=1

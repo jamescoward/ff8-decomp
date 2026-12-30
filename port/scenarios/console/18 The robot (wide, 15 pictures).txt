@@ -1,0 +1,10 @@
+# Test 11 in widescreen: compare its perf lines with those of test 11.
+kind=battle
+battle=9
+buffer=1
+kit=1
+party1=3
+party2=5
+seed=1
+smooth=0
+wide=1
