@@ -4,6 +4,7 @@
 #include "common.h"
 #include "battle/bc_object9.h"
 #include "effect.h"
+#include "effect/lib/pose.h"
 #include "psxsdk/libgte.h"
 
 extern func_800B2A84_List D_801DD030;
@@ -24,5 +25,25 @@ extern SVECTOR D_801DD040[];
 extern func_800B2A84_List D_801E9B90;
 
 extern u8 D_801AE5A8[];
+
+extern EffectPoseModel D_801AEF64;
+
+extern EffectPoseModel D_801B07F4;
+
+extern u8 D_801B1BA0[];
+
+extern u8 *D_801DC5B0;
+
+extern s32 D_801DCDD4;
+
+extern u8 *D_801DCDD8;
+
+extern u8 *D_801DCDDC;
+
+extern u8 *D_801DCDE0;
+
+extern u8 *D_801DCDE4;
+
+s32 func_801AE290(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_042_H */

@@ -201,6 +201,10 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   place of the monsters' own (`effect=` in a fixture, which the emulator follows too), and puts their pictures from the
   effect's start on in one image, the port's above the PS1's. It takes a minute or two for each effect. With `--natural` and a
   `--fixture` it compares an effect where the fight itself shows it.
+  `--film` compares every picture from the effect's start to its end, to find what flickers: 16 pictures miss it. It lines the
+  two up by the battle's frames, says where the port's picture changes in another way than the PS1's, and makes a film of both side by side.
+  `--film --summon 116 185` does it for Guardian Forces, `--azahar` with the 3DS program in place of the host's, and `--smooth` also looks at the
+  pictures that smoother battles put between.
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
