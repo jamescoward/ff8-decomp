@@ -23,6 +23,7 @@
 #include "effect/lib/packet.h"
 #include "psxsdk/libetc.h"
 #include "battle/bc_object12.h"
+#include "battle/bc_object1.h"
 #include "battle/bc_object11.h"
 #include "battle.h"
 #include "effect/effect_085_1F10.h"

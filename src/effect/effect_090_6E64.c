@@ -7,6 +7,7 @@
 #include "effect.h"
 #include "effect/lib/step.h"
 #include "effect/lib/entity.h"
+#include "battle/bc_object1.h"
 #include "battle/bc_object11.h"
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_090.h"

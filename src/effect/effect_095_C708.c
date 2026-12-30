@@ -10,6 +10,7 @@
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
+#include "battle/bc_object1.h"
 #include "battle/bc_object11.h"
 #include "effect/lib/func_801A0370.h"
 #include "effect/lib/func_801A520C.h"
