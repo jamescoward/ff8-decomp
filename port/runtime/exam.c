@@ -53,7 +53,7 @@ void port_exam_marks(const PortExam *exam, PortExamReport *report) {
     int i, rest = exam->deducted - spent - cliff;
 
     mark(&m[0], conduct, exam->left);
-    snprintf(m[0].what, sizeof m[0].what, "Reached the shore with %d:%02d left (more is better)", exam->left / 60, exam->left % 60);
+    snprintf(m[0].what, sizeof m[0].what, "At the shore with %d:%02d left (more is better)", exam->left / 60, exam->left % 60);
 
     mark(&m[1], judgment, exam->spare);
     snprintf(m[1].what, sizeof m[1].what, "Beat Ifrit with %d:%02d left (less is better)", exam->spare / 60, exam->spare % 60);
@@ -81,9 +81,14 @@ void port_exam_marks(const PortExam *exam, PortExamReport *report) {
     } else if (rest < 0) { /* not from this exam */
         snprintf(m[4].what, sizeof m[4].what, "Lost %d", exam->deducted);
     } else {
-        snprintf(m[4].what, sizeof m[4].what, "Lost %d: %s%s%s%s%s", exam->deducted, spent ? "hid in the pub" : "", spent && cliff ? ", " : "",
-                 cliff ? "jumped off the cliff" : "", (spent || cliff) && rest ? ", " : "",
-                 rest >= 10 ? "chatting, or leaving the dog behind" : rest ? "chatting" : "");
+        const int several = (spent > 0) + (cliff > 0) + (rest > 0) > 1; /* the longer words fit the window only one at a time */
+        snprintf(m[4].what, sizeof m[4].what, "Lost %d: %s%s%s%s%s", exam->deducted,
+                 !spent ? "" : several ? "the pub" : "hid in the pub", spent && cliff ? ", " : "",
+                 !cliff ? "" : several ? "the cliff" : "jumped off the cliff", (spent || cliff) && rest ? ", " : "",
+                 !rest        ? ""
+                 : rest < 10  ? "chatting"
+                 : several    ? "chatting or the dog"
+                              : "chatting, or leaving the dog behind");
     }
 
     report->start = report->total = START;
