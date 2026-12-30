@@ -17,11 +17,13 @@ typedef struct {
     /** 0x44 */ SVECTOR unk44;
     /** 0x4C */ s32 *unk4C;
     /** 0x50 */ s16 unk50;
-    /** 0x52 */ u8 pad52[0x54 - 0x52];
+    /** 0x52 */ s16 unk52;
     /** 0x54 */ s16 unk54;
     /** 0x56 */ s16 unk56;
 } func_80196220_arg0;
 
 void func_80196220(func_80196220_arg0 *arg0);
+
+void func_80196340(func_80196220_arg0 *arg0);
 
 #endif /* EFFECT_EFFECT_095_6220_H */

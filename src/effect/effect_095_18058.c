@@ -49,7 +49,7 @@ void func_801A8058(EffectEntity *entity) {
         effectSpawnTask(&D_801CF130, func_801A6EA4, 0xE0, entity);
         break;
     case 2:
-        func_8019D7E8(entity, func_8019DDC8, D_801C38AC->unk124.model[1], 72, 1, 0);
+        func_8019D7E8(entity, func_8019DDC8, D_801C38AC->unk124.parts.unk128, 72, 1, 0);
         effectSpawnTask(&D_801CF130, func_801A3A14, 0xE0, entity);
         for (i = 0; i < entity->animSet->anims[entity->unk02A].unk010; i++) {
             task = effectSpawnTask(&D_801CF130, func_801A4658, 0xE0, entity);
@@ -57,16 +57,16 @@ void func_801A8058(EffectEntity *entity) {
         }
         break;
     case 3:
-        func_801A1788(effectSpawnTask(&D_801D0A00, func_801A7618, 0x140, entity), D_801C38AC->unk114.arg[0], 0);
-        func_8019D7E8(entity, func_8019E04C, D_801C38AC->unk124.model[2], 552, 2, 0);
-        func_8019D7E8(entity, func_8019E250, D_801C38AC->unk124.model[3], 1184, 3, 0);
-        func_8019D7E8(entity, func_8019EAE8, D_801C38AC->unk124.model[5], 236, 5, 0);
+        func_801A1788(effectSpawnTask(&D_801D0A00, func_801A7618, 0x140, entity), D_801C38AC->unk114.model, 0);
+        func_8019D7E8(entity, func_8019E04C, D_801C38AC->unk124.parts.unk12C, 552, 2, 0);
+        func_8019D7E8(entity, func_8019E250, D_801C38AC->unk124.parts.unk130, 1184, 3, 0);
+        func_8019D7E8(entity, func_8019EAE8, D_801C38AC->unk124.parts.unk138, 236, 5, 0);
         effectSpawnTask(&D_801CF130, func_801A4968, 0xE0, entity);
         break;
     case 4:
-        func_8019D7E8(entity, func_8019E414, D_801C38AC->unk124.model[4], 1184, 4, 0);
-        func_8019D7E8(entity, func_8019E654, D_801C38AC->unk124.model[4], 1184, 4, 0);
-        func_8019D7E8(entity, func_8019E8B8, D_801C38AC->unk124.model[4], 1184, 4, 0);
+        func_8019D7E8(entity, func_8019E414, D_801C38AC->unk124.parts.unk134, 1184, 4, 0);
+        func_8019D7E8(entity, func_8019E654, D_801C38AC->unk124.parts.unk134, 1184, 4, 0);
+        func_8019D7E8(entity, func_8019E8B8, D_801C38AC->unk124.parts.unk134, 1184, 4, 0);
         effectSpawnTask(&D_801D08B0, func_801A4F30, 0x64, entity);
         for (j = 0; j < 4; j++) {
             task = effectSpawnTask(&D_801CF130, func_801A67B0, 0xE0, entity);
@@ -85,10 +85,10 @@ void func_801A8058(EffectEntity *entity) {
         break;
     case 7:
         for (i = 0; i < entity->animSet->anims[entity->unk02A].unk010; i++) {
-            task = func_8019D7E8(entity, func_8019EC8C, D_801C38AC->unk124.model[6], 320, 6, 0);
+            task = func_8019D7E8(entity, func_8019EC8C, D_801C38AC->unk124.parts.unk13C, 320, 6, 0);
             task->unk02D = entity->animSet->anims[entity->unk02A].parts[i].half[0].unk0;
         }
-        effectStartChildScript(entity, func_801A10FC, D_801C38AC->unk104.stream[2], 0, 45, 0);
+        effectStartChildScript(entity, func_801A10FC, D_801C38AC->unk104.parts.unk10C, 0, 45, 0);
         break;
     case 8:
         effectSpawnTask(&D_801CF130, func_801A7024, 0xE0, entity);

@@ -9,6 +9,7 @@
 #include "effect/lib/common.h"
 #include "effect/lib/rotz.h"
 #include "effect/effect_095_6220.h"
+#include "effect/lib/func_801A29E8.h"
 
 extern SVECTOR D_801C3100;
 
@@ -48,7 +49,43 @@ void func_80196220(func_80196220_arg0 *arg0) {
     func_800B36B8(sizeof(BattleEffectPrim));
 }
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_6220", func_80196340);
+void func_80196340(func_80196220_arg0 *arg0) {
+    MATRIX mtx;
+    func_801A4EC0_arg0 *prim;
+
+    if (arg0->flags & EFFECT_FLAG_DONE) {
+        return;
+    }
+    effectMatrixIdentity(&mtx);
+    effectMatrixRotY(&mtx, arg0->unk44.vy);
+    effectMatrixRotX(&mtx, arg0->unk44.vx);
+    effectMatrixRotZ(&mtx, arg0->unk44.vz);
+    mtx.t[0] = arg0->pos.vx;
+    mtx.t[1] = arg0->pos.vy;
+    mtx.t[2] = arg0->pos.vz;
+    ScaleMatrix(&mtx, &arg0->unk30);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(func_801A4EC0_arg0));
+    prim->unk0 = arg0->unk4C;
+    prim->unk8 = *(EffectPrimColor *)&arg0->unk40;
+    prim->unk14 = EFFECT_EMIT_TWO_SIDED | EFFECT_EMIT_G_TWO_SIDED;
+    prim->unkC = arg0->unk50;
+    prim->unk14 |= EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
+    prim->unk18 = 0;
+    prim->unk1A = 0;
+    prim->unk1C.y = 0;
+    prim->unk1C.x = 0;
+    prim->unk1C.h = 0x100;
+    prim->unk1C.w = 0x100;
+    prim->unk24.y = 0;
+    prim->unk24.x = 0;
+    prim->unk24.h = 0x100;
+    prim->unk24.w = 0x100;
+    prim->unk10 = arg0->unk52;
+    g_effectPrimCursor = func_801A4EC0(prim, D_800FA5E8->ot, 2, g_effectPrimCursor);
+    func_800B36B8(sizeof(func_801A4EC0_arg0));
+}
 
 s32 func_80196480(BattleEffectSlot *arg0, s32 arg1, s32 arg2, MATRIX *arg3) {
     SVECTOR pos;
