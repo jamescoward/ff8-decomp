@@ -2303,7 +2303,13 @@ static void func_801B2EF8(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B2F0C);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B2F70);
+void func_801B2F70(EffectEntity *entity) {
+    if (D_801EA36C == 1) {
+        D_801EA36C = 0;
+        func_800B3270((func_800B3270_arg0 *)D_801B4C8C, &D_801EA36C); // the same byte buffer holds a TIM, work memory and this sound data in turn
+        entity->pc++;
+    }
+}
 
 void func_801B2FC8(EffectEntity *entity) {
     if (D_801EA36C != 0) {
