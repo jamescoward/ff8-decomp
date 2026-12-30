@@ -10,6 +10,8 @@
 
 void func_8019D1E0(EffectEntity *entity);
 
+void func_8019C3A0(EffectEntity *entity);
+
 void func_8019B67C(EffectEntity *entity);
 
 void func_8019B7D8(EffectEntity *entity);
@@ -129,7 +131,9 @@ typedef union {
         /** 0x114 */ VECTOR unk114;
         /** 0x124 */ u8 pad124[0x134 - 0x124];
         /** 0x134 */ s16 unk134;
-        /** 0x136 */ u8 pad136[0x13E - 0x136];
+        /** 0x136 */ u8 pad136[0x13A - 0x136];
+        /** 0x13A */ s16 unk13A;
+        /** 0x13C */ s16 unk13C;
         /** 0x13E */ s16 unk13E;
         /** 0x140 */ u8 pad140[0x148 - 0x140];
     } parts;

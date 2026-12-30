@@ -2206,7 +2206,17 @@ static s32 func_8019C230(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019C2D8);
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019C3A0);
+void func_8019C3A0(EffectEntity *entity) {
+    func_8019A568_arg0 *task = (func_8019A568_arg0 *)entity;
+
+    if (entity->unk024 >= 0x1C) {
+        task->parts.unk13A = 0x1000;
+        entity->flags &= ~EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+    task->parts.unk13C = task->parts.unk13A;
+    func_8019A4B0((func_8019A4B0_arg0 *)entity, 0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019C3F8);
 
