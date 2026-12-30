@@ -348,15 +348,25 @@ static int fades_out(const u_long *words, unsigned int code, unsigned int tpage,
     return 1;
 }
 
-/* The sky behind Alexander (effect 204) is a bent wall that ends some 17 pixels past the old picture's edges at the nearest. What is beside the old
- * picture is stretched, so that it reaches the larger one's. */
-enum { ALEXANDER = 204, SKY_PAGE = 0xB8, SKY_COLORS = 0x3F94 };
+/* What fills the PS1's picture and ends too soon for the larger one, by some 17 pixels past the old edges at the nearest. What is beside the old picture
+ * is stretched. */
+static const struct {
+    short effect;
+    unsigned short page, colors; /* or 0: all that is semi-transparent */
+} stretched[] = {
+    {204, 0xB8, 0x3F94}, /* the sky behind Alexander, a bent wall */
+    {291, 0, 0},         /* Pandemona's wind */
+};
 
-static int sky_reaches(const u_long *words, unsigned int code, unsigned int tpage, int off_x) {
-    const int step = code & SHADED ? 3 : 2, len = step * 4 + !(code & SHADED);
+static int stretch(const u_long *words, unsigned int code, unsigned int tpage, int off_x) {
+    const int step = code & SHADED ? 3 : 2, len = step * 4 + !(code & SHADED), effect = port_effect_number();
     u_long p[12];
+    unsigned int k;
     int i, beside = 0;
-    if (port_effect_number() != ALEXANDER || (tpage & 0x1FF) != SKY_PAGE || words[2] >> 16 != SKY_COLORS) {
+    for (k = 0; k < sizeof stretched / sizeof *stretched && stretched[k].effect != effect; k++) {
+    }
+    if (k == sizeof stretched / sizeof *stretched ||
+        (stretched[k].page ? (tpage & 0x1FF) != stretched[k].page || words[2] >> 16 != stretched[k].colors : !(code & SEMI))) {
         return 0;
     }
     for (i = 0; i < len; i++) {
@@ -375,12 +385,12 @@ static int sky_reaches(const u_long *words, unsigned int code, unsigned int tpag
     return beside != 0;
 }
 
-/* Effect 174 lays a yellow picture with a hole in it over the scene, half in one quad and half in another. What its edges show goes on past them. */
-enum { FRAMED = 174, FRAME_PAGE = 0x38, FRAME_COLORS = 0x3F94 };
+/* Effects 174 and 306 lay a yellow picture with a hole in it over the scene, half in one quad and half in another. What its edges show goes on past them. */
+enum { FRAMED = 174, FRAMED_TOO = 306, FRAME_PAGE = 0x38, FRAME_COLORS = 0x3F94 };
 
 static void frame_goes_on(const u_long *words, unsigned int tpage, int off_x, int off_y) {
     int x[4], y[4], u[4], v[4], edge, i;
-    if (port_effect_number() != FRAMED || (tpage & 0x1FF) != FRAME_PAGE || words[2] >> 16 != FRAME_COLORS) {
+    if ((port_effect_number() != FRAMED && port_effect_number() != FRAMED_TOO) || (tpage & 0x1FF) != FRAME_PAGE || words[2] >> 16 != FRAME_COLORS) {
         return;
     }
     for (i = 0; i < 4; i++) {
@@ -461,7 +471,7 @@ static int wide_prim(const u_long *words, int len, const PsyzWideDraw *draw) {
             if (!(code & SHADED)) {
                 frame_goes_on(words, tpage, off_x, off_y);
             }
-            return fades_out(words, code, tpage, off_x) || sky_reaches(words, code, tpage, off_x);
+            return fades_out(words, code, tpage, off_x) || stretch(words, code, tpage, off_x);
         }
     }
     for (i = 0; i < 4; i++) {
@@ -510,6 +520,8 @@ static const struct {
 } copies[] = {
     {203, 576, 256, 60},    /* Cerberus: the last picture runs down like paint */
     {223, 384, 256, 10000}, /* the screen gets brighter by being added to itself, at the start and at the end */
+    {256, 512, 256, 10000}, /* these two shake it, with a ghost of the last picture */
+    {258, 576, 256, 10000},
 };
 
 static void copy_for_effect(void) {
