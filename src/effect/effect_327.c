@@ -16,6 +16,8 @@
 #include "psxsdk/inline_c.h"
 #include "battle/bc_object9.h"
 
+extern MATRIX D_801A9EF4;
+
 typedef struct {
     /** 0x00 */ MATRIX unk0;
     /** 0x20 */ func_800BB1B4_arg1 unk20;
@@ -1029,7 +1031,24 @@ INCLUDE_ASM("asm/ovl/effect_327/nonmatchings/effect_327", func_801970D0);
 
 INCLUDE_ASM("asm/ovl/effect_327/nonmatchings/effect_327", func_8019722C);
 
-INCLUDE_ASM("asm/ovl/effect_327/nonmatchings/effect_327", func_80197444);
+static MATRIX *func_80197444(SVECTOR *arg0, s16 arg1, s32 arg2) {
+    DVECTOR sxy;
+
+    D_801A9EF4.m[2][2] = arg1;
+    D_801A9EF4.m[1][1] = arg1;
+    D_801A9EF4.m[0][0] = arg1;
+    SetRotMatrix(&D_800F02C8);
+    SetTransMatrix(&D_800F02C8);
+    gte_ldv0(arg0);
+    gte_rtps();
+    gte_stsxy(&sxy);
+    D_801A9EF4.t[0] = sxy.vx - 160;
+    D_801A9EF4.t[1] = sxy.vy - 108;
+    D_801A9EF4.t[2] = D_800FA500 + arg2;
+    SetRotMatrix(&D_801A9EF4);
+    SetTransMatrix(&D_801A9EF4);
+    return &D_801A9EF4;
+}
 
 INCLUDE_ASM("asm/ovl/effect_327/nonmatchings/effect_327", func_80197508);
 
