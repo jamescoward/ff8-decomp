@@ -9,6 +9,8 @@ void func_801B4500(EffectEntity *entity);
 
 void func_801B31F8(EffectEntity *entity);
 
+s32 func_801B3244(EffectEntity *entity);
+
 void func_801B3B64(EffectEntity *entity);
 void func_801B3E98(EffectEntity *entity);
 
