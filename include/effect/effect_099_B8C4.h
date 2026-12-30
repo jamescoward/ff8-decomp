@@ -48,7 +48,10 @@ typedef struct {
             /** 0x1C */ EffectPoseModel *unk140;
         } parts;
     } unk124;
-    /** 0x144 */ u8 *unk144[8];
+    /** 0x144 */ union {
+        /** 0x00 */ u8 *ptr[8];
+        /** 0x00 */ s32 *words[8];
+    } unk144;
     /** 0x164 */ s16 unk164;
     /** 0x166 */ s16 unk166;
     /** 0x168 */ s16 unk168;
@@ -56,6 +59,8 @@ typedef struct {
 } D_801CDD54_Struct;
 
 extern D_801CDD54_Struct *D_801CDD54;
+
+extern D_801CDD54_Struct D_801CDBE8;
 
 /**
  * The 0x548-byte task that func_8019C868 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
@@ -131,6 +136,8 @@ typedef struct {
 
 extern D_801CDD58_Struct *D_801CDD58;
 
+extern D_801CDD58_Struct D_801CD758[];
+
 extern u8 D_801A4930[];
 
 extern EffectTintStep D_801CDBA4[];
@@ -146,6 +153,16 @@ extern func_800B2A84_List D_801D4428;
 extern BattleSpriteAnim D_801A47EC;
 
 extern BattleSpriteAnim D_801A41B0;
+
+extern BattleSpriteAnim D_801A3E48;
+
+extern BattleSpriteAnim D_801A42F4;
+
+extern BattleSpriteAnim D_801A45A0;
+
+extern BattleSpriteAnim D_801A4664;
+
+extern BattleSpriteAnim D_801A4728;
 
 extern func_800B2A84_List D_801D63E8;
 
@@ -223,7 +240,12 @@ typedef struct {
     /** 0x6C */ SVECTOR unk6C;
     /** 0x74 */ SVECTOR unk74;
     /** 0x7C */ SVECTOR unk7C;
-    /** 0x84 */ u8 pad84[0xA4 - 0x84];
+    /** 0x84 */ u8 pad84[0x86 - 0x84];
+    /** 0x86 */ s16 unk86;
+    /** 0x88 */ u8 pad88[0x8C - 0x88];
+    /** 0x8C */ s16 unk8C;
+    /** 0x8E */ s16 unk8E;
+    /** 0x90 */ u8 pad90[0xA4 - 0x90];
     /** 0xA4 */ SVECTOR unkA4;
     /** 0xAC */ func_8019EFE0_arg0 *unkAC;
     /** 0xB0 */ u8 padB0[0xB4 - 0xB0];
@@ -250,7 +272,7 @@ typedef struct {
     /** 0xDC */ s16 unkDC;
     /** 0xDE */ s16 unkDE;
     /** 0xE0 */ s16 unkE0;
-    /** 0xE2 */ u16 unkE2;
+    /** 0xE2 */ s16 unkE2;
     /** 0xE4 */ u8 padE4[0xE6 - 0xE4];
     /** 0xE6 */ s16 unkE6;
     /** 0xE8 */ s16 unkE8;
