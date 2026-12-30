@@ -150,7 +150,9 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   `parade.route` follow, to the end of disc 1 (`docs/port-plan.md`, Phase E item 5), and `winhill.route`,
   `prison.route`, `escape.route`, `missile.route`, `garden.route`, `horizon.route`, `concert.route`, `balamb.route`,
   `trabia.route`, `gardens.route` and `edea.route` go on through disc 2. They need both discs: `--disc DISC1.cue --disc DISC2.cue`. From `tower.route` on, each
-  starts from the save that the one before it ends with, so it can also start with `--card` and `load.route`.
+  starts from the save that the one before it ends with, so it can also start with `--card` and `load.route`. `orphanage.route`,
+  `whiteseed.route`, `saltlake.route`, `lunargate.route`, `contactpoint.route` with `lunarbase.route`, `ragnarok.route`, `memorial.route` and
+  `pandora.route` are disc 3, and `adel.route` and `castle.route` go on to Ultimecia on disc 4. The first line of each says which discs it needs.
   `python3 port/tools/field_script.py 726` prints a room's script, with its exits and texts: which doors and people a route has
   to use, and what the story waits for. With `--disc DISC2.cue` before the number, a room of another disc.
   `--azahar` plays the 3DS program in the emulator instead (`port/tools/setup_3ds.sh` installs it), at about

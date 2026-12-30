@@ -1,0 +1,365 @@
+# Over the Great Salt Lake, through Laguna's dream of Esthar and out to the Lunar Gate. It goes on from the save that whiteseed.route ends with, and
+# needs disc 3 alone.
+saved
+battles down flee
+# The way down to the lake isn't in the first map of the world that the tool reads, so these steps look for it.
+travel 49888 2683 foot
+travel 50300 3300 foot
+travel 51000 2700 foot
+travel 50300 1900 foot
+field 516
+wait 100
+talk 300 script-menu
+crew 0 1 3
+wait 100
+through 900
+# The story has taken the Guardian Forces and the commands of the two who come along.
+tap circle
+mode menu
+wait 150
+equip 0 0
+back
+wait 60
+tap circle
+mode menu
+wait 150
+equip 2 1
+back
+wait 60
+exit 512
+wait 100
+through 600
+exit 513
+wait 100
+through 600
+exit 511
+wait 60
+through 300
+exit 517
+wait 60
+through 300
+exit 514
+wait 60
+through 300
+heal
+cross 0
+talk 300 battle
+boss
+wait 200
+through 600
+exit 518
+wait 60
+through 300
+use 85 -1717
+story 1730
+wait 300
+through 900
+wait 200
+through 600
+ladder 0 up 554
+wait 60
+through 300
+exit 555
+wait 100
+through 300
+# The lake's far side is only a picture. Behind it there is a lift, with a panel.
+use 0 -1750
+wait 40
+ask 0 40
+wait 100
+ask 0 40
+wait 100
+ask 1 40
+wait 100
+ask 3 40
+wait 60
+through 300
+exit 550
+wait 100
+through 600
+cross 0
+wait 200
+through 900
+wait 200
+through 900
+talk 600 553
+wait 200
+through 900
+cross 0
+wait 200
+through 300
+cross 1
+# Esthar appears.
+field 549 1500
+wait 900
+talk 900 script-menu
+frame esthar
+wait 150
+tap cross
+wait 60
+tap cross
+wait 60
+tap right 2
+wait 30
+tap cross
+wait 40
+tap down
+wait 30
+tap cross
+wait 60
+back
+# Laguna works for Odine, and wants to know where the little girl is.
+wait 200
+through 900
+wait 200
+through 900
+to 3
+wait 60
+through 300
+to 5
+wait 60
+through 300
+wait 100
+to 3
+wait 60
+through 300
+wait 100
+through 300
+to 3
+wait 60
+through 300
+to 6
+wait 60
+through 300
+to 3
+wait 60
+through 300
+to 4
+wait 60
+through 300
+to 3
+wait 60
+through 300
+wait 100
+to 3
+wait 60
+through 300
+wait 200
+through 300
+to 3
+hear 30
+wait 200
+through 600
+to 4
+wait 60
+through 300
+wait 200
+through 600
+wait 200
+through 600
+boss
+wait 200
+through 600
+talk 40
+wait 100
+through 300
+back
+wait 200
+ask 1 40
+wait 100
+talk 60 battle
+boss
+wait 200
+through 600
+cross 0
+wait 100
+through 600
+through 300
+cross 1
+wait 100
+through 600
+to 3
+wait 60
+through 300
+to 4
+wait 60
+through 300
+wait 100
+through 600
+cross 0
+wait 100
+through 600
+wait 600
+through 600
+cross 1
+wait 100
+talk 60 battle
+boss
+wait 200
+through 600
+cross 0
+wait 100
+through 600
+wait 300
+through 100
+cross 0
+wait 100
+through 600
+cross 1
+wait 100
+talk 60 battle
+boss
+wait 200
+through 600
+cross 0
+wait 100
+through 600
+wait 200
+walk 1500 100
+cross 1
+wait 100
+talk 60 battle
+boss
+wait 200
+through 600
+wait 200
+through 600
+cross 0
+wait 300
+through 600
+wait 100
+through 600
+cross 1
+wait 300
+through 600
+wait 100
+through 600
+wait 200
+through 600
+wait 100
+boss
+wait 200
+through 600
+wait 100
+through 600
+to 3
+wait 60
+through 600
+wait 200
+through 600
+exit 526
+wait 100
+through 600
+wait 100
+through 600
+boss
+wait 200
+through 600
+walk 600 180
+wait 60
+through 300
+wait 30
+hold right 6
+tap cross
+wait 60
+through 300
+cross 3
+wait 100
+through 600
+to 3
+ask 0 30
+field 529 1500
+wait 200
+through 600
+cross 2
+wait 200
+through 600
+wait 200
+through 600
+wait 200
+through 900
+wait 200
+through 900
+wait 200
+through 900
+wait 200
+through 900
+through 900
+wait 200
+through 900
+wait 200
+through 900
+cross 0
+wait 200
+through 900
+wait 200
+through 900
+exit 532
+# Back in Esthar, the party has met the president's people. The public lift, and then a hired car out of the city.
+wait 100
+through 300
+cross 0
+ask 0 20
+field 449 3000
+wait 100
+through 300
+exit 440
+wait 100
+through 300
+exit 443
+wait 60
+through 300
+to 3
+ask 1 30
+field 402 4000
+wait 200
+through 300
+exit 420
+wait 400
+through 300
+# The terminal at the wall of the mall sells from all its shops: Hi-Potions and Phoenix Downs for what is to come.
+exit 431
+wait 60
+through 300
+use 740 400
+wait 60
+# The hand may stand on No already.
+tap left
+wait 40
+tap cross
+wait 100
+tap down
+wait 40
+tap cross
+mode script-menu 300
+wait 200
+buy 0 40 1 5
+wait 200
+# Triangle goes to Exit.
+tap triangle
+wait 60
+tap cross
+wait 200
+exit 420
+wait 60
+through 300
+# The view goes up to the city first.
+walk 0 -6100
+wait 600
+through 900
+field 422 900
+wait 200
+through 300
+use -1075 80
+ask 0 30
+talk 1500 world
+wait 200
+tap cross
+wait 60
+# The Lunar Gate is at the end of the road, but one can only get out of the car a little past it.
+travel 97000 -9900 car
+travel 97000 -7200 car
+tap cross
+wait 150
+heal
+save saved-lunar-gate

@@ -1,0 +1,88 @@
+# The Lunatic Pandora comes over Esthar, and Zell's party boards it where it passes. It goes on from the save that lunargate.route
+# ends with, and needs disc 3 alone.
+saved
+battles down flee
+board 96932 -7427
+travel 56960 -9984 car
+field 422
+wait 100
+through 600
+cross 2
+wait 100
+through 300
+to 7
+ask 2 30
+field 437 3000
+wait 100
+through 300
+exit 434
+wait 60
+through 300
+# The guard knows the way to Odine's laboratory.
+to 3
+wait 60
+through 600
+exit 528
+wait 100
+through 600
+to 4
+ask 0 40
+field 530 1500
+wait 200
+through 300
+exit 524
+wait 100
+through 900
+wait 100
+through 900
+to 3
+wait 60
+through 600
+wait 100
+through 600
+to 4
+wait 60
+through 600
+story 2300
+wait 200
+through 1500
+# The meeting ends in the room it began in, a little later.
+wait 900
+through 1500
+exit 530
+wait 100
+through 600
+to 3
+ask 0 30
+field 528 1500
+wait 200
+through 300
+cross 0
+wait 200
+through 600
+exit 437
+wait 200
+through 600
+exit 408
+wait 60
+through 300
+exit 404
+wait 60
+through 300
+# The Pandora passes here between ten and five minutes on the clock.
+wait 14500
+battles plan
+cross 0
+wait 100
+talk 600 battle
+boss
+wait 200
+through 600
+field 362
+exit 366
+wait 60
+through 300
+exit 398
+wait 60
+through 300
+cross 0
