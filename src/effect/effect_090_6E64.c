@@ -71,6 +71,8 @@ typedef struct {
 
 extern func_80199A80_arg0 D_801A5770;
 
+extern func_8019A060_arg0 D_801A5760;
+
 void func_80199A80(func_80199A80_arg0 *arg0, SVECTOR *arg1, s16 arg2);
 
 #define FUNC_80199ED8_END 0x7FFF
@@ -1490,7 +1492,13 @@ void func_8019B208(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019B260);
+void func_8019B260(EffectEntity *entity) {
+    if (func_80199534() == 1) {
+        func_8019A060(&D_801A5760);
+        entity->unk074 = 99;
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019B2B0);
 
