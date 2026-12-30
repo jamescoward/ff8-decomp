@@ -71,7 +71,7 @@ typedef struct {
     /** 0x60 */ EffectRenderPart *unk60;
     /** 0x64 */ BattleEffectSlot *unk64;
     /** 0x68 */ void **unk68;
-    /** 0x6C */ u8 pad6C[4];
+    /** 0x6C */ void **unk6C;
     /** 0x70 */ SVECTOR unk70;
     /** 0x78 */ SVECTOR unk78;
     /** 0x80 */ u8 pad80[0x92 - 0x80];
@@ -1933,7 +1933,24 @@ static s32 func_801B0B44(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B0BE4);
+static void func_801B0BE4(D_801EA26C_Struct *arg0, void *arg1, EffectRenderPart *arg2, BattleEffectSlot *arg3, s32 arg4) {
+    effectZeroWords(arg0, sizeof(D_801EA26C_Struct));
+    arg0->unk60 = arg2;
+    arg0->unk64 = arg3;
+    arg0->unk68 = (void **)&D_800FA5F0;
+    arg0->unk6C = (void **)&D_800FA5F0;
+    arg0->unkA8 = arg4;
+    arg2->unk004 = arg1;
+    arg2->unk014 = 0;
+    arg2->unk016 = 0;
+    arg2->unk018 = 320;
+    arg2->unk01A = 0;
+    arg2->r = 128;
+    arg2->g = 128;
+    arg2->b = 128;
+    arg2->unk020 = -1;
+    arg2->unk024 = 0;
+}
 
 s32 func_801B0C90(s32 arg0) {
     s32 root;
