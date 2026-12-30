@@ -89,6 +89,7 @@ The lines:
     go X Y [N]          on the world map, walk there, for up to N vblanks (default 20000), and win the battles on the
                         way
     drive X Y [N]       the same in a car
+    fly X Y             the same in the Ragnarok, to within 150 of the place. Cross lands it there or enters the town below
     travel X Y [WITH]   on the world map, go there on foot, or WITH car or garden, by a way that the map's triangles allow. It
                         needs the disc's files as "make extract" unpacks them
     roam N              on the world map, walk about for up to N vblanks, until a battle starts
@@ -112,8 +113,8 @@ The lines:
                         no route that is kept has it
     buy ROW N [ROW N]   in a shop, with the hand on Buy, take N of what is in that row, counted from 0, and leave. Fails when
                         the party doesn't have that much more afterwards
-    sell ITEM N [ITEM N]  in a shop, with the hand on Buy, sell N of that item, by number, and put the hand back
-                        for "buy", which has to come after it
+    sell ITEM N [ITEM N]  in a shop, with the hand on Buy, sell N of that item, by number, or all when there are
+                        fewer, and put the hand back for "buy", which has to come after it
     back                go back with Triangle until the menu is closed
     save [NAME]         save the game from the menu, at a save point or on the world map, over the save the hand is on, and take a
                         frame of it. "saved" is meant for the line after it
@@ -1205,13 +1206,16 @@ class Game:
                 tap(self, BUTTONS[button], 1)
                 self.hold(0, wait)
 
-        rows, at = list(self.read(self.at["g_gameState"] + ITEMS, "396B")[::2]), 0
+        items, at, self.sold = self.read(self.at["g_gameState"] + ITEMS, "396B"), 0, 0
+        rows = list(items[::2])
         press("right")
         press("cross", wait=60)
         for item, count in zip(orders[::2], orders[1::2]):
             if item not in rows:
                 raise Stop("no item %d to sell" % item)
             to = rows.index(item)  # eight on each page, and what is sold leaves its row empty
+            count = min(count, items[to * 2 + 1])
+            self.sold += count
             press("right" if to // 8 > at // 8 else "left", abs(to // 8 - at // 8))
             press("down" if to % 8 > at % 8 else "up", abs(to % 8 - at % 8), 20)
             press("cross", wait=60)
@@ -1219,7 +1223,6 @@ class Game:
             press("right", (count - 1) % 10, 20)
             press("cross", wait=60)
             at = to
-        self.sold = sum(orders[1::2])
         press("triangle", wait=60)
         press("left")
 
@@ -1319,6 +1322,28 @@ class Game:
             off = math.degrees(math.atan2(y - b, x - a) - math.atan2(b - v, a - u))
             off = (off + 180) % 360 - 180
             steer = "square" if abs(off) < 12 else "square+left" if off > 0 else "square+right"
+        raise Stop("still at %d %d" % self.world_place())
+
+    def fly(self, x, y, vblanks):
+        """Fly the Ragnarok until within 150 of the place, which is half as wide as Esthar's landing pad."""
+        end = self.vblank + vblanks
+        while self.vblank < end:
+            u, v = self.world_place()
+            x, y = u + (x - u + 131072) % 262144 - 131072, v + (y - v + 98304) % 196608 - 98304  # over the map's edge
+            left = math.dist((x, y), (u, v))
+            if left < 150:
+                return
+            self.hold(BUTTONS["square"], 6 if left > 3000 else 2)
+            if left < 3000:
+                self.hold(0, 20)  # it glides on
+            a, b = self.world_place()
+            if not 0 < math.dist((a, b), (u, v)) < 100000:
+                continue
+            off = math.degrees(math.atan2(y - b, x - a) - math.atan2(b - v, a - u))
+            off = (off + 180) % 360 - 180
+            if abs(off) > 10:
+                way = BUTTONS["left" if off > 0 else "right"]
+                self.hold(way | (BUTTONS["square"] if left > 8000 else 0), 4 if abs(off) < 30 else 12)
         raise Stop("still at %d %d" % self.world_place())
 
     def await_(self, what, now, want, vblanks):
@@ -2068,6 +2093,8 @@ def do(game, line):
         game.go(n[0], n[1], n[2] if len(n) > 2 else 20000)
     elif name == "drive":
         game.drive(n[0], n[1], n[2] if len(n) > 2 else 6000)
+    elif name == "fly":
+        game.fly(n[0], n[1], n[2] if len(n) > 2 else 6000)
     elif name == "travel":
         by = words[2] if len(words) > 2 else "foot"
         world = WorldMap(by)
