@@ -61,6 +61,8 @@ PAST = re.compile(r"(?:(?<=if \()|(?<=clip = )|(?<=reject = ))((?:\([us]16\))?\w
                   r"(?:FUNC_\w+_SCREEN_|EFFECT_LIMIT_UNK)?(320|321|216|217|224|WIDTH|HEIGHT)\b(?:%s|(?=;))" % FLAG)
 BEFORE = re.compile(r"(?<=if \()(\(s16\)out->unk0|out->unk0 >> 16|\w+->unk0\.v[xy]) < 0%s" % FLAG)
 CORNER = re.compile(r"(?<=if \()(\w+->unk(?:1C|24|30)(?:\[0\])?\.unk(?:0\.v([xy])|([02]))) (<|>=) (\w+->unk\w+)%s" % FLAG)
+# The same for the world map, which asks whether a corner is in the picture.
+WITHIN = re.compile(r"(\w+\[-\d\]\.v[xy]|\(sxy & 0xFFFF\)|\(sxy >> 16\)) < (320|240)U?\b")
 REG_PIN = re.compile(r'(\bregister\b[^;=()]*?)\s*(?:__asm__|asm)\s*\(\s*"[^"]*"\s*\)')
 EMPTY_CALL = re.compile(r"(\(\(\w[\w ]*\**\s*\(\*\)\(\)\)\s*\w+\))\(\)")
 # A new entry in a list of the battle's tasks, NULL when the list is full.
@@ -296,6 +298,10 @@ def portify(rel, text, report):
         text = substitute(text, CORNER, lambda m, code: "%s %s %s %s port_wide_%s" % (
             m.group(1), m.group(4), m.group(5), "-" if m.group(4) == "<" else "+",
             "above" if m.group(2) == "y" or m.group(3) == "2" else "beside"))
+
+    if rel in ("src/world/we_object6.c", "src/world/we_object11.c"):
+        text = substitute(text, WITHIN, lambda m, code: "PORT_WITHIN(%s, %s, port_wide_%s)" % (
+            m.group(1), m.group(2), "beside" if m.group(2) == "320" else "above"))
 
     text = substitute(text, NEW_TASK, nullable_task)
 

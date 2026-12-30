@@ -1,0 +1,7 @@
+# Test 3 in widescreen: walk about, turn the camera, and see the way into a battle, which stays wide.
+kind=world
+entrance=0
+vehicle=0
+party1=1
+party2=5
+wide=1
