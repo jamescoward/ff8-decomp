@@ -6,5 +6,41 @@
   ],
   "status": "skipped",
   "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_161/nonmatchings/effect_161_67B0/func_801A8A68": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_800B3B54 twice to install two mesh descriptions located through offsets in arg3 onto battle effect slots arg0 and arg1, passing the mesh returned by the first call to the second, then calls func_800C2AB0 on each slot with arg4 and 1."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_161/nonmatchings/effect_161_67B0/func_801A9AFC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Chooses one of two buffers based on bit 0 of the counter at offset 0x0C, stores it in a global, checks the list at D_801D63B8, calls func_801A94F4, increments the counter, and returns 2 when the list check returns zero or 0 otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
  }
 }
