@@ -75,7 +75,7 @@ typedef struct {
 typedef struct {
     /** 0x00 */ u8 pad0[0x4];
     /** 0x04 */ s16 *unk4;
-    /** 0x08 */ s8 *unk8;
+    /** 0x08 */ u8 *unk8;
 } func_801A1D60_arg0;
 
 void func_801A1D60(func_801A1D60_arg0 *arg0);
@@ -118,6 +118,8 @@ static void func_801A1B74(func_801A1268_arg0 *arg0);
 static void func_801A19F4(func_801A1268_arg0 *arg0);
 
 static void *func_801A1268(func_801A1268_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+
+static void func_801A1F48(BattleEffectSlot *arg0);
 
 #define D_801A8C8C_UNK16E8_COUNT 256
 
@@ -326,7 +328,7 @@ INCLUDE_ASM("asm/ovl/effect_128/nonmatchings/effect_128_1268", func_801A1BF8);
 #ifdef NON_MATCHING
 void func_801A1D60(func_801A1D60_arg0 *arg0) {
     s16 *stream = arg0->unk4;
-    s8 *out = arg0->unk8;
+    u8 *out = arg0->unk8;
     s32 count = *stream++;
     SVECTOR v;
 
@@ -365,7 +367,23 @@ static void func_801A1E38(func_801A1D60_arg0 *arg0, struct EffectAttachment *arg
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_128/nonmatchings/effect_128_1268", func_801A1F48);
+static void func_801A1F48(BattleEffectSlot *arg0) {
+    func_801A1D60_arg0 *work = func_800B3698(sizeof(func_801A1D60_arg0));
+    struct EffectAttachment *attach = &arg0->unk060;
+    struct EffectAttachment *second;
+
+    work->unk8 = D_801D16D0->unk3EE8;
+    func_800BD1B4(attach, &arg0->mtx);
+    func_801A1E38(work, attach);
+    func_800BC420(attach);
+    second = arg0->unk078;
+    if (second != NULL) {
+        func_800BD1B4(second, &arg0->mtx);
+        func_801A1E38(work, second);
+        func_800BC420(second);
+    }
+    func_800B36B8(sizeof(func_801A1D60_arg0));
+}
 
 static s32 func_801A1FFC(func_801A1FFC_arg0 *arg0) {
     BattleSpritePrim *prim;
