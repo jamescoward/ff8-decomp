@@ -8,6 +8,60 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019BEDC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "An effect script handler that initialises the pose buffer from the task's model and frame, copies an SVECTOR from the global state into the entity position, sets the scale vector to 1.0, draws the posed model, queues a sound sequence, and advances the script counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019C144": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls the handler selected by the entity's pc field, clears two 12-byte regions at byte offsets read from the model, then increments the entity counter and stops or releases the wait state."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019CEEC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It switches on the u16 at offset 0 of the current script record: cases 0 to 6 either advance the script pointer and set a destination flag or copy a data pointer into the script, call func_8009B5C4 with the script's halfword, that pointer, zero, and one of six callbacks, and increment the entity's pc; case 0xFF clears the destination flag, sets the stop flag and increments pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019DBB4": {
   "attempts": 1,
   "best_diff": 0,
@@ -40,6 +94,60 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Reads a pointer chain from a 0x14-byte record within the buffer at D_801CA1F8, stores the first signed halfword from the pointed sequence at offset 0x08, and based on its value 0, 1, or 2 consumes further halfwords to fill fields at 0x0A, 0x0C, and 0x10 while advancing the stored read pointer at 0x04. For value 1, a 0x7FFE sentinel in the next halfword selects the value supplied by arg1 for offset 0x0A."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019F1A8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the task's pos.vx by 0x80; once it reaches 0x600 it clamps there, sets the stop flag and advances the script pc, then writes pos.vx to the level field of the four BattleTint entries in D_800EF738."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019FB00": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the effect task's unk024 counter is at least 0x1C, it spawns a 0x140-byte task running func_8019F878, passes that task and D_801D142C to func_8019E438 with value 1, and advances the task's pc byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019FF5C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "If the effect state check for value 6 succeeds, it stops vibration using the vibration id at offset 0x52 of the shared state record, sets the stop flag on the entity, and advances its script counter."
   ],
   "status": "matched",
   "updated": "2026-12-30"

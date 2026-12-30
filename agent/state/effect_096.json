@@ -54,6 +54,41 @@
   "status": "matched",
   "updated": "2026-12-30"
  },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019E7F8": {
+  "attempts": 1,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019E930": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Clears 0x54 bytes of the D_801A088C structure with effectZeroWords, sets the first SVECTOR's vx and vz to 0 and vy to -0x100, then passes the SVECTOR at offset 8 to func_80191D88."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019EA2C": {
   "attempts": 1,
   "best_diff": 0,
@@ -63,6 +98,78 @@
   ],
   "status": "matched",
   "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019F0B0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801903A8, sets the entity's position x component (pos.vx) to 0x1000, and advances the entity's script counter (pc) by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019F1F0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the effect entity's script pc by one and resets the x component of its position vector to zero."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019F35C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Subtracts 0x100 from the entity's position x; if it reaches zero or below, clamps it to zero, sets the stop flag, and advances the script pc. Then updates the battle effect tint via func_8019E10C with the current x and 3."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019F538": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the entity's pos.vx by 8; once it reaches 0x7F it clamps it there, sets the stop flag, advances the script pc, and calls sndCmdC0 with channel 0 and that value."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
  },
  "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019FB28": {
   "attempts": 1,
@@ -78,6 +185,42 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "If the s16 field at offset 0x166 of the struct pointed to by D_801D1774 is zero, it increments the byte at offset 0x29 of the passed entity (its pc field)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019FB5C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Increments the entity's script pc when the difference between its s16 at offset 0x24 and the z component of its unk040 vector is at least 20."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019FFF4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_8019E930 with the entity and func_8019C520, spawns two tasks using pools D_801D17E8 and D_801D1938 with handlers func_8019C928 and func_8019FDD8 and sizes 0x30 and 0x48, then advances the entity's pc field."
   ],
   "status": "matched",
   "updated": "2026-12-30"

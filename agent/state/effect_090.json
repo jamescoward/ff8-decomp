@@ -7,5 +7,167 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_80198304": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_80190314 with 3, and if that returns nonzero or func_80197E48 returns zero for the entity, sets EFFECT_FLAG_STOP in the entity's flags and increments its pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_801988E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes the effect state: points the state and table pointers at their static storage, zero-fills the 0x16C-byte state record, stores the current bank pointer and advances the bank cursor by 0xA000, fills the pointer arrays with the 0x801E0000 address, and clears two s16 fields."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019AC04": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Allocates a task of 0x148 bytes from the D_801AB048 pool attached to the given owner, then initializes it with func_8019A568 using the supplied argument and a 16-bit value."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019B208": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The function checks whether script stage 2 has been reached using func_80190334(2). If it has, it passes the data at D_801A5770 and the D_8019DADC state to func_80199A80, then advances the entity's script counter at offset 0x29 by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019B260": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_80199534, and when it returns 1, initializes the state at D_801A5760 via func_8019A060, writes 0x63 to the entity's s16 field at 0x74, and advances the entity's script counter at 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019B67C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_80199A78, then marks the EffectEntity's flags with bit 1 and increments its pc byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019B6C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Copies the 16-entry handler table to local storage, calls the entry selected by the entity's byte at offset 0x29 with the entity argument, increments the counter at offset 0x24, and when the flag bit at 0x26 is set waits for the byte at 0x28 to reach zero, releases the wait and returns 2; otherwise it returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019CCF4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "skipped"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 1: needs shared header: `include/effect.h` `EffectEntity` at 0x76 is `u8 pad076[0x78 - 0x76]`, but this function stores an s16 (`sh`) at 0x76 and needs a new `s16 unk076` field split in there."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019D11C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Dispatches the task's current handler from a 12-entry table after calling func_80190290, increments the entity's frame counter, and on the stop flag either waits or releases the wait and returns 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
  }
 }

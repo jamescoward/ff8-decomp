@@ -8,6 +8,24 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_100/nonmatchings/effect_100_CADC/func_8019DF6C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes a pose task from its model and frame data, copies an SVECTOR from D_801A44D0 into the task's position, sets the scale vector to 0x1000, adjusts the vertical position by -0x180, runs func_8019DB3C, and advances the task's program counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_100/nonmatchings/effect_100_CADC/func_8019E5D4": {
   "attempts": 1,
   "best_diff": 0,
@@ -58,6 +76,150 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Calls effectTextInit, clamps the count at D_801CE26C->unk168 to 16, then for each entry draws the two stored pointers as hex and moves to a new line."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_100/nonmatchings/effect_100_CADC/func_801A0FF8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "In effect 100, when func_8019F3A4 returns 1, it passes the record at D_801CE02C and the vector at D_801A44D0->unk8 to func_8019F8F0 with argument 0, then advances the script entity's pc by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_100/nonmatchings/effect_100_CADC/func_801A1234": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The function decrements the signed 16-bit value at offset 0x6C of an EffectEntity; when the result is less than or equal to zero it clears bit 0x0004 in the entity's flags and increments its byte pc counter. It is one of the handlers indexed by pc in the dispatch table around func_801A1378."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_100/nonmatchings/effect_100_CADC/func_801A1270": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls effectStepCounter on the effect entity, then checks the s16 at 0x50; if it is at least 9, sets the s16 at 0x6C to 2 and increments the byte at 0x29 (the script pc)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_100/nonmatchings/effect_100_CADC/func_801A12BC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances an effect counter, clamps field 0x50 to 8 when it is at least 10, decrements the s16 at 0x6C and advances the script byte at 0x29 when that counter reaches zero or below."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_100/nonmatchings/effect_100_CADC/func_801A1378": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls the handler selected by the entity's pc from a six-entry table, calls func_801949C0 with 0x800, and increments the s16 at offset 0x24. If the stop flag is set, it releases the entity's wait when the wait count is zero and returns 2, otherwise returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_100/nonmatchings/effect_100_CADC/func_801A27D8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the entity's script by calling func_801A06B4, and when that returns 1 and func_80190350(1) is non-zero, resets the attachment via func_801A05E4 with argument 3, passes the 0x80-byte sequence at D_801A468C to func_800C4764, and increments the entity's pc by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_100/nonmatchings/effect_100_CADC/func_801A2FE4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Dispatches one effect script step through a ten-entry handler table indexed by the entity's pc, updates the prim cursor and processes the entity's 0x110 field unless the done flag is set, increments the frame counter, and on the stop flag releases the wait and returns 2 once wait reaches zero."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_100/nonmatchings/effect_100_CADC/func_801A3BE4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When D_801A44D0->unk48 equals 1, it calls func_800BFE1C for each part of the entity's current animation and then advances the entity's pc by one. It is called as one handler in the entity's state machine."
   ],
   "status": "matched",
   "updated": "2026-12-30"
