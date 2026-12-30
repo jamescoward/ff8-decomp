@@ -275,6 +275,8 @@ void func_8019BCA0(EffectEntity *entity);
 
 void func_8019BC08(EffectEntity *entity);
 
+void func_8019BF70(EffectEntity *entity);
+
 void func_8019A944(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX ry;
     MATRIX rx;
@@ -777,7 +779,16 @@ void func_8019BE68(void) {
 
 INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019BE70);
 
-INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019BF70);
+void func_8019BF70(EffectEntity *entity) {
+    func_801A745C_arg0 *task = (func_801A745C_arg0 *)entity;
+
+    func_8019AE6C(task->unk74, task->unk94, task->unk78);
+    task->unk1C = D_801A053C->unk0;
+    task->unk50.vx = task->unk50.vy = task->unk50.vz = ONE;
+    task->unk1C.vy -= 1024;
+    task->unk1C.vz -= 384;
+    entity->pc++;
+}
 
 void func_8019C004(EffectEntity *entity) {
     if (func_8019B960((func_801A745C_arg0 *)entity) == 0) {
