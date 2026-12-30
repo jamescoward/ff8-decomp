@@ -247,6 +247,10 @@ extern func_801B16E8_arg0 D_801E6B5C;
 
 extern func_801B16E8_arg0 D_801E6A84;
 
+extern func_801B16E8_arg0 D_801E6ACC;
+
+extern func_801B16E8_arg0 D_801E6B14;
+
 extern func_801B16E8_arg0 D_801E6BEC;
 
 extern func_801B16E8_arg0 D_801E6A3C;
@@ -1903,7 +1907,16 @@ void func_801B2EC4(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B2F1C);
+void func_801B2F1C(EffectEntity *entity) {
+    if (func_801B119C() == 1) {
+        if (rand() & 1) {
+            func_801B16E8(&D_801E6ACC, &D_801B614C->unk0, 0);
+        } else {
+            func_801B16E8(&D_801E6B14, &D_801B614C->unk0, 0);
+        }
+        entity->pc++;
+    }
+}
 
 void func_801B2F94(EffectEntity *entity) {
     if (func_801B119C() == 1) {
