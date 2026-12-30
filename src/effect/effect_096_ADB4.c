@@ -1756,7 +1756,14 @@ void func_8019F460(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019F4A4);
+void func_8019F4A4(EffectEntity *entity) {
+    entity->pos.vx -= 8;
+    if (entity->pos.vx <= 0) {
+        entity->pos.vx = 0;
+        entity->pc++;
+    }
+    sndCmdC0(0, entity->pos.vx);
+}
 
 void func_8019F4F4(EffectEntity *entity) {
     if (func_80190334(4) != 0) {
