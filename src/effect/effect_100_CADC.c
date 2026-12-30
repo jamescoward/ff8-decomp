@@ -276,7 +276,7 @@ void func_801A1370(EffectEntity *arg0);
 
 void func_801A12BC(EffectEntity *arg0);
 
-void func_801A1270(EffectEntity *arg0);
+static void func_801A1270(EffectEntity *entity);
 
 void func_801A1234(EffectEntity *arg0);
 
@@ -1498,7 +1498,13 @@ void func_801A1234(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A1270);
+static void func_801A1270(EffectEntity *entity) {
+    effectStepCounter(entity);
+    if (entity->unk050 >= 9) {
+        entity->unk06C = 2;
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A12BC);
 
