@@ -2039,7 +2039,16 @@ void func_8019B7D8(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019B810);
+void func_8019B810(EffectEntity *entity) {
+    effectStepCounter(entity);
+    if (entity->unk050 >= 5) {
+        entity->unk050 = 3;
+        entity->unk074--;
+        if (entity->unk074 <= 0) {
+            entity->pc++;
+        }
+    }
+}
 
 static void func_8019B878(EffectEntity *entity) {
     if (effectStepCounter(entity) != 0) {

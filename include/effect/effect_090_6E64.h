@@ -14,6 +14,8 @@ void func_8019B67C(EffectEntity *entity);
 
 void func_8019B7D8(EffectEntity *entity);
 
+void func_8019B810(EffectEntity *entity);
+
 void func_8019B780(EffectEntity *entity);
 
 typedef struct {
