@@ -62,7 +62,11 @@ typedef struct {
 
 extern D_801D818C_entry D_801D818C[D_801D818C_COUNT];
 
-extern s32 D_801D7580;
+extern u8 *D_801D7580;
+
+#define D_801D757C_SIZE 0xC000
+
+extern u8 *D_801D757C;
 
 extern VECTOR D_801D667C;
 
@@ -104,6 +108,14 @@ typedef struct {
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
 } func_801A371C_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[0x10 - 0xE];
+} func_801A5830_arg0;
+
+static s32 func_801A5830(func_801A5830_arg0 *arg0);
 
 #define D_801A0380_COUNT 8
 
@@ -382,7 +394,7 @@ static s32 func_801A3994(func_801A3994_arg0 *arg0) {
     BattleEffectPrim *prim;
     s32 i;
     s32 size;
-    s32 head;
+    u8 *head;
 
     func_800C6F88(func_800C6EAC(&D_801D667C, &entry->unk8, &axis), &base, &axis);
     base.t[0] = entry->unk0.vx;
@@ -411,7 +423,8 @@ static s32 func_801A3994(func_801A3994_arg0 *arg0) {
         prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
     }
     head = D_801D7580;
-    D_801D7580 = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+    // func_800CBC68 passes the primitive buffer pointer as an s32.
+    D_801D7580 = (u8 *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)head);
     prim->dispatch = D_801D09E8;
     prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02;
     for (i = 0; i < entry->unk18; i++) {
@@ -431,7 +444,7 @@ static s32 func_801A3994(func_801A3994_arg0 *arg0) {
         SetRotMatrix(&mtx);
         SetTransMatrix(&mtx);
         head = D_801D7580;
-        D_801D7580 = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+        D_801D7580 = (u8 *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)head);
         if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
             entry->unk5C[i] += entry->unk7C[i];
             entry->unk7C[i] -= entry->unk7C[i] >> 4;
@@ -554,7 +567,7 @@ static void func_801A54AC(void) {
             prim->frame = D_801D789C[i].unk0;
             scale = D_801D789C[i].unk2;
             func_800C96E4(&D_801D789C[i].unk4, scale, -(scale >> 4));
-            D_801D7580 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_801D7580);
+            D_801D7580 = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801D7580);
             if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
                 D_801D789C[i].unk0++;
                 if ((s16)prim->nextOffset < 0) {
@@ -569,7 +582,7 @@ static void func_801A54AC(void) {
             prim->frame = D_801D7A7C[i].unk0;
             scale = D_801D7A7C[i].unk2;
             func_800C96E4(&D_801D7A7C[i].unk4, scale, -(scale >> 4));
-            D_801D7580 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_801D7580);
+            D_801D7580 = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801D7580);
             if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
                 D_801D7A7C[i].unk0++;
                 if ((s16)prim->nextOffset < 0) {
@@ -595,7 +608,7 @@ static void func_801A54AC(void) {
             *(u32 *)&prim->colour = D_801D661C[D_801D7D9C[i].unkC];
             scale = D_801D7D9C[i].unk2;
             func_800C96E4(&D_801D7D9C[i].unk4, scale, -(scale >> 4));
-            D_801D7580 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_801D7580);
+            D_801D7580 = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801D7580);
             if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
                 D_801D7D9C[i].unk0++;
                 if ((s16)prim->nextOffset < 0) {
@@ -613,4 +626,12 @@ static void func_801A54AC(void) {
     func_800B36B8(sizeof(BattleSpritePrim));
 }
 
-INCLUDE_ASM("asm/ovl/effect_341/nonmatchings/effect_341_2384", func_801A5830);
+static s32 func_801A5830(func_801A5830_arg0 *arg0) {
+    s32 running;
+
+    D_801D7580 = (arg0->unkC & 1) ? D_801D757C + D_801D757C_SIZE : D_801D757C;
+    running = func_800B2B68(&D_801D756C);
+    func_801A54AC();
+    arg0->unkC++;
+    return running ? 0 : 2;
+}
