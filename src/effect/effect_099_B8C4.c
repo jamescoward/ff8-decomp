@@ -33,7 +33,7 @@
 
 s32 func_801A29B0(EffectEntity *entity);
 
-void func_8019FF28(EffectEntity *entity);
+static void func_8019FF28(EffectEntity *arg0);
 
 static s32 func_8019E248(EffectEntity *entity);
 
@@ -1681,7 +1681,16 @@ static void func_8019FED0(EffectEntity *arg0, void *arg1, func_8019F834_arg1 *ar
     func_8019F834(effectSpawnTask(&D_801D4428, arg1, sizeof(func_8019F834_arg0), arg0), arg2, arg3);
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019FF28);
+static void func_8019FF28(EffectEntity *arg0) {
+    effectZeroWords(D_801A3774, sizeof(D_801A3774_Struct));
+    D_801A3774->unk0.vx = 0;
+    D_801A3774->unk0.vy = 0;
+    D_801A3774->unk0.vz = 0x800;
+    func_80191DA4(&D_801A3774->unk8);
+    if (D_801A3774->unk8.vx <= 0) {
+        D_801A3774->unk8.vx = 0;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019FF90);
 
