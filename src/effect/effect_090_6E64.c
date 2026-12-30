@@ -239,6 +239,8 @@ typedef union {
 
 static s32 *func_801975A4(s32 arg0, u8 *arg1, s32 **arg2, s32 *arg3, s32 arg4, s16 *arg5);
 
+static void func_801988E0(void);
+
 #define FUNC_8019753C_END (-1)
 
 typedef struct {
@@ -915,7 +917,39 @@ s32 func_8019888C(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_801988E0);
+static void func_801988E0(void) {
+    D_801A5E38 = D_8019E254;
+    D_801A5E34 = &D_801A5CC8;
+    effectZeroWords(D_801A5E34, sizeof(D_801A5E34_Struct));
+    D_801A5E34->unk100 = D_801A5CC0;
+    D_801A5CC0 += 0xA000;
+    D_801A5E34->unk114[0] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk114[1] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk114[2] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk114[3] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk104[0] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk104[1] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk104[2] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk104[3] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk124[0] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk124[1] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk124[2] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk124[3] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk124[4] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk124[5] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk124[6] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk124[7] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk144[0] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk144[1] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk144[2] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk144[3] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk144[4] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk144[5] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk144[6] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk144[7] = PSX_RAM(u8, 0x801E0000);
+    D_801A5E34->unk164 = 0;
+    D_801A5E34->unk166 = 0;
+}
 
 static void func_801989B0(void) {
     D_801A5E34->unk0[D_801A5E34->unk168] = D_801A5E38->unkC;

@@ -13,8 +13,11 @@ void func_8019B67C(EffectEntity *entity);
 typedef struct {
     /** 0x000 */ u8 *unk0[32];
     /** 0x080 */ u8 *unk80[32];
-    /** 0x100 */ s32 unk100;
-    /** 0x104 */ u8 pad104[0x164 - 0x104];
+    /** 0x100 */ u8 *unk100;
+    /** 0x104 */ u8 *unk104[4];
+    /** 0x114 */ u8 *unk114[4];
+    /** 0x124 */ u8 *unk124[8];
+    /** 0x144 */ u8 *unk144[8];
     /** 0x164 */ s16 unk164;
     /** 0x166 */ s16 unk166;
     /** 0x168 */ s16 unk168;
@@ -22,6 +25,10 @@ typedef struct {
 } D_801A5E34_Struct;
 
 extern D_801A5E34_Struct *D_801A5E34;
+
+extern D_801A5E34_Struct D_801A5CC8;
+
+extern u8 *D_801A5CC0;
 
 extern func_800B2A84_List D_801A6278;
 
@@ -33,6 +40,8 @@ typedef struct {
 } D_801A5E38_Struct;
 
 extern D_801A5E38_Struct *D_801A5E38;
+
+extern D_801A5E38_Struct D_8019E254[];
 
 extern u8 D_801CEDC0[];
 
