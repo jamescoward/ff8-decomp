@@ -258,6 +258,12 @@ void port_smooth_timed(int on);
 void port_smooth_vsync(void);
 int port_smooth_shows(void);
 
+/* Battles in widescreen (port/runtime/wide.c): the battle begins to draw the one of its two pictures that is at this place in the video
+ * memory. The game leaves out what is wholly outside of its picture. That
+ * is so many pixels further out, on either side and above and below, or 0. */
+extern int port_wide_on, port_wide_beside, port_wide_above;
+void port_wide_begin(int x, int y);
+
 /* The room's map on the lower screen (port_field_map.h, touch.c). The field's loop calls the first once for each
  * picture, with whether the player can walk, and whether there is no room to show, as in a movie. It returns 1 when
  * the map is to be drawn, and sets again when that means all of it. The loop calls the second when it is over, with

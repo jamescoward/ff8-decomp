@@ -37,8 +37,10 @@ int port_smooth_on, port_smooth_catches;
 #define LEAP 900.0f /* and a fighter, unless it was as fast before */
 #define POINTS 4096 /* a power of two */
 #define CELL 16 /* pixels */
-#define CELLS_X (PORT_BETWEEN_W / CELL)
-#define CELLS_Y ((PORT_BETWEEN_H + CELL - 1) / CELL)
+#define BESIDE 48 /* pixels: as far as points are kept outside of the PS1's picture, at each side */
+#define ABOVE 16
+#define CELLS_X ((PORT_BETWEEN_W + 2 * BESIDE) / CELL)
+#define CELLS_Y ((PORT_BETWEEN_H + 2 * ABOVE + CELL - 1) / CELL)
 #define SMALL 128 /* pixels: what is larger may be a flash or a fade over the whole picture */
 
 typedef struct {
@@ -500,6 +502,12 @@ void port_smooth_shadow(int fighter, const int *at, const void *from, const void
     }
 }
 
+/* Whether points are kept there: in the PS1's picture, and beside it when more than that is shown. */
+static int in_cells(int x, int y) {
+    const int beside = port_wide_on ? BESIDE : 0, above = port_wide_on ? ABOVE : 0;
+    return x >= -beside && x < PORT_BETWEEN_W + beside && y >= -above && y < PORT_BETWEEN_H + above;
+}
+
 static unsigned int point_place(uint32_t xy) {
     return (xy * 0x9E3779B1u >> 20) & (POINTS - 1);
 }
@@ -516,8 +524,8 @@ static void catch_point(uint32_t xy, int z) {
     now->caught += now->point[at].z == 0;
     now->point[at].xy = xy;
     now->point[at].z = z;
-    if (x >= 0 && x < PORT_BETWEEN_W && y >= 0 && y < PORT_BETWEEN_H) {
-        now->cell[y / CELL][x / CELL] = (short)at;
+    if (in_cells(x, y)) {
+        now->cell[(y + ABOVE) / CELL][(x + BESIDE) / CELL] = (short)at;
     }
 }
 
@@ -618,8 +626,9 @@ static const Point *find_point(uint32_t xy) {
 static const Point *near_point(const Picture *p, int x, int y) {
     const Point *best = NULL;
     int least = 0, i, j;
-    for (i = y / CELL - 1; i <= y / CELL + 1; i++) {
-        for (j = x / CELL - 1; j <= x / CELL + 1; j++) {
+    const int row = y / CELL + ABOVE / CELL, column = x / CELL + BESIDE / CELL;
+    for (i = row - 1; i <= row + 1; i++) {
+        for (j = column - 1; j <= column + 1; j++) {
             if (i >= 0 && i < CELLS_Y && j >= 0 && j < CELLS_X && p->cell[i][j] >= 0) {
                 const Point *at = &p->point[p->cell[i][j]];
                 const int dx = (short)at->xy - x, dy = (short)(at->xy >> 16) - y;
@@ -635,7 +644,7 @@ static const Point *near_point(const Picture *p, int x, int y) {
 
 /* How far a place is from the last picture's nearest point that is about as far away, in pixels. */
 static int miss(float x, float y, int z) {
-    const Point *p = x >= 0 && x < PORT_BETWEEN_W && y >= 0 && y < PORT_BETWEEN_H ? near_point(last, (int)x, (int)y) : NULL;
+    const Point *p = in_cells((int)floorf(x), (int)floorf(y)) ? near_point(last, (int)x, (int)y) : NULL;
     int d;
     if (!p || p->z > z + z / 4 || p->z < z - z / 4) {
         return CELL;

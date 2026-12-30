@@ -556,6 +556,9 @@ int port_effect_run(int (*run)(void *), void *list) {
     if (__builtin_setjmp(effect_out) == 0) {
         int tasks = run(list);
         leave_effect();
+        if (tasks == 0) {
+            port_log("effect: it ends in frame %u, at vblank %u\n", port_scenario_frames(), port_script_vblank());
+        }
         return tasks;
     }
     cut_effect();

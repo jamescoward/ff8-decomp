@@ -423,6 +423,11 @@ int port_battle_last_sight(int *kind, int *steady, const short **areas);
 void port_map_again(void);
 /* Read the names of the places from the disc, before the game starts (places.c). */
 void port_places_load(void);
+/* --- battles in widescreen (wide.c) ------------------------------------------------------------------ */
+
+/* Whether the two pictures that the next one between is made from are 400 by 240. */
+int port_wide_between(void);
+
 /* --- soft sides (sides.c) -------------------------------------------------------------------------- */
 
 /* 1: the upper screen's black around the picture shows its edges, blurred. Set in the Extras page. */

@@ -71,10 +71,31 @@ static struct {
 } frames[MAX_FRAMES];
 static int nframes, frame_step;
 
+/* How many pixels in the middle of a wide picture aren't what the PS1's picture has. */
+static int count_different(const unsigned char *wide) {
+    int w, h, x, y, count = 0;
+    unsigned char *rgb = Psyz_VideoAllocCapturedFrame(&w, &h);
+    for (y = 0; rgb && y < h; y++) {
+        for (x = 0; x < w; x++) {
+            const unsigned char *a = &wide[((y + (PSYZ_WIDE_H - h) / 2) * PSYZ_WIDE_W + x + (PSYZ_WIDE_W - w) / 2) * 3];
+            const unsigned char *b = &rgb[(y * w + x) * 3];
+            count += a[0] >> 3 != b[0] >> 3 || a[1] >> 3 != b[1] >> 3 || a[2] >> 3 != b[2] >> 3; /* 32 steps, as on the PS1 */
+        }
+    }
+    free(rgb);
+    return count;
+}
+
 static void write_frame(const char *path) {
     int w, h;
+    char note[48] = "";
     unsigned char *rgb = port_smooth_shows() ? plat_between_picture(&w, &h) : NULL;
     FILE *f;
+    if (!rgb && (rgb = Psyz_WideAllocCaptured(-1)) != NULL) {
+        w = PSYZ_WIDE_W;
+        h = PSYZ_WIDE_H;
+        snprintf(note, sizeof note, ", %d pixels of the middle differ", count_different(rgb));
+    }
     if (!rgb) {
         rgb = Psyz_VideoAllocCapturedFrame(&w, &h);
     }
@@ -88,7 +109,7 @@ static void write_frame(const char *path) {
         port_fatal("can't write %s", path);
     }
     free(rgb);
-    port_log("frame: vblank %u (%dx%d%s) written to %s\n", vblanks, w, h, port_smooth_shows() ? ", between" : "", path);
+    port_log("frame: vblank %u (%dx%d%s%s) written to %s\n", vblanks, w, h, note, port_smooth_shows() ? ", between" : "", path);
 }
 
 /* The frames libpad leaves in the game's buffers: a digital pad in port 1 with these buttons held,

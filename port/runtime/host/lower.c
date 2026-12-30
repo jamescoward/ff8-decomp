@@ -5,8 +5,10 @@
  * slow, so nothing is drawn before somebody asks for a picture. Packets that the game itself draws stay in its picture.
  */
 #include <stdlib.h>
+#include <string.h>
 
 #include <libgpu.h>
+#include <psyz/video.h>
 
 #include "../runtime.h"
 
@@ -14,6 +16,7 @@
 
 static unsigned short layers[PORT_LAYER_COUNT][PORT_UPPER_H * PORT_UPPER_W];
 static unsigned short behind[PORT_UPPER_H * PORT_UPPER_W];
+static unsigned char *between; /* its picture when it is wide: 3 bytes for each pixel */
 static int wanted, open_layer;
 static DRAWENV before;
 
@@ -47,6 +50,9 @@ int plat_layer_begin(int layer, const void *from, const void *to) {
     GetDrawEnv(&before);
     all = screen(layer);
     StoreImage(&all, (u_long *)behind);
+    if (layer == PORT_LAYER_BETWEEN && port_wide_between()) {
+        Psyz_WideSetFrame(PSYZ_WIDE_FRAMES - 1, all.x, all.y, all.w, all.h);
+    }
     ClearImage(&all, 0, 0, 0);
     SetDefDrawEnv(&env, all.x, all.y, all.w, all.h);
     env.dtd = 0;
@@ -59,6 +65,11 @@ void plat_layer_end(void) {
     RECT all = screen(open_layer);
     mark_drawn(0);
     StoreImage(&all, (u_long *)layers[open_layer]);
+    if (open_layer == PORT_LAYER_BETWEEN) {
+        free(between);
+        between = Psyz_WideAllocCaptured(PSYZ_WIDE_FRAMES - 1);
+        Psyz_WideSetFrame(PSYZ_WIDE_FRAMES - 1, 0, 0, 0, 0);
+    }
     LoadImage(&all, (u_long *)behind);
     before.isbg = 0; /* the battle draws a layer in the middle of its picture, and goes on with that */
     PutDrawEnv(&before);
@@ -69,8 +80,13 @@ int plat_between_x(void) {
 }
 
 unsigned char *plat_between_picture(int *w, int *h) {
-    unsigned char *rgb = malloc(PORT_BETWEEN_W * PORT_BETWEEN_H * 3);
+    unsigned char *rgb = malloc(PSYZ_WIDE_W * PSYZ_WIDE_H * 3);
     int at, i;
+    if (rgb && between) {
+        *w = PSYZ_WIDE_W;
+        *h = PSYZ_WIDE_H;
+        return memcpy(rgb, between, PSYZ_WIDE_W * PSYZ_WIDE_H * 3);
+    }
     for (at = 0; rgb && at < PORT_BETWEEN_W * PORT_BETWEEN_H; at++) {
         for (i = 0; i < 3; i++) {
             rgb[at * 3 + i] = (unsigned char)((layers[PORT_LAYER_BETWEEN][at] >> 5 * i & 31) << 3);
