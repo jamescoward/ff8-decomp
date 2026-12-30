@@ -47,6 +47,24 @@
   "status": "matched",
   "updated": "2026-12-30"
  },
+ "asm/ovl/effect_062/nonmatchings/effect_062_18EC/func_801A2108": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the effect entity's unk024 is at least 18, this opcode handler copies the 16-bit flags field of each of the seven D_800EF2D0 battle effect slots into seven 32-bit entries at offset 0x30 of the entity, then advances the entity's pc. It is called from the script dispatch table in func_801A23B0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_062/nonmatchings/effect_062_18EC/func_801A2230": {
   "attempts": 1,
   "best_diff": 0,
