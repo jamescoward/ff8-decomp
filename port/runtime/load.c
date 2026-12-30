@@ -659,13 +659,19 @@ static unsigned int polls;
 /* A read that an effect starts may bring pictures that go over those of the frame it was started in, whose list hasn't
  * been drawn yet. No read of the PS1's drive ends in the same frame. Here the battle's next look at it, a moment later, could
  * find it done, and Quezacotl's lightning had a frame with the pictures of the dust after it. So while an effect runs,
- * a read takes at least as many of the battle's frames as the PS1's drive needs: it reads 150 sectors a second, and the battle has 15
- * frames. */
-#define SECTORS_A_FRAME 10
+ * a read takes at least as many of the battle's frames as the PS1's drive needs. It reads 5 sectors in 2 vblanks. In the emulator it takes
+ * 4 vblanks more to start, and at least another 4 when it has to go to another place first. The battle has a frame every 4 vblanks.
+ * Without those, Carbuncle's rays (278) had the next pictures for two frames. */
+enum { TO_START = 4, TO_SEEK = 4, VBLANKS_A_FRAME = 4 };
 static struct {
     int lba, there;
     unsigned int frame, vsyncs;
+    int next; /* where the last read has left the drive */
 } effect_read;
+
+static unsigned int frames_to_read(int lba, unsigned int sectors) {
+    return (sectors * 2 / 5 + TO_START + (lba != effect_read.next ? TO_SEEK : 0)) / VBLANKS_A_FRAME;
+}
 
 static int too_soon(int lba, unsigned int sectors) {
     if (!effect_runs) {
@@ -678,7 +684,7 @@ static int too_soon(int lba, unsigned int sectors) {
         effect_read.frame = port_frames;
         effect_read.vsyncs = 0;
     }
-    return port_frames - effect_read.frame < (sectors + SECTORS_A_FRAME - 1) / SECTORS_A_FRAME &&
+    return port_frames - effect_read.frame < frames_to_read(lba, sectors) &&
            effect_read.vsyncs < 30 + sectors; /* or the battle has no frames while it waits for this one */
 }
 
@@ -698,6 +704,7 @@ int port_cd_read_pending(int status, int lba, unsigned int sectors) {
     }
     if (port_disc_ready((uint32_t)lba, now, sectors) && !too_soon(lba, now)) {
         effect_read.there = 0;
+        effect_read.next = lba + (int)now;
         return 0;
     }
     polls++;
