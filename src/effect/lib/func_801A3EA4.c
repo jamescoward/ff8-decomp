@@ -155,7 +155,7 @@ static void func_801A3B44(EffectMesh *arg0, func_801A35C4_arg0 *arg1, u32 *arg2,
             for (j = 0; j < groups; j++) {
                 slot = arg1->unk4C->unk5[*stream++];
                 if (slot >= 0) {
-                    mtx = &arg1->unk50[slot + 8];
+                    mtx = &arg1->unk50[slot + EFFECT_FUNC_801A3EA4_COUNT];
                     gte_SetRotMatrix(mtx);
                     gte_SetTransMatrix(mtx);
                     func_801A3D5C(&stream, &out, arg1);
@@ -174,8 +174,8 @@ static void func_801A3B44(EffectMesh *arg0, func_801A35C4_arg0 *arg1, u32 *arg2,
             arg1->unkA = *stream++;
             stream += 4;
             arg1->unk0 = stream;
-            // D_800FA5F0 holds an address as a word.
-            D_800FA5F0 = (s32)func_801A35C4(arg1, arg2, arg3, (void *)D_800FA5F0);
+            // The head holds an address as a word.
+            EFFECT_FUNC_801A3EA4_HEAD = (s32)func_801A35C4(arg1, arg2, arg3, (void *)EFFECT_FUNC_801A3EA4_HEAD);
         }
     }
 }
@@ -241,11 +241,11 @@ void func_801A3EA4(BattleEffectSlot *arg0, func_801A3EA4_arg1 *arg1) {
         work->unk20.unk14.cv.cd = 0;
         work->unk20.unk50 = arg1->unk88[(arg1->unk3 - i) & 1].unk0;
         for (j = 0; j < arg1->unk4; j++) {
-            gte_MulMatrix0(&work->unk0, &work->unk20.unk50[j], &work->unk20.unk50[j + 8]);
+            gte_MulMatrix0(&work->unk0, &work->unk20.unk50[j], &work->unk20.unk50[j + EFFECT_FUNC_801A3EA4_COUNT]);
             gte_SetTransMatrix(&work->unk0);
             gte_ldlv0(work->unk20.unk50[j].t);
             gte_rt();
-            gte_stlvnl(work->unk20.unk50[j + 8].t);
+            gte_stlvnl(work->unk20.unk50[j + EFFECT_FUNC_801A3EA4_COUNT].t);
         }
         func_801A3B44(attach->mesh, &work->unk20, D_800FA5E8->ot, 0);
     }

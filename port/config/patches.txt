@@ -587,6 +587,11 @@ src/effect/effect_068_382C.c |     return func_801AA040(D_800ED148.entities[arg0
 # The original never sets this member, so it holds whatever the stack had. The size it switches on is set just above.
 src/effect/effect_300_10C8.c |     req.unk18 = D_801DD170->unk85C; |     req.unk8.pad = 1;\n    req.unk18 = D_801DD170->unk85C; | 1
 
+# My Final Heaven's (215) and Different Beat's (216) main tasks return nothing until their last frame. On the PS1 $v0 still holds the result of
+# the comparison before it, which is 1, so the battle keeps the task.
+src/effect/effect_215_40E4.c |     return; // the match needs the bare return | return 1; // the match needs the bare return | 1
+src/effect/effect_216_6F7C.c |     return; // the match needs the bare return | return 1; // the match needs the bare return | 1
+
 # Soft sides (port/runtime/sides.c) want to know whether a film plays in the room or in its place.
 src/movie/movie.c |         if (value & MOVIE_FRAME_HIDE_FIELD) {\n |         port_sides_film(value);\n        if (value & MOVIE_FRAME_HIDE_FIELD) {\n | 1
 src/movie/movie.c |         ExitMovieMode();\n        g_fieldContext.movieMaskOff = 1;\n |         ExitMovieMode();\n        port_sides_film_ends();\n        g_fieldContext.movieMaskOff = 1;\n | 1

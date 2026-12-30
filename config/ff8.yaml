@@ -9269,8 +9269,12 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_215]
+    - [0x21C, c, lib/func_801A2ABC]
     - [0x2934, c, lib/fill]
-    - [0x2958, c, effect_215_2958]
+    - [0x2958, c, lib/rot]
+    - [0x2B50, c, effect_215_2958]
+    - [0x36F0, c, lib/pose]
+    - [0x40E4, c, effect_215_40E4]
     - [0x737C, .rodata, effect_215_2958]
     - [0x73CC, bin, effect_215]
   - [0x5E990]
@@ -9288,6 +9292,8 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_216]
+    - [0x20, c, lib/func_801A3EA4]
+    - [0xC38, c, effect_216_0C38]
     - [0xDA8, c, lib/func_801A2ABC]
     - [0x34EC, c, effect_216_34EC]
     - [0x5AF8, c, lib/fill]
