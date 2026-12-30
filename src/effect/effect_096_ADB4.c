@@ -11,6 +11,7 @@
 #include "battle/bc_object11.h"
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_096_9C10.h"
+#include "effect/effect_096_1D88.h"
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
 #include "battle/bc_object16.h"
@@ -239,7 +240,7 @@ void func_801A006C(EffectEntity *entity);
 
 void func_8019FFF4(EffectEntity *entity);
 
-void func_8019E930(EffectEntity *entity);
+static void func_8019E930(EffectEntity *arg0);
 
 void func_8019C520(void);
 
@@ -1341,7 +1342,13 @@ static void func_8019E8D8(EffectEntity *arg0, void *arg1, func_8019E23C_arg1 *ar
     func_8019E23C(effectSpawnTask(&D_801D4BF8, arg1, sizeof(func_8019E23C_arg0), arg0), arg2, arg3);
 }
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019E930);
+static void func_8019E930(EffectEntity *arg0) {
+    effectZeroWords(D_801A088C, sizeof(*D_801A088C));
+    D_801A088C->unk0.vx = 0;
+    D_801A088C->unk0.vy = -0x100;
+    D_801A088C->unk0.vz = 0;
+    func_80191D88(&D_801A088C->unk8);
+}
 
 INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019E97C);
 
