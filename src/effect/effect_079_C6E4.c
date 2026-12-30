@@ -2305,7 +2305,12 @@ INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B2F0C);
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B2F70);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B2FC8);
+void func_801B2FC8(EffectEntity *entity) {
+    if (D_801EA36C != 0) {
+        func_800B32E0(0, 0x7F);
+        entity->pc++;
+    }
+}
 
 static void func_801B3014(EffectEntity *entity) {
     func_800B2FF8(D_801B4C8C, &entity->unk060[2]);
