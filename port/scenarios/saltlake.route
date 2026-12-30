@@ -38,7 +38,7 @@ through 600
 exit 518
 wait 60
 through 300
-walk 109 -1756
+use 85 -1717
 story 1730
 wait 300
 through 900

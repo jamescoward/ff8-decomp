@@ -47,7 +47,7 @@ mode world
 wait 300
 frame garden-disc-3
 battles down flee
-travel -27400 -65700 garden
+travel -27700 -65650 garden
 tap cross
 wait 200
 travel -29425 -69458 foot

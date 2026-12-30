@@ -206,7 +206,7 @@ GFS, GF_SIZE, GF_EXISTS, GF_HP = 0x50, 0x44, 0x11, 0x12  # in g_gameState
 SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
 LOCK_DIGIT, LOCK_PRESSED, LOCK_CODES, LOCK_DOWN = 1033, 1036, 1038, 1041  # those of the locks in fields 902 and 903
 BATTLE_FLAGS, BATTLE_RESULT, GAME_OVER = 2, 7, 1  # in g_battleConfig (include/battle.h)
-WORLD_VEHICLE = 0x800C4D38  # what the party goes in: 0x30 to 0x32 the Garden, a chocobo and the Ragnarok, 0x20 to 0x28 a car
+WORLD_VEHICLE, GARDEN = 0x800C4D38, 0x30  # what the party goes in: 0x30 to 0x32 the Garden, a chocobo and the Ragnarok, 0x20 to 0x28 a car
 WORLD_PLACE = 0x800C9748  # D_800C9748, x, height and y (include/world/we_object1.h)
 GATEWAYS, GATEWAY_SIZE, GATEWAY_COUNT, UNUSED = 0x64, 0x20, 12, (0x7FFF, 0xFFFF)
 
@@ -998,7 +998,11 @@ class Game:
         party = [c for c in self.read(state + PARTY, "3B") if c in present]  # Laguna's take the places of others
         if self.read(state + PARTY_LOCK, "B")[0] & 1:
             present = sorted(party)
-        tap(self, BUTTONS["circle"], 1)
+        for _ in range(8):  # a room may not let the menu open yet
+            tap(self, BUTTONS["circle"], 1)
+            self.hold(0, 60)
+            if self.mode() == MODES["menu"]:
+                break
         self.await_("the mode", self.mode, MODES["menu"], 300)
         self.hold(0, 150)
         tap(self, BUTTONS["down"], 1)
@@ -1331,6 +1335,9 @@ class Game:
             off = math.degrees(math.atan2(y - b, x - a) - math.atan2(b - v, a - u))
             off = (off + 180) % 360 - 180
             steer = "square" if abs(off) < 12 else "square+left" if off > 0 else "square+right"
+            if abs(off) > 20 and math.dist((x, y), (a, b)) < 3500 and self.read(WORLD_VEHICLE, "I")[0] == GARDEN:
+                self.hold(BUTTONS["left" if off > 0 else "right"], 8)  # on the spot, or it goes round the place for ever
+                steer = "square"
         raise Stop("still at %d %d" % self.world_place())
 
     def board(self, x, y):
