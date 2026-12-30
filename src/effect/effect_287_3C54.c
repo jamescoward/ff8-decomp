@@ -3,7 +3,12 @@
  * @brief Mega Pulse Cannon
  */
 #include "common.h"
+#include "effect/effect_287_2D2C.h"
 #include "effect/effect_287_3C54.h"
+#include "effect/lib/pose.h"
+#include "effect/lib/rot.h"
+#include "effect/lib/fill.h"
+#include "psxsdk/libc.h"
 #include "psxsdk/inline_c.h"
 
 extern func_800B2A84_List D_801B1794;
@@ -22,6 +27,16 @@ typedef struct {
 
 s32 func_801A492C(func_801A492C_arg0 *arg0);
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ s32 unk10;
+} func_801A5780_arg0;
+
+s32 func_801A5780(func_801A5780_arg0 *arg0);
+
 extern u8 D_801B1930[][128];
 
 typedef struct {
@@ -39,7 +54,32 @@ typedef struct {
     /** 0x1C */ SVECTOR unk1C;
 } func_801A3E70_arg0;
 
+typedef struct {
+    /** 0x0000 */ u8 pad0[0x1A18];
+    /** 0x1A18 */ SVECTOR unk1A18[1];
+} D_801B1928_Struct;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ SVECTOR unkC;
+    /** 0x14 */ s32 unk14[111];
+} func_801A406C_arg0;
+
+extern func_800B2A84_List D_801B17B4;
+
+extern func_801A5780_arg0 D_801B17C4;
+
+extern u8 D_801B1368[];
+
+extern u8 D_801DFCD4[];
+
+extern D_801B1928_Struct D_801B6AB4;
+
+extern EffectAnimSet *D_801B175C;
+
 extern BattleEffectSlot *D_801B1760;
+
+extern D_801B1928_Struct *D_801B1928;
 
 extern s32 D_801B17E4;
 
@@ -87,7 +127,19 @@ s32 func_801A3E70(func_801A3E70_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A3F50);
 
-INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A406C);
+s32 func_801A406C(func_801A406C_arg0 *arg0) {
+    func_801A2E30_arg2 req;
+
+    effectMatrixSetRotY(0, &req.unk0);
+    req.unk0.t[0] = arg0->unkC.vx;
+    req.unk0.t[1] = arg0->unkC.vy;
+    req.unk0.t[2] = arg0->unkC.vz;
+    CompMatrix(&D_800F02C8, &req.unk0, &req.unk0);
+    req.unk20 = -0x80;
+    req.unk23 = 0;
+    req.unk24 = D_801B1928->unk1A18;
+    return effectPoseWalk(arg0->unk14, func_801A2E30, (EffectDrawRequest *)&req) == 0 ? 2 : 0;
+}
 
 void func_801A4100(func_801A4100_arg0 *arg0, func_801A4100_arg0 *arg1, DVECTOR *arg2, DVECTOR *arg3) {
     s32 dx;
@@ -197,4 +249,18 @@ INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A5094);
 
 INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A5780);
 
-INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A5AD4);
+func_800B2A84_List *func_801A5AD4(EffectAnimSet *arg0) {
+    func_801A5780_arg0 *task;
+
+    func_800BB084(&D_801B6AB4);
+    func_800BB084(D_801DFCD4);
+    D_801B1928 = &D_801B6AB4;
+    D_801B17E4 = rand();
+    D_801B175C = arg0;
+    D_801B1760 = &D_800EF2D0[arg0->slot];
+    func_800B2A00(&D_801B17B4, &D_801B17C4, sizeof(D_801B17C4), 1);
+    task = func_800B2A84(&D_801B17B4, func_801A5780);
+    effectFillWords((s32 *)&task->unkC, 0, 2);
+    func_800C3BE0(D_801B1368);
+    return &D_801B17B4;
+}

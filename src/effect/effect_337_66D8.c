@@ -5,6 +5,30 @@
 #include "psxsdk/libc.h"
 #include "battle/bc_object12b.h"
 
+#define D_801DD4C0_COUNT 100
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad4[0x20 - 0x4];
+} D_801DD4C0_entry;
+
+extern D_801DD4C0_entry D_801DD4C0[D_801DD4C0_COUNT];
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ u8 pad10[0x1C - 0x10];
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+} func_801A8E78_arg0;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4; // byte offset of a func_800B3B54_arg2, from the start of this struct
+    /** 0x08 */ s32 unk8; // byte offset of another func_800B3B54_arg2, from the start of this struct
+} func_801A985C_arg3;
+
 extern VECTOR D_801DCD50;
 
 extern SVECTOR D_801DCD40;
@@ -541,9 +565,31 @@ INCLUDE_ASM("asm/ovl/effect_337/nonmatchings/effect_337_66D8", func_801A958C);
 
 INCLUDE_ASM("asm/ovl/effect_337/nonmatchings/effect_337_66D8", func_801A9728);
 
-INCLUDE_ASM("asm/ovl/effect_337/nonmatchings/effect_337_66D8", func_801A97D4);
+static func_801A8E78_arg0 *func_801A97D4(s32 (*arg0)(func_801A8E78_arg0 *)) {
+    func_801A8E78_arg0 *task;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_337/nonmatchings/effect_337_66D8", func_801A985C);
+    for (i = 0; i < D_801DD4C0_COUNT; i++) {
+        if (D_801DD4C0[i].unk0 == 0) {
+            break;
+        }
+    }
+    if (i < D_801DD4C0_COUNT) {
+        D_801DD4C0[i].unk0 = -1;
+        task = func_800B2A84(&D_801DC150, arg0);
+        task->unkC = 0;
+        task->unkE = i;
+        return task;
+    }
+    return NULL;
+}
+
+static void func_801A985C(BattleEffectSlot *arg0, BattleEffectSlot *arg1, EffectMesh *arg2, func_801A985C_arg3 *arg3, s32 arg4) {
+    func_800B3B54(arg1, func_800B3B54(arg0, arg2, (func_800B3B54_arg2 *)((u8 *)arg3 + arg3->unk4)),
+                  (func_800B3B54_arg2 *)((u8 *)arg3 + arg3->unk8));
+    func_800C2AB0(arg0, arg4);
+    func_800C2AB0(arg1, 1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_337/nonmatchings/effect_337_66D8", func_801A98E0);
 
