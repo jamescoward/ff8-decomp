@@ -34,6 +34,8 @@ extern D_801CE270_Struct *D_801CE270;
 
 extern u8 D_801A4EA8[];
 
+extern u8 D_801A468C[];
+
 extern s32 D_801CE0E4;
 
 extern func_800B2A84_List D_801D3A00;

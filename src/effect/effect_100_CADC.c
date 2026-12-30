@@ -1605,7 +1605,13 @@ INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A2720);
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A276C);
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A27D8);
+void func_801A27D8(EffectEntity *entity) {
+    if (func_801A06B4(entity) == 1 && func_80190350(1) != 0) {
+        func_801A05E4(entity, 3);
+        func_800C4764(D_801A468C, 0, 0x80);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A2848);
 
