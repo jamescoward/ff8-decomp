@@ -24,6 +24,11 @@
 #include "battle/bc_object12.h"
 #include "battle.h"
 #include "psxsdk/libetc.h"
+#include "psxsdk/inline_c.h"
+
+s32 func_801B443C(EffectEntity *entity);
+
+static void func_801B1F2C(EffectEntity *entity);
 
 typedef struct {
     /** 0x00 */ MATRIX unk0;
@@ -40,6 +45,8 @@ extern D_801EB63C_Struct D_801EB63C;
 extern SVECTOR D_801E875C[];
 
 extern EffectRenderPart D_801E872C;
+
+void func_801B2494(EffectMesh *arg0, u32 *arg1, s32 arg2, D_801EB63C_Struct *arg3);
 
 void func_801B23F4(D_801EB63C_Struct *arg0, SVECTOR *arg1, EffectRenderPart *arg2, BattleEffectSlot *arg3);
 
@@ -718,7 +725,16 @@ void func_801B1E18(BattleEffectSlot *arg0) {
     func_801B1DE0(arg0, D_801DE1D0, D_801DE1D2);
 }
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B1F2C);
+static void func_801B1F2C(EffectEntity *entity) {
+    SVECTOR delta;
+
+    effectZeroWords(D_801B4E68, sizeof(D_801B4E68_Struct));
+    D_801B4E68->unk8 = D_800EF2D0[entity->unk02D].pos;
+    D_801B4E68->unk0 = D_800EF2D0[entity->unk02C].pos;
+    delta.vx = D_801B4E68->unk8.vx - D_801B4E68->unk0.vx;
+    delta.vz = D_801B4E68->unk8.vz - D_801B4E68->unk0.vz;
+    D_801B4E68->unk4A = (ratan2(delta.vx, delta.vz) + 0x800) & 0xFFF;
+}
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B2044);
 
@@ -757,7 +773,26 @@ INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B23F4);
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B2494);
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B2CE0);
+void func_801B2CE0(D_801EB63C_Struct *arg0) {
+    BattleEffectSlot *slot = arg0->unk48;
+    struct EffectAttachment *attachment = &slot->unk060;
+    struct EffectAttachment *other;
+
+    arg0->unk0 = slot->mtx;
+    func_800BC420(attachment);
+    gte_MulMatrix0(&D_800F02C8, &arg0->unk0, &arg0->unk20);
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_ldlv0(arg0->unk0.t);
+    gte_rt();
+    gte_stlvnl(arg0->unk20.t);
+    *arg0->unk4C = (void *)func_800BC060(slot, &D_800FA5E8->ot[4095], 16, (s32)*arg0->unk4C);
+    func_801B2494(slot->unk060.mesh, D_800FA5E8->ot, 4, arg0);
+    other = slot->unk078;
+    if (other != NULL) {
+        func_801B2494(other->mesh, D_800FA5E8->ot, 4, arg0);
+    }
+    func_800BC420(attachment);
+}
 
 void func_801B2F2C(EffectEntity *entity) {
     func_801B155C_arg0 *arg0 = (func_801B155C_arg0 *)entity;
@@ -941,7 +976,11 @@ void func_801B4500(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B4508);
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B4650);
+void func_801B4650(EffectEntity *entity) {
+    func_801B1F2C(entity);
+    effectSpawnTask(&D_801E3BAC, func_801B443C, 0x48, entity);
+    entity->pc++;
+}
 
 void func_801B46A4(EffectEntity *entity) {
     if (D_801B4E68->unk48 == 1) {

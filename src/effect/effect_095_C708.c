@@ -27,6 +27,7 @@
 #include "psxsdk/libetc.h"
 #include "battle/bc_object12.h"
 #include "battle.h"
+#include "peripherals/vibration.h"
 
 void func_801A8AF0(EffectEntity *entity);
 
@@ -2385,7 +2386,12 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7E28);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7E68);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7E9C);
+void func_801A7E9C(EffectEntity *entity) {
+    if (func_80190288(8) != 0) {
+        stopVibration(D_801A9128->unk52);
+        entity->pc++;
+    }
+}
 
 void func_801A7EF4(EffectEntity *entity) {
     if (func_80190350(8) != 0) {

@@ -28,6 +28,18 @@
 #include "battle/bc_object12.h"
 #include "battle.h"
 
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ MATRIX unk20;
+    /** 0x40 */ SVECTOR *unk40;
+    /** 0x44 */ EffectRenderPart *unk44;
+    /** 0x48 */ BattleEffectSlot *unk48;
+    /** 0x4C */ void **unk4C;
+    /** 0x50 */ void **unk50;
+} func_801A202C_arg0;
+
+void func_801A1754(EffectMesh *arg0, u32 *arg1, s32 arg2, func_801A202C_arg0 *arg3);
+
 void func_801A4008(EffectEntity *entity);
 
 // EFFECT_SCRATCH_MATRIX, reached with the PsyQ macro.
@@ -1354,7 +1366,26 @@ INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A16B4);
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A1754);
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A202C);
+void func_801A202C(func_801A202C_arg0 *arg0) {
+    BattleEffectSlot *slot = arg0->unk48;
+    struct EffectAttachment *attachment = &slot->unk060;
+    struct EffectAttachment *other;
+
+    arg0->unk0 = slot->mtx;
+    func_800BC420(attachment);
+    gte_MulMatrix0(&D_800F02C8, &arg0->unk0, &arg0->unk20);
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_ldlv0(arg0->unk0.t);
+    gte_rt();
+    gte_stlvnl(arg0->unk20.t);
+    *arg0->unk4C = (void *)func_800BC060(slot, &D_800FA5E8->ot[4095], 16, (s32)*arg0->unk4C);
+    func_801A1754(slot->unk060.mesh, D_800FA5E8->ot, 4, arg0);
+    other = slot->unk078;
+    if (other != NULL) {
+        func_801A1754(other->mesh, D_800FA5E8->ot, 4, arg0);
+    }
+    func_800BC420(attachment);
+}
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A2278);
 
