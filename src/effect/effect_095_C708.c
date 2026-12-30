@@ -11,6 +11,7 @@
 #include "effect/lib/entity.h"
 #include "battle/bc_object11.h"
 #include "effect/lib/func_801A0370.h"
+#include "effect/lib/func_801A520C.h"
 #include "effect/effect_095_B568.h"
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
@@ -73,6 +74,13 @@ typedef struct {
     /** 0x04 */ u8 unk4;
     /** 0x05 */ u8 unk5[1][2];
 } func_801A1C34_record;
+
+// The task keeps four positions and four velocities from 0x6C on, where EffectEntity has separate fields.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x6C];
+    /** 0x6C */ SVECTOR unk6C[4];
+    /** 0x8C */ SVECTOR unk8C[4];
+} func_801A2438_arg0; /* 0xAC */
 
 typedef struct {
     /** 0x00 */ s16 **unk0;
@@ -428,6 +436,8 @@ void func_801A4268(EffectEntity *entity);
 void func_801A2764(EffectEntity *entity);
 
 void func_801A25E4(EffectEntity *entity);
+
+void func_801A232C(EffectEntity *entity);
 
 static void func_801A25D0(EffectEntity *entity);
 
@@ -2056,10 +2066,35 @@ static void func_801A23E8(EffectEntity *entity) {
     }
 }
 
-void func_801A2430(void) {
+void func_801A2430(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A2438);
+s32 func_801A2438(EffectEntity *entity) {
+    func_801A2438_arg0 *arg0 = (func_801A2438_arg0 *)entity;
+    EffectHandler handlers[3] = { func_801A232C, func_801A23E8, func_801A2430 };
+    s32 i;
+
+    handlers[entity->pc](entity);
+    for (i = 0; i < 4; i++) {
+        arg0->unk8C[i].vx -= arg0->unk8C[i].vx / 4;
+        arg0->unk8C[i].vy -= arg0->unk8C[i].vy / 4;
+        arg0->unk8C[i].vz -= arg0->unk8C[i].vz / 4;
+        arg0->unk6C[i].vx += arg0->unk8C[i].vx / 16;
+        arg0->unk6C[i].vy += arg0->unk8C[i].vy / 16;
+        arg0->unk6C[i].vz += arg0->unk8C[i].vz / 16;
+        entity->pos = arg0->unk6C[i];
+        func_801A5AD8(entity);
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801A25D0(EffectEntity *entity) {
     entity->pc++;
