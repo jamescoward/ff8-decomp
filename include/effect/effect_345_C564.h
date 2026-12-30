@@ -28,9 +28,9 @@ extern func_800B2A84_List D_801E3614;
 
 extern func_800B2A84_List D_801DE3B4;
 
-extern s16 D_801DE3D4;
+extern u16 D_801DE3D4;
 
-extern s16 D_801DE3D6;
+extern u16 D_801DE3D6;
 
 extern u8 *D_801DEE8C;
 

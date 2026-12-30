@@ -3,7 +3,77 @@
  * @brief Drink Magic
  */
 #include "common.h"
+#include "effect.h"
+#include "effect/lib/common.h"
+#include "effect/lib/func_801A29E8.h"
+#include "effect/lib/rotz.h"
+#include "effect/effect_037_BE28.h"
+#include "psxsdk/libgte.h"
 
-INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_BE28", func_801ABE28);
+void func_801ABE28(s32 *arg0, func_801ABE28_arg1 *arg1) {
+    SVECTOR *vert;
+    s32 count;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_BE28", func_801ABF3C);
+    arg0++;
+    count = *arg0++;
+    vert = (SVECTOR *)arg0;
+    arg1->unk0 = arg1->unk2 = arg1->unk4 = 0x7000;
+    arg1->unk6 = arg1->unk8 = arg1->unkA = -0x7000;
+    for (i = 0; i < count; vert++, i++) {
+        if (arg1->unk0 > vert->vx) {
+            arg1->unk0 = vert->vx;
+        }
+        if (arg1->unk6 < vert->vx) {
+            arg1->unk6 = vert->vx;
+        }
+        if (arg1->unk2 > vert->vy) {
+            arg1->unk2 = vert->vy;
+        }
+        if (arg1->unk8 < vert->vy) {
+            arg1->unk8 = vert->vy;
+        }
+        if (arg1->unk4 > vert->vz) {
+            arg1->unk4 = vert->vz;
+        }
+        if (arg1->unkA < vert->vz) {
+            arg1->unkA = vert->vz;
+        }
+    }
+}
+
+void func_801ABF3C(func_801ABF3C_arg0 *arg0) {
+    MATRIX mtx;
+    func_801A4EC0_arg0 *prim;
+
+    if (arg0->flags & EFFECT_FLAG_DONE) {
+        return;
+    }
+    effectMatrixIdentity(&mtx);
+    effectMatrixRotY(&mtx, arg0->unk44.vy);
+    effectMatrixRotX(&mtx, arg0->unk44.vx);
+    effectMatrixRotZ(&mtx, arg0->unk44.vz);
+    mtx.t[0] = arg0->unk1C.vx;
+    mtx.t[1] = arg0->unk1C.vy;
+    mtx.t[2] = arg0->unk1C.vz;
+    ScaleMatrix(&mtx, &arg0->unk30);
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(func_801A4EC0_arg0));
+    prim->unk0 = arg0->unk4C;
+    *(CVECTOR *)&prim->unk8 = arg0->unk40;
+    prim->unk14 = BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+    prim->unkC = arg0->unk50;
+    prim->unk14 |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    prim->unk18 = arg0->unk5E;
+    prim->unk1A = 0;
+    prim->unk1C.x = prim->unk1C.y = 0;
+    prim->unk1C.w = prim->unk1C.h = 256;
+    prim->unk24.y = prim->unk24.x = 0;
+    prim->unk24.w = 128;
+    prim->unk24.h = 256;
+    prim->unk10 = arg0->unk52;
+    D_800FA5F0 = (s32)func_801A4EC0(prim, D_800FA5E8->ot, 2, (EffectTri *)D_800FA5F0);
+    func_800B36B8(sizeof(func_801A4EC0_arg0));
+}
