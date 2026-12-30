@@ -12,7 +12,10 @@ From the built ELFs it works out, for every function, which of $a0-$a3 and which
 slots it reads before writing them on some path. A jal counts as reading whatever its callee
 reads that is still unwritten, so passing through propagates (iterated to a fixpoint). Calls
 through pointers (jalr) read nothing, and a jr through a jump table goes to the table's targets.
-Then:
+A branch whose registers hold known numbers goes only one way: in the first pass of
+`for (i = 0; ...) if (i == 0) coef = 1; else coef = coef * ...;` coef is written, not read. A callee
+is known by its address, since an overlay can have two functions of one name when a library's is
+static. Then:
   DECL  a function's C definition, or the prototype a binary sees for an asm function, has
         fewer parameters than it reads;
   CALL  a C call passes fewer arguments than its callee reads.
@@ -23,6 +26,7 @@ were built are scanned.
 Adapted from ff9-decomp's tools/arg_check.py (CC0).
 """
 import argparse
+import functools
 import glob
 import os
 import re
@@ -51,6 +55,17 @@ def reads_writes(mn, ops):
     if mn in ("mfc2", "cfc2", "mflo", "mfhi"):
         return [], r[:1]
     return r[1:], r[:1]
+
+
+@functools.lru_cache(maxsize=None)
+def decode(mn, ops):
+    """(registers read, registers written, offset of a store to the stack, offset of a load from it,
+    the operands). The offsets are None for any other instruction."""
+    text = ops.replace(" ", "")
+    m = re.match(r"^\w+,(-?\d+)\(sp\)$", text)
+    at = int(m.group(1)) if m else None
+    rd, wr = reads_writes(mn, ops)
+    return rd, wr, at if mn in ("sw", "sh", "sb") else None, at if mn.startswith("l") else None, text.split(",")
 
 
 def load_image(elf):
@@ -113,22 +128,49 @@ def load_funcs(elf):
     for line in dis.splitlines():
         m = re.match(r"^([0-9a-f]+) <([\w.]+)>:", line)
         if m:
-            cur = m.group(2)
-            funcs[cur] = []
+            cur = int(m.group(1), 16)
+            funcs[cur] = (m.group(2), [])
             continue
         m = INS.match(line)
-        if m and cur:
-            funcs[cur].append((int(m.group(1), 16), m.group(2), m.group(3)))
-    return {k: v for k, v in funcs.items() if v and not k.endswith(".NON_MATCHING")}
+        if m and cur is not None:
+            funcs[cur][1].append((int(m.group(1), 16), m.group(2), m.group(3)))
+    return {a: f for a, f in funcs.items() if f[1] and not f[0].endswith(".NON_MATCHING")}
 
 
 def callee_of(ops):
-    m = re.search(r"<([\w.]+)>", ops)
-    return m.group(1) if m and "+" not in m.group(1) else None
+    """The address a jal goes to, None when it isn't the start of a function."""
+    m = re.match(r"(?:0x)?([0-9a-f]+)\s+<[\w.]+>", ops)
+    return int(m.group(1), 16) if m else None
+
+
+def known(consts, reg):
+    return 0 if reg == "zero" else consts.get(reg)
+
+
+def number(consts, mn, o):
+    """What the instruction leaves in its first operand, None when that isn't a known number."""
+    if mn == "li":
+        return int(o[1], 0)
+    if mn == "move":
+        return known(consts, o[1])
+    if mn == "addiu":
+        a = known(consts, o[1])
+        return None if a is None else (a + int(o[2], 0) + 0x80000000) % (1 << 32) - 0x80000000
+    return None
+
+
+def goes(consts, mn, o):
+    """Whether a branch is taken: True, False, or None when that isn't known."""
+    a, b = known(consts, o[0]), known(consts, o[1]) if len(o) == 3 else 0
+    if a is None or b is None:
+        return None
+    return {"beq": a == b, "beqz": a == b, "bne": a != b, "bnez": a != b, "blez": a <= 0, "bgtz": a > 0,
+            "bltz": a < 0, "bgez": a >= 0}.get(mn)
 
 
 def analyse(ins, reads_of, why=None, word=None):
-    """Set of argument indices (0-3 registers, 4+ stack slots) read before written."""
+    """Set of argument indices (0-3 registers, 4+ stack slots) read before written. reads_of:
+    a callee's address -> its set."""
     n = len(ins)
     index = {a: i for i, (a, _, _) in enumerate(ins)}
     frame = 0
@@ -138,71 +180,80 @@ def analyse(ins, reads_of, why=None, word=None):
             frame = -int(m.group(1))
             break
     full = frozenset(range(4))
-    state = [None] * n  # maybe-unwritten arg registers before instruction i
-    state[0] = full
-    work = [0]
+    # Before instruction i: the arg registers not written yet, one entry for each set of them that some
+    # path leaves, with the registers whose number is the same on all of those paths. Keeping the sets
+    # apart keeps a loop's first pass apart from the later ones, by what it has written.
+    state = [{} for _ in range(n)]
+    state[0][full] = {}
+    work = [(0, full)]
     reads = set()
 
-    def push(j, s):
+    def push(j, s, consts):
         if 0 <= j < n:
-            old = state[j]
-            new = s if old is None else old | s
+            old = state[j].get(s)
+            if not s:
+                consts = {}  # no register is left to ask about
+            new = consts if old is None else {r: v for r, v in old.items() if consts.get(r) == v}
             if new != old:
-                state[j] = new
-                work.append(j)
+                state[j][s] = new
+                work.append((j, s))
 
-    def step(i, s):
+    def step(i, s, consts):
         a, mn, ops = ins[i]
-        rd, wr = reads_writes(mn, ops)
-        h = re.match(r"^(\w+),(-?\d+)\(sp\)$", ops.replace(" ", ""))
-        if h and mn in ("sw", "sh", "sb") and frame <= int(h.group(2)) < frame + 16:
+        rd, wr, stored, loaded, o = decode(mn, ops)
+        if stored is not None and frame <= stored < frame + 16:
             rd = []  # spilling an argument register to its home slot (varargs, &param) isn't a use
         for r in rd:
             if r in ARGS and ARGS.index(r) in s:
                 reads.add(ARGS.index(r))
                 if why is not None:
                     why.add(f"{a:08X} {mn} {ops}")
-        m = re.match(r"^\w+,(-?\d+)\(sp\)$", ops.replace(" ", ""))
-        if m and mn.startswith("l") and frame and int(m.group(1)) >= frame + 16:
-            reads.add((int(m.group(1)) - frame) // 4)
-        return s - {ARGS.index(r) for r in wr if r in ARGS}
+        if loaded is not None and frame and loaded >= frame + 16:
+            reads.add((loaded - frame) // 4)
+        if wr:
+            value = number(consts, mn, o)
+            consts = {r: v for r, v in consts.items() if r not in wr}
+            if value is not None:
+                consts[wr[0]] = value
+        return s - {ARGS.index(r) for r in wr if r in ARGS}, consts
 
     while work:
-        i = work.pop()
-        s = state[i]
+        i, s = work.pop()
+        consts = state[i][s]
         a, mn, ops = ins[i]
         if mn in BRANCH or mn in ("j", "b", "jal", "jr", "jalr", "bal"):
-            s1 = step(i, s)
+            s1, known1 = step(i, s, consts)
             if i + 1 < n:
-                s2 = step(i + 1, s1)
+                s2, known2 = step(i + 1, s1, known1)
             else:
-                s2 = s1
+                s2, known2 = s1, known1
             if mn == "jal":
                 c = callee_of(ops)
                 for k in reads_of.get(c, ()):
                     if k < 4 and k in s2:
                         reads.add(k)
                         if why is not None:
-                            why.add(f"{a:08X} jal {c} (reads a{k})")
-                push(i + 2, frozenset())
+                            why.add(f"{a:08X} jal {ops} (reads a{k})")
+                push(i + 2, frozenset(), {})
             elif mn == "jalr":
-                push(i + 2, frozenset())
+                push(i + 2, frozenset(), {})
             elif mn == "jr":
                 if not ops.strip().startswith("ra"):
                     tgts = jump_table(ins, i, word) if word else None
                     for j in ([index[t] for t in tgts if t in index] if tgts else range(n)):
-                        push(j, s2)
+                        push(j, s2, known2)
             else:
                 t = re.match(r"^(?:.*,)?\s*([0-9a-f]+)\s*<", ops)
                 tgt = int(t.group(1), 16) if t else None
-                if tgt in index:
-                    push(index[tgt], s2)
+                taken = goes(consts, mn, decode(mn, ops)[4]) if mn in BRANCH else None
+                if tgt in index and taken is not False:
+                    push(index[tgt], s2, known2)
                 elif mn in ("j", "b") and tgt is not None:
                     pass  # tail call out of the function
-                if mn not in ("j", "b"):
-                    push(i + 2, s2)
+                if mn not in ("j", "b") and taken is not True:
+                    push(i + 2, s2, known2)
         else:
-            push(i + 1, step(i, s))
+            push(i + 1, *step(i, s, consts))
     return reads
 
 
@@ -210,18 +261,16 @@ def c_params(defs, decls, binary):
     """name -> (parameter count, or None for variadic, where, returns a struct) as  sees it:
     its definition if there is one, else the declarations its files see."""
     out = {}
-    for (loc, name), (bins, _tus, ret, params, variadic) in decls.items():
-        if binary in bins and params is not None and name not in out:
-            out[name] = (None if variadic else len(params) + (decl_check.kind(ret) == "struct"), loc,
-                         decl_check.kind(ret) == "struct")
+    for (loc, name), d in decls.items():
+        if binary in d[0] and d[3] is not None and name not in out:
+            out[name] = param_count(d, loc)
     seen = {binary, *common.binaries()[binary]["under"]}
     for name in defs:
         got = [(l, d) for l, d in decl_check.resolve(defs, name, binary, set()) if d[0] & seen]
         if got:
             loc, d = got[0]
             if d[3] is not None:
-                out[name] = (None if d[4] else len(d[3]) + (decl_check.kind(d[2]) == "struct"), loc,
-                             decl_check.kind(d[2]) == "struct")
+                out[name] = param_count(d, loc)
     return out
 
 
@@ -274,7 +323,7 @@ SHARED = {}
 
 
 def visible_reads(b):
-    """name -> reads of every function b can call: its own, over those of the binaries under it."""
+    """address -> reads of every function b can call: its own, over those of the binaries under it."""
     v = {}
     for u in common.binaries()[b]["under"]:
         v.update(SHARED["reads"].get(u, {}))
@@ -282,44 +331,83 @@ def visible_reads(b):
     return v
 
 
+def by_name(b, names):
+    """name -> [(address, C file)] of b's functions, from address -> name."""
+    out = {}
+    for a, name in names.items():
+        out.setdefault(name, []).append((a, common.source_at(b, a)))
+    return out
+
+
+def param_count(d, loc):
+    """What c_params has for a function, from its definition's or declaration's return type and parameters."""
+    ret, params, variadic = d[2:5]
+    struct = decl_check.kind(ret) == "struct"
+    return None if variadic else len(params) + struct, loc, struct
+
+
+def statics(defs):
+    """(name, C file) -> (location, definition) of every static function."""
+    return {(name, src): (loc, d) for name, ds in defs.items() for loc, d in ds.items() if d[5] for src, _ in d[1]}
+
+
+def callee_at(name, path, named):
+    """The address of the function a call in the C file means: the file's own, then its overlay's, then
+    one of the binaries' under it. named: by_name() of each, the overlay's first."""
+    for functions in named:
+        at = functions.get(name, [])
+        for a, src in at:
+            if src == path:
+                return a
+        for a, src in at:
+            if (name, src) not in SHARED["statics"]:
+                return a
+    return None
+
+
 def binary_params(b):
     return c_params(SHARED["defs"], SHARED["decls"], b)
 
 
 def binary_reads(b):
-    """name -> reads of b's functions, iterated until nothing changes. The binaries under b come
+    """address -> reads of b's functions, iterated until nothing changes. The binaries under b come
     first."""
     funcs = load_funcs(common.binaries()[b]["elf"])
     word = load_image(common.binaries()[b]["elf"])
     # What analyse() depends on besides the code: its callees' reads. While those stay the same, so
     # does its answer, and the function isn't gone through again.
-    callees = {name: {callee_of(ops) for _, mn, ops in ins if mn == "jal"} - {None} for name, ins in funcs.items()}
+    callees = {at: {callee_of(ops) for _, mn, ops in ins if mn == "jal"} - {None} for at, (_, ins) in funcs.items()}
     given = {}
     visible = visible_reads(b)
     reads = {}
     for _ in range(30):
         changed = False
-        for name, ins in funcs.items():
-            now = {c: visible.get(c) for c in callees[name]}
-            if given.get(name) == now:
+        for at, (name, ins) in funcs.items():
+            now = {c: visible.get(c) for c in callees[at]}
+            if given.get(at) == now:
                 continue
-            given[name] = now
+            given[at] = now
             r = set() if name in SHARED["opaque"] else analyse(ins, visible, None, word)
-            if r != reads.get(name):
-                reads[name] = r
-                visible[name] = r
+            if r != reads.get(at):
+                reads[at] = r
+                visible[at] = r
                 changed = True
         if not changed:
             break
-    return reads
+    return reads, {at: name for at, (name, _) in funcs.items()}
 
 
 def binary_findings(b):
     params, lib = SHARED["params"][b], SHARED["lib"]
     findings = []
     g = common.group(b)
-    for name, r in sorted(SHARED["reads"][b].items()):
+    names = SHARED["names"][b]
+    for at, r in sorted(SHARED["reads"][b].items(), key=lambda x: (names[x[0]], x[0])):
+        name = names[at]
         p = params.get(name)
+        own = SHARED["statics"].get((name, common.source_at(b, at)))
+        if p and own and own[1][3] is not None:
+            p = param_count(own[1], own[0])
         if not r or p is None or p[0] is None or name in lib:
             continue
         need = max(r) + 1
@@ -329,11 +417,12 @@ def binary_findings(b):
                              f"DECL {common.short(b):12} {name:28} reads arg {need - 1} ({where}) "
                              f"but {p[1]} declares {p[0]}"))
     visible = visible_reads(b)
+    named = [SHARED["by_name"][x] for x in [b] + common.binaries()[b]["under"][::-1] if x in SHARED["by_name"]]
     for callee, n, where in c_calls(b):
         p = params.get(callee)
         if p and p[0] is not None and p[2]:
             n += 1
-        r = visible.get(callee)
+        r = visible.get(callee_at(callee, where.split(":")[0], named))
         if r and max(r) + 1 > n and callee not in lib:
             findings.append((f"CALL {g} {callee} {where.split(':')[0]}",
                              f"CALL {common.short(b):12} {where}: {callee}() gets {n} args, reads {max(r) + 1}"))
@@ -372,26 +461,29 @@ def main(argv=None):
         in_scope = lambda key: key.split()[1] == common.group(a.bin)  # noqa: E731
     defs, decls, _implicit, _errors = decl_check.collect(a.j)
     lib = sdk_functions()
-    SHARED.update(defs=defs, decls=decls, lib=lib, reads={})
+    SHARED.update(defs=defs, decls=decls, lib=lib, reads={}, names={}, statics=statics(defs))
     SHARED["params"] = dict(zip(built, common.each(binary_params, built, a.j)))
     # SDK and variadic callees take exactly what C passes them; their asm spills every register.
     SHARED["opaque"] = lib | {n for d in SHARED["params"].values() for n, (k, _, _) in d.items() if k is None}
     for layer in layers(built):
-        SHARED["reads"].update(zip(layer, common.each(binary_reads, layer, a.j)))
+        for b, (reads, names) in zip(layer, common.each(binary_reads, layer, a.j)):
+            SHARED["reads"][b], SHARED["names"][b] = reads, names
     if a.why:
         b = a.bin or common.MAIN
-        reads = SHARED["reads"]
-        if a.why not in reads[b]:
-            # the function may belong to a binary loaded under this one
-            owners = [u for u in binaries[b]["under"] if a.why in reads.get(u, {})]
-            if not owners:
-                sys.exit("arg_check: no function %s in %s or the binaries under it" % (a.why, common.short(b)))
-            b = owners[-1]
-        w = set()
-        r = analyse(load_funcs(binaries[b]["elf"])[a.why], visible_reads(b), w, load_image(binaries[b]["elf"]))
-        print(f"{a.why} reads {sorted(r)}:")
-        print("\n".join(sorted(w)))
+        # the function may belong to a binary loaded under this one
+        for x in [b] + binaries[b]["under"][::-1]:
+            at = [at for at, name in SHARED["names"].get(x, {}).items() if name == a.why]
+            if at:
+                break
+        else:
+            sys.exit("arg_check: no function %s in %s or the binaries under it" % (a.why, common.short(b)))
+        for start in at:
+            w = set()
+            r = analyse(load_funcs(binaries[x]["elf"])[start][1], visible_reads(x), w, load_image(binaries[x]["elf"]))
+            print(f"{a.why} (0x{start:08X}) reads {sorted(r)}:")
+            print("\n".join(sorted(w)))
         return 0
+    SHARED["by_name"] = {b: by_name(b, names) for b, names in SHARED["names"].items()}
     scanned = [b for b in built if not a.bin or b == a.bin]
     findings = [f for fs in common.each(binary_findings, scanned, a.j) for f in fs]
     return common.report("arg_check", findings, ["--baseline"] if a.baseline else [], in_scope)
