@@ -215,6 +215,7 @@ void port_scenario_write_pokes(const char *path);
 int port_scenario_ram_at(unsigned int frame, const char *path);
 /* The frames the game has run since the scenario started. A mode that hangs while it loads has none. */
 unsigned int port_scenario_frames(void);
+extern unsigned int port_frames; /* the same since the program started, with a fixture or without */
 /* The field's overlay is in memory: put the fixture's movie in its table. */
 void port_scenario_field_landed(void);
 /* The movie player has a picture decoded: log a hash of the start of its data, and where the sound is

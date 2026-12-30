@@ -110,6 +110,7 @@ def run_script(args, folder="", replay="frame.gpu"):
     lines += ["--one-screen"] * args.one_screen
     lines += ["--extras " + args.extras] if args.extras else []
     lines += ["--frame %d:%s%s.ppm" % (vblank, folder, name) for vblank, name in args.frame]
+    lines += ["--film %s:%sfilm.rgb" % (args.film, folder)] if args.film else []
     lines += ["--frames %d" % args.frames] + ["--continue-missing"] * args.continue_missing
     if args.wav:
         lines.append("--wav %ssound.wav" % folder)
@@ -131,6 +132,13 @@ def report_frames(args, folder):
             whole = False
         elif os.path.abspath(sound) != os.path.abspath(args.wav):
             shutil.copy(sound, args.wav)
+    if args.film:
+        written = os.path.join(folder, "film.rgb")
+        if os.path.exists(written):
+            shutil.move(written, os.path.join(args.out, "film.rgb"))
+        else:
+            print("no film")
+            whole = False
     for vblank, name in args.frame:
         written = os.path.join(folder, name + ".ppm")
         ppm = read_ppm(written) if os.path.exists(written) else None
@@ -302,6 +310,7 @@ def add_run_options(ap):
     ap.add_argument("--replay", help="draw a frame captured by gpu_capture.py instead of running the game")
     ap.add_argument("--frames", type=int, default=0)
     ap.add_argument("--frame", type=frame_arg, action="append", default=[])
+    ap.add_argument("--film", metavar="VBLANK:COUNT", help="every vblank's frame from that one on, in OUT/film.rgb (port/runtime/script.c)")
     ap.add_argument("--pad", action="append", default=[])
     ap.add_argument("--touch", action="append", default=[], help="VBLANK:X,Y or VBLANK:off, on the lower screen")
     ap.add_argument("--one-screen", action="store_true", help="the menu on the upper screen, without touch")

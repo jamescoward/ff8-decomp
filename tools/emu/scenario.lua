@@ -32,6 +32,9 @@
 -- fFRAME.raw, a screenshot in the form drive.lua writes (tools/emu/run.py turns it into a PNG).
 -- EMU_EFFECT_SHOTS, when set, is "N OFFSET,OFFSET,...": the first time battle effect N runs, take a screenshot that
 -- many frames after its start, into EMU_SHOTS, and quit after the last one.
+-- EMU_EFFECT_FILM, when set, is "N FRAMES": from where battle effect N is loaded until that many frames after its start,
+-- write every picture the console shows into EMU_SHOTS, once each time it changes, as pNNNNN.raw. Then write film.txt there, which has a
+-- line for each, "NAME WIDTH HEIGHT VBLANK FRAME" with the frame counted from the effect's start, and quit.
 local ffi = require('ffi')
 local mem = ffi.cast('uint8_t*', PCSX.getMemPtr())
 
@@ -177,6 +180,9 @@ local SUMMON, AT_801B0000, FIRST_MONSTER = 0xFE, 250, 3
 local wanted, offsets = (os.getenv('EMU_EFFECT_SHOTS') or ''):match('(%d+)%s+(.+)')
 local shotAt, loaded, effectStart, nextShot = {}, nil, nil, 1
 wanted = tonumber(wanted)
+local filmed, filmFrames = (os.getenv('EMU_EFFECT_FILM') or ''):match('(%d+)%s+(%d+)')
+filmed, filmFrames = tonumber(filmed), tonumber(filmFrames)
+local filming, filmStart, filmList, filmLast = false, nil, {}, nil
 for offset in (offsets or ''):gmatch('%d+') do shotAt[#shotAt + 1] = tonumber(offset) end
 
 local function takeShot(name)
@@ -187,7 +193,32 @@ local function takeShot(name)
   print(string.format('SHOT %s %d %d', name, s.width, s.height))
 end
 
-if forced or wanted then
+if filmed then
+  scenarioFilm = PCSX.Events.createEventListener('GPU::Vsync', function()
+    if not filming then return end
+    local s = PCSX.GPU.takeScreenShot()
+    local data = tostring(s.data)
+    if data ~= filmLast then
+      filmLast = data
+      local name = string.format('p%05d', #filmList)
+      local sf = io.open(shots .. '/' .. name .. '.raw', 'wb')
+      sf:write(data)
+      sf:close()
+      filmList[#filmList + 1] = { name, s.width, s.height, vsyncs, frames }
+    end
+    if filmStart and frames >= filmStart + filmFrames then
+      local list = io.open(shots .. '/film.txt', 'w')
+      for _, p in ipairs(filmList) do
+        list:write(string.format('%s %d %d %d %d\n', p[1], p[2], p[3], p[4], p[5] - filmStart))
+      end
+      list:close()
+      filming = false
+      PCSX.quit(0)
+    end
+  end)
+end
+
+if forced or wanted or filmed then
   scenarioEffect = PCSX.addBreakpoint(EFFECT_LOAD, 'Exec', 4, 'scenario effect', function()
     if state < 2 or not matches(EFFECT_LOAD, EFFECT_LOAD_SIG) then return true end
     local regs, action = PCSX.getRegisters(), rd32(ACTION)
@@ -199,6 +230,7 @@ if forced or wanted then
       regs.GPR.n.a0 = number
     end
     loaded = number
+    if number == filmed and not filmStart then filming = true end
     print(string.format('EFFECT %d loads in frame %d, entity %d, command %d', number, frames, entity, command))
     return true
   end)
@@ -208,6 +240,7 @@ if forced or wanted then
       if state == 2 and loaded then
         print(string.format('EFFECT %d starts in frame %d', loaded, frames))
         if loaded == wanted and not effectStart then effectStart = frames end
+        if loaded == filmed and not filmStart then filmStart = frames end
         loaded = nil
       end
       return true

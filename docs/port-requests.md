@@ -965,6 +965,14 @@ Quistis and Shiva to Squall: a battle with two Fastitocalon on the beach. What l
 
 Shiva's effect (185) stops at `e185_func_80193764`. Whether it leaves the same behind wasn't seen: that battle ended with it.
 
+**Found on 30 December 2026, one picture of the same kind.** The owner saw flashes and flicker in Quezacotl's and Shiva's summons on a New 2DS
+XL. Every picture of both was compared with the PS1 (`effect_compare.py --film --summon 116 185`), on the host and in Azahar. The white
+flashes and the quick changes between bright and dark are the PS1's own, in the same frames. One picture wasn't: just before the lightning
+hits the ground (frame 306), pale shapes of dust lay over the blue streaks. At that point the effect starts to read its next pictures while the current
+frame's list still needs the old ones. The PS1's drive needs longer than that frame. The host's read was over at once, and the new pictures
+came too early. Now a read that an effect starts takes at least as many frames as on the PS1 (`too_soon` in `port/runtime/load.c`). Played in
+Azahar as a person plays, with reads in the background, it didn't show even before that. A console, whose timing is its own, wasn't tried.
+
 ## R39. `func_801B0E04` of effect 18, Elvoret's death
 
 Found on 27 December 2026. The effect calls it at its start, and it is the last of its functions that the port needs C for. It is the
