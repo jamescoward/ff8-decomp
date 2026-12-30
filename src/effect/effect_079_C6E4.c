@@ -1883,7 +1883,7 @@ s32 func_801B062C(EffectEntity *entity) {
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B0714);
 
 void func_801B083C(EffectEntity *entity) {
-    entity->unk0B0 = 42;
+    entity->unk0B0 = 38;
     entity->pc++;
 }
 
