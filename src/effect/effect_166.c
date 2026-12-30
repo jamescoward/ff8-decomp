@@ -3435,7 +3435,7 @@ static s32 func_801A7E80(D_801D27D0_Node *arg0) {
     mesh->unk0.flags = 0;
     mesh->unk58 = _get_mode(0, 0, 0x20);
     mesh->unk5C = _get_mode(0, 1, 0x20);
-    D_801D27E4 = func_801A4298(mesh, D_800FA5E8->ot, 2, D_801D27E4);
+    D_801D27E4 = (u8 *)func_801A4298(mesh, D_800FA5E8->ot, 2, (func_801A5B80_prim *)D_801D27E4);
     func_800B36B8(sizeof(func_801A4298_arg0));
     if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
         return 0;
