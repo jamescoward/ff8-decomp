@@ -5,6 +5,7 @@
 #include "effect/lib/particle.h"
 
 void effectParticleAgeHold(EffectParticle *particle, EffectPoseStep *step);
+void effectParticleLateStep(void);
 void effectParticleAdvance(EffectParticle *particle, EffectPoseStep *step);
 void effectParticlePose(EffectParticle *particle, EffectPoseStep *step);
 
