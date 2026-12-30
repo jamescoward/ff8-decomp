@@ -156,6 +156,15 @@ typedef struct {
     /** 0x84 */ u8 pad84[0x90 - 0x84];
 } func_801B37F4_task;
 
+// The 0x9C-byte tasks of func_801B36E4 start like the record that func_801A588C draws, and have a battle slot at 0x8C, where
+// EffectEntity has a halfword.
+typedef struct {
+    /** 0x00 */ func_801A588C_arg0 unk0;
+    /** 0x54 */ u8 pad54[0x8C - 0x54];
+    /** 0x8C */ BattleEffectSlot *unk8C;
+    /** 0x90 */ u8 pad90[0x9C - 0x90];
+} func_801B35E4_arg0;
+
 void func_801B5C84(EffectEntity *entity);
 
 // EFFECT_SCRATCH_MATRIX, reached with the PsyQ macro.
@@ -2095,7 +2104,22 @@ static s32 func_801B3534(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B35E4);
+void func_801B35E4(EffectEntity *entity) {
+    func_801B35E4_arg0 *task = (func_801B35E4_arg0 *)entity;
+    // The locals are needed for the match: they load the slot and the table pointer before the field stores.
+    BattleEffectSlot *slot = task->unk8C;
+    s32 *ptr = (s32 *)D_801E8B80->unk144[0];
+
+    task->unk0.unk30.vy = 4096;
+    task->unk0.unk30.vx = 2048;
+    task->unk0.unk30.vz = 2048;
+    task->unk0.unk52 = -512;
+    task->unk0.unk50 = ONE;
+    task->unk0.unk4C = ptr;
+    func_800B3960(slot, FUNC_800B3960_UNK_F1, 0, &task->unk0.unk1C);
+    task->unk0.unk1C.vy = 0;
+    entity->pc++;
+}
 
 void func_801B365C(EffectEntity *arg0) {
     arg0->unk050 -= 0x400;
