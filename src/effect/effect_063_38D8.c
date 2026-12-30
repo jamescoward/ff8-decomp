@@ -6,6 +6,8 @@ POLY_F4 *func_801A3E48(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4);
 
 extern BattleEffectSlot *D_801AD574;
 
+static void func_801A39CC(s32 arg0, s32 arg1, s32 arg2, SVECTOR *arg3);
+
 void func_801A38D8(SVECTOR *arg0, SVECTOR *arg1) {
     MATRIX m;
     EffectJoint *joints = D_801AD574->unk060.mesh->skeleton->joints;
@@ -19,7 +21,11 @@ void func_801A38D8(SVECTOR *arg0, SVECTOR *arg1) {
     gte_stsv(arg1);
 }
 
-INCLUDE_ASM("asm/ovl/effect_063/nonmatchings/effect_063_38D8", func_801A39CC);
+static void func_801A39CC(s32 arg0, s32 arg1, s32 arg2, SVECTOR *arg3) {
+    arg3->vy = -ratan2(arg0, arg2);
+    arg3->vx = ratan2(arg1, SquareRoot0(arg0 * arg0 + arg2 * arg2)) & 0xFFF;
+    arg3->vz = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_063/nonmatchings/effect_063_38D8", func_801A3A5C);
 
