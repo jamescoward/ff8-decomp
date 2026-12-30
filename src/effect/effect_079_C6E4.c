@@ -73,7 +73,9 @@ typedef struct {
     /** 0x6C */ u8 pad6C[4];
     /** 0x70 */ SVECTOR unk70;
     /** 0x78 */ SVECTOR unk78;
-    /** 0x80 */ u8 pad80[0x98 - 0x80];
+    /** 0x80 */ u8 pad80[0x92 - 0x80];
+    /** 0x92 */ s16 unk92;
+    /** 0x94 */ u8 pad94[0x98 - 0x94];
     /** 0x98 */ SVECTOR unk98;
     /** 0xA0 */ s16 unkA0;
     /** 0xA2 */ s16 unkA2;
@@ -118,6 +120,10 @@ typedef struct {
 } func_801B0CF0_scratch;
 
 extern D_801EA26C_Struct D_801EA26C;
+
+void func_801B1A20(EffectEntity *entity, D_801EA26C_Struct *arg1);
+
+void func_801B1C10(EffectEntity *entity, s16 arg1);
 
 static void func_801B17D8(D_801EA26C_Struct *arg0);
 
@@ -2127,7 +2133,15 @@ INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B1FC4);
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B204C);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B20BC);
+void func_801B20BC(EffectEntity *entity) {
+    D_801EA26C_Struct *arg = &D_801EA26C;
+
+    func_801B1C10(entity, 1);
+    func_801B1A20(entity, arg);
+    if (arg->unk92 >= 0) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B2124);
 
