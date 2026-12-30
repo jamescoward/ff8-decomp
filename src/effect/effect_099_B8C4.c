@@ -29,6 +29,7 @@
 #include "psxsdk/libetc.h"
 #include "battle/bc_object12.h"
 #include "battle.h"
+#include "battle/bc_object1.h"
 
 void func_8019E864(void);
 
@@ -1017,7 +1018,7 @@ void func_8019DC04(s32 arg0) {
     }
 }
 
-void func_8019DC4C(void) {
+void func_8019DC4C(s32 arg0) {
     func_800BB084(D_801CDD58->unkC);
     D_801CDD54->unk164 = 0;
 }
@@ -1027,7 +1028,7 @@ void func_8019DC80(void) {
     D_801CDD54->unk164 = 0;
 }
 
-void func_8019DCA8(void) {
+void func_8019DCA8(s32 arg0) {
     func_800C49A8(D_801CDD58->unkC, &D_801CDD54->unk16A);
     D_801CDD54->unk164 = 0;
 }
@@ -1038,7 +1039,7 @@ void func_8019DCF0(void) {
     D_801CDD54->unk164 = 0;
 }
 
-void func_8019DD24(void) {
+void func_8019DD24(s32 arg0) {
     D_801CDD54->unk164 = 0;
 }
 
@@ -1046,7 +1047,7 @@ void func_8019DD34(void) {
     D_801CDD54->unk164 = 0;
 }
 
-void func_8019DD44(void) {
+void func_8019DD44(s32 arg0) {
     D_801CDD54->unk164 = 0;
 }
 
@@ -1054,7 +1055,7 @@ void func_8019DD54(void) {
     D_801CDD54->unk164 = 0;
 }
 
-void func_8019DD64(void) {
+void func_8019DD64(s32 arg0) {
     D_801CDD54->unk164 = 0;
 }
 
@@ -1062,7 +1063,7 @@ void func_8019DD74(void) {
     D_801CDD54->unk164 = 0;
 }
 
-void func_8019DD84(void) {
+void func_8019DD84(s32 arg0) {
     D_801CDD54->unk164 = 0;
 }
 
@@ -1090,7 +1091,58 @@ static void func_8019DF10(void) {
     D_801CDD54->unk168++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019DF64);
+void func_8019DF64(EffectEntity *entity) {
+    switch (D_801CDD58->unk0) {
+    case 0:
+        D_801CDD54->unk166 = 0;
+        break;
+    case 1:
+        D_801CDD54->unk164 = 1;
+        D_801CDD58->unkC = D_801CDD54->unk100;
+        func_8009B5C4(D_801CDD58->unk2, D_801CDD58->unkC, 0, func_8019DC4C);
+        entity->pc++;
+        break;
+    case 2:
+        D_801CDD54->unk164 = 1;
+        D_801CDD58->unkC = D_801CDD54->unk104.ptr[D_801CDD58->unk4];
+        func_8009B5C4(D_801CDD58->unk2, D_801CDD58->unkC, 0, func_8019DD24);
+        func_8019DF10();
+        entity->pc++;
+        break;
+    case 3:
+        D_801CDD54->unk164 = 1;
+        D_801CDD58->unkC = D_801CDD54->unk124.ptr[D_801CDD58->unk4];
+        func_8009B5C4(D_801CDD58->unk2, D_801CDD58->unkC, 0, func_8019DD44);
+        func_8019DF10();
+        entity->pc++;
+        break;
+    case 4:
+        D_801CDD54->unk164 = 1;
+        D_801CDD58->unkC = D_801CDD54->unk144[D_801CDD58->unk4];
+        func_8009B5C4(D_801CDD58->unk2, D_801CDD58->unkC, 0, func_8019DD64);
+        func_8019DF10();
+        entity->pc++;
+        break;
+    case 5:
+        D_801CDD54->unk164 = 1;
+        D_801CDD58->unkC = D_801CDD54->unk114[D_801CDD58->unk4];
+        func_8009B5C4(D_801CDD58->unk2, D_801CDD58->unkC, 0, func_8019DD84);
+        func_8019DF10();
+        entity->pc++;
+        break;
+    case 6:
+        D_801CDD54->unk164 = 1;
+        D_801CDD58->unkC = D_801CDD54->unk100;
+        func_8009B5C4(D_801CDD58->unk2, D_801CDD58->unkC, 0, func_8019DCA8);
+        entity->pc++;
+        break;
+    case 0xFF:
+        D_801CDD54->unk166 = 0;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+        break;
+    }
+}
 
 void func_8019E19C(EffectEntity *entity) {
     if (entity->flags & EFFECT_FLAG_STOP) {
@@ -1973,14 +2025,14 @@ void func_801A2A88(EffectEntity *entity) {
 
     switch (D_801A3774->unk40) {
     case 2:
-        func_8019C868(entity, func_8019CDF0, D_801CDD54->unk128, 1100, 1, 0);
+        func_8019C868(entity, func_8019CDF0, D_801CDD54->unk124.parts.unk128, 1100, 1, 0);
         effectSpawnTask(&D_801D3AA8, func_801A1494, 0xB0, entity);
         break;
     case 4:
-        func_8019C868(entity, func_8019CFD4, D_801CDD54->unk12C, 368, 2, 0);
+        func_8019C868(entity, func_8019CFD4, D_801CDD54->unk124.parts.unk12C, 368, 2, 0);
         break;
     case 5:
-        func_8019C868(entity, func_8019D16C, D_801CDD54->unk130, 176, 3, 0);
+        func_8019C868(entity, func_8019D16C, D_801CDD54->unk124.parts.unk130, 176, 3, 0);
         effectSpawnTask(&D_801D3AA8, func_801A1710, 0xB0, entity);
         effectSpawnTask(&D_801D3AA8, func_801A0828, 0xB0, entity);
         effectSpawnTask(&D_801D3AA8, func_801A0BC8, 0xB0, entity);
@@ -1991,16 +2043,16 @@ void func_801A2A88(EffectEntity *entity) {
     case 8:
         effectSpawnTask(&D_801D4198, func_801A1C48, 0x58, entity);
         effectSpawnTask(&D_801D4198, func_801A1D74, 0x58, entity);
-        func_8019C868(entity, func_8019D6C4, D_801CDD54->unk134, 44, 4, 0);
-        func_8019C868(entity, func_8019D820, D_801CDD54->unk138, 404, 5, 0);
-        func_8019C868(entity, func_8019D98C, D_801CDD54->unk13C, 48, 6, 0);
-        func_8019C868(entity, func_8019DAF8, D_801CDD54->unk140, 488, 7, 0);
+        func_8019C868(entity, func_8019D6C4, D_801CDD54->unk124.parts.unk134, 44, 4, 0);
+        func_8019C868(entity, func_8019D820, D_801CDD54->unk124.parts.unk138, 404, 5, 0);
+        func_8019C868(entity, func_8019D98C, D_801CDD54->unk124.parts.unk13C, 48, 6, 0);
+        func_8019C868(entity, func_8019DAF8, D_801CDD54->unk124.parts.unk140, 488, 7, 0);
         break;
     case 9:
         effectSpawnTask(&D_801D3AA8, func_801A1ED8, 0xB0, entity);
         break;
     case 10:
-        effectStartChildScript(entity, func_8019F794, D_801CDD54->unk108, 4, 45, 2);
+        effectStartChildScript(entity, func_8019F794, D_801CDD54->unk104.parts.unk108, 4, 45, 2);
         task = effectSpawnTask(&D_801CE1A8, func_80192198, 0x40, entity);
         task->unk34 = D_801CDBA4;
         task->unk38 = 8;

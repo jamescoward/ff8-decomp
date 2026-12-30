@@ -14,18 +14,31 @@ void func_801A2A80(EffectEntity *entity);
 typedef struct {
     /** 0x000 */ u8 *unk0[32];
     /** 0x080 */ u8 *unk80[32];
-    /** 0x100 */ s32 unk100;
-    /** 0x104 */ u8 pad104[0x108 - 0x104];
-    /** 0x108 */ s32 *unk108;
-    /** 0x10C */ u8 pad10C[0x128 - 0x10C];
-    /** 0x128 */ EffectPoseModel *unk128;
-    /** 0x12C */ EffectPoseModel *unk12C;
-    /** 0x130 */ EffectPoseModel *unk130;
-    /** 0x134 */ EffectPoseModel *unk134;
-    /** 0x138 */ EffectPoseModel *unk138;
-    /** 0x13C */ EffectPoseModel *unk13C;
-    /** 0x140 */ EffectPoseModel *unk140;
-    /** 0x144 */ u8 pad144[0x164 - 0x144];
+    /** 0x100 */ u8 *unk100;
+    /** 0x104 */ union {
+        /** 0x00 */ u8 *ptr[4];
+        struct {
+            /** 0x00 */ u8 *unk104;
+            /** 0x04 */ s32 *unk108;
+            /** 0x08 */ u8 *unk10C;
+            /** 0x0C */ u8 *unk110;
+        } parts;
+    } unk104;
+    /** 0x114 */ u8 *unk114[4];
+    /** 0x124 */ union {
+        /** 0x00 */ u8 *ptr[8];
+        struct {
+            /** 0x00 */ u8 *unk124;
+            /** 0x04 */ EffectPoseModel *unk128;
+            /** 0x08 */ EffectPoseModel *unk12C;
+            /** 0x0C */ EffectPoseModel *unk130;
+            /** 0x10 */ EffectPoseModel *unk134;
+            /** 0x14 */ EffectPoseModel *unk138;
+            /** 0x18 */ EffectPoseModel *unk13C;
+            /** 0x1C */ EffectPoseModel *unk140;
+        } parts;
+    } unk124;
+    /** 0x144 */ u8 *unk144[8];
     /** 0x164 */ s16 unk164;
     /** 0x166 */ s16 unk166;
     /** 0x168 */ s16 unk168;
@@ -38,7 +51,9 @@ extern func_800B2A84_List D_801CEC38;
 
 typedef struct {
     /** 0x00 */ u16 unk0;
-    /** 0x02 */ u8 pad2[0x8 - 0x2];
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u8 pad6[0x8 - 0x6];
     /** 0x08 */ s32 unk8;
     /** 0x0C */ u8 *unkC;
 } D_801CDD58_Struct;
