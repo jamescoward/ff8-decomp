@@ -2754,8 +2754,8 @@ void func_801A49D4(void) {
     z *= z;
     distance += z;
     distance = SquareRoot0(distance);
-    distances = entry->unkB8[1].unk1Ptr->unk60;
-    heights = entry->unkB8[1].unk1Ptr->unk20;
+    distances = PSX_NULLABLE(entry->unkB8[1].unk1Ptr)->unk60;
+    heights = PSX_NULLABLE(entry->unkB8[1].unk1Ptr)->unk20;
     z = distances[FUNC_801A49D4_COUNT - 1];
     if (distance > z) {
         height = 0;
