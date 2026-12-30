@@ -159,10 +159,10 @@ from 16:32 UTC, when the lead session asked for them, the functions over 0x240 b
 - The two functions of effect 090 that draw the stage's second part read a `BattleTint` entry as a mesh. `lint.py` warns about their cast to a view; six merged files do the same. Giving `BattleTint` those fields would move `EffectMesh` into
   `battle.h`, which is a change for a pull request of its own.
 - Review found something in 32 of the 129 and Opus fixed all 32. The orchestrator read all of those and the twelve above.
-- Copies: 355 in the eleven effects, 135 in the first part, 154 after the second wave and 66 after the third. About 30 byte-identical twins of matched C are left. They fail because a type or a prototype differs in the target
-  effect (twins of 086 `func_801A8EB8` and `func_801A923C`, 096 `func_8019D6C0`, 097 `func_8019F21C`).
+- Copies: 389 in the eleven effects, 135 in the first part, 154 after the second wave, 66 after the third, and 34 that `propagate.py` couldn't place, in effects 079 to 095. The orchestrator placed those by giving the target the type or
+  prototype the source has. About 15 such twins are left in effects 096 to 100, which another session does now.
 - `propagate.py` drops the source's comments. The orchestrator put them back in 24 copies.
-- No effect has all its C yet. Still without C: 079 48, 084 38, 085 48, 088 54, 090 59, 095 105, 096 20, 097 20, 098 12, 099 44, 100 45.
+- No effect has all its C yet. Still without C: 079 46, 084 32, 085 44, 088 48, 090 49, 095 99, 096 20, 097 20, 098 12, 099 44, 100 45.
 - Left out because their jump table starts at 4 mod 8 in the original, where C alone can't put it: 085 `func_801B31D4`, 088 `func_801B3988`, 090 `func_8019D1E8`, 095 `func_801A8058`, 099 `func_801A2A88`, 100 `func_801A38BC`. Another session splits their files in `config/ff8.yaml`.
 - Eleven drivers ran at once, each in a clone of its own with one effect, so no two touched the same tree or file. `agent/orchestrator.md` says never to run two drivers in one session; the lead session asked for as many side by side as is safe.
 - Cost: Flash $9.59 (with $0.30 for functions the first limit cut off), review with its fixes $43.63. The limit was $40: the scheduler stopped starting functions at $38, but the reviews already under way took it past.
