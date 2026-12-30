@@ -285,6 +285,41 @@ void func_8019C0E0(EffectEntity *entity);
 
 s32 func_8019BDB0(func_801A745C_arg0 *arg0);
 
+typedef struct {
+    /** 0x00 */ u16 *unk0;
+    /** 0x04 */ u16 *unk4;
+} func_8019DC10_arg0_unk0;
+
+typedef struct {
+    /** 0x00 */ func_8019DC10_arg0_unk0 *unk0;
+    /** 0x04 */ u16 *unk4;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ u8 pad12[2];
+} func_8019DC10_arg0;
+
+typedef struct {
+    /** 0x00 */ func_8019DC10_arg0 unk0[4];
+    /** 0x50 */ u8 pad50[0x5E - 0x50];
+    /** 0x5E */ u16 unk5E;
+    /** 0x60 */ u8 pad60[0xD8 - 0x60];
+    /** 0xD8 */ u16 unkD8;
+    /** 0xDA */ u16 unkDA;
+    /** 0xDC */ u8 padDC[0xDE - 0xDC];
+    /** 0xDE */ u16 unkDE;
+    /** 0xE0 */ u8 padE0[0xE6 - 0xE0];
+    /** 0xE6 */ u16 unkE6;
+} D_801CA1EC_Struct;
+
+extern D_801CA1EC_Struct *D_801CA1EC;
+
+s32 func_8019DC10(func_8019DC10_arg0 *arg0, u16 *arg1);
+
+void func_8019CF44(void);
+
 #define EFFECT_TINT_STEP 0x100
 
 void func_8019ADB4(SVECTOR *arg0, MATRIX *arg1) {
@@ -938,7 +973,14 @@ INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019DC10);
 
 INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019DCA0);
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019DD40);
+void func_8019DD40(void) {
+    func_8019DC10(&D_801CA1EC->unk0[0], &D_801CA1EC->unk5E);
+    func_8019DC10(&D_801CA1EC->unk0[1], &D_801CA1EC->unkDE);
+    func_8019DC10(&D_801CA1EC->unk0[2], &D_801CA1EC->unkD8);
+    func_8019DC10(&D_801CA1EC->unk0[3], &D_801CA1EC->unkDA);
+    D_801CA1EC->unkE6++;
+    func_8019CF44();
+}
 
 static void func_8019DDC8(EffectEntity *entity) {
     EffectDrawScript *script = (EffectDrawScript *)entity;
