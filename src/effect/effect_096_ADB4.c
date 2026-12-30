@@ -26,6 +26,7 @@
 #include "psxsdk/libetc.h"
 #include "battle/bc_object12.h"
 #include "battle.h"
+#include "snd_init.h"
 
 typedef struct {
     /** 0x00 */ s16 **unk0;
@@ -1549,7 +1550,15 @@ void func_8019F4F4(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019F538);
+void func_8019F538(EffectEntity *entity) {
+    entity->pos.vx += 8;
+    if (entity->pos.vx >= 0x7F) {
+        entity->pos.vx = 0x7F;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+    sndCmdC0(0, entity->pos.vx);
+}
 
 void func_8019F59C(EffectEntity *entity) {
 }
