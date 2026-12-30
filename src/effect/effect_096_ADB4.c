@@ -262,6 +262,8 @@ extern func_8019D6C0_arg0 D_801D1568;
 
 extern func_8019D6C0_arg0 D_801D1298;
 
+extern func_8019D6C0_arg0 D_801D1250;
+
 void func_8019D6C0(func_8019D6C0_arg0 *arg0, SVECTOR *arg1, s16 arg2);
 
 s32 func_8019D174(void);
@@ -1494,7 +1496,11 @@ static void func_8019E930(EffectEntity *arg0) {
     func_80191D88(&D_801A088C->unk8);
 }
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019E97C);
+void func_8019E97C(EffectEntity *arg0) {
+    func_8019D690();
+    func_8019D6C0(&D_801D1250, &D_801A088C->unk8, 0);
+    arg0->pc++;
+}
 
 void func_8019E9D0(EffectEntity *entity) {
     func_8019D174();
