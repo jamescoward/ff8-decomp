@@ -175,4 +175,22 @@ extern EffectEntityUnk110 D_801CA3AC[];
 
 extern BattleSpriteAnim D_801A0F48;
 
+extern func_800B2A84_List D_801CB03C;
+
+extern u8 D_801CAF6C[];
+
+extern u8 D_801CB04C[];
+
+extern u8 D_801CA63C[];
+
+extern u8 D_801CA74C[];
+
+extern u8 D_801CF04C[];
+
+extern u8 D_801CC32C[];
+
+extern u8 D_801CEEFC[];
+
+extern u8 D_801CA56C[];
+
 #endif /* EFFECT_EFFECT_098_A928_H */
