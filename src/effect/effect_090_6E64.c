@@ -2249,7 +2249,17 @@ void func_8019C830(EffectEntity *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019C890);
+void func_8019C890(EffectEntity *entity) {
+    func_8019A568_arg0 *task = (func_8019A568_arg0 *)entity;
+
+    if (entity->unk136 == 0x1E) {
+        func_800C4A00(0x80, 1, 0x7F);
+    }
+    if (func_8019A6F8(entity) == 1) {
+        task->parts.unk134 = 0x3C;
+        entity->pc++;
+    }
+}
 
 void func_8019C8F4(EffectEntity *entity) {
     func_8019A568_arg0 *task = (func_8019A568_arg0 *)entity;
