@@ -51,3 +51,20 @@
 | 2026-12-30 | asm/ovl/effect_204/nonmatchings/effect_204/func_801916CC | 9 effect | 0x30 | deepseek-v4.1-flash | 6 | yes | 8 | blocked | 0 | 0 | for a person: blocked in round 1: Target keeps arg0 in caller-saved $a3 across `jal rand` and leaves the delay slot as nop, while gcc 2.7.2 must save arg0 in $s0, fills the delay slot, and puts the product in $v1 (producing 8 instruction differences). All C variants tried give the same diff; matching needs a person to allow inline asm/register pinning or a hasm subsegment under config/. cost: pi $0.0398, review $0.0000 |
 | 2026-12-30 | asm/ovl/effect_204/nonmatchings/effect_204/func_8019F3E4 | 9 effect | 0x70 | deepseek-v4.1-flash | 5 | yes | 0 | blocked | 0 | 0 | for a person: blocked in round 2: The function matches and the modern-compiler warning and new DECL finding are fixed, but arg_check still reports one new CALL finding at src/effect/effect_204.c:6758: func_8019F630() gets 0 args, reads 1. The original never writes $a0 before the jal, so passing an argument changes the match; this needs a new baseline line in config/portability/arg_check.txt, the same way effect_201's func_8019D140 call is baselined, and config/ is off-limits to me. I left the zero-argument call compiling by making func_8019F630's prototype old-style while restoring its s32 arg0 definition. cost: pi $0.1124, review $0.0000 |
 | 2026-12-30 | asm/ovl/effect_221/nonmatchings/effect_221/func_801A16CC | 9 effect | 0x30 | deepseek-v4.1-flash | 4 | yes | 8 | blocked | 0 | 0 | for a person: blocked in round 1: The target keeps arg0 in the caller-saved register $a3 across `jal rand` and leaves the delay slot as a nop, while gcc 2.7.2 saves arg0 in $s0, fills the delay slot and puts the product in $v1. Only inline asm, register pinning, or a config hasm subsegment could produce that register pattern, and the neighbouring func_801A1674 uses the same pattern and is marked handwritten. cost: pi $0.0294, review $0.0000 |
+
+## Run summary
+
+DeepSeek Flash through the Command Code plan was the only worker (`--tries 2`, no larger model, no hint rounds), on effect functions under 0x100 bytes.
+
+- Functions: 49 tried, 40 matched: 15 of 16 in effect 014, 15 of 16 in 022, 3 of 3 in 300, 1 of 1 in 181 and 6 of 6 in 132. Eight are for a person and `func_801A6C48` of
+  effect 022 matches but needs a change to a shared header (`EffectEntity` in `include/effect.h`, offset 0x60).
+- Seven of the eight are two functions that several effects have a version of: the one at 0x801X16CC (229, 202, 204, 221) keeps its argument in `$a3` across `rand`, which gcc doesn't do, and
+  the 0x70 one (229 `func_801AD618`, 202 `func_8019FF24`, 204 `func_8019F3E4`) calls a function without setting the argument it reads. `func_801B0830` of effect 221, not tried,
+  is probably the fourth of these. The driver doesn't see that they are the same, so each effect's version cost a worker run.
+- "Hint given" says yes for every row because `--hint` carried one fixed list of what review sends back most often. There were no hint rounds.
+- Review sent back 13 of the 40 matches at first, and Opus fixed the findings in all 13. The orchestrator read those 13 diffs, and put back three comments the copy step drops.
+- Cost: Flash $3.06 and review with its fixes $12.74, so $0.40 in all per matched function.
+- The five hours were the limit. Functions took about 5 minutes on average.
+- Copies: 21, in effects 064, 069, 074, 084, 085, 210, 216 and 345.
+- `make setup` stopped at `make expected`: the objdiff link of effect 099 misses `func_8019291C` (`effect_099_311C.o`, `.rodata+0x1c`). The build and `make verify` aren't affected.
+- Port: none of these functions is on the port's path, and this session didn't build the port.

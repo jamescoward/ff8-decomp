@@ -8,6 +8,8 @@
 #include "effect/effect_064_3980.h"
 #include "effect/gte_func_801A459C.h"
 
+POLY_F4 *func_801A5C44(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4);
+
 s32 func_801A5084(s32 arg0, s32 arg1);
 
 extern func_800B2A84_List D_801AAEF8;
@@ -368,7 +370,15 @@ POLY_F4 *func_801A5C44(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
     return arg4 + 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_064/nonmatchings/effect_064_3980", func_801A5D00);
+static POLY_F4 *func_801A5D00(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, POLY_F4 *arg7) {
+    if (arg0 < arg4) {
+        return func_801A5C44(arg1, arg2, arg3, ((arg0 + 1) << 12) / arg4, arg7);
+    }
+    if (arg0 >= arg5 + arg4) {
+        return func_801A5C44(arg1, arg2, arg3, ONE - ((arg0 + 1 - (arg5 + arg4)) << 12) / arg6, arg7);
+    }
+    return func_801A5C44(arg1, arg2, arg3, ONE, arg7);
+}
 
 INCLUDE_ASM("asm/ovl/effect_064/nonmatchings/effect_064_3980", func_801A5DB4);
 

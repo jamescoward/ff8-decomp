@@ -25,6 +25,24 @@
 #include "battle.h"
 #include "psxsdk/libetc.h"
 
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ MATRIX unk20;
+    /** 0x40 */ SVECTOR *unk40;
+    /** 0x44 */ EffectRenderPart *unk44;
+    /** 0x48 */ BattleEffectSlot *unk48;
+    /** 0x4C */ void **unk4C;
+    /** 0x50 */ void **unk50;
+} D_801EB63C_Struct;
+
+extern D_801EB63C_Struct D_801EB63C;
+
+extern SVECTOR D_801E875C[];
+
+extern EffectRenderPart D_801E872C;
+
+void func_801B23F4(D_801EB63C_Struct *arg0, SVECTOR *arg1, EffectRenderPart *arg2, BattleEffectSlot *arg3);
+
 void func_801B4A64(EffectEntity *entity);
 
 // EFFECT_SCRATCH_MATRIX, reached with the PsyQ macro.
@@ -741,7 +759,12 @@ INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B2494);
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B2CE0);
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B2F2C);
+void func_801B2F2C(EffectEntity *entity) {
+    func_801B155C_arg0 *arg0 = (func_801B155C_arg0 *)entity;
+
+    func_801B23F4(&D_801EB63C, D_801E875C, &D_801E872C, &arg0->parts.unk30);
+    entity->flags |= EFFECT_FLAG_UNK08;
+}
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B2F80);
 
