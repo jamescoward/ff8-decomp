@@ -546,3 +546,4 @@ effect func_80196008 src/effect/effect_330.c # 87/87 trials agree, 13 paths, 68%
 effect func_801A131C src/effect/effect_044_131C.c # 102/102 trials agree on 1 path, 98% of the instructions ran; with --trials 700 363/363 agree on 2 paths, 100% ran, 98% in 5 or more
 effect func_801A1930 src/effect/effect_044_131C.c # 41/41 trials agree, 6 paths, 75% of the instructions ran, 64% in 5 or more trials; with --trials 700 138/138 agree on 13 paths, 100% ran, 97% in 5 or more
 effect func_801A1D44 src/effect/effect_044_131C.c # 181/181 trials agree, 34 paths, 75% of the instructions ran, 43% in 5 or more trials; with --trials 700 642/642 agree on 72 paths, 86% ran, 62% in 5 or more
+effect func_801A542C src/effect/effect_064_3980.c # 200/200 trials agree on 1 path, 100% of the instructions ran; its only branch is the loop that clears five words
