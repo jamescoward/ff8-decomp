@@ -89,6 +89,7 @@ The lines:
     go X Y [N]          on the world map, walk there, for up to N vblanks (default 20000), and win the battles on the
                         way
     drive X Y [N]       the same in a car
+    board X Y           walk up to the Garden, the Ragnarok or a car that stands there, and get in
     fly X Y             the same in the Ragnarok, to within 150 of the place. Cross lands it there or enters the town below, and
                         at the Lunatic Pandora the game goes on by itself
     travel X Y [WITH]   on the world map, go there on foot, or WITH car or garden, by a way that the map's triangles allow. It
@@ -205,6 +206,7 @@ GFS, GF_SIZE, GF_EXISTS, GF_HP = 0x50, 0x44, 0x11, 0x12  # in g_gameState
 SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
 LOCK_DIGIT, LOCK_PRESSED, LOCK_CODES, LOCK_DOWN = 1033, 1036, 1038, 1041  # those of the locks in fields 902 and 903
 BATTLE_FLAGS, BATTLE_RESULT, GAME_OVER = 2, 7, 1  # in g_battleConfig (include/battle.h)
+WORLD_VEHICLE = 0x800C4D38  # what the party goes in: 0x30 to 0x32 the Garden, a chocobo and the Ragnarok, 0x20 to 0x28 a car
 WORLD_PLACE = 0x800C9748  # D_800C9748, x, height and y (include/world/we_object1.h)
 GATEWAYS, GATEWAY_SIZE, GATEWAY_COUNT, UNUSED = 0x64, 0x20, 12, (0x7FFF, 0xFFFF)
 
@@ -1331,6 +1333,23 @@ class Game:
             steer = "square" if abs(off) < 12 else "square+left" if off > 0 else "square+right"
         raise Stop("still at %d %d" % self.world_place())
 
+    def board(self, x, y):
+        """Walk up to the vehicle that stands there, and get in."""
+        for tries in range(16):
+            try:
+                self.go(x, y, 60 + 20 * tries)
+            except Stop:
+                pass  # it is in the way itself
+            self.hold(0, 10)
+            if self.win():
+                continue
+            tap(self, BUTTONS["cross"], 1)
+            self.hold(0, 150)
+            if self.read(WORLD_VEHICLE, "I")[0] in range(0x20, 0x33):
+                return
+            self.hold(BUTTONS[("left", "up", "right", "down")[tries % 4]], 30)
+        raise Stop("no way into it from %d %d" % self.world_place())
+
     def fly(self, x, y, vblanks):
         """Fly the Ragnarok until within 150 of the place, which is half as wide as Esthar's landing pad."""
         end = self.vblank + vblanks
@@ -2106,6 +2125,8 @@ def do(game, line):
         game.go(n[0], n[1], n[2] if len(n) > 2 else 20000)
     elif name == "drive":
         game.drive(n[0], n[1], n[2] if len(n) > 2 else 6000)
+    elif name == "board":
+        game.board(n[0], n[1])
     elif name == "fly":
         game.fly(n[0], n[1], n[2] if len(n) > 2 else 6000)
     elif name == "travel":

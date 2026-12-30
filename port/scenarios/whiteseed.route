@@ -1,0 +1,115 @@
+# To the White SeeDs' ship and back to Rinoa. It goes on from the save that orphanage.route ends with, and needs disc 3 alone.
+saved
+battles down flee
+# Edea writes them a letter to the White SeeDs, or nobody on the ship says a word.
+travel -29425 -69200 foot
+travel -29330 -69560 foot
+travel -29345 -70000 foot
+field 505
+wait 100
+through 300
+walk 0 -150
+walk 0 250
+walk 0 700
+exit 502
+wait 100
+through 300
+exit 499
+wait 100
+through 300
+to 4
+wait 60
+through 900
+exit 502
+wait 100
+through 300
+exit 505
+wait 100
+through 300
+walk 0 250
+walk 0 -150
+exit 18
+mode world
+wait 100
+travel -27038 -65402 foot
+board -27667 -65709
+# The ship lies in a bay behind a strait that is hardly wider than the Garden can turn.
+travel -24700 -57500 garden
+drive -24700 -52500 1500
+drive -24800 -49500 1500
+drive -24600 -46500 600
+drive -23000 -44700 1500
+drive -19500 -44000 1500
+drive -17000 -44000 1500
+drive -16200 -46000 1500
+drive -18900 -46850 2500
+field 853 900
+wait 100
+through 600
+exit 849
+wait 100
+through 1500
+exit 857
+wait 100
+through 300
+to 3
+story 1450 12000
+story 1545 9000
+wait 200
+through 900
+# Back on the bridge. Squall takes Rinoa to Esthar, alone, along the railway from Fisherman's Horizon.
+use 0 1400
+wait 100
+through 60
+cross 0
+wait 60
+through 60
+cross 0
+wait 60
+ask 0 20
+wait 200
+through 60
+cross 3
+wait 60
+through 60
+exit 168
+wait 60
+through 60
+cross 4
+wait 60
+through 60
+cross 1
+wait 200
+through 900
+story 1547
+wait 700
+through 1500
+wait 200
+through 900
+story 1570
+walk -2700 0
+wait 100
+through 300
+cross 3
+story 1600
+wait 300
+through 1500
+to 1
+field 547 40000
+wait 100
+through 1500
+# The others have come too, and Edea. The party for Esthar:
+to 4
+wait 60
+through 900
+to 3
+talk 300 script-menu
+crew 0 1 3
+wait 100
+through 900
+story 1650
+cross 0
+mode world 900
+wait 200
+heal
+save saved-horizon-bridge
