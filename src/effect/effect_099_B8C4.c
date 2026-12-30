@@ -117,6 +117,8 @@ s32 func_8019F9C4(EffectEntity *entity);
 
 extern func_8019EFE0_arg0 D_801CD98C;
 
+extern func_8019EFE0_arg0 D_801CD9D4;
+
 void func_8019EFE0(func_8019EFE0_arg0 *arg0, SVECTOR *arg1, s16 arg2);
 
 void func_8019E864(void);
@@ -1735,7 +1737,18 @@ void func_801A007C(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A00D8);
+void func_801A00D8(EffectEntity *entity) {
+    SVECTOR pos;
+
+    func_8019EA94();
+    if (func_80190370(5) != 0) {
+        pos.vx = 0;
+        pos.vy = 0;
+        pos.vz = 0;
+        func_8019EFE0(&D_801CD9D4, &pos, 0);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A013C);
 
