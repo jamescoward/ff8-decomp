@@ -1086,7 +1086,17 @@ static s32 func_8019EC8C(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019ED2C);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019ED98);
+void func_8019ED98(s32 arg0) {
+    if (arg0 == 0) {
+        if (D_801C3720 == 1) {
+            D_801C3720 = 0;
+            D_801C3724 = 0;
+        }
+    } else if (D_801C3720 == 0) {
+        D_801C3720 = 1;
+        D_801C3724 = 1;
+    }
+}
 
 void func_8019EDE0(void) {
     func_800BB084(D_801C38B0->unkC);
