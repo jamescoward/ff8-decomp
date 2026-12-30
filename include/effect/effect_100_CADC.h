@@ -54,7 +54,9 @@ typedef struct {
     /** 0x00 */ MATRIX unk0;
     /** 0x20 */ u8 pad20[0x28];
     /** 0x48 */ SVECTOR *unk48;
-    /** 0x4C */ u8 pad4C[0x14];
+    /** 0x4C */ u8 pad4C[8];
+    /** 0x54 */ s16 unk54;
+    /** 0x56 */ u8 pad56[0xA];
 } func_8019CC70_arg2;
 
 extern SVECTOR D_801CF400[];

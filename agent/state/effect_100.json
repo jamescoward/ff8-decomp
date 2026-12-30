@@ -129,9 +129,10 @@
   ],
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "for a person: blocked in round 2: needs shared header: include/effect/lib/func_801A745C.h `func_801A745C_arg0::unk94` needs the pose buffer struct type (or a union with a `word` member), and the private `func_8019DAC4_task::unk94` needs the same type, so the six callers stop casting at the call site. The `EffectPoseModel` view here now has a comment explaining that the shared type is embedded before fixed offsets and indexed as an array, so its size cannot change."
+   "for a person: blocked in round 2: needs shared header: include/effect/lib/func_801A745C.h `func_801A745C_arg0::unk94` needs the pose buffer struct type (or a union with a `word` member), and the private `func_8019DAC4_task::unk94` needs the same type, so the six callers stop casting at the call site. The `EffectPoseModel` view here now has a comment explaining that the shared type is embedded before fixed offsets and indexed as an array, so its size cannot change.",
+   "the shared header change was made by hand at the end of the run, and it matches"
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-30"
  },
  "asm/ovl/effect_100/nonmatchings/effect_100_CADC/func_8019DF6C": {

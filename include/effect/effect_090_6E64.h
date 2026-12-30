@@ -59,7 +59,10 @@ typedef struct {
     /** 0x00 */ MATRIX unk0;
     /** 0x20 */ u8 pad20[0x28];
     /** 0x48 */ SVECTOR *unk48;
-    /** 0x4C */ u8 pad4C[0x14];
+    /** 0x4C */ u8 pad4C[0x0A];
+    /** 0x56 */ s16 unk56;
+    /** 0x58 */ s16 unk58;
+    /** 0x5A */ u8 pad5A[2];
 } func_80196F68_arg2;
 
 extern SVECTOR D_801A6288[];

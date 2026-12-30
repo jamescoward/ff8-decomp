@@ -26,6 +26,8 @@ extern D_801C9EF8_Struct *D_801C9EF8;
 
 void func_8019FB74(EffectEntity *entity);
 
+s32 func_8019C054(EffectEntity *entity);
+
 void func_8019E704(EffectEntity *entity);
 
 void func_8019EA00(EffectEntity *entity);

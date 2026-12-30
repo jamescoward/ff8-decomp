@@ -13,6 +13,7 @@
 #include "effect/lib/entity.h"
 #include "battle/bc_object11.h"
 #include "effect/lib/func_801A0370.h"
+#include "effect/lib/func_801A199C.h"
 #include "effect/effect_097_97A0.h"
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
@@ -134,6 +135,12 @@ typedef struct {
     /** 0x04 */ u8 unk4;
     /** 0x05 */ u8 unk5[1][2];
 } func_8019E470_record;
+
+// EffectPoseModel only describes the header; this script reads a stream offset further into the same model.
+typedef struct {
+    /** 0x00 */ u8 pad00[0x10];
+    /** 0x10 */ s32 unk10;
+} func_8019C054_arg0;
 
 static s32 func_8019B2C8(s32 *arg0, EffectPartFn arg1, EffectDrawRequest *arg2);
 
@@ -937,10 +944,27 @@ void func_8019C004(EffectEntity *entity) {
     }
 }
 
-void func_8019C04C(void) {
+void func_8019C04C(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019C054);
+s32 func_8019C054(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_8019BF70, func_8019C004, func_8019C04C };
+    func_8019B8E8_task *task = (func_8019B8E8_task *)entity;
+    func_8019C054_arg0 *model;
+
+    handlers[entity->pc](entity);
+    model = (func_8019C054_arg0 *)task->unk74;
+    func_801A199C((s32 *)model + model->unk10 / 4, 18);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019C124);
 

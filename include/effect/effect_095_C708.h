@@ -67,6 +67,12 @@ extern EffectPoseModel D_801D4F64;
 
 extern u8 D_801A9EE0[];
 
+extern SVECTOR D_801C3F10[];
+
+extern SVECTOR D_801C4010;
+
+extern VECTOR D_801C4020;
+
 extern s32 D_801C3724;
 
 extern BattleSpriteAnim D_801A9B30;

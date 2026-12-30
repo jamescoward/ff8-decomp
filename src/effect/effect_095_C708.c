@@ -332,6 +332,12 @@ static void func_801A3904(EffectEntity *entity);
 
 void func_801A38B8(EffectEntity *entity);
 
+void func_801A3644(EffectEntity *entity);
+
+void func_801A35EC(EffectEntity *entity);
+
+void func_801A3570(EffectEntity *entity);
+
 void func_801A34BC(EffectEntity *entity);
 
 void func_801A3384(EffectEntity *entity);
@@ -449,6 +455,10 @@ void func_801A4EAC(EffectEntity *entity);
 void func_801A4E3C(EffectEntity *entity);
 
 void func_801A4650(EffectEntity *entity);
+
+void func_801A40D0(EffectEntity *entity);
+
+void func_801A3DC0(EffectEntity *entity);
 
 void func_801A43A4(EffectEntity *entity);
 
@@ -2329,10 +2339,50 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A3570);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A35EC);
 
-void func_801A3644(void) {
+void func_801A3644(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A364C);
+s32 func_801A364C(func_801A3080_arg0 *arg0) {
+    EffectHandler handlers[3] = { func_801A3570, func_801A35EC, func_801A3644 };
+    MATRIX mtx;
+    SVECTOR sv;
+    SVECTOR *frame;
+    SVECTOR *next;
+    s32 i;
+
+    handlers[arg0->entity.pc](&arg0->entity);
+    effectMatrixIdentity(&mtx);
+    effectMatrixRotY(&mtx, 0x800);
+    ScaleMatrix(&mtx, &D_801C4020);
+    mtx.t[0] = D_801C4010.vx;
+    mtx.t[1] = D_801C4010.vy;
+    mtx.t[2] = D_801C4010.vz + D_801A9128->unk8.vz - 0x1000;
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    for (i = 0; i < 4; i++) {
+        frame = &D_801C3F10[arg0->parts.unkCC[i]];
+        next = &D_801C3F10[arg0->parts.unkCC[i] + 1];
+        sv.vx = frame->vx + ((next->vx - frame->vx) * arg0->parts.unkD4[i]) / 16;
+        sv.vy = frame->vy + ((next->vy - frame->vy) * arg0->parts.unkD4[i]) / 16;
+        sv.vz = frame->vz + ((next->vz - frame->vz) * arg0->parts.unkD4[i]) / 16;
+        gte_ldv0(&sv);
+        gte_mvmva(1, 0, 0, 0, 0);
+        gte_stsv(&arg0->parts.unk6C[i]);
+    }
+    for (i = 0; i < 4; i++) {
+        arg0->entity.pos = arg0->parts.unk6C[i];
+        func_801A5AD8(&arg0->entity);
+    }
+    arg0->entity.unk024++;
+    if (arg0->entity.flags & EFFECT_FLAG_STOP) {
+        if (arg0->entity.wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(&arg0->entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A38B8);
 
@@ -2418,7 +2468,64 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A40D0);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A4268);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A43A4);
+void func_801A43A4(EffectEntity *entity) {
+    BattleEffectSlot *slot;
+    func_801A2438_arg0 *task;
+    s32 i;
+    s32 value;
+    u16 pos; // The match keeps this sum narrow so unk034 loads unsigned.
+
+    if (entity->unk024 & 1) {
+        slot = &D_800EF2D0[entity->unk02D];
+        task = effectSpawnTask(&D_801CF130, func_801A3DC0, 0xE0, entity);
+        // The match needs the rand call ahead of the position sum.
+        for (i = 0; i < 4; i++) {
+            value = rand();
+            pos = slot->pos.vx + slot->unk034;
+            value = (slot->unk03A - (s16)slot->unk034) * (value & 0xFFF);
+            if (value < 0) {
+                value += 0xFFF;
+            }
+            task->unk6C[i].vx = pos + (value >> 12);
+            task->unk6C[i].vy = -(rand() & 0x1FF);
+            value = rand();
+            pos = slot->pos.vz + slot->unk038;
+            value = (slot->unk03E - (s16)slot->unk038) * (value & 0xFFF);
+            if (value < 0) {
+                value += 0xFFF;
+            }
+            task->unk6C[i].vz = pos + (value >> 12);
+            task->unk8C[i].vy = -(rand() & 0x3FF);
+        }
+    }
+    slot = &D_800EF2D0[entity->unk02D];
+    task = effectSpawnTask(&D_801CF130, func_801A40D0, 0xE0, entity);
+    for (i = 0; i < 4; i++) {
+        value = rand();
+        pos = slot->pos.vx + slot->unk034;
+        value = (slot->unk03A - (s16)slot->unk034) * (value & 0xFFF);
+        if (value < 0) {
+            value += 0xFFF;
+        }
+        task->unk6C[i].vx = pos + (value >> 12);
+        task->unk6C[i].vy = -(rand() & 0x1FF);
+        value = rand();
+        pos = slot->pos.vz + slot->unk038;
+        value = (slot->unk03E - (s16)slot->unk038) * (value & 0xFFF);
+        if (value < 0) {
+            value += 0xFFF;
+        }
+        task->unk6C[i].vz = pos + (value >> 12);
+        task->unk8C[i].vx = (rand() & 0x7FF) - 0x400;
+        task->unk8C[i].vz = (rand() & 0x7FF) - 0x400;
+        task->unk8C[i].vy = -(rand() & 0x7FF) - 0x600;
+    }
+    entity->unk0DC--;
+    if (func_80190350(3) != 0 || entity->unk0DC <= 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A4650(EffectEntity *entity) {
 }
