@@ -40,7 +40,7 @@ static void port_exam_read(PortExam *exam) {
 
 /* From x on, or up to it. */
 static void port_exam_text(s32 x, s32 y, const char *text, s32 colour, s32 to_right) {
-    u8 letters[64];
+    u8 letters[sizeof(((PortExamMark *)0)->what)];
     s32 i;
     port_letters(letters, text);
     for (i = 0; to_right && letters[i]; i++) {
@@ -102,16 +102,16 @@ static void port_exam_rank(const PortExamReport *report) {
         sum += report->marks[i].worth;
     }
     y = PORT_MAP_Y + PORT_EXAM_MARKS_H + 4;
-    port_exam_text(8, y, "Every candidate starts at", DIALOG_COLOR_GRAY, 0);
+    port_exam_text(8, y, "Everyone starts at", DIALOG_COLOR_GRAY, 0);
     port_exam_worth(y, report->start, 0);
     if (report->robot) {
         y += PORT_EXAM_LINE;
-        port_exam_text(8, y, "Bonus, the robot destroyed", DIALOG_COLOR_WHITE, 0);
+        port_exam_text(8, y, "Bonus: destroyed the robot", DIALOG_COLOR_WHITE, 0);
         port_exam_worth(y, report->robot, 1);
     }
     if (report->gunblade) {
         y += PORT_EXAM_LINE;
-        port_exam_text(8, y, "Gunblade drawn in the Garden", DIALOG_COLOR_WHITE, 0);
+        port_exam_text(8, y, "Penalty: drew your gunblade in the Garden", DIALOG_COLOR_WHITE, 0);
         port_exam_worth(y, report->gunblade, 1);
     }
     port_map_flush();

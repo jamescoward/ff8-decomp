@@ -50,46 +50,45 @@ void port_exam_marks(const PortExam *exam, PortExamReport *report) {
     PortExamMark *m = report->marks;
     const int spent = exam->flags & PORT_EXAM_PUB ? 20 : 0, cliff = exam->flags & PORT_EXAM_CLIFF ? 5 : 0;
     static const unsigned char order[PORT_EXAM_MARKS] = {0, 2, 3, 4, 1}; /* in which the script adds them */
-    int i, n, rest = exam->deducted - spent - cliff;
+    int i, rest = exam->deducted - spent - cliff;
 
     mark(&m[0], conduct, exam->left);
-    snprintf(m[0].what, sizeof m[0].what, m[0].worth < 0 ? "Only %d:%02d left back at the shore" : "Back at the shore with %d:%02d left",
-             exam->left / 60, exam->left % 60);
+    snprintf(m[0].what, sizeof m[0].what, "At the shore with %d:%02d left (more is better)", exam->left / 60, exam->left % 60);
 
     mark(&m[1], judgment, exam->spare);
-    snprintf(m[1].what, sizeof m[1].what, m[1].worth < 0 ? "Fire Cavern: %d:%02d left, too long a limit" : "Fire Cavern: %d:%02d to spare",
-             exam->spare / 60, exam->spare % 60);
+    snprintf(m[1].what, sizeof m[1].what, "Beat Ifrit with %d:%02d left (less is better)", exam->spare / 60, exam->spare % 60);
 
     mark(&m[2], attack, exam->beaten);
     if (exam->beaten >= 25 && exam->beaten < 75) {
         m[2].worth += exam->beaten;
     }
-    snprintf(m[2].what, sizeof m[2].what, "%s%d %s beaten, not counting GFs", m[2].worth < 0 ? "Only " : "", exam->beaten,
-             exam->beaten == 1 ? "enemy" : "enemies");
+    snprintf(m[2].what, sizeof m[2].what, "%d %s defeated (GF kills don't count)", exam->beaten, exam->beaten == 1 ? "enemy" : "enemies");
 
     mark(&m[3], spirit, exam->fled);
     if (exam->fled >= 5 && exam->fled < 10) {
         m[3].worth = -10 * exam->fled;
     }
     snprintf(m[3].what, sizeof m[3].what, exam->fled == 0   ? "Never ran from a battle"
-                                          : exam->fled == 1 ? "Ran from only one battle"
-                                                            : "Ran from %d battles", exam->fled);
+                                          : exam->fled == 1 ? "Ran from 1 battle (fewer is better)"
+                                                            : "Ran from %d battles (fewer is better)", exam->fled);
 
     mark(&m[4], attitude, exam->deducted);
     if (exam->deducted >= 25) {
         m[4].worth = (signed char)(-2 * exam->deducted); /* the script keeps it in a byte */
     }
     if (exam->deducted == 0) {
-        snprintf(m[4].what, sizeof m[4].what, "Nothing deducted");
+        snprintf(m[4].what, sizeof m[4].what, "Perfect conduct");
     } else if (rest < 0) { /* not from this exam */
-        snprintf(m[4].what, sizeof m[4].what, "Deducted: %d", exam->deducted);
+        snprintf(m[4].what, sizeof m[4].what, "Lost %d", exam->deducted);
     } else {
-        snprintf(m[4].what, sizeof m[4].what, "Deducted: %s%s%s%s%s", spent ? "pub 20" : "", spent && cliff ? ", " : "", cliff ? "cliff 5" : "",
-                 (spent || cliff) && rest ? ", " : "", rest >= 10 ? "talk or the dog " : rest ? "idle talk " : "");
-        n = port_strlen(m[4].what);
-        if (rest) {
-            snprintf(m[4].what + n, sizeof m[4].what - n, "%d", rest);
-        }
+        const int several = (spent > 0) + (cliff > 0) + (rest > 0) > 1; /* the longer words fit the window only one at a time */
+        snprintf(m[4].what, sizeof m[4].what, "Lost %d: %s%s%s%s%s", exam->deducted,
+                 !spent ? "" : several ? "the pub" : "hid in the pub", spent && cliff ? ", " : "",
+                 !cliff ? "" : several ? "the cliff" : "jumped off the cliff", (spent || cliff) && rest ? ", " : "",
+                 !rest        ? ""
+                 : rest < 10  ? "chatting"
+                 : several    ? "chatting or the dog"
+                              : "chatting, or leaving the dog behind");
     }
 
     report->start = report->total = START;
