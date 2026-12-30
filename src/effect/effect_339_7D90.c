@@ -215,12 +215,6 @@ typedef struct {
     /** 0x0C */ SVECTOR unkC;
 } D_801DD398_entry;
 
-typedef struct {
-    /** 0x00 */ s32 unk0;
-    /** 0x04 */ s32 unk4; // byte offset of a func_800B3B54_arg2, from the start of this struct
-    /** 0x08 */ s32 unk8; // byte offset of another func_800B3B54_arg2, from the start of this struct
-} func_801AA8E4_arg3;
-
 extern u8 D_801A0008[];
 extern u8 D_801A0494[];
 extern u8 D_801AB6B8[D_801AB6B8_COUNT][D_801AB6B8_SIZE];
