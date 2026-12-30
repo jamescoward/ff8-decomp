@@ -274,7 +274,7 @@ static s32 func_801A1378(EffectEntity *arg0);
 
 void func_801A1370(EffectEntity *arg0);
 
-void func_801A12BC(EffectEntity *arg0);
+static void func_801A12BC(EffectEntity *arg0);
 
 static void func_801A1270(EffectEntity *entity);
 
@@ -1506,7 +1506,16 @@ static void func_801A1270(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A12BC);
+static void func_801A12BC(EffectEntity *arg0) {
+    effectStepCounter(arg0);
+    if (arg0->unk050 >= 10) {
+        arg0->unk050 = 8;
+    }
+    arg0->unk06C--;
+    if (arg0->unk06C <= 0) {
+        arg0->pc++;
+    }
+}
 
 static void func_801A1328(EffectEntity *entity) {
     if (effectStepCounter(entity) != 0) {
