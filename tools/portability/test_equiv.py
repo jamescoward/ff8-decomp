@@ -221,5 +221,34 @@ class Options(unittest.TestCase):
                 equiv.parse_baseline_key("world f src/f.c undefined-arg=" + value)
 
 
+class Parts(unittest.TestCase):
+    """--part K/N: twelve functions, of which 5 and 9 are copies of 2, and 7 of 0."""
+    SIZES = [90, 5, 40, 0, 70, 40, 12, 90, 33, 40, 5, 0]
+    COPIES = {5: 2, 9: 2, 7: 0}
+
+    def test_together_they_are_the_whole_list_once(self):
+        for parts in range(1, 15):
+            jobs = [i for k in range(parts) for i in equiv.part_of(self.SIZES, self.COPIES, k + 1, parts)[0]]
+            self.assertEqual(sorted(jobs), list(range(len(self.SIZES))), parts)
+
+    def test_a_copy_goes_with_its_check(self):
+        for parts in range(1, 15):
+            found = {}
+            for k in range(parts):
+                mine, copy_of = equiv.part_of(self.SIZES, self.COPIES, k + 1, parts)
+                found.update({mine[i]: mine[j] for i, j in copy_of.items()})
+            self.assertEqual(found, self.COPIES, parts)
+
+    def test_the_work_is_shared(self):
+        work = [sum(self.SIZES[i] for i in mine if i not in self.COPIES)
+                for mine in (equiv.part_of(self.SIZES, self.COPIES, k, 3)[0] for k in (1, 2, 3))]
+        self.assertEqual(work, [90, 82, 83])
+
+    def test_arguments(self):
+        self.assertEqual(equiv.part_argument("2/4"), (2, 4))
+        for wrong in ("0/4", "5/4", "1/0", "2", "a/b", "-1/4"):
+            self.assertRaises(equiv.argparse.ArgumentTypeError, equiv.part_argument, wrong)
+
+
 if __name__ == "__main__":
     unittest.main()

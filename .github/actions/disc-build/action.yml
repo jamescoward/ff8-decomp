@@ -1,0 +1,72 @@
+name: Build from the disc
+description: >
+  Fetches the disc and builds every binary byte for byte, for the jobs of build.yml that need them. Run it after
+  the checkout. Nothing made from the disc may go into a cache or an artifact, so each job does this itself.
+
+# Actions don't see the workflow's secrets: pass them on.
+inputs:
+  packages:
+    description: The set of packages tools/ci_apt.sh installs
+    required: true
+  r2-endpoint:
+    required: true
+  r2-bucket:
+    required: true
+  disc-prefix:
+    required: true
+  access-key-id:
+    required: true
+  secret-access-key:
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # Restored only, never saved: these jobs have the disc. port-host saves it.
+    - name: Restore the package cache
+      uses: actions/cache/restore@v4
+      with:
+        path: .apt/*.deb
+        key: apt-ubuntu-24.04-${{ github.run_id }}
+        restore-keys: apt-ubuntu-24.04-
+
+    - name: Install system dependencies
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      run: bash tools/ci_apt.sh "$PACKAGES"
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Create venv and install Python dependencies
+      shell: bash
+      run: |
+        python3 -m venv .venv
+        .venv/bin/pip install -r requirements.txt
+
+    - name: Make toolchain binaries executable
+      shell: bash
+      run: chmod +x tools/gcc-2.7.2-cdk/cc1 tools/gcc-2.8.0-psx/cc1 tools/objdiff/objdiff
+
+    - name: Fetch the disc
+      shell: bash
+      env:
+        R2_ENDPOINT: ${{ inputs.r2-endpoint }}
+        R2_BUCKET: ${{ inputs.r2-bucket }}
+        FF8_DISC_PREFIX: ${{ inputs.disc-prefix }}
+        AWS_ACCESS_KEY_ID: ${{ inputs.access-key-id }}
+        AWS_SECRET_ACCESS_KEY: ${{ inputs.secret-access-key }}
+      run: bash tools/fetch_disc.sh
+
+    - name: Extract
+      shell: bash
+      run: |
+        CMAKE_BUILD_PARALLEL_LEVEL=$(nproc) make mkpsxiso
+        make extract
+
+    - name: Build and verify every binary, all effect overlays included
+      shell: bash
+      run: make -j$(nproc) -O full EFFECTS=all
