@@ -91,6 +91,24 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_204/nonmatchings/effect_204/func_8019F3E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "skipped"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 2: The function matches and the modern-compiler warning and new DECL finding are fixed, but arg_check still reports one new CALL finding at src/effect/effect_204.c:6758: func_8019F630() gets 0 args, reads 1. The original never writes $a0 before the jal, so passing an argument changes the match; this needs a new baseline line in config/portability/arg_check.txt, the same way effect_201's func_8019D140 call is baselined, and config/ is off-limits to me. I left the zero-argument call compiling by making func_8019F630's prototype old-style while restoring its s32 arg0 definition."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_204/nonmatchings/effect_204/func_801A191C": {
   "attempts": 0,
   "best_diff": 0,
