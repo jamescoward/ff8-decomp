@@ -323,6 +323,49 @@ static int fades_out(const u_long *words, unsigned int code, unsigned int tpage,
     return 1;
 }
 
+/* Effect 174 lays a yellow picture with a hole in it over the scene, half in one quad and half in another. What its edges show goes on past them. */
+enum { FRAMED = 174, FRAME_PAGE = 0x38, FRAME_COLORS = 0x3F94 };
+
+static void frame_goes_on(const u_long *words, unsigned int tpage, int off_x, int off_y) {
+    int x[4], y[4], u[4], v[4], edge, i;
+    if (port_effect_number() != FRAMED || (tpage & 0x1FF) != FRAME_PAGE || words[2] >> 16 != FRAME_COLORS) {
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        x[i] = signed_11((uint32_t)words[1 + i * 2]) + off_x;
+        y[i] = signed_11((uint32_t)words[1 + i * 2] >> 16) + off_y;
+        u[i] = (int)(words[2 + i * 2] & 0xFF);
+        v[i] = (int)(words[2 + i * 2] >> 8 & 0xFF);
+    }
+    if (x[0] != x[2] || x[1] != x[3] || y[0] != y[1] || y[2] != y[3]) {
+        return;
+    }
+    for (edge = 0; edge < 4; edge++) {
+        /* the two on the left and on the right of a quad, then the two above and below, which are wider by then */
+        const int down = edge >> 1, step = down ? 2 : 1, a = edge & 1 ? step : 0, across = 3 - step;
+        int *at = down ? y : x, *texel = down ? v : u;
+        const int size = down ? H : W, low = at[a] < at[step - a];
+        const int end = low ? (down ? TOP : LEFT) : (down ? BOTTOM : RIGHT);
+        const int same = texel[a] - (texel[a] > texel[step - a]); /* the far end of a texture isn't drawn itself */
+        u_long p[9];
+        if (low ? at[a] > 0 : at[a] < size - 1) {
+            continue;
+        }
+        at[a] = at[a + across] = low ? 0 : at[a] < size ? at[a] : size;
+        p[0] = words[0];
+        for (i = 0; i < 4; i++) {
+            const int from = a + (i & 1 ? across : 0), far = i >> 1;
+            const int px = (down || !far ? x[from] : end) - off_x, py = (!down || !far ? y[from] : end) - off_y;
+            p[1 + i * 2] = (u_long)(px & 0xFFFF) | (u_long)(py & 0xFFFF) << 16;
+            p[2 + i * 2] = (u_long)(down ? u[from] | same << 8 : same | v[from] << 8) | (words[2 + i * 2] & 0xFFFF0000u);
+        }
+        Psyz_WidePrim(p, 9);
+        if (!down) {
+            at[a] = at[a + across] = end;
+        }
+    }
+}
+
 /* PSY-Z calls this before it draws a primitive to the larger picture. */
 static int wide_prim(const u_long *words, int len, const PsyzWideDraw *draw) {
     const unsigned int code = (unsigned int)(words[0] >> 24) & 0xFF;
@@ -363,6 +406,9 @@ static int wide_prim(const u_long *words, int len, const PsyzWideDraw *draw) {
     if (textured) {
         tpage = (unsigned int)words[code & SHADED ? 5 : 4] >> 16;
         if ((tpage & 0x180) != 0x100) {
+            if (!(code & SHADED)) {
+                frame_goes_on(words, tpage, off_x, off_y);
+            }
             return fades_out(words, code, tpage, off_x);
         }
     }
@@ -394,6 +440,7 @@ static const struct {
     const char *why;
 } narrow[] = {
     {62, "it is a picture of 320 by 240 pixels, with a line of text that comes from beyond it"},
+    {175, "the picture breaks into pieces, which leave a black screen"},
 };
 
 static int is_narrow(void) {

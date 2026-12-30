@@ -138,10 +138,12 @@ def main():
             vblanks = range(400, 400 + step * 1000, step)
             starts = r"effect: number %d loads at.*?effect: it starts in frame \d+, at vblank (\d+)" % number
             log = program(fixture, log_file, shots(folder, vblanks),
-                          re.compile(starts + r".*?effect: it (ends in frame|calls)", re.S))
+                          re.compile(starts + r".*?effect: (it ends in frame|it calls|one the port doesn't have)", re.S))
             begun = re.search(starts, log, re.S)
             if not begun:
                 return name, None, "it never started"
+            if "effect: one the port doesn't have" in log:
+                return name, None, "it has no C yet"
             vblanks = [v for v in vblanks if v > int(begun.group(1))]
         found, middle = [], []
         for v, differ in re.findall(r"vblank (\d+) \(400x240, (\d+) pixels of the middle differ", log):
