@@ -188,14 +188,22 @@ static void func_801B2BA0(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
  * attachment and other fields.
  */
 typedef struct {
-    /** 0x00 */ u8 pad00[0x74];
+    /** 0x00 */ u8 pad00[0x1C];
+    /** 0x1C */ SVECTOR unk1C;
+    /** 0x24 */ u8 pad24[0x29 - 0x24];
+    /** 0x29 */ u8 pc;
+    /** 0x2A */ u8 pad2A[0x50 - 0x2A];
+    /** 0x50 */ VECTOR unk50;
+    /** 0x60 */ u8 pad60[0x74 - 0x60];
     /** 0x74 */ EffectPoseModel *unk74;
     /** 0x78 */ s32 unk78;
     /** 0x7C */ u8 pad7C[0x80 - 0x7C];
     /** 0x80 */ s16 unk80;
     /** 0x82 */ s16 unk82;
     /** 0x84 */ u8 pad84[0x94 - 0x84];
-    /** 0x94 */ s32 unk94[248];
+    /** 0x94 */ s32 unk94[241];
+    /** 0x458 */ BattleEffectSlot *unk458;
+    /** 0x45C */ u8 pad45C[0x474 - 0x45C];
 } func_801AFF5C_arg0;
 
 static s32 func_801AF668(s32 *arg0, EffectPartFn arg1, EffectDrawRequest *arg2);
@@ -889,7 +897,17 @@ void func_801AFF5C(EffectEntity *entity) {
     func_801AF668(task->unk94, func_801AEE50, (EffectDrawRequest *)&req);
 }
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801AFFC0);
+void func_801AFFC0(EffectEntity *entity) {
+    func_801AFF5C_arg0 *task = (func_801AFF5C_arg0 *)entity;
+    BattleEffectSlot *slot = task->unk458;
+
+    func_801AF20C(task->unk74, task->unk94, task->unk78);
+    func_800B3960(slot, FUNC_800B3960_UNK_F1, 0, &task->unk1C);
+    task->unk1C.vy = 0;
+    task->unk50.vx = task->unk50.vy = task->unk50.vz = ONE;
+    func_801AFD00((func_801A745C_arg0 *)task);
+    task->pc++;
+}
 
 void func_801B0040(EffectEntity *entity) {
     if (func_801AFD00((func_801A745C_arg0 *)entity) == 0) {
