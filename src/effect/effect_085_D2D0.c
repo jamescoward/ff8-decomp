@@ -20,6 +20,7 @@
 #include "effect/lib/func_801A745C.h"
 #include "effect/lib/rotz.h"
 #include "effect/lib/tables.h"
+#include "effect/lib/tint.h"
 #include "effect/lib/packet.h"
 #include "psxsdk/libetc.h"
 #include "battle/bc_object12.h"
@@ -101,6 +102,16 @@ extern func_801B0160_arg0 D_801E29F0;
 extern func_801B0160_arg0 D_801E29A8;
 
 extern func_801B0160_arg0 D_801E2960;
+
+// The 0x40-byte task of func_801A2578 keeps a tint script pointer and an s16 at 0x34 and 0x38, where EffectEntity has vectors.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x34];
+    /** 0x34 */ EffectTintStep *unk34;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ u8 pad3A[0x40 - 0x3A];
+} func_801B2CE4_task;
+
+extern EffectTintStep D_801E2A80[];
 
 void func_801B0160(func_801B0160_arg0 *arg0, SVECTOR *arg1, s16 arg2);
 
@@ -2044,7 +2055,17 @@ void func_801B2CA0(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B2CE4);
+static void func_801B2CE4(EffectEntity *entity) {
+    func_801B2CE4_task *task;
+
+    if (D_801B3CCC->unk46 >= 14) {
+        entity->unk040.vz = 6;
+        task = effectSpawnTask(&D_801E3110, func_801A2578, 0x40, entity);
+        task->unk34 = D_801E2A80;
+        task->unk38 = 0;
+        entity->pc++;
+    }
+}
 
 void func_801B2D64(EffectEntity *entity) {
     entity->unk040.vz--;
