@@ -1502,7 +1502,10 @@ static s32 func_8019F150(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019F1F0);
+void func_8019F1F0(EffectEntity *entity) {
+    entity->pc++;
+    entity->pos.vx = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019F204);
 
