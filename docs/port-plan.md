@@ -470,7 +470,7 @@ switched off:
   as Squall's trigger.
 - It has to stay inside the frame time in the busiest battles, measured on the console.
 
-The order (the owner, on 27 December 2026): battles from 15 to 30, then rooms from 30 to 60, then the world map. Going from 15
+The order (the owner, on 27 December 2026): battles from 15 to 30, then rooms from 30 to 60, then the world map, the last two after the release. Going from 15
 to 30 is the one that players will notice most. It starts once the owner has set up testing on the console, with new times for
 battles, since touch, the new layout and whole summons came after the first test. On its averages rooms have plenty of time left
 for 60, the world map only just, and battles hardly any.
@@ -480,8 +480,15 @@ scripts, encounters and moving objects keep their pace. Nothing is blended and n
 
 Two things to watch with rooms at 60 (the owner, on 29 December 2026):
 
-- Characters drawn over a movie that is playing keep the movie's step, or they slide against it.
+- While a movie plays, everything drawn over it keeps the movie's step, or it slides against the picture. A movie that stands on its last
+  picture is a still background, so 60 is fine there. There is no hitch when the one turns into the other. The same goes for the world map
+  where a movie runs into it or out of it.
 - The setting for battles never leaks into a room.
+
+The scene to test is the attack on Galbadia Garden (the owner, on 30 December 2026): there the movie is the background, and people run and fight on
+it while the camera moves inside the movie. It isn't on disc 1, so look its rooms up with `port/tools/field_script.py --disc`. On disc 1, 29 rooms start a
+movie. Going by their scripts, people are told to move while it plays in rooms 712, 735 and 745, and the player can walk before it ends. Five
+rooms have a mask to draw over a movie: 229, 339, 735, 755 and 903. Start with 735, which has both.
 
 The owner's test on the console on 28 December 2026 gave those new times for battles, by touch and by buttons: 12 to 14 ms of work for a picture
 on average, 20 to 26 at worst while spells play. So 30 can start without waiting for the automated tests, and the owner wants to see how that
@@ -538,12 +545,18 @@ What to do first (30 December 2026). ff9-3ds v0.8 (`c7566b9`, 26 December 2026) 
   that. Cut those in software.
 - What it costs there: about a quarter more to fill, and what is newly visible. Its battle background is drawn past the edges without any culling.
 
-Rooms are painted pictures, so only those wider than the screen could show more. The world map could follow later. Neither is planned yet.
+The owner on 30 December 2026: "worth building and seeing how it looks. I guess it'll have a flag to switch it off in config so we can always say it's a
+bit janky". The switch is off in *Enhanced* too until the owner has seen it.
 
-**Rooms in widescreen** are undecided, the owner's call. ff9-3ds shows a room wide where its picture is wider than 320, pulls the camera's limits in by 40
-at each side, and masks the rest black. The hard part was people waiting just outside the old picture. Of the 301 rooms on disc 1 that have
-data, 69 have a picture of 400 or more, going by the first camera range in the room's file, and three more by another of its ranges. 211 are exactly
-320 wide. The other discs aren't counted yet. Soft sides stay for all the others.
+Rooms are painted pictures, so only those wider than the screen could show more. The world map follows once battles are done ("Feature freeze", below).
+
+**Rooms in widescreen** are decided (the owner, on 30 December 2026: "let's do both, keep wide rooms after release"). The soft coloured sides come
+first, before the release as planned below. After it, rooms whose picture is wide enough fill the screen, and all others keep the sides.
+Of the 301 rooms on disc 1 that have data, 69 have a picture of 400 or more, going by the first camera range in the room's file, and
+three more by another of its ranges. 211 are exactly 320 wide. The other discs aren't counted yet.
+
+ff9-3ds shows a room wide where its picture is wider than 320, pulls the camera's limits in by 40 at each side, and masks the rest black. The
+hard part was people waiting just outside the old picture.
 
 **Soft sides for rooms** (the owner's idea after FF8 Reborn, 28 December 2026), a small job that can go before or after widescreen battles. The
 black around a room's picture is filled with a very blurred, mirrored continuation of the picture's edges, so that its colours reach the edge of the
@@ -556,6 +569,10 @@ screen and change with the scene:
 - Also for Triple Triad, and for battles until they fill the screen by themselves.
 - The graphics chip does the work, from the picture that is already there. Measure it on the console.
 - A switch on the Extras page, off in *Original*.
+
+So far (30 December 2026): built, for rooms, the world map, battles and Triple Triad ("Soft sides" in `port/README.md`). A picture that covers the whole screen has no
+sides, so widescreen battles only have to say that theirs does (`plat_upper_area`). Where a battle is shown narrower, they are there again by themselves.
+**For the owner to try on the console:** tests 15 and 16, and how the sides look on the screen itself.
 
 **A console that cloud sessions can use** (the owner's idea, 25 December 2026), once the owner has tried `port/tools/hwrun.py` by
 hand and the console starts itself again reliably. The console stays at home on its charger, and a computer there passes jobs on:
@@ -1244,9 +1261,11 @@ bottom that would mean missing the action.
 6. The port is announced to the public, when the list below is done.
 7. The NON_MATCHING functions become real matches, in the background, before and after the announcement. It doesn't wait for them.
 
-**Feature freeze** (the owner, on 29 December 2026). Once smoother battles, the soft coloured sides, widescreen battles, rooms at 60 and the world
-map are in, there are no new features until the public release. Until then the work is only effects, faults, speed, polish and the full sweep on a
-console. If rooms at 60 or the world map prove hard, they move behind the release.
+**Feature freeze** (the owner, on 29 December 2026, and again on the 30th). Before it come the soft coloured sides and widescreen battles, beside the
+smoother battles that are there already. The world map in widescreen is a bonus: it comes too if it is quick, and otherwise in the first update.
+After that there are no new features until the public release, only effects, faults, speed, polish and the full sweep on a console. Rooms at 60
+pictures a second and the smoother world map have moved behind the release. It doesn't wait for widescreen battles either: the owner looks at them
+on 3 January 2027 and then says whether they are in it.
 
 The freeze doesn't hold up **the Circle Pad as a real stick**. That isn't a new feature: it brings back how the original moves with a DualShock.
 
@@ -1285,7 +1304,8 @@ That project's `docs/PICA200_NOTES.md` and `docs/DIAGNOSTICS.md` are also worth 
 the console: hardware facts with sources, some measured on a New 3DS, and guards against a graphics chip that stops. Its own code is CC0; see the
 FFX notes for its other parts.
 
-**After the release** (the owner's list, 29 December 2026). Nothing here starts before it.
+**After the release** (the owner's list, 29 December 2026). Nothing here starts before it. In the first update come rooms at 60 pictures a second and the
+smoother world map, as described under Phase D, and the world map in widescreen if it isn't in the release.
 
 1. **Triple speed**, as in the remaster, with a button on the touch screen.
    - Music, speech and movies keep their normal speed.
@@ -1310,6 +1330,15 @@ FFX notes for its other parts.
 7. **One remembered setup for each character** in place of the eight numbered junction sets (at the end of this plan). The owner likes the idea and
    wants to play more first. It is updated on leaving the junction menu, but not when the character has no Guardian Forces then or the
    story takes them away.
+8. **Rooms in widescreen**, where the picture is wide enough ("Rooms in widescreen", under Phase D).
+9. **Support for the old 3DS** (the owner, on 30 December 2026). It begins with a day of measuring, before anything is promised.
+   - Memory first: an old model gives a program about half as much. Then rooms, the world map, battles and movies.
+   - An estimate, not a measurement: our times on the New 2DS XL (rooms 3 to 22 ms of 33, the world map 15 of 33, battles 20 of 67, movies 21
+     of 67), times an assumed 3 to 5. By that, busy rooms, the world map, movies and battles need work.
+   - It does without smoother battles, rooms at 60 and triple speed, and probably without widescreen battles.
+   - ff9-3ds runs on it, and its `docs/widescreen.md` tells of an Azahar slowed down to match a real one. So most of the work needs no
+     console, but a volunteer has to confirm it. That may be somebody with an original 3DS, who can test stereoscopic 3D too.
+   - What makes the port faster there saves battery on the new models too.
 
 **Easy to install** (the owner, on 27 and 30 December 2026) belongs to this too, once the game plays through: people make the game from their own
 discs without a terminal. This is packaging, so the feature freeze doesn't stop it.

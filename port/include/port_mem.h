@@ -295,7 +295,7 @@ typedef struct {
 /* For each mark, the points out of 100 that the game shows, and what it adds to the rank, where 100 are one rank. */
 enum { PORT_EXAM_MARKS = 5 };
 typedef struct {
-    char what[56];
+    char what[96];
     int points, worth;
 } PortExamMark;
 typedef struct {
@@ -337,7 +337,7 @@ void port_extras_keep(void);
 int port_extras_asks(void);
 int port_extras_chosen(void);
 void port_extras_answer(int enhanced);
-/* A text of the port's in the game's code for letters: letters, digits, spaces and , . ? : + -. Returns to. */
+/* A text of the port's in the game's code for letters: letters, digits, spaces and , . ? : + - ( ) and the apostrophe. Returns to. */
 unsigned char *port_letters(unsigned char *to, const char *from);
 unsigned char *port_place_name(int place);
 
@@ -371,6 +371,13 @@ void port_strip_drawn(void);
 
 /* The field is about to show a picture of this room: the log gets each room the player comes to. */
 void port_field_room(int room);
+
+/* A frame of a film is about to show, with these flags (MOVIE_FRAME_* in src/movie/movie.c), and the film has ended: soft sides
+ * (port/runtime/sides.c) stay with one that plays in a room. */
+void port_sides_film(int flags);
+void port_sides_film_ends(void);
+/* The room has been drawn. */
+void port_sides_room(void);
 
 /* Memory in psx_ram for a display list that the game builds on its stack (patches in
  * port/config/patches.txt). *kept is NULL before the first call, and holds the memory after it. */

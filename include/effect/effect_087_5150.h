@@ -2,13 +2,16 @@
 #define EFFECT_EFFECT_087_5150_H
 
 #include "common.h"
+#include "effect/lib/particle.h"
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x1C];
     /** 0x1C */ SVECTOR unk1C;
     /** 0x24 */ u8 pad24[0x26 - 0x24];
     /** 0x26 */ u16 flags;
-    /** 0x28 */ u8 pad28[0x30 - 0x28];
+    /** 0x28 */ u8 wait;
+    /** 0x29 */ u8 pc;
+    /** 0x2A */ u8 pad2A[0x30 - 0x2A];
     /** 0x30 */ VECTOR unk30;
     /** 0x40 */ EffectPrimColor unk40;
     /** 0x44 */ SVECTOR unk44;

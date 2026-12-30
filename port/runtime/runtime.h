@@ -230,6 +230,7 @@ void port_scenario_write_pokes(const char *path);
 int port_scenario_ram_at(unsigned int frame, const char *path);
 /* The frames the game has run since the scenario started. A mode that hangs while it loads has none. */
 unsigned int port_scenario_frames(void);
+extern unsigned int port_frames; /* the same since the program started, with a fixture or without */
 /* The field's overlay is in memory: put the fixture's movie in its table. */
 void port_scenario_field_landed(void);
 /* The movie player has a picture decoded: log a hash of the start of its data, and where the sound is
@@ -392,6 +393,10 @@ unsigned char *plat_lower_picture(void);
 unsigned char *plat_between_picture(int *w, int *h);
 int plat_between_x(void);
 void plat_lower_always(void);
+/* On the host: write the whole upper screen as the 3DS would show it, soft sides included (host/sides.c). The first takes what follows
+ * --screens and returns -1 when that is wrong, the second is for each vblank. */
+int plat_screens_open(const char *arg);
+void plat_screens_vsync(void);
 /* Another picture of a menu begins (port_upper_show, port_mem.h). */
 void port_upper_frame(void);
 /* What port_upper_tell told last. Returns how many, 0 without a layer. */
@@ -419,6 +424,20 @@ int port_battle_last_sight(int *kind, int *steady, const short **areas);
 void port_map_again(void);
 /* Read the names of the places from the disc, before the game starts (places.c). */
 void port_places_load(void);
+/* --- soft sides (sides.c) -------------------------------------------------------------------------- */
+
+/* 1: the upper screen's black around the picture shows its edges, blurred. Set in the Extras page. */
+extern int port_sides_on;
+/* Before a vblank's picture goes on the screen. */
+void port_sides_vsync(void);
+/* The next picture is of another scene. */
+void port_sides_cut(void);
+/* How bright they are beside the picture and at the screen's edges, 255 for the picture's own; cut: they don't come from the
+ * last ones. */
+void plat_sides(int inner, int outer, int cut);
+/* The one place that says which part of the 400 by 240 upper screen the picture covers. What it leaves free is what the sides fill. */
+void plat_upper_area(int *x, int *y, int *w, int *h);
+
 /* The menu opens or closes: the platform draws port_bottom before it shows another picture. */
 void plat_bottom_changed(void);
 

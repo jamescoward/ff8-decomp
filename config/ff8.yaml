@@ -5073,7 +5073,7 @@ binaries:
     - [0xE4DC, .rodata, effect_042_script]
     - [0xE4E8, .rodata, effect_042_warp]
     - [0xE560, .rodata, effect_042]
-    - [0xE57C, bin, effect_042_E57C]
+    - [0xE5A8, bin, effect_042_E5A8]
   - [0x3C5A0]
 - name: effect_043
   sha1: d0bc38383514f26db82d199e58142355bdd21067
@@ -6660,11 +6660,13 @@ binaries:
     - [0xEB0C, c, lib/fill]
     - [0xEB30, c, lib/rot]
     - [0xED38, c, effect_087_ED38]
+    - [0x12D2C, c, effect_087_12D2C]
     - [0x1678C, .rodata, effect_087_1F20]
     - [0x167A4, .rodata, lib/particlestep]
     - [0x167B8, pad]
     - [0x167BC, .rodata, lib/list]
     - [0x167E8, .rodata, effect_087_ED38]
+    - [0x16824, .rodata, effect_087_12D2C]
     - [0x16958, bin, effect_087_16958]
   - [0x5BB34]
 - name: effect_088

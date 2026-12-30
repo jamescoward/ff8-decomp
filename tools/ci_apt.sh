@@ -8,6 +8,7 @@
 #
 #   bash tools/ci_apt.sh port      what "Port (32-bit Linux)" needs
 #   bash tools/ci_apt.sh disc      what "Verify (disc)" and the nightly's jobs need
+#   bash tools/ci_apt.sh build     the part of that which building the game's binaries needs
 #   bash tools/ci_apt.sh yaml      python3-yaml, for "Port (devkitARM)"
 #   bash tools/ci_apt.sh azahar    what port/tools/setup_3ds.sh needs
 #   bash tools/ci_apt.sh --fill    only download both sets, and drop outdated packages from .apt/
@@ -16,9 +17,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 port=(gcc-multilib g++-multilib cmake ccache)
+build=(binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full)
 # The host program is 32-bit and draws with SDL_GPU, which needs a Vulkan driver: Mesa's software
 # one, as tools/agent/setup-cloud.sh installs.
-disc=(binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full gcc-multilib g++-multilib ccache
+disc=("${build[@]}" gcc-multilib g++-multilib ccache
     mesa-vulkan-drivers:i386 libvulkan1:i386)
 azahar=(cmake curl python3-yaml xvfb openbox libopengl0 libegl1 libgl1 libglx-mesa0
     libgl1-mesa-dri mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 libxcb-cursor0 libgomp1
@@ -73,6 +75,10 @@ case "${1:-}" in
         update
         install "${port[@]}"
         ;;
+    build)
+        update
+        install "${build[@]}"
+        ;;
     disc)
         $SUDO dpkg --add-architecture i386
         update
@@ -95,7 +101,7 @@ case "${1:-}" in
         $SUDO apt-get "${options[@]}" autoclean
         ;;
     *)
-        echo "usage: ci_apt.sh port|disc|yaml|azahar|--fill" >&2
+        echo "usage: ci_apt.sh port|disc|build|yaml|azahar|--fill" >&2
         exit 2
         ;;
 esac
