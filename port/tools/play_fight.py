@@ -17,6 +17,7 @@ CURES = [(1, 200), (2, 400), (3, 1000), (4, 2000), (5, 9999), (9, 9999)]  # Poti
 STRENGTH = 0x8007901C + 0x18  # g_magicJunctionData[].statJunction[1], 60 bytes for each spell: how strong it makes an attack
 CRISIS = 0.25  # of all HP, below which the game gives limit breaks
 WEAK = 0.55  # of all HP, below which somebody is healed
+HURT = 0.45  # below which that comes before a Guardian Force, which only shields who calls it
 UNUSABLE = 2  # in the last byte of an argument
 
 
@@ -168,6 +169,11 @@ class Fighter(by_touch.Battle):
         stock = self.game.read(by_touch.ITEM_LIST, "160B")
         return {stock[i] for i in range(0, 160, 5) if stock[i] and not stock[i + 4] & UNUSABLE}
 
+    def cure(self, cures, hp):
+        """The smallest that gives back most of what somebody lacks, or the best there is."""
+        enough = [c for c in cures if c[1] >= (hp[1] - hp[0]) * 0.6] or cures[-1:]
+        return enough[0][0]
+
     def plan(self, limit):
         hp, items, who = self.hp(), self.items(), self.who()
         there = [i for i in range(3) if hp[i]]
@@ -184,6 +190,11 @@ class Fighter(by_touch.Battle):
         if stone and softeners:
             self.wish = softeners[0], stone[0]
             return "item"
+        cures = [(item, much) for item, much in CURES if item in items]
+        hurt = sorted((hp[i][0] / hp[i][1], i) for i in there if 0 < hp[i][0] < HURT * hp[i][1] and i not in stone)
+        if summons and hurt and cures:
+            self.wish = self.cure(cures, hp[hurt[0][1]]), hurt[0][1]
+            return "item"
         if summons:
             return "gf"
         # Who is hurt this much can have a limit break, worth many attacks. Each time the turn goes round the game rolls for it again.
@@ -192,11 +203,8 @@ class Fighter(by_touch.Battle):
             return "wait"
         self.rolls = 0
         weak = sorted((hp[i][0] / hp[i][1], i) for i in there if hp[i][0] >= CRISIS * hp[i][1] and i not in stone)
-        cures = [(item, much) for item, much in CURES if item in items]
         if weak and weak[0][0] < WEAK and cures:
-            now, most = hp[weak[0][1]]
-            enough = [c for c in cures if c[1] >= (most - now) * 0.6] or cures[-1:]
-            self.wish = enough[0][0], weak[0][1]
+            self.wish = self.cure(cures, hp[weak[0][1]]), weak[0][1]
             return "item"
         if self.drawn < self.draws and any(self.can(i, by_touch.DRAW) for i in there if i not in down + stone):
             if self.can(who, by_touch.DRAW):
