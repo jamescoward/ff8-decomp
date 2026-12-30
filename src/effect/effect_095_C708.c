@@ -277,6 +277,7 @@ void func_801A5208(EffectEntity *entity);
 void func_801A4960(EffectEntity *entity);
 
 static void func_801A4A14(func_801A4A14_arg0 *arg0);
+static void func_801A4D10(EffectEntity *entity);
 
 void func_801A474C(EffectEntity *entity);
 
@@ -2326,7 +2327,14 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A4C7C);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A4CDC);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A4D10);
+static void func_801A4D10(EffectEntity *entity) {
+    entity->unk050 += 0x200;
+    if (entity->unk050 >= ONE) {
+        entity->unk050 = ONE;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A4D58(void) {
 }
