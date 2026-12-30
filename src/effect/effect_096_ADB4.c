@@ -1613,7 +1613,11 @@ void func_8019FB28(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019FB5C);
+void func_8019FB5C(EffectEntity *entity) {
+    if (entity->unk024 - entity->unk040.vz >= 20) {
+        entity->pc++;
+    }
+}
 
 void func_8019FB90(EffectEntity *entity) {
     if (func_8019026C(2) != 0) {
