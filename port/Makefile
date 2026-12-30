@@ -88,7 +88,7 @@ host_SCRATCH := -Wl,--defsym=psx_scratchpad=psx_ram-0x1000
 3ds_LINK     := -Wl,--defsym=psx_ram=0x08000000 -Wl,--no-enum-size-warning
 3ds_SCRATCH  :=
 
-PORT_CONFIG := port/tools/portify.py port/config/patches.txt port/config/addr_plain.txt
+PORT_CONFIG := port/tools/portify.py port/config/patches.txt port/config/addr_plain.txt $(wildcard port/config/*.c)
 
 # Portified copies of every header, then of each C file.
 PORT_HDRS := $(addprefix $(PORT_OUT)/,$(shell git ls-files 'include/*.h' 'src/*.h'))

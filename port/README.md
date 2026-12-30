@@ -1340,7 +1340,8 @@ the PS1 and PSY-Z do, so a battle differs from it by one step in half its pixels
 copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
 
 - libgte: `RotTransSV`, `ApplyMatrixSV`, `ApplyTransposeMatrixLV`, `LoadAverageCol`, `LoadAverageShort12`,
-  `MulMatrix0`, `MulMatrix2` and `ScaleMatrixL`, through PSY-Z's GTE registers as the asm does.
+  `MulMatrix0`, `MulMatrix2`, `ScaleMatrixL`, `SetMulRotMatrix` and `RotColorDpq`, through PSY-Z's GTE registers as the asm
+  does.
   `RotMatrix_gte` is PSY-Z's `RotMatrix`, which may round differently (task C8 will show).
 - libgte: `VectorNormal` as `port_VectorNormal`, which returns the squared length as FF8's does
   (R33), and `CompMatrix` and `ScaleMatrix` as `port_CompMatrix` and `port_ScaleMatrix`, which also
