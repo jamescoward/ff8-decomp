@@ -896,7 +896,8 @@ with a switch, `sides`, and `sides=1` or `0` in a fixture decides it there. With
 - **One place says which part of the screen the picture covers** (`plat_upper_area`, `PresentRect` in PSY-Z). A picture that covers it all has no sides.
 
 The log has a `sides:` line every ten seconds: for how many vblanks they were there, how often they began anew, and the picture's size. What they cost is in
-the `perf` lines, as `show` (the game's core) and `GPU draws`: compare a stretch with the switch on and off in the same place.
+the `perf` lines, as `show` (the game's core) and `GPU draws`: compare tests 15 and 16 of the start menu, which are one room with and without them. In Azahar `show` went from 1.5
+to 2.3 ms for a battle's picture, of its 67. What the GPU takes only a console tells: it fills some 110,000 pixels more a vblank, about as many as the screen has.
 
 `--screens FROM-TO:FILE` has the host program write the whole upper screen at each of these vblanks. It works the sides out by itself (`port/runtime/host/sides.c`),
 and `sides_check.py` compares the two, and the picture with and without them:
@@ -1242,6 +1243,10 @@ the same after the next start.
 so play it for a minute or two in each, with a Guardian Force and a few spells. Test 12 is the battle of test 9 with 30. In the game itself it is off: open Config, touch Extras, and
 switch on Smooth battles, the last line. Is the camera smoother, and the fighters? Does the fight ever get slower than with 15? Look at camera cuts, dust, shadows,
 the hand at a target and fast weapons for anything that jumps, doubles or tears. Spells and numbers still change 15 times a second.
+
+**New: soft sides.** The black beside the picture is filled with its own colours, blurred. Tests 15 and 16 are the same room with and without them. Stay a minute in each, for the log.
+Is there anything at the edges that shouldn't be: a line, a speck, a flicker, a colour that isn't the picture's? Walk through doors, fight, and watch a film. Do the sides ever come too late, or
+stay when the picture is black? Do they draw your eye away from the game?
 
 **New: what an ability does.** In test 7, open Junction, choose Squall, then Ability, and one of the two lower places. Hold the stylus on HP+20%, Str+20% and the like: the upper
 screen shows what each would change, with arrows and colours as for a spell. Do it with one that he has on already, too: it shows what he would lose.

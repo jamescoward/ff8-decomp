@@ -557,6 +557,10 @@ screen and change with the scene:
 - The graphics chip does the work, from the picture that is already there. Measure it on the console.
 - A switch on the Extras page, off in *Original*.
 
+So far (30 December 2026): built, for rooms, the world map, battles and Triple Triad ("Soft sides" in `port/README.md`). A picture that covers the whole screen has no
+sides, so widescreen battles only have to say that theirs does (`plat_upper_area`). Where a battle is shown narrower, they are there again by themselves.
+**For the owner to try on the console:** tests 15 and 16, and how the sides look on the screen itself.
+
 **A console that cloud sessions can use** (the owner's idea, 25 December 2026), once the owner has tried `port/tools/hwrun.py` by
 hand and the console starts itself again reliably. The console stays at home on its charger, and a computer there passes jobs on:
 
