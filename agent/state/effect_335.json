@@ -6,5 +6,41 @@
   ],
   "status": "skipped",
   "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_335/nonmatchings/effect_335_4BFC/func_801A7414": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It searches the 100-entry D_801DB084 table for an entry whose unk0 is zero, marks that entry with -1, allocates a task from the D_801D9D14 pool with the callback passed as arg0, sets the task's unkC to 0 and unkE to the entry index, and returns the task, or NULL when no entry is free."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_335/nonmatchings/effect_335_4BFC/func_801A7FC8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/battle/bc_object16.h, change the `head` parameter and return type of `func_800CBC68` from `s32` to `void *`, with the matching change to its definition and the helpers it calls in src/battle/bc_object16.c (`func_800CA078`, `func_800CA344` and the rest), and to its callers in src/battle/ and the other effect overlays; then `D_801D9D28` in src/effect/effect_335_4BFC.c can become a pointer with no casts. Review said: The logic reads naturally, but the pointer handling breaks the cast and portability rules. 1. `D_801D9D28 = (s32)(...)` stores a `u8 *` in an integer global through a cast. CONTRIBUTING.md says to fix the symbol's type instead, and AGENTS.md says not to rely on 32-bit pointers. Declare `D_801D9D28` as a pointer (`u8 *`, or the type its other uses in this file need), drop the cast, and update those uses so that no new casts appear. If the integer type really is needed for the match, keep it and add a short comment saying so. 2. `0xC000` is an unexplained bare number used as a byte offset into the memory at `D_801D9D24`. Give it a `#define` with a placeholder name based on the symbol, as the file already does with `D_801DA934_COUNT`, or index a type of that size. If the file already has a constant for this size, use that. VERDICT: reject"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-30"
  }
 }

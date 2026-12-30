@@ -844,16 +844,9 @@ Ifrit's have copies in the overlays that share his engine (201 to 270).
 
 The owner wants to show this stretch in late January 2027 (Phase E of `docs/port-plan.md`). It has 57 battles: 10 on the world
 map around Balamb, and the ones that the rooms and their scripts start in the Fire Cavern, the training centre and
-Dollet. These effects can show there, by the monsters' abilities and what the player can have by then, and each
-still stops at a function with no C (24 December, by running all of them with `soak.py --kind effect`; the counts are from the night of 28 December). The battle goes on
-without the rest of the effect. `agent/effects-seen.txt` puts them first, in this order:
-
-| Shown by | Effect: functions with no C |
-|---|---|
-| Limit breaks | Zell 274, which waits for the owner (#601), and Seifer 200, which does too (#598) |
-
-All others of this list play to their end since 28 December 2026 and look like the PS1's: 5, 13, 19, 33, 40, 71, 183, 184, 212
-and 273. Sleep (145), 153 and 169 have all their C since #562, #551 and #571.
+Dollet. The effects that can show there, by the monsters' abilities and what the player can have by then,
+all have their C now. These play to their end since 28 December 2026 and look like the PS1's: 5, 13, 19, 33, 40, 71, 183, 184, 212
+and 273, and since the 29th Seifer's 200 (#598) and Zell's 274 (#601). Sleep (145), 153 and 169 have all their C since #562, #551 and #571.
 
 A route from NEW GAME to the comm tower, played as in `port/scenarios/`, showed the summons, 11, 13, 18, 110 and 154 of these.
 With monsters of a higher level, 14 and 102 to 105 can show too. Siren (95: 179),
@@ -986,8 +979,8 @@ For now `src/` keeps the asm, and `port/config/patches.txt` has the C for the po
 same two lines in `arg_check.txt` as effect 201? Then the function matches and the patch goes. `func_801A22E8` is left
 in effect 18 too. Nothing calls it, and it writes through a register that it never sets.
 
-The Bite Bug's attack (effect 234) has the same function as `func_801AD0D0`, and one of the Bomb's (effect 235) as
-`func_801ACD34`, each with its own patch. They need the same answer.
+All effects that share the summons' engine have this function. In each that has the rest of its C, the port gets it from one
+template in `port/config/patches.txt` (`%leftover_a0`), with a line of names for the effect.
 
 ## R40. GTE sequences and calls of effects that wait for the owner
 
@@ -1013,12 +1006,12 @@ with no C on 28 December, counted over all files of the effect.
 | Shown by | Effect: functions with no C |
 |---|---|
 | The soldiers in the missile base (fields 764 to 769) | 31: 7, 49: 20, 104: 5, 105: 5. 43, 48, 102 and 103 have all their C since 29 December |
-| The missile base's last fight, the tank BGH251F2 (field 776) | 241 to 248, which wait for the owner (#604) |
-| Zell's and Selphie's limit breaks | 274, which waits for the owner (#601). 188 has all its C since 29 December |
+| The missile base's last fight, the tank BGH251F2 (field 776) | None. 241 to 248 have the C that the port needs since 30 December |
+| Zell's and Selphie's limit breaks | None. 188 and 274 have all their C since 29 December |
 | The fights in Balamb Garden (fields 162, 224, 225 and 230) | None. 325 has all its C since 29 December |
 | The shelter under Balamb Garden (fields 199 and 205), the second with its two Oilboyles | 137: 10, 139: 2 |
 | Master NORG (field 189) | 22: 16, 23: 8. 103 has all its C since 29 December |
-| Fishermans Horizon (fields 626 and 629), the soldiers and the tank in its last form | 249, which waits for the owner (#604). 190 and 298 have all their C since 29 December |
+| Fishermans Horizon (fields 626 and 629), the soldiers and the tank in its last form | None. 190 and 298 have all their C since 29 December, and 249 what the port needs since the 30th |
 | Raijin and Fujin in Balamb (field 109) | None. 322 has all its C since 29 December |
 | The soldiers in the battle of the two Gardens (fields 185 and 233) | None. 107 has all its C since 29 December |
 | Edea with Seifer in the master's room and the hall of Galbadia Garden (fields 715 and 688) | 14: 16, 104: 5. 102, 207 and 251 have all their C since 29 December |

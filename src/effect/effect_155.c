@@ -28,6 +28,12 @@ extern D_801D120C_Entry D_801D120C[D_801D120C_COUNT];
 
 extern func_800B2A84_List D_801BF8CC;
 
+#define D_801BF8DC_HALF 0x8000
+
+extern u8 D_801BF8DC[];
+
+extern void *D_801CF8DC;
+
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
@@ -62,7 +68,7 @@ extern u8 D_801A1904[];
 
 extern u8 D_801A1834[];
 
-s32 func_801A17C8(D_801BEA9C_Node *arg0);
+static s32 func_801A17C8(D_801BEA9C_Node *arg0);
 
 s32 func_801A1240(D_801BEABC_Node *arg0);
 
@@ -103,4 +109,11 @@ INCLUDE_ASM("asm/ovl/effect_155/nonmatchings/effect_155", func_801A0DE8);
 
 INCLUDE_ASM("asm/ovl/effect_155/nonmatchings/effect_155", func_801A1240);
 
-INCLUDE_ASM("asm/ovl/effect_155/nonmatchings/effect_155", func_801A17C8);
+static s32 func_801A17C8(D_801BEA9C_Node *arg0) {
+    s32 active;
+
+    D_801CF8DC = (arg0->unkC & 1) ? D_801BF8DC + D_801BF8DC_HALF : D_801BF8DC;
+    active = func_800B2B68(&D_801BF8CC);
+    arg0->unkC++;
+    return (active == 0) * 2;
+}

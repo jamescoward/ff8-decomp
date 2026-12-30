@@ -10,7 +10,7 @@
 src/ and include/ are never modified. The copy differs from SRC in these ways:
 
 - port/config/patches.txt: exact-text replacements, each with the number of times its text
-  must occur. A patch whose text has moved or gone fails the build.
+  must occur. A patch whose text has moved or gone fails the build. One that many files need is a template there.
 - A register variable's pinned MIPS register (`register s32 x asm("$6")`) is dropped. It only
   steers the PS1 compiler's register allocation.
 - A call through a cast that passes nothing, `((void (*)())func)()`, passes the parameters of the
@@ -67,22 +67,42 @@ def config_lines(path):
             yield n, [f.strip() for f in line.split(" | ")]
 
 
+def patches():
+    """The entries of patches.txt as (line, path, old, new, count). A line whose first field is %name defines a
+    template, and `path | %name | WORD ...` uses it: $1, $2, ... in the template stand for the words, and $0 for the
+    file's name without its extension."""
+    templates = {}
+    for n, fields in config_lines(PATCH_FILE):
+        if len(fields) == 3 and fields[1] in templates:
+            words = [os.path.splitext(os.path.basename(fields[0]))[0]] + fields[2].split()
+            old, new, count = templates[fields[1]]
+            used = set(int(d) for d in re.findall(r"\$(\d)", old + new)) | {0}
+            if used != set(range(len(words))):
+                sys.exit("port/config/patches.txt:%d: %s wants %d words, got %d" % (
+                    n, fields[1], max(used), len(words) - 1))
+            old, new = (re.sub(r"\$(\d)", lambda m: words[int(m.group(1))], t) for t in (old, new))
+            yield n, fields[0], old, new, count
+        elif len(fields) != 4:
+            sys.exit("port/config/patches.txt:%d: want `path | old | new | count`, or `path | %%template | words`" % n)
+        elif fields[0].startswith("%"):
+            templates[fields[0]] = fields[1:]
+        else:
+            yield (n, *fields)
+
+
 def check_config_paths():
     """Every file the config names must exist, or its entries would silently never apply."""
     missing = []
     for path in (PATCH_FILE, PLAIN_FILE):
         for n, fields in config_lines(path):
-            if not os.path.exists(os.path.join(ROOT, fields[0])):
+            if not fields[0].startswith("%") and not os.path.exists(os.path.join(ROOT, fields[0])):
                 missing.append("%s:%d: %s" % (os.path.relpath(path, ROOT), n, fields[0]))
     if missing:
         sys.exit("port config names files that don't exist (moved? renamed?):\n  " + "\n  ".join(missing))
 
 
 def apply_patches(rel, text):
-    for n, fields in config_lines(PATCH_FILE):
-        if len(fields) != 4:
-            sys.exit("port/config/patches.txt:%d: want `path | old | new | count`" % n)
-        path, old, new, count = fields
+    for n, path, old, new, count in patches():
         if path != rel:
             continue
         old = old.encode().decode("unicode_escape")
