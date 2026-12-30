@@ -35,6 +35,10 @@ extern void *D_801D7568;
 
 extern func_800B2A84_List D_801DC434;
 
+extern EffectMesh D_801DC5F4;
+
+extern func_800B3B54_arg2 D_801D55E0;
+
 extern func_800B2A84_List D_801DC5C4;
 
 s32 func_801A8C74(EffectEntity *entity);

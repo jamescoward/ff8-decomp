@@ -15,8 +15,10 @@
 #include "effect/lib/rotz.h"
 #include "effect/effect_072_50D8.h"
 #include "effect/lib/func_801A520C.h"
+#include "battle/bc_object12b.h"
+#include "battle/bc_object11.h"
 
-void func_801A6EB4(SVECTOR *arg0, s16 arg1);
+static void func_801A6EB4(SVECTOR *arg0, s16 arg1);
 
 static s32 func_801A831C(EffectEntity *entity);
 
@@ -38,7 +40,7 @@ void func_801A84D8(EffectEntity *entity);
 
 static void func_801A8478(EffectEntity *entity);
 
-void func_801A83BC(EffectEntity *entity);
+static void func_801A83BC(EffectEntity *entity);
 
 static s32 func_801A7EA4(EffectEntity *entity);
 
@@ -421,7 +423,25 @@ static void func_801A6D0C(s32 *arg0, s32 *arg1, s16 arg2, s16 arg3) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_072/nonmatchings/effect_072_64D0", func_801A6EB4);
+static void func_801A6EB4(SVECTOR *arg0, s16 arg1) {
+    MATRIX m;
+    SVECTOR pos;
+    BattleEffectSlot *slot = &D_800EF2D0[arg1];
+
+    func_800B3960(slot, 0xF0, 0, arg0);
+    pos.vx = 0;
+    pos.vy = 0;
+    pos.vz = 0;
+    effectMatrixIdentity(&m);
+    effectMatrixRotY(&m, slot->facing);
+    gte_SetRotMatrix(&m);
+    gte_ldv0(&pos);
+    gte_mvmva(1, 0, 0, 3, 0);
+    gte_stsv(&pos);
+    arg0->vx += pos.vx;
+    arg0->vy += pos.vy;
+    arg0->vz += pos.vz;
+}
 
 static void func_801A6FD4(EffectEntity *entity) {
     func_801A51EC_arg0 *task = (func_801A51EC_arg0 *)entity;
@@ -821,7 +841,16 @@ static s32 func_801A831C(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_072/nonmatchings/effect_072_64D0", func_801A83BC);
+static void func_801A83BC(EffectEntity *entity) {
+    BattleEffectSlot *slot = &D_800EF2D0[entity->unk02C];
+
+    effectSpawnTask(&D_801DC434, func_801A6C5C, sizeof(func_801A7320_arg0), entity);
+    func_800B3B54(slot, &D_801DC5F4, &D_801D55E0);
+    func_800C2AB0(slot, 1);
+    slot->facing = D_801A8F68->unk4A;
+    entity->unk040.vz = 4;
+    entity->pc++;
+}
 
 static void func_801A8478(EffectEntity *entity) {
     entity->unk040.vz--;

@@ -8,8 +8,48 @@
 #include "effect/lib/func_801A29E8.h"
 #include "effect/lib/rotz.h"
 #include "effect/effect_037_BE28.h"
+#include "psxsdk/libgte.h"
 
-INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_BE28", func_801ABE28);
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+} func_801ABE28_arg1;
+
+void func_801ABE28(s32 *arg0, func_801ABE28_arg1 *arg1) {
+    SVECTOR *vert;
+    s32 count;
+    s32 i;
+
+    arg0++;
+    count = *arg0++;
+    vert = (SVECTOR *)arg0;
+    arg1->unk0 = arg1->unk2 = arg1->unk4 = 0x7000;
+    arg1->unk6 = arg1->unk8 = arg1->unkA = -0x7000;
+    for (i = 0; i < count; vert++, i++) {
+        if (arg1->unk0 > vert->vx) {
+            arg1->unk0 = vert->vx;
+        }
+        if (arg1->unk6 < vert->vx) {
+            arg1->unk6 = vert->vx;
+        }
+        if (arg1->unk2 > vert->vy) {
+            arg1->unk2 = vert->vy;
+        }
+        if (arg1->unk8 < vert->vy) {
+            arg1->unk8 = vert->vy;
+        }
+        if (arg1->unk4 > vert->vz) {
+            arg1->unk4 = vert->vz;
+        }
+        if (arg1->unkA < vert->vz) {
+            arg1->unkA = vert->vz;
+        }
+    }
+}
 
 void func_801ABF3C(func_801ABF3C_arg0 *arg0) {
     MATRIX mtx;
