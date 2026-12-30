@@ -1533,7 +1533,15 @@ static s32 func_8019F280(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019F320);
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019F35C);
+void func_8019F35C(EffectEntity *entity) {
+    entity->pos.vx -= 0x100;
+    if (entity->pos.vx <= 0) {
+        entity->pos.vx = 0;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+    func_8019E10C(entity->pos.vx, 3);
+}
 
 void func_8019F3B8(EffectEntity *entity) {
 }
