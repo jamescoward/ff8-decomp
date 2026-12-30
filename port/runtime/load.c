@@ -340,6 +340,8 @@ void psx_cd_sector_read(uint32_t lba) {
     run_next = lba + 1;
 }
 
+static int effect_runs; /* a battle effect does, from its start to its end */
+
 static void landed(const PsxOverlay *o) {
     const int field = port_strcmp(o->path, "bin/field/field.ovl") == 0;
     if (field) {
@@ -347,6 +349,9 @@ static void landed(const PsxOverlay *o) {
     }
     psx_overlay_landed(o->id, o->vram & (PSX_RAM_SIZE - 1), o->size);
     port_log("overlay: %s (id %u) landed in slot %u at 0x%08X\n", o->path, o->id, o->slot, o->vram);
+    if (o->slot == 0) { /* another in the battle's place */
+        effect_runs = 0;
+    }
     if (port_disc_number() != 1) {
         read_places(o->id, psx_ram);
     }
@@ -480,6 +485,7 @@ static void cut_effect(void) {
         WINDOWS = (uint16_t)((WINDOWS | WINDOWS_SHOW) & ~WINDOWS_HIDE);
     }
     port_effect_cut = 1;
+    effect_runs = 0;
     effect_dead = 1;
     *effect_over = 1;
 }
@@ -539,6 +545,7 @@ void *port_effect_start(void *(*entry)(void *), void *effect, unsigned char *ove
     }
     windows_before = (WINDOWS & (WINDOWS_SHOWN | WINDOWS_SHOW)) && !(WINDOWS & WINDOWS_HIDE);
     port_log("effect: it starts in frame %u, at vblank %u\n", port_scenario_frames(), port_script_vblank());
+    effect_runs = 1;
     enter_effect();
     if (psx_ovl_resident[o->slot] == 0) {
         port_log("effect: one the port doesn't have, left out\n");
@@ -557,6 +564,7 @@ int port_effect_run(int (*run)(void *), void *list) {
         int tasks = run(list);
         leave_effect();
         if (tasks == 0) {
+            effect_runs = 0;
             port_log("effect: it ends in frame %u, at vblank %u\n", port_scenario_frames(), port_script_vblank());
         }
         return tasks;
@@ -642,8 +650,35 @@ void port_cd_read_done(void *dest) {
 #define MAX_POLLS 16
 static unsigned int polls;
 
+/* A read that an effect starts may bring pictures that go over those of the frame it was started in, whose list hasn't
+ * been drawn yet. No read of the PS1's drive ends in the same frame. Here the battle's next look at it, a moment later, could
+ * find it done, and Quezacotl's lightning had a frame with the pictures of the dust after it. So while an effect runs,
+ * a read takes at least as many of the battle's frames as the PS1's drive needs: it reads 150 sectors a second, and the battle has 15
+ * frames. */
+#define SECTORS_A_FRAME 10
+static struct {
+    int lba, there;
+    unsigned int frame, vsyncs;
+} effect_read;
+
+static int too_soon(int lba, unsigned int sectors) {
+    if (!effect_runs) {
+        effect_read.there = 0;
+        return 0;
+    }
+    if (!effect_read.there || effect_read.lba != lba) {
+        effect_read.there = 1;
+        effect_read.lba = lba;
+        effect_read.frame = port_frames;
+        effect_read.vsyncs = 0;
+    }
+    return port_frames - effect_read.frame < (sectors + SECTORS_A_FRAME - 1) / SECTORS_A_FRAME &&
+           effect_read.vsyncs < 30 + sectors; /* or the battle has no frames while it waits for this one */
+}
+
 void port_cd_vsync(void) {
     polls = 0;
+    effect_read.vsyncs++;
 }
 
 int port_cd_read_pending(int status, int lba, unsigned int sectors) {
@@ -655,7 +690,8 @@ int port_cd_read_pending(int status, int lba, unsigned int sectors) {
     if (status == START_PACKED && now > PACKED_SECTORS) {
         now = PACKED_SECTORS;
     }
-    if (port_disc_ready((uint32_t)lba, now, sectors)) {
+    if (port_disc_ready((uint32_t)lba, now, sectors) && !too_soon(lba, now)) {
+        effect_read.there = 0;
         return 0;
     }
     polls++;

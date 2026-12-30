@@ -15,6 +15,9 @@
  *   --autosave             write autosaves, as when a person plays (autosave.c)
  *   --autosave-ram FOLDER  write the game's memory there with each of them, and when one that was loaded has begun
  *   --frame VBLANK:FILE    write the frame shown at that vblank to FILE, a binary PPM
+ *   --film VBLANK:COUNT:FILE  write the frame shown at each of COUNT vblanks from that one on, one after the other into one
+ *                          FILE. Each has its line "FILM vblank N frame F WxH between B" before its pixels, F being the
+ *                          game's frame and B whether it is one between two of the game's (smooth.c)
  *   --after-battle N       say how the fixture's battle ended, and end the program N vblanks after the
  *                          game has left it for the map, the field or, after a defeat, the intro
  *   --away VBLANK:HOW:N    at that vblank, as if the player had opened the HOME Menu (HOW: home) or shut the lid (sleep), and
@@ -86,18 +89,42 @@ static int count_different(const unsigned char *wide) {
     return count;
 }
 
+static unsigned int film_from, film_count;
+static const char *film_path;
+
+static unsigned char *shown_frame(int *w, int *h) {
+    unsigned char *rgb = port_smooth_shows() ? plat_between_picture(w, h) : NULL;
+    if (!rgb && (rgb = Psyz_WideAllocCaptured(-1)) != NULL) {
+        *w = PSYZ_WIDE_W;
+        *h = PSYZ_WIDE_H;
+    }
+    return rgb ? rgb : Psyz_VideoAllocCapturedFrame(w, h);
+}
+
+static void film(void) {
+    static FILE *f;
+    int w, h;
+    unsigned char *rgb;
+    if (vblanks < film_from || vblanks - film_from >= film_count || !(rgb = shown_frame(&w, &h))) {
+        return;
+    }
+    if (!f) {
+        f = fopen(film_path, "wb");
+    }
+    if (!f || fprintf(f, "FILM vblank %u frame %u %dx%d between %d\n", vblanks, port_scenario_frames(), w, h, port_smooth_shows()) < 0 ||
+        fwrite(rgb, 3, (size_t)w * h, f) != (size_t)w * h || (vblanks - film_from + 1 == film_count && fclose(f) != 0)) {
+        port_fatal("can't write %s", film_path);
+    }
+    free(rgb);
+}
+
 static void write_frame(const char *path) {
     int w, h;
     char note[48] = "";
-    unsigned char *rgb = port_smooth_shows() ? plat_between_picture(&w, &h) : NULL;
+    unsigned char *rgb = shown_frame(&w, &h);
     FILE *f;
-    if (!rgb && (rgb = Psyz_WideAllocCaptured(-1)) != NULL) {
-        w = PSYZ_WIDE_W;
-        h = PSYZ_WIDE_H;
+    if (rgb && w == PSYZ_WIDE_W && h == PSYZ_WIDE_H && !port_smooth_shows()) {
         snprintf(note, sizeof note, ", %d pixels of the middle differ", count_different(rgb));
-    }
-    if (!rgb) {
-        rgb = Psyz_VideoAllocCapturedFrame(&w, &h);
     }
     if (!rgb) {
         port_log("frame: PSY-Z gave no frame for %s\n", path);
@@ -218,7 +245,7 @@ unsigned int port_script_vblank(void) {
 }
 
 int port_script_active(void) {
-    return random_state || no_wait || npad_steps || ntouch_steps || nframes || last_vblank || port_scenario.kind != PORT_SCENARIO_NONE;
+    return random_state || no_wait || npad_steps || ntouch_steps || nframes || film_count || last_vblank || port_scenario.kind != PORT_SCENARIO_NONE;
 }
 
 void port_script_vsync(void) {
@@ -235,6 +262,7 @@ void port_script_vsync(void) {
     while (frame_step < nframes && frames[frame_step].vblank <= vblanks) {
         write_frame(frames[frame_step++].path);
     }
+    film();
     if (after_battle) {
         follow_battle();
     }
@@ -264,6 +292,18 @@ static int parse_frame(const char *arg) {
     frames[nframes].path = end + 1;
     nframes++;
     return 0;
+}
+
+static int parse_film(const char *arg) {
+    char *end;
+    film_from = (unsigned int)strtoul(arg, &end, 0);
+    if (end == arg || *end != ':') {
+        return -1;
+    }
+    arg = end + 1;
+    film_count = (unsigned int)strtoul(arg, &end, 0);
+    film_path = end + 1;
+    return film_count && *end == ':' && end[1] ? 0 : -1;
 }
 
 static int parse_away(const char *arg) {
@@ -379,6 +419,9 @@ int port_script_option(const char *name, const char *value) {
     }
     if (port_strcmp(name, "--frame") == 0) {
         return parse_frame(value) == 0 ? 2 : -1;
+    }
+    if (port_strcmp(name, "--film") == 0) {
+        return parse_film(value) == 0 ? 2 : -1;
     }
     if (port_strcmp(name, "--wav") == 0) {
         port_wav_open(value);

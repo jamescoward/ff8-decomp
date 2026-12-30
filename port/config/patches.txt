@@ -195,6 +195,19 @@ src/peripherals/memcard.c | GetMemoryCardChannelPort(chanId) | GetMemoryCardChan
 src/peripherals/memcard.c | GetMemoryCardChannelSlot(chanId) | GetMemoryCardChannelSlot(chan) | 1
 # Which tracks to stop: 0 stops the ones the handle names. The PS1 has 0 unless a button repeats that frame.
 src/menu/menusav/menusav.c | sndCmd21(D_801EC2F8); | sndCmd21(D_801EC2F8, 0); | 1
+# Lightning is a chain of strips, each turned halfway to the one before. When a chain's first point is behind the camera, or in the
+# same place as the second, nothing sets the first strip's direction. The PS1 has what is left on the stack, most likely the last chain's
+# direction. The port's stack is another one in each build, and a long spike could show for one picture.
+src/effect/effect_116_30F0.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 2
+src/effect/effect_116_30F0.c |     DVECTOR step;\n |     static DVECTOR step;\n | 1
+src/effect/effect_126_118C.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 2
+src/effect/effect_128_1268.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 1
+src/effect/effect_129_2FF8.c |     DVECTOR step;\n |     static DVECTOR step;\n | 2
+src/effect/effect_138_2FF8.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 1
+src/effect/effect_275_118C.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 2
+src/effect/effect_276_3320.c |     DVECTOR step;\n |     static DVECTOR step;\n | 1
+src/effect/effect_279_2FF8.c |     DVECTOR step;\n |     static DVECTOR step;\n | 2
+src/effect/effect_317_1268.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 1
 # The PS1 has the address of the task here, below 0 as a number, so the level it is compared with always wins.
 src/effect/effect_112_0D38.c |     s32 level; // never set |     s32 level = 0; // never set | 1
 # A full queue of images: the PS1 returns the queue.
@@ -573,3 +586,5 @@ src/battle/bc_object16.c | #define FUNC_800CA078_SCREEN_WIDTH 320\n#define FUNC_
 # Soft sides (port/runtime/sides.c) want to know whether a film plays in the room or in its place.
 src/movie/movie.c |         if (value & MOVIE_FRAME_HIDE_FIELD) {\n |         port_sides_film(value);\n        if (value & MOVIE_FRAME_HIDE_FIELD) {\n | 1
 src/movie/movie.c |         ExitMovieMode();\n        g_fieldContext.movieMaskOff = 1;\n |         ExitMovieMode();\n        port_sides_film_ends();\n        g_fieldContext.movieMaskOff = 1;\n | 1
+# The original never sets this member, so it holds whatever the stack had. The size it switches on is set just above.
+src/effect/effect_300_10C8.c |     req.unk18 = D_801DD170->unk85C; |     req.unk8.pad = 1;\n    req.unk18 = D_801DD170->unk85C; | 1
