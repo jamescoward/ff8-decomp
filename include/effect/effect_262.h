@@ -630,8 +630,11 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ s32 unk0;
-    /** 0x04 */ u8 pad4[0x10];
+    /** 0x04 */ SVECTOR unk4;
+    /** 0x0C */ SVECTOR unkC;
 } D_801E2354_Struct;
+
+#define D_801E2464_COUNT 32
 
 extern s32 D_801AF228[D_801AF228_COUNT];
 extern D_801AF254_Struct D_801AF254;
@@ -686,6 +689,14 @@ extern s32 D_801E2344[];
 extern D_801E0E74_Struct D_801AF0FC;
 extern func_800B3B54_arg2 D_801AFB34;
 extern D_801E2354_Struct D_801E2354[];
+extern SVECTOR D_801E23E4[8];
+extern SVECTOR D_801E2424[8];
+extern SVECTOR D_801E2464[D_801E2464_COUNT];
+extern SVECTOR D_801E2564[D_801E2464_COUNT];
+extern SVECTOR D_801E2664;
+extern SVECTOR D_801E266C;
+extern VECTOR D_801E2674;
+extern VECTOR D_801E2684;
 
 void func_801A10EC(s32 arg0);
 void func_801A1188(s32 arg0);
@@ -694,6 +705,6 @@ void func_801A3A60(void);
 void func_801A87F8(void);
 void func_801A4258(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
 void func_801A40B8(void);
-void func_801A430C(s16 *arg0, s16 *arg1);
+void func_801A430C(u16 *arg0, u16 *arg1);
 
 #endif

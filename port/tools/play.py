@@ -393,6 +393,7 @@ class Game:
         self.came, self.kept = None, {}
         self.sold = 0  # in the shop, which writes it down only when one leaves
         self.autosave = args.autosave
+        self.extras = False
         os.makedirs(self.out, exist_ok=True)
         if args.azahar:
             self.start_azahar(args)
@@ -1656,8 +1657,17 @@ class JunctionPlayer:
             now = self.now()
             if now.state == 0x18:
                 raise Stop("the slot for an ability doesn't answer")
-            self.tap(270, 72 + 13 * self.rng.randrange(4))
+            characters = lambda: self.game.read(self.game.at["g_gameState"] + CHARACTERS, "%dB" % (8 * CHARACTER_SIZE))
+            memory = characters()
+            where = 270, 72 + 13 * self.rng.randrange(4)
+            before = self.pointed(*where)
+            if characters() != memory:
+                raise Stop("pointing at an ability changed the game's memory")
+            self.lift()
             now = self.now()
+            if now.state != 0x1C and self.game.extras:  # without what the port adds the menu doesn't say what one would do
+                self.check("ability tried", before, now)
+                self.counts["ability that changes a number"] = self.counts.get("ability that changes a number", 0) + (before.now != before.then)
             if now.state == 0x1C:
                 self.game.touch((50, 228))
                 self.game.run(24)
@@ -1701,6 +1711,7 @@ class JunctionPlayer:
 
     def play(self, times):
         jobs = [self.magic] * 6 + [self.force] * 4 + [self.member] * 2 + [self.auto, self.off, self.ability]
+        jobs += [self.ability] * 3
         try:
             for _ in range(times):
                 self.rng.choice(jobs)()
@@ -2036,7 +2047,7 @@ def do(game, line):
     elif name == "touch":
         game.touch(*({"back": [(50, 228)], "menu": [(50, 228)], "log": [(322, 228)], "l": [(156, 228)], "r": [(219, 228)],
                       "rules": [(187, 228)], "remove": [(187, 228)], "info": [(187, 228)],
-                      "report": [(187, 228)], "sets": [(280, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
+                      "report": [(187, 228)], "sets": [(280, 228)], "extras": [(280, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
     elif name == "junction":
         game.members = 3
         JunctionPlayer(game, n[1] if len(n) > 1 else 1).play(n[0])
@@ -2058,6 +2069,7 @@ def do(game, line):
     elif name == "extras":
         if not game.ps1:
             game.order("extras " + words[0])
+            game.extras = True
     elif name == "frame":
         game.frame(words[0])
     elif name in ("lower", "upper"):

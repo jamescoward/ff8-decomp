@@ -693,7 +693,8 @@ void port_touch_menu_frame(unsigned short *repeat, unsigned short *fresh) {
     port_upper_frame();
     went_back = press;
     without_sides = seen.sides ? 0 : without_sides + 1;
-    port_bottom.sides = without_sides < SIDES_FRAMES && (!seen.square || seen.square == PORT_SQUARE_SETS); /* that button has its own place */
+    port_bottom.sides = without_sides < SIDES_FRAMES && /* those two buttons have a place of their own */
+                        (!seen.square || seen.square == PORT_SQUARE_SETS || seen.square == PORT_SQUARE_EXTRAS);
     port_touch_square_shows(seen.square);
     area_touch = PORT_TOUCH_NONE;
     square = port_touch_square_pressed();

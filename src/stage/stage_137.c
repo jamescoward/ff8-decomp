@@ -3,6 +3,7 @@
 #define STAGE_OWN_FUNC_8013E540
 
 #include "stage/stage_code_decl.h"
+#include "stage/stage_137.h"
 #include "psxsdk/libc.h"
 
 #define D_8013EF24_COUNT 10

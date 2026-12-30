@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
  * The second page of the game's Config menu: the extras, which are what the port adds to the game (port/runtime/extras.c has
- * the list). L and R turn from one page to the other. The build includes this in its copy of src/menu/menucfg/menucfg.c
+ * the list). L and R turn from one page to the other, and so does a button on the strip. The build includes this in its copy of src/menu/menucfg/menucfg.c
  * (port/config/patches.txt). The page is drawn like the first, with the game's window, letters and hand. Its settings are
  * the port's own, and nothing of them goes into a save.
  */
@@ -35,7 +35,8 @@ static s32 port_extras_update(CfgContext *config, s32 repeat, s32 pressed) {
         port_extras.slide -= PORT_EXTRAS_SLIDE;
         return 1;
     }
-    if (port_touch_sides(pressed) & (PADL1 | PADR1)) {
+    if ((port_touch_sides(pressed) & (PADL1 | PADR1)) |
+        (port_touch_square(PORT_SQUARE_EXTRAS) & PADRleft)) {
         sendSpuCommand(1);
         port_extras.open = !port_extras.open;
         port_extras.slide = ONE;

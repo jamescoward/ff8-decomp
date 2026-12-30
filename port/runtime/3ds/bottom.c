@@ -71,11 +71,11 @@ static void draw_button(int button, const char *text, int size) {
                pressed ? RGB(0, 0, 0) : RGB(28, 28, 28));
 }
 
-static void draw_failed(void) {
-    const u16 *text = port_bottom_failed();
-    int j;
+static void draw_said(void) {
+    int j, x, width;
+    const u16 *text = port_bottom_said(&x, &width);
     for (j = 0; text && j < STRIP_H; j++) {
-        memcpy(&strip[j][PORT_FAILED_X], &text[j * PORT_STRIP_W + PORT_FAILED_X], PORT_FAILED_W * sizeof **strip);
+        memcpy(&strip[j][x], &text[j * PORT_STRIP_W + x], width * sizeof **strip);
     }
 }
 
@@ -130,6 +130,9 @@ static void draw_strip(void) {
         if (port_button_shows(PORT_BUTTON_SETS)) {
             draw_button(PORT_BUTTON_SETS, "Sets", 1);
         }
+        if (port_button_shows(PORT_BUTTON_EXTRAS)) {
+            draw_button(PORT_BUTTON_EXTRAS, "Extras", 1);
+        }
         if (port_bottom.rules) {
             draw_button(PORT_BUTTON_RULES, "Rules", 2);
         }
@@ -142,10 +145,8 @@ static void draw_strip(void) {
     }
     if (port_button_shows(PORT_BUTTON_MENU)) {
         draw_button(PORT_BUTTON_MENU, "Menu", 2);
-        if (port_bottom.failed) {
-            draw_failed();
-        }
     }
+    draw_said();
     draw_button(PORT_BUTTON_LOG, port_bottom.log ? "Close" : "Log", 1);
 }
 

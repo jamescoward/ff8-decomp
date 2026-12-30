@@ -6,7 +6,7 @@
 """The program's relocation tables, from the user's disc: psxrel.bin (docs/port-design.md
 section 5).
 
-    gen_relocs.py LINKINFO OUT [REPORT]
+    gen_relocs.py [--strict] LINKINFO OUT [REPORT]
 
 Needs the disc's binaries (make extract) and the decompilation's split of them (make split).
 The program (port/tools/gen_link.py) is built without the disc and holds none of its bytes. This
@@ -22,6 +22,11 @@ words typed as halfwords), and lists each one, because those are where a wrong g
 two texture coordinates or four pixels can look like an address. So it leaves out an address in main's
 data, which no overlay's untyped data has, and a battle stage, whose untyped data is only its model,
 camera and texture.
+
+Some words can't be told by their value: a sample of a wave or a few pixels look like an address too. port/config/pointers.txt
+says what each of those is, found out from the code that reads it. A word is one of them when it stands alone (guesses())
+or points into code without being the start of a function. The report lists those the file doesn't have, and
+the lines of the file that no longer fit. With --strict, as CI runs it, either one fails the run.
 
 The other discs have the same overlays elsewhere, and a field overlay with longer tables. Two more
 sections tell the runtime how to find both from the disc in the drive (port/runtime/load.c), so disc 1's
@@ -88,20 +93,44 @@ def data_words(bi, bins):
     return out
 
 
-# Words in the data of battle effects that look like an address of their own and are something else, found by the
-# words around them: colours that three effects share, faces, vertices and streams of bits.
-NOT_POINTERS = {
-    "effect_005": {0x801B8BBC},
-    "effect_007": {0x801C9B68},
-    "effect_021": {0x801A63E4},
-    "effect_035": {0x801B9218},
-    "effect_047": {0x801DFB90, 0x801E09CC, 0x801E29C8, 0x801E3804, 0x801E580C, 0x801E6648, 0x801E74E8},
-    "effect_118": {0x801A540C},
-    "effect_200": {0x801ABEE4},
-    "effect_203": {0x801AC9F8, 0x801ACDA0},
-    "effect_206": {0x801BBB54},  # the start of Eden's animation: as a pointer it breaks the pose
-    "effect_263": {0x801B0AA8},
-}
+POINTERS = os.path.join(ff8bins.ROOT, "port", "config", "pointers.txt")
+
+
+def reviewed(path=POINTERS):
+    """{binary: {vram: "pointer" or "keep"}} from port/config/pointers.txt."""
+    out = collections.defaultdict(dict)
+    for n, line in enumerate(open(path), 1):
+        fields = line.partition("#")[0].split()
+        if not fields:
+            continue
+        if len(fields) < 3 or fields[1] not in ("pointer", "keep"):
+            sys.exit("%s:%d: a line is BINARY pointer|keep ADDRESS... # WHY" % (path, n))
+        for a in fields[2:]:
+            out[fields[0]][int(a, 16)] = fields[1]
+    return out
+
+
+def guesses(bi, relocs):
+    """The relocated words that nothing but their value says are pointers. Those in a row of three are pointers: a
+    chance address hardly comes three times over. Two are enough for the starts of functions, which are far
+    fewer than addresses of data. So is a word among pointers and zeros. Any other has something else
+    within three words of it, as it has in pixels, a wave or a stream of bits."""
+    def row(vram):
+        n = 1
+        for step in (-4, 4):
+            at = vram + step
+            while at in relocs:
+                n, at = n + 1, at + step
+        return n
+
+    def other(vram):
+        if vram in relocs or not any(bi.vram_of(lo) <= vram < bi.vram_of(hi) for lo, hi in bi.data_spans()):
+            return False
+        off = bi.off_of(vram)
+        return any(bi.bytes[off:off + 4])
+
+    return [v for v, target in sorted(relocs.items())
+            if row(v) < (3 if target.startswith("psx_") else 2) and any(other(v + 4 * i) for i in range(-3, 4))]
 
 
 def past_file(bi):
@@ -133,8 +162,9 @@ def in_run(bi, vram, lo, hi, area):
     return last - first >= 8
 
 
-def relocs_of(b, bins, res, report, func_names):
-    """vram -> target for binary b: "psx_ram + 0x..", "psx_scratchpad + 0x..", or a native symbol
+def relocs_of(b, bins, res, report, func_names, known, mid_code):
+    """known: what port/config/pointers.txt says of b's words. mid_code: a set that gets the words
+    that point into code, but not at a function. vram -> target for binary b: "psx_ram + 0x..", "psx_scratchpad + 0x..", or a native symbol
     (with " + addend")."""
     bi = bins[b]
     funcs, starts = res.funcs, res.starts
@@ -155,7 +185,7 @@ def relocs_of(b, bins, res, report, func_names):
 
     words = data_words(bi, bins)
     for vram, (value, operand) in sorted(words.items()):
-        if not in_region(vram) or vram % 4 or operand.startswith(".L"):
+        if not in_region(vram) or vram % 4 or operand.startswith(".L") or known.get(vram) == "keep":
             continue
         name = None if operand.startswith("0x") or not re.match(r"[A-Za-z_]", operand) else \
             re.match(r"\w+", operand).group(0)
@@ -180,8 +210,10 @@ def relocs_of(b, bins, res, report, func_names):
                     relocs[vram] = t
                     continue
                 if bi.in_text(value) or bins["main"].in_text(value):
-                    report.append("mid-code: %s data word at 0x%08X = 0x%08X (kept raw)" % (b, vram, value))
-                    continue
+                    mid_code.add(vram)
+                    if known.get(vram) != "pointer":
+                        report.append("mid-code: %s data word at 0x%08X = 0x%08X (kept raw)" % (b, vram, value))
+                        continue
             relocs[vram] = "psx_ram + 0x%X" % (value & 0x1FFFFF)
         elif SPAD_LO <= value < SPAD_HI:
             relocs[vram] = "psx_scratchpad + 0x%X" % (value & 0x3FF)
@@ -206,7 +238,7 @@ def relocs_of(b, bins, res, report, func_names):
     callable_in = [b, "main"] + (["menumain"] if "menumain" in bi.under else [])
     for lo, hi in regions:
         for vram in range(lo + (-lo % 4), hi - 3, 4):
-            if vram in relocs or vram in words or vram in NOT_POINTERS.get(b, ()):
+            if vram in relocs or vram in words or known.get(vram) == "keep":
                 continue
             off = bi.off_of(vram)
             value = int.from_bytes(bi.bytes[off:off + 4], "little")
@@ -332,7 +364,25 @@ def field_tables(bi):
                        *[offset for a in FIELD_TABLES[1:] for offset in pair(a)])
 
 
-def build(linkinfo_path, out_path, report_path=None):
+def unreviewed(b, bi, relocs, known, mid_code):
+    """Lines for the report: the words of b that port/config/pointers.txt has to have and hasn't, and its lines that don't fit."""
+    need = set(guesses(bi, relocs)) | mid_code
+    out = []
+    for v in sorted(need - set(known)):
+        off = bi.off_of(v)
+        out.append("not reviewed: %s 0x%08X = 0x%08X, %s: find out what reads it, and add it to port/config/pointers.txt"
+                      % (b, v, int.from_bytes(bi.bytes[off:off + 4], "little"),
+                         "a pointer into code" if v in mid_code else "a pointer by its value alone"))
+    for v, kind in sorted(known.items()):
+        off = bi.off_of(v)
+        inside = v % 4 == 0 and bi.vram_of(bi.start) <= v < bi.vram_of(bi.end)
+        value = int.from_bytes(bi.bytes[off:off + 4], "little") if inside else 0
+        if not RAM_LO <= value < RAM_HI or kind == "pointer" and v not in need:
+            out.append("not needed: %s 0x%08X in port/config/pointers.txt isn't a word in doubt" % (b, v))
+    return out
+
+
+def build(linkinfo_path, out_path, report_path=None, strict=False):
     text = open(linkinfo_path).read()
     info = json.loads(text)
     all_bins = ff8bins.binaries()
@@ -346,11 +396,15 @@ def build(linkinfo_path, out_path, report_path=None):
     report = []
 
     func_names = set().union(*funcs.values())
+    known = reviewed()
+    doubts = ["not needed: %s in port/config/pointers.txt isn't a binary" % b for b in sorted(set(known) - set(bins))]
     sections = []
     counts = collections.Counter()
     for b in sorted(bins, key=lambda x: (x != "main", x)):
         bi = bins[b]
-        relocs = relocs_of(b, bins, res, report, func_names)
+        mid_code = set()
+        relocs = relocs_of(b, bins, res, report, func_names, known[b], mid_code)
+        doubts += unreviewed(b, bi, relocs, known[b], mid_code)
         counts["words"] += len(relocs)
         if b == "main":
             chunks = main_chunks(bi, relocs)
@@ -368,7 +422,7 @@ def build(linkinfo_path, out_path, report_path=None):
         else:
             sections.append((info["ids"][b], encode(relocs, index)))
     sections += [(SECTION_PLACES, places(bins, info["ids"])), (SECTION_FIELD_TABLES, field_tables(bins["field"]))]
-    report += res.report
+    report += res.report + doubts
     head = b"FF8R" + struct.pack("<III", FORMAT_VERSION,
                                  int.from_bytes(hashlib.sha256(text.encode()).digest()[:4], "little"),
                                  len(sections))
@@ -389,7 +443,12 @@ def build(linkinfo_path, out_path, report_path=None):
              ", ".join("%s %d" % kv for kv in sorted(kinds.items()))))
 
 
+    if strict and doubts:
+        sys.exit("\n".join(doubts + ["gen_relocs.py: port/config/pointers.txt doesn't fit the binaries' data"]))
+
+
 if __name__ == "__main__":
-    if len(sys.argv) < 3:
+    args = [a for a in sys.argv[1:] if a != "--strict"]
+    if len(args) < 2:
         sys.exit(__doc__)
-    build(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
+    build(args[0], args[1], args[2] if len(args) > 2 else None, "--strict" in sys.argv)
