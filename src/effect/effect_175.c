@@ -345,7 +345,7 @@ static s32 func_801A498C(D_801D3964_Node *arg0);
 
 s32 func_801A4C50(D_801D3964_Node *arg0);
 
-s32 func_801A4F40(D_801D3964_Node *arg0);
+static s32 func_801A4F40(D_801D3964_Node *arg0);
 
 static s32 func_801A508C(D_801D3964_Node *arg0);
 
@@ -1970,8 +1970,7 @@ s32 func_801A4C50(D_801D3964_Node *arg0) {
 INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A4C50);
 #endif
 
-#ifdef NON_MATCHING
-s32 func_801A4F40(D_801D3964_Node *arg0) {
+static s32 func_801A4F40(D_801D3964_Node *arg0) {
     SVECTOR rot;
     MATRIX m;
     VECTOR unused; // the original's stack frame has room for it
@@ -1988,7 +1987,7 @@ s32 func_801A4F40(D_801D3964_Node *arg0) {
     prim = func_800B3698(sizeof(BattleEffectPrim));
     prim->dispatch = D_801CC34C;
     prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
-    prim->unk08.word = 0;
+    *(u32 *)&prim->unk08.cv = 0;
     D_801D3978 = (void *)func_800CBC68(prim, D_800FA5E8->ot, 13, (s32)D_801D3978);
     func_800B36B8(sizeof(BattleEffectPrim));
     if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
@@ -2002,9 +2001,6 @@ s32 func_801A4F40(D_801D3964_Node *arg0) {
     arg0->unk1E += arg0->unk1E / 8;
     return ++arg0->unkC > 23 ? 2 : 0;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A4F40);
-#endif
 
 static s32 func_801A508C(D_801D3964_Node *arg0) {
     SVECTOR rot; // unused, like matrix and scale

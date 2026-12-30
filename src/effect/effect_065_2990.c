@@ -721,7 +721,15 @@ void func_801A4494(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A44D0);
+void func_801A44D0(void) {
+    s32 i;
+
+    for (i = 3; i < 7; i++) {
+        if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+            D_800EF2D0[i].flags |= BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
 
 void func_801A4510(void) {
     s32 i;

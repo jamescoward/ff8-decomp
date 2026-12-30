@@ -470,7 +470,7 @@ switched off:
   as Squall's trigger.
 - It has to stay inside the frame time in the busiest battles, measured on the console.
 
-The order (the owner, on 27 December 2026): battles from 15 to 30, then rooms from 30 to 60, then the world map. Going from 15
+The order (the owner, on 27 December 2026): battles from 15 to 30, then rooms from 30 to 60, then the world map, the last two after the release. Going from 15
 to 30 is the one that players will notice most. It starts once the owner has set up testing on the console, with new times for
 battles, since touch, the new layout and whole summons came after the first test. On its averages rooms have plenty of time left
 for 60, the world map only just, and battles hardly any.
@@ -545,7 +545,10 @@ What to do first (30 December 2026). ff9-3ds v0.8 (`c7566b9`, 26 December 2026) 
   that. Cut those in software.
 - What it costs there: about a quarter more to fill, and what is newly visible. Its battle background is drawn past the edges without any culling.
 
-Rooms are painted pictures, so only those wider than the screen could show more. The world map could follow later. It isn't planned yet.
+The owner on 30 December 2026: "worth building and seeing how it looks. I guess it'll have a flag to switch it off in config so we can always say it's a
+bit janky". The switch is off in *Enhanced* too until the owner has seen it.
+
+Rooms are painted pictures, so only those wider than the screen could show more. The world map follows once battles are done ("Feature freeze", below).
 
 **Rooms in widescreen** are decided (the owner, on 30 December 2026: "let's do both, keep wide rooms after release"). The soft coloured sides come
 first, before the release as planned below. After it, rooms whose picture is wide enough fill the screen, and all others keep the sides.
@@ -1258,9 +1261,11 @@ bottom that would mean missing the action.
 6. The port is announced to the public, when the list below is done.
 7. The NON_MATCHING functions become real matches, in the background, before and after the announcement. It doesn't wait for them.
 
-**Feature freeze** (the owner, on 29 December 2026). Once smoother battles, the soft coloured sides, widescreen battles, rooms at 60 and the world
-map are in, there are no new features until the public release. Until then the work is only effects, faults, speed, polish and the full sweep on a
-console. If rooms at 60 or the world map prove hard, they move behind the release.
+**Feature freeze** (the owner, on 29 December 2026, and again on the 30th). Before it come the soft coloured sides and widescreen battles, beside the
+smoother battles that are there already. The world map in widescreen is a bonus: it comes too if it is quick, and otherwise in the first update.
+After that there are no new features until the public release, only effects, faults, speed, polish and the full sweep on a console. Rooms at 60
+pictures a second and the smoother world map have moved behind the release. It doesn't wait for widescreen battles either: the owner looks at them
+on 3 January 2027 and then says whether they are in it.
 
 The freeze doesn't hold up **the Circle Pad as a real stick**. That isn't a new feature: it brings back how the original moves with a DualShock.
 
@@ -1299,7 +1304,8 @@ That project's `docs/PICA200_NOTES.md` and `docs/DIAGNOSTICS.md` are also worth 
 the console: hardware facts with sources, some measured on a New 3DS, and guards against a graphics chip that stops. Its own code is CC0; see the
 FFX notes for its other parts.
 
-**After the release** (the owner's list, 29 December 2026). Nothing here starts before it.
+**After the release** (the owner's list, 29 December 2026). Nothing here starts before it. In the first update come rooms at 60 pictures a second and the
+smoother world map, as described under Phase D, and the world map in widescreen if it isn't in the release.
 
 1. **Triple speed**, as in the remaster, with a button on the touch screen.
    - Music, speech and movies keep their normal speed.
