@@ -2150,7 +2150,13 @@ static void func_8019BDD4(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019BE40);
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019BEC0);
+void func_8019BEC0(EffectEntity *entity) {
+    if (entity->unk024 >= 0x52) {
+        entity->unk078 = 0x80;
+        entity->unk074 = 0;
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019BEF0);
 
