@@ -7,6 +7,7 @@
  * the time, and copied to the screen while the Log button has them open.
  */
 #include <3ds.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -25,6 +26,8 @@
 
 static u16 *log_pixels; /* the screen as the console draws it: columns, each from the bottom up */
 static u16 strip[STRIP_H][PORT_BOTTOM_W];
+static u16 *page_pixels; /* the same, for ctr_bottom_page */
+static int page_shows;
 static PortBottom drawn;
 
 static void fill(int x, int y, int w, int h, u16 colour) {
@@ -150,7 +153,7 @@ static void draw_strip(void) {
 static void show_log(void) {
     u16 *to = (u16 *)gfxGetFramebuffer(GFX_BOTTOM, GFX_LEFT, NULL, NULL);
     int x, y;
-    memcpy(to, log_pixels, PORT_BOTTOM_W * PORT_BOTTOM_H * sizeof *to);
+    memcpy(to, page_shows ? page_pixels : log_pixels, PORT_BOTTOM_W * PORT_BOTTOM_H * sizeof *to);
     for (x = 0; x < PORT_BOTTOM_W; x++) {
         for (y = 0; y < STRIP_H; y++) {
             u16 c = strip[y][x];
@@ -159,6 +162,41 @@ static void show_log(void) {
     }
     svcFlushProcessDataCache(CUR_PROCESS_HANDLE, (u32)to, PORT_BOTTOM_W * PORT_BOTTOM_H * sizeof *to);
     gfxScreenSwapBuffers(GFX_BOTTOM, false);
+}
+
+static void write_line(int y, const char *text, int size, u16 colour) {
+    const u8 *font = consoleGetDefault()->font.gfx;
+    int x = 8, i, j;
+    for (; *text && x + 8 * size <= PORT_BOTTOM_W; text++, x += 8 * size) {
+        for (j = 0; j < 8 * size; j++) {
+            for (i = 0; i < 8 * size; i++) {
+                if (font[(u8)*text * 8 + j / size] & 0x80 >> i / size) {
+                    page_pixels[(x + i) * PORT_BOTTOM_H + PORT_BOTTOM_H - 1 - y - j] = colour;
+                }
+            }
+        }
+    }
+}
+
+/* Libctru's 16 bits have red at the top. */
+void ctr_bottom_page(const char *text) {
+    char line[40];
+    int y = 10;
+    if (!log_pixels || (!page_pixels && !(page_pixels = malloc(PORT_BOTTOM_W * PORT_BOTTOM_H * sizeof *page_pixels)))) {
+        return;
+    }
+    memset(page_pixels, 0, PORT_BOTTOM_W * PORT_BOTTOM_H * sizeof *page_pixels);
+    while (*text && y < PORT_BOTTOM_STRIP - 8) {
+        const char *end = strchr(text, '\n');
+        const size_t n = end ? (size_t)(end - text) : strlen(text);
+        const int title = y == 10, bad = *text == '!';
+        snprintf(line, sizeof line, "%.*s", (int)n - bad, text + bad);
+        write_line(y, line, title ? 2 : 1, bad ? 0xFB2C : title ? 0xFFE0 : 0xFFFF);
+        y += title ? 28 : 13;
+        text += n + (end != NULL);
+    }
+    page_shows = 1;
+    port_bottom.log = 1;
 }
 
 void plat_bottom_changed(void) {
@@ -261,13 +299,23 @@ void ctr_bottom_start(void) {
 }
 
 void ctr_bottom_vsync(void) {
+    static unsigned int times, since = 4;
+    int held;
     touchPosition at;
     if (!log_pixels) {
         return;
     }
     hidTouchRead(&at);
-    port_touch_vsync((hidKeysHeld() & KEY_TOUCH) != 0, at.px, at.py);
+    held = (hidKeysHeld() & KEY_TOUCH) != 0;
+    /* A stylus that is down when the console comes back from the HOME Menu has touched something there. */
+    if (ctr_rest_times() != times) {
+        times = ctr_rest_times();
+        since = 0;
+    }
+    since += since < 3 || !held;
+    port_touch_vsync(held && since > 3, at.px, at.py);
     plat_bottom_changed();
+    page_shows = page_shows && port_bottom.log;
     if (port_bottom.log) {
         show_log();
     }
@@ -281,6 +329,7 @@ void ctr_bottom_log_only(void) {
     if (!log_pixels) {
         return;
     }
+    page_shows = 0;
     Psyz_3dsSetLowerScreen(PSYZ_3DS_LOWER_LOG);
     memset(strip, 0, sizeof strip);
     svcSleepThread(50000000); /* the picture that the GPU may still have */

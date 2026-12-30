@@ -83,12 +83,14 @@ int main(int argc, char **argv) {
         socklen_t size = sizeof at;
         int fd = socket(AF_INET, SOCK_STREAM, 0);
         snprintf(phone.code, sizeof phone.code, "%s", argv[2]);
+        phone.patience = left("PATIENCE") > 0 ? left("PATIENCE") : 0;
         phone_say(&phone, 0, 0, "Waiting for the phone.");
         fcntl(fd, F_SETFL, O_NONBLOCK);
         if (bind(fd, (struct sockaddr *)&at, sizeof at) || listen(fd, 5) || getsockname(fd, (struct sockaddr *)&at, &size)) return 2;
         printf("%d\n", ntohs(at.sin_port));
         fflush(stdout);
         phone_serve(&phone, fd);
+        if (phone.idle) puts("idle");
     }
     puts(phone.text);
     return result != 0;
@@ -420,6 +422,37 @@ def check_server(tool, args):
     print("the server: requests that are wrong are refused, and a kit is taken")
 
 
+def check_quiet(tool):
+    """The console's Wi-Fi goes off when no phone asks for anything, and never while something is sent."""
+    card = Card(tool)
+    server = Server(card, PATIENCE=2)
+    good = pack(kit_files())
+    started = time.monotonic()
+    while time.monotonic() - started < 4:
+        expect(server.get("/state?code=" + CODE)[0] == 200, "it stopped though a phone was there")
+        time.sleep(0.5)
+    s = server.connect()
+    s.sendall(b"POST /kit?code=%s HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n" % (CODE.encode(), len(good)))
+    pieces = [good[i:i + len(good) // 8 + 1] for i in range(0, len(good), len(good) // 8 + 1)]
+    for piece in pieces:
+        s.sendall(piece)
+        time.sleep(0.6)
+    expect(b"200 OK" in s.recv(100), "it stopped in the middle of a kit that took longer than it waits")
+    s.close()
+    server.process.wait(10)
+    server.close()
+    card.close()
+    card = Card(tool)
+    server = Server(card, PATIENCE=2)
+    started = time.monotonic()
+    server.get("/state?code=0000")  # nobody we know: that doesn't keep it on
+    said, _ = server.process.communicate(timeout=10)
+    waited = time.monotonic() - started
+    expect(server.process.returncode == 0 and "idle" in said and 1 <= waited < 4, "with nobody there it stopped after %.1f seconds" % waited)
+    card.close()
+    print("the server: it stops when no phone is there, and not in the middle of a kit")
+
+
 def check_real(tool, path):
     card = Card(tool)
     server = Server(card)
@@ -454,6 +487,7 @@ def main():
         check_kits(tool, args)
         check_power(tool)
         check_server(tool, args)
+        check_quiet(tool)
         if args.kit:
             check_real(tool, args.kit)
     print("%d wrong" % failures if failures else "all right")

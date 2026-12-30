@@ -26,7 +26,7 @@ static struct Worker {
     LightEvent go, done;
     void (*volatile fn)(void *);
     void *volatile arg;
-    volatile int busy, quit;
+    volatile int busy, quit, rests;
     volatile u64 ticks;
 } workers[PORT_WORKER_COUNT];
 
@@ -54,10 +54,34 @@ uint64_t ctr_movie_ticks(void) {
     return workers[PORT_WORKER_MOVIE].ticks;
 }
 
+/* On a worker, between two pieces of its work. */
+void plat_rest_point(PortWorker worker) {
+    struct Worker *w = &workers[worker];
+    w->rests = 1;
+    ctr_rest_wait();
+    w->rests = 0;
+    ctr_rest_ran(CTR_RAN_DISC);
+}
+
+int ctr_workers_rest(int ms) {
+    int i;
+    svcSleepThread(5000000); /* one that was just past the point waits at the next, and the sound's thread wakes up every 2 ms */
+    for (i = 0; i < PORT_WORKER_COUNT; i++) {
+        while (workers[i].busy && !workers[i].rests) {
+            if (ms-- <= 0) {
+                return 0;
+            }
+            svcSleepThread(1000000);
+        }
+    }
+    return 1;
+}
+
 /* The program can't end while a thread of its own still runs. */
 static void stop_workers(void) {
     int i;
     port_log("closing: stopping the workers\n");
+    ctr_rest_over();
     for (i = 0; i < PORT_WORKER_COUNT; i++) {
         struct Worker *w = &workers[i];
         if (w->thread) {
