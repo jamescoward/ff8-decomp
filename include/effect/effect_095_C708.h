@@ -13,7 +13,9 @@ void func_801A8050(EffectEntity *entity);
 typedef struct {
     /** 0x000 */ u8 pad0[0x100];
     /** 0x100 */ s32 unk100;
-    /** 0x104 */ u8 pad104[0x164 - 0x104];
+    /** 0x104 */ u8 pad104[0x144 - 0x104];
+    /** 0x144 */ BattleSpriteAnim *unk144;
+    /** 0x148 */ u8 pad148[0x164 - 0x148];
     /** 0x164 */ s16 unk164;
     /** 0x166 */ u8 pad166[0x16A - 0x166];
     /** 0x16A */ u8 unk16A;
@@ -33,6 +35,13 @@ typedef struct {
 } D_801C38B0_Struct;
 
 extern D_801C38B0_Struct *D_801C38B0;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xE0];
+    /** 0xE0 */ s16 unkE0;
+} D_801C3288_Struct;
+
+extern D_801C3288_Struct *D_801C3288;
 
 extern u8 D_801A9EE0[];
 

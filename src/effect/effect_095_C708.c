@@ -25,6 +25,7 @@
 #include "effect/lib/tables.h"
 #include "effect/lib/packet.h"
 #include "psxsdk/libetc.h"
+#include "psxsdk/libc.h"
 #include "battle/bc_object12.h"
 #include "battle.h"
 
@@ -33,6 +34,23 @@ void func_801A8AF0(EffectEntity *entity);
 // EFFECT_SCRATCH_MATRIX, reached with the PsyQ macro.
 #define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
 #define EFFECT_FRAME_ODD 0x1
+
+#define FUNC_801A4A14_FLAG_1 0x1
+
+// unk30 to unk38 are three words here, where EffectEntity has two SVECTORs that other scripts use.
+typedef union {
+    EffectEntity entity;
+    struct {
+        /** 0x00 */ u8 pad0[0x30];
+        /** 0x30 */ s32 unk30;
+        /** 0x34 */ s32 unk34;
+        /** 0x38 */ s32 unk38;
+        /** 0x3C */ u8 pad3C[0x48 - 0x3C];
+        /** 0x48 */ s16 unk48;
+        /** 0x4A */ u8 pad4A[0x60 - 0x4A];
+        /** 0x60 */ u16 unk60;
+    } parts;
+} func_801A4A14_arg0;
 
 typedef struct {
     /** 0x00 */ u8 unk0;
@@ -237,6 +255,8 @@ void func_801A5264(EffectEntity *entity);
 void func_801A5208(EffectEntity *entity);
 
 void func_801A4960(EffectEntity *entity);
+
+static void func_801A4A14(func_801A4A14_arg0 *arg0);
 
 void func_801A474C(EffectEntity *entity);
 
@@ -2067,7 +2087,41 @@ static s32 func_801A4968(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A4A14);
+static void func_801A4A14(func_801A4A14_arg0 *arg0) {
+    s32 temp; // the match needs the values negated through an s32
+    s16 value;
+
+    arg0->entity.unk04C = D_801C38AC->unk144;
+    arg0->entity.unk052 = -512;
+    if (rand() & 1) {
+        arg0->entity.pos.vx = rand() % 600 - 300;
+        value = rand() % 30 + 120;
+        arg0->entity.pos.vy = value;
+        if (arg0->parts.unk60 & FUNC_801A4A14_FLAG_1) {
+            temp = value;
+            arg0->entity.pos.vy = -temp;
+        }
+    } else {
+        value = rand() % 150 + 150;
+        arg0->entity.pos.vx = value;
+        if (arg0->parts.unk60 & FUNC_801A4A14_FLAG_1) {
+            temp = value;
+            arg0->entity.pos.vx = -temp;
+        }
+        arg0->entity.pos.vy = rand() % 240 - 120;
+    }
+    arg0->entity.pos.vz = D_801C3288->unkE0 * 2;
+    arg0->entity.unk054 = rand() % 3 + 2;
+    if (rand() & 1) {
+        temp = arg0->entity.unk054;
+        arg0->entity.unk054 = -temp;
+    }
+    arg0->parts.unk30 = arg0->parts.unk34 = arg0->parts.unk38 = rand() % 4095 + 1024;
+    arg0->parts.unk48 = rand() & 0xFFF;
+    arg0->entity.unk05E = (rand() & 0xF) + 16;
+    arg0->entity.unk050 = 4096;
+    arg0->entity.pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A4C7C);
 
