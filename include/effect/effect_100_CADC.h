@@ -8,6 +8,8 @@
 
 void func_801A38B4(EffectEntity *entity);
 
+void func_8019DF6C(EffectEntity *entity);
+
 typedef struct {
     /** 0x000 */ u8 *unk0[32];
     /** 0x080 */ u8 *unk80[32];

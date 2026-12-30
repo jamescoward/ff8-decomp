@@ -789,7 +789,18 @@ static s32 func_8019DECC(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_8019DF6C);
+void func_8019DF6C(EffectEntity *entity) {
+    func_801A745C_arg0 *arg0 = (func_801A745C_arg0 *)entity;
+
+    func_8019D048(arg0->unk74, arg0->unk94, arg0->unk78);
+    arg0->unk1C = D_801A44D0->unk0;
+    arg0->unk50.vz = 0x1000;
+    arg0->unk50.vy = 0x1000;
+    arg0->unk50.vx = 0x1000;
+    arg0->unk1C.vy -= 0x180;
+    func_8019DB3C(arg0);
+    arg0->unk29++;
+}
 
 void func_8019DFFC(EffectEntity *entity) {
     if (func_8019DB3C((func_801A745C_arg0 *)entity) == 0) {
