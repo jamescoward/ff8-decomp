@@ -211,7 +211,13 @@ typedef union {
         /** 0x0DC */ D_800F05F0_Entry unkDC;
         /** 0x110 */ u8 pad110[0x114 - 0x110];
         /** 0x114 */ VECTOR unk114;
-        /** 0x124 */ u8 pad124[0x13E - 0x124];
+        /** 0x124 */ s16 unk124;
+        /** 0x126 */ s16 unk126;
+        /** 0x128 */ u8 pad128[0x134 - 0x128];
+        /** 0x134 */ s16 unk134;
+        /** 0x136 */ u8 pad136[0x13A - 0x136];
+        /** 0x13A */ s16 unk13A;
+        /** 0x13C */ s16 unk13C;
         /** 0x13E */ s16 unk13E;
     } parts;
 } func_801A0524_arg0;
@@ -233,5 +239,27 @@ extern s16 D_801CE0CC[];
 s32 func_8019E04C(EffectEntity *entity);
 
 s32 func_801A25A0(EffectEntity *entity);
+
+extern func_800B2A84_List D_801CF280;
+
+extern u8 D_801CF1B0[];
+
+extern u8 D_801CF290[];
+
+extern u8 D_801CE350[];
+
+extern u8 D_801CE6F0[];
+
+extern u8 D_801D3A10[];
+
+extern u8 D_801D0520[];
+
+extern u8 D_801D30F0[];
+
+extern u8 D_801CE440[];
+
+extern u8 D_801D3780[];
+
+extern u8 D_801CE280[];
 
 #endif /* EFFECT_EFFECT_100_CADC_H */
