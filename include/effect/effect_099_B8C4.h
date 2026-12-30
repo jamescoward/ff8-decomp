@@ -6,6 +6,7 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object15.h"
 #include "effect/lib/pose.h"
+#include "effect/lib/tint.h"
 #include "psxsdk/libgte.h"
 
 void func_801A2A80(EffectEntity *entity);
@@ -13,7 +14,17 @@ void func_801A2A80(EffectEntity *entity);
 typedef struct {
     /** 0x000 */ u8 pad0[0x100];
     /** 0x100 */ s32 unk100;
-    /** 0x104 */ u8 pad104[0x164 - 0x104];
+    /** 0x104 */ u8 pad104[0x108 - 0x104];
+    /** 0x108 */ s32 *unk108;
+    /** 0x10C */ u8 pad10C[0x128 - 0x10C];
+    /** 0x128 */ EffectPoseModel *unk128;
+    /** 0x12C */ EffectPoseModel *unk12C;
+    /** 0x130 */ EffectPoseModel *unk130;
+    /** 0x134 */ EffectPoseModel *unk134;
+    /** 0x138 */ EffectPoseModel *unk138;
+    /** 0x13C */ EffectPoseModel *unk13C;
+    /** 0x140 */ EffectPoseModel *unk140;
+    /** 0x144 */ u8 pad144[0x164 - 0x144];
     /** 0x164 */ s16 unk164;
     /** 0x166 */ u8 pad166[0x16A - 0x166];
     /** 0x16A */ u8 unk16A;
@@ -33,6 +44,10 @@ typedef struct {
 extern D_801CDD58_Struct *D_801CDD58;
 
 extern u8 D_801A4930[];
+
+extern EffectTintStep D_801CDBA4[];
+
+extern EffectTintStep D_801CDBB8[];
 
 extern s32 D_801CDBCC;
 
