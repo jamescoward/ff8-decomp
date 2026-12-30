@@ -369,7 +369,7 @@ void func_8019D984(EffectEntity *entity);
 
 static void func_8019D92C(EffectEntity *entity);
 
-void func_8019D8C0(EffectEntity *entity);
+static void func_8019D8C0(EffectEntity *entity);
 
 void func_8019D818(EffectEntity *entity);
 
@@ -1036,7 +1036,17 @@ static s32 func_8019D820(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019D8C0);
+static void func_8019D8C0(EffectEntity *entity) {
+    func_801A745C_arg0 *task = (func_801A745C_arg0 *)entity;
+
+    func_8019BDEC(task->unk74, task->unk94, task->unk78);
+    task->unk1C.vx = 0;
+    task->unk1C.vy = 0x600;
+    task->unk1C.vz = 0;
+    task->unk50.vx = task->unk50.vy = task->unk50.vz = ONE;
+    func_8019C8E0(task);
+    task->unk29++;
+}
 
 static void func_8019D92C(EffectEntity *entity) {
     if (func_80190350(10) != 0) {
