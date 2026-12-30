@@ -44,6 +44,13 @@ typedef struct {
     /** 0x05 */ u8 unk5[1][2];
 } func_801A1C34_record;
 
+typedef struct {
+    /** 0x00 */ s16 **unk0;
+    /** 0x04 */ s16 **unk4;
+    /** 0x08 */ s16 **unk8;
+    /** 0x0C */ s16 **unkC;
+} func_801A0758_arg0;
+
 /**
  * The 0x534-byte task that func_8019D7E8 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
  * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
@@ -356,6 +363,10 @@ void func_801A0B84(EffectEntity *entity);
 void func_801A08C8(EffectEntity *entity);
 
 void func_801A0880(EffectEntity *entity);
+
+void func_801A0534(D_801C3288_Struct_Unk0 *arg0, s16 *arg1);
+
+void func_801A0758(func_801A0758_arg0 *arg0);
 
 void func_801A701C(EffectEntity *entity);
 
@@ -1282,7 +1293,17 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A05D0);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A06C8);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A0758);
+void func_801A0758(func_801A0758_arg0 *arg0) {
+    D_801C3288->unkE6 = 0;
+    D_801C3288->unk0[0].unk0 = arg0->unk0;
+    D_801C3288->unk0[1].unk0 = arg0->unk4;
+    D_801C3288->unk0[2].unk0 = arg0->unk8;
+    D_801C3288->unk0[3].unk0 = arg0->unkC;
+    func_801A0534(&D_801C3288->unk0[0], &D_801C3288->unk5E);
+    func_801A0534(&D_801C3288->unk0[1], &D_801C3288->unkDE);
+    func_801A0534(&D_801C3288->unk0[2], &D_801C3288->unkD8);
+    func_801A0534(&D_801C3288->unk0[3], &D_801C3288->unkDA);
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A07F8);
 
