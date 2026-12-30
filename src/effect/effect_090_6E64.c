@@ -2018,7 +2018,13 @@ static s32 func_8019B6C4(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019B780);
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019B7D8);
+void func_8019B7D8(EffectEntity *entity) {
+    if (entity->unk024 >= 20) {
+        entity->unk074 = 4;
+        entity->flags &= ~EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019B810);
 
