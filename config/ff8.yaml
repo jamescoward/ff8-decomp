@@ -4890,7 +4890,7 @@ binaries:
     - [0xE6D4, .rodata, lib/list]
     - [0xE700, .rodata, effect_037_95D8]
     - [0xE70C, .rodata, effect_037_C26C]
-    - [0xE770, bin, effect_037_E770]
+    - [0xE79C, bin, effect_037_E79C]
   - [0x47CBC]
 - name: effect_038
   sha1: f67484bc7f4238a677e2a34d21f5b91ee6bfa69c
