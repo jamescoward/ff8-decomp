@@ -127,7 +127,9 @@ typedef union {
         /** 0x0DC */ D_800F05F0_Entry unkDC;
         /** 0x110 */ u8 pad110[0x114 - 0x110];
         /** 0x114 */ VECTOR unk114;
-        /** 0x124 */ u8 pad124[0x13E - 0x124];
+        /** 0x124 */ u8 pad124[0x134 - 0x124];
+        /** 0x134 */ s16 unk134;
+        /** 0x136 */ u8 pad136[0x13E - 0x136];
         /** 0x13E */ s16 unk13E;
         /** 0x140 */ u8 pad140[0x148 - 0x140];
     } parts;
