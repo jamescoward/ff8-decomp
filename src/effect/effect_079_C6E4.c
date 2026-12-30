@@ -29,6 +29,7 @@
 #include "battle/bc_object12.h"
 #include "psxsdk/libetc.h"
 #include "peripherals/vibration.h"
+#include "snd_init.h"
 #include "psxsdk/inline_c.h"
 #include "effect/effect_079_1F2C.h"
 
@@ -375,6 +376,8 @@ void func_801AD9EC(EffectEntity *entity);
 void func_801AD930(EffectEntity *entity);
 
 extern u8 D_801EA36C;
+
+extern u8 D_801F5594[];
 
 void func_801AC6E4(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
     func_801A0370_1(anim, frameA, frameB, t, out);
@@ -2167,7 +2170,13 @@ void func_801B2464(void) {
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B246C);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B25F8);
+void func_801B25F8(EffectEntity *entity) {
+    if (func_801A0298(1) != 0) {
+        D_801B34CC->unk52 = startVibration(D_801F5594, 1, 0x80);
+        sndCmdC1(0, 0x5A, 0);
+        entity->pc++;
+    }
+}
 
 void func_801B2668(EffectEntity *entity) {
     if (func_801A0360(1) != 0) {
