@@ -5,6 +5,7 @@
 #include "effect.h"
 #include "battle/bc_object9.h"
 #include "psxsdk/libgte.h"
+#include "battle/bc_object15.h"
 
 void func_801A38B4(EffectEntity *entity);
 
@@ -118,5 +119,9 @@ typedef struct {
 } D_801CDE30_Struct;
 
 extern D_801CDE30_Struct *D_801CDE30;
+
+extern EffectEntityUnk110 D_801CE074[];
+
+extern BattleSpriteAnim D_801A4B40;
 
 #endif /* EFFECT_EFFECT_100_CADC_H */

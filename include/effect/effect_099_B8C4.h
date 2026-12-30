@@ -114,6 +114,8 @@ extern u8 *D_801CE9E4;
 
 extern u8 *D_801CE9EC;
 
+extern u8 D_801A3930[];
+
 extern s32 D_801CE9DC;
 
 s32 func_801A3230(EffectEntity *entity);

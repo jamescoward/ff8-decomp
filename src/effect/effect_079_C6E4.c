@@ -28,6 +28,16 @@
 #include "psxsdk/libetc.h"
 #include "effect/effect_079_1F2C.h"
 
+s32 func_801B28F8(EffectEntity *entity);
+
+void func_801AF9F8(EffectEntity *entity);
+
+static s32 func_801AE670(EffectEntity *entity);
+
+void func_801AE24C(void);
+
+static void func_801ADFEC(s32 arg0);
+
 void func_801B2F0C(EffectEntity *entity);
 
 void func_801B2F70(EffectEntity *entity);
@@ -823,7 +833,13 @@ static s32 func_801ADDA4(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801ADE44);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801ADED0);
+void func_801ADED0(EffectEntity *entity) {
+    entity->pos = D_801EA26C.unk78;
+    if (func_801AD670((func_801A745C_arg0 *)entity) == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801ADF44(EffectEntity *entity) {
 }
@@ -1619,7 +1635,12 @@ INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B246C);
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B25F8);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B2668);
+void func_801B2668(EffectEntity *entity) {
+    if (func_801A0360(1) != 0) {
+        func_801A059C();
+        entity->pc++;
+    }
+}
 
 static void func_801B26B4(EffectEntity *entity) {
     if (func_801AE1F8() == 1) {
@@ -1627,7 +1648,14 @@ static void func_801B26B4(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B26F8);
+static void func_801B26F8(EffectEntity *entity) {
+    if (D_801DE2D8->unk166 == 0) {
+        func_801ADFEC(0);
+        entity->pc++;
+    } else if (D_801B34CC->unk46 >= 98) {
+        func_801ADFEC(1);
+    }
+}
 
 static void func_801B2774(EffectEntity *entity) {
     if (D_801B34CC->unk46 >= 99) {
@@ -1671,7 +1699,13 @@ void func_801B29D4(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B29DC);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B2B70);
+void func_801B2B70(EffectEntity *entity) {
+    func_801AF9F8(entity);
+    func_801AE24C();
+    effectSpawnTask(&D_801DE34C, func_801AE670, 48, entity);
+    effectSpawnTask(&D_801DE49C, func_801B28F8, 72, entity);
+    entity->pc++;
+}
 
 void func_801B2BE8(EffectEntity *entity) {
     if (D_801B34CC->unk48 == 1) {

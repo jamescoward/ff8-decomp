@@ -82,6 +82,8 @@ extern u8 *D_801CA8F8;
 
 extern u8 *D_801CA900;
 
+extern u8 D_801A06F8[];
+
 extern s32 D_801CA8F0;
 
 extern s32 D_801C9D6C;
@@ -118,5 +120,7 @@ typedef struct {
 } D_801C9C28_Struct;
 
 extern D_801C9C28_Struct *D_801C9C28;
+
+extern EffectEntityUnk110 D_801C9D4C[];
 
 #endif /* EFFECT_EFFECT_097_A944_H */

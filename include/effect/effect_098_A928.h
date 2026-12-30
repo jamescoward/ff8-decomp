@@ -5,6 +5,7 @@
 #include "effect.h"
 #include "battle/bc_object9.h"
 #include "psxsdk/libgte.h"
+#include "battle/bc_object15.h"
 
 void func_801A00A0(EffectEntity *entity);
 void func_8019DBB4(void);
@@ -106,10 +107,16 @@ extern u8 *D_801CAF58;
 
 extern u8 *D_801CAF60;
 
+extern u8 D_801A0C00[];
+
 extern s32 D_801CAF50;
 
 extern s32 D_801CA3CC;
 
 s32 func_801A063C(EffectEntity *entity);
+
+extern EffectEntityUnk110 D_801CA3AC[];
+
+extern BattleSpriteAnim D_801A0F48;
 
 #endif /* EFFECT_EFFECT_098_A928_H */

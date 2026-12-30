@@ -28,6 +28,14 @@
 #include "psxsdk/libetc.h"
 #include "peripherals/vibration.h"
 
+static s32 func_8019D11C(EffectEntity *entity);
+
+void func_8019B0AC(EffectEntity *entity);
+
+static s32 func_80198CE8(EffectEntity *entity);
+
+void func_80199A50(void);
+
 s32 func_80199FD0(D_8019E294_unk0 *arg0, s16 *arg1);
 
 void func_80199304(void);
@@ -70,6 +78,8 @@ typedef struct {
 } func_80199A80_arg0;
 
 extern func_80199A80_arg0 D_801A5770;
+
+extern func_80199A80_arg0 D_801A5890;
 
 extern func_8019A060_arg0 D_801A5760;
 
@@ -122,7 +132,7 @@ void func_8019B2B0(EffectEntity *entity);
 
 void func_8019B260(EffectEntity *entity);
 
-void func_8019B1D0(EffectEntity *entity);
+void func_8019B1D0(EffectEntity *arg0);
 
 /**
  * The 0x520-byte task that func_80197DD0 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
@@ -1078,7 +1088,43 @@ static void func_80199174(SVECTOR *arg0) {
     g_effectPrimCursor = line;
 }
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_80199304);
+void func_80199304(void) {
+    MATRIX mtx;
+    SVECTOR offset;
+    SVECTOR moved;
+    SVECTOR pos;
+
+    effectMatrixIdentity(&mtx);
+    effectMatrixRotY(&mtx, D_8019E294->unkDA);
+    effectMatrixRotX(&mtx, D_8019E294->unkD8);
+    offset.vx = 0;
+    offset.vy = 0;
+    offset.vz = D_8019E294->unkDE;
+    gte_SetRotMatrix(&mtx);
+    gte_ldv0(&offset);
+    gte_mvmva(1, 0, 0, 3, 0);
+    gte_stsv(&moved);
+    switch (D_8019E294->unkCE) {
+    case 0:
+        pos.vx = D_8019E294->unk5C.vx + moved.vx;
+        pos.vy = D_8019E294->unk5C.vy + moved.vy;
+        pos.vz = D_8019E294->unk5C.vz + moved.vz;
+        D_8019E294->unk54 = pos;
+        break;
+    case 1:
+        pos.vx = D_8019E294->unk54.vx + moved.vx;
+        pos.vy = D_8019E294->unk54.vy + moved.vy;
+        pos.vz = D_8019E294->unk54.vz + moved.vz;
+        D_8019E294->unk5C.vx = pos.vx + moved.vx;
+        D_8019E294->unk5C.vy = pos.vy + moved.vy;
+        D_8019E294->unk5C.vz = pos.vz + moved.vz;
+        break;
+    }
+    D_800E3D78 = D_8019E294->unk5C;
+    D_800E3D70 = pos;
+    D_800FA500 = D_8019E294->unkE0;
+    D_800F02A0 = D_8019E294->unkDC;
+}
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_80199534);
 
@@ -1483,7 +1529,10 @@ INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019AF38);
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019B0AC);
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019B1D0);
+void func_8019B1D0(EffectEntity *arg0) {
+    func_80199A50();
+    arg0->pc++;
+}
 
 void func_8019B208(EffectEntity *entity) {
     if (func_80190334(2) != 0) {
@@ -1518,7 +1567,13 @@ static void func_8019B3C0(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019B404);
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019B44C);
+void func_8019B44C(EffectEntity *entity) {
+    func_80199534();
+    if (func_80190334(4) != 0) {
+        func_80199A80(&D_801A5890, &D_8019DADC->unk0, 0);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019B4A8);
 
@@ -1799,7 +1854,12 @@ void func_8019CFD8(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019D01C);
+void func_8019D01C(EffectEntity *entity) {
+    if (func_80190314(7) != 0) {
+        entity->unk040.vz = 0x2C;
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019D060);
 
@@ -1842,7 +1902,13 @@ void func_8019D1E0(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019D1E8);
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019D310);
+void func_8019D310(EffectEntity *entity) {
+    func_8019B0AC(entity);
+    func_801988E0();
+    effectSpawnTask(&D_801A5EA8, func_80198CE8, 48, entity);
+    effectSpawnTask(&D_801A5FF8, func_8019D11C, 72, entity);
+    entity->pc++;
+}
 
 void func_8019D388(EffectEntity *entity) {
     if (D_8019DADC->unk48 == 1) {
