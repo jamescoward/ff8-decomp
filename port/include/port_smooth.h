@@ -14,8 +14,13 @@ s32 port_model_draw(struct EffectMesh *mesh, func_800BB1B4_arg1 *how, u32 *ot, s
 s32 func_800BB1B4(struct EffectMesh *mesh, func_800BB1B4_arg1 *how, u32 *ot, s32 shift, s32 packets) {
     PortSmoothCall call;
     PortSmoothAgain again;
+    const u16 left = how->unk14, width = how->unk18;
     s32 end;
 
+    if (left == 0 && width == 320) { /* polygons that are wholly outside of these columns are left out */
+        how->unk14 = -port_wide_beside;
+        how->unk18 = width + 2 * port_wide_beside;
+    }
     call.skeleton = mesh->skeleton;
     call.parts = mesh->parts;
     call.joints = &mesh->skeleton->joints[0].mtx;
@@ -31,6 +36,8 @@ s32 func_800BB1B4(struct EffectMesh *mesh, func_800BB1B4_arg1 *how, u32 *ot, s32
     }
     end = port_model_draw(mesh, how, ot, shift, packets);
     port_smooth_model_drawn(&again, (void *)packets, (void *)end);
+    how->unk14 = left;
+    how->unk18 = width;
     return end;
 }
 
@@ -40,6 +47,7 @@ s32 func_800BC060(BattleEffectSlot *slot, u32 *ot, s32 mode, s32 packets) {
     const s32 catches = port_smooth_shadow_begin();
     const s32 end = port_shadow_draw(slot, ot, mode, packets);
     port_smooth_shadow(slot - D_800EF2D0, slot->mtx.t, (void *)packets, (void *)end, catches);
+    port_wide_fighter(slot - D_800EF2D0, slot->mtx.t);
     return end;
 }
 

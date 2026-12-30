@@ -548,6 +548,15 @@ What to do first (30 December 2026). ff9-3ds v0.8 (`c7566b9`, 26 December 2026) 
 The owner on 30 December 2026: "worth building and seeing how it looks. I guess it'll have a flag to switch it off in config so we can always say it's a
 bit janky". The switch is off in *Enhanced* too until the owner has seen it.
 
+So far (30 December 2026): built ("Widescreen battles" in `port/README.md`), with the switch off everywhere until the owner has seen it. What is
+known to show, and what is left:
+
+- Of the effects that play, two stay narrow: 62, a picture of 320 by 240 itself, and 175, which breaks the screen into pieces.
+- Not seen yet: the effects that have no C, Siren among them, and 188, 192 to 198 and 209, which stop with the attackers tried. Run `wide_check.py` on each effect that gets its C.
+- Where the camera is close to the ground, a few lines of it can be missing at the bottom for a moment, as in Gilgamesh's swords (327 to 330). The game leaves out
+  a piece of the arena that comes too near, and the PS1's picture ended just above.
+- A few skies are ragged in the outermost corners (89, 116, 191), and the wall of flames of 307 and the static of Doomtrain's arrival (206) end where they always did.
+
 Rooms are painted pictures, so only those wider than the screen could show more. The world map follows once battles are done ("Feature freeze", below).
 
 **Rooms in widescreen** are decided (the owner, on 30 December 2026: "let's do both, keep wide rooms after release"). The soft coloured sides come
