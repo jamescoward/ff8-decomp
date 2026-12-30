@@ -111,7 +111,7 @@ void func_801AC118(EffectEntity *entity) {
     if (entity->unk024 >= script->stopFrame) {
         pos = D_800EF2D0[entity->unk02C].pos;
         pos.vy = -0x300;
-        *(SVECTOR *)&script->unk290 = pos; // the three fields from unk290 on are the start of an SVECTOR
+        script->unk290 = pos;
         effectDrawScriptStart(script);
         effectDrawScriptRun(script);
         entity->pc++;

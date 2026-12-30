@@ -496,7 +496,35 @@ void func_801AD3A0(BattleEffectSlot *arg0, u16 arg1, u16 arg2) {
     }
 }
 
+#ifdef NON_MATCHING
+void func_801AD4B0(EffectEntity *entity) {
+    EffectEntityUnk110 *entries = entity->unk110;
+
+    if (entries != NULL) {
+        if (entity->unk132 != 0) {
+            entity->unk132--;
+            if (entity->unk132 > 0) {
+                return;
+            }
+            entity->unk12C++;
+        }
+        entity->unk130 = entries[entity->unk12C].unk0;
+        entity->unk132 = entries[entity->unk12C].unk2;
+        if (entity->unk130 == 0xFF) {
+            entity->unk110 = NULL;
+            return;
+        }
+        if (entity->unk130 == 0xFE) {
+            entity->unk12C = 0;
+            entity->unk130 = entries[entity->unk12C].unk0;
+            entity->unk132 = entries[entity->unk12C].unk2;
+        }
+        func_801AD3A0((BattleEffectSlot *)&entity->unk030, entity->unk12E, entity->unk130);
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_014/nonmatchings/effect_014_C9C8", func_801AD4B0);
+#endif
 
 static void func_801AD590(EffectEntity *arg0, void *arg1, func_801ACEF4_arg1 *arg2, u16 arg3) {
     func_801ACEF4(effectSpawnTask(&D_801E3A1C, arg1, sizeof(func_801ACEF4_arg0), arg0), arg2, arg3);
