@@ -11,6 +11,15 @@ extern SVECTOR D_801DA904;
 
 extern func_800B2A84_List D_801D9D14;
 
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad4[0x20 - 0x4];
+} D_801DB084_entry;
+
+#define D_801DB084_COUNT 100
+
+extern D_801DB084_entry D_801DB084[D_801DB084_COUNT];
+
 #define D_801DA934_COUNT 12
 
 extern SVECTOR D_801D8E54[D_801DA934_COUNT];
@@ -104,6 +113,17 @@ typedef struct {
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
 } func_801A5F94_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ u8 pad10[0x1C - 0x10];
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+} func_801A7214_arg0;
+
+static func_801A7214_arg0 *func_801A7414(s32 (*arg0)(func_801A7214_arg0 *));
 
 #define D_801A048C_COUNT 8
 
@@ -533,7 +553,24 @@ INCLUDE_ASM("asm/ovl/effect_335/nonmatchings/effect_335_4BFC", func_801A6C78);
 
 INCLUDE_ASM("asm/ovl/effect_335/nonmatchings/effect_335_4BFC", func_801A7214);
 
-INCLUDE_ASM("asm/ovl/effect_335/nonmatchings/effect_335_4BFC", func_801A7414);
+static func_801A7214_arg0 *func_801A7414(s32 (*arg0)(func_801A7214_arg0 *)) {
+    func_801A7214_arg0 *task;
+    s32 i;
+
+    for (i = 0; i < D_801DB084_COUNT; i++) {
+        if (D_801DB084[i].unk0 == 0) {
+            break;
+        }
+    }
+    if (i < D_801DB084_COUNT) {
+        D_801DB084[i].unk0 = -1;
+        task = func_800B2A84(&D_801D9D14, arg0);
+        task->unkC = 0;
+        task->unkE = i;
+        return task;
+    }
+    return NULL;
+}
 
 INCLUDE_ASM("asm/ovl/effect_335/nonmatchings/effect_335_4BFC", func_801A749C);
 
