@@ -12,6 +12,7 @@
 #include "battle/bc_object15.h"
 #include "battle/bc_object16.h"
 #include "psxsdk/libc.h"
+#include "stage/stage.h"
 #include "effect/effect_189.h"
 #include "effect/gte_func_801A00DC.h"
 #include "effect/gte_func_801A0774.h"
@@ -200,24 +201,6 @@ typedef struct {
     /** 0x48 */ VECTOR unk48;
     /** 0x58 */ u8 pad58[0x88 - 0x58];
 } func_801A4BBC_work;
-
-/**
- * An entry of D_800EF738 (BattleTint) as the model drawn from it. BattleTint can't hold these
- * fields: battle.h has no EffectMesh, and func_800B650C doesn't match with an EffectAttachment in it.
- **/
-typedef struct {
-    /** 0x00 */ u32 unk0 : 8;
-    /** 0x01 */ u32 unk1_0 : 1;
-    /** 0x01 */ u32 unk1_1 : 1;
-    /** 0x01 */ u32 unk1_2 : 6;
-    /** 0x02 */ u32 unk2 : 16;
-    /** 0x04 */ EffectMesh unk4;
-    /** 0x14 */ struct EffectAttachment unk14;
-    /** 0x28 */ CVECTOR unk28;
-} func_801A3D94_entry; /* 0x2C */
-
-#define FUNC_801A3D94_ENTRIES ((func_801A3D94_entry *)D_800EF738)
-#define FUNC_801A3D94_ATTACHMENT(i) (&FUNC_801A3D94_ENTRIES[i].unk14)
 
 extern BattleSpriteAnim D_801B5934;
 extern s32 D_801B5AE0[];
@@ -1813,14 +1796,14 @@ static void func_801A3D94(SVECTOR *arg0) {
     SetGeomScreen(0x7FFF);
     for (i = 1; i >= 0; i--) {
         // Two ifs, because the compiler merges the bits into one test when they are joined with &&.
-        if (FUNC_801A3D94_ENTRIES[i].unk1_0) {
-            if (FUNC_801A3D94_ENTRIES[i].unk1_1) {
-                scratch->unk1C.cv = FUNC_801A3D94_ENTRIES[i].unk28;
-                scratch->unk24 = FUNC_801A3D94_ENTRIES[i].unk2;
-                func_800BC420(FUNC_801A3D94_ATTACHMENT(i));
-                func_800BD1B4(FUNC_801A3D94_ATTACHMENT(i), &matrix);
+        if (FUNC_8013E0BC_ENTRIES[i].unk1_0) {
+            if (FUNC_8013E0BC_ENTRIES[i].unk1_1) {
+                scratch->unk1C.cv = FUNC_8013E0BC_ENTRIES[i].tint;
+                scratch->unk24 = FUNC_8013E0BC_ENTRIES[i].level;
+                func_800BC420(FUNC_8013E0BC_ATTACHMENT(i));
+                func_800BD1B4(FUNC_8013E0BC_ATTACHMENT(i), &matrix);
                 // func_800BB1B4 takes and returns the primitive pointer as an s32.
-                D_801D4818 = (u8 *)func_800BB1B4(&FUNC_801A3D94_ENTRIES[i].unk4, scratch, D_800FA5E8->ot, 16,
+                D_801D4818 = (u8 *)func_800BB1B4(&FUNC_8013E0BC_ENTRIES[i].mesh, scratch, D_800FA5E8->ot, 16,
                                                  (s32)D_801D4818);
             }
         }
