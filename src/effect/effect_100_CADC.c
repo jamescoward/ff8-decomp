@@ -1728,7 +1728,16 @@ INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A38BC);
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A3B6C);
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A3BE4);
+void func_801A3BE4(EffectEntity *entity) {
+    s32 i;
+
+    if (D_801A44D0->unk48 == 1) {
+        for (i = 0; i < entity->animSet->anims[entity->unk02A].unk010; i++) {
+            func_800BFE1C(&entity->animSet->anims[entity->unk02A].parts[i]);
+        }
+        entity->pc++;
+    }
+}
 
 void func_801A3CC0(EffectEntity *entity) {
     if (entity->wait == 0 || D_801A44D0->unk4C == 1) {
