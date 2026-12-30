@@ -24,6 +24,8 @@ typedef struct {
 
 extern D_8019DADC_Struct *D_8019DADC;
 
+func_800B2A84_List *func_80190000(EffectAnimSet *arg0);
+
 s32 func_8019024C(s16 arg0);
 
 s32 func_80190314(s16 arg0);

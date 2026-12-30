@@ -273,6 +273,24 @@ void plat_upper_area(int *x, int *y, int *w, int *h) {
     *h = area.ey - area.sy;
 }
 
+/* A scripted run is behind at every vblank, and goes on as it did, to be the same each time. */
+int plat_present_now(void) {
+    if (port_script_repeats() || !log_pixels) {
+        return -1;
+    }
+    Psyz_3dsShowLayerInstead(-1);
+    Psyz_3dsPresentNow();
+    return 0;
+}
+
+int plat_present_later(int layer, unsigned int vblank) {
+    return Psyz_3dsPresentLater(layer, vblank);
+}
+
+int plat_forget_later(void) {
+    return Psyz_3dsForgetLater();
+}
+
 int plat_between_x(void) {
     return 0;
 }

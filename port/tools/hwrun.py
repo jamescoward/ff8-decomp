@@ -16,8 +16,8 @@ and, under Luma3DS, starts itself again for the next one. --quit sends it back t
 The options mean what they do for azahar.py. --update sends the program and its psxrel.bin first;
 the console starts again with them. Without it, the console runs the build it has.
 
---out (default build/port/hw) gets NAME.ppm and NAME.png for each --frame, and the program's log as
-game.log. Each run ends as one of these, and only the first exits with 0:
+--out gets NAME.ppm and NAME.png for each --frame, and the program's log as game.log. Without it they go to a new
+folder for each run, build/port/hw/001, 002 and so on, and the run says which. Each run ends as one of these, and only the first exits with 0:
 
     ok          the program reached --frames, and every frame came back
     incomplete  it did, but a frame or the sound is missing
@@ -27,12 +27,12 @@ game.log. Each run ends as one of these, and only the first exits with 0:
     closed      from the HOME Menu
     no answer   the console said nothing for --seconds (default 600)
 
-After three runs in a row that hang or crash the console gives up: ff8 ends in the launcher, and has to be started
-there again.
+After three runs in a row that hang or crash the console gives up, on purpose: ff8 ends in the launcher, and has to be
+started there again. Each such run says how many that makes.
 
 --list does the runs in FILE one after another, and goes on after one that fails. Each line has a run's
 options, written as above, but for --update, --port, --list and --quit. Empty lines and those that start with # are
-left out. The results go to 01, 02 and so on in --out, unless the line has an --out of its own.
+left out. The results go to 01, 02 and so on in --out, or in the list's new folder, unless the line has an --out of its own.
 
 --cause hang|stuck|abort|fatal[:VBLANK] has the program do that at that vblank (default 60), to test the above: stop
 giving frames, the same with no way to end cleanly, crash, or stop on an error. --restart apt|ns|ptm chooses how
@@ -50,6 +50,9 @@ import socket
 import sys
 
 import azahar
+
+
+MAX_FAILURES = 3  # as in port/runtime/3ds/agent.c
 
 
 class GaveUp(Exception):
@@ -109,6 +112,25 @@ def receive_results(console, out):
     return console.values.get("status")
 
 
+def new_folder():
+    """The next number in build/port/hw."""
+    top = os.path.join(azahar.ROOT, "build", "port", "hw")
+    os.makedirs(top, exist_ok=True)
+    number = max([int(name) for name in os.listdir(top) if re.fullmatch(r"\d{3,}", name)], default=0) + 1
+    return os.path.join(top, "%03d" % number)
+
+
+def tell_failures(console):
+    """How many runs in a row have hung or crashed, by the console's count."""
+    count = int(console.values.get("failures", "0"))
+    if console.values.get("gave_up") == "1":
+        print("that makes %d hangs or crashes in a row, so the console has stopped on purpose: ff8 has ended in the "
+              "Homebrew Launcher. Start it there again" % count, flush=True)
+    elif count:
+        print("hangs and crashes in a row: %d. After %d the console stops on purpose, in the Homebrew Launcher"
+              % (count, MAX_FAILURES), flush=True)
+
+
 def wait_until_ready(server, out):
     """The next console that is ready for a run. The results of an earlier run that nobody took, a crashed one's
     too, come first: they are kept beside this one's."""
@@ -120,8 +142,7 @@ def wait_until_ready(server, out):
         os.makedirs(earlier, exist_ok=True)
         status = receive_results(console, earlier)
         print("an earlier run's results (status %s) are in %s" % (status, os.path.relpath(earlier)), flush=True)
-        if console.values.get("gave_up") == "1":
-            print("the console gave up after three such runs in a row: start ff8 in its launcher again", flush=True)
+        tell_failures(console)
 
 
 def update(program, server, out):
@@ -181,8 +202,8 @@ def run(args, server):
     result = "stopped" if status.isdigit() else status
     print("%s: see %s" % (result, os.path.relpath(os.path.join(args.out, "game.log"))))
     explain(args.out)
+    tell_failures(console)
     if console.values.get("gave_up") == "1":
-        print("the console gave up after three such runs in a row: start ff8 in its launcher again")
         raise GaveUp(result)
     return result
 
@@ -216,7 +237,7 @@ def parser():
     ap.add_argument("--hang", type=int, default=30, help="seconds without a frame that end a run")
     ap.add_argument("--cause", type=cause, help="hang, stuck, abort or fatal, with :VBLANK or without")
     ap.add_argument("--restart", choices=("apt", "ns", "ptm"))
-    ap.add_argument("--out", default=os.path.join(azahar.ROOT, "build", "port", "hw"))
+    ap.add_argument("--out")
     return ap
 
 
@@ -274,10 +295,13 @@ def main():
     args = ap.parse_args()
     if not args.quit and not args.list:
         check(ap, args)
-    args.out, args.program = os.path.abspath(args.out), os.path.abspath(args.program)
+    kept = not args.out and not args.quit
+    args.out, args.program = os.path.abspath(args.out or new_folder()), os.path.abspath(args.program)
     runs = read_list(args.list, args.out) if args.list else []
     if not args.quit:
         azahar.prepare_out(args)
+    if kept:
+        print("this run's results go to %s" % os.path.relpath(args.out), flush=True)
 
     with socket.create_server(("", args.port)) as server:
         server.settimeout(args.seconds)

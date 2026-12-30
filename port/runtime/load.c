@@ -353,6 +353,7 @@ static void landed(const PsxOverlay *o) {
     port_log("overlay: %s (id %u) landed in slot %u at 0x%08X\n", o->path, o->id, o->slot, o->vram);
     if (o->slot == 0) { /* another in the battle's place */
         effect_runs = 0;
+        port_wide_ends();
     }
     if (port_disc_number() != 1) {
         read_places(o->id, psx_ram);

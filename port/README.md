@@ -850,6 +850,11 @@ memory are the same with and without this. It is an extra with a switch, which E
 
 - **Nothing is shown later.** The battle shows a picture only when the next one has been drawn. So both neighbours are there in time, and the
   picture between gets the last two of the four vblanks.
+- **Each at its own vblank.** On the 3DS the game's picture goes to the screen as soon as it is its turn, not at the next VSync, which comes when the game
+  has done its work for the one after. The picture between is drawn next, before the rest of that work, into a framebuffer of its own, and a thread
+  shows it when it is time (`Psyz_3dsPresentNow` and `Psyz_3dsPresentLater` in PSY-Z). So both stay for two vblanks each as long as all the work for them
+  fits in the four. With the hand at a target on the screen, which moves at each vblank, the picture between is drawn as late as possible instead. So it
+  is in a scripted run, to be the same each time.
 - **The stage, the fighters, their weapons and the models of effects** all go through the game's `func_800BB1B4`, which has a matrix for each
   joint. It is called a second time, with matrices half-way between the two pictures and seen by a camera half-way between, and its packets go to
   memory of the port's own (`port/include/port_smooth.h`).
@@ -858,16 +863,18 @@ memory are the same with and without this. It is an extra with a switch, which E
   with its fighter. Some effects fly along with the camera, like Ifrit's fire. The points of two pictures show which it is.
 - **What isn't blended:** the picture before a cut of the camera, a fighter who jumps to another place, and one of many equal puffs that has no
   near neighbour in the last picture.
+- **What has to stay in one piece:** the parts of a lightning bolt or a trail share their corners with the next part. A corner goes the same way in all of them, with the point
+  that it is beside.
 - **When there is no picture between,** the game's own stays for all four vblanks: at a cut, while a timed move or the pause is on the screen, when a
   picture uses itself as a texture (the mirror on stage 30) and when the game is behind. After a picture that came
-  too late the next one goes without, and when that happens again soon, the next eight.
+  too late the next one goes without. When that happens again within a second, the next two seconds do: a steady 15 looks better than going back and forth.
 - **The fade at a battle's start** also draws the picture onto itself, darker. The picture between has its own primitives' colors made darker by as much
   instead, half-way between its neighbours, so that the camera's opening sweep is smooth too.
 - **The dither pattern** is the game's in every picture. Without it, as at first, every second picture was smoother than the ones beside it: a faint shimmer.
 - It needs the windows on the lower screen. With `--one-screen` there is none of this.
 
-The log says every 150 pictures whether it is on, how many there were between and why others had none, how many came too late, and what the second
-drawing took. `perf battle` has what a whole picture took, and still counts the game's 15. `smooth_check.py` plays fights with and without it. It
+The log says every 150 pictures whether it is on, how many there were between and why others had none, how many came too late (`late`: not at all, `slow`:
+a vblank or more after their time), and what the second drawing took. `perf battle` has what a whole picture took, and still counts the game's 15. `smooth_check.py` plays fights with and without it. It
 fails when one of the game's own pictures or its memory differs, and puts the oddest pictures between in one image, for a person to look at:
 
 ```
@@ -899,14 +906,22 @@ the scene itself, which the game always drew past its edges. It is an extra with
   of forms, which `portify.py` changes (`PORT_PAST`), and the battle's models one (`port_smooth.h`).
 - **What ends at the old edge only because the picture did** goes on past it (`port/runtime/wide.c`, a primitive at a time): washes and flashes in one colour or shaded,
   and copies of the screen, also when they are zoomed or waved. A scene that an effect draws elsewhere in the video memory first gets the same treatment.
-  The middle of the picture never changes by this.
+  The middle of the picture doesn't change by this.
 - **Some effects need more**, each in a table or a function with its number in `wide.c`: a sky, clouds or a wind that end a little past the old edges are stretched
   from there on, flames are faded out, a frame around the picture is carried on, and a place that an effect copies the screen to keeps the sides too.
+  Those that are stretched, faded or carried on also look a little different just inside of the old edges.
 - **An effect that still has a seam** is in the table `narrow` in `wide.c`, with the reason. While it plays, the battle is as without this, with the soft sides.
 - **Smoother battles** have their pictures between just as wide.
+- **The world map** is as wide, under the same switch, with or without the lower screen: its land, sky and stars go on to the new edges (`patches.txt`, `WITHIN` in
+  `portify.py`). Its windows stay where they were. The swirl from there into a battle, and the fade into a room, keep the whole width (`port_wide_swirl`,
+  `port_wide_ends`). A room's picture is 320 wide, so the swirl from a room is too, with the soft sides.
+
+On the console, compare the `perf` lines of tests 17 and 18 of the start menu with those of 10 and 11, the same fight without it, and test 19 with 3. The log has
+`wide: on` when a wide picture begins and `wide: off` when it ends.
 
 `wide_check.py` plays battle effects in widescreen on the host, scores their pictures for lines along the old edges, and puts the worst of each in one image for a person to look
-at. It also counts where the middle isn't what the PS1's picture has in the same run, which has to be nowhere. The log says when a fighter stands where only
+at. It also counts where the middle isn't what the PS1's picture has in the same run, which has to be nowhere but in effects with a mend of their own
+(89, 140, 174, 204, 291, 306 and 325). One picture of 206, and a few pixels in three of 154 and 184, differ too, which nobody has looked into yet. The log says when a fighter stands where only
 the wide picture shows them:
 
 ```
@@ -1060,7 +1075,7 @@ on the same network, and the PC's port 5008 (`--port`) reachable from the consol
    `agent.txt` with the PC's address, such as `192.168.1.24` (or `192.168.1.24:PORT`).
 2. On the PC: `python3 port/tools/hwrun.py --scenario port/scenarios/field.txt --frame 300`.
 3. Start the program from the Homebrew Launcher. It connects, takes the run, and sends back `game.log` and
-   the frames, which land in `build/port/hw/`.
+   the frames, which land in a new folder for each run, `build/port/hw/001` and so on (`--out` for another).
 
 Under Luma3DS the program then starts itself again and waits for the next `hwrun.py`, so the console needs
 no more touching. `--update` sends a new build first (with `--build`, makes it too), `--quit` ends it, and
@@ -1086,14 +1101,15 @@ the console is still there after 10 seconds:
 
 | `--restart` | Call | Why in this order |
 |---|---|---|
+| `ptm` | `PTM:RebootAsync` | The one that is known to come back by itself, on a New 2DS XL (below). It goes round NS |
 | `apt` | `APT:HardwareResetAsync` | What the Homebrew Launcher and Luma3DS's own menu restart with. It names no title |
 | `ns` | `NS:RebootSystem` | The same without APT, for when that doesn't answer |
-| `ptm` | `PTM:RebootAsync` | Goes round NS, so what the last start left for Luma3DS may still be there, and it may then not start homebrew |
 
 A line `restart=ns` below the address in `agent.txt` chooses the first one too.
 
-Tried in Azahar only, with both ends on one machine. Starting itself again and the restart need the console: "Runs that go
-on after a crash", below, is the test for them. The emulator's `azahar.py` stops at the last frame, before the agent
+On the owner's New 2DS XL (30 December 2026) a run, starting itself again and a hang went as they should. After a crash with `--restart ptm` the
+console restarted, came back to ff8 and sent the crashed run's log by itself. After the two crashes before, without `--restart ptm`, ff8 had to be started by
+hand. That crash was the third in a row, so ff8 then ended in the Homebrew Launcher, as it is meant to. "Runs that go on after a crash", below, is the test. The emulator's `azahar.py` stops at the last frame, before the agent
 has sent anything: leave `agent.txt` out of its data folder.
 
 ### Runs that go on after a crash
@@ -1132,8 +1148,8 @@ With `agent.txt` there, ff8 waits for the Mac and doesn't show its start menu. D
 3. Start ff8 from the Homebrew Launcher. It says "agent: waiting for" and the Mac's address, then plays by itself for
    under a minute.
 
-Good: Terminal says `ran 310 vblanks`, the picture is in `mac/build/port/hw/300.png`, and the console starts ff8 again by
-itself and waits. Leave it there. If the console keeps waiting and the Mac says nothing, the address is wrong or
+Good: Terminal says `ran 310 vblanks`, the picture is `300.png` in the folder that it names, `mac/build/port/hw/001`, and the console starts
+ff8 again by itself and waits. Each run gets a folder of its own, so nothing is lost. Leave it there. If the console keeps waiting and the Mac says nothing, the address is wrong or
 the Mac's firewall is in the way (System Settings, Network, Firewall).
 
 **3. A hang**
@@ -1167,7 +1183,7 @@ If it doesn't get that far, note what the screens show, and what is there after 
 - *It never restarts:* hold the power button, switch it on, and send `3ds/ff8/ff8.log` and `3ds/ff8/agent`. The end of the
   log says what each way of restarting answered.
 - *It restarts into the HOME Menu:* start ff8 by hand, so that the log gets to the Mac. Then try the other two ways:
-  the same command with `--restart ns` at its end, then with `--restart ptm`. Say which of the three came back.
+  the same command with `--restart apt` at its end, then with `--restart ns`. Say which of the three came back.
 - *It comes back to ff8, which says it is waiting for Wi-Fi:* say how long that lasts.
 - *A screen of Luma3DS's with registers on it:* take a photo.
 
@@ -1180,8 +1196,8 @@ That is five runs, with a hang as the second and a crash as the fourth. Good: th
 
 **6. Giving up**
 
-Run the command of part 4 three times. After the third, Terminal says that the console gave up, and it stays in the
-Homebrew Launcher.
+Run the command of part 4 three times. Each time Terminal says how many hangs and crashes in a row that makes. After the third the
+console stops on purpose and stays in the Homebrew Launcher. That is meant to be so, and not a failure of its own.
 
 **Putting everything back**
 
@@ -1279,6 +1295,10 @@ the same after the next start.
 so play it for a minute or two in each, with a Guardian Force and a few spells. Test 12 is the battle of test 9 with 30. In the game itself it is off: open Config, touch Extras, and
 switch on Smooth battles, the last line but one. Is the camera smoother, and the fighters? Does the fight ever get slower than with 15? Look at camera cuts, dust, shadows,
 the hand at a target and fast weapons for anything that jumps, doubles or tears. Spells and numbers still change 15 times a second.
+
+**New: summons that stay even.** In test 10, call Quezacotl and Shiva again: is it still like slowing down in places? Are his bolts whole, where they fell to pieces before? Then call one with
+`Widescreen` on in Extras too. The street that shows for a moment in the middle of his strike belongs there. In the middle of a summon, shut the lid for a few seconds, and another time press HOME and go
+back: does the picture go on, on both screens, and just as evenly? Close the program from HOME in the middle of one, too: does it end as it should?
 
 **New: soft sides.** The black beside the picture is filled with its own colours, blurred. Tests 15 and 16 are the same room with and without them. Stay a minute in each, for the log.
 Is there anything at the edges that shouldn't be: a line, a speck, a flicker, a colour that isn't the picture's? Walk through doors, fight, and watch a film. Do the sides ever come too late, or

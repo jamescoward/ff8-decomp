@@ -1,4 +1,58 @@
 {
+ "asm/ovl/effect_097/nonmatchings/effect_097/func_80190000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes the overlay's task pools and frame banks, spawns the root effect entity from the given animation set and seeds its animation fields, and returns the root entity pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_097/nonmatchings/effect_097_5020/effectParticleAdvance": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances a particle frame by frame: it updates the particle's angle from per-frame step tables, saves its previous position, then moves each copy according to the step's mode by accumulating spin, acceleration, velocity and offsets. It applies fade values and vectors, builds the resulting pose matrix from the owner and rotation angles, writes each copy's position and optionally flattens it to the ground."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_097/nonmatchings/effect_097_5020/effectParticlePose": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds each copy of a particle's pose for the current frame. It selects and optionally blends the particle's target point set, computes orientation from the owner matrix and angle fields, applies color, depth and scale tables for step modes 4 and 5, and transforms each copy through the GTE into the particle's matrix or offset slots."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_097/nonmatchings/effect_097_A944/func_8019A9D4": {
   "attempts": 0,
   "best_diff": 0,
@@ -7,6 +61,61 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_097/nonmatchings/effect_097_A944/func_8019AAD8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws one posed part of an effect model by selecting or interpolating its vertex frame data, applying the part's rotation, translation and scale to a GTE matrix, and building a battle effect primitive that is submitted through func_800CBC68."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_097/nonmatchings/effect_097_A944/func_8019BF70": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_8019AE6C with the task's model pointer, pose buffer and stored frame value, copies D_801A053C's first vector into the task position, sets its three scale words to ONE, lowers the position's y and z components, and advances the script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_097/nonmatchings/effect_097_A944/func_8019C054": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/effect/lib/pose.h, add `/* 0x08 */ u8 pad008[0x10 - 0x08];` and `/* 0x10 */ s32 unk010;` to the end of `EffectPoseModel` (or `unk10`, the name the review uses and the C reads now), then rebuild every effect overlay with `EFFECTS=all`. Review said: The control flow reads naturally, but the new view struct breaks the struct rules. 1. `func_8019C054_arg0` is a second view over memory that already has a type. Its own comment says this is the same model that `EffectPoseModel` describes. The bytes at 0x10 aren't shown being read as two different things, so the view isn't justified. Add the missing field to `EffectPoseModel` as a placeholder (`unk10`, with padding or placeholders up to it), use that type here and delete the private struct. If `EffectPoseModel` already has something else at 0x10, say so, because that would be the only reason to keep a view. 2. The view's name is also wrong. `_arg0` means the function's first argument, which here is `EffectEntity *entity`, but the struct describes what `task->unk74` points to. 3. The comment above the struct should go with it. It says where the value is read (\"this script reads a stream offset\") and guesses at a meaning that hasn't been verified. 4. `(func_8019C054_arg0 *)task->unk74` is a cast that a correct type would remove. Once the model type has the field, give `unk74` in `func_8019B8E8_task` the type `EffectPoseModel *` if its other uses in the file allow it. Otherwise, keep one cast to `EffectPoseModel *`. 5. `(s32 *)model + model->unk10 / 4` has no explanation for the cast and the `/ 4`. If this form is needed for the match, add a short plain comment saying that `unk10` is a byte offset from the start of the model and that the division is needed for the match. If extending `EffectPoseModel` means editing a shared `include/effect/lib/` header, that edit is allowed for a shared struct field, but every effect overlay must then be rebuilt with `EFFECTS=all`. VERDICT: reject",
+   "the shared header change was made by hand at the end of the run, and it matches"
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
  },
  "asm/ovl/effect_097/nonmatchings/effect_097_A944/func_8019C4E4": {
   "attempts": 1,
@@ -17,5 +126,77 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_097/nonmatchings/effect_097_A944/func_8019E704": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It clears the effect state via func_8019D740, initializes that state from the record at D_801C9C2C and the vector at D_801A053C via func_8019D770, then advances the effect entity's script counter pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_097/nonmatchings/effect_097_A944/func_8019EA00": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes an effect entity's sprite animation pointer, timer values and flags, copies its position from the shared effect state and offsets the vertical and depth components, then advances its script counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_097/nonmatchings/effect_097_A944/func_8019F140": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_8019E0B8 on the entity, then when its unk136 field is nonnegative resets it through func_8019E084 with argument 2, spawns a 0x70-byte task using the D_801CEADC list and func_8019EBC8 with the entity as owner, and advances the entity's pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_097/nonmatchings/effect_097_A944/func_8019F21C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_8019E0B8 on the entity, then calls func_80190250 with 2; when that returns nonzero, increments the entity's byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
  }
 }

@@ -17,7 +17,8 @@ typedef struct {
     /** 0x48 */ s16 unk48;
     /** 0x4A */ s16 unk4A;
     /** 0x4C */ s16 unk4C;
-    /** 0x4E */ u8 pad4E[0x54 - 0x4E];
+    /** 0x4E */ u8 pad4E[0x52 - 0x4E];
+    /** 0x52 */ s16 unk52;
 } D_801A0A44_Struct;
 
 extern D_801A0A44_Struct *D_801A0A44;

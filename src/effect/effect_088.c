@@ -9,11 +9,53 @@
 #include "character.h"
 #include "effect.h"
 #include "effect/lib/common.h"
+#include "effect/lib/tables.h"
+#include "effect/lib/entity.h"
 #include "ui/font.h"
+#include "effect/effect_088_1E44.h"
 #include "effect/effect_088_ED4C.h"
 #include "game.h"
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088", func_801A0000);
+#define EFFECT_BANK_SIZE 0xA000
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    EffectEntity *entity;
+
+    D_801E89F4 = 0;
+    D_801E89F8 = 0;
+    func_800B2A00(&D_801E9B94, D_801E9AC4, 100, 2);
+    entity = effectSpawnTask(&D_801E9B94, func_801B5C8C, 100, NULL);
+    entity->animSet = arg0;
+    entity->unk02C = arg0->anims[entity->unk02A].unk000;
+    entity->unk02D = entity->animSet->anims[entity->unk02A].parts[entity->unk02B].half[0].unk0;
+    entity->pc = 0;
+    entity->unk05A = arg0->anims->unk010;
+    entity->unk058 = arg0->anims->unk011;
+    entity->unk02F = entity->unk05A - 1;
+    if (entity->unk02F < entity->unk058) {
+        entity->unk02F = entity->unk058;
+    }
+    if (!(arg0->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
+        func_800BB084(D_801B7148);
+    }
+    D_801E8A04 = D_801B7148;
+    D_801E9AAC = D_801E8A04;
+    D_801E8A04 += EFFECT_BANK_SIZE;
+    D_801E9AB4 = D_801E8A04;
+    D_801E9AB0 = D_801E8A04;
+    D_801E8A04 += EFFECT_BANK_SIZE;
+    D_801E9AB8 = D_801E8A04;
+    func_800B2A00(&D_801E9D04, D_801E9BA4, 88, 4);
+    func_800B2A00(&D_801E8D44, D_801E8C64, 72, 3);
+    func_800B2A00(&g_effectChildPool, D_801E9004, 676, 4);
+    func_800B2A00(&D_801EFFE4, D_801EF284, 1140, 3);
+    func_800B2A00(&D_801EBED4, D_801EA2B4, 144, 50);
+    func_800B2A00(&D_801EEFA4, D_801EBEE4, 156, 80);
+    func_800B2A00(&D_801E8FD4, D_801E8D54, 64, 10);
+    func_800B2A00(&D_801EF274, D_801EEFB4, 352, 2);
+    func_800B2A00(&D_801E8BF4, D_801E8B94, 48, 2);
+    return &D_801E9B94;
+}
 
 s32 func_801A028C(s16 arg0) {
     s32 changed = 0;
@@ -321,4 +363,20 @@ void effectMatrixRotX(MATRIX *m, s32 angle) {
     func_800B36B8(sizeof(EffectRotScratch));
 }
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088", effectMatrixRotY);
+void effectMatrixRotY(MATRIX *m, s32 angle) {
+    EffectRotScratch *rot = func_800B3698(sizeof(EffectRotScratch));
+
+    rot->sin = rsin(angle);
+    rot->cos = rsin((angle + 0x400) & 0xFFF);
+    rot->m.m[0][0] = rot->cos;
+    rot->m.m[0][1] = 0;
+    rot->m.m[0][2] = rot->sin;
+    rot->m.m[1][0] = 0;
+    rot->m.m[1][1] = ONE;
+    rot->m.m[1][2] = 0;
+    rot->m.m[2][0] = -rot->sin;
+    rot->m.m[2][1] = 0;
+    rot->m.m[2][2] = rot->cos;
+    gte_MulMatrix0(m, &rot->m, m);
+    func_800B36B8(sizeof(EffectRotScratch));
+}

@@ -12,8 +12,11 @@ void func_801B5680(EffectEntity *entity);
 typedef struct {
     /** 0x000 */ u8 *unk0[32];
     /** 0x080 */ u8 *unk80[32];
-    /** 0x100 */ s32 unk100;
-    /** 0x104 */ u8 pad104[0x164 - 0x104];
+    /** 0x100 */ u8 *unk100;
+    /** 0x104 */ u8 *unk104[4];
+    /** 0x114 */ u8 *unk114[4];
+    /** 0x124 */ u8 *unk124[8];
+    /** 0x144 */ u8 *unk144[8];
     /** 0x164 */ s16 unk164;
     /** 0x166 */ s16 unk166;
     /** 0x168 */ s16 unk168;
@@ -24,14 +27,24 @@ extern D_801E8B80_Struct *D_801E8B80;
 
 extern func_800B2A84_List D_801E9D04;
 
+extern func_800B2A84_List D_801E9B94;
+
+extern u8 D_801E9AC4[];
+
+extern u8 D_801E9BA4[];
+
 typedef struct {
     /** 0x00 */ u16 unk0;
-    /** 0x02 */ u8 pad2[0x8 - 0x2];
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u8 pad6[0x8 - 0x6];
     /** 0x08 */ s32 unk8;
     /** 0x0C */ u8 *unkC;
 } D_801E8B84_Struct;
 
 extern D_801E8B84_Struct *D_801E8B84;
+
+extern u8 D_801E8C64[];
 
 extern u8 D_801B7148[];
 
@@ -57,6 +70,20 @@ extern s16 D_801E05F4;
 extern s16 D_801E05F6;
 
 extern u8 *D_801E8A04;
+
+extern u8 D_801E9004[];
+
+extern u8 D_801EF284[];
+
+extern u8 D_801EA2B4[];
+
+extern u8 D_801EBEE4[];
+
+extern u8 D_801EEFB4[];
+
+extern u8 D_801E8B94[];
+
+extern u8 D_801E8D54[];
 
 void func_801B5688(EffectEntity *entity);
 
@@ -95,19 +122,49 @@ typedef struct {
     /** 0x12 */ u8 pad12[2];
 } D_801E05F0_unk0;
 
+typedef struct func_801B16E8_arg0 func_801B16E8_arg0;
+
 typedef struct {
     /** 0x00 */ D_801E05F0_unk0 unk0[4];
-    /** 0x50 */ u8 pad50[0x5E - 0x50];
-    /** 0x5E */ s16 unk5E;
-    /** 0x60 */ u8 pad60[0xD8 - 0x60];
+    /** 0x50 */ u16 *unk50;
+    /** 0x54 */ SVECTOR unk54;
+    /** 0x5C */ SVECTOR unk5C;
+    /** 0x64 */ SVECTOR unk64;
+    /** 0x6C */ SVECTOR unk6C;
+    /** 0x74 */ SVECTOR unk74;
+    /** 0x7C */ SVECTOR unk7C;
+    /** 0x84 */ u8 pad84[0xA4 - 0x84];
+    /** 0xA4 */ SVECTOR unkA4;
+    /** 0xAC */ func_801B16E8_arg0 *unkAC;
+    /** 0xB0 */ u8 padB0[0xB4 - 0xB0];
+    /** 0xB4 */ s16 unkB4;
+    /** 0xB6 */ s16 unkB6;
+    /** 0xB8 */ s16 unkB8;
+    /** 0xBA */ s16 unkBA;
+    /** 0xBC */ s16 unkBC;
+    /** 0xBE */ s16 unkBE;
+    /** 0xC0 */ s16 unkC0;
+    /** 0xC2 */ s16 unkC2;
+    /** 0xC4 */ s16 unkC4;
+    /** 0xC6 */ s16 unkC6;
+    /** 0xC8 */ s16 unkC8;
+    /** 0xCA */ s16 unkCA;
+    /** 0xCC */ s16 unkCC;
+    /** 0xCE */ s16 unkCE;
+    /** 0xD0 */ s16 unkD0;
+    /** 0xD2 */ s16 unkD2;
+    /** 0xD4 */ s16 unkD4;
+    /** 0xD6 */ s16 unkD6;
     /** 0xD8 */ s16 unkD8;
     /** 0xDA */ s16 unkDA;
-    /** 0xDC */ u8 padDC[0xDE - 0xDC];
+    /** 0xDC */ s16 unkDC;
     /** 0xDE */ s16 unkDE;
     /** 0xE0 */ s16 unkE0;
-    /** 0xE2 */ u8 padE2[0xE6 - 0xE2];
+    /** 0xE2 */ u16 unkE2;
+    /** 0xE4 */ u8 padE4[0xE6 - 0xE4];
     /** 0xE6 */ s16 unkE6;
-    /** 0xE8 */ u8 padE8[0xEC - 0xE8];
+    /** 0xE8 */ s16 unkE8;
+    /** 0xEA */ u8 padEA[0xEC - 0xEA];
 } D_801E05F0_Struct;
 
 extern D_801E05F0_Struct *D_801E05F0;

@@ -9,8 +9,49 @@
 #include "character.h"
 #include "effect.h"
 #include "effect/effect_096_ADB4.h"
+#include "effect/lib/entity.h"
+#include "effect/lib/tables.h"
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096", func_80190000);
+#define EFFECT_BANK_SIZE 0x1000
+
+func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
+    EffectEntity *entity;
+
+    // The match needs the vector cleared with two word stores, one through each symbol.
+    *(s32 *)D_801D15E8 = 0;
+    D_801D15EC = 0;
+    func_800B2A00(&D_801D2258, D_801D2188, 100, 2);
+    entity = effectSpawnTask(&D_801D2258, func_801A0498, 100, NULL);
+    entity->animSet = arg0;
+    entity->unk02C = arg0->anims[entity->unk02A].unk000;
+    entity->unk02D = entity->animSet->anims[entity->unk02A].parts[entity->unk02B].half[0].unk0;
+    entity->pc = 0;
+    entity->unk05A = arg0->anims->unk010;
+    entity->unk058 = arg0->anims->unk011;
+    entity->unk02F = entity->unk05A - 1;
+    if (entity->unk02F < entity->unk058) {
+        entity->unk02F = entity->unk058;
+    }
+    if (!(arg0->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
+        func_800BB084(D_801A0D64);
+    }
+    D_801D15F8 = D_801A0D64;
+    D_801D2170 = D_801D15F8;
+    D_801D15F8 = D_801A0D64 + EFFECT_BANK_SIZE;
+    D_801D2178 = D_801D15F8;
+    D_801D2174 = D_801D15F8;
+    D_801D15F8 = D_801A0D64 + 2 * EFFECT_BANK_SIZE;
+    D_801D217C = D_801D15F8;
+    func_800B2A00(&D_801D23C8, D_801D2268, 88, 4);
+    func_800B2A00(&D_801D1938, D_801D1858, 72, 3);
+    func_800B2A00(&g_effectChildPool, D_801D1968, 676, 3);
+    func_800B2A00(&D_801D5648, D_801D4C08, 1308, 2);
+    func_800B2A00(&D_801D49B8, D_801D33D8, 112, 50);
+    func_800B2A00(&D_801D4AA8, D_801D49C8, 112, 2);
+    func_800B2A00(&D_801D4BF8, D_801D4AB8, 320, 1);
+    func_800B2A00(&D_801D17E8, D_801D1788, 48, 2);
+    return &D_801D2258;
+}
 
 s32 func_8019026C(s16 arg0) {
     s32 changed = 0;
