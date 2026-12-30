@@ -582,7 +582,7 @@ src/battle/bc_object17.c |             PutDispEnv(func_800CF3FC());\n |         
 src/effect/effect_069_3A4C.c |     if (PSX_NULLABLE(entry)->unk0.pad == 0) { |     if (entry != NULL && entry->unk0.pad == 0) { | 1
 
 # Battles in widescreen (port/runtime/wide.c): the battle begins one of its two pictures.
-src/battle/bc_object14.c |         ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);\n |         port_wide_begin(D_800FA508[D_800E3F78 ^ 1].clip.x, D_800FA508[D_800E3F78 ^ 1].clip.y, &D_800F02C8);\n        ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);\n | 1
+src/battle/bc_object14.c |         ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);\n |         port_smooth_waited();\n        port_wide_begin(D_800FA508[D_800E3F78 ^ 1].clip.x, D_800FA508[D_800E3F78 ^ 1].clip.y, &D_800F02C8);\n        ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);\n | 1
 
 # Effect 68's copy of a function of Scan (40) calls an address of Scan's overlay, which here is its own next
 # instruction. So it returns what $v0 holds: the start of the battle's data plus the member's offset.

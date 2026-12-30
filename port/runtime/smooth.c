@@ -101,6 +101,8 @@ static int due;   /* the last picture's list is there, and what is between hasn'
 static int ready; /* it has */
 static unsigned int flipped, shown, period = 4; /* shown: when the game's picture first went to the screen after that */
 static int is_shown;
+static int at_once; /* the game's picture went to the screen as soon as it was its turn */
+static int later;   /* the picture between is drawn, and shows by itself */
 static uint32_t projection[3]; /* the GTE's before a model is drawn again: its middle and how far away the screen is */
 static int rest; /* so many pictures go without: the game was behind */
 #define REST 8
@@ -110,10 +112,11 @@ static int calm = 2 * REST; /* so many pictures ago it was behind before that: o
 static struct {
     uint32_t words[1024];
     int used;
+    int seen;  /* there is something to see among it, and not only settings */
     int timed; /* it is a move that is timed, or the pause */
 } over;
 static struct Told {
-    unsigned int pictures, between, cuts, refused, late, models, again;
+    unsigned int pictures, between, cuts, refused, late, slow, models, again; /* slow: it came, but after its time */
     unsigned int worst, us; /* what the second drawing took in one picture at most, and in all of them */
 } told;
 static const struct Told nothing;
@@ -1040,8 +1043,11 @@ static int draw_all(void) {
     return 1;
 }
 
+static void draw_for_later(void);
+
 void port_smooth_picture(const void *table, const short *corner, const short *offset, const void *view) {
     Picture *swap = last;
+    uint32_t began;
     due = ready = 0;
     port_smooth_catches = 0;
     if (!port_smooth_on || !port_battle_below()) {
@@ -1066,13 +1072,16 @@ void port_smooth_picture(const void *table, const short *corner, const short *of
     last = now;
     now = swap;
     camera = view;
+    began = Psyz_OsNowUs();
+    draw_for_later();
+    took += Psyz_OsNowUs() - began;
     begin_picture(camera);
     told.us += took;
     told.worst = took > told.worst ? took : told.worst;
     took = 0;
     if (told.pictures == TOLD_EVERY) {
-        port_log("smooth: on, %u pictures, %u between, %u cuts, %u refused, %u late, %u of %u models, %u.%u ms each, worst %u.%u\n",
-                 told.pictures, told.between, told.cuts, told.refused, told.late, told.again, told.models,
+        port_log("smooth: on, %u pictures, %u between, %u cuts, %u refused, %u late, %u slow, %u of %u models, %u.%u ms each, worst %u.%u\n",
+                 told.pictures, told.between, told.cuts, told.refused, told.late, told.slow, told.again, told.models,
                  told.us / told.pictures / 1000, told.us / told.pictures / 100 % 10, told.worst / 1000, told.worst / 100 % 10);
         told = nothing;
     }
@@ -1081,7 +1090,7 @@ void port_smooth_picture(const void *table, const short *corner, const short *of
 void port_smooth_over(const void *table, int x, int y) {
     const uint32_t *packet = table;
     int i, steps;
-    over.used = 0;
+    over.used = over.seen = 0;
     if (!last->there) {
         return;
     }
@@ -1097,6 +1106,7 @@ void port_smooth_over(const void *table, int x, int y) {
                 to[i] = packet[i] - (packet[i] >> 24 == 0xE3 || packet[i] >> 24 == 0xE4 ? (uint32_t)(y << 10 | x) : 0);
             }
             over.used += count + 1;
+            over.seen |= code < 0x80;
         }
         if ((packet[0] & END) == END) {
             break;
@@ -1110,6 +1120,11 @@ void port_smooth_timed(int on) {
 }
 
 void port_smooth_flipped(int vblanks) {
+    if (later) {
+        const int after = plat_forget_later();
+        told.late += after < 0;
+        told.slow += after > 0;
+    }
     told.late += due != 0;
     /* A scripted run is always behind on the console: there the vblanks that pass while the game works don't count. */
     if (!port_script_repeats() && (unsigned int)VSync(-1) - flipped > period + 1) {
@@ -1118,7 +1133,38 @@ void port_smooth_flipped(int vblanks) {
     }
     flipped = (unsigned int)VSync(-1);
     period = (unsigned int)vblanks;
-    due = ready = is_shown = 0;
+    due = ready = is_shown = at_once = later = 0;
+}
+
+/* The picture between, into its layer. */
+static int draw_between(void) {
+    int drawn = 0;
+    due = 0;
+    if (plat_layer_begin(PORT_LAYER_BETWEEN, NULL, NULL) == 0) {
+        drawn = draw_all();
+        flush_run();
+        plat_layer_end();
+        told.refused += !drawn;
+        look_for_fade = drawn ? look_for_fade : LOOKS;
+        told.between += drawn;
+    }
+    return drawn;
+}
+
+void port_smooth_waited(void) {
+    if (plat_present_now() == 0) {
+        at_once = is_shown = 1;
+        shown = (unsigned int)VSync(-1) - flipped;
+    }
+}
+
+/* What the game does for its next picture can take longer than the last one is there alone. So the one between is drawn first, and
+ * the console shows it when it is time. A hand at a target moves at each vblank, and there is little to do then: with one, the picture
+ * between is drawn as late as possible. */
+static void draw_for_later(void) {
+    if (due && at_once && period >= 4 && !over.seen && !over.timed) {
+        later = draw_between() && plat_present_later(PORT_LAYER_BETWEEN, flipped + shown + period / 2 + 1) == 0;
+    }
 }
 
 int port_smooth_shows(void) {
@@ -1133,21 +1179,17 @@ void port_smooth_vsync(void) {
         shown = since;
     }
     if (over.timed || !port_battle_below() || since > period + 4) {
+        if (later) {
+            later = 0;
+            plat_forget_later();
+        }
         due = ready = 0; /* the move that is timed has the PS1's 60 pictures a second only over the game's own picture */
     }
     /* The game has worked on the next picture before this one gets to the screen. So half of the time is counted from there, but
      * the picture between has to be there before the next flip. */
     if (due && period >= 4 && since < period && (since - shown >= period / 2 || since == period - 1)) {
         const uint32_t began = Psyz_OsNowUs();
-        due = 0;
-        if (plat_layer_begin(PORT_LAYER_BETWEEN, NULL, NULL) == 0) {
-            ready = draw_all();
-            flush_run();
-            plat_layer_end();
-            told.refused += !ready;
-            look_for_fade = ready ? look_for_fade : LOOKS;
-            told.between += ready;
-        }
+        ready = draw_between();
         took += Psyz_OsNowUs() - began;
     }
 }

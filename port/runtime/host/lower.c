@@ -76,6 +76,20 @@ void plat_layer_end(void) {
     PutDrawEnv(&before);
 }
 
+int plat_present_now(void) {
+    return -1;
+}
+
+int plat_present_later(int layer, unsigned int vblank) {
+    (void)layer;
+    (void)vblank;
+    return -1;
+}
+
+int plat_forget_later(void) {
+    return -1;
+}
+
 int plat_between_x(void) {
     return screen(PORT_LAYER_BETWEEN).x;
 }

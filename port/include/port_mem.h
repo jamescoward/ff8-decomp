@@ -228,7 +228,9 @@ int port_model_step(void);
  * in the video memory, its drawing offset, and the camera of the next one, and func_800D0608 port_smooth_flipped when it shows a picture, for so
  * many vblanks. port_smooth_over gets the list that the battle draws over its picture at each vblank, and port_smooth_timed whether that has a
  * move that is timed, or the pause. port_smooth_vsync draws the picture between when its time has come, into the fourth layer, and
- * port_smooth_shows says whether that belongs on the screen now. */
+ * port_smooth_shows says whether that belongs on the screen now. func_800C675C calls port_smooth_waited once the last picture is
+ * shown, before it works on the next: on the 3DS that is when it gets to the screen, and the picture between is then drawn as soon
+ * as it can be and shows by itself at its time. */
 typedef struct {
     const void *skeleton, *parts;
     void *joints; /* a MATRIX every stride bytes */
@@ -255,6 +257,7 @@ void port_smooth_picture(const void *table, const short *corner, const short *of
 void port_smooth_flipped(int vblanks);
 void port_smooth_over(const void *table, int x, int y);
 void port_smooth_timed(int on);
+void port_smooth_waited(void);
 void port_smooth_vsync(void);
 int port_smooth_shows(void);
 
