@@ -11,6 +11,7 @@
  * (https://github.com/maurizi/ff9-3ds, commit c7566b9), GPL-3.0-or-later.
  */
 #include <libgpu.h>
+#include <psyz/gte.h>
 #include <psyz/video.h>
 
 #include "runtime.h"
@@ -30,6 +31,19 @@ int port_wide_on, port_wide_beside, port_wide_above;
 #define SHADED 0x10
 
 static int wide_now, wide_before; /* the picture that is drawn, and the one before it */
+
+#define OTHER 2 /* the third wide frame: where an effect draws the scene, to put it on the screen as a texture */
+static struct {
+    int there, x, y, used; /* in which picture last */
+} other;
+#define FIGHTERS 7
+static const MATRIX *camera; /* the game's */
+static int pictures = 2;
+static struct {
+    int seen;  /* in which picture their shadow was drawn last */
+    int since; /* they have been beside the old picture since that one, or 0 */
+    int beside, x, y, first_x, first_y;
+} fighter[FIGHTERS];
 
 /* An upright rectangle, or a quad. The corners are in the order of a POLY_FT4, and count from the PS1's picture. */
 typedef struct {
@@ -133,58 +147,108 @@ static void shaded_wash(const PsyzWideDraw *draw, const Quad *q, int semi) {
     }
 }
 
-/* The battle's picture that a place in the video memory is in, or -1. */
+/* The battle's picture, or an effect's, that a place in the video memory is in, or -1. */
 static int picture_at(int x, int y) {
+    if (other.there && x >= other.x && x < other.x + W && y >= other.y && y < other.y + H) {
+        return OTHER;
+    }
     return y < 0 || y >= H || x < 0 || x >= 2 * W ? -1 : x / W;
 }
 
-/* A part of the last picture, or of this one, that is drawn again up to the old edge: beside it goes what the larger picture has there, at the
- * same scale. */
-static void copy(const Quad *q, int semi, unsigned int tpage) {
+/* PSY-Z calls this for a drawing area that is in neither of the battle's pictures. Some effects draw the whole scene there. */
+static void wide_area(int x0, int y0, int x1, int y1) {
+    if (wide_now && x1 - x0 + 1 == W && y1 - y0 + 1 >= H && (y0 >= 256 || x0 >= 2 * W) &&
+        Psyz_WideSetFrame(OTHER, x0, y0, W, H) == 0) {
+        if (!other.there || other.x != x0 || other.y != y0) {
+            port_log("wide: the scene is drawn at %d, %d\n", x0, y0);
+        }
+        other.there = 1;
+        other.x = x0;
+        other.y = y0;
+        other.used = pictures;
+    }
+}
+
+typedef struct {
+    float x, y, u, v;
+} Spot;
+
+/* The spot on the line through two others where x (or y) is what it says. The texture goes on at the same scale, but not past
+ * what the larger picture has. */
+static Spot go_on(const Spot *edge, const Spot *in, float to, int down) {
+    Spot out = *edge;
+    const float d = down ? in->y - edge->y : in->x - edge->x;
+    const float f = d != 0 ? ((down ? edge->y : edge->x) - to) / d : 0;
+    if (down) {
+        out.y = to;
+        out.v += (edge->v - in->v) * f;
+        out.v = out.v < TOP ? TOP : out.v > BOTTOM ? BOTTOM : out.v;
+    } else {
+        out.x = to;
+        out.u += (edge->u - in->u) * f;
+        out.u = out.u < LEFT ? LEFT : out.u > RIGHT ? RIGHT : out.u;
+    }
+    return out;
+}
+
+/* A part of the last picture, of this one or of one that an effect draws elsewhere, as a texture. It comes from the larger picture, and what
+ * ends at the old edge goes on past it, also in a grid that is waved or zoomed. Returns 0 when it has to come from the video memory. */
+static int copy(const PsyzWideDraw *draw, const Quad *q, int semi, int plain, unsigned int tpage) {
+    static const int cells[9] = {5, 0, 1, 2, 4, 6, 8, 9, 10}; /* the quad itself, and what is around it */
     const int page_x = (int)(tpage & 15) * 64, page_y = (int)(tpage & 0x10) * 16;
-    int x[2], y[2], at[4], xs[4], ys[4], i, j, k, n = 0, from;
-    float du, dv;
-    PsyzWideVertex v[8 * 4];
-    if (!upright(q, x, y, at) || q->u[at[0]] != q->u[at[2]] || q->u[at[1]] != q->u[at[3]] || q->v[at[0]] != q->v[at[1]] ||
-        q->v[at[2]] != q->v[at[3]]) {
-        return;
-    }
-    from = picture_at(page_x + (q->u[at[0]] + q->u[at[1]]) / 2, page_y + (q->v[at[0]] + q->v[at[2]]) / 2);
+    const int from = picture_at(page_x + (q->u[0] + q->u[3]) / 2, page_y + (q->v[0] + q->v[3]) / 2);
+    /* the corners by where they are: left and right, top and bottom */
+    const int flip_x = q->x[0] + q->x[2] > q->x[1] + q->x[3], flip_y = q->y[0] + q->y[1] > q->y[2] + q->y[3];
+    const int turn = flip_x | flip_y << 1;
+    const int from_x = from == OTHER ? other.x : from * W, from_y = from == OTHER ? other.y : 0;
+    PsyzWideVertex v[9 * 4];
+    Spot spots[16];
+    int i, k, n = 0, left, right, top, bottom, whole = 1;
     if (from < 0) {
-        return;
+        return 0;
     }
-    xs[0] = over_start(x[0], x[1]) && x[0] > LEFT ? LEFT : x[0];
-    xs[1] = x[0];
-    xs[2] = x[1];
-    xs[3] = over_end(x[0], x[1], W) && x[1] < RIGHT ? RIGHT : x[1];
-    ys[0] = over_start(y[0], y[1]) && y[0] > TOP ? TOP : y[0];
-    ys[1] = y[0];
-    ys[2] = y[1];
-    ys[3] = over_end(y[0], y[1], H) && y[1] < BOTTOM ? BOTTOM : y[1];
-    du = (float)(q->u[at[1]] - q->u[at[0]]) / (float)(x[1] - x[0]);
-    dv = (float)(q->v[at[2]] - q->v[at[0]]) / (float)(y[1] - y[0]);
-    for (j = 0; j < 3; j++) {
-        for (i = 0; i < 3; i++) {
-            if ((i == 1 && j == 1) || xs[i] == xs[i + 1] || ys[j] == ys[j + 1]) {
-                continue;
-            }
-            for (k = 0; k < 4; k++) {
-                const int cx = i + (k & 1), cy = j + (k >> 1);
-                const uint32_t color = q->color[at[(cy >= 2) * 2 + (cx >= 2)]];
-                v[n].x = (float)xs[cx];
-                v[n].y = (float)ys[cy];
-                v[n].u = (float)(page_x - from * W + q->u[at[0]]) + (float)(xs[cx] - x[0]) * du;
-                v[n].v = (float)(page_y + q->v[at[0]]) + (float)(ys[cy] - y[0]) * dv;
-                v[n].r = (unsigned char)color;
-                v[n].g = (unsigned char)(color >> 8);
-                v[n].b = (unsigned char)(color >> 16);
-                n++;
-            }
+    for (i = 0; i < 4; i++) {
+        Spot *at = &spots[5 + ((i ^ turn) & 1) + ((i ^ turn) >> 1) * 4];
+        at->x = (float)q->x[i];
+        at->y = (float)q->y[i];
+        at->u = (float)(page_x - from_x + q->u[i]);
+        at->v = (float)(page_y - from_y + q->v[i]);
+        whole &= at->u >= LEFT && at->u <= RIGHT && at->v >= TOP && at->v <= BOTTOM;
+    }
+#define BOTH(a, b, m, than, to) (spots[a].m than(to) && spots[b].m than(to))
+    left = BOTH(5, 9, x, <=, 0) && !BOTH(5, 9, x, <=, LEFT) && BOTH(6, 10, x, >, 0);
+    right = BOTH(6, 10, x, >=, W) && !BOTH(6, 10, x, >=, RIGHT) && BOTH(5, 9, x, <, W);
+    top = BOTH(5, 6, y, <=, 0) && !BOTH(5, 6, y, <=, TOP) && BOTH(9, 10, y, >, 0);
+    bottom = BOTH(9, 10, y, >=, H) && !BOTH(9, 10, y, >=, BOTTOM) && BOTH(5, 6, y, <, H);
+#undef BOTH
+    for (i = 4; i < 12; i += 4) {
+        spots[i] = go_on(&spots[i + 1], &spots[i + 2], LEFT, 0);
+        spots[i + 3] = go_on(&spots[i + 2], &spots[i + 1], RIGHT, 0);
+    }
+    for (i = 0; i < 4; i++) {
+        spots[i] = go_on(&spots[4 + i], &spots[8 + i], TOP, 1);
+        spots[12 + i] = go_on(&spots[8 + i], &spots[4 + i], BOTTOM, 1);
+    }
+    for (i = whole ? 0 : 1; i < 9; i++) {
+        const int at = cells[i], column = at & 3, row = at >> 2;
+        if ((column == 0 && !left) || (column == 2 && !right) || (row == 0 && !top) || (row == 2 && !bottom)) {
+            continue;
+        }
+        for (k = 0; k < 4; k++, n++) {
+            /* The quad itself keeps the order of its corners, and with that where the PS1 cuts it in two. */
+            const int c = i ? k : k ^ turn, x = column + (c & 1), y = row + (c >> 1);
+            const uint32_t color = q->color[((x >= 2) | (y >= 2) << 1) ^ turn];
+            v[n].x = spots[y * 4 + x].x;
+            v[n].y = spots[y * 4 + x].y;
+            v[n].u = spots[y * 4 + x].u;
+            v[n].v = spots[y * 4 + x].v;
+            v[n].r = (unsigned char)color;
+            v[n].g = (unsigned char)(color >> 8);
+            v[n].b = (unsigned char)(color >> 16);
         }
     }
-    if (n) {
-        Psyz_WideQuads(from, v, n / 4, semi ? PSYZ_WIDE_BLEND | (int)(tpage >> 5 & 3) : 0);
-    }
+    return n && Psyz_WideQuads(from, v, n / 4, (semi ? PSYZ_WIDE_BLEND | (int)(tpage >> 5 & 3) : 0) |
+                                                   (!plain && draw->tpage & 0x200 ? PSYZ_WIDE_DITHER : 0)) == 0 && whole;
 }
 
 /* PSY-Z calls this before it draws a primitive to the larger picture. */
@@ -195,6 +259,9 @@ static int wide_prim(const u_long *words, int len, const PsyzWideDraw *draw) {
     unsigned int tpage = draw->tpage;
     Quad q;
     int i, at = 1;
+    if (draw->index == OTHER) {
+        other.used = pictures;
+    }
     if (code >> 5 == 3) {
         int x = signed_11((uint32_t)words[1]) + off_x, y = signed_11((uint32_t)words[1] >> 16) + off_y, w, h;
         const int size = code >> 3 & 3;
@@ -216,8 +283,7 @@ static int wide_prim(const u_long *words, int len, const PsyzWideDraw *draw) {
             q.v[i] = (int)(words[2] >> 8 & 0xFF) + (i & 2 ? h : 0);
             q.color[i] = code & 1 ? 0x808080 : (uint32_t)words[0];
         }
-        copy(&q, semi, tpage);
-        return 0;
+        return copy(draw, &q, semi, 1, tpage); /* sprites aren't dithered */
     }
     if ((code & (0xE0 | FOURTH)) != (0x20 | FOURTH) || len < 1 + 4 * (1 + textured) + (code & SHADED ? 3 : 0)) {
         return 0;
@@ -238,8 +304,9 @@ static int wide_prim(const u_long *words, int len, const PsyzWideDraw *draw) {
         }
     }
     if (textured) {
-        copy(&q, semi, tpage);
-    } else if (code & SHADED) {
+        return copy(draw, &q, semi, code & 1, tpage);
+    }
+    if (code & SHADED) {
         shaded_wash(draw, &q, semi);
     } else {
         int x[2], y[2], corner[4];
@@ -252,13 +319,62 @@ int port_wide_between(void) {
     return wide_now && wide_before;
 }
 
+/* Who stands where only the wide picture shows them: such a place was off the screen for whoever made the scene. The log says it for
+ * port/tools/wide_check.py, once for each time. */
+static void tell_beside(void) {
+    int i;
+    for (i = 0; i < FIGHTERS; i++) {
+        const int gone = pictures - fighter[i].seen;
+        if (fighter[i].since && (gone > 1 || !fighter[i].beside)) {
+            port_log("wide: fighter %d was beside the old picture for %d pictures, at %d, %d at first and %d, %d at last\n", i,
+                     fighter[i].seen - fighter[i].since + (gone > 1), fighter[i].first_x, fighter[i].first_y, fighter[i].x, fighter[i].y);
+            fighter[i].since = 0;
+        }
+        if (gone <= 1 && fighter[i].beside && !fighter[i].since) {
+            fighter[i].since = pictures;
+            fighter[i].first_x = fighter[i].x;
+            fighter[i].first_y = fighter[i].y;
+        }
+    }
+    pictures++;
+}
+
+void port_wide_fighter(int i, const int *at) {
+    float v[3];
+    int j;
+    if (!port_wide_on || !camera || i < 0 || i >= FIGHTERS) {
+        return;
+    }
+    for (j = 0; j < 3; j++) {
+        v[j] = (float)(camera->m[j][0] * at[0] + camera->m[j][1] * at[1] + camera->m[j][2] * at[2]) / 4096 + (float)camera->t[j];
+    }
+    fighter[i].seen = pictures;
+    fighter[i].beside = 0;
+    if (v[2] > 1) {
+        const float h = (float)(Psyz_GteCtrlRead(26) & 0xFFFF);
+        fighter[i].x = (int)(v[0] * h / v[2]) + ((int)Psyz_GteCtrlRead(24) >> 16);
+        fighter[i].y = (int)(v[1] * h / v[2]) + ((int)Psyz_GteCtrlRead(25) >> 16);
+        fighter[i].beside = fighter[i].x >= LEFT && fighter[i].x < RIGHT && (fighter[i].x < 0 || fighter[i].x >= W) && fighter[i].y >= 0 &&
+                            fighter[i].y < H + 40; /* the feet can be below the picture */
+    }
+}
+
 /* The battle begins one of its two pictures. */
-void port_wide_begin(int x, int y) {
+void port_wide_begin(int x, int y, const void *view) {
     const int want = port_wide_on && port_battle_below();
     Psyz_WideSetHook(wide_prim);
+    Psyz_WideSetAreaHook(wide_area);
+    if (other.there && (!want || pictures - other.used > 1)) {
+        other.there = 0;
+        Psyz_WideSetFrame(OTHER, 0, 0, 0, 0);
+    }
     if (Psyz_WideSetFrame(x / W, x, y, want ? W : 0, H) != 0 && want) {
         port_log("wide: it can't be drawn\n");
         port_wide_on = 0;
+    }
+    camera = view;
+    if (want) {
+        tell_beside();
     }
     port_wide_beside = port_wide_on && want ? -LEFT : 0;
     port_wide_above = port_wide_on && want ? -TOP : 0;

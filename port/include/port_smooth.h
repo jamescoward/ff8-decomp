@@ -47,6 +47,7 @@ s32 func_800BC060(BattleEffectSlot *slot, u32 *ot, s32 mode, s32 packets) {
     const s32 catches = port_smooth_shadow_begin();
     const s32 end = port_shadow_draw(slot, ot, mode, packets);
     port_smooth_shadow(slot - D_800EF2D0, slot->mtx.t, (void *)packets, (void *)end, catches);
+    port_wide_fighter(slot - D_800EF2D0, slot->mtx.t);
     return end;
 }
 

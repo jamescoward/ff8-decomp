@@ -92,6 +92,7 @@ def main():
     ap.add_argument("--seconds", type=int, default=300)
     ap.add_argument("--extras", default="wide")
     ap.add_argument("--program", default=os.path.join(ROOT, "build/port/host/ff8"))
+    ap.add_argument("--psxrel", default=os.path.join(ROOT, "build/port/psxrel.bin"))
     ap.add_argument("--out", default="build/port/wide")
     ap.add_argument("fixture", nargs="*")
     args = ap.parse_args()
@@ -105,7 +106,7 @@ def main():
     def program(fixture, log, extra, ended=None):
         """Runs the program until it ends, or until its log has what ended matches, and returns the log."""
         command = [os.path.abspath(args.program), "--disc", os.path.abspath(args.disc), "--psxrel",
-                   os.path.join(ROOT, "build/port/psxrel.bin"), "--software", "--no-wait", "--lower", "--extras", args.extras,
+                   os.path.abspath(args.psxrel), "--software", "--no-wait", "--lower", "--extras", args.extras,
                    "--scenario", fixture] + extra
         until = time.monotonic() + args.seconds
         with open(log, "w") as f:
