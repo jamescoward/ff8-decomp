@@ -1346,7 +1346,18 @@ void func_8019E930(void) {
 
 INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019E938);
 
-INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019EA00);
+void func_8019EA00(EffectEntity *entity) {
+    entity->unk04C = &D_801A0998;
+    entity->unk052 = 0x13;
+    entity->flags |= EFFECT_FLAG_DONE;
+    entity->pos = D_801A053C->unk0;
+    entity->pos.vx = entity->pos.vx; // The original loads this field here and never uses it.
+    entity->pos.vy -= 0x300;
+    entity->unk054 = -0x100;
+    entity->unk06C = 4;
+    entity->pos.vz -= 0x280;
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019EA84);
 

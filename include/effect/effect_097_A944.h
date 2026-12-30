@@ -23,6 +23,8 @@ void func_8019FB74(EffectEntity *entity);
 
 void func_8019E704(EffectEntity *entity);
 
+void func_8019EA00(EffectEntity *entity);
+
 extern func_800B2A84_List D_801CAB4C;
 
 typedef struct {
@@ -33,6 +35,8 @@ typedef struct {
 } D_801C9EFC_Struct;
 
 extern D_801C9EFC_Struct *D_801C9EFC;
+
+extern BattleSpriteAnim D_801A0998;
 
 extern u8 D_801A0D00[];
 
