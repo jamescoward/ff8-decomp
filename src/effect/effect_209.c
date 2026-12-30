@@ -44,9 +44,9 @@ typedef struct {
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
-} D_801A70C4_entry;
+} D_801AD8BC_entry;
 
-extern D_801A70C4_entry D_801AD8BC[4];
+extern D_801AD8BC_entry D_801AD8BC[4];
 
 extern u16 D_801AD8DC[2];
 
@@ -316,7 +316,7 @@ typedef struct {
     /** 0x26 */ u16 unk26;
     /** 0x28 */ EffectPrimUV unk28;
     /** 0x2C */ u32 unk2C;
-} func_801A49D0_packet;
+} func_801A0AFC_packet;
 
 typedef struct {
     /** 0x00 */ u32 tag;
@@ -334,7 +334,7 @@ typedef struct {
     /** 0x26 */ u16 unk26;
     /** 0x28 */ EffectPrimUV unk28;
     /** 0x2C */ u32 unk2C;
-} func_801A4FD0_packet;
+} func_801A15CC_packet;
 
 typedef struct {
     /** 0x00 */ u32 tag;
@@ -356,7 +356,7 @@ typedef struct {
     /** 0x32 */ u16 unk32;
     /** 0x34 */ EffectPrimUV unk34;
     /** 0x38 */ u32 unk38;
-} func_801A5518_packet;
+} func_801A19A8_packet;
 
 #define D_801AE74C_ROW_COUNT 28
 #define D_801AE74C_COLUMN_COUNT 41
@@ -754,7 +754,7 @@ func_801A36C4_prim *func_801A0760(func_801A1E10_arg0 *arg0, u32 *arg1, s32 arg2,
 
 static func_801A36C4_prim *func_801A0AFC(func_801A1E10_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3) {
     EffectEmitTexQuad *quad;
-    func_801A49D0_packet *prim;
+    func_801A0AFC_packet *prim;
     s32 *cursor;
     s32 *verts;
     u32 colour;
@@ -765,7 +765,7 @@ static func_801A36C4_prim *func_801A0AFC(func_801A1E10_arg0 *arg0, u32 *arg1, s3
 
     cursor = arg0->unk0.unk20;
     verts = arg0->unk0.unk04;
-    prim = (func_801A49D0_packet *)arg3;
+    prim = (func_801A0AFC_packet *)arg3;
     count = cursor[0];
     arg0->unk0.unk20 = cursor + 1;
 
@@ -1032,7 +1032,7 @@ func_801A36C4_prim *func_801A1224(func_801A1E10_arg0 *arg0, u32 *arg1, s32 arg2,
 
 static func_801A36C4_prim *func_801A15CC(func_801A1E10_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3) {
     EffectEmitGouraudTexTri *tri;
-    func_801A4FD0_packet *prim;
+    func_801A15CC_packet *prim;
     s32 *cursor;
     s32 *verts;
     u32 colour;
@@ -1042,7 +1042,7 @@ static func_801A36C4_prim *func_801A15CC(func_801A1E10_arg0 *arg0, u32 *arg1, s3
 
     cursor = arg0->unk0.unk20;
     verts = arg0->unk0.unk04;
-    prim = (func_801A4FD0_packet *)arg3;
+    prim = (func_801A15CC_packet *)arg3;
     count = cursor[0];
     arg0->unk0.unk20 = cursor + 1;
 
@@ -1127,7 +1127,7 @@ static func_801A36C4_prim *func_801A15CC(func_801A1E10_arg0 *arg0, u32 *arg1, s3
 
 static func_801A36C4_prim *func_801A19A8(func_801A1E10_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3) {
     EffectEmitGouraudTexQuad *quad;
-    func_801A5518_packet *prim;
+    func_801A19A8_packet *prim;
     s32 *cursor;
     s32 *verts;
     u32 colour;
@@ -1138,7 +1138,7 @@ static func_801A36C4_prim *func_801A19A8(func_801A1E10_arg0 *arg0, u32 *arg1, s3
 
     cursor = arg0->unk0.unk20;
     verts = arg0->unk0.unk04;
-    prim = (func_801A5518_packet *)arg3;
+    prim = (func_801A19A8_packet *)arg3;
     count = cursor[0];
     arg0->unk0.unk20 = cursor + 1;
 

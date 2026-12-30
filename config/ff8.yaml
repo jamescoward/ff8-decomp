@@ -5073,7 +5073,7 @@ binaries:
     - [0xE4DC, .rodata, effect_042_script]
     - [0xE4E8, .rodata, effect_042_warp]
     - [0xE560, .rodata, effect_042]
-    - [0xE57C, bin, effect_042_E57C]
+    - [0xE5A8, bin, effect_042_E5A8]
   - [0x3C5A0]
 - name: effect_043
   sha1: d0bc38383514f26db82d199e58142355bdd21067
