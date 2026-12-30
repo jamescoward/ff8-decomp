@@ -1019,12 +1019,24 @@ the ones the story needs in the summary.
    save in the great hall (field 685). `edea.route` gets the last key, meets Seifer and Edea in the master's room and beats them in the
    hall below. It ends with the save for disc 3 (story 900).
 
-   So there is a route for the whole of disc 2. The routes from `balamb.route` on were played with a party from a fixture (`kit=4`,
-   `level=30`: all Guardian Forces and magic), which kept its saves from one route to the next. The party that has come all the
-   way from the new game is at level 12 to 14 with three Guardian Forces. It has played as far as the morning after the concert, where
-   `concert.route` ends (story 743). In Balamb it beats Raijin after some tries, and then loses to Raijin and Fujin together.
+   Disc 3 has nine routes, and ends with the save for disc 4. `orphanage.route` starts in the infirmary (story 900) and goes to
+   Edea's house on the cape. `whiteseed.route` steers the Garden through the strait to the White SeeDs' ship, then carries Rinoa
+   over the railway to Esthar's edge. `saltlake.route` crosses the lake, has Laguna's dream of Esthar and the hired car, and
+   ends at the Lunar Gate. `lunargate.route` sends Squall and Rinoa into space, `contactpoint.route` gets Zell's party aboard the
+   Lunatic Pandora, and `lunarbase.route` has the Lunar Base and Rinoa lost in space. There is no place to save between those
+   two, so they are played one after the other. `ragnarok.route` clears the ship of its Propagators and brings it home,
+   `memorial.route` gets Rinoa out of the Sorceress Memorial, and `pandora.route` boards the Lunatic Pandora with the Ragnarok and
+   beats Raijin, Fujin and Seifer. On disc 4, `adel.route` beats Adel and saves in the time compression, and `castle.route` has
+   the sorceresses, the way up to Ultimecia's castle, the guardian on the stairs, the clock tower and the first of Ultimecia's fights.
 
-   **Next**: make that party stronger, play `balamb.route` to `edea.route` with it, and then disc 3 from room 245, with discs 2 and 3.
+   The story has been played to the last picture of the ending without a crash. For that the party was made strong (`strong`), the
+   fights on the way were switched off from Esthar on, and in the last fight the party's HP was filled up from outside. With `strong` alone,
+   all of disc 3 plays, and Adel, the sorceresses and Ultimecia's first body fall, but then the party runs out of potions. A party that
+   came from the new game, with nothing added, has finished every route up to `whiteseed.route`, and `saltlake.route` when the fights there went
+   well. It has levels 13 to 15 and three Guardian Forces.
+
+   **Next**: levels for that party, from fights with `battles plan` on the way, and more of the castle's guardians, who
+   each release a seal. The one in the cellar answers every blow with lightning, so somebody has to absorb that.
    The routes of disc 1 leave out what players take along: Siren (drawn from Elvoret), Carbuncle (from the Iguions), Diablos (the Magical
    Lamp, which the party still carries), the Brothers, and magic to junction. The shop in Balamb's station sells Phoenix Downs, but
    nobody has tried it yet while the soldiers hold the town.

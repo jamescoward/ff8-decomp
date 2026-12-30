@@ -46,6 +46,9 @@ through 600
 story 2300
 wait 200
 through 1500
+# The meeting ends in the room it began in, a little later.
+wait 900
+through 1500
 exit 530
 wait 100
 through 600

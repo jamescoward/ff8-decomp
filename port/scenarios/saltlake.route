@@ -13,6 +13,19 @@ talk 300 script-menu
 crew 0 1 3
 wait 100
 through 900
+# The story has taken the Guardian Forces and the commands of the two who come along.
+tap circle
+mode menu
+wait 150
+equip 0 0
+back
+wait 60
+tap circle
+mode menu
+wait 150
+equip 2 1
+back
+wait 60
 exit 512
 wait 100
 through 600
@@ -29,7 +42,6 @@ exit 514
 wait 60
 through 300
 heal
-battles plan
 cross 0
 talk 300 battle
 boss
