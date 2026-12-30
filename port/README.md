@@ -843,8 +843,11 @@ memory are the same with and without this. It is an extra with a switch, which E
 - **What isn't blended:** the picture before a cut of the camera, a fighter who jumps to another place, and one of many equal puffs that has no
   near neighbour in the last picture.
 - **When there is no picture between,** the game's own stays for all four vblanks: at a cut, while a timed move or the pause is on the screen, when a
-  picture uses itself as a texture (the fade at a battle's start, the mirror on stage 30) and when the game is behind. After a picture that came
-  too late, the next eight go without.
+  picture uses itself as a texture (the mirror on stage 30) and when the game is behind. After a picture that came
+  too late the next one goes without, and when that happens again soon, the next eight.
+- **The fade at a battle's start** also draws the picture onto itself, darker. The picture between has its own primitives' colors made darker by as much
+  instead, half-way between its neighbours, so that the camera's opening sweep is smooth too.
+- **The dither pattern** is the game's in every picture. Without it, as at first, every second picture was smoother than the ones beside it: a faint shimmer.
 - It needs the windows on the lower screen. With `--one-screen` there is none of this.
 
 The log says every 150 pictures whether it is on, how many there were between and why others had none, how many came too late, and what the second
