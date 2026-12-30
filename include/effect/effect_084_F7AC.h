@@ -9,6 +9,8 @@ void func_801B4500(EffectEntity *entity);
 
 void func_801B31F8(EffectEntity *entity);
 
+void func_801B3B64(EffectEntity *entity);
+
 extern func_800B2A84_List D_801E4B6C;
 
 extern u8 D_801B5B88[];
