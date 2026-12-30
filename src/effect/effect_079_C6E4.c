@@ -9,6 +9,7 @@
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/func_801A520C.h"
 #include "battle/bc_object1.h"
 #include "battle/bc_object11.h"
 #include "effect/lib/func_801A0370.h"
@@ -151,6 +152,11 @@ typedef struct {
     /** 0x84 */ u8 pad84[0x94 - 0x84];
     /** 0x94 */ s32 unk94[139];
 } func_801AD5F8_task;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x6C];
+    /** 0x6C */ SVECTOR unk6C[1];
+} func_801B062C_task;
 
 typedef struct {
     /** 0x00 */ EffectPoseModel unk0;
@@ -1813,10 +1819,28 @@ static void func_801B05DC(EffectEntity *entity) {
     }
 }
 
-void func_801B0624(void) {
+void func_801B0624(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B062C);
+s32 func_801B062C(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801B05B0, func_801B05DC, func_801B0624 };
+    s32 i;
+
+    handlers[entity->pc](entity);
+    for (i = 0; i < 1; i++) {
+        entity->pos = ((func_801B062C_task *)entity)->unk6C[i];
+        func_801A5AD8(entity);
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B0714);
 
