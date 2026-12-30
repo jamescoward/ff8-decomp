@@ -23,6 +23,7 @@ build/.
 import argparse
 import os
 import re
+import struct
 import subprocess
 import sys
 
@@ -90,6 +91,17 @@ def run_emulator(cmd, log_path, seconds, env, cwd, result):
         print("the emulator didn't finish (attempt %d of %d)" % (attempt + 1, EMU_ATTEMPTS), flush=True)
 
 
+def player(path, kind):
+    """Where the player stands and looks: in a field the actor's place in 4096ths, its triangle, speed and heading (Actor in
+    include/field.h); on the world map the place and the view (D_800C9868, D_800C9770)."""
+    data = open(path, "rb").read()
+    read = lambda addr, form: struct.unpack_from("<" + form, data, addr & 0x1FFFFF)  # noqa: E731
+    if kind == "world":
+        return read(0x800C9868, "4i") + read(0x800C9770, "8h")
+    actor = read(0x80085224, "I")[0] + 0x264 * read(0x8005F148, "B")[0]
+    return read(actor + 0x190, "3i") + read(actor + 0x1FA, "H") + read(actor + 0x1FE, "h") + read(actor + 0x23F, "B")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--disc", required=True)
@@ -98,6 +110,7 @@ def main():
                     help="how long the program, and each try of the emulator, may take (a run takes about one minute)")
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "port", "ram"))
     ap.add_argument("--program", default=os.path.join(ROOT, "build", "port", "host", "ff8"))
+    ap.add_argument("--player", action="store_true", help="compare only where the player stands and looks")
     ap.add_argument("--all", action="store_true", help="list the expected differences too")
     ap.add_argument("fixture")
     args = ap.parse_args()
@@ -138,6 +151,11 @@ def main():
     if not os.path.exists(path(".emu.bin")):
         sys.stdout.write(open(path(".emu.log"), errors="replace").read()[-2000:])
         sys.exit("the emulator didn't reach frame %d of %s" % (frame, name))
+
+    if args.player:
+        port, emu = (player(path(suffix), kind) for suffix in (".port.bin", ".emu.bin"))
+        print("%s, frame %d: %s\n  port %s\n  PS1  %s" % (name, frame, "the same" if port == emu else "DIFFERENT", port, emu))
+        return port != emu
 
     explained = [os.path.join(ROOT, "port", "config", "ram_diff.txt")]
     own = os.path.splitext(fixture)[0] + ".ram_diff.txt"

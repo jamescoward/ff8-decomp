@@ -14,7 +14,14 @@
 typedef struct {
     /** 0x00 */ u8 pad00[0x1C];
     /** 0x1C */ SVECTOR unk1C;
-    /** 0x24 */ u8 pad24[0x30 - 0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 flags;
+    /** 0x28 */ u8 unk28;
+    /** 0x29 */ u8 unk29;
+    /** 0x2A */ u8 pad2A[0x2C - 0x2A];
+    /** 0x2C */ u8 unk2C;
+    /** 0x2D */ u8 unk2D;
+    /** 0x2E */ u8 pad2E[0x30 - 0x2E];
     /** 0x30 */ MATRIX unk30;
     /** 0x50 */ VECTOR unk50;
     /** 0x60 */ SVECTOR unk60;
@@ -28,7 +35,7 @@ typedef struct {
     /** 0x84 */ u8 pad84[0x86 - 0x84];
     /** 0x86 */ s16 unk86;
     /** 0x88 */ s16 unk88;
-    /** 0x8A */ u8 pad8A[0x8C - 0x8A];
+    /** 0x8A */ s16 unk8A;
     /** 0x8C */ s16 unk8C;
     /** 0x8E */ s16 unk8E;
     /** 0x90 */ s16 unk90;

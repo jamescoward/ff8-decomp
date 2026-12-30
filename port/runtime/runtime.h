@@ -144,6 +144,13 @@ int port_disc_there(void);
 uint64_t plat_ticks(void);
 unsigned int plat_ms(uint64_t ticks);
 
+/* --- the stick (stick.c) -------------------------------------------------------------------------- */
+
+/* A DualShock's left stick, from how far the Circle Pad is to the right and up (some 156 at most). */
+void port_stick_axes(int right, int up, unsigned char *x, unsigned char *y);
+/* The d-pad's directions for it, as libetc's PADL* bits. */
+unsigned int port_stick_ways(unsigned char x, unsigned char y);
+
 /* --- the extras (extras.c, port_mem.h) ------------------------------------------------------------ */
 
 /* What the player has chosen, or Enhanced when there is nothing yet. Without this call the game is as the original, and has no
@@ -212,6 +219,8 @@ void port_scenario_load(const char *path);
 unsigned int port_scenario_title_pad(void);
 /* Pad 1's buttons in this frame of the fixture (pad=). */
 unsigned int port_scenario_pad(void);
+/* The left stick of the fixture's pad, 0xXXYY, or -1 when it has a digital one. */
+int port_scenario_stick(void);
 /* Write what the fixture sets in psx_ram to path when the game applies it, for the emulator
  * (tools/emu/scenario.lua). */
 void port_scenario_write_pokes(const char *path);

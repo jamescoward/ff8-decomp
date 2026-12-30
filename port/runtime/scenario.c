@@ -53,6 +53,8 @@
  *   pad=F:B,F:B,... pad 1's buttons from frame F of the mode on, counted as --ram-at counts them, as
  *                   --pad's numbers. Pads are nothing pressed until the first. A long list
  *                   takes several lines
+ *   stick=F:N,F:N,...  the same for the left stick: from frame F on it is at N, 0xXXYY, with 0x80 in the middle, 0 at the left and
+ *                   the top and 0xFF at the right and the bottom. Pad 1 is a DualShock then, and else a digital pad
  *   movie=N         the movie to play in place of the opening one, which field 74 starts with: 0 to 30
  *                   on disc 1. The log then says when each of its pictures is decoded
  *   sleep=N         after the console has slept, the log opens on the lower screen and says how it went. N: for how many
@@ -72,14 +74,16 @@ PortScenario port_scenario; /* clear_scenario sets what is unset */
 #define MAX_READS 512
 #define MAX_PADS 4096
 #define MAX_VARS 64
+#define MAX_STICKS 64
 
 static int started;
 static unsigned int reads[MAX_READS], nreads, read_step; /* reads=, and the next one */
 static int *held_read, held_value;                       /* a read that ended before its frame */
-static struct {
-    unsigned int frame, buttons;
-} pads[MAX_PADS]; /* pad= */
-static unsigned int npads;
+typedef struct {
+    unsigned int frame, held;
+} Step;
+static Step pads[MAX_PADS], sticks[MAX_STICKS]; /* pad= and stick= */
+static unsigned int npads, nsticks;
 static struct {
     int number, value;
 } vars[MAX_VARS]; /* vars= */
@@ -151,6 +155,27 @@ static int parse_number(const char *s, int *out) {
     return digits != 0;
 }
 
+/* FRAME:N,FRAME:N,... with rising frames, after the steps there are. */
+static void read_steps(const char *path, unsigned int lineno, const char *key, char *value, Step *steps, unsigned int *count, unsigned int max) {
+    while (value) {
+        int frame, held;
+        char *comma = port_strchr(value, ','), *colon = port_strchr(value, ':');
+        if (comma) {
+            *comma++ = 0;
+        }
+        if (colon) {
+            *colon++ = 0;
+        }
+        if (*count == max || !colon || !parse_number(value, &frame) || !parse_number(colon, &held) || frame < 1 ||
+            (*count && (unsigned int)frame <= steps[*count - 1].frame)) {
+            port_fatal("%s:%u: %s is up to %u FRAME:NUMBER with rising frames", path, lineno, key, max);
+        }
+        steps[*count].frame = (unsigned int)frame;
+        steps[(*count)++].held = (unsigned int)held;
+        value = comma;
+    }
+}
+
 void port_scenario_load(const char *path) {
     char line[512]; /* pad= can be long */
     unsigned int lineno = 0, i;
@@ -201,23 +226,11 @@ void port_scenario_load(const char *path) {
             continue;
         }
         if (port_strcmp(line, "pad") == 0) {
-            while (value) {
-                int frame, buttons;
-                char *comma = port_strchr(value, ','), *colon = port_strchr(value, ':');
-                if (comma) {
-                    *comma++ = 0;
-                }
-                if (colon) {
-                    *colon++ = 0;
-                }
-                if (npads == MAX_PADS || !colon || !parse_number(value, &frame) || !parse_number(colon, &buttons) ||
-                    frame < 1 || (npads && (unsigned int)frame <= pads[npads - 1].frame)) {
-                    port_fatal("%s:%u: pad is up to %d FRAME:BUTTONS with rising frames", path, lineno, MAX_PADS);
-                }
-                pads[npads].frame = (unsigned int)frame;
-                pads[npads++].buttons = (unsigned int)buttons;
-                value = comma;
-            }
+            read_steps(path, lineno, line, value, pads, &npads, MAX_PADS);
+            continue;
+        }
+        if (port_strcmp(line, "stick") == 0) {
+            read_steps(path, lineno, line, value, sticks, &nsticks, MAX_STICKS);
             continue;
         }
         if (port_strcmp(line, "vars") == 0) {
@@ -343,7 +356,10 @@ void port_scenario_started(void) {
                     port_scenario.effect_monsters == 1);
         }
         for (i = 0; i < npads; i++) {
-            fprintf(pokes, "pad %u %u\n", pads[i].frame, pads[i].buttons);
+            fprintf(pokes, "pad %u %u\n", pads[i].frame, pads[i].held);
+        }
+        for (i = 0; i < nsticks; i++) {
+            fprintf(pokes, "stick %u %u %u\n", sticks[i].frame, sticks[i].held >> 8, sticks[i].held & 0xFF);
         }
         if (fclose(pokes) != 0) {
             port_fatal("can't write the scenario's pokes");
@@ -355,9 +371,18 @@ void port_scenario_started(void) {
 unsigned int port_scenario_pad(void) {
     unsigned int i, buttons = 0;
     for (i = 0; i < npads && pads[i].frame <= game_frames; i++) {
-        buttons = pads[i].buttons;
+        buttons = pads[i].held;
     }
     return buttons;
+}
+
+int port_scenario_stick(void) {
+    unsigned int i;
+    int at = nsticks ? 0x8080 : -1;
+    for (i = 0; i < nsticks && sticks[i].frame <= game_frames; i++) {
+        at = (int)sticks[i].held;
+    }
+    return at;
 }
 
 #define OPENING_MOVIE 30
