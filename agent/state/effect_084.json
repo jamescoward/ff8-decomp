@@ -1,4 +1,22 @@
 {
+ "asm/ovl/effect_084/nonmatchings/effect_084_B25C/effectEmitterOnOwner": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Positions an emitter on its owner particle, either averaging the owner's current and last positions or copying its current position, then, for step mode 3, copies the owner's orientation, rotates the step offset through the GTE matrix, and adds the rotated offset to the emitter position."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_084/nonmatchings/effect_084_B25C/effectEmitterStep": {
   "attempts": 1,
   "best_diff": 0,
@@ -126,6 +144,24 @@
   "status": "matched",
   "updated": "2026-12-30"
  },
+ "asm/ovl/effect_084/nonmatchings/effect_084_F7AC/func_801B3244": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801A0338 with argument 4; if it returns nonzero, increments the entity's pc byte at offset 0x29. It then returns the result of func_801B16EC(entity), which advances a part animation and reports whether it finished."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_084/nonmatchings/effect_084_F7AC/func_801B3430": {
   "attempts": 1,
   "best_diff": 0,
@@ -162,6 +198,24 @@
   "status": "matched",
   "updated": "2026-12-30"
  },
+ "asm/ovl/effect_084/nonmatchings/effect_084_F7AC/func_801B3A00": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the 16-bit value at offset 0x60 of an EffectEntity and, when it becomes zero or negative, advances the entity's pc byte at offset 0x29. It then calls func_801B36B4 to update the battle slot's colour and offset."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_084/nonmatchings/effect_084_F7AC/func_801B3B64": {
   "attempts": 1,
   "best_diff": 0,
@@ -176,6 +230,96 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Sets bit 0x4 in the u16 flags field at offset 0x26 of the given EffectEntity and increments the u8 field at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_084/nonmatchings/effect_084_F7AC/func_801B3B80": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When unk024 is at least 0x20, it sets unk04C to D_801B50A8, unk052 to -0x200, the three 32-bit values at unk030 to ONE, unk050 to ONE, clears EFFECT_FLAG_DONE from flags, and advances pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_084/nonmatchings/effect_084_F7AC/func_801B3E98": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When func_801A0338(3) reports nonzero, it sets the done flag on the EffectEntity and advances its script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_084/nonmatchings/effect_084_F7AC/func_801B3EE4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When func_801A0338(4) returns nonzero, it clears the 0x4 flag in the entity's flags and advances the entity's script program counter by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_084/nonmatchings/effect_084_F7AC/func_801B40F4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "An effect script opcode handler that, when func_801A0338(1) returns nonzero, passes the entity's unk02C byte to func_801A0630 and advances the entity's script counter pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_084/nonmatchings/effect_084_F7AC/func_801B443C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "A task handler that dispatches one of sixteen stage functions by the entity's program counter, after updating its state through func_801A02B4, then advances the entity's frame counter and reports whether the task should release its wait and return 2 or continue returning 0."
   ],
   "status": "matched",
   "updated": "2026-12-30"

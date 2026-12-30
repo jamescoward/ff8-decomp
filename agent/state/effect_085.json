@@ -8,6 +8,96 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801AE3B0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Spawns a 0x2DC-byte effect task in pool D_801E8A00 with the supplied handler and owner, then stores a model pointer at 0x74, a sign-extended s16 argument at 0x78, and two s16 arguments at 0x80 and 0x82, returning the task as an EffectEntity pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801AE9E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "A script handler that reads the s16 at 0x8A and compares the s16 at 0x24 against 8 when it is zero or 14 otherwise; when the counter is not below the chosen threshold, it increments the byte at 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B0DAC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It advances the effect's timeline with func_801AFC14 and, when func_801A0364 returns nonzero for value 1, initializes an effect pose/track structure at D_801E2960 from the current state and advances the entity's pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B0EAC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When func_801A0364(3) returns nonzero, it initializes the pose at D_801E29F0 from the field at D_801B3CCC->unk8 and advances the entity's phase counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B1344": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "If the entity's frame counter at 0x24 is nonnegative, it clears the entity's position x field at 0x1C to zero and advances the entity program counter at 0x29 by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B19C4": {
   "attempts": 1,
   "best_diff": 21,
@@ -24,6 +114,96 @@
    "In the second loop, gcc merges the two clamp stores by redirecting the positive-clamp branch to the negative clamps store and hoists the loop increments before the draw call, while the target keeps each clamp store separate and schedules the call argument in the jal delay slot. I tried condition/order variants, separate and chained scale assignments, direct field stores, separate loop variables, and loop forms; the best match remained 21 instructions different."
   ],
   "status": "stuck",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B1DFC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes fields of a task record: sets a BattleSpriteAnim pointer at 0x4C, three s32 values to 0x1000, an s16 value to 0x80, and advances the byte step counter at 0x29 by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B1F58": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It points a task field at D_801B40D4, sets three word fields and one halfword field to 0x1000, and increments a byte counter at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B2628": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the entity's unk058 field by 8, clamps it to 128 and increments pc once it reaches that limit, then calls func_801B2524 with the entity viewed as func_801A745C_arg0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B28E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Checks whether the entity's 16-bit field at offset 0x24 is at least 16; if so, it writes 0x18 to the y component of the position vector and increments the byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B2CE4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the state counter at offset 0x46 reaches 14, it sets the entity field at 0x44 to 6, spawns a 0x40-byte task from D_801E3110 running func_801A2578, sets the task pointer at 0x34 to D_801E2A80 and its field at 0x38 to zero, and advances the entity's pc at 0x29."
+  ],
+  "status": "matched",
   "updated": "2026-12-30"
  },
  "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B2D64": {

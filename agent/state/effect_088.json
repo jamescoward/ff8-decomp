@@ -17,6 +17,24 @@
   "status": "matched",
   "updated": "2026-12-30"
  },
+ "asm/ovl/effect_088/nonmatchings/effect_088/func_801A0C58": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Writes the nine 16-bit elements of a 3x3 rotation matrix at the supplied pointer to identity values, with 0x1000 on the diagonal and zero elsewhere, leaving the translation vector untouched."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_088/nonmatchings/effect_088_1E44/func_801A29B8": {
   "attempts": 1,
   "best_diff": 0,
@@ -53,6 +71,24 @@
   "status": "matched",
   "updated": "2026-12-30"
  },
+ "asm/ovl/effect_088/nonmatchings/effect_088_588C/func_801A59E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Skips drawing when the effect flag bit 4 is set; otherwise builds a scaled translation matrix from the record, loads it into the GTE, allocates and fills a 0x68-byte effect primitive (dispatch pointer, colour, flags, depth, texture rectangles and cursor), emits it through func_801A4EC0 and releases the allocation."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_088/nonmatchings/effect_088_6C88/func_801A6E1C": {
   "attempts": 1,
   "hint_rounds": [
@@ -79,6 +115,60 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801AFFC0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets up the task's pose buffer from its model pointer and word count, samples battle slot 0xF1 into the task's position, zeroes the position's y component, sets its three-word scale to 1.0, calls the pose draw/update routine, and advances the script counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801B0130": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Once the task's 0x24 halfword reaches at least 4, it rebuilds the pose buffer from the model, recomputes the position vector from active slots, resets the position, scale and another field, draws the pose, and advances the script counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801B021C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Selects one of three handler functions using the entity's pc byte, calls it, then subtracts 2 from the non-negative field at offset 0x8E masked to 0x7F and increments the field at offset 0x24. If the entity's stop flag is set, it returns 0 while wait is nonzero, otherwise releases the wait and returns 2; with the flag clear it returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801B2E30": {
   "attempts": 1,
   "best_diff": 0,
@@ -93,6 +183,96 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Clears the effect's global word structure via func_801B16B8, then advances the effect entity's program counter byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801B2F1C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "On the frame when func_801B119C returns 1, it randomly selects one of two animation/script records, passes it with D_801B614C to func_801B16E8, and advances the entity's opcode counter by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801B30A0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It calls func_801B119C, then when func_801A0374 returns nonzero for value 4 it samples an SVECTOR with func_801A2074, passes it with D_801E6C34 to func_801B16E8, and increments the entity's pc byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801B3104": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "On the frame where func_801B119C returns 1, it samples a position with func_801A2074 and passes the result to func_801B16E8 using D_801E6C7C, then advances the entity's pc byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801B35E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "A script step in an effect task: it sets the task's scale vector, two halfword fields and a pointer from D_801E8B80->unk144[0], copies a point from the task's BattleEffectSlot through func_800B3960, clears that point's y component, and advances the script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801B36E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Runs one of four pc-selected handlers for an effect task, advances its angle at offset 0x46 by 256 modulo 4096, samples a battle-effect slot at node 29 into a vector, negates the vector's y into the task's 3D vector, and draws the record through func_801A588C. Increments the task counter, and on the stop flag returns 2 after releasing any wait, or 0 otherwise."
   ],
   "status": "matched",
   "updated": "2026-12-30"
