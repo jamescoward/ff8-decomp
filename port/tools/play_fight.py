@@ -26,6 +26,7 @@ class Fighter(by_touch.Battle):
         self.draws, self.drawn, self.wish = draws, 0, None
         self.rolls = 0  # for a limit break
         self.spells, self.row_drawn = {}, None  # the spell in each row of the enemy's, as far as drawn
+        self.full = set()  # who holds 100 of the spell in which row, and can only cast it
 
     # The windows are the same, but the hand goes there
 
@@ -107,11 +108,15 @@ class Fighter(by_touch.Battle):
             return None
         # Each once, and then the one that is best for Str
         rows = [a[1] for a in s.rows()]
-        self.row_drawn = min(rows, key=lambda r: (r in self.spells, -self.strength(self.spells.get(r, 0))))
+        self.row_drawn = min(rows, key=lambda r: ((who, r) in self.full, r in self.spells, -self.strength(self.spells.get(r, 0))))
         self.choose(s, self.row_drawn)
         s = self.await_(by_touch.STOCK)
-        self.choose(s, 0)
         self.drawn += 1
+        if self.game.read(by_touch.CHARS + who * by_touch.CHAR_SIZE, "8B")[3] & UNUSABLE:
+            self.full.add((who, self.row_drawn))
+            self.row_drawn = None
+            return None
+        self.choose(s, 0)
         return None, 6, None
 
     def limit(self, s, who):
