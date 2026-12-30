@@ -614,6 +614,8 @@ src/effect/effect_310_3128.c |             req.unk18 = 0; |             req.unk8
 src/effect/effect_310_3128.c |         req.unk18 = -arg0->unkE / 8; |         req.unk8.pad = 1;\n        req.unk18 = -arg0->unkE / 8; | 1
 # The same for the fade in Seifer's Demon Slice (251). Without a 0 there, its ring and its red burst turned black.
 src/effect/effect_251_4158.c |     req.unk24 = -0x80; |     req.unk24 = -0x80;\n    req.unk28 = 0; | 1
+# Where its ring of 16 puffs of smoke starts, which the original never sets either. Any angle does, but the same one in each build.
+src/effect/effect_251_4158.c |     s32 angle;\n    s32 i;\n\n    if (arg0->unkC < 0x71) {\n |     s32 angle = 0;\n    s32 i;\n\n    if (arg0->unkC < 0x71) {\n | 1
 
 # My Final Heaven's (215) and Different Beat's (216) main tasks return nothing until their last frame. On the PS1 $v0 still holds the result of
 # the comparison before it, which is 1, so the battle keeps the task.
