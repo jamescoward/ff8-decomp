@@ -20,13 +20,19 @@ typedef struct {
 
 extern D_801D7548_entry D_801D7548[D_801D7548_COUNT];
 
-extern s32 D_801D63CC;
+extern void *D_801D63CC;
 
 extern VECTOR D_801D5538;
 
 extern s32 D_801D4CCC[];
 
 extern s32 D_801D42E4[];
+
+#define D_801A9B78_UNK_SIZE 0x8000
+
+extern u8 (*D_801D63C8)[D_801A9B78_UNK_SIZE];
+
+extern func_800B2A84_List D_801D63B8;
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -92,6 +98,8 @@ typedef struct {
 } func_801A7258_unk078;
 
 static void func_801A71A0(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
+
+void func_801A94F4(void);
 
 static s32 func_801A67B0(func_801A67B0_arg0 *arg0) {
     SVECTOR rot;
@@ -366,8 +374,8 @@ static s32 func_801A7D94(func_801A7D94_arg0 *arg0) {
         prim->depth = (arg0->unkC - 2) * (ONE / 6);
         prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
     }
-    head = D_801D63CC;
-    D_801D63CC = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+    head = (s32)D_801D63CC; // func_800CBC68 takes and returns the address as a word
+    D_801D63CC = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, head);
     prim->dispatch = D_801D4CCC;
     prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02;
     for (i = 0; i < entry->unk18; i++) {
@@ -386,8 +394,8 @@ static s32 func_801A7D94(func_801A7D94_arg0 *arg0) {
         CompMatrix(&base, &mtx, &mtx);
         SetRotMatrix(&mtx);
         SetTransMatrix(&mtx);
-        head = D_801D63CC;
-        D_801D63CC = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+        head = (s32)D_801D63CC;
+        D_801D63CC = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, head);
         if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
             entry->unk5C[i] += entry->unk7C[i];
             entry->unk7C[i] -= entry->unk7C[i] >> 4;
@@ -417,4 +425,12 @@ INCLUDE_ASM("asm/ovl/effect_161/nonmatchings/effect_161_67B0", func_801A8AEC);
 
 INCLUDE_ASM("asm/ovl/effect_161/nonmatchings/effect_161_67B0", func_801A94F4);
 
-INCLUDE_ASM("asm/ovl/effect_161/nonmatchings/effect_161_67B0", func_801A9AFC);
+static s32 func_801A9AFC(func_801A7B1C_arg0 *arg0) {
+    s32 running;
+
+    D_801D63CC = (arg0->unkC & 1) ? D_801D63C8[1] : D_801D63C8[0];
+    running = func_800B2B68(&D_801D63B8);
+    func_801A94F4();
+    arg0->unkC++;
+    return running ? 0 : 2;
+}
