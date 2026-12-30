@@ -94,6 +94,10 @@ s32 func_8019DBE4(func_8019DBE4_arg0 *arg0, SVECTOR *arg1, s16 arg2);
 void func_8019DBDC(void);
 
 extern u8 D_801A0A48[];
+extern u8 D_801D12F8[];
+extern u8 D_801DA534[];
+extern EffectPoseModel D_801DD79C;
+extern u8 D_801D6314[];
 
 void func_8019C064(EffectEntity *entity);
 static s32 func_8019C144(EffectEntity *entity);
@@ -2095,7 +2099,14 @@ void func_8019F870(void) {
 
 INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019F878);
 
-INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019F980);
+void func_8019F980(EffectEntity *entity) {
+    D_801A0A44->unk52 = startVibration(D_801D12F8, 1, 0x80);
+    effectStartChildScript(entity, func_8019E398, D_801DA534, 18, 45, 2);
+    func_8019B8CC(entity, func_8019BFC4, &D_801DD79C, 0x4AC, 0, 0);
+    effectSpawnTask(&D_801CEEEC, func_8019EE08, 0x70, entity);
+    func_800BB084(D_801D6314);
+    entity->pc++;
+}
 
 static void func_8019FA4C(EffectEntity *entity) {
     if (func_8019C9CC() == 1) {
