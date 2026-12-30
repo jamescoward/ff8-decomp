@@ -388,7 +388,7 @@ src/tripletriad/be_object3.c | if (g_padPressed[2] == 0) {\n                    
 src/field/fe_object1.c | void func_80099348(void) {\n | #include "port_field_map.h"\n#include "port_touch_strip.h"\n\nvoid func_80099348(void) {\n | 1
 src/field/fe_object1.c |         ClearImage(&g_drawEnvs[1].clip, 0, 0, 0);\n    } else {\n        g_fieldContext.unk1A5 = 0;\n |         ClearImage(&g_drawEnvs[1].clip, 0, 0, 0);\n        port_touch_strip();\n    } else {\n        g_fieldContext.unk1A5 = 0;\n | 1
 src/field/fe_object1.c | if ((g_fieldContext.unk150 & 0x20) && func_800BE274() == 0 | if (((g_fieldContext.unk150 & 0x20) || port_touch_menu_button()) && func_800BE274() == 0 | 1
-src/field/fe_object1.c |             DrawOTag(&D_800C71E0->ot[0xFFF]);\n        }\n |             DrawOTag(&D_800C71E0->ot[0xFFF]);\n        }\n        port_field_map();\n | 1
+src/field/fe_object1.c |             DrawOTag(&D_800C71E0->ot[0xFFF]);\n        }\n |             DrawOTag(&D_800C71E0->ot[0xFFF]);\n            port_sides_room();\n        }\n        port_field_map();\n | 1
 src/field/fe_object1.c |         func_80099348();\n        DrawSyncCallback(0);\n |         func_80099348();\n        port_field_left(g_fieldContext.mode == FIELD_MODE_FIELD || g_fieldContext.mode == FIELD_MODE_MENU);\n        DrawSyncCallback(0);\n | 1
 
 # A battle's own windows on the lower screen, and the stylus on them (port/include/port_touch_battle.h). func_800D5E48 updates
@@ -583,3 +583,7 @@ src/battle/bc_object17.c |             PutDispEnv(func_800CF3FC());\n |         
 src/effect/effect_068_382C.c |     return func_801AA040(D_800ED148.entities[arg0 & 0xFF].comFileId); |     return (u8 *)&D_800ED148 + (arg0 & 0xFF) * sizeof(D_800ED148.entities[0]); | 1
 # The original never sets this member, so it holds whatever the stack had. The size it switches on is set just above.
 src/effect/effect_300_10C8.c |     req.unk18 = D_801DD170->unk85C; |     req.unk8.pad = 1;\n    req.unk18 = D_801DD170->unk85C; | 1
+
+# Soft sides (port/runtime/sides.c) want to know whether a film plays in the room or in its place.
+src/movie/movie.c |         if (value & MOVIE_FRAME_HIDE_FIELD) {\n |         port_sides_film(value);\n        if (value & MOVIE_FRAME_HIDE_FIELD) {\n | 1
+src/movie/movie.c |         ExitMovieMode();\n        g_fieldContext.movieMaskOff = 1;\n |         ExitMovieMode();\n        port_sides_film_ends();\n        g_fieldContext.movieMaskOff = 1;\n | 1
