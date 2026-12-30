@@ -5,6 +5,8 @@
 # Format: <path> | <old text> | <new text> | <count>
 # The old text must occur exactly <count> times, so a patch that no longer applies (the
 # decompilation changed there) fails the build. \n in either text is a newline.
+# A text that several files need is a template: %<name> | <old text> | <new text> | <count>, used as
+# <path> | %<name> | <words>. $1 to $9 stand for the words and $0 for the file's name without .c.
 
 # The port's versions of common.h's asm macros, before the inline functions that use them.
 include/common.h | static inline u32 linkPacket(u32 head, void *p) { | #include "port_common.h"\nstatic inline u32 linkPacket(u32 head, void *p) { | 1
@@ -438,9 +440,6 @@ src/menu/menusav/menusav.c |         slotAvailable = IsAnyMemoryCardInserted(ctx
 # NEW GAME asks how to play first, when a person plays.
 src/menu/menusav/menusav.c |                 *stepPtr = SAVE_MENU_START_NEW_GAME;\n |                 *stepPtr = port_new_game();\n | 1
 
-# Effect 235 has the same function as Elvoret's death below, for the same reason.
-src/effect/effect_235.c | INCLUDE_ASM("asm/ovl/effect_235/nonmatchings/effect_235", func_801ACD34); | void func_801ACD34(void) {\n    if (D_801E5E54 == 0 && func_801ACEF4() == 0) {\n        D_801E4F8C -= 2;\n        if (func_801ACF80(0) == 0) {\n            return;\n        }\n    }\n    D_801E4F70->unk3E = D_801E4F88->unkC8;\n} | 1
-
 # The character of the status screen on the upper screen, as in a battle (port/include/port_model.h).
 src/menu/menusts/menusts.c | #include "psxsdk/libetc.h"\n\n | #include "psxsdk/libetc.h"\n#include "port_model.h"\n\n | 1
 src/menu/menusts/menusts.c |     setMenuBrightness(arg0->unk2A);\n |     setMenuBrightness(arg0->unk2A);\n    port_model_draw(arg0->unk36, D_801E9EE4.weaponId, arg0->unk2A);\n | 1
@@ -448,14 +447,24 @@ src/menu/menusts/menusts.c |     setMenuBrightness(arg0->unk2A);\n |     setMenu
 src/menu/menushop/menushop2.c | #include "render.h"\n\n | #include "render.h"\n#include "port_model.h"\n\n | 1
 src/menu/menushop/menushop2.c |     setMenuBrightness(s->menuColorIntensity);\n |     setMenuBrightness(s->menuColorIntensity);\n    if (!(s->menuPhase & 2)) {\n        const s32 who = findNthSetBit(s->availableCharactersMask, s->selCharacterIndex);\n        const s32 weapon = s->menuPhase & 1 ? D_801EB150[s->selWeaponIndex] & 0x3F : s->equippedWeapons[s->selCharacterIndex];\n        port_model_draw(who, weapon, s->menuColorIntensity);\n    }\n | 1
 
-# Elvoret's death. The original calls func_801B1050 with whatever is left in $a0, and that function only returns its
-# argument when D_801DF300 isn't 0, which was just checked. So the function has no C in src/ yet (docs/port-requests.md R39).
-src/effect/effect_018.c | INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_018", func_801B0E04); | void func_801B0E04(void) {\n    if (D_801DF300 == 0 && func_801B0FC4() == 0) {\n        D_801DE438 -= 2;\n        if (func_801B1050(0) == 0) {\n            return;\n        }\n    }\n    D_801DE41C->unk3E = D_801DE434->unkC8;\n} | 1
-# The same function in the attack of the Bite Bug.
-src/effect/effect_234.c | INCLUDE_ASM("asm/ovl/effect_234/nonmatchings/effect_234", func_801AD0D0); | void func_801AD0D0(void) {\n    if (D_801C7544 == 0 && func_801AD290() == 0) {\n        D_801C667C -= 2;\n        if (func_801AD31C(0) == 0) {\n            return;\n        }\n    }\n    D_801C6660->unk3E = D_801C6678->unkC8;\n} | 1
-# And in two summons.
-src/effect/effect_203.c | INCLUDE_ASM("asm/ovl/effect_203/nonmatchings/effect_203", func_8019EF30); | void func_8019EF30(void) {\n    if (D_801C4ABC == 0 && func_8019F140() == 0) {\n        D_801C3BF4 -= 2;\n        if (func_8019F1CC(0) == 0) {\n            return;\n        }\n    }\n    D_801C3BD8->unk3E = D_801C3BF0->unkC8;\n} | 1
-src/effect/effect_206.c | INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_801A5A4C); | void func_801A5A4C(void) {\n    if (D_801C6A08 == 0 && func_801A5CA8() == 0) {\n        D_801C5B40 -= 2;\n        if (func_801A5D34(0) == 0) {\n            return;\n        }\n    }\n    D_801C5B24->unk3E = D_801C5B3C->unkC8;\n} | 1
+# The effects that share the summons' engine all have this function. The original calls $5 with whatever is left in $a0, and
+# that function only returns its argument when $2 isn't 0, which was just checked. So the function has no C in src/
+# (docs/port-requests.md R39).
+%leftover_a0 | INCLUDE_ASM("asm/ovl/$0/nonmatchings/$0", $1); | void $1(void) {\n    if ($2 == 0 && $3() == 0) {\n        $4 -= 2;\n        if ($5(0) == 0) {\n            return;\n        }\n    }\n    $6->unk3E = $7->unkC8;\n} | 1
+src/effect/effect_018.c | %leftover_a0 | func_801B0E04 D_801DF300 func_801B0FC4 D_801DE438 func_801B1050 D_801DE41C D_801DE434
+src/effect/effect_203.c | %leftover_a0 | func_8019EF30 D_801C4ABC func_8019F140 D_801C3BF4 func_8019F1CC D_801C3BD8 D_801C3BF0
+src/effect/effect_206.c | %leftover_a0 | func_801A5A4C D_801C6A08 func_801A5CA8 D_801C5B40 func_801A5D34 D_801C5B24 D_801C5B3C
+src/effect/effect_234.c | %leftover_a0 | func_801AD0D0 D_801C7544 func_801AD290 D_801C667C func_801AD31C D_801C6660 D_801C6678
+src/effect/effect_235.c | %leftover_a0 | func_801ACD34 D_801E5E54 func_801ACEF4 D_801E4F8C func_801ACF80 D_801E4F70 D_801E4F88
+src/effect/effect_241.c | %leftover_a0 | func_801ABE18 D_801D52A8 func_801ABFD8 D_801D43E0 func_801AC064 D_801D43C4 D_801D43DC
+src/effect/effect_242.c | %leftover_a0 | func_801AC6D4 D_801B7EEC func_801AC894 D_801B7024 func_801AC920 D_801B7008 D_801B7020
+src/effect/effect_243.c | %leftover_a0 | func_801ABC3C D_801CDE44 func_801ABDFC D_801CCF7C func_801ABE88 D_801CCF60 D_801CCF78
+src/effect/effect_244.c | %leftover_a0 | func_801ABC3C D_801CDE44 func_801ABDFC D_801CCF7C func_801ABE88 D_801CCF60 D_801CCF78
+src/effect/effect_245.c | %leftover_a0 | func_801ABC3C D_801CDE44 func_801ABDFC D_801CCF7C func_801ABE88 D_801CCF60 D_801CCF78
+src/effect/effect_246.c | %leftover_a0 | func_801ABC3C D_801CDE44 func_801ABDFC D_801CCF7C func_801ABE88 D_801CCF60 D_801CCF78
+src/effect/effect_247.c | %leftover_a0 | func_801AC1AC D_801F16C4 func_801AC36C D_801F07FC func_801AC3F8 D_801F07E0 D_801F07F8
+src/effect/effect_248.c | %leftover_a0 | func_801ABAD8 D_801C9BB8 func_801ABC98 D_801C8CF0 func_801ABD24 D_801C8CD4 D_801C8CEC
+src/effect/effect_249.c | %leftover_a0 | func_801ABE18 D_801D52B0 func_801ABFD8 D_801D43E8 func_801AC064 D_801D43CC D_801D43E4
 # The first of a loop's four turns in effect 318 asks how far an inner loop, which has not run yet, has got. The PS1 has an address
 # there, which reads as a number far below zero, so that turn always runs.
 src/effect/effect_318_32F4.c |     s32 j;\n\n    if (arg0->unkC == 2) {\n |     s32 j = 0;\n\n    if (arg0->unkC == 2) {\n | 1
