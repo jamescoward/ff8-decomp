@@ -9292,6 +9292,8 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_216]
+    - [0x20, c, lib/func_801A3EA4]
+    - [0xC38, c, effect_216_0C38]
     - [0xDA8, c, lib/func_801A2ABC]
     - [0x34EC, c, effect_216_34EC]
     - [0x5AF8, c, lib/fill]
