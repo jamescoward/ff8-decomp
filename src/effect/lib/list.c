@@ -201,9 +201,9 @@ void effectEmittersOnCue(void) {
 void effectTrailPush(EffectDrawScript *script) {
     EffectDrawList *list = g_effectDrawList;
 
-    list->trail[0].vx = script->unk290 << 16;
-    list->trail[0].vy = script->unk292 << 16;
-    list->trail[0].vz = script->unk294 << 16;
+    list->trail[0].vx = script->unk290.vx << 16;
+    list->trail[0].vy = script->unk290.vy << 16;
+    list->trail[0].vz = script->unk290.vz << 16;
     list->trail[5] = list->trail[0];
     list->trail[4] = list->trail[5];
     list->trail[3] = list->trail[4];
