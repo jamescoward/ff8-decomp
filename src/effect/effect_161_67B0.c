@@ -210,7 +210,7 @@ extern VECTOR D_801D7538;
 
 static s32 func_801A9AFC(func_801A9AFC_arg0 *arg0);
 
-s32 func_801A7444(D_801D63B8_Node *arg0);
+static s32 func_801A7444(D_801D63B8_Node *arg0);
 static s32 func_801A8118(func_801A9AFC_arg0 *arg0);
 static s32 func_801A8764(D_801D63B8_Node *arg0);
 static void func_801A8920(BattleEffectSlot *arg0);
@@ -450,7 +450,110 @@ static void func_801A7324(SVECTOR *arg0, SVECTOR *arg1, u32 arg2) {
     D_800FA5F0 = (s32)prim;
 }
 
-INCLUDE_ASM("asm/ovl/effect_161/nonmatchings/effect_161_67B0", func_801A7444);
+static s32 func_801A7444(D_801D63B8_Node *arg0) {
+    func_801A7444_work *work;
+    func_800C71D8_arg1 *curve;
+    POLY_G4 *front;
+    POLY_G4 *back;
+    s32 i;
+    s32 j;
+    s32 count;
+
+    work = func_800B3698(sizeof(func_801A7444_work));
+    func_801A7258(&D_800EF2D0[D_801D5580], 1, &work->unk30, &work->unk20);
+    work->unk28.vx = work->unk20.vx + (work->unk30.vx * 666 >> 12);
+    work->unk28.vy = work->unk20.vy + (work->unk30.vy * 666 >> 12);
+    work->unk28.vz = work->unk20.vz + (work->unk30.vz * 666 >> 12);
+    j = arg0->unkC % D_801D63D8_COUNT;
+    D_801D63D8[j].unk0 = 1;
+    D_801D63D8[j].unk4 = work->unk20;
+    D_801D63D8[j].unkC = work->unk28;
+    i = D_801D63D0 - D_801D63D8_COUNT;
+    if (arg0->unkC < i) {
+        count = D_801D63D8_COUNT;
+    } else {
+        count = D_801D63D8_COUNT - (arg0->unkC - i);
+    }
+    for (i = 0; i < count; i++) {
+        if (D_801D63D8[j].unk0 == 0) {
+            break;
+        }
+        D_801D6468[i] = D_801D63D8[j].unk4;
+        D_801D64A8[i] = D_801D63D8[j].unkC;
+        j--;
+        if (j < 0) {
+            j = D_801D63D8_COUNT - 1;
+        }
+    }
+    if (i >= 2) {
+        curve = func_800B3698(sizeof(func_800C71D8_arg1));
+        func_800C7134(i, D_801D6468, curve->unk0);
+        for (j = 0; j < D_801D64E8_COUNT; j++) {
+            func_800C71D8(i, curve, &D_801D64E8[j], (j << 12) / (D_801D64E8_COUNT - 1));
+        }
+        func_800C7134(i, D_801D64A8, curve->unk0);
+        for (j = 0; j < D_801D64E8_COUNT; j++) {
+            func_800C71D8(i, curve, &D_801D65E8[j], (j << 12) / (D_801D64E8_COUNT - 1));
+        }
+        func_800B36B8(sizeof(func_800C71D8_arg1));
+        D_801D7528 = D_801D65E8[0];
+        D_801D7538.vx = D_801D65E8[0].vx - D_801D65E8[1].vx;
+        D_801D7538.vy = D_801D65E8[0].vy - D_801D65E8[1].vy;
+        D_801D7538.vz = D_801D65E8[0].vz - D_801D65E8[1].vz;
+        VectorNormal(&D_801D7538, &D_801D7538);
+        SetRotMatrix(&D_800F02C8);
+        SetTransMatrix(&D_800F02C8);
+        SetFarColor(0, 0, 0);
+        front = D_801D63CC;
+        work->unk1C = work->unk14 = 0x3A903030;
+        back = front + 1;
+        for (j = 0; j < D_801D64E8_COUNT - 2; j++) {
+            work->unk10 = work->unk14;
+            front->tag = 8 << 24;
+            gte_ldv3(&D_801D64E8[j], &D_801D64E8[j + 1], &D_801D65E8[j]);
+            gte_rtpt();
+            gte_stflg(&work->unkC);
+            if (!(work->unkC & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+                gte_stsxy3(&front->x0, &front->x1, &front->x2);
+                gte_ldv0(&D_801D65E8[j + 1]);
+                gte_rtps();
+
+                // Reusing count for the fade is needed for the match: it puts the value in the right register.
+                count = (j << 12) / (D_801D64E8_COUNT - 2);
+                gte_stsxy(&front->x3);
+                gte_avsz4();
+                gte_stotz(&work->unk8);
+                gte_lddp(count);
+                gte_ldrgb(&work->unk1C);
+                gte_dpcs();
+                gte_strgb(&work->unk14);
+
+                // The colour words carry the primitive code, and the GTE packs each x and y into one word.
+                *(u32 *)&front->r0 = *(u32 *)&front->r2 = work->unk10;
+                *(u32 *)&front->r1 = *(u32 *)&front->r3 = work->unk14;
+                addPrim(&D_800FA5E8->ot[work->unk8 >> 2], front);
+                back->tag = 8 << 24;
+                *(u32 *)&back->r0 = *(u32 *)&back->r1 = 0x3A000000;
+                *(u32 *)&back->r2 = work->unk10;
+                *(u32 *)&back->r3 = work->unk14;
+                *(u32 *)&back->x0 = *(u32 *)&front->x0;
+                *(u32 *)&back->x1 = *(u32 *)&front->x1;
+                *(u32 *)&back->x2 = *(u32 *)&front->x2;
+                *(u32 *)&back->x3 = *(u32 *)&front->x3;
+                addPrim(&D_800FA5E8->ot[work->unk8 >> 2], back);
+                front += 2;
+                back += 2;
+            }
+        }
+        D_801D63CC = back;
+    }
+    func_800B36B8(sizeof(func_801A7444_work));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkC++;
+    return (arg0->unkC >= D_801D63D0 - 1) * 2;
+}
 
 static s32 func_801A7B1C(func_801A7B1C_arg0 *arg0) {
     s32 i;
