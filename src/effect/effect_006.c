@@ -232,6 +232,12 @@ typedef struct {
 #define FUNC_80195464_MASK_FFF 0xFFF
 
 typedef struct {
+    /** 0x00 */ u32 unk0[3];
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE[3];
+} func_80198744_record; /* 0x14 */
+
+typedef struct {
     /** 0x00 */ u32 unk0[4];
     /** 0x10 */ u16 unk10;
     /** 0x12 */ u8 pad12[2];
@@ -4645,7 +4651,83 @@ void func_80198734(void) {
 void func_8019873C(void) {
 }
 
+#ifdef NON_MATCHING
+void func_80198744(void) {
+    func_80197E78_view *view;
+    func_80197E78_vertex *verts[3];
+    func_80198744_record *record;
+    POLY_G3 *poly;
+    func_80198DA4_mode *mode;
+    u32 *ot;
+    s32 xy[3];
+    u32 *table;
+    s32 bothSides;
+    s32 count;
+    s32 clip;
+    s32 flags;
+    s32 depth;
+    u32 colour;
+    s32 i;
+
+    ((func_80197E78_view *)D_801A7584)->unk84 = 0x32000000;
+    view = (func_80197E78_view *)D_801A7584;
+    poly = view->unk60;
+    record = view->unk6C;
+    count = view->unk70;
+    table = view->unk5C;
+    bothSides = view->unk90 & FUNC_80197E78_UNK90_FLAG_10;
+    do {
+        // The indices are byte offsets into the vertices.
+        for (i = 0; i < 3; i++) {
+            verts[i] = GET_OFFSET(func_80197E78_vertex, view->unk7C, record->unkE[i]);
+            xy[i] = verts[i]->unk0;
+        }
+        *(s32 *)&poly->x0 = xy[0];
+        *(s32 *)&poly->x1 = xy[1];
+        *(s32 *)&poly->x2 = xy[2];
+        if (!bothSides) {
+            gte_ldsxy3(xy[0], xy[1], xy[2]);
+            gte_nclip();
+            gte_stopz(&clip);
+            if (clip < 0) {
+                continue;
+            }
+        }
+        flags = verts[0]->unk4.word | verts[1]->unk4.word | verts[2]->unk4.word;
+        if ((flags >> 16) & FUNC_80197E78_CLIP_MASK) {
+            continue;
+        }
+        depth = (verts[0]->unk4.word + verts[1]->unk4.word + verts[2]->unk4.word) & 0xFFFF;
+        ot = &table[((depth / 3) & 0x3FFC) >> 2];
+        setlen(poly, 6);
+        colour = record->unk0[0] | view->unk84;
+        gte_ldrgb(&colour);
+        gte_ldv0(GET_OFFSET(SVECTOR, view->unk78, record->unkC));
+        gte_nccs();
+        gte_strgb(&poly->r0);
+        colour = record->unk0[1] | view->unk84;
+        gte_ldrgb(&colour);
+        gte_ldv0(GET_OFFSET(SVECTOR, view->unk78, record->unkC));
+        gte_nccs();
+        gte_strgb(&poly->r1);
+        colour = record->unk0[2] | view->unk84;
+        gte_ldrgb(&colour);
+        gte_ldv0(GET_OFFSET(SVECTOR, view->unk78, record->unkC));
+        gte_nccs();
+        gte_strgb(&poly->r2);
+        addPrim(ot, poly);
+        mode = (func_80198DA4_mode *)((POLY_G3 *)PSX_LINK_ADDR(poly) + 1);
+        mode->tag = 2 << 24;
+        mode->unk4 = view->unk50;
+        mode->unk8 = 0;
+        addPrim(ot, mode);
+        poly = (POLY_G3 *)((func_80198DA4_mode *)PSX_LINK_ADDR(mode) + 1);
+    } while (record++, --count > 0);
+    view->unk60 = poly;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80198744);
+#endif
 
 void func_801989A4(void) {
 }
@@ -4829,6 +4911,7 @@ void func_80198DA4(void) {
     func_80198DA4_record *record;
     POLY_G4 *poly;
     func_80198DA4_mode *mode;
+    SVECTOR *normals;
     SVECTOR *normal;
     u32 *ot;
     s32 xy[4];
@@ -4839,6 +4922,8 @@ void func_80198DA4(void) {
     s32 flags;
     s32 depth;
     u32 colour;
+    u32 code;
+    s32 drawMode;
     s32 i;
 
     ((func_80197E78_view *)D_801A7584)->unk84 = 0x3A000000;
@@ -4873,33 +4958,39 @@ void func_80198DA4(void) {
         depth = verts[0]->unk4.word + verts[1]->unk4.word + verts[2]->unk4.word + verts[3]->unk4.word;
         ot = &table[((depth >> 2) & 0x3FFC) >> 2];
         setlen(poly, 8);
-        // Each colour is read before the one ahead of it is stored.
-        colour = record->unk0[0] | view->unk84;
-        normal = GET_OFFSET(SVECTOR, view->unk78, record->unk10);
+        // Each colour and normal is read before the colour ahead of it is stored.
+        code = view->unk84;
+        normals = view->unk78;
+        colour = record->unk0[0] | code;
+        normal = GET_OFFSET(SVECTOR, normals, record->unk10);
         gte_ldrgb(&colour);
         gte_ldv0(normal);
-        colour = record->unk0[1] | view->unk84;
+        colour = record->unk0[1] | code;
+        normal = GET_OFFSET(SVECTOR, normals, record->unk10);
         gte_nccs();
         gte_strgb(&poly->r0);
         gte_ldrgb(&colour);
         gte_ldv0(normal);
-        colour = record->unk0[2] | view->unk84;
+        colour = record->unk0[2] | code;
+        normal = GET_OFFSET(SVECTOR, normals, record->unk10);
         gte_nccs();
         gte_strgb(&poly->r1);
         gte_ldrgb(&colour);
         gte_ldv0(normal);
-        colour = record->unk0[3] | view->unk84;
+        colour = record->unk0[3] | code;
+        normal = GET_OFFSET(SVECTOR, normals, record->unk10);
         gte_nccs();
         gte_strgb(&poly->r2);
         gte_ldrgb(&colour);
         gte_ldv0(normal);
+        drawMode = view->unk50;
         gte_nccs();
         gte_strgb(&poly->r3);
         addPrim(ot, poly);
         poly = (POLY_G4 *)PSX_LINK_ADDR(poly) + 1;
         mode = (func_80198DA4_mode *)poly;
         mode->tag = 2 << 24;
-        mode->unk4 = view->unk50;
+        mode->unk4 = drawMode;
         mode->unk8 = 0;
         addPrim(ot, mode);
         poly = (POLY_G4 *)((func_80198DA4_mode *)PSX_LINK_ADDR(mode) + 1);

@@ -7670,7 +7670,27 @@ void func_801AE158(void) {
     func_801A2894(rect, pixels);
 }
 
-INCLUDE_ASM("asm/ovl/effect_223/nonmatchings/effect_223", func_801AE21C);
+// When the flag isn't set, the original passes on whatever $v1 and $a3 hold.
+void func_801AE21C(s32 arg0, s32 arg1, s32 arg2, u16 *arg3) {
+    RECT *rect;
+
+    if (D_801BFD7C->unk4A & D_801BFD7C_STRUCT_UNK4A_FLAG_8000) {
+        s16 *operands = D_801BFD98;
+        s16 *next = &operands[1]; // The match needs the operands read by walking a pointer.
+        s32 value;
+        s32 block;
+
+        arg3 = (u16 *)func_801A0000; // the start of this overlay, which the offset counts from
+        value = *next++;
+        block = *next++;
+        D_801BFD98 = next;
+        // The match needs the pointer added first; GET_OFFSET swaps the operands.
+        rect = (RECT *)((u8 *)operands + value);
+        value = block << 4;
+        arg3 = GET_OFFSET(u16, arg3, value);
+    }
+    func_801A2818(rect, arg3);
+}
 
 void func_801AE284(void) {
 }

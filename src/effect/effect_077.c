@@ -214,6 +214,16 @@ extern void (*D_801B48C4[D_801B48C4_COUNT])(void);
 extern u8 D_801B49B4[D_801B49B4_COUNT];
 
 typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u16 unkC[4];
+} func_801AAA3C_record; /* 0x14 */
+
+typedef struct {
     /** 0x00 */ u32 unk0[4];
     /** 0x10 */ u16 unk10[4];
 } func_801AABE0_record; /* 0x18 */
@@ -5700,7 +5710,78 @@ void func_801AAA2C(void) {
 void func_801AAA34(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801AAA3C(void) {
+    func_801A9D88_view *view = (func_801A9D88_view *)D_801C7410;
+    func_801A9D88_vertex *verts[4];
+    s32 xy[4];
+    func_801AAA3C_record *record = view->unk6C;
+    POLY_FT4 *poly = view->unk60;
+    s32 count = view->unk70;
+    u32 *table = view->unk5C;
+    s32 bothSides = view->unk90 & FUNC_801A9D88_UNK90_FLAG_10;
+    u32 *ot;
+    s32 clip;
+    s32 flags;
+    s32 depth;
+    s32 colour;
+    s32 page;
+    s32 clut;
+    u16 uv0;
+    u16 uv1;
+    u16 uv2;
+    u16 uv3;
+    s32 i;
+
+    // What is read and written goes in the original's order: the records can lie in the memory it writes.
+    do {
+        // The indices are byte offsets into the vertices.
+        for (i = 0; i < 4; i++) {
+            verts[i] = GET_OFFSET(func_801A9D88_vertex, view->unk7C, record->unkC[i]);
+            xy[i] = verts[i]->unk0;
+        }
+        *(s32 *)&poly->x0 = xy[0];
+        *(s32 *)&poly->x1 = xy[1];
+        *(s32 *)&poly->x2 = xy[2];
+        *(s32 *)&poly->x3 = xy[3];
+        if (!bothSides) {
+            gte_ldsxy3(xy[0], xy[1], xy[2]);
+            gte_nclip();
+            gte_stopz(&clip);
+            if (clip < 0) {
+                continue;
+            }
+        }
+        flags = verts[0]->unk4.word | verts[1]->unk4.word | verts[2]->unk4.word | verts[3]->unk4.word;
+        if ((flags >> 16) & FUNC_801A9D88_CLIP_MASK) {
+            continue;
+        }
+        depth = verts[0]->unk4.word + verts[1]->unk4.word + verts[2]->unk4.word + verts[3]->unk4.word;
+        ot = &table[((depth >> 2) & 0x3FFC) >> 2];
+        setlen(poly, 9);
+        page = view->unk50;
+        clut = view->unk54;
+        poly->tpage = page;
+        clut += record->unkA;
+        uv0 = record->unk0;
+        poly->clut = clut;
+        *(u16 *)&poly->u0 = uv0;
+        uv1 = record->unk2;
+        uv2 = record->unk4;
+        uv3 = record->unk6;
+        *(u16 *)&poly->u1 = uv1;
+        colour = *GET_OFFSET(s32, view->unk80, record->unk8);
+        *(u16 *)&poly->u2 = uv2;
+        *(u16 *)&poly->u3 = uv3;
+        *(s32 *)&poly->r0 = colour | 0x2C000000;
+        addPrim(ot, poly);
+        poly = (POLY_FT4 *)PSX_LINK_ADDR(poly) + 1;
+    } while (record++, --count > 0);
+    view->unk60 = poly;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801AAA3C);
+#endif
 
 void func_801AABD0(void) {
 }

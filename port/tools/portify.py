@@ -70,12 +70,14 @@ def config_lines(path):
 def patches():
     """The entries of patches.txt as (line, path, old, new, count). A line whose first field is %name defines a
     template, and `path | %name | WORD ...` uses it: $1, $2, ... in the template stand for the words, and $0 for the
-    file's name without its extension."""
+    file's name without its extension. A template's new text can be @ and the name of a file next to patches.txt."""
     templates = {}
     for n, fields in config_lines(PATCH_FILE):
         if len(fields) == 3 and fields[1] in templates:
             words = [os.path.splitext(os.path.basename(fields[0]))[0]] + fields[2].split()
             old, new, count = templates[fields[1]]
+            if new.startswith("@"):
+                new = open(os.path.join(os.path.dirname(PATCH_FILE), new[1:]), encoding="utf-8").read().replace("\\", r"\\")
             used = set(int(d) for d in re.findall(r"\$(\d)", old + new)) | {0}
             if used != set(range(len(words))):
                 sys.exit("port/config/patches.txt:%d: %s wants %d words, got %d" % (
