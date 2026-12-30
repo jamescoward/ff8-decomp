@@ -148,13 +148,19 @@ void func_801B3840(EffectEntity *entity);
  * attachment and other fields.
  */
 typedef struct {
-    /** 0x00 */ u8 pad00[0x74];
+    /** 0x00 */ u8 pad00[0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u8 pad26[0x29 - 0x26];
+    /** 0x29 */ u8 unk29;
+    /** 0x2A */ u8 pad2A[0x74 - 0x2A];
     /** 0x74 */ EffectPoseModel *unk74;
     /** 0x78 */ s32 unk78;
     /** 0x7C */ u8 pad7C[0x80 - 0x7C];
     /** 0x80 */ s16 unk80;
     /** 0x82 */ s16 unk82;
-    /** 0x84 */ u8 pad84[0x94 - 0x84];
+    /** 0x84 */ u8 pad84[0x8A - 0x84];
+    /** 0x8A */ s16 unk8A;
+    /** 0x8C */ u8 pad8C[0x94 - 0x8C];
     /** 0x94 */ s32 unk94[146];
 } func_801AE684_arg0;
 
@@ -871,7 +877,19 @@ static s32 func_801AE940(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801AE9E0);
+void func_801AE9E0(EffectEntity *entity) {
+    func_801AE684_arg0 *task = (func_801AE684_arg0 *)entity;
+    s32 under;
+
+    if (task->unk8A == 0) {
+        under = task->unk24 < 8;
+    } else {
+        under = task->unk24 < 14;
+    }
+    if (!under) {
+        task->unk29++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801AEA28);
 
