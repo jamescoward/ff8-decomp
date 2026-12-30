@@ -97,7 +97,20 @@ static void func_801A990C(EffectMesh *mesh, u32 *ot, s32 otShift,
 
 INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801A97F0);
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801A98AC);
+s32 func_801A98AC(s32 arg0) {
+    s32 root;
+    s32 last;
+
+    if (arg0 > 0) {
+        root = arg0;
+        do {
+            last = root;
+            root = (arg0 / last + last) >> 1;
+        } while (root < last);
+        return root;
+    }
+    return 0;
+}
 
 static void func_801A990C(EffectMesh *mesh, u32 *ot, s32 otShift,
                         ShootWarpRender *render) {
