@@ -100,6 +100,8 @@ extern func_801B0160_arg0 D_801E29F0;
 
 extern func_801B0160_arg0 D_801E29A8;
 
+extern func_801B0160_arg0 D_801E2960;
+
 void func_801B0160(func_801B0160_arg0 *arg0, SVECTOR *arg1, s16 arg2);
 
 void func_801B0158(void);
@@ -1653,7 +1655,13 @@ void func_801B0D74(EffectEntity *arg0) {
     arg0->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B0DAC);
+void func_801B0DAC(EffectEntity *entity) {
+    func_801AFC14();
+    if (func_801A0364(1) != 0) {
+        func_801B0160(&D_801E2960, &D_801B3CCC->unk8, 0);
+        entity->pc++;
+    }
+}
 
 void func_801B0E0C(EffectEntity *entity) {
     if (func_801AFC14() == 1) {
