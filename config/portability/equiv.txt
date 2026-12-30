@@ -565,3 +565,8 @@ effect func_8019A5EC src/effect/effect_187.c # 154/154 trials agree (146 skipped
 effect func_8019A8A0 src/effect/effect_326.c # 154/154 trials agree (146 skipped), 4 paths, 42% of the instructions ran, 42% in 5 or more trials; with --trials 1000 773/773 agree
 effect func_801A56E0 src/effect/effect_066.c # 92/92 trials agree (108 skipped), 14 paths, 57% of the instructions ran, 20% in 5 or more trials; with --trials 400 178/181 agree, 82% ran, and the other three divide by zero, where the original stores unk2C before the trap and the C after it
 effect func_801A5CB8 src/effect/effect_066.c # 112/112 trials agree (188 skipped), 24 paths, 99% of the instructions ran, 56% in 5 or more trials
+effect func_801A4BD0 src/effect/effect_065_2990.c # 95/95 trials agree (105 skipped), 21 paths, 79% of the instructions ran, 79% in 5 or more trials
+effect func_801A4E88 src/effect/effect_065_2990.c # 200/200 trials agree on 1 path, 100% of the instructions ran; its only branch is the loop that clears five words
+effect func_801A5C1C src/effect/effect_065_2990.c # 95/95 trials agree (105 skipped), 22 paths, 81% of the instructions ran, 79% in 5 or more trials
+effect func_801A63F0 src/effect/effect_065_2990.c # 37/37 trials agree (163 skipped), 10 paths, 100% of the instructions ran, 99% in 5 or more trials; with --trials 700 141/141 agree on 23 paths, 100% in 5 or more
+effect func_801A8400 src/effect/effect_065_2990.c # 300/300 trials agree, 65 paths, 42% of the instructions ran, 21% in 5 or more trials; with --trials 1500 2246/2246 agree on 144 paths, 56% ran, 41% in 5 or more; a random frame counter seldom falls in one of the scene's parts
