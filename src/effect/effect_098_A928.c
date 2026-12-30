@@ -35,6 +35,12 @@
 
 s32 func_8019FFC4(EffectEntity *entity);
 
+void func_8019FB74(EffectEntity *entity);
+void func_8019FD40(EffectEntity *entity);
+void func_8019FDB8(EffectEntity *entity);
+void func_8019FE70(EffectEntity *entity);
+void func_8019FEB8(EffectEntity *entity);
+
 void func_8019EB2C(EffectEntity *arg0);
 
 static s32 func_8019CE4C(EffectEntity *entity);
@@ -2199,10 +2205,30 @@ void func_8019FF5C(EffectEntity *entity) {
     }
 }
 
-void func_8019FFBC(void) {
+void func_8019FFBC(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019FFC4);
+s32 func_8019FFC4(EffectEntity *entity) {
+    EffectHandler handlers[19] = {
+        func_8019F980, func_8019FA4C, func_8019FA90, func_8019FB00,
+        func_8019FB74, func_8019FBC8, func_8019FBFC, func_8019FC40,
+        func_8019FC84, func_8019FCB8, func_8019FCFC, func_8019FD40,
+        func_8019FDB8, func_8019FE2C, func_8019FE70, func_8019FEB8,
+        func_8019FF28, func_8019FF5C, func_8019FFBC
+    };
+
+    func_80190294(entity);
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 void func_801A00A0(EffectEntity *entity) {
 }
