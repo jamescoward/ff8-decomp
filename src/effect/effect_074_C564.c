@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "effect/effect_074_C564.h"
+#include "effect/effect_074_1EF4.h"
 #include "effect.h"
 #include "effect/effect_074.h"
 #include "effect/lib/entity.h"
