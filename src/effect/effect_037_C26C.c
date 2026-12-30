@@ -16,6 +16,10 @@
 #include "effect/effect_037_0CCC.h"
 #include "effect/effect_037_C134.h"
 
+void func_801AC784(SVECTOR *arg0, s16 arg1);
+
+static s32 func_801AD664(EffectEntity *entity);
+
 void func_801ACC7C(EffectEntity *entity);
 
 static void func_801ACC34(EffectEntity *entity);
@@ -147,9 +151,23 @@ INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801AC8A8);
 
 INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801AC8C4);
 
-INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801AC980);
+static void func_801AC980(EffectEntity *entity) {
+    func_801AC784(&entity->pos, entity->unk02C);
+    entity->unk050 -= 0x100;
+    if (entity->unk050 <= 0) {
+        entity->unk050 = 0;
+        entity->unk05C = 20;
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801AC9E0);
+static void func_801AC9E0(EffectEntity *entity) {
+    func_801AC784(&entity->pos, entity->unk02C);
+    entity->unk05C--;
+    if (entity->unk05C <= 0) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801ACA3C);
 
@@ -371,11 +389,43 @@ INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801ADC3C);
 
 INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801ADDAC);
 
-INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801ADE24);
+void func_801ADE24(EffectEntity *entity) {
+    EffectEntity *child;
 
-INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801ADEA0);
+    if (entity->unk024 == 42) {
+        child = effectSpawnTask(&D_801E35A8, func_801AD664, 304, entity);
+        func_801A0CCC(child, 128);
+        child->unk120 = 1;
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801ADF1C);
+void func_801ADEA0(EffectEntity *entity) {
+    EffectEntity *child;
+
+    if (entity->unk024 == 44) {
+        child = effectSpawnTask(&D_801E35A8, func_801AD664, 304, entity);
+        func_801A0CCC(child, 128);
+        child->unk120 = 2;
+        entity->pc++;
+    }
+}
+
+void func_801ADF1C(EffectEntity *entity) {
+    EffectEntity *child;
+
+    if (entity->unk024 == 46) {
+        child = effectSpawnTask(&D_801E35A8, func_801AD664, 304, entity);
+        func_801A0CCC(child, 128);
+        child->unk120 = 3;
+        child = effectSpawnTask(&D_801E35A8, func_801AD664, 304, entity);
+        func_801A0CCC(child, 128);
+        child->unk120 = 4;
+        child->unk122 = 1;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801ADFEC(EffectEntity *entity) {
 }

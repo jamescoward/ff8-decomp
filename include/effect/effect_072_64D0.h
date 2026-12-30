@@ -47,4 +47,14 @@ void func_801A86A4(EffectEntity *entity);
 
 extern u8 D_801A8F6C[];
 
+extern s32 D_801AC22C[];
+
+extern BattleSpriteAnim D_801A9198;
+
+extern BattleSpriteAnim *D_801D55C0[4];
+
+extern BattleSpriteAnim *D_801D55D0[4];
+
+extern s32 D_801A98C4[];
+
 #endif /* EFFECT_EFFECT_072_64D0_H */
