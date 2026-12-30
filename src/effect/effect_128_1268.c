@@ -44,7 +44,7 @@ typedef struct {
 
 s32 func_801A26FC(func_801A26FC_arg0 *arg0);
 
-func_801A2270_ret *func_801A2270(SVECTOR *arg0, s32 arg1);
+static func_801A2270_ret *func_801A2270(SVECTOR *arg0, s32 arg1);
 
 typedef struct func_801A2364_ret {
     /** 0x00 */ SVECTOR unk0;
@@ -119,11 +119,17 @@ static void func_801A19F4(func_801A1268_arg0 *arg0);
 
 static void *func_801A1268(func_801A1268_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 
+#define D_801A8C8C_UNK16E8_COUNT 256
+
 typedef struct {
-    /** 0x0000 */ u8 unk0[64][0x20];
-    /** 0x0800 */ u8 unk800[0x4E8];
-    /** 0x0CE8 */ u8 unkCE8[0x1A2C - 0xCE8];
-    /** 0x1A2C */ u8 unk1A2C[2][0x10000];
+    /** 0x0000 */ func_801A1FFC_arg0 unk0[128];
+    /** 0x1000 */ func_801A26FC_arg0 unk1000[8];
+    /** 0x1280 */ u8 unk1280[0x268];
+    /** 0x14E8 */ EffectMesh unk14E8[2];
+    /** 0x1508 */ SVECTOR unk1508[60];
+    /** 0x16E8 */ func_801A2270_ret unk16E8[D_801A8C8C_UNK16E8_COUNT];
+    /** 0x3EE8 */ u8 unk3EE8[0x800];
+    /** 0x46E8 */ u8 unk46E8[2][0x10000];
 } D_801A8C8C_data;
 
 extern D_801A8C8C_data *D_801D16D0;
@@ -399,7 +405,28 @@ static s32 func_801A2188(func_801A1FFC_arg0 *arg0) {
     return arg0->unkC >= 13 ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_128/nonmatchings/effect_128_1268", func_801A2270);
+static func_801A2270_ret *func_801A2270(SVECTOR *arg0, s32 arg1) {
+    func_801A2270_ret *point = D_801D16D0->unk16E8;
+    s32 i = D_801A8C8C_UNK16E8_COUNT;
+
+    // The match needs the count to go down, and the goto: with the entry filled inside the loop, the code differs.
+    do {
+        i--;
+        if (point->unk0.pad == -1) {
+            goto found;
+        }
+        point++;
+    } while (i != 0);
+    return NULL;
+
+found:
+    point->unk0 = *arg0;
+    point->unk0.pad = arg1;
+    point->unk8.pad = 10;
+    point->unk20 = 0x800;
+    point->unk24 = NULL;
+    return point;
+}
 
 INCLUDE_ASM("asm/ovl/effect_128/nonmatchings/effect_128_1268", func_801A22EC);
 
