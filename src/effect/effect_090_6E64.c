@@ -30,6 +30,7 @@
 #include "battle.h"
 #include "psxsdk/libetc.h"
 #include "peripherals/vibration.h"
+#include "stage/stage.h"
 
 static s32 func_8019D11C(EffectEntity *entity);
 
@@ -2262,7 +2263,22 @@ void func_8019CCF4(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019CD20);
+void func_8019CD20(EffectEntity *entity) {
+    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->unk076 -= 0x100;
+    if (entity->unk076 <= 0) {
+        entity->unk076 = 0;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+    for (i = 0; i < STAGE_PART_COUNT; i++) {
+        tint->level = entity->unk076;
+        tint++;
+    }
+}
 
 void func_8019CD7C(EffectEntity *entity) {
 }
