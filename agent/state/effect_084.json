@@ -9,6 +9,24 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_084/nonmatchings/effect_084_B25C/func_801AB2C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Spawns copies of a particle for an emitter pose step. It allocates the particle, picks a battle-slot point for each copy, copies the emitter position into the particle position and offset, builds velocity and pose matrices with the GTE, initializes spin and motion fields, and fires the step's slots."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_084/nonmatchings/effect_084_E868/func_801AE8F8": {
   "attempts": 0,
   "best_diff": 0,
@@ -17,6 +35,24 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_084/nonmatchings/effect_084_E868/func_801AE9FC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws one posed effect part by allocating a primitive, selecting or interpolating its vertex-animation frame, building its rotation, translation and scale matrices from the pose and draw request, setting its flags, colour, depth and texture fields, then emitting it through `func_801A4EC0` and releasing it. The request supplies the matrix, colours, translation, animation output buffer and two fields used to select the primitive's sort/depth value."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
  },
  "asm/ovl/effect_084/nonmatchings/effect_084_F7AC/func_801B223C": {
   "attempts": 1,
@@ -54,6 +90,24 @@
   "status": "matched",
   "updated": "2026-12-30"
  },
+ "asm/ovl/effect_084/nonmatchings/effect_084_F7AC/func_801B2494": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws an effect mesh by transforming its vertices through each joint's light matrix, computing per-vertex fade values from their distance, then projecting the mesh's triangle and quad faces with the GTE, filling their coordinates, texture UVs and vertex colours, and linking each primitive into the ordering table."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_084/nonmatchings/effect_084_F7AC/func_801B31F8": {
   "attempts": 1,
   "best_diff": 0,
@@ -68,6 +122,42 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Calls func_801B16EC on the entity; when it returns 1, calls func_801B161C with the entity and 1, then increments the entity's byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_084/nonmatchings/effect_084_F7AC/func_801B3430": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Allocates a temporary render record, composes the battle slot's matrix with the frame matrix, updates the slot attachment from the result, fills the record's fields from the slot and globals, renders the attachment mesh while updating the effect primitive cursor, then unbinds the attachment and frees the record."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_084/nonmatchings/effect_084_F7AC/func_801B36B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Saves a battle slot's colour and matrix, scales the slot's colour channels by entity->unk058 with the code byte set to 2, offsets the slot's matrix translation from entity->unk05A according to four modes in entity->unk05E, renders the slot through func_801B3430, then restores the original colour and matrix."
   ],
   "status": "matched",
   "updated": "2026-12-30"

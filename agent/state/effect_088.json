@@ -1,4 +1,58 @@
 {
+ "asm/ovl/effect_088/nonmatchings/effect_088/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The function clears two globals, initializes several object pools and bank pointers, spawns an effect task and seeds its animation and timing fields, then sets up the remaining effect tables and returns the main pool pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_1E44/func_801A29B8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It plays one step of a tint-script record: on opcode 0xFF it sets the stop flag and skips drawing, on 0xFE it advances the step index when unk3C has reached the step threshold and D_801E89F4 is zero, otherwise it copies the current step into unk30 and advances the index when D_801E89F4 is zero. When drawing, it emits an initial draw-mode packet, four semi-transparent full-screen quads using the current color, and a final draw-mode packet, then stores the new primitive cursor."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_1E44/func_801A2D88": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads a tint script step and advances the script depending on its opcode, with a hold check against the entity's field at 0x3C, then emits four semi-transparent screen-covering polygons plus a draw-mode primitive to the front OT and advances the effect primitive cursor."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_088/nonmatchings/effect_088_6C88/func_801A6E1C": {
   "attempts": 1,
   "hint_rounds": [

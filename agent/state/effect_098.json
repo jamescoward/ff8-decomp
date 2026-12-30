@@ -44,6 +44,42 @@
   "status": "matched",
   "updated": "2026-12-30"
  },
+ "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019C58C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets up a task's pose buffer using its model, pose word array and count, copies a position from the shared state pointer D_801A0A44, sets the task's scale vector components to 0x1000, runs func_8019B944, and advances the task's script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019C660": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Task handler that invokes one of three callbacks selected by entity->pc, then updates four emit streams through func_801A199C using offsets from the task's 0x74 model descriptor. It increments the task counter and, when EFFECT_FLAG_STOP is set, either waits or releases the wait and returns 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019CEEC": {
   "attempts": 1,
   "best_diff": 0,
@@ -58,6 +94,24 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "It switches on the u16 at offset 0 of the current script record: cases 0 to 6 either advance the script pointer and set a destination flag or copy a data pointer into the script, call func_8009B5C4 with the script's halfword, that pointer, zero, and one of six callbacks, and increment the entity's pc; case 0xFF clears the destination flag, sets the stop flag and increments pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019D698": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances and interpolates timing and stored position, rotation, scale and colour-related fields in the structure pointed to by D_801CA1F8 using a 12-bit factor, then updates the transform through func_8019D468. Returns 1 once the factor reaches 0x1000 and 0 otherwise; callers test for that return value."
   ],
   "status": "matched",
   "updated": "2026-12-30"
@@ -98,6 +152,42 @@
   "status": "matched",
   "updated": "2026-12-30"
  },
+ "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019EB2C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Clears the 0x54-byte structure at D_801A0A44, sets its first vector to (0, 0, 0x800), then calls func_801918FC on the vector at offset 8, which fills it with the midpoint of the active battle slot positions."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019ED78": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_8019D698 to advance the effect's animation state, then calls func_80190338 with argument 6 and, if it returns nonzero, increments the entity's script pc byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019F1A8": {
   "attempts": 1,
   "best_diff": 0,
@@ -112,6 +202,24 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Advances the task's pos.vx by 0x80; once it reaches 0x600 it clamps there, sets the stop flag and advances the script pc, then writes pos.vx to the level field of the four BattleTint entries in D_800EF738."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019F980": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Starts a vibration pattern and stores its id, spawns a child draw script, a pose-script task and another task, uploads a TIM image, and advances the script's pc counter."
   ],
   "status": "matched",
   "updated": "2026-12-30"
@@ -134,6 +242,60 @@
   "status": "matched",
   "updated": "2026-12-30"
  },
+ "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019FDB8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the entity's s16 field at offset 0x44 and returns unless it reaches zero or below; then spawns a pose task with handler func_8019C660, the model pointer at D_801CA558 offset 0x134, length 0x7D0, 4 and 0, and advances the entity's script pc byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019FE70": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the s16 at offset 0x44 of the entity and, when the result is below 25, writes 1 to the s16 at offset 0x48 of the object pointed to by D_801A0A44 and advances the entity's pc byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019FEB8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the entity's unk040.vz field and, when the result is below 9, spawns a task from pool D_801CEEEC with handler func_8019F494 and then advances the entity's program counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019FF5C": {
   "attempts": 1,
   "best_diff": 0,
@@ -148,6 +310,24 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "If the effect state check for value 6 succeeds, it stops vibration using the vibration id at offset 0x52 of the shared state record, sets the stop flag on the entity, and advances its script counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_098/nonmatchings/effect_098_A928/func_8019FFC4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "This effect task handler copies its 19-entry handler table, calls func_80190294 on the entity, runs the handler selected by entity->pc, increments the frame counter at unk024, and on EFFECT_FLAG_STOP drains child tasks before releasing the wait and returning 2; otherwise it returns 0."
   ],
   "status": "matched",
   "updated": "2026-12-30"

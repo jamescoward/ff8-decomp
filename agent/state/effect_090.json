@@ -1,4 +1,58 @@
 {
+ "asm/ovl/effect_090/nonmatchings/effect_090/func_80190000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes the effect's task pools, spawns the root task with the given animation set and seeds its animation fields, uploads three TIMs when the animation set is not loaded, publishes three frame banks, and allocates the remaining six task pools."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_5CF0/func_80195F7C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/battle.h, give `BattleTint` an `EffectMesh` at 0x04 and a `struct EffectAttachment` at 0x14 (replacing `unk004`, `unk018`, `pad01C`, `unk021` and `pad022`), and make `unk001_0` a signed `int` bit-field; this also needs the `EffectMesh` definition moved from include/effect.h, src/battle/bc_object10.c updated, and every effect overlay rebuilt with `EFFECTS=all`. Review said: The control flow and SDK use look fine. The problem is the second type for `D_800EF738`, which lint also flags. 1. `func_80195F7C_entry` is a view over `D_800EF738`, which already has the type `BattleTint`. The comment says `BattleTint` \"cannot hold these fields\" because it has no `EffectMesh` or `EffectAttachment`. That only shows the fields are missing, not that the same bytes are read as two different things. Give `BattleTint` the missing members in its owner's header (`unk4` as `EffectMesh`, `unk14` as `struct EffectAttachment`, and the 0x01 bit if it isn't there), then use `D_800EF738[1]` directly. Drop the view, the `entries` cast and the comment. 2. The colour argument doesn't hold either: `CVECTOR` is also four bytes. If the word copy needs it, make the colour at 0x28 a union with `cv` and `word` members in `BattleTint`. If a field really does conflict with an existing one, name the offset and both uses in the comment. 3. `*(s32 *)&work->unk1C.cv = *(s32 *)&entries[1].unk28;` casts both sides. Once the source has a `word` member, read it without a cast. Then retry `work->unk1C.word` as the destination, and keep a cast only on a side that still fails to match, with the comment saying so. 4. Move the four new `extern`s below the private typedefs or next to `D_8019E1D4`, so that they don't sit between the prototype and the structs. If the `BattleTint` change is outside what the worker may edit, record the function as matching but needing a shared header change. VERDICT: reject"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_5CF0/func_801965BC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/battle.h (with include/effect.h), give `BattleTint` an `EffectMesh` at 0x04 and a `struct EffectAttachment` at 0x14 in place of `unk004`/`unk018`/`pad01C`/`unk021`/`pad022`, move the `EffectMesh` definition to where battle.h can use it by value, and make `unk001_0` an `int` bitfield. Review said: The control flow and SDK use look fine, but some casts and the view need work first: 1. `*(s32 *)&work->unk1C.cv = *(s32 *)&entries[1].unk28;` has two avoidable casts. `func_801965BC_entry` is your own type, so give `unk28` a type that can be copied as a word (`s32`, or a union with `cv` and `word` members). `unk1C` already appears to be a union: use its word member if it has one. If a cast has to stay, add a comment saying why. 2. `func_801965BC_entry` is a cast view over `D_800EF738`, which already has the type `BattleTint` (the lint warning). Its comment says `BattleTint` \"can't hold the mesh or attachment\" but not why. Add the missing fields to `BattleTint`. Keep the view only if the same bytes really are read as two different things, and then have the comment name the offsets that clash and what each type reads there. If the only obstacle is that `BattleTint` is in a shared header, say so in your report, not in a code comment. 3. `unk1_0 : 1` is a new name for a bit in that shared entry. If `BattleTint` or its header already has a field or flag for the bit at 0x01, use that one. 4. Both `POLY_F4` blocks store the fields one per line in reverse order, which reads like transcribed asm. Chained assignments should give the same store order and look like ordinary source: `quad->r0 = quad->g0 = quad->b0 = 0;`, `quad->x0 = quad->x2 = 0;`, `quad->x1 = quad->x3 = 127;`, `quad->y0 = quad->y1 = 0;`, `quad->y2 = quad->y3 = 255;`. If that matches, drop the \"The match needs...\" comment. 5. `0x1000000` and `<< 12` are fixed-point scaling with no name. Write them with the SDK's `ONE` (`ONE * ONE`, `width * ONE`) if it still matches, and the `effectMatrixRotX` angle `1024` as `ONE / 4`. VERDICT: reject"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_80196E64": {
   "attempts": 0,
   "best_diff": 0,
@@ -7,6 +61,24 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_80196F68": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/effect/lib/func_801A29E8.h, `func_801A4EC0_arg0.unk0` and `.unk4` need types (for example unions) that hold both the emitters' `s32 *`/`u32 *` streams and `EffectVertexAnim *`/`SVECTOR *`; this affects the other effect overlays that use the struct (about 40 source files declare a `prim` of this type) and needs `make verify EFFECTS=all`. Review said: The byte match is fine, but these need fixing: 1. `prim->unk14 |= 0xC;` is a bare multi-bit constant. Use one named flag per bit, as the neighbouring `EFFECT_EMIT_*` lines do: the names the field's header already has, or new placeholders there. 2. The `func_80196F68_arg2` edit shrinks the struct from 0x60 to 0x5C bytes. The old `pad4C[0x14]` ended at 0x60, but the new fields end at 0x5C. Make the tail `pad5A[6]`, or show that 0x5C is the real size. 3. `pos.vx = pos.vx; pos.vy = pos.vy; pos.vz = pos.vz;` are self-assignments with no explanation. Find a natural form. If none matches, add a comment saying the match needs them. 4. `req = (func_80196F68_arg2 *)arg2` views memory that already has the type `EffectDrawRequest`. Put `unk48`, `unk56` and `unk58` in that type and drop the view, unless the same bytes really are read as two different things. In that case, say so in a comment. 5. `prim->unk0` is stored through `(s32 *)anim` and then cast back to `EffectVertexAnim *`, and `prim->unk4` needs `(u32 *)` on all four stores. Fix the types of those fields instead of casting at each use. 6. `*(s32 *)arg1->scale` (twice) and `*(u32 *)&arg1->colour` / `*(u32 *)&prim->unk8` are uncommented word reads and writes over smaller fields. Use a union with a `word` member, or a comment saying why the packed access is needed. 7. `(EffectVertexAnim *)((u8 *)model + model[arg1->mesh + 2])` uses raw pointer arithmetic and a bare `+ 2` to skip the header. Give the model data a struct with placeholder header fields and an offsets array, and index that array. VERDICT: reject"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-30"
  },
  "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_80198304": {
   "attempts": 1,

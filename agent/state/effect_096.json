@@ -1,4 +1,22 @@
 {
+ "asm/ovl/effect_096/nonmatchings/effect_096/func_80190000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes the effect overlay by clearing two globals, setting up multiple task pools with func_800B2A00, spawning the root effect task from the animation set, configuring its animation and frame fields, carving out three memory banks, and returning the root pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019AE44": {
   "attempts": 0,
   "best_diff": 0,
@@ -7,6 +25,24 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019AF48": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/effect/lib/pose.h (unions with a `word` member for `scale` and `colour` in `EffectPartPose`, updating their users), include/battle.h (`BattleEffectPrim.dispatch` and `unk04` typed as, or given union members for, `EffectVertexAnim *` and `SVECTOR *`), include/battle/bc_object16.h with src/battle/bc_object16.c (`func_800CBC68` taking and returning `void *` instead of `s32`, updating its callers). Review said: The logic reads cleanly, but several project rules are broken: 1. `prim->flags = 0x2000` and `0x2030` are bare flag values, and `0x2030` packs several bits into one constant. Write them as an OR of single-bit `BATTLE_EFFECT_PRIM_FLAG_...` names. Reuse the ones the struct's header already has, and add one placeholder there for any bit that has none. 2. `pos.vx = pos.vx; pos.vy = pos.vy; pos.vz = pos.vz;` only makes sense as a way to move bytes. Try a natural form first, such as a second `SVECTOR` or `VECTOR` local that the position is copied through, or a small static inline helper. If nothing else matches, say in the comment what was tried. 3. `model = (s32 *)arg0[0]` keeps a pointer in an `s32`, and `s32 *arg0` hides a struct. `func_8019B2BC` just below takes an `EffectPoseModel *`. Use that type if it fits, otherwise a struct with a pointer as its first member, and correct the prototype in its owner's header. 4. `(EffectVertexAnim *)((u8 *)model + model[arg1->mesh + 2])` uses a bare `+ 2` to skip a header. Give the model data a struct with its two leading words as `unk0` and `unk4`, followed by the offset array, and index that array. The byte-offset add from the file's base can stay. 5. `head` is an `s32` that carries a pointer, with casts both ways (`(s32)g_effectPrimCursor`, `(void *)head`). Make it a pointer and fix the prototype of `func_800CBC68` if the match allows. If it doesn't, the comment must say that the integer type holding a pointer is needed, not only the temporary. 6. `*(s32 *)arg1->scale` (twice) and `*(u32 *)&arg1->colour` (twice) are repeated casts at the point of use. Put a union with a `word` member in `EffectPartPose` for each if it still matches. 7. `(s32 *)anim`, `(s32 *)verts` (three times), `(s32 *)req->unk48` and `(EffectVertexAnim *)prim->dispatch` are casts that work around field types. Pass the `anim` local to `func_8019AE44` if that matches, and assign `prim->unk04` through a correctly typed field or union member. VERDICT: reject"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-30"
  },
  "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019C0E0": {
   "attempts": 1,
@@ -17,6 +53,24 @@
   ],
   "status": "matched",
   "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019D6C0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds a rotation matrix, copies fields from the supplied record into the global effect state, updates two angle values, and applies the matrix to one of two pairs of vectors depending on the record's mode. It then calls func_8019D174 to advance the effect state."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
  },
  "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019DB18": {
   "attempts": 1,
@@ -89,6 +143,24 @@
   "status": "matched",
   "updated": "2026-12-30"
  },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019E97C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_8019D690, then passes the global record D_801D1250 and a pointer to D_801A088C->unk8 with 0 to func_8019D6C0, and advances the entity's byte counter at pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019EA2C": {
   "attempts": 1,
   "best_diff": 0,
@@ -153,6 +225,42 @@
   "status": "matched",
   "updated": "2026-12-30"
  },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019F460": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_80190334(2), and when it returns non-zero, sets the entity's position vx to 0x7F and advances its script pc by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019F4A4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements a 16-bit value in the entity structure by 8, clamps it to zero and advances a state byte when it drops to zero or below, then passes the value to sndCmdC0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019F538": {
   "attempts": 1,
   "best_diff": 0,
@@ -167,6 +275,24 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Advances the entity's pos.vx by 8; once it reaches 0x7F it clamps it there, sets the stop flag, advances the script pc, and calls sndCmdC0 with channel 0 and that value."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019F7B0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When func_8019E3CC returns 1, it configures the effect entity with func_8019E2FC using value 2, assigns the D_801D15D0 table through func_8019E6D0 with index 0, and advances the entity's script program counter."
   ],
   "status": "matched",
   "updated": "2026-12-30"
