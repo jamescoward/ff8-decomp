@@ -266,6 +266,8 @@ void func_8019AC5C(SVECTOR *arg0);
 
 static s32 func_8019D478(EffectEntity *entity);
 
+static void func_8019C5CC(EffectEntity *entity);
+
 void func_8019C228(EffectEntity *entity);
 
 void func_8019C128(EffectEntity *entity);
@@ -2210,7 +2212,15 @@ INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019C3F8);
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019C480);
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019C5CC);
+static void func_8019C5CC(EffectEntity *entity) {
+    func_8019A568_arg0 *task = (func_8019A568_arg0 *)entity;
+
+    func_8019A65C(entity);
+    if (func_80190314(3) != 0) {
+        task->parts.unk30.flags &= ~BATTLE_SLOT_FLAG_UNK20;
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019C61C);
 
