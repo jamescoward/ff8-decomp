@@ -6,6 +6,24 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_229/nonmatchings/effect_229/func_801A16CC": {
+  "attempts": 1,
+  "best_diff": 8,
+  "hint_rounds": [
+   {
+    "best_after": 8,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "skipped"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 1: The target keeps arg0 in caller-saved $a3 across `jal rand` and leaves the delay slot as nop, while gcc saves arg0 in $s0, fills the delay slot, and puts the product in $v1. I tried several C forms for the multiplication and shift, all with the same 8 differences; matching needs a config hasm decision or an exception to the inline-asm/register-pinning rules."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_229/nonmatchings/effect_229/func_801A5BE4": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
@@ -26,5 +44,23 @@
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_229/nonmatchings/effect_229/func_801AD618": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "skipped"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 2: The matching C compiles byte-identically, but arg_check flags CALL because func_801AD864 reads $a0 and the original call leaves it unset; passing an argument adds a move and breaks the match, while leaving it unset is the finding. This needs an owner decision or the same baseline lines in config/portability/arg_check.txt that effect_201 has for this code (R39)."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-29"
  }
 }

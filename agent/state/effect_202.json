@@ -6,6 +6,24 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_202/nonmatchings/effect_202/func_801916CC": {
+  "attempts": 1,
+  "best_diff": 8,
+  "hint_rounds": [
+   {
+    "best_after": 8,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "skipped"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 1: The target keeps the parameter in $a3 across the `jal rand` and multiplies by it afterwards, saving no callee-saved register (and no stack slot). gcc 2.7.2 always saves a value live across a call in $s0; even with `-fcall-saved-a3` it spills $a3 to the stack, so this exact sequence needs register pinning or inline asm, which the rules forbid. The sibling func_80191674 uses the same `$a3`-across-`rand` pattern and is marked handwritten in the split, so this pair is likely handwritten assembly."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_202/nonmatchings/effect_202/func_80191758": {
   "attempts": 1,
   "best_diff": 0,
@@ -119,6 +137,24 @@
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_202/nonmatchings/effect_202/func_8019FF24": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "skipped"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 3: Plain C matches byte-for-byte only if func_801A0264 is made `(void)` with an uninitialised local result like effect_201's func_8019D140; passing a real argument adds a `move a0,zero` because func_801A01D8 leaves 0 in `$a0`. That matching C makes arg_check report CALL and DECL for func_801A0264 (the original returns a leftover `$a0` on the D_801BCCE8 != 0 path), needing the same baseline lines effect_201 has in config/portability/arg_check.txt, which I may not edit; src is left as INCLUDE_ASM."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-30"
  },
  "asm/ovl/effect_202/nonmatchings/effect_202/func_8019FFC4": {
   "attempts": 0,

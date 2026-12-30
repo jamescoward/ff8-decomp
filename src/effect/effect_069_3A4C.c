@@ -7,6 +7,8 @@
 #include "psxsdk/inline_c.h"
 #include "effect/gte_func_801A459C.h"
 
+POLY_F4 *func_801A5F54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4);
+
 typedef struct {
     /** 0x00 */ DVECTOR unk0;
     /** 0x04 */ u16 unk4;
@@ -276,7 +278,15 @@ POLY_F4 *func_801A5F54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
     return arg4 + 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_069/nonmatchings/effect_069_3A4C", func_801A6010);
+static POLY_F4 *func_801A6010(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, POLY_F4 *arg7) {
+    if (arg0 < arg4) {
+        return func_801A5F54(arg1, arg2, arg3, ((arg0 + 1) << 12) / arg4, arg7);
+    }
+    if (arg0 >= arg5 + arg4) {
+        return func_801A5F54(arg1, arg2, arg3, ONE - ((arg0 + 1 - (arg5 + arg4)) << 12) / arg6, arg7);
+    }
+    return func_801A5F54(arg1, arg2, arg3, ONE, arg7);
+}
 
 INCLUDE_ASM("asm/ovl/effect_069/nonmatchings/effect_069_3A4C", func_801A60C4);
 

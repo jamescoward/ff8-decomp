@@ -18,5 +18,23 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_181/nonmatchings/effect_181/func_801A262C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Selects D_801CFD14 or D_801CFD14 + 0xC000 based on the low bit of arg0->unkC, stores the selected pointer in D_801CFD18, calls func_800B2B68 on the list at D_801CFD04, increments arg0->unkC, and returns 2 when the list count was zero, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
  }
 }

@@ -42,4 +42,6 @@ extern u8 *D_801DEE98;
 
 s32 func_801AFB30(EffectEntity *entity);
 
+extern s32 D_801B0028[];
+
 #endif /* EFFECT_EFFECT_345_C564_H */

@@ -11,6 +11,7 @@
 #include "battle/bc_object15.h"
 #include "effect/effect_181.h"
 
+#define D_801A349C_HALF 0xC000
 #define D_801CEEF4_COUNT 100
 #define D_801CFD24_COUNT 100
 
@@ -126,4 +127,11 @@ static s32 func_801A1F68(func_801A1F68_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_181/nonmatchings/effect_181", func_801A2070);
 
-INCLUDE_ASM("asm/ovl/effect_181/nonmatchings/effect_181", func_801A262C);
+s32 func_801A262C(func_801A262C_arg0 *arg0) {
+    s32 done;
+
+    D_801CFD18 = (arg0->unkC & 1) ? D_801CFD14 + D_801A349C_HALF : D_801CFD14;
+    done = (func_800B2B68(&D_801CFD04) == 0) ? 2 : 0;
+    arg0->unkC++;
+    return done;
+}

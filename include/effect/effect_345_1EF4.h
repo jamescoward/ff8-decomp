@@ -3,6 +3,23 @@
 
 #include "common.h"
 #include "effect/lib/emit.h"
+#include "psxsdk/libgte.h"
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1C];
+    /** 0x1C */ SVECTOR unk1C;
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 flags;
+    /** 0x28 */ u8 wait;
+    /** 0x29 */ u8 pc;
+    /** 0x2A */ u8 pad2A[0x30 - 0x2A];
+    /** 0x30 */ VECTOR unk30;
+    /** 0x40 */ CVECTOR unk40;
+    /** 0x44 */ SVECTOR unk44;
+    /** 0x4C */ s32 *unk4C;
+    /** 0x50 */ s16 unk50;
+    /** 0x52 */ s16 unk52;
+} func_801A5718_arg0;
 
 typedef struct {
     /** 0x00 */ s32 *unk0;

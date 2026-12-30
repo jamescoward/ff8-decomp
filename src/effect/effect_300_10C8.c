@@ -6,6 +6,7 @@
 #include "effect/effect_300_10C8.h"
 #include "effect/lib/fill.h"
 #include "psxsdk/inline_c.h"
+#include "battle/bc_object12b.h"
 
 extern BattleSpriteAnim D_801A4928;
 
@@ -18,18 +19,25 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ s32 unk0;
-    /** 0x04 */ s32 unk4;
-    /** 0x08 */ SVECTOR unk8[1];
+    /** 0x04 */ SVECTOR unk4[1];
+} func_801A2898_arg0_unk4;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ func_801A2898_arg0_unk4 unk4;
 } func_801A2898_arg0;
 
 typedef struct {
     /** 0x0000 */ u8 unk0[64][0x20];
-    /** 0x0800 */ u8 unk800[0x4E8];
-    /** 0x0CE8 */ u8 unkCE8[0x1A2C - 0xCE8];
+    /** 0x0800 */ u8 unk800[0x5C];
+    /** 0x085C */ SVECTOR unk85C[145];
+    /** 0x0CE4 */ u8 unkCE4[0x1A2C - 0xCE4];
     /** 0x1A2C */ u8 unk1A2C[2][0x10000];
 } D_801AC37C_data;
 
 extern D_801AC37C_data *D_801DD170;
+
+extern DVECTOR D_801A837C[];
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -66,6 +74,8 @@ typedef struct {
 
 void *func_801A10C8(func_801A1BE0_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 void *func_801A15D8(func_801A1BE0_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+static POLY_F4 *func_801A21C8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, POLY_F4 *arg7);
+static void func_801A1F34(func_801A2898_arg0 *arg0, s32 arg1);
 
 INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A10C8);
 
@@ -80,7 +90,18 @@ void *func_801A1BE0(func_801A1BE0_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     return func_801A15D8(arg0, arg1, arg2, arg3);
 }
 
-INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A1C5C);
+void func_801A1C5C(s32 arg0) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        BattleEffectSlot *slot = &D_800EF2D0[i];
+
+        if ((slot->flags & BATTLE_SLOT_FLAG_UNK02) &&
+            !(slot->unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK01 | BATTLE_SLOT_UNK8_FLAG_UNK02)) && slot != D_801DD104) {
+            func_800C2AB0(slot, arg0);
+        }
+    }
+}
 
 static s32 func_801A1CEC(func_801A1CEC_arg0 *arg0) {
     BattleSpritePrim *prim = func_800B3698(sizeof(BattleSpritePrim));
@@ -99,7 +120,33 @@ static s32 func_801A1CEC(func_801A1CEC_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A1DAC);
 
-INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A1F34);
+static void func_801A1F34(func_801A2898_arg0 *arg0, s32 arg1) {
+    func_801A2898_arg0_unk4 *part;
+    SVECTOR *vertex;
+    SVECTOR *out;
+    DVECTOR *entry;
+    s32 scale;
+    s32 count;
+
+    part = &arg0->unk4;
+    arg0 = (func_801A2898_arg0 *)part; // The match needs the stepped pointer stored in arg0: reading part directly folds the offset into the field address.
+    vertex = part->unk4;
+    count = part->unk0;
+    out = D_801DD170->unk85C;
+    // The match needs the count to go down.
+    do {
+        gte_ldv0(vertex);
+        gte_rt();
+        gte_stsv(out);
+        scale = D_801A837C[(vertex->pad & 0xFFE) >> 1].vx >> 4;
+        entry = &D_801A837C[(vertex->pad * 2 + arg1) & 0xFFF];
+        out->vy -= (entry->vx * scale) >> 12;
+        out->vx += (entry->vy * scale) >> 12;
+        vertex++;
+        out++;
+        count--;
+    } while (count != 0);
+}
 
 void func_801A2018(SVECTOR *arg0, SVECTOR *arg1) {
     MATRIX m;
@@ -127,7 +174,15 @@ POLY_F4 *func_801A210C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
     return arg4 + 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A21C8);
+static POLY_F4 *func_801A21C8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, POLY_F4 *arg7) {
+    if (arg0 < arg4) {
+        return func_801A210C(arg1, arg2, arg3, ((arg0 + 1) << 12) / arg4, arg7);
+    }
+    if (arg0 >= arg5 + arg4) {
+        return func_801A210C(arg1, arg2, arg3, ONE - ((arg0 + 1 - (arg5 + arg4)) << 12) / arg6, arg7);
+    }
+    return func_801A210C(arg1, arg2, arg3, ONE, arg7);
+}
 
 INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A227C);
 
@@ -151,10 +206,10 @@ void func_801A2814(s16 arg0, s16 arg1, MATRIX *arg2) {
 }
 
 void func_801A2898(func_801A2898_arg0 *arg0) {
-    SVECTOR *v = &arg0->unk8[2];
+    SVECTOR *v = &arg0->unk4.unk4[2];
     s32 max = v->vz;
     s32 min = max;
-    s32 i = arg0->unk4 - 1;
+    s32 i = arg0->unk4.unk0 - 1;
 
     do {
         if (v->vz < min) {
@@ -166,8 +221,8 @@ void func_801A2898(func_801A2898_arg0 *arg0) {
         v++;
     } while (i != 0);
     max -= min;
-    i = arg0->unk4;
-    v = arg0->unk8;
+    i = arg0->unk4.unk0;
+    v = arg0->unk4.unk4;
     do {
         v->pad = (v->vz << 12) / max;
         i--;

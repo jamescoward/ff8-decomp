@@ -11,6 +11,8 @@
 #include "battle/bc_object13.h"
 #include "battle/bc_object11.h"
 
+POLY_F4 *func_801A7628(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4);
+
 typedef struct {
     /** 0x0 */ s16 unk0;
     /** 0x2 */ s16 unk2;
@@ -153,7 +155,15 @@ POLY_F4 *func_801A7628(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
     return arg4 + 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A76E4);
+static POLY_F4 *func_801A76E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, POLY_F4 *arg7) {
+    if (arg0 < arg4) {
+        return func_801A7628(arg1, arg2, arg3, ((arg0 + 1) << 12) / arg4, arg7);
+    }
+    if (arg0 >= arg5 + arg4) {
+        return func_801A7628(arg1, arg2, arg3, ONE - ((arg0 + 1 - (arg5 + arg4)) << 12) / arg6, arg7);
+    }
+    return func_801A7628(arg1, arg2, arg3, ONE, arg7);
+}
 
 INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A7798);
 

@@ -9,6 +9,24 @@
   "status": "matched",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A5724": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Unless the entity's flags mark it done, it builds a world transform matrix from the entity's position, rotation and scale, loads it into the GTE, and emits a sprite primitive with the entity's animation and frame through the effect primitive cursor."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A5820": {
   "attempts": 1,
   "best_diff": 0,
@@ -18,6 +36,42 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A5A40": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes a spawned effect entity from its parent by copying the parent's position vector, assigning point-set pointers and blend value, setting the entity's vector and vertical component, calling func_801A5528, then calling func_801A4F6C or func_801A4C7C based on parent->unk088 and incrementing the entity's handler counter. It is one of the handlers invoked through func_801A5E54."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A5B2C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances a child effect's phase field by 0x400; once it reaches 0x1000, resets its phase and animation indices, points its animation data at D_801B412C, reloads two entries from D_801BA9DC, and increments its script counter. It then calls func_801A5528 with those two entries plus the current point set and phase, and updates the parent through func_801A4F6C or func_801A4C7C depending on parent->unk088."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
  },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A5DB8": {
   "attempts": 1,
@@ -57,6 +111,42 @@
   "status": "matched",
   "updated": "2026-12-29"
  },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A6BC0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It gets a random value in 1..8, multiplies it by the signed halfword at offset 0x86 of the pointer held at offset 0x14, divides by 8, stores the result to the three words at offsets 0x30, 0x34 and 0x38, then sets the pointer at offset 0x4C, stores 12 at offset 0x52 and increments the byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A6C48": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/effect.h, in `EffectEntity` replace `unk060[3]`, `unk063` and `pad064[2]` (0x60..0x65) with a union of that byte layout and a three-`s16` struct member (`vx`, `vy`, `vz`, e.g. `sv`), leaving `unk066` outside it; update the other effect overlays that use `EffectEntity`'s `unk060`/`unk063` if the union is named, and verify with `EFFECTS=all`. Review said: The control flow and statement order look natural. The problem is how the memory at 0x60 is accessed. 1. `((SVECTOR *)arg0->unk060)->vx/vy/vz` casts a shared struct field to another type three times. The comment says these bytes really have two layouts, so that belongs in the `EffectEntity` type. Put a union at 0x60 with the existing `unk060`/`unk063` layout and an `SVECTOR` or three-`s16` member, named for its shape (e.g. `sv`) or with an offset placeholder. If the struct already has a union or `s16` view there, use that. Then read the fields without a cast. 2. The cast also reads past the end of `unk060` into `unk063`, so it silently breaks if either field moves or changes size. The union fixes this too. 3. The comment is inaccurate. An `SVECTOR` is 8 bytes (0x60..0x67), not 0x60..0x65, and \"on this path\" is wrong because the function reads these fields unconditionally. Delete it once the union is in place. If 0x66 is a separate field, use a three-`s16` member instead of `SVECTOR`, so that the union doesn't cover it. `EffectEntity` is shared, so the header change needs the `EFFECTS=all` build to report Match. VERDICT: reject"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A6D04": {
   "attempts": 1,
   "best_diff": 0,
@@ -75,6 +165,42 @@
   "status": "matched",
   "updated": "2026-12-29"
  },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A6DD0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Selects one of two sprite animation descriptors based on arg0->unk068, initializes several s16 fields (unk052, unk05A, unk06A, unk06C) using constants and two rand() calls, and advances the script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A6E50": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances an angle field by another field modulo 4096, computes its sine and cosine divided by 128 into two velocity fields, adds those velocities to the entity's position, and, when effectStepCounter returns nonzero, sets the stop flag and advances the script counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A6F20": {
   "attempts": 1,
   "best_diff": 0,
@@ -85,6 +211,42 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A6FCC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the entity's 0x40 vector x to 0x400, selects one of two BattleSpriteAnim objects for its 0x4C animation pointer based on whether unk068 is zero, sets unk052 to 12, and advances the script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A700C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "If the per-frame step counter has expired, it spawns a child task using pool D_801EC688 and handler func_801A6F20, copies the owner's unk068 value and 0x30 vector into the child, then sets the owner's stop flag and advances its program counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A70A0": {
   "attempts": 1,
   "best_diff": 0,
@@ -94,6 +256,60 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A7148": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "This opcode handler copies the linked model's 0x78 vector into the entity's position, scatters the entity by the model's 0x86 angle scaled to 0x300 and divided by 4096, sets its animation pointer to D_801AA234 and its 0x52 field to 15, and advances the script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A76FC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances two fields of the global render state D_801F3118 by fixed steps, clamping each to its maximum, and advances the effect entity's script pc once the second field reaches its cap."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A776C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "This handler adds 0x40 to D_801F3118.unk0F2 and clamps it to 0x300 once it reaches at least 0x301. When the entity's unk024 reaches 0x1A, it advances the entity's script counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
  },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A7964": {
   "attempts": 1,
@@ -195,6 +411,60 @@
   "status": "matched",
   "updated": "2026-12-29"
  },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A86BC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Once the entity's unk024 reaches 2, it spawns a task from pool D_801E4338 with func_801A7CCC at size 0x38, then rechecks unk024 and spawns a task from pool D_801ED278 with func_801A6AC0 at size 0x98, setting that child's unk08C to 1 and advancing the parent's pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A88F0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the entity's counter at offset 0x24 is at least 30, this spawns two child tasks from the pools at D_801E4338 and D_801ED278 (sizes 0x38 and 0x98) with this entity as owner, then advances the entity's program counter at offset 0x29 by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A896C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Once the entity's 0x24 counter reaches 0x20, it spawns two 0x38-byte tasks from pool D_801E4338 running func_801A7EB4 and func_801A809C with the entity as owner, then advances the entity's 0x29 handler index."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
+ },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A8C14": {
   "attempts": 1,
   "best_diff": 0,
@@ -204,5 +474,23 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022_0D00/func_801A0D00": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-29",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds a matrix from two randomly chosen 12-bit angles (rotation about Y then X), transforms the vector (0, 0, arg1) by it, and adds the result to the entity's position at offsets 0x1C, 0x1E and 0x20. A zero arg1 is replaced with 1; the caller passes model->unk086 * 0x500 / 4096."
+  ],
+  "status": "matched",
+  "updated": "2026-12-29"
  }
 }
