@@ -297,8 +297,6 @@ typedef struct {
 
 static void func_8019AFD0(s32 arg0, func_8019AFD0_arg1 *arg1, s16 *arg2);
 
-s32 func_8019D698(void);
-
 s32 func_8019C9CC(void);
 
 static s32 func_801A035C(EffectEntity *entity);
@@ -1370,7 +1368,104 @@ void func_8019D468(void) {
     D_800F02A0 = D_801CA1F8->unkDC;
 }
 
-INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019D698);
+s32 func_8019D698(void) {
+    s32 result = 0;
+
+    D_801CA1F8->unkE2 = D_801CA1F8->unkE2 + 1;
+    if (D_801CA1F8->unk50 == NULL) {
+        D_801CA1F8->unkD2 = D_801CA1F8->unkD2 + D_801CA1F8->unkD4;
+        if (D_801CA1F8->unkD4 > 0) {
+            if (D_801CA1F8->unkD6 < D_801CA1F8->unkD2) {
+                D_801CA1F8->unkD2 = D_801CA1F8->unkD6;
+            }
+        } else if (D_801CA1F8->unkD4 < 0) {
+            if (D_801CA1F8->unkD2 < D_801CA1F8->unkD6) {
+                D_801CA1F8->unkD2 = D_801CA1F8->unkD6;
+            }
+        }
+        D_801CA1F8->unkD0 = D_801CA1F8->unkD0 + D_801CA1F8->unkD2;
+    } else {
+        D_801CA1F8->unkD0 = *D_801CA1F8->unk50;
+        if (D_801CA1F8->unkD0 != 0x1000) {
+            D_801CA1F8->unk50++;
+        }
+    }
+    if (D_801CA1F8->unkD0 >= 0x1000) {
+        D_801CA1F8->unkD0 = 0x1000;
+        result = 1;
+    }
+    if (D_801CA1F8->unkB4 == 0) {
+        s16 a = D_801CA1F8->unkC2;
+        s16 b = D_801CA1F8->unkC4;
+        if (a > b) {
+            b += 0x1000;
+        }
+        D_801CA1F8->unkD8 = (a + (b - a) * D_801CA1F8->unkD0 / 4096) & 0xFFF;
+    } else {
+        s16 a = D_801CA1F8->unkC2;
+        s16 b = D_801CA1F8->unkC4;
+        if (a < b) {
+            a += 0x1000;
+        }
+        D_801CA1F8->unkD8 = (a + (b - a) * D_801CA1F8->unkD0 / 4096) & 0xFFF;
+    }
+    switch (D_801CA1F8->unkB6) {
+    case 0:
+        {
+            s16 a = D_801CA1F8->unkC6;
+            s16 b = D_801CA1F8->unkC8;
+            if (a > b) {
+                b += 0x1000;
+            }
+            D_801CA1F8->unkDA = (a + (b - a) * D_801CA1F8->unkD0 / 4096) & 0xFFF;
+        }
+        break;
+    case 1:
+        {
+            s16 a = D_801CA1F8->unkC6;
+            s16 b = D_801CA1F8->unkC8;
+            if (a < b) {
+                a += 0x1000;
+            }
+            D_801CA1F8->unkDA = (a + (b - a) * D_801CA1F8->unkD0 / 4096) & 0xFFF;
+        }
+        break;
+    case 2:
+        // the match needs this empty case
+        break;
+    }
+    if (D_801CA1F8->unkB8 == 0) {
+        s16 a = D_801CA1F8->unkCA;
+        s16 b = D_801CA1F8->unkCC;
+        if (a > b) {
+            b += 0x1000;
+        }
+        D_801CA1F8->unkDC = (a + (b - a) * D_801CA1F8->unkD0 / 4096) & 0xFFF;
+    } else {
+        s16 a = D_801CA1F8->unkCA;
+        s16 b = D_801CA1F8->unkCC;
+        if (a < b) {
+            a += 0x1000;
+        }
+        D_801CA1F8->unkDC = (a + (b - a) * D_801CA1F8->unkD0 / 4096) & 0xFFF;
+    }
+    D_801CA1F8->unkE0 = D_801CA1F8->unkBA + (D_801CA1F8->unkBC - D_801CA1F8->unkBA) * D_801CA1F8->unkD0 / 4096;
+    D_801CA1F8->unkDE = D_801CA1F8->unkBE + (D_801CA1F8->unkC0 - D_801CA1F8->unkBE) * D_801CA1F8->unkD0 / 4096;
+    switch (D_801CA1F8->unkCE) {
+    case 0:
+        D_801CA1F8->unk5C.vx = D_801CA1F8->unk64.vx + (D_801CA1F8->unk6C.vx - D_801CA1F8->unk64.vx) * D_801CA1F8->unkD0 / 4096;
+        D_801CA1F8->unk5C.vy = D_801CA1F8->unk64.vy + (D_801CA1F8->unk6C.vy - D_801CA1F8->unk64.vy) * D_801CA1F8->unkD0 / 4096;
+        D_801CA1F8->unk5C.vz = D_801CA1F8->unk64.vz + (D_801CA1F8->unk6C.vz - D_801CA1F8->unk64.vz) * D_801CA1F8->unkD0 / 4096;
+        break;
+    case 1:
+        D_801CA1F8->unk54.vx = D_801CA1F8->unk74.vx + (D_801CA1F8->unk7C.vx - D_801CA1F8->unk74.vx) * D_801CA1F8->unkD0 / 4096;
+        D_801CA1F8->unk54.vy = D_801CA1F8->unk74.vy + (D_801CA1F8->unk7C.vy - D_801CA1F8->unk74.vy) * D_801CA1F8->unkD0 / 4096;
+        D_801CA1F8->unk54.vz = D_801CA1F8->unk74.vz + (D_801CA1F8->unk7C.vz - D_801CA1F8->unk74.vz) * D_801CA1F8->unkD0 / 4096;
+        break;
+    }
+    func_8019D468();
+    return result;
+}
 
 void func_8019DBB4(void) {
     effectZeroWords(D_801CA1F8, sizeof(D_801CA1F8_Struct));
