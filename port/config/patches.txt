@@ -527,6 +527,9 @@ src/effect/effect_270.c | %func_801A3DD8 | func_801A4124 D_801DC6E4 D_801DC700
 # Two more in effect 204 that equiv.py has against any C in one trial of 200, in which the work area lies in the stack.
 src/effect/effect_204.c | INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80197EE4); | @effect_204_80197EE4.c | 1
 src/effect/effect_204.c | INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80198708); | @effect_204_80198708.c | 1
+# Apocalypse colours seven fighters from slot 3 on, where there are four. What lies behind the table of slots is no pointer, and
+# the PS1 writes to low memory through it.
+src/effect/effect_221.c |         index = 3;\n        count = 7;\n |         index = 3;\n        count = D_800EF2D0_COUNT - 3;\n | 1
 # The first of a loop's four turns in effect 318 asks how far an inner loop, which has not run yet, has got. The PS1 has an address
 # there, which reads as a number far below zero, so that turn always runs.
 src/effect/effect_318_32F4.c |     s32 j;\n\n    if (arg0->unkC == 2) {\n |     s32 j = 0;\n\n    if (arg0->unkC == 2) {\n | 1
