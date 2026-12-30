@@ -150,6 +150,8 @@ typedef struct {
     /** 0x3A */ s16 unk3A;
 } func_801A08C8_arg0;
 
+static void func_8019ED2C(s32 arg0);
+
 void func_801A0F84(EffectEntity *entity);
 
 static void func_801A0F64(EffectEntity *entity);
@@ -1084,7 +1086,19 @@ static s32 func_8019EC8C(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019ED2C);
+static void func_8019ED2C(s32 arg0) {
+    if (arg0 == 0) {
+        if (D_801C3720 == 1) {
+            D_801C3720 = 0;
+            D_801C3724 = 0;
+            func_800C5338(0);
+        }
+    } else if (D_801C3720 == 0) {
+        D_801C3720 = 1;
+        D_801C3724 = 1;
+        func_800C5338(1);
+    }
+}
 
 void func_8019ED98(s32 arg0) {
     if (arg0 == 0) {
