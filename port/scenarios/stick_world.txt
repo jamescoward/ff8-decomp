@@ -1,0 +1,6 @@
+# The left stick of a DualShock on the world map, at odd angles, for ram_compare.py --player.
+kind=world
+entrance=0
+vehicle=0
+seed=1
+stick=60:0xEE44,120:0x3AB0,180:0xA890,190:0x8080

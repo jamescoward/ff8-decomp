@@ -59,6 +59,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 tools/portability/copies_test.py
 
+      - name: arg_check.py follows a call and a loop's first pass
+        if: ${{ !cancelled() }}
+        run: python3 tools/portability/arg_check_test.py
+
       # 900-odd existing findings, so this only reports for now.
       - name: Symbol hygiene (report only)
         if: ${{ !cancelled() }}

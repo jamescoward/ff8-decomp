@@ -242,6 +242,8 @@ typedef struct {
     void *packets, *end;
 } PortSmoothAgain;
 enum { PORT_BETWEEN_W = 320, PORT_BETWEEN_H = 216 };
+/* The directions of the d-pad that only the stick gives (port/runtime/stick.c). */
+extern unsigned int port_stick_dpad;
 extern int port_smooth_on, port_smooth_catches;
 int port_smooth_model(const PortSmoothCall *call, PortSmoothAgain *again);
 void port_smooth_model_done(const PortSmoothCall *call, const PortSmoothAgain *again, void *end);
