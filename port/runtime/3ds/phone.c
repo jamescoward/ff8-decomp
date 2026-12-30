@@ -58,7 +58,7 @@ static const char page[] =
 "var $=function(i){return document.getElementById(i)},code='';"
 "function say(t,c){$('said').textContent=t;$('said').className=c||''}"
 "function state(then){var x=new XMLHttpRequest();x.open('GET','/state?code='+code);x.timeout=15000;"
-"x.onload=function(){then(x.status,x.responseText)};x.onerror=x.ontimeout=function(){then(0,'The console doesn\\'t answer. Is its screen still open, and the phone on the same Wi-Fi?')};x.send()}"
+"x.onload=function(){then(x.status,x.responseText)};x.onerror=x.ontimeout=function(){then(0,'The console doesn\\'t answer. Is its screen still open, and the phone on the same Wi-Fi? If it says that Wi-Fi is off, press A there.')};x.send()}"
 "$('f').onsubmit=function(e){e.preventDefault();code=$('code').value;$('wrong').textContent='';state(function(s,t){"
 "if(s!=200){$('wrong').textContent=t;$('code').value='';return}"
 "$('ask').hidden=true;$('all').hidden=false;$('build').textContent=t.slice(t.indexOf('\\n')+1);$('logs').href='/logs?code='+code})};"
@@ -257,6 +257,7 @@ static void send_logs(Phone *phone, int fd) {
     kit_logs_close(logs);
     free(buffer);
     if (n == 0) {
+        phone->sent = 1;
         phone_say(phone, 0, 0, "The logs are on the phone.");
     } else {
         phone_say(phone, 1, 0, "The logs didn't get to the phone. Try again.");
@@ -343,23 +344,23 @@ static void take_kit(Phone *phone, Connection *c, size_t header) {
     phone_say(phone, 0, 0, "%s", phone->restarts ? "The new build is in place. The console starts it now."
                                                  : "The new build is in place. Close ff8 on the console and start it again.");
     answer(phone, c->fd, "200 OK", phone->text);
-    phone->installed = 1;
+    phone->sent = phone->installed = 1;
 }
 
-/* The header is whole, and ends in 0 where the empty line was. */
-static void handle(Phone *phone, Connection *c, size_t header) {
+/* The header is whole, and ends in 0 where the empty line was. Returns 1 for the page and what the code opens. */
+static int handle(Phone *phone, Connection *c, size_t header) {
     char target[64], *query;
     const char *end;
     const int post = strncmp(c->header, "POST ", 5) == 0;
     const char *start = c->header + (post ? 5 : 4);
     if (!post && strncmp(c->header, "GET ", 4) != 0) {
         answer(phone, c->fd, "405 Method Not Allowed", "Only GET and POST.");
-        return;
+        return 0;
     }
     end = strpbrk(start, " \r");
     if (!end || strncmp(end, " HTTP/1.", 8) != 0 || (size_t)(end - start) >= sizeof target) {
         answer(phone, c->fd, "400 Bad Request", "That request makes no sense.");
-        return;
+        return 0;
     }
     memcpy(target, start, (size_t)(end - start));
     target[end - start] = 0;
@@ -371,6 +372,7 @@ static void handle(Phone *phone, Connection *c, size_t header) {
         if (send_header(phone, c->fd, "200 OK", "text/html; charset=utf-8", sizeof page - 1) == 0) {
             send_whole(phone, c->fd, page, sizeof page - 1);
         }
+        return 1;
     } else if (post ? strcmp(target, "/kit") != 0 : strcmp(target, "/state") != 0 && strcmp(target, "/logs") != 0) {
         answer(phone, c->fd, "404 Not Found", "There is nothing here.");
     } else if (code_given(phone, c->fd, query)) {
@@ -381,7 +383,9 @@ static void handle(Phone *phone, Connection *c, size_t header) {
         } else {
             send_logs(phone, c->fd);
         }
+        return 1;
     }
+    return 0;
 }
 
 static void drop(Connection *c) {
@@ -416,33 +420,43 @@ static void accept_one(Connection *connections, int listener) {
     c->size = 0;
 }
 
-static void read_more(Phone *phone, Connection *c) {
+/* Returns whether a phone was served: it had the page, or the code. */
+static int read_more(Phone *phone, Connection *c) {
+    int served = 0;
     char *end;
     ssize_t got = recv(c->fd, c->header + c->size, HEADER - c->size, 0);
     if (got <= 0) {
         if (got == 0 || !again()) {
             drop(c);
         }
-        return;
+        return 0;
     }
     c->size += (size_t)got;
     c->header[c->size] = 0;
     end = strstr(c->header, "\r\n\r\n");
     if (end) {
         end[2] = 0;
-        handle(phone, c, (size_t)(end + 4 - c->header));
+        served = handle(phone, c, (size_t)(end + 4 - c->header));
     } else if (c->size < HEADER) {
-        return;
+        return 0;
     } else {
         answer(phone, c->fd, "431 Request Header Fields Too Large", "That request is too long.");
     }
     hang_up(phone, c->fd);
     drop(c);
+    return served;
+}
+
+static int too_quiet(const Phone *phone, time_t heard) {
+    const int patience = phone->sent && phone->patience > PHONE_AFTERWARDS ? PHONE_AFTERWARDS : phone->patience;
+    return patience && time(NULL) - heard >= patience;
 }
 
 void phone_serve(Phone *phone, int listener) {
     Connection *connections = calloc(MAX_CONNECTIONS, sizeof *connections);
+    time_t heard = time(NULL);
     int i;
+    phone->sent = phone->idle = 0;
     if (!connections) {
         phone_say(phone, 1, 0, "There isn't enough memory.");
         return;
@@ -454,6 +468,10 @@ void phone_serve(Phone *phone, int listener) {
         struct pollfd p[MAX_CONNECTIONS + 1] = {{listener, POLLIN, 0}};
         Connection *of[MAX_CONNECTIONS + 1];
         int n = 1;
+        if (too_quiet(phone, heard)) {
+            phone->idle = 1;
+            break;
+        }
         for (i = 0; i < MAX_CONNECTIONS; i++) {
             if (connections[i].fd >= 0 && time(NULL) - connections[i].since > PATIENCE) {
                 drop(&connections[i]);
@@ -469,7 +487,9 @@ void phone_serve(Phone *phone, int listener) {
         }
         for (i = 1; i < n && !phone->installed; i++) {
             if (p[i].revents) {
-                read_more(phone, of[i]);
+                if (read_more(phone, of[i])) {
+                    heard = time(NULL);
+                }
             }
         }
         if (p[0].revents) {

@@ -2,7 +2,8 @@
 /*
  * "Update from a phone" in the start menu: the console shows an address, as text and as a QR code, and a code of four
  * digits. A phone on the same network opens it in its browser, sends a console kit, and gets the logs (phone.c, kit.c).
- * The network is on only while this screen is there.
+ * The network is on only while this screen is there, and goes off when no phone has asked for anything for a while. With it on the
+ * console can't sleep, and one that is put away with this screen open would run until its battery is flat.
  */
 #include <3ds.h>
 #include <arpa/inet.h>
@@ -18,6 +19,7 @@
 #include "kit.h"
 
 #define PORT 5080
+#define PATIENCE 240 /* seconds without a phone, or without a network */
 
 /* --- the QR code ---------------------------------------------------------------------------------- */
 
@@ -187,9 +189,10 @@ static int on_tick(Phone *phone) {
     return left_screen;
 }
 
-/* The console's address on its network, or 0 when B was pressed first. */
-static u32 wait_for_address(void) {
+/* The console's address on its network, or 0 when B was pressed first or it took too long (*idle). */
+static u32 wait_for_address(int *idle) {
     int frames, seconds = 16; /* a person waits: ask for the access point after 4 */
+    const u64 start = osGetTime();
     for (frames = 0;; frames++) {
         if (!aptMainLoop()) {
             ending = 1;
@@ -197,6 +200,10 @@ static u32 wait_for_address(void) {
         }
         hidScanInput();
         if (hidKeysDown() & KEY_B) {
+            return 0;
+        }
+        if (osGetTime() - start > PATIENCE * 1000) {
+            *idle = 1;
             return 0;
         }
         if (frames % 60 == 0) {
@@ -233,14 +240,24 @@ static int start_listening(u32 address) {
     return fd;
 }
 
-static void wait_for_key(void) {
+/* The network off, and sleep allowed again: libctru then lets the console sleep at once if the lid is shut already. */
+static void let_it_sleep(void) {
+    ctr_network_off();
+    aptSetSleepAllowed(true);
+}
+
+/* The console may sleep meanwhile. Returns the key, or 0 when the system ends the program. */
+static u32 wait_for_key(void) {
+    let_it_sleep();
     while (aptMainLoop()) {
         hidScanInput();
         if (hidKeysDown() & (KEY_A | KEY_B | KEY_START)) {
-            return;
+            return hidKeysDown();
         }
         gspWaitForVBlank();
     }
+    ending = 1;
+    return 0;
 }
 
 /* The new program is the ff8.3dsx in the data folder, whatever this one was started as. */
@@ -253,14 +270,15 @@ static int start_new(void) {
     return ctr_start_next(path + 5);
 }
 
-static void serve(u32 address) {
+/* Returns whether it ended because no phone asked for anything. */
+static int serve(u32 address, const char *code) {
     Phone phone = {0};
     char url[40];
     int listener;
     snprintf(url, sizeof url, "http://%s:%d", inet_ntoa((struct in_addr){address}), PORT);
-    /* The clock counts 268 million a second, and a person has pressed a button. */
-    snprintf(phone.code, sizeof phone.code, "%04u", (unsigned int)(svcGetSystemTick() % 10000));
+    snprintf(phone.code, sizeof phone.code, "%s", code);
     phone.tries = 5;
+    phone.patience = PATIENCE;
     phone.restarts = ctr_can_relaunch();
     phone.tick = on_tick;
     shown[0] = 0;
@@ -278,7 +296,7 @@ static void serve(u32 address) {
     if (listener < 0) {
         write_side(20, "\x1b[31;1m", "The network can't be used. Press A, and try again.");
         wait_for_key();
-        return;
+        return 0;
     }
     phone_serve(&phone, listener);
     close(listener);
@@ -291,20 +309,35 @@ static void serve(u32 address) {
         ctr_network_off();
         exit(0);
     }
+    return phone.idle;
+}
+
+/* Returns whether to go on, with A. */
+static int rest(void) {
+    printf("\x1b[2J\x1b[1;1H\x1b[33mUpdate from a phone\x1b[0m           B: leave\n\n"
+           "Wi-Fi is off again, to save the battery:\nno phone has asked for anything for a\nwhile. You can shut the lid.\n\n"
+           "\x1b[33mA: Wi-Fi on, with the same code\x1b[0m\n");
+    gfxFlushBuffers();
+    return (wait_for_key() & KEY_A) != 0;
 }
 
 void ctr_update(void) {
-    u32 address;
-    aptSetSleepAllowed(false); /* Wi-Fi goes off with the lid closed */
-    left_screen = 0;
-    printf("\x1b[2J\x1b[1;1H\x1b[33mUpdate from a phone\x1b[0m           B: leave\n\nLooking for the network");
-    address = wait_for_address();
-    if (address) {
-        serve(address);
-    }
-    ctr_network_off();
-    kit_clean();
-    aptSetSleepAllowed(true);
+    char code[5];
+    int idle;
+    /* The clock counts 268 million a second, and a person has pressed a button. */
+    snprintf(code, sizeof code, "%04u", (unsigned int)(svcGetSystemTick() % 10000));
+    do {
+        u32 address;
+        aptSetSleepAllowed(false); /* Wi-Fi goes off with the lid closed */
+        left_screen = idle = 0;
+        printf("\x1b[2J\x1b[1;1H\x1b[33mUpdate from a phone\x1b[0m           B: leave\n\nLooking for the network");
+        address = wait_for_address(&idle);
+        if (address) {
+            idle = serve(address, code);
+        }
+        let_it_sleep();
+        kit_clean();
+    } while (idle && rest());
     if (ending) {
         exit(0);
     }
