@@ -1,4 +1,75 @@
 {
+ "asm/ovl/effect_088/nonmatchings/effect_088/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The function clears two globals, initializes several object pools and bank pointers, spawns an effect task and seeds its animation and timing fields, then sets up the remaining effect tables and returns the main pool pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_1E44/func_801A29B8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It plays one step of a tint-script record: on opcode 0xFF it sets the stop flag and skips drawing, on 0xFE it advances the step index when unk3C has reached the step threshold and D_801E89F4 is zero, otherwise it copies the current step into unk30 and advances the index when D_801E89F4 is zero. When drawing, it emits an initial draw-mode packet, four semi-transparent full-screen quads using the current color, and a final draw-mode packet, then stores the new primitive cursor."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_1E44/func_801A2D88": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads a tint script step and advances the script depending on its opcode, with a hold check against the entity's field at 0x3C, then emits four semi-transparent screen-covering polygons plus a draw-mode primitive to the front OT and advances the effect primitive cursor."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_6C88/func_801A6E1C": {
+  "attempts": 1,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 2"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801AED4C": {
   "attempts": 0,
   "best_diff": 0,
@@ -8,12 +79,48 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801B2E30": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Clears the effect's global word structure via func_801B16B8, then advances the effect entity's program counter byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801B3988": {
   "attempts": 0,
   "notes": [
    "The C compiles to the same instructions as the original, but can't go in as a match yet: the file's .rodata starts at 4 mod 8, and gcc's .align 3 puts four bytes in front of the switch table. It should match once config/ff8.yaml starts a new C file at this function, as was done for bc_object12b."
   ],
   "status": "nonmatching",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801B4B90": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801B2410 with the task's embedded entity, then decrements the s16 at offset 0x134 and, when the result is zero or less, increments the byte at offset 0x29."
+  ],
+  "status": "matched",
   "updated": "2026-12-30"
  }
 }

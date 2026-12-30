@@ -5,6 +5,9 @@
 #include "common.h"
 #include "battle.h"
 #include "effect.h"
+#include "character.h"
+#include "effect/lib/common.h"
+#include "effect/effect_085_7010.h"
 
 extern SVECTOR D_801E2904;
 
@@ -60,4 +63,18 @@ s32 func_801A7010(BattleEffectSlot *arg0, s32 arg1, s32 arg2, MATRIX *arg3) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_7010", func_801A71A4);
+void func_801A71A4(void) {
+    BattleEffectSlot *base;
+    BattleEffectSlot *slot;
+    s32 i;
+
+    for (i = PARTY_SLOT_COUNT; i < D_800EF2D0_COUNT; i++) {
+        // Same as slot = &D_800EF2D0[i], but the match needs it split into these three steps.
+        base = D_800EF2D0;
+        slot = base;
+        slot += i;
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            g_effectPrimCursor = (void *)func_800BC060(slot, D_800FA5E8->ot, 4, (s32)g_effectPrimCursor);
+        }
+    }
+}

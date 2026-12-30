@@ -5,14 +5,20 @@
 #include "effect.h"
 #include "battle/bc_object9.h"
 #include "psxsdk/libgte.h"
+#include "battle/bc_object15.h"
 
 void func_801A38B4(EffectEntity *entity);
+
+void func_8019DF6C(EffectEntity *entity);
 
 typedef struct {
     /** 0x000 */ u8 *unk0[32];
     /** 0x080 */ u8 *unk80[32];
-    /** 0x100 */ s32 unk100;
-    /** 0x104 */ u8 pad104[0x164 - 0x104];
+    /** 0x100 */ u8 *unk100;
+    /** 0x104 */ u8 *unk104[4];
+    /** 0x114 */ u8 *unk114[4];
+    /** 0x124 */ u8 *unk124[8];
+    /** 0x144 */ u8 *unk144[8];
     /** 0x164 */ s16 unk164;
     /** 0x166 */ s16 unk166;
     /** 0x168 */ s16 unk168;
@@ -25,7 +31,9 @@ extern func_800B2A84_List D_801CF3F0;
 
 typedef struct {
     /** 0x00 */ u16 unk0;
-    /** 0x02 */ u8 pad2[0x8 - 0x2];
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u8 pad6[0x8 - 0x6];
     /** 0x08 */ s32 unk8;
     /** 0x0C */ u8 *unkC;
 } D_801CE270_Struct;
@@ -33,6 +41,8 @@ typedef struct {
 extern D_801CE270_Struct *D_801CE270;
 
 extern u8 D_801A4EA8[];
+
+extern u8 D_801A468C[];
 
 extern s32 D_801CE0E4;
 
@@ -44,7 +54,9 @@ typedef struct {
     /** 0x00 */ MATRIX unk0;
     /** 0x20 */ u8 pad20[0x28];
     /** 0x48 */ SVECTOR *unk48;
-    /** 0x4C */ u8 pad4C[0x14];
+    /** 0x4C */ u8 pad4C[8];
+    /** 0x54 */ s16 unk54;
+    /** 0x56 */ u8 pad56[0xA];
 } func_8019CC70_arg2;
 
 extern SVECTOR D_801CF400[];
@@ -92,19 +104,47 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ D_801CDE30_unk0 unk0[4];
-    /** 0x50 */ u8 pad50[0x5E - 0x50];
-    /** 0x5E */ s16 unk5E;
-    /** 0x60 */ u8 pad60[0xD8 - 0x60];
+    /** 0x50 */ u16 *unk50;
+    /** 0x54 */ SVECTOR unk54;
+    /** 0x5C */ SVECTOR unk5C;
+    /** 0x64 */ SVECTOR unk64;
+    /** 0x6C */ SVECTOR unk6C;
+    /** 0x74 */ SVECTOR unk74;
+    /** 0x7C */ SVECTOR unk7C;
+    /** 0x84 */ u8 pad84[0xB4 - 0x84];
+    /** 0xB4 */ s16 unkB4;
+    /** 0xB6 */ s16 unkB6;
+    /** 0xB8 */ s16 unkB8;
+    /** 0xBA */ s16 unkBA;
+    /** 0xBC */ s16 unkBC;
+    /** 0xBE */ s16 unkBE;
+    /** 0xC0 */ s16 unkC0;
+    /** 0xC2 */ s16 unkC2;
+    /** 0xC4 */ s16 unkC4;
+    /** 0xC6 */ s16 unkC6;
+    /** 0xC8 */ s16 unkC8;
+    /** 0xCA */ s16 unkCA;
+    /** 0xCC */ s16 unkCC;
+    /** 0xCE */ s16 unkCE;
+    /** 0xD0 */ s16 unkD0;
+    /** 0xD2 */ s16 unkD2;
+    /** 0xD4 */ s16 unkD4;
+    /** 0xD6 */ s16 unkD6;
     /** 0xD8 */ s16 unkD8;
     /** 0xDA */ s16 unkDA;
-    /** 0xDC */ u8 padDC[0xDE - 0xDC];
+    /** 0xDC */ s16 unkDC;
     /** 0xDE */ s16 unkDE;
     /** 0xE0 */ s16 unkE0;
-    /** 0xE2 */ u8 padE2[0xE6 - 0xE2];
+    /** 0xE2 */ u16 unkE2;
+    /** 0xE4 */ u8 padE4[0xE6 - 0xE4];
     /** 0xE6 */ s16 unkE6;
     /** 0xE8 */ u8 padE8[0xEC - 0xE8];
 } D_801CDE30_Struct;
 
 extern D_801CDE30_Struct *D_801CDE30;
+
+extern EffectEntityUnk110 D_801CE074[];
+
+extern BattleSpriteAnim D_801A4B40;
 
 #endif /* EFFECT_EFFECT_100_CADC_H */

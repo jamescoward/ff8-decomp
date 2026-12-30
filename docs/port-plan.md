@@ -504,6 +504,14 @@ Since 30 December the opening sweep is smooth as well, and the pictures between 
 **For the owner to try on the console:** tests 10 to 12 of the kit, a summon, and the `perf battle` and `smooth:` lines of the log. Then decide whether Enhanced has it. Left for later: effects at 30,
 the picture between while a timed move is on the screen, and Doomtrain's arrival, which hasn't been looked at.
 
+The owner's test on 30 December 2026: ordinary fights are fine, but Quezacotl and Shiva visibly slowed down in the fight with the robot, and something was slightly
+broken in one of them. Both are mended, to be seen on the console:
+
+- The game's picture only got to the screen when the game had done its work for the next one, 20 to 57 ms later, and the one between had to wait for that too. So neither
+  came evenly, and past about 50 ms the one between was left out. Now each has its own vblank, whatever the game is doing.
+- The parts of Quezacotl's bolts came apart in the pictures between.
+- The street that shows for one picture in the middle of his strike is the original's: the PS1 has it too.
+
 **Widescreen battles** come straight after smoother battles (the owner, on 28 December 2026), not together with them, so that a fault can be
 traced to one or the other. A battle's picture is 320x216, shown at one pixel for one on the 400x240 top screen, which leaves about 40 pixels
 of black at each side and 12 above and below. Fill the screen by drawing more of the scene, not by stretching the picture:

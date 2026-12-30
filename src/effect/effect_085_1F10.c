@@ -1698,7 +1698,20 @@ EffectTri *func_801A569C(func_801A569C_arg0 *arg0, u32 *arg1, s32 arg2, EffectTr
     return arg3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_1F10", func_801A58C8);
+static EffectTri *func_801A58C8(func_801A569C_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
+    if (!(arg0->unk14 & EFFECT_EMIT_VERTS_SET)) {
+        arg0->unk4 = (u32 *)(arg0->unk0 + 2);
+    }
+    arg0->unk2C.word = (s32 *)((u8 *)arg0->unk0 + arg0->unk0[0]);
+    gte_SetFarColor(arg0->unk8.r, arg0->unk8.g, arg0->unk8.b);
+    arg0->unk2C.word += 7;
+    if (*arg0->unk2C.word != 0) {
+        arg3 = func_801A4F14(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk2C.word++;
+    }
+    return arg3;
+}
 
 static void func_801A5968(func_801A5968_arg0 *arg0) {
     MATRIX mtx;
@@ -1739,7 +1752,43 @@ static void func_801A5968(func_801A5968_arg0 *arg0) {
     func_800B36B8(sizeof(func_801A569C_arg0));
 }
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_1F10", func_801A5AC0);
+void func_801A5AC0(EffectEntity *entity) {
+    func_801A5968_arg0 *arg0 = (func_801A5968_arg0 *)entity;
+    MATRIX mtx;
+    func_801A569C_arg0 *prim;
+
+    if (arg0->flags & EFFECT_FLAG_DONE) {
+        return;
+    }
+    TransposeMatrix(&D_800F02C8, &mtx);
+    effectMatrixRotZ(&mtx, arg0->unk44.vz);
+    mtx.t[0] = arg0->unk1C.vx;
+    mtx.t[1] = arg0->unk1C.vy;
+    mtx.t[2] = arg0->unk1C.vz;
+    ScaleMatrix(&mtx, &arg0->unk30);
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(func_801A569C_arg0));
+    prim->unk0 = arg0->unk4C;
+    prim->unk8 = arg0->unk40;
+    prim->unk14 = EFFECT_EMIT_TWO_SIDED | EFFECT_EMIT_G_TWO_SIDED;
+    prim->unkC = arg0->unk50;
+    prim->unk14 |= EFFECT_EMIT_DEPTH_CUE | EFFECT_EMIT_G_DEPTH_CUE;
+    prim->unk18 = 0;
+    prim->unk1A = 0;
+    prim->unk1C.y = 0;
+    prim->unk1C.x = 0;
+    prim->unk1C.h = 0x100;
+    prim->unk1C.w = 0x100;
+    prim->unk24.y = 0;
+    prim->unk24.x = 0;
+    prim->unk24.h = 0x100;
+    prim->unk24.w = 0x100;
+    prim->unk10 = arg0->unk52;
+    D_800FA5F0 = (s32)func_801A569C(prim, D_800FA5E8->ot, 2, (EffectTri *)D_800FA5F0);
+    func_800B36B8(sizeof(func_801A569C_arg0));
+}
 
 INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_1F10", func_801A5C04);
 

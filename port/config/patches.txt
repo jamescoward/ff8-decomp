@@ -582,7 +582,20 @@ src/battle/bc_object17.c |             PutDispEnv(func_800CF3FC());\n |         
 src/effect/effect_069_3A4C.c |     if (PSX_NULLABLE(entry)->unk0.pad == 0) { |     if (entry != NULL && entry->unk0.pad == 0) { | 1
 
 # Battles in widescreen (port/runtime/wide.c): the battle begins one of its two pictures.
+src/battle/bc_object14.c |         ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);\n |         port_smooth_waited();\n        port_wide_begin(D_800FA508[D_800E3F78 ^ 1].clip.x, D_800FA508[D_800E3F78 ^ 1].clip.y, &D_800F02C8);\n        ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);\n | 1
+
+# Battles in widescreen (port/runtime/wide.c): the battle begins one of its two pictures.
 src/battle/bc_object14.c |         ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);\n |         port_wide_begin(D_800FA508[D_800E3F78 ^ 1].clip.x, D_800FA508[D_800E3F78 ^ 1].clip.y, &D_800F02C8);\n        ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);\n | 1
+
+# The world map in widescreen: it begins one of its two.
+src/world/we_object3.c |     PutDrawEnv(&D_800D244C->drawEnv);\n    PutDispEnv(&D_800D244C->disp);\n |     port_wide_world(D_800D244C->drawEnv.clip.x, D_800D244C->drawEnv.clip.y, D_800D244C->drawEnv.clip.h);\n    PutDrawEnv(&D_800D244C->drawEnv);\n    PutDispEnv(&D_800D244C->disp);\n | 1
+src/btl_transition.c |     ot = SNAPSHOT_COPY_OT;\n |     port_wide_swirl(0);\n    ot = SNAPSHOT_COPY_OT;\n | 1
+src/btl_transition.c |     MoveImage(&g_snapshotRect, 0, 0);\n |     port_wide_swirl(1);\n    MoveImage(&g_snapshotRect, 0, 0);\n | 1
+src/world/we_object3.c | if (sp->sx < SCREEN_X_MAX) {\n | if (PORT_WITHIN(sp->sx, SCREEN_X_MAX, port_wide_beside)) {\n | 1
+src/world/we_object4.c |     if ((s16)colX < STAR_SCREEN_W) {\n |     if ((s16)colX > -port_wide_beside) {\n        colX -= STAR_BAND_W;\n    }\n    if ((s16)colX < STAR_SCREEN_W + port_wide_beside) {\n | 1
+src/world/we_object4.c | if ((u16)starX < STAR_SCREEN_W && (s16)starY >= 0 && (s16)starY < STAR_SCREEN_H) {\n | if (PORT_WITHIN(starX, STAR_SCREEN_W, port_wide_beside) && (s16)starY >= -port_wide_above && (s16)starY < STAR_SCREEN_H + port_wide_above) {\n | 1
+src/world/we_object4.c |         } while ((s16)nextColX < STAR_SCREEN_W);\n |         } while ((s16)nextColX < STAR_SCREEN_W + port_wide_beside);\n | 1
+src/world/we_object4.c |     while (x < 0x140) {\n        setPolyGT4(prim);\n |     if (x > -port_wide_beside) {\n        x -= 0x100;\n    }\n    while (x < 0x140 + port_wide_beside) {\n        setPolyGT4(prim);\n | 1
 
 # Effect 68's copy of a function of Scan (40) calls an address of Scan's overlay, which here is its own next
 # instruction. So it returns what $v0 holds: the start of the battle's data plus the member's offset.

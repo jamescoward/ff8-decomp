@@ -13,7 +13,8 @@
 #include "../runtime.h"
 #include "ctr.h"
 
-#define MAX_TESTS 16
+#define MAX_TESTS 40
+#define SHOWN 15 /* lines of the list, with the others below them on the screen */
 #define NAME 40
 static char tests[MAX_TESTS][NAME]; /* without .txt */
 static int ntests;
@@ -59,12 +60,14 @@ static int next_log(void) {
 }
 
 static void draw(int chosen) {
-    int i;
-    printf("\x1b[2J\x1b[1;1HUp, Down and A to start. START: exit\n\n");
-    for (i = 0; i <= ntests + 1; i++) {
+    const int last = ntests + 1 < SHOWN ? 0 : ntests + 2 - SHOWN;
+    int i, first = chosen - SHOWN / 2;
+    first = first < 0 ? 0 : first > last ? last : first;
+    printf("\x1b[2J\x1b[1;1HUp, Down and A to start. START: exit\n%s\n", first ? "  ..." : "");
+    for (i = first; i <= ntests + 1 && i < first + SHOWN; i++) {
         printf("%s %s\x1b[0m\n", i == chosen ? "\x1b[33m>" : " ", i > ntests ? "Update from a phone" : i ? tests[i - 1] : "The game");
     }
-    printf("\nX: %s\n", ctr_flush_all ? "careful drawing is ON (slower)" : "careful drawing, if the picture was\nbroken last time");
+    printf("%s\nX: %s\n", first < last ? "  ..." : "", ctr_flush_all ? "careful drawing is ON (slower)" : "careful drawing, if the picture was\nbroken last time");
     printf("Y: %s\n", port_touch_on ? "the menu is on the lower screen, with\ntouch" : "the menu is on the upper screen,\nwithout touch");
     printf("L: %s\n", port_cards_confirm ? "a card put on a square waits for a\nsecond tap or Place" : "a card is played at once where it\nis put");
     printf("\n%s\n", ctr_is_new3ds() ? "New 3DS family: core 2 is there" : "An old 3DS: this is too slow for it");

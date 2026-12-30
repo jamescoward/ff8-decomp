@@ -1,4 +1,22 @@
 {
+ "asm/ovl/effect_095/nonmatchings/effect_095_4804/func_801948E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Copies 25 SVECTORs from fields starting at offset 0x88 of the record pointed to by arg0->unk4 (stride 0x10, with the final one at offset 0x200) into the global SVECTOR array D_801C3F10, then calls func_80194804."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_095/nonmatchings/effect_095_6D80/effectBuildMeshPacket": {
   "attempts": 1,
   "best_diff": 0,
@@ -17,6 +35,24 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_8019E300": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes a spawned pose task by filling its pose buffer from the task's model, then sets its starting position, scale, and a frame counter, and advances its opcode counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
  },
  "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_8019ED2C": {
   "attempts": 1,
@@ -54,6 +90,24 @@
   "status": "matched",
   "updated": "2026-12-30"
  },
+ "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_8019F9FC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds a rotation matrix from two angles, transforms a position offset through the GTE, and updates the effect's stored position depending on a mode value. It then copies the resulting vectors to the shared position globals and stores two scalar values into shared global fields."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_801A0758": {
   "attempts": 1,
   "best_diff": 0,
@@ -68,6 +122,242 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Screen? It loads a pointer to a global effect state, clears a field at offset 0xE6, copies four pointers from its argument into four script slots, and advances each of the four slots through func_801A0534 using a fallback s16 value."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_801A2438": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It dispatches one of three pc-selected handlers, then updates four position/velocity pairs by decaying each velocity by a quarter and advancing each position by a sixteenth, copying each position into the entity position and drawing it. It increments the frame counter and, when the stop flag is set with no wait remaining, releases the wait and returns 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_801A2A5C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the effect entity's flags with the stop and done bits and increments its script program counter, but only when the entity's step counter is nonzero or the effect's check for value 2 returns nonzero."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_801A2ABC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Dispatches one of three handlers based on entity->pc, builds a transformed matrix, interpolates and GTE-transforms four points using D_801C3D10 and per-point offsets, copies them into entity->pos while calling func_801A5AD8, increments entity->unk024, and finishes the effect wait/return-state handling."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_801A2D64": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Copies the SVECTOR at offset 0x8 of D_801A9128 into the entity's position, zeroes the y component, subtracts 0x2000 from the z component, and advances the script's pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_801A3080": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Runs one step from a three-entry handler table, builds a scaled and translated matrix, then interpolates four vertices from keyframe data and adds per-vertex offsets, transforms them with the GTE into stored vectors, copies each resulting position to the entity and calls func_801A5AD8. Finally advances the entity's frame counter and handles the stop flag and wait release, returning 2 when the wait is released."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_801A364C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/effect.h, in `EffectEntity`: replace `pad0C6[0xDE - 0xC6]` with `u8 pad0C6[0xCC - 0xC6]; s16 unkCC[4]; s16 unkD4[4]; u8 pad0DC[0xDE - 0xDC];`, and put the fields from 0x6C to 0x8B in a union with `SVECTOR unk6C[4]`, keeping the size and all other offsets the same (if the union has to be named because gcc 2.7.2 doesn't accept an anonymous one, every existing use of those fields must be updated too), then rebuild with `make verify EFFECTS=all`. Review said: The view and its casts have to go. I found nothing wrong with the control flow or the GTE macros from the diff. 1. `func_801A364C_arg0` is a function-named view over `EffectEntity`, which already has a struct type. Its own comment says 0xCC and 0xD4 are padding there, so these bytes aren't being read as two different things. Add `s16 unkCC[4]` and `s16 unkD4[4]` to `EffectEntity` in place of that padding, keeping its size and the other offsets the same. This is a shared header, so every effect overlay must be rebuilt (`EFFECTS=all`). 2. For 0x6C, use the existing `EffectEntity` field if it has one that fits, or add `SVECTOR unk6C[4]` if that range is padding too. If those bytes already have another type there, use a union member with a placeholder name. Keep a view only if that can't work, and have its comment explain the conflict at 0x6C. 3. The cast `((func_801A364C_arg0 *)entity)` is repeated seven times in the body. With the fields in `EffectEntity`, all of them should become plain `entity->unkCC[i]`, `entity->unkD4[i]` and `entity->unk6C[i]`. 4. Delete the comment above the struct. It says where the values are read, and it is no longer true once the fields exist. 5. `func_801A3644` is defined in this file, and the only use the diff shows is this handler table. If no remaining asm or other file refers to it, make its prototype and definition `static`, and check that it still matches. VERDICT: reject",
+   "the shared header change was made by hand at the end of the run, and it matches"
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_801A3AC0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Copies the SVECTOR at offset 0x08 of the D_801A9128 structure into the entity's position at offset 0x1C, then increments the entity's pc byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_801A3D5C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Marks the entity stopped and done, advancing its script pc, when either the effect step counter finishes or func_80190350(3) returns nonzero."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_801A43A4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/effect.h, in `EffectEntity` replace `u8 pad0C6[0xDE - 0xC6];` with `/* 0xC6 */ u8 pad0C6[0xDC - 0xC6];` and `/** 0xDC */ s16 unk0DC;` (named like its neighbour `unk0DE`; the struct size stays the same), then rebuild with `EFFECTS=all`; after that, drop `func_801A43A4_arg0` and use `entity->` throughout func_801A43A4. Review said: Rejecting for hand-expanded division, a view that should be a field, and unexplained casts. I judged this from the diff only, so where a fix changes the bytes, keep the matching form and say why in a comment. 1. **Hand-expanded division:** `if (value < 0) { value += 0xFFF; }` followed by `value >> 12` is the compiler's expansion of a signed divide by 4096, and it's copied out four times. Write it as `/ 4096`, e.g. `task->unk6C[i].vx = pos + (slot->unk03A - slot->unk034) * (rand() & 0xFFF) / 4096;`, then adjust the temporaries from there. If no form with the division matches, a comment has to say so. 2. **Unneeded view:** `func_801A43A4_arg0` exists only to reach an `s16` at 0xDC, and its own comment says `EffectEntity` has just padding there. Add `/** 0xDC */ s16 unkDC;` to `EffectEntity`, splitting the padding so the size stays the same, and drop the union. This is a shared header, so every effect overlay must be rebuilt. 3. **Pointer cast and alias:** with that field in place, remove `arg0` and its cast and use `entity->` directly. Even now, `arg0->entity.unk024`, `.unk02D`, `.flags` and `.pc` go through the view for no reason. 4. **Unexplained casts:** `(s16)slot->unk034` and `(s16)slot->unk038` appear four times in total with no comment. If the fields are already `s16`, remove the casts. If they are `u16`, the comment on `pos` is wrong, because they would load unsigned anyway. Fix the type, or state what the cast changes in the generated code. 5. **Reused temporary:** `value` holds first the raw `rand()` result and then the scaled product. Once the division is written normally, use a separate, meaningful local for the random number if one is still needed, or none. 6. **Bare bit test:** in `unk024 & 1`, if `unk024` is a flag field, use the header's existing name for the bit or add one placeholder there. If it is a counter tested for odd or even, leave it as it is. VERDICT: reject",
+   "the shared header change was made by hand at the end of the run, and it matches"
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_801A4D10": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Adds 0x200 to the signed 16-bit field at offset 0x50 of an EffectEntity, and when it reaches at least 4096 clamps it to 4096, sets bit 0 in the flags field, and advances the pc counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_801A6DD4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets a 16-bit field at offset 0x1C of the entity to 0x600, then for each of four entries in D_800EF738 sets its r, g and b bytes to 0 and its level halfword to the entity field, and finally increments the entity's byte at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_801A75C0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801A187C on the entity, then checks func_80190350(6). When that returns nonzero, it sets the entity's flags to include EFFECT_FLAG_STOP and EFFECT_FLAG_DONE and increments its program counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_095/nonmatchings/effect_095_C708/func_801A7C08": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Checks the result of func_80190350 with argument 5; when nonzero it calls func_80190528 and increments the entity byte at offset 0x29."
   ],
   "status": "matched",
   "updated": "2026-12-30"
