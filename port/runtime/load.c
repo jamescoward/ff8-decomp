@@ -341,6 +341,7 @@ void psx_cd_sector_read(uint32_t lba) {
 }
 
 static int effect_runs; /* a battle effect does, from its start to its end */
+static unsigned int effect_steps; /* how often the battle has run one, once in each of its frames */
 static int effect_number;
 
 static void landed(const PsxOverlay *o) {
@@ -564,6 +565,7 @@ int port_effect_run(int (*run)(void *), void *list) {
     if (__builtin_setjmp(effect_out) == 0) {
         int tasks = run(list);
         leave_effect();
+        effect_steps++;
         if (tasks == 0) {
             effect_runs = 0;
             port_log("effect: it ends in frame %u, at vblank %u\n", port_scenario_frames(), port_script_vblank());
@@ -661,11 +663,11 @@ static unsigned int polls;
  * find it done, and Quezacotl's lightning had a frame with the pictures of the dust after it. So while an effect runs,
  * a read takes at least as many of the battle's frames as the PS1's drive needs. It reads 5 sectors in 2 vblanks. In the emulator it takes
  * 4 vblanks more to start, and at least another 4 when it has to go to another place first. The battle has a frame every 4 vblanks.
- * Without those, Carbuncle's rays (278) had the next pictures for two frames. */
+ * It ends after the effect's step in its last frame, not before it. Carbuncle's rays (278) had the next pictures for two frames otherwise. */
 enum { TO_START = 4, TO_SEEK = 4, VBLANKS_A_FRAME = 4 };
 static struct {
     int lba, there;
-    unsigned int frame, vsyncs;
+    unsigned int step, vsyncs;
     int next; /* where the last read has left the drive */
 } effect_read;
 
@@ -681,10 +683,10 @@ static int too_soon(int lba, unsigned int sectors) {
     if (!effect_read.there || effect_read.lba != lba) {
         effect_read.there = 1;
         effect_read.lba = lba;
-        effect_read.frame = port_frames;
+        effect_read.step = effect_steps + in_effect; /* a step that is being done doesn't count */
         effect_read.vsyncs = 0;
     }
-    return port_frames - effect_read.frame < frames_to_read(lba, sectors) &&
+    return (int)(effect_steps - effect_read.step) < (int)frames_to_read(lba, sectors) &&
            effect_read.vsyncs < 30 + sectors; /* or the battle has no frames while it waits for this one */
 }
 
