@@ -330,7 +330,7 @@ typedef struct EffectEntity {
     /* 0x6E */ s16 unk06E;
     /* 0x70 */ BattleSpriteAnim *unk070;
     /** 0x74 */ s16 unk074;
-    /** 0x76 */ u8 pad076[0x78 - 0x76];
+    /** 0x76 */ s16 unk076;
     /* 0x78 */ s16 unk078;
     /* 0x7A */ s16 unk07A;
     /* 0x7C */ s16 unk07C;
@@ -340,12 +340,16 @@ typedef struct EffectEntity {
     /** 0x8C */ s16 unk08C;
     /** 0x8E */ u8 pad08E[2];
     /** 0x90 */ struct EffectAttachment unk090;
-    /** 0xA4 */ u8 pad0A4[0xB4 - 0xA4];
+    /** 0xA4 */ u8 pad0A4[0xAC - 0xA4];
+    /** 0xAC */ s16 unk0AC;
+    /** 0xAE */ s16 unk0AE;
+    /** 0xB0 */ u8 pad0B0[0xB4 - 0xB0];
     /** 0xB4 */ s16 unk0B4;
     /** 0xB6 */ s16 unk0B6;
     /** 0xB8 */ u8 pad0B8[0xC4 - 0xB8];
     /* 0xC4 */ s16 unk0C4;
-    /* 0xC6 */ u8 pad0C6[0xDE - 0xC6];
+    /* 0xC6 */ u8 pad0C6[0xDC - 0xC6];
+    /** 0xDC */ s16 unk0DC;
     /** 0xDE */ s16 unk0DE;
     /** 0xE0 */ u8 pad0E0[0x110 - 0xE0];
     /** 0x110 */ EffectEntityUnk110 *unk110;
