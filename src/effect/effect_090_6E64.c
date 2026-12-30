@@ -2364,7 +2364,11 @@ static s32 func_8019CD84(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019CE24);
+void func_8019CE24(EffectEntity *entity) {
+    D_8019DADC->unk52 = startVibration(D_801ABBB4, 1, 0x80);
+    effectSpawnTask(&D_801AAEE8, func_8019B6C4, 0x7C, entity);
+    entity->pc++;
+}
 
 void func_8019CE94(EffectEntity *entity) {
     if (func_8019024C(1) != 0) {

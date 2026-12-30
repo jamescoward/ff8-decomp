@@ -91,6 +91,8 @@ extern func_800B2A84_List D_801AB048;
 
 extern func_800B2A84_List D_801AAEE8;
 
+extern u8 D_801ABBB4[];
+
 extern u8 *D_801A5CBC;
 
 extern MATRIX *D_801A5CB8;
