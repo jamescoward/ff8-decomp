@@ -61,6 +61,8 @@ typedef struct {
     /** 0x48 */ BattleEffectSlot *unk48;
     /** 0x4C */ void **unk4C;
     /** 0x50 */ void **unk50;
+    /** 0x54 */ s16 unk54;
+    /** 0x56 */ s16 unk56;
 } D_801EB63C_Struct;
 
 extern D_801EB63C_Struct D_801EB63C;
@@ -72,6 +74,45 @@ extern EffectRenderPart D_801E872C;
 void func_801B2494(EffectMesh *arg0, u32 *arg1, s32 arg2, D_801EB63C_Struct *arg3);
 
 void func_801B23F4(D_801EB63C_Struct *arg0, SVECTOR *arg1, EffectRenderPart *arg2, BattleEffectSlot *arg3);
+
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ s32 unk8;
+} func_801B2494_vertex;
+
+typedef struct {
+    /** 0x00 */ u16 unk0[3];
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+} func_801B2494_triangle;
+
+typedef struct {
+    /** 0x00 */ u16 unk0[4];
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+} func_801B2494_quad;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x28];
+    /** 0x28 */ SVECTOR unk28;
+    /** 0x30 */ u8 pad30[0x38 - 0x30];
+    /** 0x38 */ s32 unk38;
+    /** 0x3C */ s32 unk3C;
+    /** 0x40 */ s32 unk40;
+    /** 0x44 */ s32 unk44;
+    /** 0x48 */ s32 unk48;
+    /** 0x4C */ s32 unk4C;
+    /** 0x50 */ u32 unk50;
+    /** 0x54 */ VECTOR unk54;
+    /** 0x64 */ s32 unk64;
+    /** 0x68 */ s32 unk68;
+    /** 0x6C */ u32 unk6C;
+    /** 0x70 */ s16 unk70;
+    /** 0x72 */ s16 unk72;
+} func_801B2494_work;
 
 void func_801B4A64(EffectEntity *entity);
 
@@ -987,7 +1028,152 @@ s32 func_801B2328(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B23F4);
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B2494);
+void func_801B2494(EffectMesh *arg0, u32 *arg1, s32 arg2, D_801EB63C_Struct *arg3) {
+    void *head;
+    func_801B2494_vertex *verts;
+    EffectJoint *joints;
+    u32 *part;
+    s32 parts;
+    BattleEffectSlot *slot;
+    func_801B2494_vertex *vertex;
+    func_801B2494_work *work;
+    func_801B2494_triangle *triangle;
+    func_801B2494_quad *quad;
+    POLY_GT4 *poly;
+    POLY_GT3 *poly3;
+    MATRIX *mtx;
+    s16 *stream;
+    s32 i;
+    s32 groups;
+    s32 count;
+    s32 triangles;
+    s32 quads;
+    s32 j;
+    s32 k;
+
+    part = arg0->parts;
+    head = *arg3->unk4C;
+    joints = arg0->skeleton->joints;
+    verts = arg3->unk44->unk004;
+    parts = *part;
+    slot = arg3->unk48;
+    part++;
+    work = func_800B3698(sizeof(func_801B2494_work));
+    work->unk50 = slot->unk07C;
+    work->unk48 = slot->unk028.word & 0xFFFFFF;
+    work->unk4C = work->unk48 | 0x2C000000;
+    work->unk48 |= 0x24000000;
+    work->unk70 = arg3->unk54;
+    work->unk72 = arg3->unk56;
+    gte_SetRotMatrix(&arg3->unk20);
+    gte_SetTransMatrix(&arg3->unk20);
+    for (i = 0; i < parts; i++) {
+        vertex = verts;
+        stream = (s16 *)((u8 *)arg0->parts + *part++);
+        if ((work->unk50 >> i) & 1) {
+            groups = *stream++;
+            for (j = 0; j < groups; j++) {
+                mtx = &joints[*stream++].mtx;
+                gte_SetLightMatrix(mtx);
+                gte_ldbkdir(mtx->t[0], mtx->t[1], mtx->t[2]);
+                count = *stream++;
+                for (k = 0; k < count; k++) {
+                    work->unk28.vx = *stream++;
+                    work->unk28.vy = *stream++;
+                    work->unk28.vz = *stream++;
+                    gte_ldv0(&work->unk28);
+                    gte_mvmva(1, 1, 0, 1, 0);
+                    gte_stsv(&work->unk28);
+                    work->unk54.vx = work->unk28.vx;
+                    work->unk54.vy = work->unk28.vy - work->unk72;
+                    work->unk54.vz = 0;
+                    work->unk64 = work->unk54.vx * work->unk54.vx + work->unk54.vy * work->unk54.vy;
+                    work->unk64 = SquareRoot0(work->unk64);
+                    if (work->unk70 - 0x80 >= work->unk64) {
+                        vertex->unk8 = 0x80;
+                    } else if (work->unk70 >= work->unk64) {
+                        vertex->unk8 = work->unk70 - work->unk64;
+                    } else {
+                        vertex->unk8 = 0;
+                    }
+                    vertex->unk8 = vertex->unk8 * 2 / 3;
+                    vertex->unk0 = work->unk28;
+                    vertex++;
+                }
+            }
+            stream = (s16 *)(((intrptr_t)stream + 3) & ~3);
+            triangles = *stream++;
+            quads = *stream++;
+            stream += 4;
+            triangle = (func_801B2494_triangle *)stream;
+            vertex = verts;
+            poly3 = head;
+            for (j = 0; j < triangles; triangle++, j++) {
+                work->unk38 = triangle->unk0[0] & 0xFFF;
+                work->unk3C = triangle->unk0[1] & 0xFFF;
+                work->unk40 = triangle->unk0[2] & 0xFFF;
+                gte_ldv3(&vertex[work->unk38].unk0, &vertex[work->unk3C].unk0, &vertex[work->unk40].unk0);
+                gte_rtpt();
+                gte_nclip();
+                gte_stopz(&work->unk68);
+                if (work->unk68 <= 0) {
+                    continue;
+                }
+                setPolyGT3(poly3);
+                setSemiTrans(poly3, 1);
+                gte_avsz3();
+                gte_stotz(&work->unk6C);
+                work->unk6C >>= 2;
+                gte_stsxy3_gt3(poly3);
+                *(s32 *)&poly3->u0 = triangle->unk8;
+                *(s32 *)&poly3->u1 = triangle->unkC;
+                *(u16 *)&poly3->u2 = triangle->unk6;
+                poly3->r0 = poly3->g0 = poly3->b0 = vertex[work->unk38].unk8;
+                poly3->r1 = poly3->g1 = poly3->b1 = vertex[work->unk3C].unk8;
+                poly3->r2 = poly3->g2 = poly3->b2 = vertex[work->unk40].unk8;
+                addPrim(&arg1[work->unk6C], poly3);
+                poly3++;
+            }
+            quad = (func_801B2494_quad *)triangle;
+            poly = (POLY_GT4 *)poly3;
+            for (j = 0; j < quads; quad++, j++) {
+                work->unk38 = quad->unk0[0] & 0xFFF;
+                work->unk3C = quad->unk0[1] & 0xFFF;
+                work->unk40 = quad->unk0[2] & 0xFFF;
+                gte_ldv3(&vertex[work->unk38].unk0, &vertex[work->unk3C].unk0, &vertex[work->unk40].unk0);
+                gte_rtpt();
+                gte_nclip();
+                gte_stopz(&work->unk68);
+                if (work->unk68 <= 0) {
+                    continue;
+                }
+                setPolyGT4(poly);
+                setSemiTrans(poly, 1);
+                gte_stsxy3_gt3(poly);
+                work->unk44 = quad->unk0[3] & 0xFFF;
+                gte_ldv0(&vertex[work->unk44].unk0);
+                gte_rtps();
+                gte_stsxy(&poly->x3);
+                gte_avsz4();
+                gte_stotz(&work->unk6C);
+                work->unk6C >>= 2;
+                *(s32 *)&poly->u0 = quad->unk8;
+                *(s32 *)&poly->u1 = quad->unkC;
+                *(u16 *)&poly->u2 = quad->unk10;
+                *(u16 *)&poly->u3 = quad->unk12;
+                poly->r0 = poly->g0 = poly->b0 = vertex[work->unk38].unk8;
+                poly->r1 = poly->g1 = poly->b1 = vertex[work->unk3C].unk8;
+                poly->r2 = poly->g2 = poly->b2 = vertex[work->unk40].unk8;
+                poly->r3 = poly->g3 = poly->b3 = vertex[work->unk44].unk8;
+                addPrim(&arg1[work->unk6C], poly);
+                poly++;
+            }
+            head = poly;
+        }
+    }
+    *arg3->unk4C = head;
+    func_800B36B8(sizeof(func_801B2494_work));
+}
 
 void func_801B2CE0(D_801EB63C_Struct *arg0) {
     BattleEffectSlot *slot = arg0->unk48;
