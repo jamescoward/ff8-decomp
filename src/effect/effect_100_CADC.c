@@ -797,7 +797,10 @@ void func_8019E5AC(void) {
     D_801CE26C->unk164 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_8019E5D4);
+void func_8019E5D4(void) {
+    func_800C49A8(D_801CE270->unkC, &D_801CE26C->unk16A);
+    D_801CE26C->unk164 = 0;
+}
 
 void func_8019E61C(void) {
     D_801CE26C->unk100 += D_801CE270->unk8;
