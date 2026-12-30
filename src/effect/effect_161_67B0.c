@@ -2,6 +2,7 @@
 #include "effect.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object16.h"
+#include "battle/bc_object12b.h"
 #include "psxsdk/libc.h"
 
 #define D_801D7548_UNK1C_COUNT 16
@@ -98,6 +99,14 @@ typedef struct {
 } func_801A7258_unk078;
 
 static void func_801A71A0(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4; // byte offset of a func_800B3B54_arg2, from the start of this struct
+    /** 0x08 */ s32 unk8; // byte offset of another func_800B3B54_arg2, from the start of this struct
+} func_801A8A68_arg3;
+
+static void func_801A8A68(BattleEffectSlot *arg0, BattleEffectSlot *arg1, EffectMesh *arg2, func_801A8A68_arg3 *arg3, s32 arg4);
 
 void func_801A94F4(void);
 
@@ -419,7 +428,12 @@ INCLUDE_ASM("asm/ovl/effect_161/nonmatchings/effect_161_67B0", func_801A8764);
 
 INCLUDE_ASM("asm/ovl/effect_161/nonmatchings/effect_161_67B0", func_801A8920);
 
-INCLUDE_ASM("asm/ovl/effect_161/nonmatchings/effect_161_67B0", func_801A8A68);
+static void func_801A8A68(BattleEffectSlot *arg0, BattleEffectSlot *arg1, EffectMesh *arg2, func_801A8A68_arg3 *arg3, s32 arg4) {
+    func_800B3B54(arg1, func_800B3B54(arg0, arg2, (func_800B3B54_arg2 *)((u8 *)arg3 + arg3->unk4)),
+                  (func_800B3B54_arg2 *)((u8 *)arg3 + arg3->unk8));
+    func_800C2AB0(arg0, arg4);
+    func_800C2AB0(arg1, 1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_161/nonmatchings/effect_161_67B0", func_801A8AEC);
 
