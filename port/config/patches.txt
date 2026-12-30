@@ -580,5 +580,9 @@ src/battle/bc_object17.c |             PutDispEnv(func_800CF3FC());\n |         
 # Effect 69 reads its list's first free entry through NULL. Address 6 of a PS1 holds a part of the BIOS's code, which
 # isn't zero, so it goes on to search the list. The port has zeros there and would hand out address 0.
 src/effect/effect_069_3A4C.c |     if (PSX_NULLABLE(entry)->unk0.pad == 0) { |     if (entry != NULL && entry->unk0.pad == 0) { | 1
+
+# Effect 68's copy of a function of Scan (40) calls an address of Scan's overlay, which here is its own next
+# instruction. So it returns what $v0 holds: the start of the battle's data plus the member's offset.
+src/effect/effect_068_382C.c |     return func_801AA040(D_800ED148.entities[arg0 & 0xFF].comFileId); |     return (u8 *)&D_800ED148 + (arg0 & 0xFF) * sizeof(D_800ED148.entities[0]); | 1
 # The original never sets this member, so it holds whatever the stack had. The size it switches on is set just above.
 src/effect/effect_300_10C8.c |     req.unk18 = D_801DD170->unk85C; |     req.unk8.pad = 1;\n    req.unk18 = D_801DD170->unk85C; | 1
