@@ -1,4 +1,22 @@
 {
+ "asm/ovl/effect_137/nonmatchings/effect_137/func_801A106C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the vertex and cursor pointers in a 0x54-byte draw object from its first pointer and offset header, then runs four mesh-emission passes that append primitives to the given ordering table, advances the object's cursor by four bytes before the final pass, and returns the updated primitive pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_137/nonmatchings/effect_137_31DC/func_801A326C": {
   "attempts": 0,
   "best_diff": 0,

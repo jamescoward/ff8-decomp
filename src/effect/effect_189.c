@@ -117,6 +117,12 @@ extern MATRIX *D_801D6448;
 
 extern s32 D_801B7860[D_801B7860_COUNT];
 
+#define D_801B8818_SIZE 0xE000
+
+extern u8 D_801B8818[2][D_801B8818_SIZE];
+extern u8 *D_801D4818;
+extern func_800B2A84_List D_801B8808;
+
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
     /** 0x08 */ s32 unk8;
@@ -168,6 +174,14 @@ typedef struct {
     /** 0x24 */ MATRIX unk24;
 } func_801A1C38_unk078;
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} D_801B79E8_Node;
+
+extern func_800B2A84_List D_801B79E8;
+
 static void func_801A0300(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 static void func_801A04AC(func_801A1DE8_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, SVECTOR *arg4);
 static void func_801A05EC(func_801A1DE8_arg0 *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
@@ -177,6 +191,8 @@ static void func_801A093C(func_801A1DE8_arg0 *arg0);
 static POLY_FT3 *func_801A10C4(func_801A1DE8_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_801A1C38(func_801A1DE8_arg0 *arg0, BattleEffectSlot *arg1);
 static void func_801A1DE8(func_801A1DE8_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2);
+static s32 func_801A5530(D_801B79E8_Node *arg0);
+static s32 func_801A5588(D_801B79E8_Node *arg0);
 s32 func_801A197C(EffectMesh *arg0, func_801A1DE8_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 
 
@@ -1199,6 +1215,25 @@ INCLUDE_ASM("asm/ovl/effect_189/nonmatchings/effect_189", func_801A4BBC);
 
 INCLUDE_ASM("asm/ovl/effect_189/nonmatchings/effect_189", func_801A512C);
 
-INCLUDE_ASM("asm/ovl/effect_189/nonmatchings/effect_189", func_801A5530);
+static s32 func_801A5530(D_801B79E8_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801B8818[0], (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return arg0->unkE != 0 ? 2 : 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_189/nonmatchings/effect_189", func_801A5588);
+static s32 func_801A5588(D_801B79E8_Node *arg0) {
+    D_801B79E8_Node *task;
+    s32 count;
+
+    D_801D4818 = (arg0->unkC & 1) ? D_801B8818[1] : D_801B8818[0];
+    count = func_800B2B68(&D_801B8808);
+    if (count == 0) {
+        task = func_800B2A84(&D_801B79E8, func_801A5530);
+        task->unkC = 0;
+        task->unkE = 0;
+    }
+    arg0->unkC++;
+    return count == 0 ? 2 : 0;
+}

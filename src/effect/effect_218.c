@@ -122,6 +122,7 @@ static func_80191C34_prim *func_80190D84(func_80191C34_arg0 *arg0, u32 *arg1, s3
 static func_80191C34_prim *func_80190780(func_80191C34_arg0 *arg0, u32 *arg1, s32 arg2, func_80191C34_prim *arg3);
 
 static func_80191C34_prim *func_80190274(func_80191C34_arg0 *arg0, u32 *arg1, s32 arg2, func_80191C34_prim *arg3);
+extern MATRIX D_801A6790;
 
 s32 func_801953CC(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
 
@@ -1060,7 +1061,24 @@ INCLUDE_ASM("asm/ovl/effect_218/nonmatchings/effect_218", func_80195F04);
 
 INCLUDE_ASM("asm/ovl/effect_218/nonmatchings/effect_218", func_80196044);
 
-INCLUDE_ASM("asm/ovl/effect_218/nonmatchings/effect_218", func_80196130);
+static MATRIX *func_80196130(SVECTOR *arg0, s16 arg1, s32 arg2) {
+    DVECTOR sxy;
+
+    D_801A6790.m[2][2] = arg1;
+    D_801A6790.m[1][1] = arg1;
+    D_801A6790.m[0][0] = arg1;
+    SetRotMatrix(&D_800F02C8);
+    SetTransMatrix(&D_800F02C8);
+    gte_ldv0(arg0);
+    gte_rtps();
+    gte_stsxy(&sxy);
+    D_801A6790.t[0] = sxy.vx - 160;
+    D_801A6790.t[1] = sxy.vy - 108;
+    D_801A6790.t[2] = D_800FA500 + arg2;
+    SetRotMatrix(&D_801A6790);
+    SetTransMatrix(&D_801A6790);
+    return &D_801A6790;
+}
 
 INCLUDE_ASM("asm/ovl/effect_218/nonmatchings/effect_218", func_801961F4);
 
