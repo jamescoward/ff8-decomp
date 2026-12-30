@@ -477,6 +477,11 @@ for 60, the world map only just, and battles hardly any.
 For rooms and the world map the other way may be better: FF8 Reborn runs the game's own loop 60 times a second there and halves each step, while
 scripts, encounters and moving objects keep their pace. Nothing is blended and no delay is added. Try that before drawing pictures in between.
 
+Two things to watch with rooms at 60 (the owner, on 29 December 2026):
+
+- Characters drawn over a movie that is playing keep the movie's step, or they slide against it.
+- The setting for battles never leaks into a room.
+
 The owner's test on the console on 28 December 2026 gave those new times for battles, by touch and by buttons: 12 to 14 ms of work for a picture
 on average, 20 to 26 at worst while spells play. So 30 can start without waiting for the automated tests, and the owner wants to see how that
 goes before anything about 60.
@@ -502,6 +507,14 @@ of black at each side and 12 above and below. Fill the screen by drawing more of
 
 - FF8 Reborn found summons made for the old shape that end where the old picture ended: Siren's wave and shafts of light, and Shiva's field of ice.
 
+The owner added three checks on 29 December 2026:
+
+- Go through every fight: where everybody stands at the start and at the end, arrivals, escapes, deaths and summons. List who stands in the 40
+  columns at each side that the original never showed, such as party members idling at the edge or monsters waiting outside.
+- Every fade, wipe and flash, and the swirl, covers all 400 pixels and the soft sides, with no strip left out. Test it by filming one of each kind
+  and checking the outer 40 columns.
+- There is no visible jump between a room at 320 and a battle at 400.
+
 Rooms are painted pictures, so only those wider than the screen could show more. The world map could follow later. Neither is planned yet.
 
 **Soft sides for rooms** (the owner's idea after FF8 Reborn, 28 December 2026), a small job that can go before or after widescreen battles. The
@@ -511,6 +524,7 @@ screen and change with the scene:
 - Blurred until no face, letter or outline can be made out, and a little darker than the picture, so that the eye stays on the room.
 - Smooth over time, so that somebody walking past an edge doesn't make it flicker. A cut to another room changes it at once.
 - Above and below the picture too, where it is 8 pixels. Black where the game itself is black: fades, titles and films.
+- A movie inside a room must not switch them on and off (the owner, on 29 December 2026).
 - Also for Triple Triad, and for battles until they fill the screen by themselves.
 - The graphics chip does the work, from the picture that is already there. Measure it on the console.
 - A switch on the Extras page, off in *Original*.
@@ -1201,6 +1215,12 @@ bottom that would mean missing the action.
 6. The port is announced to the public, when the list below is done.
 7. The NON_MATCHING functions become real matches, in the background, before and after the announcement. It doesn't wait for them.
 
+**Feature freeze** (the owner, on 29 December 2026). Once smoother battles, the soft coloured sides, widescreen battles, rooms at 60 and the world
+map are in, there are no new features until the public release. Until then the work is only effects, faults, speed, polish and the full sweep on a
+console. If rooms at 60 or the world map prove hard, they move behind the release.
+
+The freeze doesn't hold up **the Circle Pad as a real stick**. That isn't a new feature: it brings back how the original moves with a DualShock.
+
 **Fewer exceptions** (the owner, on 28 December 2026), once every effect plays. The exceptions to the matching standard grew quickly in the
 week before: from 31 to 145 functions with weak evidence (`config/portability/equiv.txt`), from 36 to 115 lines in `arg_check.txt`, from 24 to
 37 lines of inline asm macros, and the C has more `do { } while (0)`. The binaries still match. A session or two then makes the lists shorter:
@@ -1219,6 +1239,8 @@ effects"). Showing the demo in January as work in progress is something else.
 3. The sweep of the whole game on a console is clean: every room, battle and menu.
 4. The owner has played a good part of it. Tests find what is broken, not what is annoying.
 5. A few other people have tried it on their own consoles, with their own discs.
+6. Sleep and resume work well (the owner, on 29 December 2026): with the lid and with HOME, everywhere in the game, and a night asleep hardly uses
+   the battery.
 
 **A report from the player** (the owner, on 28 December 2026, seen in
 [Twilight Princess 3D](https://github.com/EstebanPdN/twilight-princess-3d)) should be in before others try the port. A few buttons held
@@ -1233,6 +1255,25 @@ and the switches of the Extras page. The lower screen says when it is saved. The
 That project's `docs/PICA200_NOTES.md` and `docs/DIAGNOSTICS.md` are also worth reading before work on the 3DS's speed or on runs with nobody at
 the console: hardware facts with sources, some measured on a New 3DS, and guards against a graphics chip that stops. Its own code is CC0; see the
 FFX notes for its other parts.
+
+**After the release** (the owner's list, 29 December 2026). Nothing here starts before it.
+
+1. **Triple speed**, as in the remaster, with a button on the touch screen.
+   - Music, speech and movies keep their normal speed.
+   - Only some of the steps are drawn.
+   - It doesn't run together with smoother battles.
+   - Whether battles reach a full 3x has to be measured.
+2. **Stereoscopic 3D.** Battles and the world map have real depth, rooms only that of their layers, and menus and movies stay flat.
+   - Everything is drawn twice, and the depth has to be kept from the GTE.
+   - Azahar shows both eyes. It still needs a tester with a New 3DS, since the owner's 2DS has no 3D screen.
+3. **No random encounters.** Undecided, and the owner's call. If it comes at all, it is off by default, in Extras and not in *Enhanced*, and bosses
+   and fixed fights stay.
+4. **A folder for mods** on the SD card, `3ds/ff8/mods/<name>/`: whole files, by their name on the disc, that are read in place of the original's.
+   It is for balance mods, and later for replacement textures (at the end of this plan).
+   - Each mod has its own saves.
+   - A bad or oversized file must not crash the console.
+   - FFVIII Crystal is made for the PC and Remaster versions and may change the program too. Compare the formats before promising anything.
+   - Nobody's mod is shipped or converted without their yes.
 
 **A website that builds the game** (the owner, on 27 December 2026) belongs to this too, once the game plays through: so that people can make
 the game from their own discs without a terminal. It makes the one data file described above, or an installable app that holds it.
