@@ -122,6 +122,8 @@ typedef struct {
     /** 0x10 */ s32 unk10;
 } func_8019E438_arg1;
 
+extern func_8019E438_arg1 D_801D142C;
+
 // unk30 overlaps EffectEntity's fields from unk030 to unk0C4, which hold separate values in other scripts.
 typedef union {
     EffectEntity entity;
@@ -246,6 +248,8 @@ void func_801A0210(EffectEntity *entity);
 void func_801A0198(EffectEntity *entity);
 
 void func_8019F48C(EffectEntity *entity);
+
+void func_8019F878(EffectEntity *entity);
 
 static void func_8019F430(EffectEntity *entity);
 
@@ -1699,7 +1703,12 @@ static void func_8019FA4C(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019FA90);
 
-INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019FB00);
+void func_8019FB00(EffectEntity *arg0) {
+    if (arg0->unk024 >= 0x1C) {
+        func_8019E438(effectSpawnTask(&D_801CF03C, func_8019F878, 0x140, arg0), &D_801D142C, 1);
+        arg0->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019FB74);
 
