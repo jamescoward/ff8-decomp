@@ -25,5 +25,23 @@
   ],
   "status": "matched",
   "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_320/nonmatchings/effect_320_6408/func_801A6698": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Allocates a battle sprite primitive, sets up its position and scale, assigns its animation and frame, and links it into the ordering table through D_801B1358. It increments a counter, and while the counter is below 16 it advances the position by the velocity and subtracts 2 from the vertical velocity, returning 0; otherwise it returns 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
  }
 }
