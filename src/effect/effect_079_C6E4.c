@@ -937,7 +937,19 @@ void func_801AD8CC(EffectEntity *entity) {
     func_801ACFD8(task->unk94, func_801AC7E8, &req);
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801AD930);
+void func_801AD930(EffectEntity *entity) {
+    func_801A745C_arg0 *arg0 = (func_801A745C_arg0 *)entity;
+    BattleEffectSlot *slot;
+
+    slot = &D_800EF2D0[arg0->unk2C];
+    func_801ACB7C(arg0->unk74, arg0->unk94, arg0->unk78);
+    arg0->unk50.vx = arg0->unk50.vy = arg0->unk50.vz = ONE;
+    arg0->unk1C = slot->pos;
+    arg0->unk88 = -0x200;
+    arg0->unk1C.vy -= 0x800;
+    func_801AD670(arg0);
+    arg0->unk29++;
+}
 
 void func_801AD9EC(EffectEntity *entity) {
     if (func_801AD670((func_801A745C_arg0 *)entity) == 0) {
