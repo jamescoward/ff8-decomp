@@ -26,8 +26,14 @@ typedef struct {
     /** 0x080 */ u8 *unk80[32];
     /** 0x100 */ u8 *unk100;
     /** 0x104 */ u8 *unk104[4];
-    /** 0x114 */ func_801A0524_arg1 *unk114[4];
-    /** 0x124 */ EffectPoseModel *unk124[8];
+    /** 0x114 */ union {
+        /** 0x00 */ u8 *ptr[4];
+        /** 0x00 */ func_801A0524_arg1 *scripts[4];
+    } unk114;
+    /** 0x124 */ union {
+        /** 0x00 */ u8 *ptr[8];
+        /** 0x00 */ EffectPoseModel *models[8];
+    } unk124;
     /** 0x144 */ u8 *unk144[8];
     /** 0x164 */ s16 unk164;
     /** 0x166 */ s16 unk166;
@@ -109,6 +115,32 @@ typedef struct {
 } D_801CDE30_unk0;
 
 typedef struct {
+    /** 0x00 */ u16 *unk0;
+    /** 0x04 */ SVECTOR unk4;
+    /** 0x0C */ SVECTOR unkC;
+    /** 0x14 */ SVECTOR unk14;
+    /** 0x1C */ SVECTOR unk1C;
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ s16 unk26;
+    /** 0x28 */ s16 unk28;
+    /** 0x2A */ s16 unk2A;
+    /** 0x2C */ s16 unk2C;
+    /** 0x2E */ s16 unk2E;
+    /** 0x30 */ s16 unk30;
+    /** 0x32 */ s16 unk32;
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+    /** 0x3C */ s16 unk3C;
+    /** 0x3E */ s16 unk3E;
+    /** 0x40 */ s16 unk40;
+    /** 0x42 */ s16 unk42;
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ u8 pad46[2];
+} func_8019F8F0_arg0;
+
+typedef struct {
     /** 0x00 */ D_801CDE30_unk0 unk0[4];
     /** 0x50 */ u16 *unk50;
     /** 0x54 */ SVECTOR unk54;
@@ -117,7 +149,10 @@ typedef struct {
     /** 0x6C */ SVECTOR unk6C;
     /** 0x74 */ SVECTOR unk74;
     /** 0x7C */ SVECTOR unk7C;
-    /** 0x84 */ u8 pad84[0xB4 - 0x84];
+    /** 0x84 */ u8 pad84[0xA4 - 0x84];
+    /** 0xA4 */ SVECTOR unkA4;
+    /** 0xAC */ func_8019F8F0_arg0 *unkAC;
+    /** 0xB0 */ u8 padB0[0xB4 - 0xB0];
     /** 0xB4 */ s16 unkB4;
     /** 0xB6 */ s16 unkB6;
     /** 0xB8 */ s16 unkB8;
@@ -144,7 +179,8 @@ typedef struct {
     /** 0xE2 */ u16 unkE2;
     /** 0xE4 */ u8 padE4[0xE6 - 0xE4];
     /** 0xE6 */ s16 unkE6;
-    /** 0xE8 */ u8 padE8[0xEC - 0xE8];
+    /** 0xE8 */ s16 unkE8;
+    /** 0xEA */ u8 padEA[0xEC - 0xEA];
 } D_801CDE30_Struct;
 
 extern D_801CDE30_Struct *D_801CDE30;

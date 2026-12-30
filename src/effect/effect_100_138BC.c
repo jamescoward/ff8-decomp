@@ -41,19 +41,19 @@ void func_801A38BC(EffectEntity *entity) {
 
     switch (D_801A44D0->unk40) {
     case 2:
-        func_8019DAC4(entity, func_8019E04C, D_801CE26C->unk124[1], 1100, 1, 0);
+        func_8019DAC4(entity, func_8019E04C, D_801CE26C->unk124.models[1], 1100, 1, 0);
         effectSpawnTask(&D_801D30E0, func_801A14F8, 0x70, entity);
         break;
     case 4:
-        func_8019DAC4(entity, func_8019E240, D_801CE26C->unk124[2], 368, 2, 0);
+        func_8019DAC4(entity, func_8019E240, D_801CE26C->unk124.models[2], 368, 2, 0);
         effectSpawnTask(&D_801D30E0, func_801A1614, 0x70, entity);
         break;
     case 6:
         effectStartChildScript(entity, func_801A00A4, D_801CE26C->unk104[1], 0, 45, 2);
-        func_801A0524(effectSpawnTask(&D_801D3A00, func_801A2FE4, 0x140, entity), D_801CE26C->unk114[1], 60);
+        func_801A0524(effectSpawnTask(&D_801D3A00, func_801A2FE4, 0x140, entity), D_801CE26C->unk114.scripts[1], 60);
         break;
     case 8:
-        func_8019DAC4(entity, func_8019E424, D_801CE26C->unk124[3], 812, 3, 0);
+        func_8019DAC4(entity, func_8019E424, D_801CE26C->unk124.models[3], 812, 3, 0);
         task = effectSpawnTask(&D_801CE6C0, func_80191D28, sizeof(func_80191CC4_arg0), entity);
         task->unk34 = D_801CE0CC;
         task->unk38 = 15;

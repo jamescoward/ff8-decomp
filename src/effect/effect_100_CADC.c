@@ -31,6 +31,7 @@
 #include "battle.h"
 #include "peripherals/vibration.h"
 #include "effect/lib/func_801A199C.h"
+#include "battle/bc_object1.h"
 
 extern EffectPoseModel D_801E14FC;
 
@@ -261,32 +262,6 @@ static void func_8019D1C8(s32 arg0, func_8019D1C8_arg1 *arg1, s16 *arg2);
 
 s32 func_8019F3A4(void);
 
-typedef struct {
-    /** 0x00 */ s32 unk0;
-    /** 0x04 */ SVECTOR unk4;
-    /** 0x0C */ SVECTOR unkC;
-    /** 0x14 */ SVECTOR unk14;
-    /** 0x1C */ SVECTOR unk1C;
-    /** 0x24 */ s16 unk24;
-    /** 0x26 */ s16 unk26;
-    /** 0x28 */ s16 unk28;
-    /** 0x2A */ s16 unk2A;
-    /** 0x2C */ s16 unk2C;
-    /** 0x2E */ s16 unk2E;
-    /** 0x30 */ s16 unk30;
-    /** 0x32 */ s16 unk32;
-    /** 0x34 */ s16 unk34;
-    /** 0x36 */ s16 unk36;
-    /** 0x38 */ s16 unk38;
-    /** 0x3A */ s16 unk3A;
-    /** 0x3C */ s16 unk3C;
-    /** 0x3E */ s16 unk3E;
-    /** 0x40 */ s16 unk40;
-    /** 0x42 */ s16 unk42;
-    /** 0x44 */ s16 unk44;
-    /** 0x46 */ u8 pad46[2];
-} func_8019F8F0_arg0;
-
 extern func_8019F8F0_arg0 D_801CE02C;
 
 extern func_8019F8F0_arg0 D_801CDEC4;
@@ -295,7 +270,7 @@ extern func_8019F8F0_arg0 D_801CDE7C;
 
 extern func_800BB368_out D_801CF520;
 
-s32 func_8019F8F0(func_8019F8F0_arg0 *arg0, SVECTOR *arg1, s16 arg2);
+void func_8019F8F0(func_8019F8F0_arg0 *arg0, SVECTOR *arg1, s16 arg2);
 
 s32 func_8019E6D0(void);
 
@@ -372,6 +347,48 @@ void func_8019DEC4(EffectEntity *entity);
 void func_8019DE7C(EffectEntity *entity);
 
 void func_8019DDE4(EffectEntity *entity);
+
+extern func_8019F8F0_arg0 D_801CDE34;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x08];
+    /** 0x08 */ s32 unk08;
+    /** 0x0C */ s32 unk0C;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ s32 unk14;
+    /** 0x18 */ u8 pad18[0x1C - 0x18];
+    /** 0x1C */ s32 unk1C;
+} func_8019E04C_unk74;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x74];
+    /** 0x74 */ union {
+        EffectPoseModel *model;
+        func_8019E04C_unk74 *offsets;
+        s32 *words;
+    } unk74;
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
+    /** 0x80 */ s16 unk80;
+    /** 0x82 */ s16 unk82;
+    /** 0x84 */ u8 pad84[0x94 - 0x84];
+    /** 0x94 */ s32 unk94[500];
+} func_8019B8CC_task;
+
+typedef union {
+    EffectEntity entity;
+    struct {
+        /** 0x000 */ u8 pad0[0x30];
+        /** 0x030 */ BattleEffectSlot unk30;
+        /** 0x0CC */ EffectMesh unkCC;
+        /** 0x0DC */ D_800F05F0_Entry unkDC;
+        /** 0x110 */ u8 pad110[0x114 - 0x110];
+        /** 0x114 */ VECTOR unk114;
+        /** 0x124 */ SVECTOR unk124;
+        /** 0x12C */ u8 pad12C[0x13E - 0x12C];
+        /** 0x13E */ s16 unk13E;
+    } parts;
+} func_801ADED8_arg0;
 
 void func_8019CADC(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX ry;
@@ -1000,10 +1017,26 @@ void func_8019DFFC(EffectEntity *entity) {
     }
 }
 
-void func_8019E044(void) {
+void func_8019E044(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_8019E04C);
+s32 func_8019E04C(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_8019DF6C, func_8019DFFC, func_8019E044 };
+    func_8019B8CC_task *task = (func_8019B8CC_task *)entity;
+
+    handlers[entity->pc](entity);
+    func_801A199C(task->unk74.words + task->unk74.offsets->unk08 / 4, 0xC);
+    func_801A199C(task->unk74.words + task->unk74.offsets->unk14 / 4, 0xC);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 void func_8019E14C(EffectEntity *entity) {
     func_801A745C_arg0 *task = (func_801A745C_arg0 *)entity;
@@ -1104,56 +1137,56 @@ void func_8019E530(s32 arg0) {
     }
 }
 
-void func_8019E578(void) {
+void func_8019E578(s32 arg0) {
     func_800BB084(D_801CE270->unkC);
     D_801CE26C->unk164 = 0;
 }
 
-void func_8019E5AC(void) {
+void func_8019E5AC(s32 arg0) {
     D_801CE26C->unk100 += D_801CE270->unk8;
     D_801CE26C->unk164 = 0;
 }
 
-void func_8019E5D4(void) {
+void func_8019E5D4(s32 arg0) {
     func_800C49A8(D_801CE270->unkC, &D_801CE26C->unk16A);
     D_801CE26C->unk164 = 0;
 }
 
-void func_8019E61C(void) {
+void func_8019E61C(s32 arg0) {
     D_801CE26C->unk100 += D_801CE270->unk8;
     D_801CE26C->unk16A = 1;
     D_801CE26C->unk164 = 0;
 }
 
-void func_8019E650(void) {
+void func_8019E650(s32 arg0) {
     D_801CE26C->unk164 = 0;
 }
 
-void func_8019E660(void) {
+void func_8019E660(s32 arg0) {
     D_801CE26C->unk164 = 0;
 }
 
-void func_8019E670(void) {
+void func_8019E670(s32 arg0) {
     D_801CE26C->unk164 = 0;
 }
 
-void func_8019E680(void) {
+void func_8019E680(s32 arg0) {
     D_801CE26C->unk164 = 0;
 }
 
-void func_8019E690(void) {
+void func_8019E690(s32 arg0) {
     D_801CE26C->unk164 = 0;
 }
 
-void func_8019E6A0(void) {
+void func_8019E6A0(s32 arg0) {
     D_801CE26C->unk164 = 0;
 }
 
-void func_8019E6B0(void) {
+void func_8019E6B0(s32 arg0) {
     D_801CE26C->unk164 = 0;
 }
 
-void func_8019E6C0(void) {
+void func_8019E6C0(s32 arg0) {
     D_801CE26C->unk164 = 0;
 }
 
@@ -1177,7 +1210,58 @@ static void func_8019E820(void) {
     D_801CE26C->unk168++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_8019E874);
+void func_8019E874(EffectEntity *entity) {
+    switch (D_801CE270->unk0) {
+    case 0:
+        D_801CE26C->unk166 = 0;
+        break;
+    case 1:
+        D_801CE26C->unk164 = 1;
+        D_801CE270->unkC = D_801CE26C->unk100;
+        func_8009B5C4(D_801CE270->unk2, D_801CE270->unkC, 0, func_8019E578);
+        entity->pc++;
+        break;
+    case 2:
+        D_801CE26C->unk164 = 1;
+        D_801CE270->unkC = D_801CE26C->unk104[D_801CE270->unk4];
+        func_8009B5C4(D_801CE270->unk2, D_801CE270->unkC, 0, func_8019E650);
+        func_8019E820();
+        entity->pc++;
+        break;
+    case 3:
+        D_801CE26C->unk164 = 1;
+        D_801CE270->unkC = D_801CE26C->unk124.ptr[D_801CE270->unk4];
+        func_8009B5C4(D_801CE270->unk2, D_801CE270->unkC, 0, func_8019E670);
+        func_8019E820();
+        entity->pc++;
+        break;
+    case 4:
+        D_801CE26C->unk164 = 1;
+        D_801CE270->unkC = D_801CE26C->unk144[D_801CE270->unk4];
+        func_8009B5C4(D_801CE270->unk2, D_801CE270->unkC, 0, func_8019E690);
+        func_8019E820();
+        entity->pc++;
+        break;
+    case 5:
+        D_801CE26C->unk164 = 1;
+        D_801CE270->unkC = D_801CE26C->unk114.ptr[D_801CE270->unk4];
+        func_8009B5C4(D_801CE270->unk2, D_801CE270->unkC, 0, func_8019E6B0);
+        func_8019E820();
+        entity->pc++;
+        break;
+    case 6:
+        D_801CE26C->unk164 = 1;
+        D_801CE270->unkC = D_801CE26C->unk100;
+        func_8009B5C4(D_801CE270->unk2, D_801CE270->unkC, 0, func_8019E5D4);
+        entity->pc++;
+        break;
+    case 0xFF:
+        D_801CE26C->unk166 = 0;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+        break;
+    }
+}
 
 void func_8019EAAC(EffectEntity *entity) {
     if (entity->flags & EFFECT_FLAG_STOP) {
@@ -1212,7 +1296,55 @@ s32 func_8019EB58(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_8019EBF8);
+void func_8019EBF8(EffectEntity *entity) {
+    switch (D_801CE270->unk0) {
+    case 0:
+        D_801CE270++;
+        D_801CE26C->unk166 = 1;
+        break;
+    case 1:
+        D_801CE26C->unk164 = 1;
+        D_801CE270->unkC = D_801CE26C->unk100;
+        func_8009B5C4(D_801CE270->unk2, D_801CE270->unkC, 0, func_8019E5AC);
+        entity->pc++;
+        break;
+    case 2:
+        D_801CE26C->unk164 = 1;
+        D_801CE270->unkC = D_801CE26C->unk104[D_801CE270->unk4];
+        func_8009B5C4(D_801CE270->unk2, D_801CE270->unkC, 0, func_8019E660);
+        entity->pc++;
+        break;
+    case 3:
+        D_801CE26C->unk164 = 1;
+        D_801CE270->unkC = D_801CE26C->unk124.ptr[D_801CE270->unk4];
+        func_8009B5C4(D_801CE270->unk2, D_801CE270->unkC, 0, func_8019E680);
+        entity->pc++;
+        break;
+    case 4:
+        D_801CE26C->unk164 = 1;
+        D_801CE270->unkC = D_801CE26C->unk144[D_801CE270->unk4];
+        func_8009B5C4(D_801CE270->unk2, D_801CE270->unkC, 0, func_8019E6A0);
+        entity->pc++;
+        break;
+    case 5:
+        D_801CE26C->unk164 = 1;
+        D_801CE270->unkC = D_801CE26C->unk114.ptr[D_801CE270->unk4];
+        func_8009B5C4(D_801CE270->unk2, D_801CE270->unkC, 0, func_8019E6C0);
+        entity->pc++;
+        break;
+    case 6:
+        D_801CE26C->unk164 = 1;
+        D_801CE270->unkC = D_801CE26C->unk100;
+        func_8009B5C4(D_801CE270->unk2, D_801CE270->unkC, 0, func_8019E61C);
+        entity->pc++;
+        break;
+    case 0xFF:
+        D_801CE26C->unk166 = 0;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+        break;
+    }
+}
 
 void func_8019EDE8(EffectEntity *entity) {
     if (entity->flags & EFFECT_FLAG_STOP) {
@@ -1433,7 +1565,75 @@ void func_8019F8C0(void) {
 void func_8019F8E8(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_8019F8F0);
+void func_8019F8F0(func_8019F8F0_arg0 *arg0, SVECTOR *arg1, s16 arg2) {
+    MATRIX mtx;
+    SVECTOR out;
+
+    effectMatrixIdentity(&mtx);
+    effectMatrixRotY(&mtx, D_801CDE30->unkE8);
+    D_801CDE30->unkAC = arg0;
+    D_801CDE30->unkE2 = 0;
+    D_801CDE30->unkD0 = 0;
+    D_801CDE30->unk50 = arg0->unk0;
+    D_801CDE30->unkA4 = *arg1;
+    switch (arg2) {
+    case 0:
+        D_801CDE30->unkC2 = arg0->unk2A;
+        D_801CDE30->unkC6 = arg0->unk2E;
+        D_801CDE30->unkCA = arg0->unk32;
+        D_801CDE30->unkBA = arg0->unk36;
+        D_801CDE30->unkBE = arg0->unk26;
+        break;
+    case 1:
+        D_801CDE30->unkC2 = D_801CDE30->unkD8;
+        D_801CDE30->unkC6 = D_801CDE30->unkDA;
+        D_801CDE30->unkCA = D_801CDE30->unkDC;
+        D_801CDE30->unkBA = D_801CDE30->unkE0;
+        D_801CDE30->unkBE = D_801CDE30->unkDE;
+        break;
+    }
+    D_801CDE30->unkD2 = arg0->unk3A;
+    D_801CDE30->unkD4 = arg0->unk3C;
+    D_801CDE30->unkD6 = arg0->unk3E;
+    D_801CDE30->unkCE = arg0->unk24;
+    D_801CDE30->unkC4 = arg0->unk2C;
+    D_801CDE30->unkC8 = arg0->unk30;
+    D_801CDE30->unkCC = arg0->unk34;
+    D_801CDE30->unkB4 = arg0->unk40;
+    D_801CDE30->unkB6 = arg0->unk42;
+    D_801CDE30->unkB8 = arg0->unk44;
+    D_801CDE30->unkBC = arg0->unk38;
+    D_801CDE30->unkC0 = arg0->unk28;
+    D_801CDE30->unkC6 = (D_801CDE30->unkC6 + D_801CDE30->unkE8) & 0xFFF;
+    D_801CDE30->unkC8 = (D_801CDE30->unkC8 + D_801CDE30->unkE8) & 0xFFF;
+    switch (D_801CDE30->unkCE) {
+    case 0:
+        D_801CDE30->unk64 = D_801CDE30->unkA4;
+        ApplyMatrixSV(&mtx, &arg0->unk4, &out);
+        D_801CDE30->unk64.vx += out.vx;
+        D_801CDE30->unk64.vy += out.vy;
+        D_801CDE30->unk64.vz += out.vz;
+        D_801CDE30->unk6C = D_801CDE30->unkA4;
+        ApplyMatrixSV(&mtx, &arg0->unkC, &out);
+        D_801CDE30->unk6C.vx += out.vx;
+        D_801CDE30->unk6C.vy += out.vy;
+        D_801CDE30->unk6C.vz += out.vz;
+        break;
+    case 1:
+        D_801CDE30->unk74 = D_801CDE30->unkA4;
+        ApplyMatrixSV(&mtx, &arg0->unk14, &out);
+        D_801CDE30->unk74.vx += out.vx;
+        D_801CDE30->unk74.vy += out.vy;
+        D_801CDE30->unk74.vz += out.vz;
+        D_801CDE30->unk7C = D_801CDE30->unkA4;
+        ApplyMatrixSV(&mtx, &arg0->unk1C, &out);
+        D_801CDE30->unk7C.vx += out.vx;
+        D_801CDE30->unk7C.vy += out.vy;
+        D_801CDE30->unk7C.vz += out.vz;
+        break;
+    }
+    func_8019F3A4();
+}
 
 void func_8019FCAC(D_801CDE30_unk0 *arg0, s16 *arg1) {
     s16 *data = *arg0->unk0;
@@ -1795,7 +1995,35 @@ void func_801A09D0(BattleEffectSlot *arg0, u16 arg1, u16 arg2) {
     func_800BB140(&rect, record->unk1 + x, record->unk2 + y + 256);
 }
 
+#ifdef NON_MATCHING
+void func_801A0AE0(EffectEntity *entity) {
+    EffectEntityUnk110 *table = entity->unk110;
+
+    if (table == NULL) {
+        return;
+    }
+    if (entity->unk132 != 0) {
+        if (--entity->unk132 > 0) {
+            return;
+        }
+        entity->unk12C++;
+    }
+    entity->unk130 = table[entity->unk12C].unk0;
+    entity->unk132 = table[entity->unk12C].unk2;
+    if (entity->unk130 == 0xFF) {
+        entity->unk110 = NULL;
+        return;
+    }
+    if (entity->unk130 == 0xFE) {
+        entity->unk12C = 0;
+        entity->unk130 = table[0].unk0;
+        entity->unk132 = table[entity->unk12C].unk2;
+    }
+    func_801A09D0(&((func_801ADED8_arg0 *)entity)->parts.unk30, entity->unk12E, entity->unk130);
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A0AE0);
+#endif
 
 static void func_801A0BC0(EffectEntity *arg0, void *arg1, func_801A0524_arg1 *arg2, u16 arg3) {
     func_801A0524(effectSpawnTask(&D_801D3A00, arg1, sizeof(func_801A0524_arg0), arg0), arg2, arg3);
@@ -1812,7 +2040,11 @@ void func_801A0C18(EffectEntity *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A0C80);
+void func_801A0C80(EffectEntity *entity) {
+    func_8019F8C0();
+    func_8019F8F0(&D_801CDE34, &D_801A44D0->unk0, 0);
+    entity->pc++;
+}
 
 static void func_801A0CD0(EffectEntity *entity) {
     if (func_8019F3A4() == 1) {
