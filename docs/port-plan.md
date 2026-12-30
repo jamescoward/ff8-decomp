@@ -361,7 +361,8 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
    Built: `build/port/3ds/ff8.3dsx` (`port/README.md`, "The 3DS program"), on the 3DS platform
    PSY-Z already had, which now also stops the PS1's clock in the HOME Menu and asleep. In Azahar
    it boots from the disc on the SD card to the title menu as the host does, and the pad moves
-   the hand. HOME and sleep are not checked yet: Azahar needs the console's HOME Menu for them.
+   the hand. HOME and sleep are checked with simulated events only ("Sleep and the HOME Menu" in `port/README.md`): Azahar has neither.
+   The owner's tests on a console are 13 and 14 of the start menu.
    Pausing and going on with sound playing works in a test build (`port/README.md`).
 2. **Renderer** on the PICA200 (`ff9-3ds:port/3ds/render.c`, `ff9-3ds:docs/design.md`
    section 4): PS1 VRAM mirrored as a 1024x512 RGBA5551 render target with the mask bit in
