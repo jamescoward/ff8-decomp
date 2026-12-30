@@ -311,6 +311,9 @@ wait 60
 through 300
 use 740 400
 wait 60
+# The hand may stand on No already.
+tap left
+wait 40
 tap cross
 wait 100
 tap down
@@ -319,9 +322,10 @@ tap cross
 mode script-menu 300
 wait 200
 buy 0 40 1 5
-wait 100
-tap down 3
-wait 40
+wait 200
+# Triangle goes to Exit.
+tap triangle
+wait 60
 tap cross
 wait 200
 exit 420
@@ -331,12 +335,12 @@ through 300
 walk 0 -6100
 wait 600
 through 900
-exit 422
+field 422 900
 wait 200
 through 300
-use -1000 84
+use -1075 80
 ask 0 30
-mode world 1500
+talk 1500 world
 wait 200
 tap cross
 wait 60
