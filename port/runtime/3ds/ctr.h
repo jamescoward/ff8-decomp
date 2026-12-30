@@ -93,8 +93,8 @@ void ctr_bottom_log_only(void);
 /* Which button of the PS1 each of the 3DS's presses. */
 void ctr_set_buttons(void);
 
-/* The directions the Circle Pad points in, as libetc's PADL* bits. */
-unsigned int ctr_circle_pad(void);
+/* Where the Circle Pad is, some 156 each way at most. */
+void ctr_circle_pad(int *right, int *up);
 
 /* After a fatal stop: keep the log on the bottom screen until START is pressed or the system asks the
  * program to close. */

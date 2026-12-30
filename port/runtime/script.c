@@ -95,9 +95,16 @@ static void write_frame(const char *path) {
  * and nothing in port 2 (0xFF, then what the buffer held, which is zeros). */
 void port_script_hold(unsigned int pressed) {
     char frame[PSYZ_PAD_BUF_LEN] = {0};
+    port_stick_dpad = 0; /* whatever the 3DS's own pad does */
     frame[1] = 0x41;
     frame[2] = (char)~(pressed >> 8);
     frame[3] = (char)~(pressed & 0xFF);
+    if (port_scenario_stick() >= 0) { /* stick= in the fixture */
+        frame[1] = 0x73;
+        frame[4] = frame[5] = (char)0x80;
+        frame[6] = (char)(port_scenario_stick() >> 8);
+        frame[7] = (char)port_scenario_stick();
+    }
     Psyz_PadsSet(0, frame, sizeof frame);
     frame[0] = (char)0xFF;
     frame[1] = frame[2] = frame[3] = 0;
