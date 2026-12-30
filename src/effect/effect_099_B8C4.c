@@ -844,7 +844,17 @@ void func_8019CA04(func_801A745C_arg0 *arg0) {
     func_8019C248(arg0->unk94, func_8019BA58, (EffectDrawRequest *)&req);
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019CB24);
+s32 func_8019CB24(EffectEntity *entity) {
+    func_8019C868_task *task = (func_8019C868_task *)entity;
+    func_801A66E0_arg2 req;
+
+    effectMatrixIdentity(&req.unk0);
+    req.unk0.t[0] = entity->pos.vx;
+    req.unk0.t[1] = entity->pos.vy;
+    req.unk0.t[2] = entity->pos.vz;
+    req.unk48 = D_801CEC48;
+    return func_8019C248(task->unk94, func_8019BA58, (EffectDrawRequest *)&req);
+}
 
 void func_8019CB88(EffectEntity *entity) {
     func_801A745C_arg0 *model = (func_801A745C_arg0 *)entity;
