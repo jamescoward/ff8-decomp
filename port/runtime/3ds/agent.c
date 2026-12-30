@@ -152,12 +152,12 @@ static int read_restarts(void) {
 /* --- restarting the console ----------------------------------------------------------------------- */
 
 /* After a restart Luma3DS starts homebrew only when NS has left it no title to start (configureHomebrewAutoboot in
- * its arm9/source/deliver_arg.c), so the calls that go through NS come first. The first is also what the Homebrew
- * Launcher and Luma3DS's own menu restart with. The third asks PTM directly: NS may then write nothing, and what the
- * boot before left there can keep the launcher from starting. */
+ * its arm9/source/deliver_arg.c). The first goes through APT, and is also what the Homebrew Launcher and Luma3DS's own menu restart
+ * with. The third asks PTM directly, and is the one that brought a New 2DS XL back to ff8 by itself after a crash. So that one is tried first, then
+ * the others from the first on. */
 static const char *const restart_names[] = {"apt", "ns", "ptm"};
 #define RESTART_WAYS 3
-static int restart_first;
+static int restart_first = 2;
 static Handle ns_handle, ptm_handle; /* opened when a run starts */
 
 static int restart_by_name(const char *name) {
