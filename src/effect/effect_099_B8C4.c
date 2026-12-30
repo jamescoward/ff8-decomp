@@ -2080,7 +2080,14 @@ void func_801A19FC(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_801A1A4C);
+void func_801A1A4C(EffectEntity *entity) {
+    if (func_80190350(5) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+        entity->pc++;
+    } else {
+        func_8019F928(entity);
+    }
+}
 
 void func_801A1AA4(void) {
 }
