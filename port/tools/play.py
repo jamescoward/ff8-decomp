@@ -2122,14 +2122,16 @@ def do(game, line):
         line = game.line(n[0])
         start, half = game.side(line), math.dist(line[:2], line[2:]) / 2
         middle = (line[0] + line[2]) / 2, (line[1] + line[3]) / 2
-        # Far off to one side of the line, one can be behind it without having gone over it.
-        crossed = lambda: game.side(line) != start and math.dist(game.place(), middle) < half + 400
+        # A battle can stop the player far off to one side of the line, behind it but without having gone over it.
+        near = lambda: math.dist(game.place(), middle) < half + 400
         for _ in range(4):  # a door in the way may only open when somebody comes near
             game.over(line)
+            fought = False
             while game.win():
-                if game.field() == field and not crossed():
+                fought = True
+                if game.field() == field and (game.side(line) == start or not near()):
                     game.over(line)
-            if game.left(field) or crossed():
+            if game.left(field) or game.side(line) != start and (near() or not fought):
                 break
             if game.held():
                 game.hold(0, 100)  # the room may only just be back after a battle
