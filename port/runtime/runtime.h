@@ -432,6 +432,10 @@ int port_effect_number(void);
 /* Whether the two pictures that the next one between is made from are 400 by 240. */
 int port_wide_between(void);
 
+/* Another part of the game is there, so there are no such pictures once a room begins, or a battle or the map draws its own. */
+void port_wide_ends(void);
+void port_wide_room(void);
+
 /* --- soft sides (sides.c) -------------------------------------------------------------------------- */
 
 /* 1: the upper screen's black around the picture shows its edges, blurred. Set in the Extras page. */
