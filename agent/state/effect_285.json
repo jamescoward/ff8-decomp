@@ -8,6 +8,24 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_285/nonmatchings/effect_285_3B08/func_801A4100": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It sets bit 9 of the BattleTint entries at D_800EF738 to the low bit of arg0, then for all seven battle slots either copies bit 2 from the saved flags in D_801AFFA0 or sets bit 2 directly when arg0 is zero."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_285/nonmatchings/effect_285_3B08/func_801A4264": {
   "attempts": 1,
   "best_diff": 0,
