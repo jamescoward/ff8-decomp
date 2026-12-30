@@ -4625,7 +4625,7 @@ binaries:
     - [0xABEC, .rodata, lib/list]
     - [0xAC18, .rodata, effect_030_9500]
     - [0xAC3C, .rodata, effect_030_9AE0]
-    - [0xAC70, bin, effect_030]
+    - [0xAC9C, bin, effect_030]
   - [0x3D5A4]
 - name: effect_031
   sha1: 472090cb605a37f22457bfa550ed81d0bc9530f1

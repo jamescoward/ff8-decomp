@@ -15,6 +15,16 @@ extern u8 D_801AAC9C[];
 
 extern func_800B2A84_List D_801D5E34;
 
+extern func_800B2A84_List D_801D74C4;
+
+extern s32 D_801D4120[];
+
+extern s32 D_801D4838[];
+
+extern s32 D_801D48E0[];
+
+extern s32 D_801D5628;
+
 extern EffectPoseTables D_801D74F4;
 
 s32 func_801AA9B4(EffectEntity *entity);

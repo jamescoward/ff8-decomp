@@ -15,6 +15,15 @@
 #include "effect/effect_030.h"
 #include "psxsdk/inline_c.h"
 #include "effect/lib/scatter.h"
+#include "effect/lib/aim.h"
+#include "effect/lib/common.h"
+#include "effect/lib/drawscript.h"
+#include "effect/lib/packet.h"
+#include "psxsdk/libetc.h"
+
+// EFFECT_SCRATCH_MATRIX, reached with the PsyQ macro.
+#define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
+#define EFFECT_FRAME_ODD 0x1
 
 typedef struct {
     /** 0x0 */ s32 unk0;
@@ -38,6 +47,8 @@ static void func_801AA5C8(EffectEntity *entity);
 void func_801AA554(EffectEntity *entity);
 
 s32 func_801AA68C(EffectEntity *entity);
+
+static void func_801A9EAC(EffectEntity *entity);
 
 void func_801A9AE0(EffectEntity *entity) {
     entity->unk04C = &D_801D49F8;
@@ -109,7 +120,16 @@ static void func_801A9CFC(func_801A98C4_arg0 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_030/nonmatchings/effect_030_9AE0", func_801A9EAC);
+static void func_801A9EAC(EffectEntity *entity) {
+    func_801A98C4_arg0 *arg0 = (func_801A98C4_arg0 *)entity;
+
+    arg0->unk44.vy = 0x800;
+    arg0->flags |= EFFECT_FLAG_DONE;
+    arg0->pos = arg0->unk74;
+    arg0->unk4C = D_801D4120;
+    arg0->unk30.vx = arg0->unk30.vy = arg0->unk30.vz = ONE;
+    arg0->pc++;
+}
 
 void func_801A9F0C(EffectEntity *entity) {
     func_801A98C4_arg0 *arg0 = (func_801A98C4_arg0 *)entity;
@@ -157,10 +177,97 @@ void func_801AA02C(EffectEntity *entity) {
     }
 }
 
-void func_801AA094(void) {
+void func_801AA094(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_030/nonmatchings/effect_030_9AE0", func_801AA09C);
+s32 func_801AA09C(EffectEntity *entity) {
+    func_801A98C4_arg0 *arg0 = (func_801A98C4_arg0 *)entity;
+    EffectHandler handlers[6] = { func_801A9EAC, func_801A9F0C, func_801A9F6C, func_801A9FD4, func_801AA02C, func_801AA094 };
+    SVECTOR up;
+    SVECTOR delta;
+
+    if (arg0->unk24 == 0) {
+        func_800B3960(&D_800EF2D0[arg0->unk2D], 0xF1, 0, &arg0->unk7C);
+    }
+    func_800B3960(&D_800EF2D0[arg0->animSet->slot], 0xF1, 0, &arg0->unk74);
+    {
+        SVECTOR offset;
+        SVECTOR rotated;
+
+        offset.vx = 0;
+        offset.vy = 128;
+        offset.vz = 0;
+        ApplyMatrixSV(&D_800EF2D0[arg0->animSet->slot].mtx, &offset, &rotated);
+        arg0->unk74.vx += rotated.vx;
+        arg0->unk74.vy += rotated.vy;
+        arg0->unk74.vz += rotated.vz;
+    }
+    up.vx = 0;
+    up.vy = ONE;
+    up.vz = 0;
+    delta.vx = arg0->unk7C.vx - arg0->unk74.vx;
+    delta.vy = arg0->unk7C.vy - arg0->unk74.vy;
+    delta.vz = arg0->unk7C.vz - arg0->unk74.vz;
+    effectMatrixAim(&arg0->unk54, &delta, &up);
+    arg0->unk8E = SquareRoot0(delta.vx * delta.vx + delta.vy * delta.vy + delta.vz * delta.vz);
+    handlers[arg0->pc](entity);
+    effectMatrixRotY(&arg0->unk54, arg0->unk44.vy);
+    arg0->unk4C = D_801D4120;
+    arg0->unk30.vz = arg0->unk8C * arg0->unk8E / 4864;
+    {
+        SVECTOR offset;
+        SVECTOR rotated;
+
+        offset.vx = 0;
+        offset.vy = 0;
+        offset.vz = -arg0->unk8C * 4864 / ONE - 128;
+        ApplyMatrixSV(&arg0->unk54, &offset, &rotated);
+        arg0->unk84.vx = arg0->pos.vx + rotated.vx;
+        arg0->unk84.vy = arg0->pos.vy + rotated.vy;
+        arg0->unk84.vz = arg0->pos.vz + rotated.vz;
+    }
+    func_801A98C4(arg0, &arg0->unk54);
+    {
+        SVECTOR up;
+        SVECTOR delta;
+
+        up.vx = 0;
+        up.vy = ONE;
+        up.vz = 0;
+        delta.vx = arg0->unk7C.vx - arg0->unk74.vx;
+        delta.vy = 0;
+        delta.vz = arg0->unk7C.vz - arg0->unk74.vz;
+        effectMatrixAim(&arg0->unk54, &delta, &up);
+        effectMatrixRotY(&arg0->unk54, arg0->unk44.vy);
+        arg0->unk8E = SquareRoot0(delta.vx * delta.vx + delta.vy * delta.vy + delta.vz * delta.vz);
+    }
+    arg0->pos.vy = 0;
+    arg0->unk4C = D_801D48E0;
+    arg0->unk30.vz = arg0->unk8C * arg0->unk8E / 4864;
+    func_801A98C4(arg0, &arg0->unk54);
+    if (arg0->unk8C != ONE) {
+        VECTOR scale;
+        MATRIX m;
+
+        scale = arg0->unk30;
+        arg0->pos = arg0->unk84;
+        arg0->unk4C = D_801D4838;
+        arg0->unk30.vx = arg0->unk30.vy = arg0->unk30.vz = ONE;
+        TransposeMatrix(&D_800F02C8, &m);
+        func_801A98C4(arg0, &m);
+        arg0->unk30 = scale;
+    }
+    func_801A9CFC(arg0);
+    arg0->unk24++;
+    if (arg0->flags & EFFECT_FLAG_STOP) {
+        if (arg0->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 void func_801AA554(EffectEntity *entity) {
     effectStartChildScript(entity, func_801A9824, &D_801D74F4, 0, 45, 0);
@@ -275,7 +382,43 @@ static void func_801AA990(EffectEntity *entity) {
     entity->pc++;
 }
 
-void func_801AA9AC(void) {
+void func_801AA9AC(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_030/nonmatchings/effect_030_9AE0", func_801AA9B4);
+s32 func_801AA9B4(EffectEntity *entity) {
+    EffectHandler handlers[11] = {
+        func_801AA768, func_801AA77C, func_801AA790, func_801AA81C, func_801AA874, func_801AA8D8,
+        func_801AA940, func_801AA968, func_801AA97C, func_801AA990, func_801AA9AC
+    };
+    MATRIX *view = EFFECT_SCRATCHPAD;
+
+    *view = D_800F02C8;
+    g_effectStackTop = (u8 *)view;
+    g_effectStackBase = view;
+    if (entity->unk05C & EFFECT_FRAME_ODD) {
+        g_effectPrimCursor = D_801D562C;
+        D_801D5628 = (s32)D_801D5634;
+    } else {
+        g_effectPrimCursor = D_801D5630;
+        D_801D5628 = (s32)D_801D5638;
+    }
+    effectCacheAnimSlotAnchors(entity);
+    handlers[entity->pc](entity);
+    g_effectParticleTotal = 0;
+    entity->unk05E = 0;
+    g_effectLiveTotal = 0;
+    entity->unk05E += func_800B2B68(&D_801D5884);
+    entity->unk05E += func_800B2B68(&g_effectChildPool);
+    entity->unk05E += func_800B2B68(&D_801D5E34);
+    entity->unk05E += func_800B2B68(&D_801D74C4);
+    entity->unk05E += func_800B2B68(&D_801D4DF4);
+    entity->unk05C++;
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait == 0) {
+            effectReleaseWait(entity);
+            return 2;
+        }
+    }
+    return 0;
+}
