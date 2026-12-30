@@ -6,5 +6,41 @@
   ],
   "status": "skipped",
   "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_341/nonmatchings/effect_341_2384/func_801A4C14": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "A task callback that counts down a short delay while the battle state flags are clear, then on each active frame writes a signed value derived from rsin of an angle based on a frame counter into a global vector field, increments the counter, and returns 2 once the counter passes 9."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_341/nonmatchings/effect_341_2384/func_801A5830": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It selects one of two buffers based on the low bit of a counter, counts running entries in a list, calls a helper that draws the effect's sprites and primitives, increments the counter, and returns 0 when the list was non-empty or 2 otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
  }
 }

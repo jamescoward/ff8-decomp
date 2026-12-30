@@ -14,6 +14,8 @@
 #include "battle/bc_object14.h"
 #include "effect/lib/emit_mode.h"
 
+extern MATRIX D_801B3754;
+
 typedef struct {
     /** 0x00 */ u32 tag;
     /** 0x04 */ u32 rgb0;
@@ -2147,7 +2149,24 @@ INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801AA828);
 
 INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801AAD08);
 
-INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801AB164);
+static MATRIX *func_801AB164(SVECTOR *arg0, s16 arg1, s32 arg2) {
+    DVECTOR sxy;
+
+    D_801B3754.m[2][2] = arg1;
+    D_801B3754.m[1][1] = arg1;
+    D_801B3754.m[0][0] = arg1;
+    SetRotMatrix(&D_800F02C8);
+    SetTransMatrix(&D_800F02C8);
+    gte_ldv0(arg0);
+    gte_rtps();
+    gte_stsxy(&sxy);
+    D_801B3754.t[0] = sxy.vx - 160;
+    D_801B3754.t[1] = sxy.vy - 108;
+    D_801B3754.t[2] = D_800FA500 + arg2;
+    SetRotMatrix(&D_801B3754);
+    SetTransMatrix(&D_801B3754);
+    return &D_801B3754;
+}
 
 INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801AB228);
 
