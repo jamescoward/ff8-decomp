@@ -6,6 +6,24 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_204/nonmatchings/effect_204/func_801916CC": {
+  "attempts": 1,
+  "best_diff": 8,
+  "hint_rounds": [
+   {
+    "best_after": 8,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "skipped"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 1: Target keeps arg0 in caller-saved $a3 across `jal rand` and leaves the delay slot as nop, while gcc 2.7.2 must save arg0 in $s0, fills the delay slot, and puts the product in $v1 (producing 8 instruction differences). All C variants tried give the same diff; matching needs a person to allow inline asm/register pinning or a hasm subsegment under config/."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_204/nonmatchings/effect_204/func_80195BF4": {
   "attempts": 2,
   "best_diff": 2,
