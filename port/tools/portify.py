@@ -70,26 +70,33 @@ def config_lines(path):
 def patches():
     """The entries of patches.txt as (line, path, old, new, count). A line whose first field is %name defines a
     template, and `path | %name | WORD ...` uses it: $1, $2, ... in the template stand for the words, and $0 for the
-    file's name without its extension. A template's new text can be @ and the name of a file next to patches.txt."""
+    file's name without its extension. A new text of @FILE is what that file next to patches.txt holds."""
     templates = {}
     for n, fields in config_lines(PATCH_FILE):
-        if len(fields) == 3 and fields[1] in templates:
+        if len(fields) == 4 and fields[0].startswith("%"):
+            templates[fields[0]] = fields[1:]
+        elif len(fields) == 4:
+            yield n, fields[0], fields[1], patch_text(fields[2]), fields[3]
+        elif len(fields) == 3 and fields[1] in templates:
             words = [os.path.splitext(os.path.basename(fields[0]))[0]] + fields[2].split()
             old, new, count = templates[fields[1]]
-            if new.startswith("@"):
-                new = open(os.path.join(os.path.dirname(PATCH_FILE), new[1:]), encoding="utf-8").read().replace("\\", r"\\")
+            new = patch_text(new)
             used = set(int(d) for d in re.findall(r"\$(\d)", old + new)) | {0}
             if used != set(range(len(words))):
                 sys.exit("port/config/patches.txt:%d: %s wants %d words, got %d" % (
                     n, fields[1], max(used), len(words) - 1))
             old, new = (re.sub(r"\$(\d)", lambda m: words[int(m.group(1))], t) for t in (old, new))
             yield n, fields[0], old, new, count
-        elif len(fields) != 4:
-            sys.exit("port/config/patches.txt:%d: want `path | old | new | count`, or `path | %%template | words`" % n)
-        elif fields[0].startswith("%"):
-            templates[fields[0]] = fields[1:]
         else:
-            yield (n, *fields)
+            sys.exit("port/config/patches.txt:%d: want `path | old | new | count`, or `path | %%template | words`" % n)
+
+
+def patch_text(text):
+    """A patch's new text, read from the file it names when it is @FILE, with the escapes of patches.txt."""
+    if not text.startswith("@"):
+        return text
+    with open(os.path.join(os.path.dirname(PATCH_FILE), text[1:]), encoding="utf-8") as f:
+        return f.read().replace("\\", r"\\")
 
 
 def check_config_paths():

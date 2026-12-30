@@ -7,6 +7,7 @@
 # decompilation changed there) fails the build. \n in either text is a newline.
 # A text that several files need is a template: %<name> | <old text> | <new text> | <count>, used as
 # <path> | %<name> | <words>. $1 to $9 stand for the words and $0 for the file's name without .c.
+# A <new text> of @<file> is what that file in port/config/ holds.
 
 # The port's versions of common.h's asm macros, before the inline functions that use them.
 include/common.h | static inline u32 linkPacket(u32 head, void *p) { | #include "port_common.h"\nstatic inline u32 linkPacket(u32 head, void *p) { | 1
@@ -523,6 +524,9 @@ src/effect/effect_267.c | %func_801A3DD8 | func_801A4124 D_801BE274 D_801BE290
 src/effect/effect_268.c | %func_801A3DD8 | func_801A4124 D_801E8700 D_801E871C
 src/effect/effect_269.c | %func_801A3DD8 | func_801A4A48 D_801DBC4C D_801DBC68
 src/effect/effect_270.c | %func_801A3DD8 | func_801A4124 D_801DC6E4 D_801DC700
+# Two more in effect 204 that equiv.py has against any C in one trial of 200, in which the work area lies in the stack.
+src/effect/effect_204.c | INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80197EE4); | @effect_204_80197EE4.c | 1
+src/effect/effect_204.c | INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80198708); | @effect_204_80198708.c | 1
 # The first of a loop's four turns in effect 318 asks how far an inner loop, which has not run yet, has got. The PS1 has an address
 # there, which reads as a number far below zero, so that turn always runs.
 src/effect/effect_318_32F4.c |     s32 j;\n\n    if (arg0->unkC == 2) {\n |     s32 j = 0;\n\n    if (arg0->unkC == 2) {\n | 1
