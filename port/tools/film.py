@@ -17,6 +17,7 @@ the battle's late and random, and these are added:
     seconds S           let S seconds pass, by the emulated clock
     pen X Y             tap the lower screen there, in its own pixels, 320 by 240, for as long as a person does
     stroke X Y X Y...   drag the stylus from place to place, 0.7 seconds each
+    stick X Y S         push the Circle Pad to the right and up by so many per cent, 100 at most, for S seconds
     mark NAME           note the frame, for the cuts
     orders ORDER...     in a battle, give each of these orders once at a person's pace, then attack until it is won
 
@@ -48,13 +49,14 @@ import play_battle
 
 NM = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-nm"
 RPC = ("127.0.0.1", 45987)  # Azahar's src/core/rpc/packet.h
-RPC_VERSION, READ_MEMORY, SET_INPUT, TOUCH = 2, 1, 11, 4
+RPC_VERSION, READ_MEMORY, SET_INPUT, TOUCH, CIRCLE_PAD = 2, 1, 11, 4, 8
 PAD = {"cross": 0, "triangle": 1, "select": 2, "start": 3, "right": 4, "left": 5, "up": 6, "down": 7, "r1": 8, "l1": 9,
        "circle": 10, "square": 11, "l2": 14, "r2": 15}  # the 3DS's button for each, as the bit of its pad
 TICKS = 4481136  # of the system's clock in a frame, at 268111856 a second
 FPS = 268111856 / TICKS
 RATE = 32728  # samples a second in Azahar's dump
 SCREENS = (400, 480)
+CIRCLE = 154  # how far the Circle Pad goes each way
 LOWER = (40, 240)  # its corner in the dump
 DUMP = {"output_format": "matroska", "format_options": "", "video_encoder": "libx264rgb",
         "video_encoder_options": '"crf:0,preset:ultrafast"', "video_bitrate": "0", "audio_encoder": "pcm_s16le",
@@ -67,7 +69,7 @@ class Film(play.Game):
     def __init__(self, args):
         self.at = play.symbols()
         self.out = os.path.abspath(args.out)
-        self.log, self.pen, self.held, self.packet, self.vblank = [], None, 0, 0, 0
+        self.log, self.pen, self.circle, self.held, self.packet, self.vblank = [], None, (0, 0), 0, 0, 0
         self.battles, self.flee, self.ps1, self.by_touch = "none", False, False, False
         self.states, self.arrived = None, lambda: False
         os.makedirs(self.out, exist_ok=True)
@@ -151,7 +153,7 @@ class Film(play.Game):
     def press(self, held):
         self.held = held
         bits = sum(1 << bit for name, bit in PAD.items() if held & play.BUTTONS[name])
-        self.ask(SET_INPUT, struct.pack("<2I2H2h", bits, TOUCH if self.pen else 0, *(self.pen or (0, 0)), 0, 0))
+        self.ask(SET_INPUT, struct.pack("<2I2H2h", bits, (TOUCH if self.pen else 0) | CIRCLE_PAD, *(self.pen or (0, 0)), *self.circle))
 
     # What play.py asks for over its link
 
@@ -203,6 +205,16 @@ class Film(play.Game):
         while self.now() < end:
             time.sleep(0.01)
         self.vblank = self.word(self.vblanks)
+
+    def stick(self, right, up, seconds):
+        """Push the Circle Pad there, and let go."""
+        self.circle = (round(right * CIRCLE / 100), round(up * CIRCLE / 100))
+        self.press(self.held)
+        self.log.append(["stick", self.now(), [right, up]])
+        self.seconds(seconds)
+        self.circle = (0, 0)
+        self.press(self.held)
+        self.log.append(["stick", self.now(), None])
 
     def stroke(self, places, seconds=0.7):
         """Hold the stylus at the first place, take it to the others, slowly at both ends, and lift it."""
@@ -273,6 +285,8 @@ def do(game, line):
     elif name in ("pen", "stroke"):
         n = list(map(int, words))
         game.stroke(list(zip(n[::2], n[1::2])))
+    elif name == "stick":
+        game.stick(*map(float, words))
     elif name == "mark":
         game.mark(" ".join(words))
     elif name == "orders":
