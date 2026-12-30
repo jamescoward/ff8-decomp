@@ -7,7 +7,6 @@
 #include "psxsdk/libgte.h"
 #include "battle/bc_object11.h"
 #include "effect/gte_func_801A459C.h"
-
 #include "effect/effect_316.h"
 
 extern s32 D_801A347C;

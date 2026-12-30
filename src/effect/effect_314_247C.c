@@ -4,6 +4,7 @@
 #include "effect/lib/pose.h"
 #include "effect/lib/interpolate.h"
 #include "effect/lib/rot.h"
+
 typedef struct {
     /** 0x00 */ MATRIX unk0;
     /** 0x20 */ VECTOR unk20;

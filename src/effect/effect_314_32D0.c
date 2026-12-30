@@ -7,14 +7,13 @@
 #include "battle/bc_object15.h"
 #include "psxsdk/libgte.h"
 #include "effect.h"
+
 static s16 *func_801A6718(s16 *arg0);
 
 #include "effect/lib/fill.h"
-
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
 #include "effect/gte_func_801A459C.h"
-
 #include "effect/effect_314.h"
 #include "peripherals/vibration.h"
 #include "psxsdk/libc.h"
@@ -1375,6 +1374,7 @@ s32 func_801A67C8(func_801A67C8_arg0 *arg0) {
     VECTOR pos;
     s32 i;
 
+    // A while (1) around the switch keeps the match away: gcc then moves a load out of the loop.
 next:
     switch (*script++) {
     case 0x1100:
@@ -1776,7 +1776,7 @@ s32 func_801A74E8(func_801A59C0_arg0 *arg0) {
         ratio = (frame << 8) + 0x80;
         LoadAverageCol((u8 *)&arg0->unk1C, (u8 *)&D_801A8C7C, ONE - ratio, ratio, (u8 *)&D_801A8C28[1].unk028);
         D_801A8C28[1].unk028.cv.cd = 2;
-        D_801A8C28[1].flags |= 0x800;
+        D_801A8C28[1].flags |= BATTLE_SLOT_FLAG_UNK800;
     }
     if (frame == 0x10) {
         D_801A8C28[1].flags |= BATTLE_SLOT_FLAG_UNK04;
@@ -1806,32 +1806,32 @@ s32 func_801A7D1C(func_801A7D1C_arg0 *arg0) {
     }
     D_801A8C78 = 0;
     if (arg0->unkC == 1) {
-    if (arg0->unkF == 0) {
-        arg0->unkF = 1;
-        func_8009B0F8(240);
-        func_800B2A00(&D_801A8C3C, &D_801A8C80->unkA80, sizeof(func_801A59C0_arg0), 1);
-        func_800B2A00(&D_801A8C2C, D_801A8C80->unk0, 48, sizeof(func_801A67C8_arg0));
-        node = func_800B2A84(&D_801A8C3C, func_801A74E8);
-        effectFillWords((s32 *)&node->unkC, 0, 0x1307);
-        node->unk10 = startVibration(D_801A84F4, 1, 0x80);
-        rotation = node->unk4728;
-        node->unk14[0] = D_801A8C28[0].unk02C.cv;
-        node->unk14[1] = D_801A8C28[1].unk02C.cv;
-        node->unk1C = D_801A8C28[1].unk028.cv;
-        node->unkF20 = node->unk720;
-        node->unk4724 = node->unkF24;
-        func_801A0020((D_801ACE04_Struct *)D_801A8C80->unk56A8);
-        for (i = FUNC_801A5958_ROTATION_COUNT; i != 0; i--) {
-            angles.vx = (rand() & 0x1FF) - 0x100;
-            angles.vy = (rand() & 0x1FF) - 0x100;
-            angles.vz = (rand() & 0x1FF) - 0x100;
-            RotMatrix(&angles, (MATRIX *)rotation);
-            size = 0xF00 - (rand() & 0x1FF);
-            scale.vx = scale.vy = scale.vz = size;
-            ScaleMatrix((MATRIX *)rotation, &scale);
-            rotation++;
+        if (arg0->unkF == 0) {
+            arg0->unkF = 1;
+            func_8009B0F8(240);
+            func_800B2A00(&D_801A8C3C, &D_801A8C80->unkA80, sizeof(func_801A59C0_arg0), 1);
+            func_800B2A00(&D_801A8C2C, D_801A8C80->unk0, 48, sizeof(func_801A67C8_arg0));
+            node = func_800B2A84(&D_801A8C3C, func_801A74E8);
+            effectFillWords((s32 *)&node->unkC, 0, 0x1307);
+            node->unk10 = startVibration(D_801A84F4, 1, 0x80);
+            rotation = node->unk4728;
+            node->unk14[0] = D_801A8C28[0].unk02C.cv;
+            node->unk14[1] = D_801A8C28[1].unk02C.cv;
+            node->unk1C = D_801A8C28[1].unk028.cv;
+            node->unkF20 = node->unk720;
+            node->unk4724 = node->unkF24;
+            func_801A0020((D_801ACE04_Struct *)D_801A8C80->unk56A8);
+            for (i = FUNC_801A5958_ROTATION_COUNT; i != 0; i--) {
+                angles.vx = (rand() & 0x1FF) - 0x100;
+                angles.vy = (rand() & 0x1FF) - 0x100;
+                angles.vz = (rand() & 0x1FF) - 0x100;
+                RotMatrix(&angles, (MATRIX *)rotation);
+                size = 0xF00 - (rand() & 0x1FF);
+                scale.vx = scale.vy = scale.vz = size;
+                ScaleMatrix((MATRIX *)rotation, &scale);
+                rotation++;
+            }
         }
-    }
     }
     if (arg0->unkF != 0) {
         if (arg0->unkC < 0xE4) {

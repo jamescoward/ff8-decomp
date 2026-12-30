@@ -10,6 +10,7 @@
 #include "effect/gte_func_801A459C.h"
 #include "effect.h"
 #include "battle/bc_object15.h"
+
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;

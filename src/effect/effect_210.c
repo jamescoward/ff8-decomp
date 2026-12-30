@@ -12,6 +12,7 @@
 #include "effect/gte_func_801A459C.h"
 #include "battle.h"
 #include "psxsdk/inline_c.h"
+
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ SVECTOR unk4;

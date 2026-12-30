@@ -5,7 +5,6 @@
 #include "common.h"
 #include "effect.h"
 #include "effect/effect_324.h"
-
 #include "battle.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object11.h"

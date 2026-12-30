@@ -6,7 +6,6 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object15.h"
 #include "effect.h"
-
 #include "effect/effect_316.h"
 #include "effect/lib/fill.h"
 #include "battle/bc_object1.h"
