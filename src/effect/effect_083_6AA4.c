@@ -3,6 +3,7 @@
  * @brief Absorbed into time...
  */
 #include "common.h"
+#include "effect/effect_083_6AA4.h"
 #include "effect.h"
 #include "effect/lib/common.h"
 #include "effect/lib/draw.h"

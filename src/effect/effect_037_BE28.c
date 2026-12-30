@@ -10,15 +10,6 @@
 #include "effect/effect_037_BE28.h"
 #include "psxsdk/libgte.h"
 
-typedef struct {
-    /** 0x00 */ s16 unk0;
-    /** 0x02 */ s16 unk2;
-    /** 0x04 */ s16 unk4;
-    /** 0x06 */ s16 unk6;
-    /** 0x08 */ s16 unk8;
-    /** 0x0A */ s16 unkA;
-} func_801ABE28_arg1;
-
 void func_801ABE28(s32 *arg0, func_801ABE28_arg1 *arg1) {
     SVECTOR *vert;
     s32 count;

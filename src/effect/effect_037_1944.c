@@ -3,6 +3,7 @@
  * @brief Drink Magic
  */
 #include "common.h"
+#include "effect/effect_037_1944.h"
 #include "battle.h"
 #include "effect.h"
 #include "psxsdk/libgte.h"
