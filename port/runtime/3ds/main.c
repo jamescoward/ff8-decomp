@@ -148,6 +148,24 @@ static void raise_missed_vblanks(void) {
     }
 }
 
+/* The buttons that are down when the console comes back from the HOME Menu or from sleep, such as the A that left the
+ * menu, are the system's: the game sees them once they have been let go. The d-pad is only walking. */
+#define NOT_THE_DPAD 0x0FFFu
+#define JUST_BACK 3 /* vblanks */
+static unsigned int without_held_over(unsigned int pressed) {
+    static unsigned int times, held_over, since = JUST_BACK;
+    if (ctr_rest_times() != times) {
+        times = ctr_rest_times();
+        since = 0;
+    }
+    if (since < JUST_BACK) {
+        since++;
+        held_over = pressed & NOT_THE_DPAD;
+    }
+    held_over &= pressed;
+    return pressed & ~held_over;
+}
+
 static void on_vsync(void) {
     char frame[PSYZ_PAD_BUF_LEN];
     unsigned int pressed = 0;
@@ -156,14 +174,17 @@ static void on_vsync(void) {
     Psyz_PadsGet(0, frame, sizeof frame);
     if (frame[0] == 0x00) {
         /* The Circle Pad walks too: the game's pad is a digital one. */
-        frame[2] &= (char)~(ctr_circle_pad() >> 8);
-        Psyz_PadsSet(0, frame, sizeof frame);
         pressed = ~((unsigned char)frame[2] << 8 | (unsigned char)frame[3]) & 0xFFFF;
+        pressed = without_held_over(pressed | ctr_circle_pad());
+        frame[2] = (char)~(pressed >> 8);
+        frame[3] = (char)~pressed;
+        Psyz_PadsSet(0, frame, sizeof frame);
     }
     if (pressed != pad_last && !port_scenario_waiting()) {
         port_log("pad: 0x%04X at vblank %u\n", pressed, vblanks);
         pad_last = pressed;
     }
+    ctr_rest_vsync();
     ctr_agent_vsync();
     if (port_remote_active()) {
         ctr_perf_away();

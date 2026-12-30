@@ -21,6 +21,9 @@ typedef struct Phone {
     int tries;     /* wrong ones left */
     int restarts;  /* the console can start the new program by itself */
     int installed; /* the new program is in place */
+    int patience;  /* stop after so many seconds without a phone. 0: never */
+    int sent;      /* the logs have been sent, or a kit has come: PHONE_AFTERWARDS is enough from then on */
+    int idle;      /* it has stopped because of that */
     int bad;       /* text says what went wrong */
     char text[240];
     uint32_t done, total; /* of what text says, in bytes; no total: nothing to count */
@@ -31,7 +34,10 @@ typedef struct Phone {
 /* Set text and what goes with it. Returns -1 when bad. */
 int phone_say(Phone *phone, int bad, uint32_t total, const char *fmt, ...) __attribute__((format(printf, 4, 5)));
 
-/* Serve the page on that socket, which listens and doesn't block, until tick stops it or a kit is in place. */
+#define PHONE_AFTERWARDS 60 /* seconds */
+
+/* Serve the page on that socket, which listens and doesn't block, until tick stops it, a kit is in place or no phone has
+ * asked for anything for phone->patience seconds. That is never in the middle of an answer or a kit. */
 void phone_serve(Phone *phone, int listener);
 
 /* Whether a file of size bytes and what comes out of it has room on the card. Says so when not, and returns -1. */
