@@ -5,7 +5,8 @@
  *
  * PSY-Z draws each of the battle's two pictures as the middle of a larger one (Psyz_WideSetFrame), so whatever the game puts
  * past its edges shows there, and the PS1's picture stays as it is for all that reads the video memory. What ends at the old
- * edges only because the picture did is carried on here, a primitive at a time (wide_prim): the middle never changes.
+ * edges only because the picture did is carried on here, a primitive at a time (wide_prim). The middle only changes in a few
+ * effects that are mended by their number.
  *
  * How washes and copies of the screen are told and carried on follows ff9-3ds port/psx/wide.c
  * (https://github.com/maurizi/ff9-3ds, commit c7566b9), GPL-3.0-or-later.
@@ -19,7 +20,7 @@
 int port_wide_on, port_wide_beside, port_wide_above;
 
 #define W PORT_BETWEEN_W
-#define H PORT_BETWEEN_H
+#define H high
 #define LEFT (-(PSYZ_WIDE_W - W) / 2) /* the larger picture's edges, as the PS1's picture counts */
 #define TOP (-(PSYZ_WIDE_H - H) / 2)
 #define RIGHT (W - LEFT)
@@ -31,6 +32,8 @@ int port_wide_on, port_wide_beside, port_wide_above;
 #define FOURTH 0x08 /* of a polygon's corners */
 #define SHADED 0x10
 
+static int high = PORT_BETWEEN_H; /* of the PS1's picture: a battle's, or the world map's 224 */
+static int second = W;            /* where the second of the two pictures is */
 static int wide_now, wide_before; /* the picture that is drawn, and the one before it */
 
 #define OTHER 2 /* the third wide frame: where an effect draws the scene, to put it on the screen as a texture */
@@ -45,6 +48,11 @@ static struct {
     int since; /* they have been beside the old picture since that one, or 0 */
     int beside, x, y, first_x, first_y;
 } fighter[FIGHTERS];
+
+static int ends;   /* another part of the game is there, but hasn't drawn yet */
+static int swirls; /* the swirl into a battle, from the world map */
+enum { MAP_H = 224, KEPT_X = 384, KEPT_Y = 256 }; /* src/btl_transition.c */
+enum { ROOM_X = 512 };                              /* a room's second picture (src/field/fe_object1.c) */
 
 /* An upright rectangle, or a quad. The corners are in the order of a POLY_FT4, and count from the PS1's picture. */
 typedef struct {
@@ -71,13 +79,18 @@ static void fill(const PsyzWideDraw *draw, uint32_t color, int semi, int x0, int
     }
 }
 
+/* What is smaller and touches the edge does so by chance, but for the bars of the swirl into a battle. */
+static int thick(void) {
+    return swirls ? 1 : WASH;
+}
+
 /* Whether an upright rectangle from a to b, along one axis, is one that goes on past the edge at 0, or at size. */
 static int over_start(int a, int b) {
-    return a <= 0 && b > 0 && (a < 0 || b - a >= WASH);
+    return a <= 0 && b > 0 && (a < 0 || b - a >= thick());
 }
 
 static int over_end(int a, int b, int size) {
-    return b >= size && a < size && (b > size || b - a >= WASH);
+    return b >= size && a < size && (b > size || b - a >= thick());
 }
 
 /* A wash or a flash: what reaches the old edge goes on to the new one. */
@@ -153,7 +166,7 @@ static int picture_at(int x, int y) {
     if (other.there && x >= other.x && x < other.x + W && y >= other.y && y < other.y + H) {
         return OTHER;
     }
-    return y < 0 || y >= H || x < 0 || x >= 2 * W ? -1 : x / W;
+    return y < 0 || y >= H || x < 0 || x >= second + W || (x >= W && x < second) ? -1 : x >= second;
 }
 
 static void picture_elsewhere(int x, int y) {
@@ -228,7 +241,7 @@ static int copy(const PsyzWideDraw *draw, const Quad *q, int semi, int plain, un
     static const int cells[9] = {5, 0, 1, 2, 4, 6, 8, 9, 10}; /* the quad itself, and what is around it */
     const int page_x = (int)(tpage & 15) * 64, page_y = (int)(tpage & 0x10) * 16;
     const int from = picture_at(page_x + (q->u[0] + q->u[3]) / 2, page_y + (q->v[0] + q->v[3]) / 2);
-    const int from_x = page_x - (from == OTHER ? other.x : from * W), from_y = page_y - (from == OTHER ? other.y : 0);
+    const int from_x = page_x - (from == OTHER ? other.x : from * second), from_y = page_y - (from == OTHER ? other.y : 0);
     /* the corners by where they are: left and right, top and bottom. A wave can fold a quad over at an edge that stands still. */
     int flip_x = q->x[0] + q->x[2] > q->x[1] + q->x[3], flip_y = q->y[0] + q->y[1] > q->y[2] + q->y[3], turn;
     PsyzWideVertex v[10 * 4];
@@ -274,6 +287,10 @@ static int copy(const PsyzWideDraw *draw, const Quad *q, int semi, int plain, un
     top = GOES_ON(5, 6, 9, 10, y, v, 0, H);
     bottom = GOES_ON(9, 10, 5, 6, y, v, 1, H);
 #undef GOES_ON
+    if (swirls && semi) { /* its strips go on past the edges as they are, but for the one that shows the picture's own edge */
+        left = left && spots[5].u <= 2;
+        right = right && spots[6].u >= (float)W - 2;
+    }
     if (spots[6].x - spots[5].x == 1 && spots[5].x == spots[5].u && spots[9].x == spots[5].x) {
         /* One column of the picture, which moves on its own. What is beside the old picture does as the columns inside of the edge do. */
         const int x = (int)spots[5].x;
@@ -530,6 +547,7 @@ static const struct {
     short effect, x, y;
     int pictures; /* it has made its first copy, or its last one, within so many */
 } copies[] = {
+    {66, 576, 256, 10000},  /* the last picture fades into the next one */
     {203, 576, 256, 60},    /* Cerberus: the last picture runs down like paint */
     {223, 384, 256, 10000}, /* the screen gets brighter by being added to itself, at the start and at the end */
     {256, 512, 256, 10000}, /* these two shake it, with a ghost of the last picture */
@@ -597,6 +615,24 @@ void port_wide_fighter(int i, const int *at) {
     }
 }
 
+static void begin(int x, int y, int h, int want) {
+    ends = swirls = 0;
+    if (Psyz_WideSetFrame(x != 0, x, y, want ? W : 0, h) != 0 && want) {
+        port_log("wide: it can't be drawn\n");
+        port_wide_on = 0;
+    }
+    high = h;
+    second = x ? x : second;
+    want = want && port_wide_on;
+    port_wide_beside = want ? -LEFT : 0;
+    port_wide_above = want ? -TOP : 0;
+    wide_before = wide_now;
+    if (wide_now != want) {
+        wide_now = want;
+        port_log("wide: %s\n", wide_now ? "on" : "off");
+    }
+}
+
 /* The battle begins one of its two pictures. */
 void port_wide_begin(int x, int y, const void *view) {
     const int want = port_wide_on && port_battle_below() && !is_narrow();
@@ -606,20 +642,62 @@ void port_wide_begin(int x, int y, const void *view) {
         other.there = 0;
         Psyz_WideSetFrame(OTHER, 0, 0, 0, 0);
     }
-    if (Psyz_WideSetFrame(x / W, x, y, want ? W : 0, H) != 0 && want) {
-        port_log("wide: it can't be drawn\n");
-        port_wide_on = 0;
-    }
     camera = view;
     if (want) {
         copy_for_effect();
         tell_beside();
     }
-    port_wide_beside = port_wide_on && want ? -LEFT : 0;
-    port_wide_above = port_wide_on && want ? -TOP : 0;
-    wide_before = wide_now;
-    if (wide_now != (want && port_wide_on)) {
-        wide_now = !wide_now;
-        port_log("wide: %s\n", wide_now ? "on" : "off");
+    begin(x, y, PORT_BETWEEN_H, want);
+}
+
+/* The world map does. */
+void port_wide_world(int x, int y, int h) {
+    Psyz_WideSetHook(wide_prim);
+    Psyz_WideSetAreaHook(NULL);
+    begin(x, y, h, port_wide_on);
+}
+
+/* The swirl into a battle begins, on the world map: it keeps the picture on the screen beside the battle's two, which it draws in, and starts both
+ * from it. */
+void port_wide_swirl(int kept) {
+    if (!wide_now || high != MAP_H) {
+        return;
+    }
+    if (!kept) {
+        picture_elsewhere(KEPT_X, KEPT_Y);
+        swirls = 1;
+    } else if (swirls) {
+        second = W;
+        Psyz_WideSetFrame(1, second, 0, W, high);
+    }
+}
+
+static void end(void) {
+    int i;
+    for (i = 0; i <= OTHER; i++) {
+        Psyz_WideSetFrame(i, 0, 0, 0, 0);
+    }
+    other.there = ends = swirls = 0;
+    port_wide_beside = port_wide_above = 0;
+    if (wide_now) {
+        port_log("wide: off\n");
+    }
+    wide_now = wide_before = 0;
+}
+
+/* Another part of the game is there. Its pictures can be at the same places, but the last one is still on the screen. A room fades the world map's
+ * out first, in its own two. */
+void port_wide_ends(void) {
+    ends = 1;
+    if (wide_now && high == MAP_H && !swirls) {
+        second = ROOM_X;
+        Psyz_WideSetFrame(1, second, 0, W, high);
+    }
+}
+
+/* A room begins its first picture. */
+void port_wide_room(void) {
+    if (ends) {
+        end();
     }
 }

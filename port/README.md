@@ -901,14 +901,22 @@ the scene itself, which the game always drew past its edges. It is an extra with
   of forms, which `portify.py` changes (`PORT_PAST`), and the battle's models one (`port_smooth.h`).
 - **What ends at the old edge only because the picture did** goes on past it (`port/runtime/wide.c`, a primitive at a time): washes and flashes in one colour or shaded,
   and copies of the screen, also when they are zoomed or waved. A scene that an effect draws elsewhere in the video memory first gets the same treatment.
-  The middle of the picture never changes by this.
+  The middle of the picture doesn't change by this.
 - **Some effects need more**, each in a table or a function with its number in `wide.c`: a sky, clouds or a wind that end a little past the old edges are stretched
   from there on, flames are faded out, a frame around the picture is carried on, and a place that an effect copies the screen to keeps the sides too.
+  Those that are stretched, faded or carried on also look a little different just inside of the old edges.
 - **An effect that still has a seam** is in the table `narrow` in `wide.c`, with the reason. While it plays, the battle is as without this, with the soft sides.
 - **Smoother battles** have their pictures between just as wide.
+- **The world map** is as wide, under the same switch, with or without the lower screen: its land, sky and stars go on to the new edges (`patches.txt`, `WITHIN` in
+  `portify.py`). Its windows stay where they were. The swirl from there into a battle, and the fade into a room, keep the whole width (`port_wide_swirl`,
+  `port_wide_ends`). A room's picture is 320 wide, so the swirl from a room is too, with the soft sides.
+
+On the console, compare the `perf` lines of tests 17 and 18 of the start menu with those of 10 and 11, the same fight without it, and test 19 with 3. The log has
+`wide: on` when a wide picture begins and `wide: off` when it ends.
 
 `wide_check.py` plays battle effects in widescreen on the host, scores their pictures for lines along the old edges, and puts the worst of each in one image for a person to look
-at. It also counts where the middle isn't what the PS1's picture has in the same run, which has to be nowhere. The log says when a fighter stands where only
+at. It also counts where the middle isn't what the PS1's picture has in the same run, which has to be nowhere but in effects with a mend of their own
+(89, 140, 174, 204, 291, 306 and 325). One picture of 206, and a few pixels in three of 154 and 184, differ too, which nobody has looked into yet. The log says when a fighter stands where only
 the wide picture shows them:
 
 ```
@@ -1281,6 +1289,10 @@ the same after the next start.
 so play it for a minute or two in each, with a Guardian Force and a few spells. Test 12 is the battle of test 9 with 30. In the game itself it is off: open Config, touch Extras, and
 switch on Smooth battles, the last line but one. Is the camera smoother, and the fighters? Does the fight ever get slower than with 15? Look at camera cuts, dust, shadows,
 the hand at a target and fast weapons for anything that jumps, doubles or tears. Spells and numbers still change 15 times a second.
+
+**New: summons that stay even.** In test 10, call Quezacotl and Shiva again: is it still like slowing down in places? Are his bolts whole, where they fell to pieces before? Then call one with
+`Widescreen` on in Extras too. The street that shows for a moment in the middle of his strike belongs there. In the middle of a summon, shut the lid for a few seconds, and another time press HOME and go
+back: does the picture go on, on both screens, and just as evenly? Close the program from HOME in the middle of one, too: does it end as it should?
 
 **New: soft sides.** The black beside the picture is filled with its own colours, blurred. Tests 15 and 16 are the same room with and without them. Stay a minute in each, for the log.
 Is there anything at the edges that shouldn't be: a line, a speck, a flicker, a colour that isn't the picture's? Walk through doors, fight, and watch a film. Do the sides ever come too late, or

@@ -446,6 +446,7 @@ void port_scenario_read_done(int *done, int value) {
 
 void port_field_room(int room) {
     static int last = -1;
+    port_wide_room();
     if (room != last) {
         port_log("field: room %d\n", room);
         port_exam_room(room);

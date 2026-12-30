@@ -267,7 +267,10 @@ int port_smooth_shows(void);
 extern int port_wide_on, port_wide_beside, port_wide_above;
 #define PORT_PAST(v, last, further) /* v is past the last pixel; the PS1's code counts what is below 0 too when v has no sign */ \
     ((__typeof__(v))-1 > 0 ? (unsigned short)((v) + (further)) > (last) + 2 * (further) : (v) > (last) + (further))
+#define PORT_WITHIN(v, size, further) ((unsigned short)((v) + (further)) < (size) + 2 * (further)) /* v is one of the picture's columns or lines */
 void port_wide_begin(int x, int y, const void *view);
+void port_wide_world(int x, int y, int h);
+void port_wide_swirl(int kept);
 void port_wide_fighter(int fighter, const int *at);
 
 /* The room's map on the lower screen (port_field_map.h, touch.c). The field's loop calls the first once for each

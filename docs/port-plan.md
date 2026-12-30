@@ -565,7 +565,7 @@ known to show, and what is left:
   a piece of the arena that comes too near, and the PS1's picture ended just above.
 - A few skies are ragged in the outermost corners (89, 116, 191), and the wall of flames of 307 and the static of Doomtrain's arrival (206) end where they always did.
 
-Rooms are painted pictures, so only those wider than the screen could show more. The world map follows once battles are done ("Feature freeze", below).
+Rooms are painted pictures, so only those wider than the screen could show more. The world map is in widescreen too, under the same switch.
 
 **Rooms in widescreen** are decided (the owner, on 30 December 2026: "let's do both, keep wide rooms after release"). The soft coloured sides come
 first, before the release as planned below. After it, rooms whose picture is wide enough fill the screen, and all others keep the sides.
