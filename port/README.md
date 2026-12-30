@@ -1272,7 +1272,7 @@ the same after the next start.
 
 **New: smoother battles.** Tests 10 and 11 are the same fight against the robot of Dollet, with 30 and with 15 pictures a second. It is the heaviest fight,
 so play it for a minute or two in each, with a Guardian Force and a few spells. Test 12 is the battle of test 9 with 30. In the game itself it is off: open Config, touch Extras, and
-switch on Smooth battles, the last line. Is the camera smoother, and the fighters? Does the fight ever get slower than with 15? Look at camera cuts, dust, shadows,
+switch on Smooth battles, the last line but one. Is the camera smoother, and the fighters? Does the fight ever get slower than with 15? Look at camera cuts, dust, shadows,
 the hand at a target and fast weapons for anything that jumps, doubles or tears. Spells and numbers still change 15 times a second.
 
 **New: soft sides.** The black beside the picture is filled with its own colours, blurred. Tests 15 and 16 are the same room with and without them. Stay a minute in each, for the log.
