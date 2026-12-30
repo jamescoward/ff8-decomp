@@ -17,15 +17,18 @@ CURES = [(1, 200), (2, 400), (3, 1000), (4, 2000), (5, 9999), (9, 9999)]  # Poti
 STRENGTH = 0x8007901C + 0x18  # g_magicJunctionData[].statJunction[1], 60 bytes for each spell: how strong it makes an attack
 CRISIS = 0.25  # of all HP, below which the game gives limit breaks
 WEAK = 0.55  # of all HP, below which somebody is healed
+HURT = 0.45  # below which that comes before a Guardian Force, which only shields who calls it
 UNUSABLE = 2  # in the last byte of an argument
 
 
 class Fighter(by_touch.Battle):
-    def __init__(self, game, stop, draws=0):
+    def __init__(self, game, stop, draws=0, spare=None):
         super().__init__(game, stop, photos=False)
+        self.spare = spare
         self.draws, self.drawn, self.wish = draws, 0, None
         self.rolls = 0  # for a limit break
         self.spells, self.row_drawn = {}, None  # the spell in each row of the enemy's, as far as drawn
+        self.full = set()  # who holds 100 of the spell in which row, and can only cast it
 
     # The windows are the same, but the hand goes there
 
@@ -107,11 +110,15 @@ class Fighter(by_touch.Battle):
             return None
         # Each once, and then the one that is best for Str
         rows = [a[1] for a in s.rows()]
-        self.row_drawn = min(rows, key=lambda r: (r in self.spells, -self.strength(self.spells.get(r, 0))))
+        self.row_drawn = min(rows, key=lambda r: ((who, r) in self.full, r in self.spells, -self.strength(self.spells.get(r, 0))))
         self.choose(s, self.row_drawn)
         s = self.await_(by_touch.STOCK)
-        self.choose(s, 0)
         self.drawn += 1
+        if self.game.read(by_touch.CHARS + who * by_touch.CHAR_SIZE, "8B")[3] & UNUSABLE:
+            self.full.add((who, self.row_drawn))
+            self.row_drawn = None
+            return None
+        self.choose(s, 0)
         return None, 6, None
 
     def limit(self, s, who):
@@ -162,42 +169,49 @@ class Fighter(by_touch.Battle):
         stock = self.game.read(by_touch.ITEM_LIST, "160B")
         return {stock[i] for i in range(0, 160, 5) if stock[i] and not stock[i + 4] & UNUSABLE}
 
+    def cure(self, cures, hp):
+        """The smallest that gives back most of what somebody lacks, or the best there is."""
+        enough = [c for c in cures if c[1] >= (hp[1] - hp[0]) * 0.6] or cures[-1:]
+        return enough[0][0]
+
     def plan(self, limit):
         hp, items, who = self.hp(), self.items(), self.who()
         there = [i for i in range(3) if hp[i]]
         down = [i for i in there if hp[i][0] <= 0]
         # A Guardian Force hurts all enemies, and takes the blows for who calls it. So it comes first, but not for the last one standing.
-        summons = self.can(who, by_touch.GF) and self.drawn >= self.draws
+        summons = self.can(who, by_touch.GF) and self.drawn >= self.draws and self.spare is None
         if down and PHOENIX_DOWN in items and (len(down) > 1 or not summons):
             self.wish = PHOENIX_DOWN, down[0]
             return "item"
-        if limit and not summons:
+        if limit and not summons and self.spare is None:
             return "limit"
         stone = [i for i in there if self.game.read(by_touch.ENTITIES + i * 0xD0 + 0x80, "H")[0] & STONE]
         softeners = [item for item in SOFTENERS if item in items]
         if stone and softeners:
             self.wish = softeners[0], stone[0]
             return "item"
+        cures = [(item, much) for item, much in CURES if item in items]
+        hurt = sorted((hp[i][0] / hp[i][1], i) for i in there if 0 < hp[i][0] < HURT * hp[i][1] and i not in stone)
+        if summons and hurt and cures:
+            self.wish = self.cure(cures, hp[hurt[0][1]]), hurt[0][1]
+            return "item"
         if summons:
             return "gf"
         # Who is hurt this much can have a limit break, worth many attacks. Each time the turn goes round the game rolls for it again.
-        if hp[who] and hp[who][0] < CRISIS * hp[who][1] and self.rolls < 12:
+        if hp[who] and hp[who][0] < CRISIS * hp[who][1] and self.rolls < 12 and self.spare is None:
             self.rolls += 1
             return "wait"
         self.rolls = 0
         weak = sorted((hp[i][0] / hp[i][1], i) for i in there if hp[i][0] >= CRISIS * hp[i][1] and i not in stone)
-        cures = [(item, much) for item, much in CURES if item in items]
         if weak and weak[0][0] < WEAK and cures:
-            now, most = hp[weak[0][1]]
-            enough = [c for c in cures if c[1] >= (most - now) * 0.6] or cures[-1:]
-            self.wish = enough[0][0], weak[0][1]
+            self.wish = self.cure(cures, hp[weak[0][1]]), weak[0][1]
             return "item"
         if self.drawn < self.draws and any(self.can(i, by_touch.DRAW) for i in there if i not in down + stone):
             if self.can(who, by_touch.DRAW):
                 return "draw"
             if len([left for left in self.enemies() if left > 0]) == 1:
                 return "wait"  # or there would be nobody left to draw from
-        return "gf"
+        return "gf" if self.spare is None else "attack"
 
     def fight(self):
         """Until the results. Whether the party has won."""
