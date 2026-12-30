@@ -65,6 +65,8 @@ extern BattleSpriteAnim D_801A459C;
 
 extern BattleSpriteAnim D_801A46FC;
 
+extern BattleSpriteAnim D_801A48A8;
+
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s32 unkC;
@@ -401,7 +403,24 @@ static s32 func_801A1FFC(func_801A1FFC_arg0 *arg0) {
     return arg0->unkC >= 16 ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_128/nonmatchings/effect_128_1268", func_801A20AC);
+static s32 func_801A20AC(func_801A1FFC_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    void *head;
+
+    func_800C96E4(&arg0->unk10, arg0->unk10.pad, -(arg0->unk10.pad >> 2));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = &D_801A48A8;
+    head = D_801D16AC;
+    prim->frame = arg0->unkC;
+    prim->flags = 0;
+    D_801D16AC = func_800C9E10(prim, D_800FA5E8->ot, 2, head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unk10.vx += arg0->unk18.vx;
+    arg0->unk10.vy += arg0->unk18.vy;
+    arg0->unk10.vz += arg0->unk18.vz;
+    arg0->unkC++;
+    return arg0->unkC >= 9 ? 2 : 0;
+}
 
 static s32 func_801A2188(func_801A1FFC_arg0 *arg0) {
     BattleSpritePrim *prim;
