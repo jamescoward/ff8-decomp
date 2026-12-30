@@ -30,6 +30,8 @@
 #define MVMVA(sf, mx, v, cv, lm) \
     Psyz_GteCommand((0x4A400012u | (sf) << 19 | (mx) << 17 | (v) << 15 | (cv) << 13 | (lm) << 10) & 0x1FFFFFF)
 #define GPF(sf) Psyz_GteCommand((0x4B90003Du | (sf) << 19) & 0x1FFFFFF)
+#define RTPS() Psyz_GteCommand(0x4A180001u & 0x1FFFFFF)
+#define NCDS() Psyz_GteCommand(0x4AE80413u & 0x1FFFFFF)
 #define GPL(sf) Psyz_GteCommand((0x4BA0003Eu | (sf) << 19) & 0x1FFFFFF)
 #define OP(sf) Psyz_GteCommand((0x4B70000Cu | (sf) << 19) & 0x1FFFFFF)
 
@@ -111,6 +113,21 @@ void RotTransSV(SVECTOR *v0, SVECTOR *v1, int *flag) {
     v1->vx = (short)D_R(9);
     v1->vy = (short)D_R(10);
     *flag = (int)Psyz_GteCtrlRead(31);
+}
+
+/* A point on the screen, and the colour of its light by its normal and its depth. Returns the depth for the ordering table. */
+long RotColorDpq(SVECTOR *v0, SVECTOR *v1, CVECTOR *v2, int *sxy, CVECTOR *v3, int *flag) {
+    D_W(0, PACK(v0->vx, v0->vy));
+    D_W(1, PACK(v0->vz, v0->pad));
+    RTPS();
+    *sxy = (int)D_R(14);
+    *flag = (int)Psyz_GteCtrlRead(31);
+    D_W(0, PACK(v1->vx, v1->vy));
+    D_W(1, PACK(v1->vz, v1->pad));
+    D_W(6, *(u32 *)v2);
+    NCDS();
+    *(u32 *)v3 = D_R(22);
+    return (int)D_R(19) >> 2;
 }
 
 /* A word of a long vector split as the asm splits it: 15 low bits and the rest, signs kept. */
@@ -202,6 +219,22 @@ MATRIX *MulMatrix0(MATRIX *m0, MATRIX *m1, MATRIX *m2) {
         }
     }
     return m2;
+}
+
+/* The GTE's rotation matrix times m0, which becomes its new rotation matrix. */
+MATRIX *SetMulRotMatrix(MATRIX *m0) {
+    MATRIX out;
+    int i, j;
+    for (j = 0; j < 3; j++) {
+        D_W(0, PACK(m0->m[0][j], m0->m[1][j]));
+        D_W(1, (u32)(int32_t)m0->m[2][j]);
+        MVMVA(1, 0, 0, 3, 0);
+        for (i = 0; i < 3; i++) {
+            out.m[i][j] = (short)D_R(9 + i);
+        }
+    }
+    load_rot(&out);
+    return m0;
 }
 
 /* m1 = m0 * m1, a column at a time like MulMatrix0. The asm stores the last column's IR3 as a

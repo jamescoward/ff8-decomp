@@ -12,6 +12,7 @@
  * it is found under its first name too. Each has a checksum, and one that is damaged is as good as not there.
  * A thread does all of that. The game only hands it a copy.
  */
+#include <dirent.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,6 +26,9 @@
 #define FILES 4 /* one more than there are autosaves: the new one's first name */
 static const char *const names[FILES] = {FOLDER "/1.sav", FOLDER "/2.sav", FOLDER "/3.sav", FOLDER "/new.sav"};
 #define NEW PORT_AUTOSAVES
+/* The number of the newest autosave when the game last saved on a memory card. Its saves have no date, only the play time, which says nothing
+ * between two games, and the 3DS doesn't promise a time for a file. */
+#define CARD_NOTE FOLDER "/card.txt"
 
 /* Two autosaves have to be so many seconds apart before the older one is kept. Otherwise walking to and fro between
  * two rooms would leave three that are the same. */
@@ -229,6 +233,65 @@ static void write_ram(int room, unsigned int pictures) {
     }
 }
 
+/* --- which is newer, the memory cards' or these ------------------------------------------------------- */
+
+static void note_card(void *arg) {
+    static File file;
+    char text[16];
+    int last;
+    (void)arg;
+    if (!looked) {
+        look(&file);
+    }
+    last = newest(0);
+    snprintf(text, sizeof text, "%u\n", last < 0 ? 0 : (unsigned int)known[last].sequence);
+    if (port_file_put(CARD_NOTE, text, port_strlen(text)) != 0) {
+        mkdir(FOLDER, 0777);
+        if (port_file_put(CARD_NOTE, text, port_strlen(text)) != 0) {
+            port_log("autosave: can't write %s\n", CARD_NOTE);
+        }
+    }
+}
+
+void port_autosave_card_saved(void) {
+    if (port_autosave_on && port_extras_there() && !plat_async(PORT_WORKER_SAVE, note_card, NULL)) {
+        note_card(NULL);
+    }
+}
+
+static int card_has_save(const char *card) {
+    DIR *dir = opendir(card);
+    struct dirent *e;
+    int found = 0;
+    while (dir && !found && (e = readdir(dir)) != NULL) {
+        found = port_strncmp(e->d_name, "BASLUSP00892", 12) == 0;
+    }
+    if (dir) {
+        closedir(dir);
+    }
+    return found;
+}
+
+int port_autosave_newer(void) {
+    unsigned int then;
+    FILE *f;
+    const int last = newest(0);
+    int read;
+    if (last < 0 || (!card_has_save("bu00") && !card_has_save("bu10"))) {
+        return last >= 0;
+    }
+    f = fopen(CARD_NOTE, "r");
+    read = f && fscanf(f, "%u", &then) == 1;
+    if (f) {
+        fclose(f);
+    }
+    if (!read) { /* nobody knows yet, but from now on */
+        port_autosave_card_saved();
+        return 0;
+    }
+    return known[last].sequence > then;
+}
+
 /* --- in a room ------------------------------------------------------------------------------------- */
 
 PortAutosave *port_autosave_door(int room, int how) {
@@ -285,6 +348,7 @@ void port_autosave_write(unsigned int seconds) {
     writing.seconds = seconds;
     handing = plat_ticks() - handing;
     busy = 1;
+    port_touch_say_saving();
     __sync_synchronize();
     if (!plat_async(PORT_WORKER_SAVE, write_it, NULL)) {
         write_it(NULL);

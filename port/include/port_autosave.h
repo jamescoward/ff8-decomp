@@ -49,5 +49,8 @@ const PortAutosave *port_autosave_entering(void);
 void port_autosave_defeat(void);
 int port_autosave_after_defeat(void);
 void port_autosave_title_came(void);
+/* The game has saved on a memory card; and whether the newest autosave is newer than that. */
+void port_autosave_card_saved(void);
+int port_autosave_newer(void);
 
 #endif
