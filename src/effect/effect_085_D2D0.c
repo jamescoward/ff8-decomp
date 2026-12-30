@@ -96,6 +96,8 @@ struct func_801B0160_arg0 {
 
 extern func_801B0160_arg0 D_801E2A38;
 
+extern func_801B0160_arg0 D_801E29F0;
+
 extern func_801B0160_arg0 D_801E29A8;
 
 void func_801B0160(func_801B0160_arg0 *arg0, SVECTOR *arg1, s16 arg2);
@@ -1666,7 +1668,12 @@ static void func_801B0E68(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B0EAC);
+void func_801B0EAC(EffectEntity *entity) {
+    if (func_801A0364(3) != 0) {
+        func_801B0160(&D_801E29F0, &D_801B3CCC->unk8, 0);
+        entity->pc++;
+    }
+}
 
 void func_801B0F08(EffectEntity *entity) {
     if (func_801AFC14() == 1) {
