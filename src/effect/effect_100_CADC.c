@@ -215,6 +215,36 @@ static void func_8019D1C8(s32 arg0, func_8019D1C8_arg1 *arg1, s16 *arg2);
 
 s32 func_8019F3A4(void);
 
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ SVECTOR unk4;
+    /** 0x0C */ SVECTOR unkC;
+    /** 0x14 */ SVECTOR unk14;
+    /** 0x1C */ SVECTOR unk1C;
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ s16 unk26;
+    /** 0x28 */ s16 unk28;
+    /** 0x2A */ s16 unk2A;
+    /** 0x2C */ s16 unk2C;
+    /** 0x2E */ s16 unk2E;
+    /** 0x30 */ s16 unk30;
+    /** 0x32 */ s16 unk32;
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+    /** 0x3C */ s16 unk3C;
+    /** 0x3E */ s16 unk3E;
+    /** 0x40 */ s16 unk40;
+    /** 0x42 */ s16 unk42;
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ u8 pad46[2];
+} func_8019F8F0_arg0;
+
+extern func_8019F8F0_arg0 D_801CE02C;
+
+s32 func_8019F8F0(func_8019F8F0_arg0 *arg0, SVECTOR *arg1, s16 arg2);
+
 s32 func_8019E6D0(void);
 
 static s32 func_801A3D30(EffectEntity *entity);
@@ -1418,7 +1448,12 @@ INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A0F3C);
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A0F84);
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A0FF8);
+void func_801A0FF8(EffectEntity *entity) {
+    if (func_8019F3A4() == 1) {
+        func_8019F8F0(&D_801CE02C, &D_801A44D0->unk8, 0);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A1054);
 
