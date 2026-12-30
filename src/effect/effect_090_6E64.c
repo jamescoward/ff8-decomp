@@ -178,6 +178,7 @@ typedef union {
         /** 0x114 */ VECTOR unk114;
         /** 0x124 */ u8 pad124[0x13E - 0x124];
         /** 0x13E */ s16 unk13E;
+        /** 0x140 */ u8 pad140[0x148 - 0x140];
     } parts;
 } func_8019A568_arg0;
 
@@ -1412,7 +1413,9 @@ void func_8019AA14(BattleEffectSlot *arg0, u16 arg1, u16 arg2) {
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019AB24);
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019AC04);
+static void func_8019AC04(EffectEntity *arg0, void *arg1, func_8019A568_arg1 *arg2, u16 arg3) {
+    func_8019A568(effectSpawnTask(&D_801AB048, arg1, sizeof(func_8019A568_arg0), arg0), arg2, arg3);
+}
 
 void func_8019AC5C(SVECTOR *arg0) {
     MATRIX unused;
