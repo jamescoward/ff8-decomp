@@ -5,7 +5,8 @@
  *
  * PSY-Z draws each of the battle's two pictures as the middle of a larger one (Psyz_WideSetFrame), so whatever the game puts
  * past its edges shows there, and the PS1's picture stays as it is for all that reads the video memory. What ends at the old
- * edges only because the picture did is carried on here, a primitive at a time (wide_prim): the middle never changes.
+ * edges only because the picture did is carried on here, a primitive at a time (wide_prim). The middle only changes in a few
+ * effects that are mended by their number.
  *
  * How washes and copies of the screen are told and carried on follows ff9-3ds port/psx/wide.c
  * (https://github.com/maurizi/ff9-3ds, commit c7566b9), GPL-3.0-or-later.

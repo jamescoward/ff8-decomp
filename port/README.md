@@ -894,9 +894,10 @@ the scene itself, which the game always drew past its edges. It is an extra with
   of forms, which `portify.py` changes (`PORT_PAST`), and the battle's models one (`port_smooth.h`).
 - **What ends at the old edge only because the picture did** goes on past it (`port/runtime/wide.c`, a primitive at a time): washes and flashes in one colour or shaded,
   and copies of the screen, also when they are zoomed or waved. A scene that an effect draws elsewhere in the video memory first gets the same treatment.
-  The middle of the picture never changes by this.
+  The middle of the picture doesn't change by this.
 - **Some effects need more**, each in a table or a function with its number in `wide.c`: a sky, clouds or a wind that end a little past the old edges are stretched
   from there on, flames are faded out, a frame around the picture is carried on, and a place that an effect copies the screen to keeps the sides too.
+  Those that are stretched, faded or carried on also look a little different just inside of the old edges.
 - **An effect that still has a seam** is in the table `narrow` in `wide.c`, with the reason. While it plays, the battle is as without this, with the soft sides.
 - **Smoother battles** have their pictures between just as wide.
 - **The world map** is as wide, under the same switch, with or without the lower screen: its land, sky and stars go on to the new edges (`patches.txt`, `WITHIN` in
@@ -907,7 +908,8 @@ On the console, compare the `perf` lines of tests 17 and 18 of the start menu wi
 `wide: on` when a wide picture begins and `wide: off` when it ends.
 
 `wide_check.py` plays battle effects in widescreen on the host, scores their pictures for lines along the old edges, and puts the worst of each in one image for a person to look
-at. It also counts where the middle isn't what the PS1's picture has in the same run, which has to be nowhere. The log says when a fighter stands where only
+at. It also counts where the middle isn't what the PS1's picture has in the same run, which has to be nowhere but in effects with a mend of their own
+(89, 140, 174, 204, 291, 306 and 325). One picture of 206, and a few pixels in three of 154 and 184, differ too, which nobody has looked into yet. The log says when a fighter stands where only
 the wide picture shows them:
 
 ```
