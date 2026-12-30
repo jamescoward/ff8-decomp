@@ -224,6 +224,12 @@ typedef struct {
     /** 0x20 */ func_800BB1B4_arg1 unk20;
 } func_801B174C_scratch;
 
+// This task keeps an s16 at 0x60, where other tasks use EffectEntity's unk060 as separate bytes or the start of an SVECTOR.
+typedef struct {
+    /** 0x00 */ u8 pad00[0x60];
+    /** 0x60 */ s16 unk60;
+} func_801B3A00_arg0;
+
 s32 func_801B174C(func_801B155C_arg0 *arg0, func_800BB368_out *arg1, s32 arg2);
 
 extern s32 D_801E4910;
@@ -1495,7 +1501,14 @@ void func_801B36B4(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B3998);
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B3A00);
+void func_801B3A00(EffectEntity *entity) {
+    func_801B3A00_arg0 *arg0 = (func_801B3A00_arg0 *)entity;
+
+    if (--arg0->unk60 <= 0) {
+        entity->pc++;
+    }
+    func_801B36B4(entity);
+}
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B3A4C);
 
