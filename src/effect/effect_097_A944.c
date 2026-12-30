@@ -85,7 +85,11 @@ void func_801A0140(EffectEntity *entity);
 
 s32 func_8019E154(EffectEntity *entity);
 
+s32 func_8019E0B8(EffectEntity *entity);
+
 void func_8019E084(EffectEntity *entity, s16 arg1);
+
+s32 func_8019EBC8(EffectEntity *entity);
 
 typedef struct {
     /** 0x00 */ u8 unk0;
@@ -1461,7 +1465,14 @@ INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019F064);
 
 INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019F0F4);
 
-INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019F140);
+void func_8019F140(EffectEntity *entity) {
+    func_8019E0B8(entity);
+    if (entity->unk136 >= 0) {
+        func_8019E084(entity, 2);
+        effectSpawnTask(&D_801CEADC, func_8019EBC8, 0x70, entity);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019F1AC);
 
