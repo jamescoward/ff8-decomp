@@ -12,3 +12,4 @@ effectMatrixSetRotX = 0x80192788; // type:func
 effectMatrixSetRotY = 0x80192804; // type:func
 effectMatrixSetRotZ = 0x80192884; // type:func
 effectMatrixSetRotZXY = 0x80192900; // type:func
+D_801AA424 = 0x801AA424; // size:0x10
