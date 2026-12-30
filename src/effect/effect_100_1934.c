@@ -13,11 +13,6 @@
 #include "effect/lib/emit_common.h"
 #include "effect/gte_ldv3_block.h"
 
-typedef struct {
-    /** 0x00 */ u8 pad0[0x34];
-    /** 0x34 */ s16 *unk34;
-} func_80191CC4_arg0;
-
 static EffectTri *func_80191DC8(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, EffectTri *arg3, s16 arg4);
 
 EffectTri *func_801920C8(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, EffectTri *arg3, s16 arg4);

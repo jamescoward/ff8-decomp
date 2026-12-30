@@ -5,6 +5,13 @@
 #include "effect.h"
 #include "effect/lib/emit.h"
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x34];
+    /** 0x34 */ s16 *unk34;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ u8 pad3A[0x40 - 0x3A];
+} func_80191CC4_arg0;
+
 s32 func_80191D28(EffectEntity *entity);
 void func_80191934(SVECTOR *arg0);
 

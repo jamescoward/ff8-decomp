@@ -36,11 +36,7 @@ extern EffectPoseModel D_801E14FC;
 
 s32 func_801A10E4(EffectEntity *entity);
 
-static s32 func_801A00A4(EffectEntity *entity);
-
 static s32 func_8019DECC(EffectEntity *entity);
-
-void func_8019DAC4(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2, s16 arg3, s16 arg4, s16 arg5);
 
 void func_801A10DC(EffectEntity *entity);
 
@@ -80,14 +76,6 @@ void func_8019E238(EffectEntity *entity);
 static void func_8019E1E0(EffectEntity *entity);
 
 void func_8019E14C(EffectEntity *entity);
-
-s32 func_801A37F0(EffectEntity *entity);
-
-void func_801A0C18(EffectEntity *arg0);
-
-static s32 func_8019EB58(EffectEntity *entity);
-
-void func_8019E724(void);
 
 s32 func_801A2A18(EffectEntity *arg0);
 
@@ -146,12 +134,6 @@ typedef struct {
 
 void func_801A1754(EffectMesh *arg0, u32 *arg1, s32 arg2, func_801A202C_arg0 *arg3);
 
-void func_801A4008(EffectEntity *entity);
-
-// EFFECT_SCRATCH_MATRIX, reached with the PsyQ macro.
-#define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
-#define EFFECT_FRAME_ODD 0x1
-
 typedef struct {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
@@ -201,30 +183,7 @@ typedef struct {
 
 void func_801A0144(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
 
-typedef struct {
-    /** 0x00 */ u8 pad00[0x04];
-    /** 0x04 */ s32 unk04;
-    /** 0x08 */ s32 unk08;
-    /** 0x0C */ s32 unk0C;
-    /** 0x10 */ s32 unk10;
-} func_801A0524_arg1;
-
 extern func_801A0524_arg1 D_801D518C;
-
-// unk30 overlaps EffectEntity's fields from unk030 to unk0C4, which hold separate values in other scripts.
-typedef union {
-    EffectEntity entity;
-    struct {
-        /** 0x000 */ u8 pad0[0x30];
-        /** 0x030 */ BattleEffectSlot unk30;
-        /** 0x0CC */ EffectMesh unkCC;
-        /** 0x0DC */ D_800F05F0_Entry unkDC;
-        /** 0x110 */ u8 pad110[0x114 - 0x110];
-        /** 0x114 */ VECTOR unk114;
-        /** 0x124 */ u8 pad124[0x13E - 0x124];
-        /** 0x13E */ s16 unk13E;
-    } parts;
-} func_801A0524_arg0;
 
 typedef struct {
     /** 0x00 */ MATRIX unk0;
@@ -232,8 +191,6 @@ typedef struct {
 } func_801A0714_scratch;
 
 u32 *func_801A0714(EffectEntity *arg0, func_800BB368_out *arg1, u32 *arg2);
-
-static void func_801A0524(func_801A0524_arg0 *arg0, func_801A0524_arg1 *arg1, u16 arg2);
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -341,18 +298,6 @@ extern func_800BB368_out D_801CF520;
 s32 func_8019F8F0(func_8019F8F0_arg0 *arg0, SVECTOR *arg1, s16 arg2);
 
 s32 func_8019E6D0(void);
-
-static s32 func_801A3D30(EffectEntity *entity);
-
-void func_801A3D28(EffectEntity *entity);
-
-void func_801A3D00(EffectEntity *entity);
-
-void func_801A3CC0(EffectEntity *entity);
-
-void func_801A3BE4(EffectEntity *entity);
-
-void func_801A3B6C(EffectEntity *entity);
 
 void func_801A160C(EffectEntity *entity);
 
@@ -1118,7 +1063,7 @@ void func_8019E3C4(EffectEntity *entity) {
 void func_8019E41C(EffectEntity *entity) {
 }
 
-static s32 func_8019E424(EffectEntity *entity) {
+s32 func_8019E424(EffectEntity *entity) {
     EffectHandler handlers[3] = { func_8019E310, func_8019E3C4, func_8019E41C };
 
     handlers[entity->pc](entity);
@@ -1252,7 +1197,7 @@ void func_8019EAAC(EffectEntity *entity) {
 void func_8019EB50(EffectEntity *entity) {
 }
 
-static s32 func_8019EB58(EffectEntity *entity) {
+s32 func_8019EB58(EffectEntity *entity) {
     EffectHandler handlers[3] = { func_8019E874, func_8019EAAC, func_8019EB50 };
 
     handlers[entity->pc](entity);
@@ -1604,7 +1549,7 @@ void func_801A0054(EffectEntity *entity) {
 void func_801A009C(EffectEntity *entity) {
 }
 
-static s32 func_801A00A4(EffectEntity *entity) {
+s32 func_801A00A4(EffectEntity *entity) {
     EffectHandler handlers[3] = { func_8019FFF8, func_801A0054, func_801A009C };
 
     handlers[entity->pc](entity);
@@ -1710,7 +1655,7 @@ void func_801A049C(func_801A049C_arg0 *arg0) {
     slot->unk02C.cv.b = D_800E3E80.b - (D_800E3E80.b * scale) / 0x1000;
 }
 
-static void func_801A0524(func_801A0524_arg0 *arg0, func_801A0524_arg1 *arg1, u16 arg2) {
+void func_801A0524(func_801A0524_arg0 *arg0, func_801A0524_arg1 *arg1, u16 arg2) {
     BattleEffectSlot *slot = &arg0->parts.unk30;
     EffectMesh *mesh = &arg0->parts.unkCC;
     D_800F05F0_Entry *entry = &arg0->parts.unkDC;
@@ -1808,7 +1753,6 @@ u32 *func_801A0714(EffectEntity *arg0, func_800BB368_out *arg1, u32 *arg2) {
     func_800B36B8(sizeof(func_801A0714_scratch));
     return arg2;
 }
-
 
 static void func_801A09B8(EffectEntity *entity, EffectEntityUnk110 *arg1, u16 arg2) {
     entity->unk110 = arg1;
@@ -2043,7 +1987,7 @@ void func_801A1488(EffectEntity *entity) {
 void func_801A14F0(EffectEntity *entity) {
 }
 
-static s32 func_801A14F8(EffectEntity *entity) {
+s32 func_801A14F8(EffectEntity *entity) {
     EffectHandler handlers[3] = { func_801A143C, func_801A1488, func_801A14F0 };
 
     handlers[entity->pc](entity);
@@ -2081,7 +2025,7 @@ void func_801A15B0(EffectEntity *arg0) {
 void func_801A160C(EffectEntity *entity) {
 }
 
-static s32 func_801A1614(EffectEntity *entity) {
+s32 func_801A1614(EffectEntity *entity) {
     EffectHandler handlers[3] = { func_801A1598, func_801A15B0, func_801A160C };
 
     handlers[entity->pc](entity);
@@ -2249,7 +2193,7 @@ INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A2F5C);
 void func_801A2FDC(EffectEntity *entity) {
 }
 
-static s32 func_801A2FE4(EffectEntity *arg0) {
+s32 func_801A2FE4(EffectEntity *arg0) {
     EffectHandler handlers[10] = {
         func_801A2BF8, func_801A2C9C, func_801A2D04, func_801A2D50, func_801A2DA0,
         func_801A2E38, func_801A2EB8, func_801A2F08, func_801A2F5C, func_801A2FDC
@@ -2424,168 +2368,4 @@ void func_801A37E8(void) {
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A37F0);
 
 void func_801A38B4(EffectEntity *entity) {
-}
-
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A38BC);
-
-void func_801A3B6C(EffectEntity *entity) {
-    func_801A0C18(entity);
-    func_8019E724();
-    effectSpawnTask(&D_801CE2E0, func_8019EB58, 48, entity);
-    effectSpawnTask(&D_801CE430, func_801A37F0, 72, entity);
-    entity->pc++;
-}
-
-void func_801A3BE4(EffectEntity *entity) {
-    s32 i;
-
-    if (D_801A44D0->unk48 == 1) {
-        for (i = 0; i < entity->animSet->anims[entity->unk02A].unk010; i++) {
-            func_800BFE1C(&entity->animSet->anims[entity->unk02A].parts[i]);
-        }
-        entity->pc++;
-    }
-}
-
-void func_801A3CC0(EffectEntity *entity) {
-    if (entity->wait == 0 || D_801A44D0->unk4C == 1) {
-        entity->pc++;
-    }
-}
-
-void func_801A3D00(EffectEntity *entity) {
-    entity->unk010->unk063 = 0;
-    entity->flags |= EFFECT_FLAG_STOP;
-    entity->pc++;
-}
-
-void func_801A3D28(EffectEntity *entity) {
-}
-
-static s32 func_801A3D30(EffectEntity *entity) {
-    EffectHandler handlers[5] = { func_801A3B6C, func_801A3BE4, func_801A3CC0,
-                                  func_801A3D00, func_801A3D28 };
-
-    effectCacheSlotAnchors(entity);
-    effectUpdateModelBounds(entity);
-    handlers[entity->pc](entity);
-    entity->unk024++;
-    if (entity->flags & EFFECT_FLAG_STOP) {
-        if (entity->wait != 0) {
-            return 0;
-        }
-        effectReleaseWait(entity);
-        return 2;
-    }
-    return 0;
-}
-
-static void func_801A3DF0(EffectEntity *entity) {
-    entity->pc++;
-}
-
-static void func_801A3E04(EffectEntity *entity) {
-    entity->pc++;
-}
-
-static void func_801A3E18(EffectEntity *entity) {
-    if (entity->wait == 0) {
-        g_effectEmitterBank = (EffectEmitter *)D_801CE0F0;
-        D_801CE0F0 += EFFECT_EMITTER_BANK_BYTES;
-        g_effectParticleBank = (EffectParticle *)D_801CE0F0;
-        D_801CE0F0 += EFFECT_PARTICLE_BANK_BYTES;
-        effectBanksClear();
-        entity->pc++;
-    }
-}
-
-static void func_801A3E8C(EffectEntity *entity) {
-    entity->unk063 = 1;
-    effectSpawnTask(&D_801CF3F0, func_801A3D30, 0x58, entity);
-    entity->pc++;
-}
-
-static void func_801A3EE4(EffectEntity *entity) {
-    if (entity->unk063 != 0) {
-        return;
-    }
-    if (entity->unk02A < entity->unk058) {
-        entity->unk02A++;
-        entity->unk02E++;
-        entity->pc--;
-    } else {
-        entity->pc++;
-    }
-}
-
-static void func_801A3F44(EffectEntity *entity) {
-    entity->pc++;
-}
-
-static void func_801A3F58(EffectEntity *entity) {
-    if (entity->unk05E == 0) {
-        entity->pc++;
-    }
-}
-
-static void func_801A3F80(EffectEntity *entity) {
-    func_800B2FF8(D_801A4EA8, &entity->unk060[2]);
-    entity->pc++;
-}
-
-static void func_801A3FC4(EffectEntity *entity) {
-    if (entity->unk060[2] != 0) {
-        entity->pc++;
-    }
-}
-
-static void func_801A3FEC(EffectEntity *entity) {
-    entity->flags |= EFFECT_FLAG_STOP;
-    entity->pc++;
-}
-
-void func_801A4008(EffectEntity *entity) {
-}
-
-s32 func_801A4010(EffectEntity *entity) {
-    EffectHandler handlers[11] = {
-        func_801A3DF0, func_801A3E04, func_801A3E18, func_801A3E8C, func_801A3EE4,
-        func_801A3F44, func_801A3F58, func_801A3F80, func_801A3FC4, func_801A3FEC,
-        func_801A4008
-    };
-    MATRIX *view = EFFECT_SCRATCHPAD;
-
-    *view = D_800F02C8;
-    g_effectStackTop = (u8 *)view;
-    g_effectStackBase = view;
-    if (entity->unk05C & EFFECT_FRAME_ODD) {
-        D_801D8F20 = D_801CF198;
-        D_801CF194 = (s32)D_801CF1A0;
-    } else {
-        D_801D8F20 = D_801CF19C;
-        D_801CF194 = (s32)D_801CF1A4;
-    }
-    effectCacheAnimSlotAnchors(entity);
-    handlers[entity->pc](entity);
-    g_effectParticleTotal = 0;
-    entity->unk05E = 0;
-    g_effectLiveTotal = 0;
-    entity->unk05E += func_800B2B68(&D_801CF3F0);
-    entity->unk05E += func_800B2B68(&D_801CE430);
-    entity->unk05E += func_800B2B68(&D_801CE2E0);
-    entity->unk05E += func_800B2B68(&D_801D3A00);
-    entity->unk05E += func_800B2B68(&g_effectChildPool);
-    entity->unk05E += func_800B2B68(&D_801D4F10);
-    entity->unk05E += func_800B2B68(&D_801D30E0);
-    entity->unk05E += func_800B2B68(&D_801D3770);
-    entity->unk05E += func_800B2B68(&D_801CE6C0);
-    entity->unk05C++;
-    entity->unk024++;
-    if (entity->flags & EFFECT_FLAG_STOP) {
-        if (entity->wait == 0) {
-            effectReleaseWait(entity);
-            return 2;
-        }
-    }
-    return 0;
 }

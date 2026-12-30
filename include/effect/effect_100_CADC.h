@@ -6,18 +6,28 @@
 #include "battle/bc_object9.h"
 #include "psxsdk/libgte.h"
 #include "battle/bc_object15.h"
+#include "effect/lib/pose.h"
+#include "battle.h"
 
 void func_801A38B4(EffectEntity *entity);
 
 void func_8019DF6C(EffectEntity *entity);
 
 typedef struct {
+    /** 0x00 */ u8 pad00[0x04];
+    /** 0x04 */ s32 unk04;
+    /** 0x08 */ s32 unk08;
+    /** 0x0C */ s32 unk0C;
+    /** 0x10 */ s32 unk10;
+} func_801A0524_arg1;
+
+typedef struct {
     /** 0x000 */ u8 *unk0[32];
     /** 0x080 */ u8 *unk80[32];
     /** 0x100 */ u8 *unk100;
     /** 0x104 */ u8 *unk104[4];
-    /** 0x114 */ u8 *unk114[4];
-    /** 0x124 */ u8 *unk124[8];
+    /** 0x114 */ func_801A0524_arg1 *unk114[4];
+    /** 0x124 */ EffectPoseModel *unk124[8];
     /** 0x144 */ u8 *unk144[8];
     /** 0x164 */ s16 unk164;
     /** 0x166 */ s16 unk166;
@@ -63,8 +73,6 @@ extern SVECTOR D_801CF400[];
 
 extern func_800B2A84_List D_801D4F10;
 
-void func_801A38BC(EffectEntity *entity);
-
 extern u8 *D_801CE0F0;
 
 extern func_800B2A84_List D_801CE430;
@@ -88,8 +96,6 @@ extern u8 *D_801CF1A4;
 extern s32 D_801CF194;
 
 extern s32 D_801CE0E0;
-
-s32 func_801A4010(EffectEntity *entity);
 
 typedef struct {
     /** 0x00 */ s16 **unk0;
@@ -146,5 +152,50 @@ extern D_801CDE30_Struct *D_801CDE30;
 extern EffectEntityUnk110 D_801CE074[];
 
 extern BattleSpriteAnim D_801A4B40;
+
+s32 func_801A00A4(EffectEntity *entity);
+
+void func_8019DAC4(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2, s16 arg3, s16 arg4, s16 arg5);
+
+s32 func_801A37F0(EffectEntity *entity);
+
+void func_801A0C18(EffectEntity *arg0);
+
+s32 func_8019EB58(EffectEntity *entity);
+
+void func_8019E724(void);
+
+// unk30 overlaps EffectEntity's fields from unk030 to unk0C4, which hold separate values in other scripts.
+typedef union {
+    EffectEntity entity;
+    struct {
+        /** 0x000 */ u8 pad0[0x30];
+        /** 0x030 */ BattleEffectSlot unk30;
+        /** 0x0CC */ EffectMesh unkCC;
+        /** 0x0DC */ D_800F05F0_Entry unkDC;
+        /** 0x110 */ u8 pad110[0x114 - 0x110];
+        /** 0x114 */ VECTOR unk114;
+        /** 0x124 */ u8 pad124[0x13E - 0x124];
+        /** 0x13E */ s16 unk13E;
+    } parts;
+} func_801A0524_arg0;
+
+void func_801A0524(func_801A0524_arg0 *arg0, func_801A0524_arg1 *arg1, u16 arg2);
+
+s32 func_8019E240(EffectEntity *entity);
+
+s32 func_8019E424(EffectEntity *entity);
+
+s32 func_801A14F8(EffectEntity *entity);
+
+s32 func_801A1614(EffectEntity *entity);
+
+s32 func_801A2FE4(EffectEntity *arg0);
+
+extern s16 D_801CE0CC[];
+
+s32 func_8019E04C(EffectEntity *entity);
+
+s32 func_801A25A0(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_100_CADC_H */

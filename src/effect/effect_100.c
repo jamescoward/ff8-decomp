@@ -8,6 +8,7 @@
 #include "effect/effect_100.h"
 #include "effect.h"
 #include "effect/effect_100_CADC.h"
+#include "effect/effect_100_138BC.h"
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100", func_80190000);
 

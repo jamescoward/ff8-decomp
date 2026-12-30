@@ -149,8 +149,6 @@ extern BattleSpriteAnim D_801A41B0;
 
 extern func_800B2A84_List D_801D63E8;
 
-void func_801A2A88(EffectEntity *entity);
-
 void func_8019BA58(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2);
 
 extern SVECTOR D_801CEC48[];
@@ -178,8 +176,6 @@ extern u8 *D_801CE9EC;
 extern u8 D_801A3930[];
 
 extern s32 D_801CE9DC;
-
-s32 func_801A3230(EffectEntity *entity);
 
 typedef struct {
     /** 0x00 */ s16 **unk0;
@@ -239,5 +235,48 @@ typedef struct {
     /** 0x48 */ SVECTOR *unk48;
     /** 0x4C */ u8 pad4C[0x14];
 } func_8019BA58_arg2;
+
+s32 func_801A29B0(EffectEntity *entity);
+
+void func_8019FF28(EffectEntity *arg0);
+
+s32 func_8019E248(EffectEntity *entity);
+
+void func_8019DDF8(void);
+
+s32 func_8019CDF0(EffectEntity *entity);
+
+s32 func_8019CFD4(EffectEntity *entity);
+
+void func_8019C868(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2,
+                   s16 arg3, s16 arg4, s16 arg5);
+
+s32 func_8019D16C(EffectEntity *entity);
+
+s32 func_8019D6C4(EffectEntity *entity);
+
+s32 func_8019D820(EffectEntity *entity);
+
+s32 func_8019D98C(EffectEntity *entity);
+
+s32 func_8019DAF8(EffectEntity *entity);
+
+s32 func_8019F794(EffectEntity *entity);
+
+s32 func_801A0828(EffectEntity *entity);
+
+s32 func_801A0BC8(EffectEntity *entity);
+
+s32 func_801A1494(EffectEntity *entity);
+
+s32 func_801A1710(EffectEntity *entity);
+
+s32 func_801A1C48(EffectEntity *entity);
+
+s32 func_801A1D74(EffectEntity *entity);
+
+s32 func_801A1ED8(EffectEntity *entity);
+
+s32 func_801A2088(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_099_B8C4_H */
