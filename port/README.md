@@ -54,7 +54,9 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   `python3 port/tools/gen_relocs.py build/port/host/gen/linkinfo.json build/port/psxrel.bin
   build/port/relocs.txt`. It holds no game bytes but is derived from them, so it is made on
   the player's machine and never committed or shared. `port/config/trampolines.txt` lists
-  extra addresses that need a trampoline, when it asks for one.
+  extra addresses that need a trampoline, when it asks for one. `port/config/pointers.txt` says of each word
+  whose value alone makes it look like a pointer whether it is one. CI runs it with `--strict`, which fails
+  on such a word the file doesn't have.
 - The host build also links the program you can run, `build/port/host/ff8`: the game's code,
   the runtime in `port/runtime/` and the C library. Every function still listed in `program.txt`
   is a stub (`port/tools/gen_stubs.py`) that stops the program and names the function the game
