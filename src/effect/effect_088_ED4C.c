@@ -195,7 +195,9 @@ typedef union {
         /** 0x0DC */ D_800F05F0_Entry unkDC;
         /** 0x110 */ u8 pad110[0x114 - 0x110];
         /** 0x114 */ VECTOR unk114;
-        /** 0x124 */ u8 pad124[0x13E - 0x124];
+        /** 0x124 */ u8 pad124[0x134 - 0x124];
+        /** 0x134 */ s16 unk134;
+        /** 0x136 */ u8 pad136[0x13E - 0x136];
         /** 0x13E */ s16 unk13E;
     } parts;
 } func_801B231C_arg0;
@@ -1863,7 +1865,12 @@ void func_801B4AC8(func_801B231C_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B4B14);
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B4B90);
+void func_801B4B90(func_801B231C_arg0 *arg0) {
+    func_801B2410(&arg0->entity);
+    if (--arg0->parts.unk134 <= 0) {
+        arg0->entity.pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B4BE4);
 
