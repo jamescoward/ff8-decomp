@@ -973,6 +973,13 @@ frame's list still needs the old ones. The PS1's drive needs longer than that fr
 came too early. Now a read that an effect starts takes at least as many frames as on the PS1 (`too_soon` in `port/runtime/load.c`). Played in
 Azahar as a person plays, with reads in the background, it didn't show even before that. A console, whose timing is its own, wasn't tried.
 
+**And a stray spike in the lightning.** In one build of the host a long blue line crossed the picture for one frame (171), and the one before
+it had none. Lightning is a chain of strips, and each needs the direction of the one before. When the chain's first point is behind the
+camera, or in the same place as the second, the original never sets the first direction and uses what is on the stack. In the port that is
+something else in each build. Now the last chain's direction stays (`port/config/patches.txt`), which is most likely what the PS1 has too: the
+frames that differed between builds are closer to the PS1's or as close, but for three that are off by three pixels more at most. The same code
+is in effects 128, 129, 138, 275, 276, 279 and 317, which have the same patch.
+
 ## R39. `func_801B0E04` of effect 18, Elvoret's death
 
 Found on 27 December 2026. The effect calls it at its start, and it is the last of its functions that the port needs C for. It is the
