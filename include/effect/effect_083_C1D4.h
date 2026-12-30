@@ -13,6 +13,16 @@ extern u8 D_801AFD2C[];
 
 extern func_800B2A84_List D_801DC134;
 
+extern EffectRenderPart D_801DC164;
+
+extern SVECTOR D_801DC194[];
+
+extern u8 *D_801E0014;
+
+extern func_800BB368_out D_801E0024[];
+
+extern u8 D_801E04A4[];
+
 extern s16 D_801D8154;
 
 extern s16 D_801D8156;
@@ -38,5 +48,7 @@ extern u8 *D_801DB050;
 extern u8 *D_801DB058;
 
 s32 func_801AF47C(EffectEntity *entity);
+
+extern u8 D_801AF7CC[];
 
 #endif /* EFFECT_EFFECT_083_C1D4_H */
