@@ -812,7 +812,7 @@ What the port adds to the game can be switched off, on a second page of the game
 arrows, and L1 and R1 at the end of the help line show that it's there. In its first line, Original switches everything off, and
 Enhanced switches on what we suggest. Neither is lit when the switches below say something else. There is a switch each for
 autosaves, the map of a room and of the world, a room's exits on it, sorted spells in the junction menu, the report on the SeeD exam, junction sets,
-smooth battles and soft sides. With Original the lower screen shows only the game's own menus and windows.
+smooth battles, wide battles and soft sides. With Original the lower screen shows only the game's own menus and windows.
 
 Touch itself, and which screen something is on, have no switch. What is only there so that the owner can choose between two ways
 is in the start menu.
@@ -881,6 +881,33 @@ What each function of the game that this hooks into does, from its code, to be c
 | `func_800BC060` (battle) | Draws a fighter's shadow |
 | `func_800C675C` (battle) | Ends a picture: waits until the last one is shown, and has the GPU draw the new list |
 | `func_800D0608` (battle) | At each vblank: shows the next picture when the one before has been there for long enough |
+
+### Widescreen battles
+
+A battle fills the upper screen: 400 by 240 pixels, one for one, with the PS1's picture of 320 by 216 in the middle. Nothing is stretched. What shows around it is
+the scene itself, which the game always drew past its edges. It is an extra with a switch, `wide`, which Enhanced leaves off until the owner has decided, and
+`wide=1` or `0` in a fixture decides it there. It needs the windows on the lower screen, as smoother battles do. Buttons and touch don't change.
+
+- **The PS1's picture stays as it is** for everything that copies the screen. PSY-Z draws each of the battle's two pictures as the middle of a larger one
+  (`Psyz_WideSetFrame`), and brings the middle to the video memory when something reads it there. On the 3DS everything is still drawn once.
+- **What the game leaves out** because it is wholly outside of its picture is now left out further out. The effects have more than a thousand such places in a handful
+  of forms, which `portify.py` changes (`PORT_PAST`), and the battle's models one (`port_smooth.h`).
+- **What ends at the old edge only because the picture did** goes on past it (`port/runtime/wide.c`, a primitive at a time): washes and flashes in one colour or shaded,
+  and copies of the screen, also when they are zoomed or waved. A scene that an effect draws elsewhere in the video memory first gets the same treatment.
+  The middle of the picture never changes by this.
+- **Some effects need more**, each in a table or a function with its number in `wide.c`: a sky, clouds or a wind that end a little past the old edges are stretched
+  from there on, flames are faded out, a frame around the picture is carried on, and a place that an effect copies the screen to keeps the sides too.
+- **An effect that still has a seam** is in the table `narrow` in `wide.c`, with the reason. While it plays, the battle is as without this, with the soft sides.
+- **Smoother battles** have their pictures between just as wide.
+
+`wide_check.py` plays battle effects in widescreen on the host, scores their pictures for lines along the old edges, and puts the worst of each in one image for a person to look
+at. It also counts where the middle isn't what the PS1's picture has in the same run, which has to be nowhere. The log says when a fighter stands where only
+the wide picture shows them:
+
+```
+python3 port/tools/wide_check.py --disc DISC.cue --effects 1-345
+python3 port/tools/wide_check.py --disc DISC.cue port/scenarios/battle_touch.txt
+```
 
 ### Soft sides
 
@@ -1495,6 +1522,8 @@ code from Mednafen). When you copy or adapt a file from another project:
   worker, follows ff9-3ds `port/game/model_view.c` (commit `c7566b9`), GPL-3.0-or-later.
 - `port/spu/`: from ff9-3ds `port/psx/spu_*.c`, `port/psx/spu_*.h` and `port/include/psx_spu*.h`
   (commit `c38de6b`), GPL-3.0-or-later. Each file says what was changed.
+- `port/runtime/wide.c`: new, but how it tells and carries on washes and copies of the screen, and the idea of a larger picture beside the PS1's, follow ff9-3ds
+  `port/psx/wide.c`, `port/game/wide_grid.c` and `docs/widescreen.md` (commit `c7566b9`), GPL-3.0-or-later. PSY-Z's side of it was written without that code.
 - `port/tools/azahar.py`: written new, but the way it runs Azahar (a display of its own, a portable
   user directory, stopping only its own process) follows ff9-3ds `tools/azahar.sh` (commit
   `c38de6b`), CC0.

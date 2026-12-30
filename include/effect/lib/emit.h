@@ -203,7 +203,8 @@ typedef struct {
     /* 0x28 */ u8 pad028[0x2C - 0x28];
     /* 0x2C */ s32 otz;
     /* 0x30 */ u32 gteFlag;
-    /* 0x34 */ u8 pad034[0x58 - 0x34];
+    /* 0x34 */ s32 unk034;
+    /* 0x38 */ u8 pad038[0x58 - 0x38];
 } EffectPrimBuild; /* 0x58 */
 
 /**

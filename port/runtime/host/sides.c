@@ -122,6 +122,10 @@ void plat_screens_vsync(void) {
         return;
     }
     rgb = port_smooth_shows() ? plat_between_picture(&w, &h) : NULL;
+    if (!rgb && (rgb = Psyz_WideAllocCaptured(-1)) != NULL) {
+        w = PSYZ_WIDE_W;
+        h = PSYZ_WIDE_H;
+    }
     if (!rgb) {
         rgb = Psyz_VideoAllocCapturedFrame(&w, &h);
     }

@@ -341,6 +341,7 @@ void psx_cd_sector_read(uint32_t lba) {
 }
 
 static int effect_runs; /* a battle effect does, from its start to its end */
+static int effect_number;
 
 static void landed(const PsxOverlay *o) {
     const int field = port_strcmp(o->path, "bin/field/field.ovl") == 0;
@@ -581,6 +582,10 @@ void port_effect_missing(const char *name) {
     }
 }
 
+int port_effect_number(void) {
+    return effect_runs ? effect_number : 0;
+}
+
 /* A summon's effect runs at 0x80190000, and the battle starts it another way. So a fixture's effect takes the place
  * of a summon's when it is one, and of any other action's when it isn't. For command 250 the battle calls
  * 0x801B0000, so only an effect that runs there, 162 to 165, can take the place of its own. */
@@ -600,6 +605,7 @@ int port_effect_load(int effect, int entity, int command, int ability) {
         effect = port_scenario.effect;
     }
     snprintf(name, sizeof name, "mag%03d", effect);
+    effect_number = effect;
     port_log("effect: number %d loads at vblank %u, entity %d, command %d, ability %d%s\n", effect,
              port_script_vblank(), entity, command, ability, psx_overlay_by_name(name) ? "" : ", not in the port");
     return effect;

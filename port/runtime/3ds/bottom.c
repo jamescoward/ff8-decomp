@@ -227,6 +227,9 @@ int plat_layer_begin(int layer, const void *from, const void *to) {
     if (!log_pixels) {
         return -1;
     }
+    if (layer == PORT_LAYER_BETWEEN && port_wide_between()) {
+        return Psyz_3dsBeginLayerWide(layer, PORT_BETWEEN_W, PORT_BETWEEN_H);
+    }
     return layer == PORT_LAYER_BETWEEN ? Psyz_3dsBeginLayerOnce(layer) : Psyz_3dsBeginLayer(layer, from, to);
 }
 
