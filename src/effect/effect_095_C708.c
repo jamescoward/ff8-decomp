@@ -977,7 +977,19 @@ static s32 func_8019E250(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019E300);
+void func_8019E300(EffectEntity *entity) {
+    func_801A745C_arg0 *task = (func_801A745C_arg0 *)entity;
+
+    func_8019CD6C(task->unk74, task->unk94, task->unk78);
+    task->unk1C.vy = -0x400;
+    task->unk1C.vz = 0xCC0;
+    task->unk50.vz = 0x600;
+    task->unk50.vy = 0x600;
+    task->unk50.vx = 0x600;
+    task->unk1C.vx = 0;
+    task->unk88 = -0x80;
+    task->unk29++;
+}
 
 void func_8019E36C(EffectEntity *entity) {
     if (entity->unk024 >= 50) {
