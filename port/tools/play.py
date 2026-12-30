@@ -89,8 +89,8 @@ The lines:
     go X Y [N]          on the world map, walk there, for up to N vblanks (default 20000), and win the battles on the
                         way
     drive X Y [N]       the same in a car
-    board garden        walk up to the Garden, wherever it stands, and get in
-    board X Y           walk up to the Ragnarok or a car that stands there, and get in
+    board garden        walk up to the Garden, wherever it stands, and get in. "board ragnarok" does the same
+    board X Y           walk up to a car that stands there, and get in
     fly X Y             the same in the Ragnarok, to within 150 of the place. Cross lands it there or enters the town below, and
                         at the Lunatic Pandora the game goes on by itself
     travel X Y [WITH]   on the world map, go there on foot, or WITH car or garden, by a way that the map's triangles allow. It
@@ -208,7 +208,7 @@ SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
 LOCK_DIGIT, LOCK_PRESSED, LOCK_CODES, LOCK_DOWN = 1033, 1036, 1038, 1041  # those of the locks in fields 902 and 903
 BATTLE_FLAGS, BATTLE_RESULT, GAME_OVER = 2, 7, 1  # in g_battleConfig (include/battle.h)
 WORLD_VEHICLE, GARDEN = 0x800C4D38, 0x30  # what the party goes in: 0x30 to 0x32 the Garden, a chocobo and the Ragnarok, 0x20 to 0x28 a car
-WORLD_SLOTS, WORLD_SLOT_SIZE, WORLD_SLOT_COUNT, GARDEN_MODEL = 0x800DBFB8, 40, 8, 0x40  # D_800DBFB8, SlotEntry, its marker
+WORLD_SLOTS, WORLD_SLOT_SIZE, WORLD_SLOT_COUNT, MODELS = 0x800DBFB8, 40, 8, {"garden": 0x40, "ragnarok": 1}  # D_800DBFB8, SlotEntry, its marker
 WORLD_PLACE = 0x800C9748  # D_800C9748, x, height and y (include/world/we_object1.h)
 GATEWAYS, GATEWAY_SIZE, GATEWAY_COUNT, UNUSED = 0x64, 0x20, 12, (0x7FFF, 0xFFFF)
 
@@ -2135,13 +2135,13 @@ def do(game, line):
     elif name == "drive":
         game.drive(n[0], n[1], n[2] if len(n) > 2 else 6000)
     elif name == "board":
-        if words[0] == "garden":
+        if words[0] in MODELS:
             for i in range(WORLD_SLOT_COUNT):
                 x, _, y, _, model = game.read(WORLD_SLOTS + i * WORLD_SLOT_SIZE, "4iB")
-                if model == GARDEN_MODEL:
+                if model == MODELS[words[0]]:
                     break
             else:
-                raise Stop("the Garden isn't on the map")
+                raise Stop("no %s on the map" % words[0])
             game.board(x, y)
         else:
             game.board(n[0], n[1])
