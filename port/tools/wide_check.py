@@ -6,8 +6,9 @@
     wide_check.py --disc DISC [--from VBLANK] ... FIXTURE...
 
 With --effects it plays --battle (default 40) for each of these battle effects, in place of the monsters' own (effect_compare.py), and
-takes a picture every --every frames of the battle (default 4 of its 15 a second) from where the effect starts to its end, but at most
---count (default 120). A FIXTURE is a battle, with buttons at random, from --from (default 200) on.
+takes a picture every --every frames of the battle (default 4 of its 15 a second) from where the effect starts to its end. One of a Guardian
+Force goes in place of the one in port/scenarios/battle_summon.txt. A FIXTURE is a battle, with buttons at random: --count (default 120)
+pictures from vblank --from (default 200) on.
 
 Each picture is scored for a line along the edges of the PS1's picture, which is the middle of the larger one: how much more neighbours
 differ there than a pixel further in or out, in the worst stretch of 24 pixels. And the middle has to be what the PS1's picture has in
@@ -18,20 +19,27 @@ Everything in --out comes from the game: keep it in build/.
 """
 import argparse
 import concurrent.futures
+import glob
 import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 
 import numpy as np
 from PIL import Image
 
+import ff8bins
 from effect_compare import MONSTERS_ONLY, PARTY, VBLANKS_A_FRAME
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LEFT, TOP, W, H = 40, 12, 320, 216
 STRETCH = 24
+
+
+def shots(folder, vblanks):
+    return [word for v in vblanks for word in ("--frame", "%d:%s" % (v, os.path.join(folder, "%d.ppm" % v)))]
 
 
 def numbers(text):
@@ -83,6 +91,7 @@ def main():
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--seconds", type=int, default=300)
     ap.add_argument("--extras", default="wide")
+    ap.add_argument("--program", default=os.path.join(ROOT, "build/port/host/ff8"))
     ap.add_argument("--out", default="build/port/wide")
     ap.add_argument("fixture", nargs="*")
     args = ap.parse_args()
@@ -90,16 +99,21 @@ def main():
     os.makedirs(out, exist_ok=True)
     if not args.fixture and not args.effects:
         ap.error("no fixture and no effect")
+    # Those of the Guardian Forces run there, and the battle starts them another way.
+    summons = {name for name, b in ff8bins.binaries().items() if b.vram == 0x80190000}
 
-    def program(fixture, log, extra):
-        command = [os.path.join(ROOT, "build/port/host/ff8"), "--disc", os.path.abspath(args.disc), "--psxrel",
+    def program(fixture, log, extra, ended=None):
+        """Runs the program until it ends, or until its log has what ended matches, and returns the log."""
+        command = [os.path.abspath(args.program), "--disc", os.path.abspath(args.disc), "--psxrel",
                    os.path.join(ROOT, "build/port/psxrel.bin"), "--software", "--no-wait", "--lower", "--extras", args.extras,
                    "--scenario", fixture] + extra
+        until = time.monotonic() + args.seconds
         with open(log, "w") as f:
-            try:
-                subprocess.run(command, cwd=os.path.dirname(log), stdout=f, stderr=subprocess.STDOUT, timeout=args.seconds)
-            except subprocess.TimeoutExpired:
-                f.write("\nout of time\n")
+            process = subprocess.Popen(command, cwd=os.path.dirname(log), stdout=f, stderr=subprocess.STDOUT)
+            while process.poll() is None:
+                time.sleep(0.2)
+                if time.monotonic() > until or (ended and ended.search(open(log, errors="replace").read())):
+                    process.kill()
         return open(log, errors="replace").read()
 
     def play(job):
@@ -107,48 +121,45 @@ def main():
         folder = os.path.join(out, name)
         shutil.rmtree(folder, ignore_errors=True)
         os.makedirs(folder)
-        extra = []
-        begin, last = args.start, args.start + VBLANKS_A_FRAME * args.every * args.count
-        if fixture is None:
-            fixture = os.path.join(folder, "fixture.txt")
-            with open(fixture, "w") as f:
-                f.write("kind=battle\nbattle=%d\n%seffect=%d\n%s" % (args.battle, PARTY, int(name), MONSTERS_ONLY))
-            log = program(fixture, os.path.join(folder, "find.log"), ["--frames", "6000"])
-            start = re.search(r"^effect: number %d loads at.*\n(?:.*\n)*?effect: it starts in frame \d+, at vblank (\d+)" % int(name),
-                              log, re.M)
-            if not start:
-                return name, None, "it never started"
-            begin = int(start.group(1)) + 1
-            end = re.search(r"effect: it ends in frame \d+, at vblank (\d+)", log[start.end():])
-            last = min(begin + VBLANKS_A_FRAME * args.every * args.count, int(end.group(1)) if end else 6000)
+        step = VBLANKS_A_FRAME * args.every
+        log_file = os.path.join(folder, "port.log")
+        if fixture:
+            vblanks = range(args.start, args.start + step * args.count, step)
+            extra = ["--pad-random", str(args.seed), "--frames", str(vblanks[-1] + 4)]
+            log = program(os.path.abspath(fixture), log_file, extra + shots(folder, vblanks))
         else:
-            extra = ["--pad-random", str(args.seed)]
-        vblanks = range(begin, last, VBLANKS_A_FRAME * args.every)
-        for v in vblanks:
-            extra += ["--frame", "%d:%d.ppm" % (v, v)]
-        log = program(os.path.abspath(fixture), os.path.join(folder, "port.log"), extra + ["--frames", str(last + 4)])
-        found = []
-        for v in vblanks:
-            path = os.path.join(folder, "%d.ppm" % v)
-            if not os.path.exists(path):
-                break
-            p = np.asarray(Image.open(path))
-            if p.shape == (240, 400, 3):
-                found.append(score(p) + (v,))
+            number, fixture = int(name), os.path.join(folder, "fixture.txt")
+            summon = "effect_%03d" % number in summons
+            text = open(os.path.join(ROOT, "port/scenarios/battle_summon.txt")).read() if summon else (
+                "kind=battle\nbattle=%d\n%s%s" % (args.battle, PARTY, MONSTERS_ONLY))
+            with open(fixture, "w") as f:
+                f.write(text + "effect=%d\n" % number)
+            vblanks = range(400, 400 + step * 1000, step)
+            starts = r"effect: number %d loads at.*?effect: it starts in frame \d+, at vblank (\d+)" % number
+            log = program(fixture, log_file, shots(folder, vblanks),
+                          re.compile(starts + r".*?effect: it (ends in frame|calls)", re.S))
+            begun = re.search(starts, log, re.S)
+            if not begun:
+                return name, None, "it never started"
+            vblanks = [v for v in vblanks if v > int(begun.group(1))]
+        found, middle = [], []
+        for v, differ in re.findall(r"vblank (\d+) \(400x240, (\d+) pixels of the middle differ", log):
+            path = os.path.join(folder, "%s.ppm" % v)
+            if int(v) in vblanks and os.path.exists(path) and os.path.getsize(path) == 400 * 240 * 3 + 15:
+                found.append(score(np.asarray(Image.open(path))) + (int(v),))
+                middle.append(int(differ))
         if not found:
             return name, None, "no wide pictures (%s)" % folder
+        count = len(found)
         found.sort(reverse=True)
         rows = [marked(np.asarray(Image.open(os.path.join(folder, "%d.ppm" % v)))) for _, _, v in found[:args.worst]]
         Image.fromarray(np.concatenate(rows, axis=1)).save(os.path.join(out, name + ".png"))
-        middle = [int(n) for n in re.findall(r"400x240, (\d+) pixels of the middle differ", log)]
-        text = "%5.1f %-6s of %3d pictures, %s; the middle differs in %d, by %d pixels at most%s" % (
-            found[0][0], found[0][1], len(found), " ".join("%.0f@%d" % (s, v) for s, _, v in found[1:args.worst]),
-            sum(n > 0 for n in middle), max(middle, default=0), "; it stopped" if "fatal" in log or "out of time" in log else "")
-        for v in vblanks:
-            path = os.path.join(folder, "%d.ppm" % v)
-            if os.path.exists(path):
-                os.remove(path)
-        return name, found[0][0], text
+        for path in glob.glob(os.path.join(folder, "*.ppm")):
+            os.remove(path)
+        cut = re.search(r"effect: it calls (\S+)", log)
+        return name, found[0][0], "%5.1f %-6s of %3d pictures, %s; the middle differs in %d, by %d pixels at most%s" % (
+            found[0][0], found[0][1], count, " ".join("%.0f@%d" % (s, v) for s, _, v in found[:args.worst]),
+            sum(n > 0 for n in middle), max(middle), "; it stops at %s" % cut.group(1) if cut else "")
 
     jobs = [("%03d" % e, None) for e in numbers(args.effects)]
     jobs += [(os.path.splitext(os.path.basename(f))[0], f) for f in args.fixture]
