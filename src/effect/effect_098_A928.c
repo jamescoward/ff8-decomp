@@ -6,6 +6,7 @@
 #include "effect/effect_098_A928.h"
 #include "effect.h"
 #include "effect/lib/step.h"
+#include "effect/lib/func_801A199C.h"
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
 #include "effect/lib/rot.h"
@@ -30,6 +31,9 @@
 #include "battle.h"
 
 extern u8 D_801A0A48[];
+
+void func_8019C064(EffectEntity *entity);
+static s32 func_8019C144(EffectEntity *entity);
 
 s32 func_8019E134(D_801CA1F8_unk0 *arg0, s16 *arg1);
 
@@ -94,6 +98,16 @@ static void func_8019EBC8(EffectEntity *entity);
 
 void func_8019EB78(EffectEntity *entity);
 
+// EffectPoseModel cannot hold these because effect_121 reads from 0x08 on as its variable-length
+// mesh offset list and effect_116 embeds the model before fields at fixed offsets. unk08 and unk14
+// are byte offsets from the start of the model.
+typedef struct {
+    /** 0x00 */ u8 pad00[0x08];
+    /** 0x08 */ s32 unk08;
+    /** 0x0C */ u8 pad0C[0x14 - 0x0C];
+    /** 0x14 */ s32 unk14;
+} func_8019C144_unk74;
+
 /**
  * The 0x864-byte task that func_8019B8CC spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
  * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
@@ -101,7 +115,11 @@ void func_8019EB78(EffectEntity *entity);
  */
 typedef struct {
     /** 0x00 */ u8 pad00[0x74];
-    /** 0x74 */ EffectPoseModel *unk74;
+    /** 0x74 */ union {
+        EffectPoseModel *model;
+        func_8019C144_unk74 *offsets;
+        s32 *words;
+    } unk74;
     /** 0x78 */ s32 unk78;
     /** 0x7C */ u8 pad7C[0x80 - 0x7C];
     /** 0x80 */ s16 unk80;
@@ -691,7 +709,7 @@ void func_8019B8CC(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseMo
     func_8019B8CC_task *task;
 
     task = effectSpawnTask(&D_801D11DC, arg1, sizeof(func_8019B8CC_task), arg0);
-    task->unk74 = arg2;
+    task->unk74.model = arg2;
     task->unk78 = arg3;
     task->unk80 = arg4;
     task->unk82 = arg5;
@@ -897,10 +915,26 @@ void func_8019C0F4(EffectEntity *entity) {
     }
 }
 
-void func_8019C13C(void) {
+void func_8019C13C(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019C144);
+static s32 func_8019C144(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_8019C064, func_8019C0F4, func_8019C13C };
+    func_8019B8CC_task *task = (func_8019B8CC_task *)entity;
+
+    handlers[entity->pc](entity);
+    func_801A199C(task->unk74.words + task->unk74.offsets->unk08 / 4, 0xC);
+    func_801A199C(task->unk74.words + task->unk74.offsets->unk14 / 4, 0xC);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019C244);
 
