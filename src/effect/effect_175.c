@@ -14,11 +14,14 @@ typedef struct {
     /** 0x0E */ s16 unkE;
 } D_801D2B44_Node;
 
+extern MATRIX D_801D2AF4;
 extern EffectAnimSet *D_801D2B18;
 extern func_800B2A84_List D_801D2B44;
 extern func_800B2A84_List D_801D3964;
 extern u8 *D_801D3974;
 extern u8 *D_801D3978;
+
+static MATRIX *func_801A4B8C(SVECTOR *arg0, s16 arg1, s32 arg2);
 
 INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A0000);
 
@@ -88,7 +91,24 @@ INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A4814);
 
 INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A498C);
 
-INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A4B8C);
+static MATRIX *func_801A4B8C(SVECTOR *arg0, s16 arg1, s32 arg2) {
+    DVECTOR sxy;
+
+    D_801D2AF4.m[2][2] = arg1;
+    D_801D2AF4.m[1][1] = arg1;
+    D_801D2AF4.m[0][0] = arg1;
+    SetRotMatrix(&D_800F02C8);
+    SetTransMatrix(&D_800F02C8);
+    gte_ldv0(arg0);
+    gte_rtps();
+    gte_stsxy(&sxy);
+    D_801D2AF4.t[0] = sxy.vx - 160;
+    D_801D2AF4.t[1] = sxy.vy - 108;
+    D_801D2AF4.t[2] = D_800FA500 + arg2;
+    SetRotMatrix(&D_801D2AF4);
+    SetTransMatrix(&D_801D2AF4);
+    return &D_801D2AF4;
+}
 
 INCLUDE_ASM("asm/ovl/effect_175/nonmatchings/effect_175", func_801A4C50);
 
