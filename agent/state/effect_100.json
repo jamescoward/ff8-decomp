@@ -7,5 +7,59 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_100/nonmatchings/effect_100_CADC/func_8019E5D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_800C49A8 with the pointer in D_801CE270->unkC and the address of D_801CE26C->unk16A, then sets D_801CE26C->unk164 to zero."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_100/nonmatchings/effect_100_CADC/func_8019E820": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads the current 16-bit index from the global record at offset 0x168, stores the command's pointer value at the indexed slot of the table at offset 0x00 and the pointer plus offset field at the indexed slot of the table at offset 0x80, then increments the index."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_100/nonmatchings/effect_100_CADC/func_8019EF34": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls effectTextInit, clamps the count at D_801CE26C->unk168 to 16, then for each entry draws the two stored pointers as hex and moves to a new line."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
  }
 }

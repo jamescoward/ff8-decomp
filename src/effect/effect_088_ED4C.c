@@ -31,6 +31,25 @@
 #include "psxsdk/libc.h"
 #include "effect/lib/step.h"
 
+s32 func_801B1C38(D_801E05F0_unk0 *arg0, s16 *arg1);
+
+void func_801B0F6C(void);
+
+static s32 func_801B1B40(D_801E05F0_unk0 *arg0, s16 *arg1);
+
+typedef struct {
+    /** 0x00 */ s16 **unk0;
+    /** 0x04 */ s16 **unk4;
+    /** 0x08 */ s16 **unk8;
+    /** 0x0C */ s16 **unkC;
+} func_801B1CC8_arg0;
+
+void func_801B1AA4(D_801E05F0_unk0 *arg0, s16 *arg1);
+
+#define FUNC_801B1B40_END 0x7FFF
+
+#define FUNC_801B1AA4_VALUE_7FFE 0x7FFE
+
 s32 func_801B2410(EffectEntity *entity);
 
 s32 func_801B24AC(EffectEntity *entity);
@@ -806,9 +825,31 @@ void func_801B0214(void) {
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B021C);
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B02CC);
+static void func_801B02CC(s32 arg0) {
+    if (arg0 == 0) {
+        if (D_801E89F4 == 1) {
+            D_801E89F4 = 0;
+            D_801E89F8 = 0;
+            func_800C5338(0);
+        }
+    } else if (D_801E89F4 == 0) {
+        D_801E89F4 = 1;
+        D_801E89F8 = 1;
+        func_800C5338(1);
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B0338);
+void func_801B0338(s32 arg0) {
+    if (arg0 == 0) {
+        if (D_801E89F4 == 1) {
+            D_801E89F4 = 0;
+            D_801E89F8 = 0;
+        }
+    } else if (D_801E89F4 == 0) {
+        D_801E89F4 = 1;
+        D_801E89F8 = 1;
+    }
+}
 
 void func_801B0380(void) {
     func_800BB084(D_801E8B84->unkC);
@@ -820,7 +861,10 @@ void func_801B03B4(void) {
     D_801E8B80->unk164 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B03DC);
+void func_801B03DC(void) {
+    func_800C49A8(D_801E8B84->unkC, &D_801E8B80->unk16A);
+    D_801E8B80->unk164 = 0;
+}
 
 void func_801B0424(void) {
     D_801E8B80->unk100 += D_801E8B84->unk8;
@@ -860,11 +904,25 @@ void func_801B04C8(void) {
     D_801E8B80->unk164 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B04D8);
+s32 func_801B04D8(void) {
+    if (D_801E8B80->unk166 != 0) {
+        return 0;
+    }
+    if (D_801E8B84->unk0 != 0) {
+        return 0;
+    }
+    D_801E8B80->unk166 = 1;
+    D_801E8B84++;
+    return 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B052C);
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B0618);
+static void func_801B0618(void) {
+    D_801E8B80->unk0[D_801E8B80->unk168] = D_801E8B84->unkC;
+    D_801E8B80->unk80[D_801E8B80->unk168] = D_801E8B84->unkC + D_801E8B84->unk8;
+    D_801E8B80->unk168++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B066C);
 
@@ -936,7 +994,22 @@ static s32 func_801B0C8C(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B0D2C);
+void func_801B0D2C(void) {
+    s32 count;
+    s32 i;
+
+    func_801A0804();
+    count = D_801E8B80->unk168;
+    if (count > 16) {
+        count = 16;
+    }
+    for (i = 0; i < count; i++) {
+        // The two pointer arrays are passed as 32-bit values.
+        func_801A0954((u32)D_801E8B80->unk0[i]);
+        func_801A0954((u32)D_801E8B80->unk80[i]);
+        func_801A0A00();
+    }
+}
 
 static void func_801B0DDC(SVECTOR *arg0) {
     MATRIX unused;
@@ -967,22 +1040,107 @@ INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B0F6C);
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B119C);
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B16B8);
+void func_801B16B8(void) {
+    effectZeroWords(D_801E05F0, sizeof(D_801E05F0_Struct));
+}
 
 void func_801B16E0(void) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B16E8);
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B1AA4);
+void func_801B1AA4(D_801E05F0_unk0 *arg0, s16 *arg1) {
+    s16 *data = *arg0->unk0;
+    s16 value = *data++;
+    arg0->unk8 = value;
+    switch (value) {
+    case 0:
+        break;
+    case 1:
+        if (*data == FUNC_801B1AA4_VALUE_7FFE) {
+            arg0->unkA = *arg1;
+        } else {
+            arg0->unkA = *data;
+        }
+        data++;
+        arg0->unkC = *data++;
+        break;
+    case 2:
+        arg0->unk10 = *data++;
+        break;
+    }
+    arg0->unk4 = data;
+}
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B1B40);
+static s32 func_801B1B40(D_801E05F0_unk0 *arg0, s16 *arg1) {
+    s16 value;
+    s16 base;
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B1C38);
+    switch (arg0->unk8) {
+    case 0:
+        value = *arg0->unk4;
+        if (value == FUNC_801B1B40_END) {
+            return 1;
+        }
+        arg0->unkE = value;
+        *arg1 = value;
+        arg0->unk4++;
+        break;
+    case 1:
+        value = *arg0->unk4;
+        if (value == FUNC_801B1B40_END) {
+            return 1;
+        }
+        arg0->unk4++;
+        base = arg0->unkA;
+        value = base + (arg0->unkC - base) * value / 4096;
+        arg0->unkE = value;
+        *arg1 = value;
+        break;
+    case 2:
+        if (D_801E05F0->unkE6 >= arg0->unk10) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B1CC8);
+s32 func_801B1C38(D_801E05F0_unk0 *arg0, s16 *arg1) {
+    if (arg0->unk0[0] == NULL) {
+        return 1;
+    }
+    if (func_801B1B40(arg0, arg1) != 1) {
+        return 0;
+    }
+    arg0->unk0++;
+    if (arg0->unk0[0] != NULL) {
+        func_801B1AA4(arg0, arg1);
+        return 0;
+    }
+    return 1;
+}
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B1D68);
+void func_801B1CC8(func_801B1CC8_arg0 *arg0) {
+    D_801E05F0->unkE6 = 0;
+    D_801E05F0->unk0[0].unk0 = arg0->unk0;
+    D_801E05F0->unk0[1].unk0 = arg0->unk4;
+    D_801E05F0->unk0[2].unk0 = arg0->unk8;
+    D_801E05F0->unk0[3].unk0 = arg0->unkC;
+    func_801B1AA4(&D_801E05F0->unk0[0], &D_801E05F0->unk5E);
+    func_801B1AA4(&D_801E05F0->unk0[1], &D_801E05F0->unkDE);
+    func_801B1AA4(&D_801E05F0->unk0[2], &D_801E05F0->unkD8);
+    func_801B1AA4(&D_801E05F0->unk0[3], &D_801E05F0->unkDA);
+}
+
+void func_801B1D68(void) {
+    func_801B1C38(&D_801E05F0->unk0[0], &D_801E05F0->unk5E);
+    func_801B1C38(&D_801E05F0->unk0[1], &D_801E05F0->unkDE);
+    func_801B1C38(&D_801E05F0->unk0[2], &D_801E05F0->unkD8);
+    func_801B1C38(&D_801E05F0->unk0[3], &D_801E05F0->unkDA);
+    D_801E05F0->unkE6++;
+    func_801B0F6C();
+}
 
 static void func_801B1DF0(EffectEntity *entity) {
     EffectDrawScript *script = (EffectDrawScript *)entity;
@@ -1740,7 +1898,11 @@ static void func_801B5230(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B5274);
+void func_801B5274(EffectEntity *entity) {
+    if (D_801E8B80->unk166 == 0) {
+        entity->pc++;
+    }
+}
 
 void func_801B52A8(EffectEntity *entity) {
     if (func_801A028C(2) != 0) {
@@ -1754,7 +1916,12 @@ INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B5340);
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B539C);
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B53F0);
+void func_801B53F0(EffectEntity *entity) {
+    if (D_801B614C->unk46 >= 35) {
+        D_801B614C->unk48 = 1;
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B542C);
 
