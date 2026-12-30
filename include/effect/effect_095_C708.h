@@ -11,11 +11,13 @@ void func_801A6E9C(EffectEntity *entity);
 void func_801A8050(EffectEntity *entity);
 
 typedef struct {
-    /** 0x000 */ u8 pad0[0x100];
+    /** 0x000 */ u8 *unk0[32];
+    /** 0x080 */ u8 *unk80[32];
     /** 0x100 */ s32 unk100;
     /** 0x104 */ u8 pad104[0x164 - 0x104];
     /** 0x164 */ s16 unk164;
-    /** 0x166 */ u8 pad166[0x16A - 0x166];
+    /** 0x166 */ s16 unk166;
+    /** 0x168 */ s16 unk168;
     /** 0x16A */ u8 unk16A;
 } D_801C38AC_Struct;
 
@@ -87,11 +89,11 @@ typedef struct {
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
     /** 0x10 */ s16 unk10;
-    /** 0x12 */ u8 pad12[0x14 - 0x12];
-} D_801C3288_Struct_Unk0;
+    /** 0x12 */ u8 pad12[2];
+} D_801C3288_unk0;
 
 typedef struct {
-    /** 0x00 */ D_801C3288_Struct_Unk0 unk0[4];
+    /** 0x00 */ D_801C3288_unk0 unk0[4];
     /** 0x50 */ u8 pad50[0x5E - 0x50];
     /** 0x5E */ s16 unk5E;
     /** 0x60 */ u8 pad60[0xD8 - 0x60];
@@ -101,6 +103,7 @@ typedef struct {
     /** 0xDE */ s16 unkDE;
     /** 0xE0 */ u8 padE0[0xE6 - 0xE0];
     /** 0xE6 */ s16 unkE6;
+    /** 0xE8 */ u8 padE8[0xEC - 0xE8];
 } D_801C3288_Struct;
 
 extern D_801C3288_Struct *D_801C3288;

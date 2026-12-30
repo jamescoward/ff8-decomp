@@ -41,4 +41,31 @@ extern u8 *D_801E4920;
 
 s32 func_801B4A6C(EffectEntity *entity);
 
+typedef struct {
+    /** 0x00 */ s16 **unk0;
+    /** 0x04 */ s16 *unk4;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ u8 pad12[2];
+} D_801DE1CC_unk0;
+
+typedef struct {
+    /** 0x00 */ D_801DE1CC_unk0 unk0[4];
+    /** 0x50 */ u8 pad50[0x5E - 0x50];
+    /** 0x5E */ s16 unk5E;
+    /** 0x60 */ u8 pad60[0xD8 - 0x60];
+    /** 0xD8 */ s16 unkD8;
+    /** 0xDA */ s16 unkDA;
+    /** 0xDC */ u8 padDC[0xDE - 0xDC];
+    /** 0xDE */ s16 unkDE;
+    /** 0xE0 */ u8 padE0[0xE6 - 0xE0];
+    /** 0xE6 */ s16 unkE6;
+    /** 0xE8 */ u8 padE8[0xEC - 0xE8];
+} D_801DE1CC_Struct;
+
+extern D_801DE1CC_Struct *D_801DE1CC;
+
 #endif /* EFFECT_EFFECT_084_F7AC_H */
