@@ -29,6 +29,24 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_062/nonmatchings/effect_062_18EC/func_801A1F44": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "A script opcode handler for an effect entity. Once the entity's counter unk024 is at least 15, it clears the x component of the entity's position, sets the halfword at 0x50 to 0x80, and advances the script program counter by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_062/nonmatchings/effect_062_18EC/func_801A2230": {
   "attempts": 1,
   "best_diff": 0,
@@ -45,6 +63,42 @@
    "This script handler checks the entity's frame counter at 0x24 and, once it reaches 84, stores 0x1000 into the halfword at 0x4C and advances the opcode counter at 0x29. It is invoked from the handler table in func_801A23B0."
   ],
   "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_062/nonmatchings/effect_062_18EC/func_801A2468": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The function reads the signed halfword frame counter at offset 0x24 of the argument entity; when it is at least 18, it writes 0x7F to the halfword at offset 0x4C and increments the byte at offset 0x29, then returns."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_062/nonmatchings/effect_062_18EC/func_801A2494": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/effect.h, make `EffectEntity`'s 0x4C field a union of `BattleSpriteAnim *` and `s16`, and update the files that use `unk04C` as a pointer. Review said: The logic is fine, but the five casts aren't justified yet. 1. `func_801A2494` casts `entity` to `func_801A2230_arg0 *` on every access, and never uses it as an `EffectEntity`. This means the parameter has the wrong type. CONTRIBUTING.md says to fix the prototype rather than cast. 2. The comment only rules out a local view pointer. It doesn't cover the simpler fix, which is to declare the parameter as `func_801A2230_arg0 *entity`. That needs no pointer copy, so it should compile the same. Change the definition and its existing prototype together, then drop the casts and the comment. 3. If a function table or caller requires `EffectEntity *` and the new type adds a warning, check whether `unk04C` (with the signedness and width used here) and `pc` can be fields or a union member of `EffectEntity`, so that `entity->unk04C` works directly. If that needs a shared header outside this overlay, say so in the note. 4. Keep the casts only if both options fail. In that case the comment must say why the parameter can't have the view's type, not just why a local doesn't match. VERDICT: reject"
+  ],
+  "status": "stuck",
   "updated": "2026-12-30"
  }
 }
