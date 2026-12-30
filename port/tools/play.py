@@ -22,6 +22,8 @@ The lines:
     touch back|l|r|rules|menu|log|remove|info
                         tap that button below it. The report on the SeeD exam is "report"
     hand [X Y]          fail unless the menu's hand points there, as func_801F0954 is told. Alone, print the place
+    dragon              Laguna's fight with the dragon in his film (field 948): block when it strikes and hit it otherwise, and try
+                        again until he wins
     talk N [FIELD|NAME] tap Cross up to N times, but stop when the field or the mode changes, or only once that
                         field or mode is there
     scene N             tap Cross up to N times, until the player can move, a battle starts, or the field or the
@@ -104,6 +106,9 @@ The lines:
     equip ROW GF...     in the main menu, with the hand on Junction, give the member in that row, counted from 0, those of these
                         Guardian Forces, by number and in order, that nobody has, the magic for attack, and the commands
                         GF, Draw and Item. Fails when it doesn't come to that
+    strong              make everyone's own HP, strength, magic and defence high, without touching the story, the junctions or the
+                        items, so that a route can look at the scenes behind the fights. Not on the emulator, and
+                        no route that is kept has it
     buy ROW N [ROW N]   in a shop, with the hand on Buy, take N of what is in that row, counted from 0, and leave. Fails when
                         the party doesn't have that much more afterwards
     sell ITEM N [ITEM N]  in a shop, with the hand on Buy, sell N of that item, by number, and put the hand back
@@ -168,7 +173,7 @@ CODE_BUTTONS = [0x20, 0x40, 0x80, 0x10, 0x30, 0x50]  # for 1 to 6
 MODES = {"field": 1, "world": 2, "battle": 3, "results": 5, "menu": 6, "script-menu": 10, "cards": 8}
 
 # include/field.h and include/field/field_data.h
-ACTOR_SIZE, ACTOR_POS, ACTOR_TRIANGLE = 0x264, 0x190, 0x1FA
+ACTOR_SIZE, ACTOR_POS, ACTOR_TRIANGLE, ACTOR_ANIMATION = 0x264, 0x190, 0x1FA, 0x24E
 LINE_SIZE, LINE_POINTS = 0x1A0, 0x188
 CONTEXT_PARTY = CONTEXT_PLAYER = 0x12
 CONTEXT_HEADING = 0x1A8  # unk1A8, how far the camera turns the pad's directions, 256 for a whole turn
@@ -177,6 +182,7 @@ DIALOG_SIZE, DIALOG_FOCUS, NO_CHOICE = 0x3C, 8 * 0x3C + 0xC, 0xFF  # g_dialogs (
 CONTEXT_CONTROL_OFF = 0x15  # unk015. userControlOff can stay set when the player is free again
 DUEL, DUEL_LOST = 152, 95
 DUEL_BLOCKED = 340  # the scripts' variable with the blows that Squall has blocked in it
+DRAGON, DRAGON_STRIKES = 2, 2  # the actor in field 948, and its animation
 TITLE_FIELD = 75  # the intro and Game Over
 PARTY, PARTY_LOCK, BATTLE_PARTY = 0xAF4, 0xD22, 0xD38  # in g_gameState (include/gamestate.h)
 GAME_STATE_SIZE = 0x13A0  # of g_gameState
@@ -184,6 +190,7 @@ BATTLE_CHAR_SIZE = 0x1D0  # g_battleChars (include/battle.h)
 ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
 CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
 MAGIC, COMMANDS, JUNCTIONED_GFS = 0x10, 0x50, 0x58  # in a character
+STAT_BONUSES, STRONG, STRONG_HP = 0x0A, (100, 120, 100, 120, 20), 4000  # there, Str, Vit, Mag, Spr and Spd, for "strong"
 EQUIP = (21, 22, 23)  # GF, Draw and Item, as commands of a character
 POTION, HI_POTION, PHOENIX_DOWN, G_RETURNER = 1, 3, 7, 39
 ITEM_PAGE = 11  # rows of the menu's list of items
@@ -606,6 +613,9 @@ class Game:
     def read(self, addr, fmt):
         self.order("read %x %d" % (addr, struct.calcsize("<" + fmt)))
         return struct.unpack("<" + fmt, bytes.fromhex(self.answer()))
+
+    def write(self, addr, data):
+        self.order("write %x %s" % (addr, data.hex()))
 
     def value(self, name, fmt):
         return self.read(self.at[name], fmt)[0]
@@ -1112,6 +1122,13 @@ class Game:
         now = self.read(characters + who * CHARACTER_SIZE + COMMANDS, "3B")
         if now != EQUIP:
             raise Stop("the commands of member %d are %s" % (who, now))
+
+    def strong(self):
+        characters = self.at["g_gameState"] + CHARACTERS
+        for at in range(characters, characters + 8 * CHARACTER_SIZE, CHARACTER_SIZE):
+            if self.read(at + CHARACTER_EXISTS, "H")[0] & 1:
+                self.write(at, struct.pack("<2H", STRONG_HP, STRONG_HP))  # now, and what was added to the most
+                self.write(at + STAT_BONUSES, bytes(STRONG))
 
     def buy(self, orders):
         def press(button, times=1, wait=40):
@@ -1772,6 +1789,22 @@ def do(game, line):
     elif name == "hold":
         game.hold(buttons(words[0]), n[0])
         game.hold(0, 2)
+    elif name == "dragon":
+        beast = game.value("g_fieldActors", "I") + DRAGON * ACTOR_SIZE + ACTOR_ANIMATION
+        for _ in range(4000):
+            if game.field() != field:
+                break
+            if game.question():
+                game.ask(0, 20)
+            elif game.read(beast, "B")[0] == DRAGON_STRIKES:
+                game.hold(BUTTONS["square"], 4)
+            else:
+                for button in ("triangle", "cross"):  # Cross for what he says when he has won
+                    game.hold(BUTTONS[button], 2)
+                    game.hold(0, 2)
+        else:
+            raise Stop("the dragon always wins")
+        game.hold(0, 1)
     elif name == "mash":
         for _ in range(n[0]):
             game.hold(buttons(words[0]), 1)
@@ -2016,6 +2049,8 @@ def do(game, line):
         game.heal()
     elif name == "equip":
         game.equip(n[0], n[1:])
+    elif name == "strong":
+        game.strong()
     elif name == "buy":
         game.buy(n)
     elif name == "sell":
