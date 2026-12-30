@@ -323,7 +323,7 @@ static int copy(const PsyzWideDraw *draw, const Quad *q, int semi, int plain, un
 
 /* The flames that Phoenix (effect 140) rises from are a grid of quads that ends some 20 pixels past the old picture's right edge at first. While the
  * picture before showed that end, they fade out from the last corners inside of the old picture. */
-enum { PHOENIX = 140, FLAMES_PAGE = 0xB8 };
+enum { PHOENIX = 140, FLAMES_PAGE = 0xB8, SHAKES = 40 /* pixels, as the camera does */ };
 
 static struct {
     unsigned int picture;
@@ -350,7 +350,7 @@ static int fades_out(const u_long *words, unsigned int code, unsigned int tpage,
         p[i * 3 + 1] = words[1 + i * step];
         p[i * 3 + 2] = words[2 + i * step];
     }
-    if (!past || flames.last_right >= RIGHT) {
+    if (!past || flames.last_right >= RIGHT + SHAKES) {
         return 0;
     }
     p[0] |= (u_long)(code | SHADED) << 24;
