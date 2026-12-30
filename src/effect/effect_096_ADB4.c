@@ -292,7 +292,7 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ func_8019DC10_arg0_unk0 *unk0;
-    /** 0x04 */ u16 *unk4;
+    /** 0x04 */ s16 *unk4;
     /** 0x08 */ s16 unk8;
     /** 0x0A */ s16 unkA;
     /** 0x0C */ s16 unkC;
@@ -311,10 +311,14 @@ typedef struct {
     /** 0xDC */ u8 padDC[0xDE - 0xDC];
     /** 0xDE */ u16 unkDE;
     /** 0xE0 */ u8 padE0[0xE6 - 0xE0];
-    /** 0xE6 */ u16 unkE6;
+    /** 0xE6 */ s16 unkE6;
 } D_801CA1EC_Struct;
 
 extern D_801CA1EC_Struct *D_801CA1EC;
+
+#define FUNC_8019DB18_END 0x7FFF
+
+static s32 func_8019DB18(func_8019DC10_arg0 *arg0, u16 *arg1);
 
 s32 func_8019DC10(func_8019DC10_arg0 *arg0, u16 *arg1);
 
@@ -967,7 +971,39 @@ INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019D6C0);
 
 INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019DA7C);
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019DB18);
+static s32 func_8019DB18(func_8019DC10_arg0 *arg0, u16 *arg1) {
+    s16 value;
+    s16 base;
+
+    switch (arg0->unk8) {
+    case 0:
+        value = *arg0->unk4;
+        if (value == FUNC_8019DB18_END) {
+            return 1;
+        }
+        arg0->unkE = value;
+        *arg1 = value;
+        arg0->unk4++;
+        break;
+    case 1:
+        value = *arg0->unk4;
+        if (value == FUNC_8019DB18_END) {
+            return 1;
+        }
+        arg0->unk4++;
+        base = arg0->unkA;
+        value = base + (arg0->unkC - base) * value / 4096;
+        arg0->unkE = value;
+        *arg1 = value;
+        break;
+    case 2:
+        if (D_801CA1EC->unkE6 >= arg0->unk10) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019DC10);
 
