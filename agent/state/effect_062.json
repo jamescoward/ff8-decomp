@@ -28,5 +28,23 @@
   ],
   "status": "matched",
   "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_062/nonmatchings/effect_062_18EC/func_801A2230": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "This script handler checks the entity's frame counter at 0x24 and, once it reaches 84, stores 0x1000 into the halfword at 0x4C and advances the opcode counter at 0x29. It is invoked from the handler table in func_801A23B0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
  }
 }
