@@ -1063,7 +1063,7 @@ on the same network, and the PC's port 5008 (`--port`) reachable from the consol
    `agent.txt` with the PC's address, such as `192.168.1.24` (or `192.168.1.24:PORT`).
 2. On the PC: `python3 port/tools/hwrun.py --scenario port/scenarios/field.txt --frame 300`.
 3. Start the program from the Homebrew Launcher. It connects, takes the run, and sends back `game.log` and
-   the frames, which land in `build/port/hw/`.
+   the frames, which land in a new folder for each run, `build/port/hw/001` and so on (`--out` for another).
 
 Under Luma3DS the program then starts itself again and waits for the next `hwrun.py`, so the console needs
 no more touching. `--update` sends a new build first (with `--build`, makes it too), `--quit` ends it, and
@@ -1089,14 +1089,15 @@ the console is still there after 10 seconds:
 
 | `--restart` | Call | Why in this order |
 |---|---|---|
+| `ptm` | `PTM:RebootAsync` | The one that is known to come back by itself, on a New 2DS XL (below). It goes round NS |
 | `apt` | `APT:HardwareResetAsync` | What the Homebrew Launcher and Luma3DS's own menu restart with. It names no title |
 | `ns` | `NS:RebootSystem` | The same without APT, for when that doesn't answer |
-| `ptm` | `PTM:RebootAsync` | Goes round NS, so what the last start left for Luma3DS may still be there, and it may then not start homebrew |
 
 A line `restart=ns` below the address in `agent.txt` chooses the first one too.
 
-Tried in Azahar only, with both ends on one machine. Starting itself again and the restart need the console: "Runs that go
-on after a crash", below, is the test for them. The emulator's `azahar.py` stops at the last frame, before the agent
+On the owner's New 2DS XL (30 December 2026) a run, starting itself again and a hang went as they should. After a crash with `--restart ptm` the
+console restarted, came back to ff8 and sent the crashed run's log by itself. After the two crashes before, without `--restart ptm`, ff8 had to be started by
+hand. That crash was the third in a row, so ff8 then ended in the Homebrew Launcher, as it is meant to. "Runs that go on after a crash", below, is the test. The emulator's `azahar.py` stops at the last frame, before the agent
 has sent anything: leave `agent.txt` out of its data folder.
 
 ### Runs that go on after a crash
@@ -1135,8 +1136,8 @@ With `agent.txt` there, ff8 waits for the Mac and doesn't show its start menu. D
 3. Start ff8 from the Homebrew Launcher. It says "agent: waiting for" and the Mac's address, then plays by itself for
    under a minute.
 
-Good: Terminal says `ran 310 vblanks`, the picture is in `mac/build/port/hw/300.png`, and the console starts ff8 again by
-itself and waits. Leave it there. If the console keeps waiting and the Mac says nothing, the address is wrong or
+Good: Terminal says `ran 310 vblanks`, the picture is `300.png` in the folder that it names, `mac/build/port/hw/001`, and the console starts
+ff8 again by itself and waits. Each run gets a folder of its own, so nothing is lost. Leave it there. If the console keeps waiting and the Mac says nothing, the address is wrong or
 the Mac's firewall is in the way (System Settings, Network, Firewall).
 
 **3. A hang**
@@ -1170,7 +1171,7 @@ If it doesn't get that far, note what the screens show, and what is there after 
 - *It never restarts:* hold the power button, switch it on, and send `3ds/ff8/ff8.log` and `3ds/ff8/agent`. The end of the
   log says what each way of restarting answered.
 - *It restarts into the HOME Menu:* start ff8 by hand, so that the log gets to the Mac. Then try the other two ways:
-  the same command with `--restart ns` at its end, then with `--restart ptm`. Say which of the three came back.
+  the same command with `--restart apt` at its end, then with `--restart ns`. Say which of the three came back.
 - *It comes back to ff8, which says it is waiting for Wi-Fi:* say how long that lasts.
 - *A screen of Luma3DS's with registers on it:* take a photo.
 
@@ -1183,8 +1184,8 @@ That is five runs, with a hang as the second and a crash as the fourth. Good: th
 
 **6. Giving up**
 
-Run the command of part 4 three times. After the third, Terminal says that the console gave up, and it stays in the
-Homebrew Launcher.
+Run the command of part 4 three times. Each time Terminal says how many hangs and crashes in a row that makes. After the third the
+console stops on purpose and stays in the Homebrew Launcher. That is meant to be so, and not a failure of its own.
 
 **Putting everything back**
 
