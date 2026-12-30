@@ -1,0 +1,9 @@
+# Sleep: the hall of Balamb Garden, with its music. Shut the lid for a night. When it opens, the lower screen says how it went.
+kind=field
+field=165
+x=-2765
+y=-5421
+triangle=212
+facing=192
+seed=1
+sleep=360
