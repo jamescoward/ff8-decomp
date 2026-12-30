@@ -1473,7 +1473,10 @@ void func_801B2BD8(BattleEffectSlot *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B2CEC);
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B2E30);
+void func_801B2E30(EffectEntity *arg0) {
+    func_801B16B8();
+    arg0->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B2E68);
 
