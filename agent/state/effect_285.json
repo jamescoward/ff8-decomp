@@ -7,5 +7,23 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_285/nonmatchings/effect_285_3B08/func_801A4264": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It configures the GTE transform for the vector at offset 0xC of a task, allocates a 0xB4-byte sprite primitive linked into the ordering table with animation D_801A4D24, advances the task's frame counter, and returns 2 once that counter reaches 7."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
  }
 }
