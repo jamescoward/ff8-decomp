@@ -489,10 +489,14 @@ the dimmed room: the stats with the spell on each and how many there are of it, 
 what each element and status gets from them. While the hand points at a spell or a Guardian Force, what it would change is
 beside the stat of now, yellow with an arrow up or red with one down, as the game colours it. So is a spell that comes or goes, also one that
 is taken from another stat. The percentages show what they would become, as in the game's own windows for them. A stat that no Guardian Force has opened is grey.
+An ability such as HP+20% shows what it would change in the same way, and so does one that is taken off or changed for another. The original shows
+nothing there.
 
 - The numbers are the game's. It keeps two sets for its own arrows, `g_junctionPreview` for now and `g_battleChars` for what
   `previewJunctionChange` has just tried, and `port/include/port_junction.h` only reads those. It draws them with the game's windows, letters and
   icons, in the third layer (below), and only again when one has changed.
+- For an ability, `port/include/port_junction_ability.h` puts it in its slot, has the game work out the numbers, and puts everything back as it was
+  before the game goes on. It is one of the extras, so a scripted run has it only with an `extras` line.
 - The slots for the stats, elements and statuses are tapped, and so are the names above them and the icons beside the stats, which bring the
   others in. A tap on the list beside them goes straight to that spell or ability. Tapping the spell that a stat has already takes it off, as
   A does.
@@ -503,7 +507,7 @@ is taken from another stat. The percentages show what they would become, as in t
 - With the buttons it plays as in the original, and the game's memory is the same with and without the numbers above.
 
 `junction N SEED` in a route changes N things at random by touch, and fails unless every number is what the upper screen said before, and in the end
-what the game has for the next battle.
+what the game has for the next battle. While it points at an ability, no byte of the characters may change.
 
 **Junction sets.** A set is what a member has junctioned: the Guardian Forces, the spell on each stat with how many there were of it, the
 commands and the abilities. There is room for eight, which any member can take later. Sets, beside Back at the top of the junction menu, or Y, which is
@@ -627,8 +631,9 @@ letters: for each of the five marks the points, what the player did, and what it
 penalty where there are any, and the rank. The game's own page has only the points and the rank, and it leaves the penalty out.
 [docs/seed-exam.md](../docs/seed-exam.md) has all the rules, from the rooms' scripts.
 
-- It comes half a second after the game's result and not before, stays while that is read and through the scene after it, and goes when the player walks again,
-  or with Back. The buttons are the game's meanwhile.
+- It comes half a second after the game's result and not before, stays while that is read and through the scene after it, and goes when that scene ends and
+  the room changes, or with Back. The buttons are the game's meanwhile.
+- In the scenes before the result, in which nobody can walk, the map of the last room stays on the lower screen until the report comes.
 - Later it is in the main menu: Report, beside Back, or Y, which is Square and does nothing there in the original. Back, a tap, or any of A, B, X
   and Y closes it. The button isn't there before the result.
 - Later rooms use the exam's variables for something else, from Timber on. So the port keeps the marks of the last eight exams
@@ -799,8 +804,8 @@ What each function of the game that this hooks into does, from its code, to be c
 
 ### The Extras page
 
-What the port adds to the game can be switched off, on a second page of the game's own Config menu. L and R turn to it, or the two
-arrows beside Back, and L1 and R1 at the end of the help line show that it's there. In its first line, Original switches everything off, and
+What the port adds to the game can be switched off, on a second page of the game's own Config menu. Extras, beside Back, goes there and back again. So do L and R and the two
+arrows, and L1 and R1 at the end of the help line show that it's there. In its first line, Original switches everything off, and
 Enhanced switches on what we suggest. Neither is lit when the switches below say something else. There is a switch each for
 autosaves, the map of a room and of the world, a room's exits on it, sorted spells in the junction menu, the report on the SeeD exam, junction sets
 and smooth battles. With Original the lower screen shows only the game's own menus and windows.
@@ -905,6 +910,13 @@ Two rooms within a minute of play share a place, so that going to and fro doesn'
 the oldest one, and renames the new one to its name. When the console goes off in between, the others are whole, and `new.sav` is loaded
 too when it is. Each has a checksum, and a damaged one is passed over. When one can't be written, the game goes on, and the
 lower screen says "Autosave failed" for ten seconds, once in a session. The log says why.
+
+While one is written, "Saving..." is beside Menu for a second, below the map. It isn't there over a menu, a battle or the log.
+
+**The title's hand** starts on Continue or on Autosave, whichever has the newer save. A save on a memory card has no date, only the play time, which doesn't
+tell which of two games was played last, and the console's clock can be wrong. So whenever the game saves on a card, the port writes the number of the newest
+autosave into `autosave/card.txt`. An autosave with a higher number is newer than the card. Without that file the port can't know: the hand is on Continue, as in the original,
+and from then on it does know. When there is no save on a card, it is on Autosave. A card file that somebody copies to the SD card isn't noticed.
 
 After Game Over the title comes at once, without the intro, and its hand is on Autosave.
 
@@ -1188,23 +1200,31 @@ come up? Then press HOME and close the program, start it again, and choose Autos
 battle: the title comes with its hand on Autosave. Switch the console off once while you walk into a room, too: at least the
 autosave before that has to load. If the card is full, "Autosave failed" shows beside Menu for ten seconds.
 
+**New: "Saving...".** Whenever a room is saved, that stands beside Menu for a second. Is it long enough to notice, and small enough not to disturb?
+
+**New: the title's hand.** Walk through a door, close the program, and start it again: the hand is on Autosave. Now save at a save point, close it and start it again without
+going through another door: the hand is on Continue.
+
 **New: a question.** NEW GAME asks whether to play the original or the enhanced game. Is it clear what the two mean?
 
-**New: the Extras page.** In the menu, open Config and press R, or touch the arrow beside Back. Original switches off all that the port
+**New: the Extras page.** In the menu, open Config and touch Extras beside Back, or press R. Original switches off all that the port
 adds, and Enhanced switches it on again. Is it clear that the page is there, and what each switch does? The choice has to be
 the same after the next start.
 
 **New: smoother battles.** Tests 10 and 11 are the same fight against the robot of Dollet, with 30 and with 15 pictures a second. It is the heaviest fight,
-so play it for a minute or two in each, with a Guardian Force and a few spells. Test 12 is the battle of test 9 with 30. In the game itself it is off: open Config, press R, and
+so play it for a minute or two in each, with a Guardian Force and a few spells. Test 12 is the battle of test 9 with 30. In the game itself it is off: open Config, touch Extras, and
 switch on Smooth battles, the last line. Is the camera smoother, and the fighters? Does the fight ever get slower than with 15? Look at camera cuts, dust, shadows,
 the hand at a target and fast weapons for anything that jumps, doubles or tears. Spells and numbers still change 15 times a second.
+
+**New: what an ability does.** In test 7, open Junction, choose Squall, then Ability, and one of the two lower places. Hold the stylus on HP+20%, Str+20% and the like: the upper
+screen shows what each would change, with arrows and colours as for a spell. Do it with one that he has on already, too: it shows what he would lose.
 
 **New: junction sets.** In test 7, open Junction and choose Squall. Touch Sets, or press Y, and keep his junctions in the first place. Go to another member with a swipe, touch
 Sets again and choose that set. Is it clear what would change, for them and for Squall? Say Yes, and look whether it is what the page said. Is there anything you missed before you said Yes?
 
 **New: the report on the SeeD exam.** Load the save from just before the exam's result, beside the lift on the second floor of the Garden, and walk to
 the other end of the hallway: the scenes there lead to the result, about a minute later. The lower screen then shows what was marked and what it did to the rank. Is it
-clear, and large enough to read? Does it stay long enough? Later it is in the main menu, behind Report or Y. Does the red stand out enough?
+clear, and large enough to read? The map should stay on the lower screen until it comes, and the report should go by itself when that scene ends. Later it is in the main menu, behind Report or Y. Does the red stand out enough?
 
 Touch Log to see the log, and Close to leave it. At its foot are the pictures shown in the last second, and how long the
 console was busy for each. Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is

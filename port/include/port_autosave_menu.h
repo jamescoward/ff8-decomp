@@ -27,7 +27,7 @@ static s32 port_autosave_title(void) {
     if (port_scenario_waiting()) {
         return 0;
     }
-    row = port_autosaves && (port_autosave_left || port_autosave_after_defeat()) ? PORT_AUTOSAVE_ROW : 1;
+    row = port_autosaves && (port_autosave_left || port_autosave_after_defeat() || (port_extras_there() && port_autosave_newer())) ? PORT_AUTOSAVE_ROW : 1;
     port_autosave_left = 0;
     port_autosave_show(0);
     port_autosave_title_came();

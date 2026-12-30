@@ -87,6 +87,7 @@ src/field/fe_object1.c | while (UpdateCdRead() != CD_READ_IDLE);\n\n    g_curFie
 # A scenario fixture changes where a new game goes, once the title menu has set one up
 # (port/include/port_scenario_main.h, docs/port-plan.md task C7). The title menu's hand starts on
 # Continue, and on NEW GAME when the runtime is pressing Cross to get to a fixture.
+src/menu/menusav/menusav.c |         playSoundEffect(0x13);\n        g_chocoboWorldChanged = 0;\n |         playSoundEffect(0x13);\n        port_autosave_card_saved();\n        g_chocoboWorldChanged = 0;\n | 1
 src/menu/menusav/menusav.c | ctx->titleCursor = one; | ctx->titleCursor = port_title_begin(); | 1
 src/main.c | static CdFileDesc g_fileTableDesc[] = {{IMG_TOC_SECTOR, IMG_TOC_SIZE}};\n | static CdFileDesc g_fileTableDesc[] = {{IMG_TOC_SECTOR, IMG_TOC_SIZE}};\n#include "port_scenario_main.h"\n | 1
 src/main.c | IntroMain(INTRO_SCREEN_INSERT_DISC);\n            ReloadDiscTables();\n        }\n | IntroMain(INTRO_SCREEN_INSERT_DISC);\n            ReloadDiscTables();\n        }\n        port_scenario_apply();\n | 1
@@ -328,11 +329,11 @@ src/menu/menujnc2/menujnc2.c |             ctx->itemPtr = getAbilityNamePtr(ctx-
 # A tap anywhere closes the window with what a Guardian Force has learned.
 src/menu/menujnc2/menujnc2.c |             ctx->unk64 += 0xAA;\n |             ctx->unk64 += 0xAA;\n            inputNew += port_junction_tapped(inputNew);\n | 1
 # The upper screen beside the junction menu: what is shown there, when it is drawn, and when the game has worked its numbers out.
-src/menu/menujnc2/menujnc2.c | #include "render.h"\n\n | #include "render.h"\n#include "port_junction_sets.h"\n\n | 1
+src/menu/menujnc2/menujnc2.c | #include "render.h"\n\n | #include "render.h"\n#include "port_junction_sets.h"\n#include "port_junction_ability.h"\n\n | 1
 # Sets of junctions to keep, in the place of the menu while their list is open (port/include/port_junction_sets.h).
 src/menu/menujnc2/menujnc2.c |     statePtr = &ctx->state;\n    state = ctx->state;\n\ndispatch:\n |     if (port_sets_update(ctx, inputRepeat, inputNew)) {\n        return;\n    }\n    statePtr = &ctx->state;\n    state = ctx->state;\n\ndispatch:\n | 1
 src/menu/menujnc2/menujnc2.c |     showGf = 0;\n    dl = renderStatDeltaBarExt(ctx, |     if (port_sets.state != PORT_SETS_CLOSED) {\n        cursorY = port_sets_draw(ctx, renderCtx, cursorY);\n        func_801F1B10();\n        storeGpuPacket(dl);\n        return cursorY;\n    }\n    showGf = 0;\n    dl = renderStatDeltaBarExt(ctx, | 1
-src/menu/menujnc2/menujnc2.c |     setMenuBrightness(ctx->unk3A);\n |     setMenuBrightness(ctx->unk3A);\n    port_junction_draw(ctx);\n | 1
+src/menu/menujnc2/menujnc2.c |     setMenuBrightness(ctx->unk3A);\n |     setMenuBrightness(ctx->unk3A);\n    port_junction_try_ability(ctx);\n    port_junction_draw(ctx);\n | 1
 src/menu/menujnc2/menujnc2.c |     CopyBytes((u8 *)&g_battleChars, (u8 *)&g_junctionPreview, sizeof(BattleCharData));\n |     CopyBytes((u8 *)&g_battleChars, (u8 *)&g_junctionPreview, sizeof(BattleCharData));\n    port_junction_worked_out(charIdx);\n | 1
 src/menu/menujnc2/menujnc2.c |     syncCharacterHp(charIdx);\n    func_801F5190(charIdx);\n |     syncCharacterHp(charIdx);\n    func_801F5190(charIdx);\n    port_junction_worked_out(charIdx);\n | 1
 src/menu/menujnc2/menujnc2.c | if (inputRepeat & PADL1) { | if (inputRepeat & port_touch_members(PADL1)) { | 1
