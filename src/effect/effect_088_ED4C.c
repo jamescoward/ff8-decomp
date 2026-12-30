@@ -251,6 +251,8 @@ extern func_801B16E8_arg0 D_801E6BEC;
 
 extern func_801B16E8_arg0 D_801E6A3C;
 
+extern func_801B16E8_arg0 D_801E6C34;
+
 extern func_801B16E8_arg0 D_801E6C7C;
 
 extern func_801B16E8_arg0 D_801E6CC4;
@@ -1925,7 +1927,16 @@ void func_801B3044(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B30A0);
+void func_801B30A0(EffectEntity *entity) {
+    SVECTOR sp10;
+
+    func_801B119C();
+    if (func_801A0374(4) != 0) {
+        func_801A2074(&sp10);
+        func_801B16E8(&D_801E6C34, &sp10, 0);
+        entity->pc++;
+    }
+}
 
 void func_801B3104(EffectEntity *entity) {
     SVECTOR sp10;
