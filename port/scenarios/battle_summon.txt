@@ -1,0 +1,12 @@
+# Whoever is ready first calls their Guardian Force: Down twice to GF, and Cross for the command, the force and the target. The
+# summon starts in frame 440 in the port and on the PS1. With effect= another summon shows in its place (effect_compare.py --film).
+kind=battle
+battle=48
+buffer=1
+kit=1
+party1=3
+party2=5
+reads=17,24,33,38
+seed=1
+pad=170:16384,173:0,180:16384,183:0,190:64,193:0,200:64,203:0,210:64,213:0,240:16384,243:0,250:16384,253:0,260:64,263:0
+pad=270:64,273:0,280:64,283:0,310:16384,313:0,320:16384,323:0,330:64,333:0,340:64,343:0,350:64,353:0

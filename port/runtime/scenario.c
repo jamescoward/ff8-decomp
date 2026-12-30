@@ -450,12 +450,15 @@ void port_field_room(int room) {
     }
 }
 
+unsigned int port_frames; /* of the game, with a fixture or without */
+
 unsigned int port_scenario_frames(void) {
     return game_frames;
 }
 
 void port_scenario_frame(void) {
     FILE *f;
+    port_frames++;
     if (!started) {
         return;
     }

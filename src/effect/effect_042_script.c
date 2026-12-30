@@ -7,6 +7,14 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_042_script.h"
 #include "effect/lib/particle.h"
+#include "effect/lib/list.h"
+#include "effect/lib/trail.h"
+#include "effect/lib/strands.h"
+#include "effect/lib/tables.h"
+#include "effect/lib/draw.h"
+#include "effect/lib/particlestep.h"
+#include "battle/bc_object9.h"
+#include "effect/lib/drawscript.h"
 
 extern SVECTOR D_801DC118;
 
@@ -22,15 +30,113 @@ void func_801A8E7C(EffectDrawScript *script);
 
 void func_801A94D0(EffectEntity *entity);
 
-static void func_801A9488(EffectEntity *entity);
-
 void func_801A942C(EffectEntity *entity);
 
 s32 func_801A9124(EffectEntity *entity);
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_script", func_801A8E7C);
+void func_801A8E7C(EffectDrawScript *script) {
+    EffectModel *model = script->model;
+    EffectPoseTables *tables = script->tables;
+    s32 slot = script->slot;
+    EffectDrawList *list = &script->list;
+    SVECTOR from;
+    SVECTOR to;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_script", func_801A9124);
+    list->held = script->unk29A;
+    list->unk024 = script->unk29C;
+    list->sources = tables->sources;
+    list->unk228 = tables->unk044;
+    list->targets = tables->targets;
+    list->frames = tables->frames;
+    g_effectDrawList = list;
+    if (tables->ready == 0) {
+        effectPoseTablesRelocate(tables);
+        tables->ready = 1;
+    }
+    g_effectDrawList->slot = slot;
+    g_effectDrawList->strandLen = model->unk05A;
+    for (i = 0; i < g_effectDrawList->strandLen; i++) {
+        g_effectDrawList->parts[i] =
+            script->animSet->anims[script->anim].parts[i].half[0].unk0;
+    }
+    g_effectDrawList->span = script->unk29E;
+    effectTrailAim();
+    if (g_effectDrawList->unk024 == 4) {
+        effectTrailPush(script);
+    }
+    effectStrandsAim(script);
+    if (g_effectDrawList->unk024 == 1) {
+        /* Handed the script the others take, though this one reads nothing. */
+        ((void (*)())effectStrandsSeed)(script);
+    }
+    if (g_effectDrawList->unk024 == 3) {
+        effectStrandsPush(script);
+    }
+    from = D_800EF2D0[g_effectDrawList->slot].pos;
+    to = D_800EF2D0[g_effectDrawList->parts[0]].pos;
+    from.vx -= to.vx;
+    from.vy -= to.vy;
+    from.vz -= to.vz;
+    g_effectDrawList->spread =
+        SquareRoot0(from.vx * from.vx + from.vy * from.vy + from.vz * from.vz);
+}
+
+s32 func_801A9124(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+    s32 done = 0;
+    BattleEffectSlot *fromSlot;
+    MATRIX unused1; // the original's stack frame has room for this and unused2
+    SVECTOR from;
+    BattleEffectSlot *toSlot;
+    SVECTOR to;
+    SVECTOR unused2;
+
+    g_effectDrawList = &script->list;
+    fromSlot = &D_800EF2D0[g_effectDrawList->slot];
+    if (g_effectDrawList->unk024 != 2) {
+        func_800B3960(fromSlot, 24, 0, &from);
+    }
+    from.vz += 256;
+    g_effectDrawList->strands[3][0].vx = from.vx << 16;
+    g_effectDrawList->strands[3][0].vy = from.vy << 16;
+    g_effectDrawList->strands[3][0].vz = from.vz << 16;
+    toSlot = &D_800EF2D0[g_effectDrawList->slot];
+    if (g_effectDrawList->unk024 != 2) {
+        func_800B3960(toSlot, 21, 0, &to);
+    }
+    to.vz += 256;
+    g_effectDrawList->strands[4][0].vx = to.vx << 16;
+    g_effectDrawList->strands[4][0].vy = to.vy << 16;
+    g_effectDrawList->strands[4][0].vz = to.vz << 16;
+    g_effectDrawList->strands[2][0].vx = (g_effectDrawList->strands[4][0].vx + g_effectDrawList->strands[3][0].vx) / 2;
+    g_effectDrawList->strands[2][0].vy = (g_effectDrawList->strands[4][0].vy + g_effectDrawList->strands[3][0].vy) / 2;
+    g_effectDrawList->strands[2][0].vz = (g_effectDrawList->strands[4][0].vz + g_effectDrawList->strands[3][0].vz) / 2;
+    switch (g_effectDrawList->phase) {
+    case 0:
+        g_effectDrawList->phase++;
+        break;
+    case 1:
+        effectEmittersOnCue();
+        effectListRun();
+        effectDrawParticles();
+        effectParticleLateStep();
+        g_effectDrawList->age++;
+        if (g_effectDrawList->age >= g_effectDrawList->span) {
+            // Both counts are tested as one word.
+            if (*(s32 *)&g_effectDrawList->count == 0) {
+                g_effectDrawList->phase++;
+            }
+        }
+        break;
+    case 2:
+        done = 1;
+        break;
+    }
+    g_effectParticleTotal += g_effectDrawList->count;
+    g_effectLiveTotal += g_effectDrawList->live;
+    return done;
+}
 
 void func_801A9398(s16 slot) {
     BattleEffectSlot *entry = &D_800EF2D0[slot];
