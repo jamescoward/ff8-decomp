@@ -6,6 +6,7 @@
 #include "effect/lib/func_801A0370.h"
 #include "effect/lib/rot.h"
 #include "effect/effect_009_6944.h"
+#include "effect/effect_009_1D7C.h"
 #include "effect/lib/func_801A745C.h"
 #include "effect/lib/func_801A29E8.h"
 
@@ -135,6 +136,6 @@ void func_801A6AD8(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
     prim->unk1C.w = prim->unk1C.h = 256;
     prim->unk24.x = prim->unk24.y = 0;
     prim->unk24.w = prim->unk24.h = 256;
-    D_800FA5F0 = func_801A50B0(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+    D_800FA5F0 = (s32)func_801A50B0(prim, D_800FA5E8->ot, 2, (EffectTri *)D_800FA5F0);
     func_800B36B8(sizeof(func_801A4EC0_arg0));
 }

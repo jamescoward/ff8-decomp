@@ -1,5 +1,6 @@
 #include "common.h"
 #include "effect/effect_060_D420.h"
+#include "effect/effect_060.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
 #include "effect/lib/bankclear.h"

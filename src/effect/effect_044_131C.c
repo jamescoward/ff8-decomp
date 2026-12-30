@@ -10,6 +10,7 @@
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
+#include "battle/bc_object16.h"
 #include "effect/effect_044.h"
 #include "effect/effect_044_05E8.h"
 #include "effect/effect_044_131C.h"
