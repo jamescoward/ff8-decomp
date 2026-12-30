@@ -305,8 +305,30 @@ through 300
 exit 420
 wait 400
 through 300
+# The terminal at the wall of the mall sells from all its shops: Hi-Potions and Phoenix Downs for what is to come.
+exit 431
+wait 60
+through 300
+use 740 400
+wait 60
+tap cross
+wait 100
+tap down
+wait 40
+tap cross
+mode script-menu 300
+wait 200
+buy 0 40 1 5
+wait 100
+tap down 3
+wait 40
+tap cross
+wait 200
+exit 420
+wait 60
+through 300
 # The view goes up to the city first.
-cross 3
+walk 0 -6100
 wait 600
 through 900
 exit 422

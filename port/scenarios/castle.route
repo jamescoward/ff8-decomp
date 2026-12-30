@@ -61,10 +61,10 @@ heal
 exit 577
 wait 60
 through 300
-exit 586
+walk 0 -3800
+field 576 300
 wait 60
 through 300
-field 576
 use -330 1270
 wait 60
 ask 0
