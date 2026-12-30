@@ -79,6 +79,14 @@ typedef struct {
 
 #define FUNC_801A30DC_COUNT 128
 
+#define FUNC_801A3AB8_FLAG_2 0x2
+#define FUNC_801A3AB8_FLAG_4 0x4
+#define FUNC_801A3AB8_FLAG_8 0x8
+#define FUNC_801A3AB8_FLAG_10 0x10
+#define FUNC_801A3AB8_FLAG_20 0x20
+#define FUNC_801A3AB8_FLAG_40 0x40
+#define FUNC_801A3AB8_FLAG_80 0x80
+
 typedef struct {
     /** 0x0000 */ func_800B2A84_Node node;
     /** 0x000C */ s16 unkC;
@@ -159,6 +167,12 @@ typedef struct {
     /** 0x09 */ u8 pad9;
     /** 0x0A */ u16 unkA;
 } func_801A4FDC_Unk4;
+
+#define FUNC_801A4FDC_UNK4_UNK6_FLAG_1 0x1
+#define FUNC_801A4FDC_UNK4_UNK6_FLAG_2 0x2
+#define FUNC_801A4FDC_UNK4_UNK6_FLAG_4 0x4
+#define FUNC_801A4FDC_UNK4_UNK6_FLAG_8 0x8
+#define FUNC_801A4FDC_UNK4_UNK6_FLAG_10 0x10
 
 typedef struct {
     /** 0x00 */ s16 *unk0;
@@ -451,7 +465,97 @@ void func_801A3810(func_801A30DC_arg0 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_303/nonmatchings/effect_303_30B0", func_801A3AB8);
+void func_801A3AB8(func_801A5B68_arg0 *arg0) {
+    SVECTOR *pos;
+    func_801A30DC_ret *rec;
+    POLY_FT4 *poly;
+    s32 clip;
+    s32 i;
+
+    SetRotMatrix(&D_800F02C8);
+    SetTransMatrix(&D_800F02C8);
+    pos = func_800B3698(sizeof(SVECTOR));
+    for (rec = arg0->unk20, i = 127; i != -1; rec++, i--) {
+        poly = D_801A9260;
+        if (rec->unk0.pad == 0) {
+            continue;
+        }
+        pos->vx = rec->unk0.vx + rec->unk28[0][0];
+        pos->vy = rec->unk0.vy + rec->unk28[0][1];
+        pos->vz = rec->unk0.vz + rec->unk28[0][2];
+        gte_ldv0(pos);
+        pos->vx = rec->unk0.vx + rec->unk28[1][0];
+        pos->vy = rec->unk0.vy + rec->unk28[1][1];
+        pos->vz = rec->unk0.vz + rec->unk28[1][2];
+        gte_ldv1(pos);
+        pos->vx = rec->unk0.vx + rec->unk28[2][0];
+        pos->vy = rec->unk0.vy + rec->unk28[2][1];
+        pos->vz = rec->unk0.vz + rec->unk28[2][2];
+        gte_ldv2(pos);
+        gte_rtpt();
+        *(s32 *)&poly->u0 = rec->unk40;
+        *(s32 *)&poly->u1 = rec->unk44;
+        *(u16 *)&poly->u2 = rec->unk48.half[0];
+        gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
+        // Read unsigned, a point left of the screen or above it is past the other edge too.
+        clip = (u16)poly->x0 > 320;
+        if ((u16)poly->x1 > 320) {
+            clip |= FUNC_801A3AB8_FLAG_2;
+        }
+        if ((u16)poly->x2 > 320) {
+            clip |= FUNC_801A3AB8_FLAG_4;
+        }
+        if ((u16)poly->y0 > 216) {
+            clip |= FUNC_801A3AB8_FLAG_10;
+        }
+        if ((u16)poly->y1 > 216) {
+            clip |= FUNC_801A3AB8_FLAG_20;
+        }
+        if ((u16)poly->y2 > 216) {
+            clip |= FUNC_801A3AB8_FLAG_40;
+        }
+        if (rec->unk0.pad == 2) {
+            pos->vx = rec->unk0.vx + rec->unk28[3][0];
+            pos->vy = rec->unk0.vy + rec->unk28[3][1];
+            pos->vz = rec->unk0.vz + rec->unk28[3][2];
+            gte_ldv0(pos);
+            gte_rtps();
+            *(u16 *)&poly->u3 = rec->unk48.half[1];
+            gte_stsxy(&poly->x3);
+            gte_avsz4();
+            if ((u16)poly->x3 > 320) {
+                clip |= FUNC_801A3AB8_FLAG_8;
+            }
+            if ((u16)poly->y3 > 216) {
+                clip |= FUNC_801A3AB8_FLAG_80;
+            }
+            if ((clip & 0xF) == 0xF || (clip & 0xF0) == 0xF0) {
+                continue;
+            }
+            gte_stotz(pos);
+            if (pos->vx <= 0) {
+                continue;
+            }
+            setlen(poly, 9);
+            *(s32 *)&poly->r0 = rec->unk10;
+            D_801A9260 = (POLY_FT4 *)D_801A9260 + 1;
+        } else {
+            gte_avsz3();
+            if ((clip & 7) == 7 || (clip & 0x70) == 0x70) {
+                continue;
+            }
+            setlen(poly, 7);
+            *(s32 *)&poly->r0 = rec->unk10;
+            gte_stotz(pos);
+            if (pos->vx <= 0) {
+                continue;
+            }
+            D_801A9260 = (POLY_FT3 *)D_801A9260 + 1;
+        }
+        addPrim(&D_800FA5E8->unk0000[pos->vx >> 2], poly);
+    }
+    func_800B36B8(sizeof(SVECTOR));
+}
 
 // The match needs the goto here: the check for a collapsed shape jumps back to the part that frees the record.
 static void func_801A3E90(func_801A5B68_arg0 *arg0) {
@@ -869,7 +973,46 @@ void func_801A4FDC(EffectMesh *arg0, func_801A4FDC_arg1 *arg1, u32 *arg2, s32 ar
     }
 }
 
+#ifdef NON_MATCHING
+void func_801A518C(func_801A4FDC_arg1 *arg0) {
+    VECTOR ir;
+    s16 *src = arg0->unk8C;
+    func_801A4FDC_Unk4 *dst = arg0->unk90;
+    s32 count = *src++;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        gte_func_801A459C(src);
+        gte_rtps();
+        src += 3;
+        gte_stsxy(&arg0->unk1C[0].unk0);
+        gte_stszotz(&arg0->unk1C[0].unk4); // stores a word, which clears the flags as well
+        if (arg0->unk1C[0].unk4 <= 0) {
+            dst->unk6 = FUNC_801A4FDC_UNK4_UNK6_FLAG_10;
+        } else {
+            if (arg0->unk1C[0].unk0 < arg0->unkC) {
+                arg0->unk1C[0].unk6 |= FUNC_801A4FDC_UNK4_UNK6_FLAG_1;
+            } else if (arg0->unk1C[0].unk0 >= arg0->unk10) {
+                arg0->unk1C[0].unk6 |= FUNC_801A4FDC_UNK4_UNK6_FLAG_2;
+            }
+            if (arg0->unk1C[0].unk2 < arg0->unkE) {
+                arg0->unk1C[0].unk6 |= FUNC_801A4FDC_UNK4_UNK6_FLAG_4;
+            } else if (arg0->unk1C[0].unk2 >= arg0->unk12) {
+                arg0->unk1C[0].unk6 |= FUNC_801A4FDC_UNK4_UNK6_FLAG_8;
+            }
+            gte_stlvl(&ir);
+            arg0->unk1C[0].unk7 = ir.vx >> 3;
+            arg0->unk1C[0].unk8 = ir.vy >> 3;
+            *dst = arg0->unk1C[0];
+        }
+        dst++;
+    }
+    arg0->unk8C = src;
+    arg0->unk90 = dst;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_303/nonmatchings/effect_303_30B0", func_801A518C);
+#endif
 
 static void func_801A530C(BattleEffectSlot *arg0, RECT *arg1, s16 arg2, s32 arg3, s32 arg4, CVECTOR *arg5) {
     struct EffectAttachment *attachment;

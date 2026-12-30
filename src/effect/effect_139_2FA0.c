@@ -531,7 +531,33 @@ s32 func_801A3F94(func_801A3EE8_arg0 *arg0, BattleEffectSlot *arg1, s32 *arg2) {
     return found;
 }
 
+#ifdef NON_MATCHING
+void func_801A40F0(func_801A4980_arg0 *arg0, func_801A4980_arg0 *arg1, func_801A4980_vertex *arg2, s32 arg3) {
+    func_801A4980_vertex *from = arg0->unk8;
+    func_801A4980_vertex *to = arg1->unk8;
+    VECTOR ir;
+    s32 count;
+
+    gte_lddp(arg3);
+    // The original only sets IR1 and IR2, so IR3 goes back as it was.
+    gte_stlvl(&ir);
+    for (count = arg0->unk4; count != 0; count--) {
+        ir.vx = (u16)to->vx - (u16)from->vx;
+        ir.vy = (u16)to->vy - (u16)from->vy;
+        gte_ldlvl(&ir);
+        gte_gpf1();
+        gte_stlvl(&ir);
+        arg2->vx = ir.vx + from->vx;
+        arg2->vy = ir.vy + from->vy;
+        from++;
+        to++;
+        arg2->unk4.word = from->unk4.word; // the next vertex's word, as in the original
+        arg2++;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_139/nonmatchings/effect_139_2FA0", func_801A40F0);
+#endif
 
 s32 func_801A4180(func_801A4180_arg0 *arg0) {
     func_801A2274_arg2 req;
