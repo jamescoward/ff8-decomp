@@ -31,6 +31,9 @@ func_801A3D14 of 223. An earlier session matched func_801A5744 with it and two m
 | Load and store only IR1 and IR2 around `gpf` | 139 |
 | Store OTZ >> 2 as a halfword | 132 |
 | Load only x and z into V0 | 301 func_801A3258 |
+| Store MAC1 << 12 | 66 func_801A56E0, 148 func_801A079C |
+| Store IR2 only (`mfc2`, `nop`, `sh`) | 215 func_801A51D0, 216 func_801A845C, 70 func_801A65DC, 251 func_801A5E0C |
+| IR1 to IR3 into the translation (see 191 above) | 157 func_801A0B10 |
 
 ## Others
 
