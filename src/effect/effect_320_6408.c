@@ -36,9 +36,23 @@ extern EffectAnimSet *D_801B135C;
 
 extern u8 D_801A7358[];
 
+extern POLY_F4 *D_801B1358;
+
 s32 func_801A6E24(func_801A6E24_arg0 *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_320/nonmatchings/effect_320_6408", func_801A6408);
+void func_801A6408(s32 arg0) {
+    POLY_F4 *prim = D_801B1358;
+
+    D_801B1358 = prim + 1;
+    prim->x1 = prim->x3 = 320;
+    prim->x2 = prim->x0 = 0;
+    prim->y0 = prim->y1 = 0;
+    prim->y2 = prim->y3 = 216;
+    *(u32 *)&prim->r0 = arg0; // the match needs one store for the colour and code bytes
+    setPolyF4(prim);
+    setSemiTrans(prim, 1);
+    addPrim(&D_800FA5E8->frontOT[3], prim);
+}
 
 INCLUDE_ASM("asm/ovl/effect_320/nonmatchings/effect_320_6408", func_801A6498);
 
