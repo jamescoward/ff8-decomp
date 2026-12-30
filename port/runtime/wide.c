@@ -156,17 +156,22 @@ static int picture_at(int x, int y) {
     return y < 0 || y >= H || x < 0 || x >= 2 * W ? -1 : x / W;
 }
 
-/* PSY-Z calls this for a drawing area that is in neither of the battle's pictures. Some effects draw the whole scene there. */
-static void wide_area(int x0, int y0, int x1, int y1) {
-    if (wide_now && x1 - x0 + 1 == W && y1 - y0 + 1 >= H && (y0 >= 256 || x0 >= 2 * W) &&
-        Psyz_WideSetFrame(OTHER, x0, y0, W, H) == 0) {
-        if (!other.there || other.x != x0 || other.y != y0) {
-            port_log("wide: the scene is drawn at %d, %d\n", x0, y0);
+static void picture_elsewhere(int x, int y) {
+    if (Psyz_WideSetFrame(OTHER, x, y, W, H) == 0) {
+        if (!other.there || other.x != x || other.y != y) {
+            port_log("wide: the scene is drawn at %d, %d\n", x, y);
         }
         other.there = 1;
-        other.x = x0;
-        other.y = y0;
+        other.x = x;
+        other.y = y;
         other.used = pictures;
+    }
+}
+
+/* PSY-Z calls this for a drawing area that is in neither of the battle's pictures. Some effects draw the whole scene there. */
+static void wide_area(int x0, int y0, int x1, int y1) {
+    if (wide_now && x1 - x0 + 1 == W && y1 - y0 + 1 >= H && (y0 >= 256 || x0 >= 2 * W)) {
+        picture_elsewhere(x0, y0);
     }
 }
 
@@ -226,11 +231,14 @@ static int copy(const PsyzWideDraw *draw, const Quad *q, int semi, int plain, un
     const int from_x = page_x - (from == OTHER ? other.x : from * W), from_y = page_y - (from == OTHER ? other.y : 0);
     /* the corners by where they are: left and right, top and bottom. A wave can fold a quad over at an edge that stands still. */
     int flip_x = q->x[0] + q->x[2] > q->x[1] + q->x[3], flip_y = q->y[0] + q->y[1] > q->y[2] + q->y[3], turn;
-    PsyzWideVertex v[9 * 4];
+    PsyzWideVertex v[10 * 4];
     Spot spots[16];
-    int i, k, n = 0, left, right, top, bottom, whole = 1;
+    int i, k, n = 0, left, right, top, bottom, whole = 1, mirror = 0;
     if (from < 0) {
         return 0;
+    }
+    if (from == OTHER && other.used < pictures) {
+        other.used = pictures;
     }
     for (i = 0; i < 4; i++) {
         if (stands_still((float)q->x[i], (float)(from_x + q->u[i]), W)) {
@@ -256,6 +264,12 @@ static int copy(const PsyzWideDraw *draw, const Quad *q, int semi, int plain, un
     top = GOES_ON(5, 6, 9, 10, y, v, 0, H);
     bottom = GOES_ON(9, 10, 5, 6, y, v, 1, H);
 #undef GOES_ON
+    if (spots[6].x - spots[5].x == 1 && spots[5].x == spots[5].u && spots[9].x == spots[5].x) {
+        /* One column of the picture, which moves on its own. What is beside the old picture does as the columns inside of the edge do. */
+        const int x = (int)spots[5].x;
+        mirror = x < -LEFT ? -1 - 2 * x : x >= W + LEFT ? 2 * (W - x) - 1 : 0;
+        left = right = 0;
+    }
     for (i = 4; i < 12; i += 4) {
         spots[i] = go_on(&spots[i + 1], &spots[i + 2], LEFT, 0);
         spots[i + 3] = go_on(&spots[i + 2], &spots[i + 1], RIGHT, 0);
@@ -281,6 +295,17 @@ static int copy(const PsyzWideDraw *draw, const Quad *q, int semi, int plain, un
             v[n].g = (unsigned char)(color >> 8);
             v[n].b = (unsigned char)(color >> 16);
         }
+    }
+    for (k = 0; k < 4 && mirror; k++, n++) {
+        const int c = k ^ turn;
+        const Spot *at = &spots[1 + (c & 1) + (c & 2 ? (bottom ? 12 : 8) : (top ? 0 : 4))];
+        v[n].x = at->x + (float)mirror;
+        v[n].y = at->y;
+        v[n].u = at->u + (float)mirror;
+        v[n].v = at->v;
+        v[n].r = (unsigned char)q->color[k];
+        v[n].g = (unsigned char)(q->color[k] >> 8);
+        v[n].b = (unsigned char)(q->color[k] >> 16);
     }
     return n && Psyz_WideQuads(from, v, n / 4, (semi ? PSYZ_WIDE_BLEND | (int)(tpage >> 5 & 3) : 0) |
                                                    (!plain && draw->tpage & 0x200 ? PSYZ_WIDE_DITHER : 0)) == 0 && whole;
@@ -451,6 +476,28 @@ static int is_narrow(void) {
     return i < sizeof narrow / sizeof *narrow;
 }
 
+/* These copy the screen to another place as they start, and show it from there. */
+static const struct {
+    short effect, x, y;
+} copies[] = {
+    {203, 576, 256}, /* Cerberus: the last picture runs down like paint */
+};
+
+#define SOON 30 /* pictures: within so many the effect has made its copy */
+
+static void copy_for_effect(void) {
+    static int effect;
+    const int before = effect;
+    unsigned int i;
+    effect = port_effect_number();
+    for (i = 0; i < sizeof copies / sizeof *copies && effect != before; i++) {
+        if (copies[i].effect == effect) {
+            picture_elsewhere(copies[i].x, copies[i].y);
+            other.used += SOON;
+        }
+    }
+}
+
 int port_wide_between(void) {
     return wide_now && wide_before;
 }
@@ -510,6 +557,7 @@ void port_wide_begin(int x, int y, const void *view) {
     }
     camera = view;
     if (want) {
+        copy_for_effect();
         tell_beside();
     }
     port_wide_beside = port_wide_on && want ? -LEFT : 0;
