@@ -31,6 +31,7 @@
     Psyz_GteCommand((0x4A400012u | (sf) << 19 | (mx) << 17 | (v) << 15 | (cv) << 13 | (lm) << 10) & 0x1FFFFFF)
 #define GPF(sf) Psyz_GteCommand((0x4B90003Du | (sf) << 19) & 0x1FFFFFF)
 #define GPL(sf) Psyz_GteCommand((0x4BA0003Eu | (sf) << 19) & 0x1FFFFFF)
+#define OP(sf) Psyz_GteCommand((0x4B70000Cu | (sf) << 19) & 0x1FFFFFF)
 
 #define PACK(lo, hi) ((u32)(uint16_t)(lo) | (u32)(uint16_t)(hi) << 16)
 
@@ -212,6 +213,46 @@ MATRIX *MulMatrix2(MATRIX *m0, MATRIX *m1) {
     pad = (short)(D_R(11) >> 16);
     memcpy((char *)m1->m + sizeof(m1->m), &pad, sizeof(pad));
     return m1;
+}
+
+/* n's rows are m's first two made orthonormal: the second row, normalised, stays the second, their cross
+ * product is the third, and the cross product of the second and that the first. m's third row isn't read.
+ * The asm normalises with VectorNormalSS's own routine. */
+MATRIX *MatrixNormal(MATRIX *m, MATRIX *n) {
+    SVECTOR rows[3];
+    u32 kept[3];
+    int i;
+    for (i = 0; i < 3; i++) {
+        kept[i] = Psyz_GteCtrlRead(i * 2);
+        C_W(i * 2, (u32)(int32_t)m->m[0][i]);
+    }
+    for (i = 0; i < 3; i++) {
+        D_W(9 + i, (u32)(int32_t)m->m[1][i]);
+    }
+    OP(1);
+    rows[2].vx = (short)D_R(25);
+    rows[2].vy = (short)D_R(26);
+    rows[2].vz = (short)D_R(27);
+    for (i = 0; i < 3; i++) {
+        C_W(i * 2, (u32)(int32_t)m->m[1][i]);
+    }
+    OP(1);
+    rows[0].vx = (short)D_R(25);
+    rows[0].vy = (short)D_R(26);
+    rows[0].vz = (short)D_R(27);
+    rows[1].vx = m->m[1][0];
+    rows[1].vy = m->m[1][1];
+    rows[1].vz = m->m[1][2];
+    for (i = 0; i < 3; i++) {
+        C_W(i * 2, kept[i]);
+    }
+    for (i = 0; i < 3; i++) {
+        VectorNormalSS(&rows[i], &rows[i]);
+        n->m[i][0] = rows[i].vx;
+        n->m[i][1] = rows[i].vy;
+        n->m[i][2] = rows[i].vz;
+    }
+    return n;
 }
 
 /* The same rotation as RotMatrix, which the asm computes with the GTE's GPF; PSY-Z's RotMatrix
