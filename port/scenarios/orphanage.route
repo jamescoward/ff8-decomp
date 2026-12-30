@@ -127,8 +127,6 @@ tap cross
 wait 60
 tap cross
 wait 60
-tap triangle
-wait 40
 tap right 2
 wait 30
 tap cross
