@@ -7,6 +7,8 @@
 #include "battle/bc_object15.h"
 #include "psxsdk/libgte.h"
 
+void func_801B2870(EffectEntity *entity);
+
 void func_801B29D4(EffectEntity *entity);
 
 typedef struct {
