@@ -900,7 +900,7 @@ static s32 func_801A4688(D_801D756C_Node *arg0) {
     prim = func_800B3698(sizeof(BattleSpritePrim));
     prim->anim = func_800C94B8(3);
     alive = 0;
-    prim->flags = 8;
+    prim->flags = BATTLE_SPRITE_FLAG_UV_INSET;
     work->unk0.vx = 0;
     work->unk0.vy = 0;
     work->unk0.vz = 0;
