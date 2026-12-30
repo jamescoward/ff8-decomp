@@ -356,6 +356,7 @@ static const struct {
 } stretched[] = {
     {204, 0xB8, 0x3F94}, /* the sky behind Alexander, a bent wall */
     {291, 0, 0},         /* Pandemona's wind */
+    {325, 0xB8, 0x3CD4}, /* the clouds behind Diablos */
 };
 
 static int stretch(const u_long *words, unsigned int code, unsigned int tpage, int off_x) {
