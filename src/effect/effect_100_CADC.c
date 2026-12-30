@@ -922,7 +922,22 @@ static s32 func_8019EE94(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_8019EF34);
+void func_8019EF34(void) {
+    s32 count;
+    s32 i;
+
+    effectTextInit();
+    count = D_801CE26C->unk168;
+    if (count > 16) {
+        count = 16;
+    }
+    for (i = 0; i < count; i++) {
+        // The two pointer arrays are passed as 32-bit values.
+        effectTextHex((u32)D_801CE26C->unk0[i]);
+        effectTextHex((u32)D_801CE26C->unk80[i]);
+        effectTextNewline();
+    }
+}
 
 static void func_8019EFE4(SVECTOR *arg0) {
     MATRIX unused;
