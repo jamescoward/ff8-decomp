@@ -412,7 +412,7 @@ void func_800BB368(s16 **arg0, func_800BB368_out **arg1) {
         gte_ldv0(&vertex);
         gte_rtps();
         // The next vertex is read before this point is stored, and after the last one too.
-        stream += 3;
+        stream += 4;
         vertex.vx = stream[0];
         vertex.vy = stream[1];
         vertex.vz = stream[2];
