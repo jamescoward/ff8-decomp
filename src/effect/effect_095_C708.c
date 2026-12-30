@@ -1286,7 +1286,6 @@ void func_8019F7BC(void) {
         count = 16;
     }
     for (i = 0; i < count; i++) {
-
         // The two pointer arrays are passed as 32-bit values.
         effectTextHex((u32)D_801C38AC->unk0[i]);
         effectTextHex((u32)D_801C38AC->unk80[i]);

@@ -1003,7 +1003,7 @@ void func_801B0D2C(void) {
         count = 16;
     }
     for (i = 0; i < count; i++) {
-
+        // The two pointer arrays are passed as 32-bit values.
         func_801A0954((u32)D_801E8B80->unk0[i]);
         func_801A0954((u32)D_801E8B80->unk80[i]);
         func_801A0A00();
