@@ -1,9 +1,7 @@
-# Sleep: the hall of Balamb Garden, with its music. Shut the lid for five minutes. When it opens, the lower screen says how it went.
+# Sleep: the path to the Fire Cavern, a room that starts its own music. Shut the lid for five minutes. When it opens, the lower screen says how it went.
 kind=field
-field=165
-x=-2765
-y=-5421
-triangle=212
-facing=192
+field=136
+party1=1
+party2=5
 seed=1
 sleep=5
