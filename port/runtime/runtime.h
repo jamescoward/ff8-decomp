@@ -59,6 +59,10 @@ typedef enum {
 int plat_async(PortWorker worker, void (*fn)(void *), void *arg);
 /* Wait until the worker has nothing to do. */
 void plat_async_wait(PortWorker worker);
+/* A worker calls it between two pieces of long work: it waits there while the console is asleep or in the HOME Menu. */
+void plat_rest_point(PortWorker worker);
+/* For tests, on the 3DS: as if the player had opened the HOME Menu, or shut the lid, and come back after so many seconds. */
+void plat_away(int sleep, unsigned int seconds);
 
 /* --- messages ------------------------------------------------------------------------------------ */
 
@@ -134,6 +138,8 @@ void port_disc_load(PortDiscLoad *load);
 uint64_t port_disc_waited(void);
 /* The blocks alone, from any thread. */
 uint32_t port_disc_reads(void);
+/* Whether the image can still be read, after the console has slept. */
+int port_disc_there(void);
 /* The platform's clock, in ticks of its own, and how many milliseconds so many are. */
 uint64_t plat_ticks(void);
 unsigned int plat_ms(uint64_t ticks);

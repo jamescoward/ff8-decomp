@@ -264,6 +264,7 @@ static void on_apt(APT_HookType type, void *arg) {
     if (type == APTHOOK_ONSUSPEND || type == APTHOOK_ONSLEEP) {
         paused = 1;
     } else if (type == APTHOOK_ONRESTORE || type == APTHOOK_ONWAKEUP) {
+        allow(phase == AT_RUN ? hang_seconds : END_SECONDS);
         paused = 0;
     }
 }
@@ -275,6 +276,8 @@ static void guard_main(void *arg) {
     ctr_watch_thread("guard");
     while (1) {
         svcSleepThread(250000000);
+        ctr_rest_wait();
+        ctr_rest_ran(CTR_RAN_GUARD);
         if (paused) {
             allow(phase == AT_RUN ? hang_seconds : END_SECONDS);
             continue;

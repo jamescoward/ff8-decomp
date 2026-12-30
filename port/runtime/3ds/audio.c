@@ -22,10 +22,13 @@
 #define BUFFERS 8
 #define BUFFER_FRAMES 512u /* 11.6 ms: about 46 ms queued */
 #define RATE 44100.0f
+#define STUCK 44100u
 
 static ndspWaveBuf buffers[BUFFERS];
 static s16 *pcm; /* linear memory: the DSP reads it */
 static unsigned int current, filled;
+static int held;            /* the channel waits until enough is queued */
+static u32 stuck;           /* samples dropped since a buffer was last free */
 static RecursiveLock lock;
 
 /* for PSY-Z's statistics on the bottom screen */
@@ -80,6 +83,19 @@ void ctr_audio_load(CtrAudioLoad *load) {
     mix_longest = 0;
 }
 
+/* No buffer has come back for a second: the DSP has forgotten them, so begin anew. */
+static void unstick(void) {
+    int i;
+    port_log("sound: the DSP plays nothing any more, beginning anew\n");
+    ndspChnWaveBufClear(0);
+    ndspChnSetPaused(0, false);
+    for (i = 0; i < BUFFERS; i++) {
+        buffers[i].status = NDSP_WBUF_DONE;
+    }
+    held = 0;
+    stuck = 0;
+}
+
 /* On the audio thread. */
 void port_spu_output(const int16_t *samples, unsigned int frames) {
     port_wav_write(samples, frames);
@@ -88,8 +104,13 @@ void port_spu_output(const int16_t *samples, unsigned int frames) {
         unsigned int n = BUFFER_FRAMES - filled;
         if (b->status != NDSP_WBUF_DONE && b->status != NDSP_WBUF_FREE) {
             dropped += frames;
+            stuck += frames;
+            if (stuck > STUCK) {
+                unstick();
+            }
             return;
         }
+        stuck = 0;
         if (n > frames) {
             n = frames;
         }
@@ -102,13 +123,21 @@ void port_spu_output(const int16_t *samples, unsigned int frames) {
             for (i = 0; i < BUFFERS; i++) {
                 queued += buffers[i].status == NDSP_WBUF_QUEUED || buffers[i].status == NDSP_WBUF_PLAYING;
             }
+            /* Nothing is left, as after the HOME Menu. Half of the buffers are filled before it goes on, or else each one
+             * would come at the last moment, with a gap before it. */
             if (!queued) {
                 underruns++;
+                held = 1;
+                ndspChnSetPaused(0, true);
             }
             /* the kernel's flush: DSP_FlushDataCache asks the DSP service, which ff9-3ds saw take 2.3 ms on a
              * console */
             svcFlushProcessDataCache(CUR_PROCESS_HANDLE, (u32)b->data_pcm16, BUFFER_FRAMES * 4);
             ndspChnWaveBufAdd(0, b);
+            if (held && queued + 1 >= BUFFERS / 2) {
+                held = 0;
+                ndspChnSetPaused(0, false);
+            }
             /* up to half a percent slower or faster, which isn't heard */
             ndspChnSetRate(0, RATE * (1.0f + 0.005f * (float)(queued + 1 - BUFFERS / 2) / (BUFFERS / 2)));
             current = (current + 1) % BUFFERS;
