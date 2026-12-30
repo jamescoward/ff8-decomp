@@ -54,7 +54,9 @@ extern func_800B2A84_List D_801C5D30;
 
 typedef struct {
     /** 0x00 */ u16 unk0;
-    /** 0x02 */ u8 pad2[0x8 - 0x2];
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u8 pad6[0x8 - 0x6];
     /** 0x08 */ s32 unk8;
     /** 0x0C */ u8 *unkC;
 } D_801C38B0_Struct;

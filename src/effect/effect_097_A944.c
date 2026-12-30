@@ -1122,14 +1122,14 @@ void func_8019DD50(func_8019DD50_arg0 *arg0) {
     D_801C9C28->unk0[1].unk0 = arg0->unk4;
     D_801C9C28->unk0[2].unk0 = arg0->unk8;
     D_801C9C28->unk0[3].unk0 = arg0->unkC;
-    func_8019DB2C(&D_801C9C28->unk0[0], &D_801C9C28->unk5E);
+    func_8019DB2C(&D_801C9C28->unk0[0], &D_801C9C28->unk5C.vy);
     func_8019DB2C(&D_801C9C28->unk0[1], &D_801C9C28->unkDE);
     func_8019DB2C(&D_801C9C28->unk0[2], &D_801C9C28->unkD8);
     func_8019DB2C(&D_801C9C28->unk0[3], &D_801C9C28->unkDA);
 }
 
 void func_8019DDF0(void) {
-    func_8019DCC0(&D_801C9C28->unk0[0], &D_801C9C28->unk5E);
+    func_8019DCC0(&D_801C9C28->unk0[0], &D_801C9C28->unk5C.vy);
     func_8019DCC0(&D_801C9C28->unk0[1], &D_801C9C28->unkDE);
     func_8019DCC0(&D_801C9C28->unk0[2], &D_801C9C28->unkD8);
     func_8019DCC0(&D_801C9C28->unk0[3], &D_801C9C28->unkDA);

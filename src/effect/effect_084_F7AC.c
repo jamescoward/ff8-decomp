@@ -499,14 +499,14 @@ void func_801B0F08(func_801B0F08_arg0 *arg0) {
     D_801DE1CC->unk0[1].unk0 = arg0->unk4;
     D_801DE1CC->unk0[2].unk0 = arg0->unk8;
     D_801DE1CC->unk0[3].unk0 = arg0->unkC;
-    func_801B0CE4(&D_801DE1CC->unk0[0], &D_801DE1CC->unk5E);
+    func_801B0CE4(&D_801DE1CC->unk0[0], &D_801DE1CC->unk5C.vy);
     func_801B0CE4(&D_801DE1CC->unk0[1], &D_801DE1CC->unkDE);
     func_801B0CE4(&D_801DE1CC->unk0[2], &D_801DE1CC->unkD8);
     func_801B0CE4(&D_801DE1CC->unk0[3], &D_801DE1CC->unkDA);
 }
 
 void func_801B0FA8(void) {
-    func_801B0E78(&D_801DE1CC->unk0[0], &D_801DE1CC->unk5E);
+    func_801B0E78(&D_801DE1CC->unk0[0], &D_801DE1CC->unk5C.vy);
     func_801B0E78(&D_801DE1CC->unk0[1], &D_801DE1CC->unkDE);
     func_801B0E78(&D_801DE1CC->unk0[2], &D_801DE1CC->unkD8);
     func_801B0E78(&D_801DE1CC->unk0[3], &D_801DE1CC->unkDA);

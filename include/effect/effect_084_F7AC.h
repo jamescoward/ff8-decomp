@@ -58,12 +58,15 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ D_801DE1CC_unk0 unk0[4];
-    /** 0x50 */ u8 pad50[0x5E - 0x50];
-    /** 0x5E */ s16 unk5E;
-    /** 0x60 */ u8 pad60[0xD8 - 0x60];
+    /** 0x50 */ u8 pad50[0x54 - 0x50];
+    /** 0x54 */ SVECTOR unk54;
+    /** 0x5C */ SVECTOR unk5C;
+    /** 0x64 */ u8 pad64[0xCE - 0x64];
+    /** 0xCE */ s16 unkCE;
+    /** 0xD0 */ u8 padD0[0xD8 - 0xD0];
     /** 0xD8 */ s16 unkD8;
     /** 0xDA */ s16 unkDA;
-    /** 0xDC */ u8 padDC[0xDE - 0xDC];
+    /** 0xDC */ s16 unkDC;
     /** 0xDE */ s16 unkDE;
     /** 0xE0 */ s16 unkE0;
     /** 0xE2 */ u8 padE2[0xE6 - 0xE2];
