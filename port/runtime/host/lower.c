@@ -50,8 +50,9 @@ int plat_layer_begin(int layer, const void *from, const void *to) {
     GetDrawEnv(&before);
     all = screen(layer);
     StoreImage(&all, (u_long *)behind);
-    if (layer == PORT_LAYER_BETWEEN && port_wide_between()) {
-        Psyz_WideSetFrame(PSYZ_WIDE_FRAMES - 1, all.x, all.y, all.w, all.h);
+    if (port_wide_between() || layer != PORT_LAYER_BETWEEN) {
+        /* In front of the battle's own wide picture at this place, which so stays as it is. Without one this is refused or goes unseen. */
+        Psyz_WideSetFrame(PSYZ_WIDE_FRAMES - 1, all.x, all.y, PORT_BETWEEN_W, PORT_BETWEEN_H);
     }
     ClearImage(&all, 0, 0, 0);
     SetDefDrawEnv(&env, all.x, all.y, all.w, all.h);
@@ -68,9 +69,9 @@ void plat_layer_end(void) {
     if (open_layer == PORT_LAYER_BETWEEN) {
         free(between);
         between = Psyz_WideAllocCaptured(PSYZ_WIDE_FRAMES - 1);
-        Psyz_WideSetFrame(PSYZ_WIDE_FRAMES - 1, 0, 0, 0, 0);
     }
     LoadImage(&all, (u_long *)behind);
+    Psyz_WideSetFrame(PSYZ_WIDE_FRAMES - 1, 0, 0, 0, 0);
     before.isbg = 0; /* the battle draws a layer in the middle of its picture, and goes on with that */
     PutDrawEnv(&before);
 }
