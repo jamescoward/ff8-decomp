@@ -273,7 +273,16 @@ static void func_801A1FA8(SVECTOR *arg0) {
     arg0->vz = (minZ + maxZ) / 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_1D78", func_801A20D4);
+BattleEffectSlot *func_801A20D4(s16 arg0) {
+    s32 i;
+
+    for (i = 0; i < D_800EF2D0_COUNT; i++) {
+        if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02 && D_800EF2D0[i].unk4 == arg0) {
+            return &D_800EF2D0[i];
+        }
+    }
+    return NULL;
+}
 
 void func_801A2128(EffectEntity *entity) {
     if (D_801D93D0 == 0) {

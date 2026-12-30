@@ -15,4 +15,6 @@ EffectTri *func_801A5100(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTr
 
 extern s32 D_801D93D0;
 
+BattleEffectSlot *func_801A20D4(s16 arg0);
+
 #endif /* EFFECT_EFFECT_047_1D78_H */
