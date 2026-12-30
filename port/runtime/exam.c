@@ -229,12 +229,20 @@ int port_exam_past(PortExam *exam, int story) {
     return 0;
 }
 
+static int given; /* the result has been shown in this room, */
+static int had;   /* and this since the story came to that day */
+
+int port_exam_awaited(int story) {
+    had = had && story == RESULT;
+    return port_exam_on && port_touch_on && story == RESULT && !had;
+}
+
 /* --- the lower screen ------------------------------------------------------------------------------- */
 
 #define RESULT_ROOM 223
-#define WALKED 15 /* pictures, as for a room's map */
+#define HALF_SECOND 15 /* pictures */
 
-static int given, coming, walked;
+static int coming;
 static PortExam current; /* what the report is about */
 
 /* For tests: what the report says, or 0 without one. */
@@ -279,19 +287,26 @@ void port_report_close(void) {
     }
 }
 
-/* It comes half a second after the game's own result, when that is open and its room has faded in, stays while that is read, and goes once the player walks again, or touches Back. */
-int port_exam_field(int room, int result, int walks, int no_room, const PortExam *exam) {
+void port_exam_room(int room) {
+    if (room != RESULT_ROOM) {
+        coming = 0;
+        port_report_close();
+    }
+}
+
+/* It comes half a second after the game's own result, when that is open and its room has faded in, stays while that is read, and goes when the
+ * room changes, or on Back. */
+int port_exam_field(int room, int result, int no_room, const PortExam *exam) {
     if (room == RESULT_ROOM && result && !given) {
-        given = 1;
+        given = had = 1;
         if (port_exam_on && port_touch_on) {
             look();
             keep(exam);
-            coming = WALKED;
+            coming = HALF_SECOND;
         }
     }
     given = given && room == RESULT_ROOM;
     if (coming && --coming == 0) {
-        walked = 0;
         port_field_left(0);
         port_report_open(exam);
         return PORT_EXAM_NEW;
@@ -299,8 +314,7 @@ int port_exam_field(int room, int result, int walks, int no_room, const PortExam
     if (!port_bottom.report) {
         return PORT_EXAM_NONE;
     }
-    walked = room != RESULT_ROOM && walks ? walked + 1 : 0;
-    if (no_room || walked >= WALKED || port_touch_back() || !port_exam_on) {
+    if (room != RESULT_ROOM || no_room || port_touch_back() || !port_exam_on) {
         port_report_close();
         return PORT_EXAM_NONE;
     }

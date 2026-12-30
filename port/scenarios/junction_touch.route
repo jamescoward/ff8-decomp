@@ -1,5 +1,6 @@
 # The junction menu by touch: play.py --scenario port/scenarios/menus.txt port/scenarios/junction_touch.route, also with
 # --azahar. "hand" says where the game's hand has to be, and "junction" compares what the upper screen shows.
+extras original
 wait 60
 tap circle
 wait 150

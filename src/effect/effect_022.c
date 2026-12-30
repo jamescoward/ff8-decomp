@@ -530,7 +530,22 @@ void func_801A6BC0(EffectEntity *arg0) {
     arg0->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A6C48);
+void func_801A6C48(EffectEntity *arg0) {
+    // EffectHandler fixes the parameter type, but 0x60 holds three s16 here where EffectEntity has bytes.
+    func_801A722C_arg0 *view = (func_801A722C_arg0 *)arg0;
+
+    arg0->unk058 += view->unk060;
+    arg0->unk05A += view->unk062;
+    arg0->unk05C += view->unk064;
+    arg0->unk05A -= 6;
+    arg0->pos.vx += arg0->unk058;
+    arg0->pos.vy += arg0->unk05A;
+    arg0->pos.vz += arg0->unk05C;
+    if (effectStepCounter(arg0)) {
+        arg0->flags |= EFFECT_FLAG_STOP;
+        arg0->pc++;
+    }
+}
 
 void func_801A6CFC(EffectEntity *arg0) {
 }

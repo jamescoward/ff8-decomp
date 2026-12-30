@@ -45,7 +45,7 @@ static int cards_turn, cards_waits, rules, place, button; /* in Triple Triad */
 
 int port_bottom_button_x(int button, int *width) {
     static const short place[PORT_BUTTON_COUNT][2] = {
-        {4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {4, 96}, {208, 52}, {108, 96}, {108, 96}, {108, 96}, {208, 52}, {264, 52}};
+        {4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {4, 96}, {208, 52}, {108, 96}, {108, 96}, {108, 96}, {208, 52}, {208, 52}, {264, 52}};
     *width = place[button][1];
     return place[button][0];
 }
@@ -55,6 +55,7 @@ int port_bottom_button_x(int button, int *width) {
 #define BRIGHT 0x1000
 #define PRESSED 0x1400
 #define DARK 0x900
+enum { FAILED_X = 104, FAILED_W = 156, SAVING_X = 108, SAVING_W = 80 };
 static const PortStripButton strip_buttons[] = {
     {0, 4, 1, 96, 22, "Back", BRIGHT, 0},   {0, 108, 1, 44, 22, "", BRIGHT, 0},
     {0, 160, 1, 44, 22, "", BRIGHT, 0},     {0, 264, 4, 52, 18, "Log", DARK, 0},
@@ -69,7 +70,9 @@ static const PortStripButton strip_buttons[] = {
     {4, 208, 1, 52, 22, "Place", BRIGHT, 0}, {5, 208, 1, 52, 22, "Place", PRESSED, 1},
     {4, 4, 1, 96, 22, "Menu", BRIGHT, 0},    {5, 4, 1, 96, 22, "Menu", PRESSED, 1},
     {6, 208, 1, 52, 22, "Escape", BRIGHT, 0}, {7, 208, 1, 52, 22, "Escape", PRESSED, 1},
-    {8, PORT_FAILED_X, 1, PORT_FAILED_W, 22, "Autosave failed", BRIGHT, 1},
+    {2, 208, 1, 52, 22, "Extras", BRIGHT, 0}, {3, 208, 1, 52, 22, "Extras", PRESSED, 1},
+    {8, FAILED_X, 1, FAILED_W, 22, "Autosave failed", BRIGHT, 1},
+    {6, SAVING_X, 1, SAVING_W, 22, "Saving...", BRIGHT, 0},
 };
 #define PORT_INFO_AT 104 /* these two are drawn so far to the left of their place */
 static unsigned short strip_pixels[PORT_STRIP_ROWS * PORT_STRIP_H * PORT_STRIP_W];
@@ -90,7 +93,7 @@ const unsigned short *port_bottom_strip(int button) {
     const int row = (button == PORT_BUTTON_INFO                           ? 7
                      : button == PORT_BUTTON_ESCAPE                       ? 6
                      : others                                             ? 4
-                     : port_bottom.log || button == PORT_BUTTON_REMOVE || button == PORT_BUTTON_REPORT ? 2
+                     : port_bottom.log || button == PORT_BUTTON_REMOVE || button == PORT_BUTTON_REPORT || button == PORT_BUTTON_EXTRAS ? 2
                                                                           : 0) +
                     (port_bottom.pressed == button);
     if ((button == PORT_BUTTON_INFO || button == PORT_BUTTON_REPORT) && port_bottom.styled) {
@@ -99,16 +102,27 @@ const unsigned short *port_bottom_strip(int button) {
     return port_bottom.styled ? strip_pixels + row * PORT_STRIP_H * PORT_STRIP_W : NULL;
 }
 
-const unsigned short *port_bottom_failed(void) {
-    return port_bottom.styled ? strip_pixels + 8 * PORT_STRIP_H * PORT_STRIP_W : NULL;
+const unsigned short *port_bottom_said(int *x, int *width) {
+    const int failed = port_bottom.says == PORT_SAYS_FAILED;
+    *x = failed ? FAILED_X : SAVING_X;
+    *width = failed ? FAILED_W : SAVING_W;
+    return port_bottom.styled && port_bottom.says ? strip_pixels + (failed ? 8 : 6) * PORT_STRIP_H * PORT_STRIP_W : NULL;
 }
 
 /* For ten seconds in which the map shows, beside its button. */
 #define SAYS 600
-static int says;
+#define SAVING 60 /* a second, in vblanks */
+static int says, saving;
+static unsigned int saving_from;
 
 void port_touch_say_failed(void) {
     says = SAYS;
+    saving = 0;
+}
+
+void port_touch_say_saving(void) {
+    saving = port_extras_there(); /* not in a scripted run */
+    saving_from = port_touch_vblanks;
 }
 
 int port_button_shows(int button) {
@@ -133,11 +147,13 @@ int port_button_shows(int button) {
     if (button == PORT_BUTTON_ESCAPE || port_bottom.results) {
         return 0;
     }
-    if (button == PORT_BUTTON_REMOVE || button == PORT_BUTTON_INFO || button == PORT_BUTTON_REPORT || button == PORT_BUTTON_SETS) {
+    if (button == PORT_BUTTON_REMOVE || button == PORT_BUTTON_INFO || button == PORT_BUTTON_REPORT || button == PORT_BUTTON_SETS ||
+        button == PORT_BUTTON_EXTRAS) {
         return port_bottom.menu && !port_bottom.log &&
                port_bottom.square == (button == PORT_BUTTON_REMOVE ? PORT_SQUARE_REMOVE
                                       : button == PORT_BUTTON_INFO ? PORT_SQUARE_INFO
                                       : button == PORT_BUTTON_SETS ? PORT_SQUARE_SETS
+                                      : button == PORT_BUTTON_EXTRAS ? PORT_SQUARE_EXTRAS
                                                                    : PORT_SQUARE_REPORT);
     }
     return port_bottom.menu && !port_bottom.log &&
@@ -169,7 +185,7 @@ static int can_swipe(void) {
 unsigned int port_touch_vblanks;
 
 void port_touch_vsync(int held, int x, int y) {
-    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Place", "Menu", "Escape", "Remove", "Info", "Report", "Sets", "Log"};
+    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Place", "Menu", "Escape", "Remove", "Info", "Report", "Sets", "Extras", "Log"};
     int target;
     port_touch_vblanks++;
     if (!port_touch_on) {
@@ -215,7 +231,7 @@ void port_touch_vsync(int held, int x, int y) {
         } else if (began == BUTTONS + PORT_BUTTON_R) {
             side = 0x0008; /* R1 */
         } else if (began == BUTTONS + PORT_BUTTON_REMOVE || began == BUTTONS + PORT_BUTTON_INFO || began == BUTTONS + PORT_BUTTON_REPORT ||
-                   began == BUTTONS + PORT_BUTTON_SETS) {
+                   began == BUTTONS + PORT_BUTTON_SETS || began == BUTTONS + PORT_BUTTON_EXTRAS) {
             square = port_bottom.square;
         } else if (began == BUTTONS + PORT_BUTTON_RULES) {
             rules = 0x0020; /* Circle */
@@ -231,8 +247,12 @@ void port_touch_vsync(int held, int x, int y) {
             port_log("touch: %s at %d,%d\n", began == PICTURE ? "the menu" : names[began - BUTTONS], at_x, at_y);
         }
     }
-    port_bottom.failed = says > 0 && port_map_shows();
-    says -= port_bottom.failed;
+    port_bottom.says = says > 0 && port_map_shows() ? PORT_SAYS_FAILED
+                       : saving && !port_bottom.menu && !port_bottom.title && !port_bottom.battle && !port_bottom.report && !port_bottom.log
+                           ? PORT_SAYS_SAVING
+                           : PORT_SAYS_NOTHING;
+    says -= port_bottom.says == PORT_SAYS_FAILED;
+    saving = saving && port_touch_vblanks - saving_from < SAVING;
     down = held;
     port_bottom.pressed = held && began >= BUTTONS && target == began ? began - BUTTONS : -1;
 }
@@ -376,8 +396,11 @@ void *port_map_list_memory(void) {
 #define WAITED 60
 
 /* Once it is there it stays while a scene plays, and goes for a movie, as it does for a battle and the world map. */
-int port_field_shown(int room, int walks, int no_room, int *again) {
+int port_field_shown(int room, int walks, int no_room, int stays, int *again) {
     static int new_room = -1, walked, waited;
+    if (stays && no_room && port_touch_on && port_map_on) {
+        return 0; /* the last room's map, if there is one: here is nobody to walk */
+    }
     if (!port_touch_on || !port_map_on || no_room) {
         port_bottom.field = 0;
         return 0;
@@ -387,9 +410,9 @@ int port_field_shown(int room, int walks, int no_room, int *again) {
             new_room = room;
             walked = waited = 0;
         }
-        walked = walks ? walked + 1 : 0;
+        walked = walks || stays ? walked + 1 : 0;
         if (walked < WALKED) {
-            port_bottom.field = port_bottom.field && ++waited < WAITED;
+            port_bottom.field = port_bottom.field && (stays || ++waited < WAITED);
             return 0;
         }
     }

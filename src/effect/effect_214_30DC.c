@@ -20,6 +20,7 @@
 #include "effect/lib/pose.h"
 #include "effect/effect_214_20E0.h"
 #include "effect/effect_214_30DC.h"
+#include "effect/gte_func_801A70DC.h"
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -34,7 +35,7 @@ typedef struct {
 typedef struct {
     /** 0x00 */ DVECTOR unk0;
     /** 0x04 */ DVECTOR unk4;
-    /** 0x08 */ u8 unk8[2];
+    /** 0x08 */ u16 unk8;
     /** 0x0A */ u8 padA[0x2];
 } func_801A3290_vertex;
 
@@ -209,6 +210,7 @@ void func_801A3290(func_801A3290_arg0 *arg0) {
     s32 *data;
     s32 count;
     s32 left;
+    u8 clip;
 
     data = arg0->unk10;
     count = *data;
@@ -217,7 +219,8 @@ void func_801A3290(func_801A3290_arg0 *arg0) {
         arg0->unk18[0] = *(func_801A3290_vertex *)&arg0->unk4[face->unk4];
         arg0->unk18[1] = *(func_801A3290_vertex *)&arg0->unk4[face->unk6];
         arg0->unk18[2] = *(func_801A3290_vertex *)&arg0->unk4[face->unk8];
-        if (!(arg0->unk18[0].unk8[0] & arg0->unk18[1].unk8[0] & arg0->unk18[2].unk8[0])) {
+        clip = arg0->unk18[0].unk8 & arg0->unk18[1].unk8 & arg0->unk18[2].unk8;
+        if (clip == 0) {
             setTPage(prim, 2, 0, arg0->unk18[0].unk4.vx + arg0->unk8, arg0->unkC);
             left = (s16)(arg0->unk18[0].unk4.vx & ~0x3F);
             prim->u0 = arg0->unk18[0].unk4.vx - left;
@@ -247,6 +250,7 @@ void func_801A34DC(func_801A3290_arg0 *arg0) {
     s32 *data;
     s32 count;
     s32 left;
+    u8 clip;
 
     data = arg0->unk10;
     count = *data;
@@ -256,7 +260,8 @@ void func_801A34DC(func_801A3290_arg0 *arg0) {
         arg0->unk18[1] = *(func_801A3290_vertex *)&arg0->unk4[face->unk6];
         arg0->unk18[2] = *(func_801A3290_vertex *)&arg0->unk4[face->unk8];
         arg0->unk18[3] = *(func_801A3290_vertex *)&arg0->unk4[face->unkA];
-        if (!(arg0->unk18[0].unk8[0] & arg0->unk18[1].unk8[0] & arg0->unk18[2].unk8[0] & arg0->unk18[3].unk8[0])) {
+        clip = arg0->unk18[0].unk8 & arg0->unk18[1].unk8 & arg0->unk18[2].unk8 & arg0->unk18[3].unk8;
+        if (clip == 0) {
             setTPage(prim, 2, 0, arg0->unk18[0].unk4.vx + arg0->unk8, arg0->unkC);
             left = (s16)(arg0->unk18[0].unk4.vx & ~0x3F);
             prim->u0 = arg0->unk18[0].unk4.vx - left;
@@ -358,7 +363,122 @@ void func_801A3980(func_801A3290_arg0 *arg0) {
     D_801CEE84 = prim;
 }
 
-INCLUDE_ASM("asm/ovl/effect_214/nonmatchings/effect_214_30DC", func_801A3BCC);
+void func_801A3BCC(func_801A4CD0_arg0 *arg0, func_801A4CD0_vertex *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    DRAWENV env;
+    DRAWENV other;
+    RECT window;
+    RECT rect;
+    DVECTOR pos;
+    u32 *ot = (u32 *)D_800FA5E8 + arg2;
+    func_801A3290_arg0 *work;
+    func_801A3290_vertex *out;
+    func_801A4CD0_vertex *point;
+    DR_MODE *mode;
+    DR_TPAGE *page;
+    DR_MOVE *move;
+    DR_ENV *draw;
+    s32 count;
+    s32 scale;
+
+    GetDrawEnv(&env);
+    env.ofs[0] = env.ofs[0] == 0 ? 320 : 0;
+    window.w = window.h = 0x100;
+    window.x = window.y = 0;
+    mode = D_801CEE84;
+    D_801CEE84 = mode + 1;
+    SetDrawMode(mode, env.dfe, env.dtd, env.tpage, &window);
+    addPrim(ot, mode);
+    out = D_801CEE88->unkE24;
+    point = arg1;
+    count = arg0->unk4;
+    // An ascending loop doesn't match.
+    do {
+        scale = D_801AB4F0[(point->unk4.parts.bit20 * 4 + arg5) & 0xFFF] * arg4 >> 12;
+        pos.vx = point->vx + (scale * point->unk4.parts.bit0 >> 12);
+        pos.vy = point->vy + (scale * point->unk4.parts.bit10 >> 12);
+        // Only x and y are loaded, so both turns use the z that V0 held before.
+        gte_func_801A70DC_ld(&pos);
+        gte_rt();
+        gte_func_801A70DC_st(&out->unk0);
+        gte_func_801A70DC_ld(point);
+        gte_rt();
+        if (out->unk0.vx < 0) {
+            out->unk8 |= 1;
+        } else if (out->unk0.vx >= 320) {
+            out->unk8 |= 2;
+        } else {
+            out->unk8 = 0;
+        }
+        if (out->unk0.vy < 0) {
+            out->unk8 |= 4;
+        } else if (out->unk0.vy >= 216) {
+            out->unk8 |= 8;
+        }
+        gte_func_801A70DC_st(&out->unk4);
+        if (out->unk4.vx < 0) {
+            out->unk4.vx = 0;
+        } else if (out->unk4.vx >= 320) {
+            out->unk4.vx = 319;
+        } else if (out->unk4.vy < 0) {
+            out->unk4.vy = 0;
+        } else if (out->unk4.vy >= 216) {
+            out->unk4.vy = 215;
+        }
+        out++;
+        point++;
+    } while (--count != 0);
+    work = func_800B3698(sizeof(func_801A3290_arg0));
+    work->unk0 = (s32 *)arg0;
+    work->unk4 = (s32 *)D_801CEE88->unkE24;
+    work->unk8 = 0x240;
+    work->unkC = 0x100;
+    work->unk14 = (u32 *)D_800FA5E8 + arg2;
+    page = D_801CEE84;
+    D_801CEE84 = page + 1;
+    setDrawTPage(page, 0, 1, 0x20);
+    addPrim(work->unk14, page);
+    gte_lddp(arg3);
+    gte_SetFarColor(0, 0, 0);
+    work->unk10 = (s32 *)((u8 *)work->unk0 + *work->unk0 + 0x10);
+    func_801A379C(work);
+    func_801A3980(work);
+    page = D_801CEE84;
+    D_801CEE84 = page + 1;
+    setDrawTPage(page, 0, 1, 0x40);
+    addPrim(work->unk14, page);
+    work->unk10 = (s32 *)((u8 *)work->unk0 + *work->unk0 + 0x10);
+    func_801A3290(work);
+    func_801A34DC(work);
+    func_800B36B8(sizeof(func_801A3290_arg0));
+    rect.x = 0x240;
+    rect.y = 0x100;
+    rect.w = 320;
+    rect.h = 216;
+    move = D_801CEE84;
+    D_801CEE84 = move + 1;
+    SetDrawMove(move, &rect, env.ofs[0], env.ofs[1]);
+    addPrim(ot, move);
+    draw = D_801CEE84;
+    D_801CEE84 = draw + 1;
+    SetDefDrawEnv(&other, env.ofs[0], env.ofs[1], 320, 216);
+    other.tpage = env.tpage;
+    other.dtd = 0;
+    other.dfe = env.dfe;
+    other.isbg = 0;
+    other.r0 = other.g0 = other.b0 = 0;
+    SetDrawEnv(draw, &other);
+    addPrim(ot, draw);
+    draw = D_801CEE84;
+    D_801CEE84 = draw + 1;
+    SetDefDrawEnv(&other, 0x240, 0x100, 320, 216);
+    other.tpage = env.tpage;
+    other.dtd = env.dtd;
+    other.dfe = env.dfe;
+    other.isbg = 1;
+    other.r0 = other.g0 = other.b0 = 0;
+    SetDrawEnv(draw, &other);
+    addPrim(&D_800FA5E8->unk4064[0x108], draw);
+}
 
 s32 func_801A41B0(func_801A41B0_arg0 *arg0, SVECTOR *arg1, s32 *arg2) {
     if (arg1->vz <= 0) {
