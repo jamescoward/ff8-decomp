@@ -101,14 +101,21 @@ EXPAND_DIV_SRCS := src/snd_bank.c src/snd_param.c src/snd_note.c src/snd_track.c
 # overlays expand unless listed above, and nothing else expands.
 expand_div = $(if $(filter $(2),$(EXPAND_DIV_SRCS)),--expand-div,$(if $(filter effect_%,$(1)),$(if $(filter $(1),$(NO_EXPAND_DIV)),,--expand-div)))
 
-# Source files compiled with PsyQ 4.3 (default is PsyQ 4.1)
+# Source files compiled with PsyQ 4.3 (default is PsyQ 4.1). A file of src/effect/lib/ is
+# compiled with it only for the overlay named in front of it, as <overlay>:<source>.
 PSYQ43_SRCS := src/snd_init.c src/snd_dma.c src/snd_voice.c src/snd_bank.c src/snd_param.c src/snd_note.c src/snd_track.c \
                src/world/we_object0.c \
                src/world/we_object1.c src/world/we_object2.c src/world/we_object3.c \
                src/world/we_object4.c src/world/we_object5.c src/world/we_object6.c \
                src/world/we_object7.c src/world/we_object8.c src/world/we_object9.c \
                src/world/we_object10.c \
-               src/field/fe_object1b.c src/field/fe_object2.c
+               src/field/fe_object1b.c src/field/fe_object2.c \
+               src/effect/effect_215.c src/effect/effect_215_2958.c src/effect/effect_215_40E4.c \
+               effect_215:src/effect/lib/func_801A2ABC.c effect_215:src/effect/lib/fill.c \
+               effect_215:src/effect/lib/rot.c effect_215:src/effect/lib/pose.c
+
+# $(call is_psyq43,<binary>,<source>)
+is_psyq43 = $(filter $(2) $(1):$(2),$(PSYQ43_SRCS))
 
 # Source files compiled without -G0 (default is -G0)
 NO_G0_SRCS := src/main.c
@@ -134,18 +141,18 @@ USE_ASPSX ?= 0
 ASPSX_DIR := tools/aspsx-c
 ASPSX ?= $(ASPSX_DIR)/build/aspsx
 
-aspsx_version = $(if $(filter $(1),$(PSYQ43_SRCS)),2.77,$(if $(filter $(1),$(O0_SRCS)),2.56,2.67))
+aspsx_version = $(if $(call is_psyq43,$(2),$(1)),2.77,$(if $(filter $(1),$(O0_SRCS)),2.56,2.67))
 
 gp_size = $(if $(filter $(1),$(G4_SRCS)),-G4,$(if $(filter $(1),$(NO_G0_SRCS)),-G8,-G0))
 
 ifeq ($(USE_ASPSX),1)
 ASPSX_TOOL := $(ASPSX)
 # ignore exit 2 for warnings
-assemble = { $(ASPSX) --as=$(call aspsx_version,$(1)) --gas -q $(call gp_size,$(1)) \
+assemble = { $(ASPSX) --as=$(call aspsx_version,$(1),$(2)) --gas -q $(call gp_size,$(1)) \
 		$(if $(call expand_div,$(2),$(1)),,-0) $(3) -o$(3:.s=.gas.s) || test $$? -eq 2; } && \
 	$(AS) $(ASFLAGS) $(AS_DEPFLAGS) -o $(4) $(3:.s=.gas.s)
 else
-assemble = cat $(3) | $(MASPSX) --aspsx-version=$(call aspsx_version,$(1)) $(call expand_div,$(2),$(1)) \
+assemble = cat $(3) | $(MASPSX) --aspsx-version=$(call aspsx_version,$(1),$(2)) $(call expand_div,$(2),$(1)) \
 	--run-assembler $(ASFLAGS) $(AS_DEPFLAGS) -o $(4)
 endif
 
@@ -369,7 +376,7 @@ $$(patsubst %.s,$$($(1)_DIR)/%.o,$$(HASM_SRCS)): $$($(1)_DIR)/%.o: %.s
 $$($(1)_DIR)/%.o: %.c $$$$(call nonmatching_changed,$$$$*.c,$$$$@) | $$(ASPSX_TOOL)
 	@mkdir -p $$(dir $$@)
 	$$(CPP) -E -lang-c -nostdinc -Iinclude $$(NON_MATCHING_FLAGS) $$(CPP_DEPFLAGS) $$(if $$(wildcard include/effect/params/$(1)),-Iinclude/effect/params/$(1)) $$< -o $$(@:.o=.i) && \
-	$$(if $$(filter $$<,$$(PSYQ43_SRCS)), \
+	$$(if $$(call is_psyq43,$(1),$$<), \
 		$$(PSYQ43_CC1) -quiet $$(CC_FLAGS) $$(@:.o=.i) -o $$(@:.o=.s) && \
 		$$(call assemble,$$<,$(1),$$(@:.o=.s),$$@), \
 		$$(PSYQ41_CC1) -quiet $$(CC_FLAGS) $$(@:.o=.i) -o $$(@:.o=.s) && \
