@@ -348,6 +348,33 @@ static int fades_out(const u_long *words, unsigned int code, unsigned int tpage,
     return 1;
 }
 
+/* The sky behind Alexander (effect 204) is a bent wall that ends some 17 pixels past the old picture's edges at the nearest. What is beside the old
+ * picture is stretched, so that it reaches the larger one's. */
+enum { ALEXANDER = 204, SKY_PAGE = 0xB8, SKY_COLORS = 0x3F94 };
+
+static int sky_reaches(const u_long *words, unsigned int code, unsigned int tpage, int off_x) {
+    const int step = code & SHADED ? 3 : 2, len = step * 4 + !(code & SHADED);
+    u_long p[12];
+    int i, beside = 0;
+    if (port_effect_number() != ALEXANDER || (tpage & 0x1FF) != SKY_PAGE || words[2] >> 16 != SKY_COLORS) {
+        return 0;
+    }
+    for (i = 0; i < len; i++) {
+        p[i] = words[i];
+    }
+    for (i = 0; i < 4; i++) {
+        const int x = signed_11((uint32_t)words[1 + i * step]) + off_x, past = x < 0 ? x : x > W ? x - W : 0;
+        if (past > -W && past < W) {
+            p[1 + i * step] = (words[1 + i * step] & 0xFFFF0000u) | (u_long)((x + past * 3 / 2 - off_x) & 0xFFFF);
+            beside |= past;
+        }
+    }
+    if (beside) {
+        Psyz_WidePrim(p, len);
+    }
+    return beside != 0;
+}
+
 /* Effect 174 lays a yellow picture with a hole in it over the scene, half in one quad and half in another. What its edges show goes on past them. */
 enum { FRAMED = 174, FRAME_PAGE = 0x38, FRAME_COLORS = 0x3F94 };
 
@@ -434,7 +461,7 @@ static int wide_prim(const u_long *words, int len, const PsyzWideDraw *draw) {
             if (!(code & SHADED)) {
                 frame_goes_on(words, tpage, off_x, off_y);
             }
-            return fades_out(words, code, tpage, off_x);
+            return fades_out(words, code, tpage, off_x) || sky_reaches(words, code, tpage, off_x);
         }
     }
     for (i = 0; i < 4; i++) {
