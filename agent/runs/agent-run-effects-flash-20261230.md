@@ -149,6 +149,29 @@
 
 ## Run summary
 
+DeepSeek Flash through the Command Code plan was the only worker (`--tries 2`, no larger model, no hint rounds) in effects 079, 084, 085, 088, 090 and 095 to 100. Those with the most copies across the eleven came first, and
+from 16:32 UTC, when the lead session asked for them, the functions over 0x240 bytes too.
+
+- Functions: 144 tried, 129 matched by the worker, 15 not. Under 0x100 bytes 91 of 98, from 0x100 to 0x240 bytes 7 of 7, over 0x240 bytes 31 of 39.
+- Twelve of the 15 already matched, but review or the worker's own rules wanted a change in a header that other effects share. The orchestrator finished them by hand at the end: `EffectEntity` got four fields where it had padding (`unk076`,
+  `unk0AC`, `unk0AE`, `unk0DC`), and the rest kept views named after the function, as merged effects already do for the same memory. `func_801A6E1C` of effect 088 ran out of time and was filled later as a copy. Two are left:
+  `func_8019E7F8` of effect 096 (out of time) and `func_801B19C4` of effect 085 (0x248 bytes, out of time after three rounds).
+- The two functions of effect 090 that draw the stage's second part read a `BattleTint` entry as a mesh. `lint.py` warns about their cast to a view; six merged files do the same. Giving `BattleTint` those fields would move `EffectMesh` into
+  `battle.h`, which is a change for a pull request of its own.
+- Review found something in 32 of the 129 and Opus fixed all 32. The orchestrator read all of those and the twelve above.
+- Copies: 355 in the eleven effects, 135 in the first part, 154 after the second wave and 66 after the third. About 30 byte-identical twins of matched C are left. They fail because a type or a prototype differs in the target
+  effect (twins of 086 `func_801A8EB8` and `func_801A923C`, 096 `func_8019D6C0`, 097 `func_8019F21C`).
+- `propagate.py` drops the source's comments. The orchestrator put them back in 24 copies.
+- No effect has all its C yet. Still without C: 079 48, 084 38, 085 48, 088 54, 090 59, 095 105, 096 20, 097 20, 098 12, 099 44, 100 45.
+- Left out because their jump table starts at 4 mod 8 in the original, where C alone can't put it: 085 `func_801B31D4`, 088 `func_801B3988`, 090 `func_8019D1E8`, 095 `func_801A8058`, 099 `func_801A2A88`, 100 `func_801A38BC`. Another session splits their files in `config/ff8.yaml`.
+- Eleven drivers ran at once, each in a clone of its own with one effect, so no two touched the same tree or file. `agent/orchestrator.md` says never to run two drivers in one session; the lead session asked for as many side by side as is safe.
+- Cost: Flash $9.59 (with $0.30 for functions the first limit cut off), review with its fixes $43.63. The limit was $40: the scheduler stopped starting functions at $38, but the reviews already under way took it past.
+  That is $0.41 per matched function, $0.11 per function that gained C. The orchestrator's own cost isn't in this.
+- The plan's 5-hour limit stopped the run from 10:36 to 15:20 UTC. Functions were started until 18:24 UTC.
+- Port: this session didn't build the port.
+
+### First part (10:22 to 10:36 UTC, pull request #646)
+
 DeepSeek Flash through the Command Code plan was the only worker (`--tries 2`, no larger model, no hint rounds), on functions of up to 0x240 bytes in effects 079, 084, 085, 088, 090 and 095 to 100 only,
 those with the most copies across the eleven first.
 
