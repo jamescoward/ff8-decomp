@@ -128,6 +128,8 @@ void func_801B1A20(EffectEntity *entity, D_801EA26C_Struct *arg1);
 
 void func_801B1C10(EffectEntity *entity, s16 arg1);
 
+void func_801B1B94(EffectEntity *arg0);
+
 static void func_801B17D8(D_801EA26C_Struct *arg0);
 
 static void func_801B0CF0(EffectMesh *arg0, u32 *arg1, s32 arg2, D_801EA26C_Struct *arg3);
@@ -2124,7 +2126,19 @@ static void func_801B17D8(D_801EA26C_Struct *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B1A20);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B1B94);
+void func_801B1B94(EffectEntity *arg0) {
+    BattleEffectSlot *slot = &D_800EF2D0[arg0->unk02C];
+
+    slot->flags |= BATTLE_SLOT_FLAG_UNK800;
+    if (arg0->unk024 & 1) {
+        slot->unk028.cv.r = slot->unk028.cv.g = slot->unk028.cv.b = 0xFF;
+    } else {
+        slot->unk028.cv.r = slot->unk028.cv.g = slot->unk028.cv.b = 0x40;
+    }
+    if (arg0->unk0AE >= 0x1000) {
+        arg0->unk0AE = 0x1000;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B1C10);
 
