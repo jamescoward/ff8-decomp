@@ -255,7 +255,17 @@ static int copy(const PsyzWideDraw *draw, const Quad *q, int semi, int plain, un
         at->y = (float)q->y[i];
         at->u = (float)(from_x + q->u[i]);
         at->v = (float)(from_y + q->v[i]);
-        whole &= at->u >= LEFT && at->u <= RIGHT && at->v >= TOP && at->v <= BOTTOM;
+    }
+    if (spots[9].v > BOTTOM && spots[5].v < BOTTOM && spots[5].v == spots[6].v && spots[9].v == spots[10].v) {
+        /* More lines than the picture has, which the PS1 never shows: the rest is something else. */
+        const float part = (BOTTOM - spots[5].v) / (spots[9].v - spots[5].v);
+        for (i = 9; i <= 10; i++) {
+            spots[i].y = spots[i - 4].y + (spots[i].y - spots[i - 4].y) * part;
+            spots[i].v = BOTTOM;
+        }
+    }
+    for (i = 5; i <= 10; i += i == 6 ? 3 : 1) {
+        whole &= spots[i].u >= LEFT && spots[i].u <= RIGHT && spots[i].v >= TOP && spots[i].v <= BOTTOM;
     }
 #define GOES_ON(a, b, c, d, m, n, far, size) \
     goes_on(spots[a].m, spots[b].m, spots[a].n, spots[b].n, spots[c].m, spots[d].m, far, size)
@@ -354,6 +364,7 @@ static const struct {
     short effect;
     unsigned short page, colors; /* or 0: all that is semi-transparent */
 } stretched[] = {
+    {89, 0xBC, 0x3CD4},  /* the night sky */
     {204, 0xB8, 0x3F94}, /* the sky behind Alexander, a bent wall */
     {291, 0, 0},         /* Pandemona's wind */
     {325, 0xB8, 0x3CD4}, /* the clouds behind Diablos */
