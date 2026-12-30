@@ -37,6 +37,21 @@ void func_801A3228(EffectEntity *entity);
 #define EFFECT_FRAME_ODD 0x1
 
 typedef struct {
+    /** 0x00 */ s16 **unk0;
+    /** 0x04 */ s16 *unk4;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ u8 pad12[2];
+} D_801CD8F8_Struct;
+
+s32 func_8019F438(D_801CD8F8_Struct *arg0, s16 *arg1);
+
+void func_8019F39C(D_801CD8F8_Struct *arg0, s16 *arg1);
+
+typedef struct {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
     /** 0x02 */ u8 unk2;
@@ -263,6 +278,8 @@ void func_8019F78C(EffectEntity *entity);
 void func_8019F744(EffectEntity *entity);
 
 static void func_8019F6E8(EffectEntity *entity);
+
+static s32 func_8019F530(D_801CD8F8_Struct *arg0, s16 *arg1);
 
 void func_8019E57C(EffectEntity *entity);
 
@@ -1142,7 +1159,20 @@ INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019F39C);
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019F438);
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019F530);
+static s32 func_8019F530(D_801CD8F8_Struct *arg0, s16 *arg1) {
+    if (arg0->unk0[0] == NULL) {
+        return 1;
+    }
+    if (func_8019F438(arg0, arg1) != 1) {
+        return 0;
+    }
+    arg0->unk0++;
+    if (arg0->unk0[0] != NULL) {
+        func_8019F39C(arg0, arg1);
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019F5C0);
 
