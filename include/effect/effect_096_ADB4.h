@@ -8,6 +8,8 @@
 
 void func_8019FF00(EffectEntity *entity);
 
+void func_8019F7B0(EffectEntity *entity);
+
 void func_8019FB28(EffectEntity *entity);
 
 void func_8019FB5C(EffectEntity *entity);
@@ -44,6 +46,8 @@ extern D_801D1778_Struct *D_801D1778;
 extern u8 D_801A0D64[];
 
 extern s32 D_801D15EC;
+
+extern EffectEntityUnk110 D_801D15D0[];
 
 extern func_800B2A84_List D_801D4BF8;
 
