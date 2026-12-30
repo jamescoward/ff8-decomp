@@ -5,7 +5,7 @@
     smooth_check.py --disc DISC [--from VBLANK] [--count N] [--seed N] [--worst N] [--jobs N] [--out DIR] FIXTURE...
     smooth_check.py --disc DISC --effects N,N-N,... [--battle N] ...
 
-Each fixture is a battle, played with buttons at random. With --effects it is --battle (default 40) for each of these battle
+Each fixture is a battle, played with buttons at random unless it has pad= lines of its own. With --effects it is --battle (default 40) for each of these battle
 effects, in place of the monsters' own (effect_compare.py) and from where it starts. It runs twice, with the extra and without, and for each of --count
 vblanks (default 600) from --from on (default 200) both pictures are kept. Then:
 
@@ -88,7 +88,7 @@ def main():
     def program(fixture, extra):
         return [os.path.join(ROOT, "build/port/host/ff8"), "--disc", os.path.abspath(args.disc), "--psxrel",
                 os.path.join(ROOT, "build/port/psxrel.bin"), "--software", "--no-wait", "--lower", "--extras", extra,
-                "--scenario", os.path.abspath(fixture)] + ([] if fixture in first else ["--pad-random", str(args.seed)])
+                "--scenario", os.path.abspath(fixture)] + ([] if fixture in first or "\npad=" in open(fixture).read() else ["--pad-random", str(args.seed)])
 
     def run(fixture, extra, begin):
         name = os.path.basename(fixture)[:-4]

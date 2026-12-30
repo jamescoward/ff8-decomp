@@ -105,8 +105,9 @@ static int at_once; /* the game's picture went to the screen as soon as it was i
 static int later;   /* the picture between is drawn, and shows by itself */
 static uint32_t projection[3]; /* the GTE's before a model is drawn again: its middle and how far away the screen is */
 static int rest; /* so many pictures go without: the game was behind */
-#define REST 8
-static int calm = 2 * REST; /* so many pictures ago it was behind before that: one that is late alone is only something being loaded */
+#define REST 30 /* 2 seconds: going back and forth every now and then looks worse than either */
+#define SOON 16
+static int calm = SOON; /* so many pictures ago it was behind before that: one that is late alone is only something being loaded */
 #define TOLD_EVERY 150 /* pictures: 10 seconds */
 /* What the battle draws over its picture at each vblank, but for the windows that are on the lower screen: a hand at a target. */
 static struct {
@@ -276,7 +277,7 @@ static void begin_picture(const MATRIX *view) {
     for (i = 0; i < FIGHTERS; i++) {
         now->shadow[i].there = 0;
     }
-    calm += calm < 2 * REST;
+    calm += calm < SOON;
     if (rest > 0) {
         rest--;
         return;
@@ -690,14 +691,56 @@ static uint32_t at_screen(float x, float y) {
     return (uint32_t)(iy < -1024 ? -1024 : iy > 1023 ? 1023 : iy) << 16 | ((uint32_t)(ix < -1024 ? -1024 : ix > 1023 ? 1023 : ix) & 0xFFFF);
 }
 
+/* Corners that the GTE didn't put on the screen itself, and how far each has gone. The pieces of a lightning bolt or a trail share theirs with the
+ * next piece, and come apart when it goes another way. */
+#define CORNERS 2048 /* a power of two */
+static struct {
+    uint32_t xy;
+    int picture; /* the one it is from */
+    float dx, dy;
+} moved_corner[CORNERS];
+static int corner_picture, corner_count;
+
+static int corner_place(uint32_t xy, int *place) {
+    unsigned int at = (xy * 0x9E3779B1u >> 16) & (CORNERS - 1);
+    while (moved_corner[at].picture == corner_picture && moved_corner[at].xy != xy) {
+        at = (at + 1) & (CORNERS - 1);
+    }
+    *place = (int)at;
+    return moved_corner[at].picture == corner_picture;
+}
+
+static void move_corner(uint32_t *at, float dx, float dy) {
+    const uint32_t xy = *at;
+    int place;
+    if (corner_place(xy, &place)) {
+        dx = moved_corner[place].dx;
+        dy = moved_corner[place].dy;
+    } else if (corner_count < CORNERS * 3 / 4) {
+        corner_count++;
+        moved_corner[place].xy = xy;
+        moved_corner[place].picture = corner_picture;
+        moved_corner[place].dx = dx;
+        moved_corner[place].dy = dy;
+    }
+    *at = at_screen((float)(short)xy + 0.5f + dx, (float)(short)(xy >> 16) + 0.5f + dy);
+}
+
+/* The point in the middle of a bolt's two corners at one end, which are as far from it on either side. */
+static const Point *point_between(uint32_t a, uint32_t b) {
+    const int x = (short)a + (short)b, y = (short)(a >> 16) + (short)(b >> 16);
+    return (x | y) & 1 ? NULL : find_point((uint32_t)(y / 2) << 16 | ((uint32_t)(x / 2) & 0xFFFF));
+}
+
 /* Moves the corners of a primitive to where the picture between has them. A corner that the GTE didn't put there itself goes
- * with the others. When it did none of them, as with a sprite around a point, all go with the nearest point. */
+ * with the point that it is beside, or with the others. When there is none of them, as with a sprite around a point, all go with the nearest point. */
 static void move_corners(uint32_t *words, const float *shift) {
     const unsigned int code = words[0] >> 24;
     const int kind = code >> 5;
     const int corners = kind == 3 ? 1 : kind == 2 ? 2 : code & 8 ? 4 : 3;
     const int stride = kind == 3 ? 1 : 1 + (kind == 1 && code & 4 ? 1 : 0) + (code & 0x10 ? 1 : 0);
     int i, found = 0, there[4], left = 1024, right = -1024, top = 1024, bottom = -1024;
+    uint32_t from[4];
     float dx = 0, dy = 0;
     if (kind == 2 && code & 8) {
         return;
@@ -710,21 +753,39 @@ static void move_corners(uint32_t *words, const float *shift) {
         }
     }
     for (i = 0; i < corners; i++) {
-        uint32_t *at = &words[1 + i * stride];
-        const Point *point = find_point(*at);
-        const int x = (short)*at, y = (short)(*at >> 16);
+        from[i] = words[1 + i * stride];
+        there[i] = 0;
+    }
+    for (i = 0; i < corners; i++) {
+        const Point *point = find_point(from[i]);
+        const int x = (short)from[i], y = (short)(from[i] >> 16);
         left = x < left ? x : left;
         right = x > right ? x : right;
         top = y < top ? y : top;
         bottom = y > bottom ? y : bottom;
-        there[i] = point != NULL;
         if (point) {
             float to_x, to_y;
             move_point(point, shift, &to_x, &to_y);
             dx += to_x - ((float)x + 0.5f);
             dy += to_y - ((float)y + 0.5f);
-            *at = at_screen(to_x, to_y);
+            words[1 + i * stride] = at_screen(to_x, to_y);
+            there[i] = 1;
             found++;
+        }
+    }
+    for (i = 0; i < 4 && corners == 4 && found < 4; i += 2) {
+        const Point *point = there[i] || there[i + 1] ? NULL : point_between(from[i], from[i + 1]);
+        if (point) {
+            float to_x, to_y;
+            move_point(point, shift, &to_x, &to_y);
+            to_x -= (float)(short)point->xy + 0.5f;
+            to_y -= (float)(short)(point->xy >> 16) + 0.5f;
+            move_corner(&words[1 + i * stride], to_x, to_y);
+            move_corner(&words[1 + (i + 1) * stride], to_x, to_y);
+            there[i] = there[i + 1] = 1;
+            dx += 2 * to_x;
+            dy += 2 * to_y;
+            found += 2;
         }
     }
     if (found == corners) {
@@ -743,9 +804,8 @@ static void move_corners(uint32_t *words, const float *shift) {
         dy -= (float)(short)(point->xy >> 16) + 0.5f;
     }
     for (i = 0; i < corners; i++) {
-        uint32_t *at = &words[1 + i * stride];
         if (!there[i]) {
-            *at = at_screen((float)(short)*at + 0.5f + dx, (float)(short)(*at >> 16) + 0.5f + dy);
+            move_corner(&words[1 + i * stride], dx, dy);
         }
     }
 }
@@ -1006,6 +1066,8 @@ static int draw_all(void) {
     offset_x = last->shake_x;
     offset_y = last->shake_y;
     own_page = 0;
+    corner_picture++;
+    corner_count = 0;
     /* The packets that the scene is made of are between those of its first model and its last. The windows' are elsewhere. */
     for (i = 0; i < last->models; i++) {
         from = last->model[i].from < from ? last->model[i].from : from;
@@ -1127,8 +1189,12 @@ void port_smooth_flipped(int vblanks) {
     }
     told.late += due != 0;
     /* A scripted run is always behind on the console: there the vblanks that pass while the game works don't count. */
-    if (!port_script_repeats() && (unsigned int)VSync(-1) - flipped > period + 1) {
-        rest = calm < 2 * REST ? REST : 1;
+    if (!port_script_repeats() && (unsigned int)VSync(-1) - flipped > period) {
+        if (calm < SOON) {
+            rest = REST;
+        } else if ((unsigned int)VSync(-1) - flipped > period + 1) {
+            rest = 1;
+        }
         calm = 0;
     }
     flipped = (unsigned int)VSync(-1);
