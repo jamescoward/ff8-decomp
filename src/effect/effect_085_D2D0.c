@@ -34,6 +34,7 @@ s32 func_801B30F0(EffectEntity *entity);
 void func_801B0CDC(EffectEntity *entity);
 
 static s32 func_801AF3C8(EffectEntity *entity);
+static EffectEntity *func_801AE3B0(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2, s16 arg3, s16 arg4, s16 arg5);
 
 void func_801AEFB0(void);
 
@@ -729,7 +730,16 @@ noAnimKey:
     return frames - arg0[1];
 }
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801AE3B0);
+static EffectEntity *func_801AE3B0(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2, s16 arg3, s16 arg4, s16 arg5) {
+    func_801AE684_arg0 *task;
+
+    task = effectSpawnTask(&D_801E8A00, arg1, sizeof(func_801AE684_arg0), arg0);
+    task->unk74 = arg2;
+    task->unk78 = arg3;
+    task->unk80 = arg4;
+    task->unk82 = arg5;
+    return (EffectEntity *)task;
+}
 
 s32 func_801AE428(func_801A745C_arg0 *arg0) {
     func_801A66E0_arg2 req;
