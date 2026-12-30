@@ -336,7 +336,7 @@ jobs:
 
   # The slowest check, shared between machines. Every part works out the same division by itself
   # (part_of in equiv.py), and all parts together check each function once. Each repeats six minutes of
-  # preparation, so add a third to the list only when a part takes longer than the job above.
+  # preparation, so add another to the list only when a part takes longer than the job above.
   equiv:
     name: Disc, NON_MATCHING C (${{ matrix.part }})
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
@@ -345,7 +345,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2]
+        part: [1, 2, 3]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
