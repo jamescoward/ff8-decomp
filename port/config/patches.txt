@@ -577,5 +577,9 @@ src/battle/bc_object11.c | s32 func_800BB1B4(struct EffectMesh *arg0, func_800BB
 src/battle/bc_object11.c | s32 func_800BC060(BattleEffectSlot *slot, u32 *buf, s32 mode, s32 head) {\n | s32 port_shadow_draw(BattleEffectSlot *slot, u32 *buf, s32 mode, s32 head) {\n | 1
 src/battle/bc_object14.c |         D_800FA504[0] = 0;\n    }\n    D_800E3F78 ^= 1;\n |         D_800FA504[0] = 0;\n        port_smooth_picture(D_800F1BE8[D_800E3F78].unk0000, &D_800FA508[D_800E3F78 ^ 1].clip.x, D_800FA508[D_800E3F78 ^ 1].ofs, &D_800F02C8);\n    }\n    D_800E3F78 ^= 1;\n | 1
 src/battle/bc_object17.c |             PutDispEnv(func_800CF3FC());\n |             PutDispEnv(func_800CF3FC());\n            port_smooth_flipped(D_800FB440);\n | 1
+
+# Effect 68's copy of a function of Scan (40) calls an address of Scan's overlay, which here is its own next
+# instruction. So it returns what $v0 holds: the start of the battle's data plus the member's offset.
+src/effect/effect_068_382C.c |     return func_801AA040(D_800ED148.entities[arg0 & 0xFF].comFileId); |     return (u8 *)&D_800ED148 + (arg0 & 0xFF) * sizeof(D_800ED148.entities[0]); | 1
 # The original never sets this member, so it holds whatever the stack had. The size it switches on is set just above.
 src/effect/effect_300_10C8.c |     req.unk18 = D_801DD170->unk85C; |     req.unk8.pad = 1;\n    req.unk18 = D_801DD170->unk85C; | 1

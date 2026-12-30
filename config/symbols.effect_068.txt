@@ -46,3 +46,4 @@ g_effectTextX = 0x801DE30C;
 g_effectTextY = 0x801DE310;
 g_effectTextColour = 0x801DE314;
 g_effectDrawMode = 0x801DE318;
+func_801AA00C = 0x801AA00C; // type:func size:0x48
