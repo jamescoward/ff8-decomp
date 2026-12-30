@@ -42,6 +42,8 @@ static s32 func_801A05D0(D_801C3288_unk0 *arg0, s16 *arg1);
 
 void func_801A8AF0(EffectEntity *entity);
 
+s32 func_801A187C(EffectEntity *entity);
+
 // EFFECT_SCRATCH_MATRIX, reached with the PsyQ macro.
 #define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
 #define EFFECT_FRAME_ODD 0x1
@@ -2556,7 +2558,13 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A74E4);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A7570);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A75C0);
+void func_801A75C0(EffectEntity *entity) {
+    func_801A187C(entity);
+    if (func_80190350(6) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP | EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+}
 
 void func_801A7610(void) {
 }
