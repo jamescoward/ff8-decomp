@@ -178,6 +178,7 @@ src/battle/bc_object9.c | if (func_800B2B68(D_800EEC58) == 0) { | if (port_effec
 # These end without a return on a path the game takes, and their caller uses the value. On the PS1
 # it is what is left in $v0, the same every time (docs/port-requests.md R30).
 src/battle/bc_object4.c |         return (g_gameState.mainData.array210[idx] & (1 << bit))? 1 : 0;\n    }\n} |         return (g_gameState.mainData.array210[idx] & (1 << bit))? 1 : 0;\n    }\n    return 1;\n} | 1
+src/effect/effect_118_32F8.c |     // The original sets no return value here. $v0 holds the aligned address of func_800B36B8, which has no flag set.\n    func_800B36B8(sizeof(BattleEffectPrim));\n} |     // The original sets no return value here. $v0 holds the aligned address of func_800B36B8, which has no flag set.\n    func_800B36B8(sizeof(BattleEffectPrim));\n    return 0;\n} | 1
 
 # The original reads a register or stack slot here that nothing on the path has set, and uses the value.
 # docs/port-requests.md, "What the port should do with the unset values", says what the PS1 has there.
