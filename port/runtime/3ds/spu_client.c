@@ -135,6 +135,8 @@ static void audio_main(void *arg) {
     ctr_watch_thread("sound");
     while (!quit) {
         LightEvent_WaitTimeout(&kicked, 2000000); /* 2 ms at most, so a missed kick only delays */
+        ctr_rest_wait();
+        ctr_rest_ran(CTR_RAN_SOUND);
         service();
     }
     service();
@@ -164,6 +166,7 @@ void ctr_spu_stop(void) {
         return;
     }
     quit = 1;
+    ctr_rest_over();
     LightEvent_Signal(&kicked);
     /* A second at most: closing must not hang. A timeout is a positive result, which R_SUCCEEDED takes for success. */
     if (threadJoin(thread, 1000000000ULL) == 0) {
@@ -267,6 +270,7 @@ void psx_spu_write(unsigned offset, uint16_t value) {
 /* On PSY-Z's interrupt thread, from the driver's timer. */
 void psx_spu_advance(unsigned ticks) {
     ctr_watch_thread("interrupt");
+    ctr_rest_ran(CTR_RAN_DRIVER);
     put(ADVANCE, 0, ticks);
     kick();
 }
