@@ -63,6 +63,11 @@ typedef struct {
     /** 0x3A */ s16 unk3A;
 } func_80192280_arg0;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x34];
+    /** 0x34 */ s16 *unk34;
+} func_80192134_arg0;
+
 void func_8019293C(EffectEntity *entity);
 
 static void func_8019291C(EffectEntity *entity);
@@ -180,7 +185,17 @@ void func_80192100(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_1DA4", func_80192134);
+void func_80192134(EffectEntity *entity) {
+    func_80192134_arg0 *script = (func_80192134_arg0 *)entity;
+
+    if (script->unk34[entity->unk038.vx] == 0x7F) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    } else {
+        D_800F02C2 = script->unk34[entity->unk038.vx];
+    }
+    entity->unk038.vx++;
+}
 
 void func_80192190(EffectEntity *entity) {
 }
