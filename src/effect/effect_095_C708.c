@@ -408,7 +408,7 @@ void func_801A6E9C(EffectEntity *entity);
 
 void func_801A6E24(EffectEntity *entity);
 
-void func_801A6DD4(EffectEntity *entity);
+static void func_801A6DD4(EffectEntity *entity);
 
 void func_801A4F28(EffectEntity *entity);
 
@@ -2475,7 +2475,20 @@ void func_801A6CF8(void) {
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A6D00);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A6DD4);
+static void func_801A6DD4(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx = 0x600;
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint->b = 0;
+        tint->g = 0;
+        tint->r = 0;
+        tint++;
+    }
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A6E24);
 
