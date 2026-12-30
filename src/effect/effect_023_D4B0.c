@@ -373,7 +373,16 @@ static s32 func_801ADFA0(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801AE040);
+void func_801AE040(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+        script->unk290 = D_801D8754->unk20;
+        effectDrawScriptStart(script);
+        effectDrawScriptRun(script);
+        entity->pc++;
+    }
+}
 
 void func_801AE0C4(EffectEntity *entity) {
     if (effectDrawScriptRun((EffectDrawScript *)entity) != 0) {

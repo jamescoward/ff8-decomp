@@ -17,12 +17,14 @@ the battle's late and random, and these are added:
     seconds S           let S seconds pass, by the emulated clock
     pen X Y             tap the lower screen there, in its own pixels, 320 by 240, for as long as a person does
     stroke X Y X Y...   drag the stylus from place to place, 0.7 seconds each
+    stick X Y S         push the Circle Pad to the right and up by so many per cent, 100 at most, for S seconds
     mark NAME           note the frame, for the cuts
     orders ORDER...     in a battle, give each of these orders once at a person's pace, then attack until it is won
 
 sheet makes a picture of every STEPth frame (default 60) with its number, to choose cuts by.
 
-cut joins pieces of recordings into an mp4 for a phone, each pixel three by three, with a ring where the stylus is. LIST has a line for
+cut joins pieces of recordings into an mp4 for a phone, each pixel three by three, with a ring where the stylus is, and the Circle Pad beside the lower screen where a route uses it. For
+that, the route has to tap somewhere once: the cut finds by the taps which frame is when. LIST has a line for
 each piece: DIR FROM TO [CAPTION], in frames of its dump, TO left out. A caption shows for four seconds above the
 upper screen. # begins a comment. Nothing is sped up.
 
@@ -48,13 +50,14 @@ import play_battle
 
 NM = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-nm"
 RPC = ("127.0.0.1", 45987)  # Azahar's src/core/rpc/packet.h
-RPC_VERSION, READ_MEMORY, SET_INPUT, TOUCH = 2, 1, 11, 4
+RPC_VERSION, READ_MEMORY, SET_INPUT, TOUCH, CIRCLE_PAD = 2, 1, 11, 4, 8
 PAD = {"cross": 0, "triangle": 1, "select": 2, "start": 3, "right": 4, "left": 5, "up": 6, "down": 7, "r1": 8, "l1": 9,
        "circle": 10, "square": 11, "l2": 14, "r2": 15}  # the 3DS's button for each, as the bit of its pad
 TICKS = 4481136  # of the system's clock in a frame, at 268111856 a second
 FPS = 268111856 / TICKS
 RATE = 32728  # samples a second in Azahar's dump
 SCREENS = (400, 480)
+CIRCLE = 154  # how far the Circle Pad goes each way
 LOWER = (40, 240)  # its corner in the dump
 DUMP = {"output_format": "matroska", "format_options": "", "video_encoder": "libx264rgb",
         "video_encoder_options": '"crf:0,preset:ultrafast"', "video_bitrate": "0", "audio_encoder": "pcm_s16le",
@@ -67,7 +70,7 @@ class Film(play.Game):
     def __init__(self, args):
         self.at = play.symbols()
         self.out = os.path.abspath(args.out)
-        self.log, self.pen, self.held, self.packet, self.vblank = [], None, 0, 0, 0
+        self.log, self.pen, self.circle, self.held, self.packet, self.vblank = [], None, (0, 0), 0, 0, 0
         self.battles, self.flee, self.ps1, self.by_touch = "none", False, False, False
         self.states, self.arrived = None, lambda: False
         os.makedirs(self.out, exist_ok=True)
@@ -151,7 +154,7 @@ class Film(play.Game):
     def press(self, held):
         self.held = held
         bits = sum(1 << bit for name, bit in PAD.items() if held & play.BUTTONS[name])
-        self.ask(SET_INPUT, struct.pack("<2I2H2h", bits, TOUCH if self.pen else 0, *(self.pen or (0, 0)), 0, 0))
+        self.ask(SET_INPUT, struct.pack("<2I2H2h", bits, (TOUCH if self.pen else 0) | CIRCLE_PAD, *(self.pen or (0, 0)), *self.circle))
 
     # What play.py asks for over its link
 
@@ -203,6 +206,16 @@ class Film(play.Game):
         while self.now() < end:
             time.sleep(0.01)
         self.vblank = self.word(self.vblanks)
+
+    def stick(self, right, up, seconds):
+        """Push the Circle Pad there, and let go."""
+        self.circle = (round(right * CIRCLE / 100), round(up * CIRCLE / 100))
+        self.press(self.held)
+        self.log.append(["stick", self.now(), [right, up]])
+        self.seconds(seconds)
+        self.circle = (0, 0)
+        self.press(self.held)
+        self.log.append(["stick", self.now(), None])
 
     def stroke(self, places, seconds=0.7):
         """Hold the stylus at the first place, take it to the others, slowly at both ends, and lift it."""
@@ -273,6 +286,8 @@ def do(game, line):
     elif name in ("pen", "stroke"):
         n = list(map(int, words))
         game.stroke(list(zip(n[::2], n[1::2])))
+    elif name == "stick":
+        game.stick(*map(float, words))
     elif name == "mark":
         game.mark(" ".join(words))
     elif name == "orders":
@@ -349,6 +364,16 @@ class Pen:
             log = json.load(f)
         self.steps = [(at, pen) for kind, at, pen in log if kind == "pen"]
         self.first = offset(folder, self.steps)
+        self.sticks = [(at, stick) for kind, at, stick in log if kind == "stick"]
+
+    def stick(self, frame):
+        """Where the Circle Pad is, in per cent to the right and up, or None in a recording without it."""
+        now, place = frame + self.first, (0, 0)
+        for at, stick in self.sticks:
+            if at > now:
+                break
+            place = stick or (0, 0)
+        return place if self.sticks else None
 
     def at(self, frame):
         """The place and how much of the ring shows: it goes slowly once the stylus is lifted."""
@@ -418,6 +443,21 @@ def ring(picture, place, left):
     picture[y0:y1, x0:x1] = part.astype(numpy.uint8)
 
 
+def circle_pad(picture, place):
+    """The Circle Pad in the black beside the lower screen."""
+    import numpy
+    x, y, reach = 20 * SCALE, (LOWER[1] + 120) * SCALE, 9 * SCALE
+    size = 18 * SCALE
+    v, u = numpy.mgrid[y - size:y + size, x - size:x + size]
+    part = picture[y - size:y + size, x - size:x + size].astype(numpy.float32)
+    far = min(1, 100 / max(1, math.hypot(*place))) / 100
+    knob = numpy.hypot(u - x - place[0] * far * reach, v - y + place[1] * far * reach)
+    around = numpy.hypot(u - x, v - y)
+    for share, colour in ((numpy.clip(3 - abs(around - size + 4), 0, 1), 120), (numpy.clip(8 * SCALE - knob, 0, 1), 235)):
+        part = part * (1 - share[..., None]) + colour * share[..., None]
+    picture[y - size:y + size, x - size:x + size] = part.astype(numpy.uint8)
+
+
 def sound(folder, start, end):
     import numpy
     data = subprocess.run(["ffmpeg", "-v", "quiet", "-i", os.path.join(folder, "dump.mkv"), "-map", "0:a", "-f", "s16le", "-"],
@@ -455,6 +495,8 @@ def cut(args):
             screens = small.repeat(SCALE, 0).repeat(SCALE, 1)
             if pen.at(frame):
                 ring(screens, *pen.at(frame))
+            if pen.stick(frame):
+                circle_pad(screens, pen.stick(frame))
             shown = max(0, min(1, since / 15, (4 * FPS - since) / 20))
             out = numpy.empty((height, width, 3), numpy.uint8)
             out[:] = empty[0, 0]

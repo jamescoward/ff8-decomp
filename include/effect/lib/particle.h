@@ -285,10 +285,7 @@ typedef struct {
     /* 0x28A */ s16 unk28A;
     /* 0x28C */ s16 unk28C;
     /* 0x28E */ u8 pad28E[0x290 - 0x28E];
-    /* 0x290 */ s16 unk290;       /**< Where the trail's newest point goes. */
-    /* 0x292 */ s16 unk292;
-    /* 0x294 */ s16 unk294;
-    /* 0x296 */ u8 pad296[0x298 - 0x296];
+    /* 0x290 */ SVECTOR unk290;   /**< Where the trail's newest point goes. */
     /* 0x298 */ s16 stopFrame;    /**< Frame the script starts drawing on. */
     /* 0x29A */ u16 unk29A;
     /* 0x29C */ s16 unk29C;

@@ -54,7 +54,9 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   `python3 port/tools/gen_relocs.py build/port/host/gen/linkinfo.json build/port/psxrel.bin
   build/port/relocs.txt`. It holds no game bytes but is derived from them, so it is made on
   the player's machine and never committed or shared. `port/config/trampolines.txt` lists
-  extra addresses that need a trampoline, when it asks for one.
+  extra addresses that need a trampoline, when it asks for one. `port/config/pointers.txt` says of each word
+  whose value alone makes it look like a pointer whether it is one. CI runs it with `--strict`, which fails
+  on such a word the file doesn't have.
 - The host build also links the program you can run, `build/port/host/ff8`: the game's code,
   the runtime in `port/runtime/` and the C library. Every function still listed in `program.txt`
   is a stub (`port/tools/gen_stubs.py`) that stops the program and names the function the game
@@ -346,7 +348,7 @@ build/port/3ds/gen/linkinfo.json build/port/3ds/psxrel.bin build/port/3ds/relocs
 `bu10/`), the autosaves are in `autosave/` ("Autosaves", below), and the program writes `ff8.log` at each start. Sound needs the DSP's firmware in
 `sdmc:/3ds/dspfirm.cdc`, which the DSP1 homebrew dumps from the console; without it the game runs silent.
 With a `tests` folder of fixtures there, and none of the files below, a menu on the bottom screen asks what to
-start, and each start's log goes to `logs/` instead. The Circle Pad counts as the d-pad.
+start, and each start's log goes to `logs/` instead.
 A fixture copied there as `scenario.txt` starts the program in it, as `--scenario` does on the host,
 and a `run.txt` with `--pad`, `--frame`, `--frames`, `--wav` and `--continue-missing`, one on each line,
 does what they do there (`port/runtime/script.c`).
@@ -361,8 +363,21 @@ The buttons, from the table in `ctr_set_buttons` (`port/runtime/3ds/ctr.c`), whi
 | Y | Square | challenge to cards |
 | L, R, ZL, ZR | L1, R1, L2, R2 | |
 
-START, SELECT and the d-pad are the same, and the Circle Pad counts as the d-pad. `--pad`, `run.txt`, fixtures and
+START, SELECT and the d-pad are the same. `--pad`, `run.txt`, fixtures and
 routes name the PS1's buttons and go round the table. The game still draws the PS1's symbols.
+
+**The Circle Pad** is the left stick of a DualShock (`port/runtime/stick.c`), as the PS1 game has it: it walks in any direction in fields, on the world map and in
+vehicles, slowly when it is pushed a little and running from about three quarters on. It has no switch, since that is the original. In windows, menus, battles, cards and small games
+it goes on being the d-pad too: the original takes the stick for the d-pad in most of these, but some of a battle's code looks at the buttons alone. The Config menu has the
+game's "ANALOG input" now, which it greys out for a pad without sticks. "Vibration function" stays grey, as the 3DS has no motors. The C-stick does nothing.
+
+A scripted run has a digital pad as before, so that recorded routes play the same. A fixture can ask for a stick with `stick=` (`port/runtime/scenario.c`), and
+these two walk and run at odd angles, in a field and on the world map. After 200 frames the player stands on exactly the same spot as on the PS1 and looks the same way:
+
+```
+python3 port/tools/ram_compare.py --disc DISC.cue --frame 200 --player port/scenarios/stick.txt
+python3 port/tools/ram_compare.py --disc DISC.cue --frame 200 --player port/scenarios/stick_world.txt
+```
 
 In Azahar 2127.1 the program boots to the title menu as the host does (`field_init`, `intro`,
 then `menumain` and `menusav` once a button is pressed), on PSY-Z's citro3d renderer, and the
@@ -474,10 +489,14 @@ the dimmed room: the stats with the spell on each and how many there are of it, 
 what each element and status gets from them. While the hand points at a spell or a Guardian Force, what it would change is
 beside the stat of now, yellow with an arrow up or red with one down, as the game colours it. So is a spell that comes or goes, also one that
 is taken from another stat. The percentages show what they would become, as in the game's own windows for them. A stat that no Guardian Force has opened is grey.
+An ability such as HP+20% shows what it would change in the same way, and so does one that is taken off or changed for another. The original shows
+nothing there.
 
 - The numbers are the game's. It keeps two sets for its own arrows, `g_junctionPreview` for now and `g_battleChars` for what
   `previewJunctionChange` has just tried, and `port/include/port_junction.h` only reads those. It draws them with the game's windows, letters and
   icons, in the third layer (below), and only again when one has changed.
+- For an ability, `port/include/port_junction_ability.h` puts it in its slot, has the game work out the numbers, and puts everything back as it was
+  before the game goes on. It is one of the extras, so a scripted run has it only with an `extras` line.
 - The slots for the stats, elements and statuses are tapped, and so are the names above them and the icons beside the stats, which bring the
   others in. A tap on the list beside them goes straight to that spell or ability. Tapping the spell that a stat has already takes it off, as
   A does.
@@ -488,7 +507,7 @@ is taken from another stat. The percentages show what they would become, as in t
 - With the buttons it plays as in the original, and the game's memory is the same with and without the numbers above.
 
 `junction N SEED` in a route changes N things at random by touch, and fails unless every number is what the upper screen said before, and in the end
-what the game has for the next battle.
+what the game has for the next battle. While it points at an ability, no byte of the characters may change.
 
 **Junction sets.** A set is what a member has junctioned: the Guardian Forces, the spell on each stat with how many there were of it, the
 commands and the abilities. There is room for eight, which any member can take later. Sets, beside Back at the top of the junction menu, or Y, which is
@@ -612,8 +631,9 @@ letters: for each of the five marks the points, what the player did, and what it
 penalty where there are any, and the rank. The game's own page has only the points and the rank, and it leaves the penalty out.
 [docs/seed-exam.md](../docs/seed-exam.md) has all the rules, from the rooms' scripts.
 
-- It comes half a second after the game's result and not before, stays while that is read and through the scene after it, and goes when the player walks again,
-  or with Back. The buttons are the game's meanwhile.
+- It comes half a second after the game's result and not before, stays while that is read and through the scene after it, and goes when that scene ends and
+  the room changes, or with Back. The buttons are the game's meanwhile.
+- In the scenes before the result, in which nobody can walk, the map of the last room stays on the lower screen until the report comes.
 - Later it is in the main menu: Report, beside Back, or Y, which is Square and does nothing there in the original. Back, a tap, or any of A, B, X
   and Y closes it. The button isn't there before the result.
 - Later rooms use the exam's variables for something else, from Timber on. So the port keeps the marks of the last eight exams
@@ -784,8 +804,8 @@ What each function of the game that this hooks into does, from its code, to be c
 
 ### The Extras page
 
-What the port adds to the game can be switched off, on a second page of the game's own Config menu. L and R turn to it, or the two
-arrows beside Back, and L1 and R1 at the end of the help line show that it's there. In its first line, Original switches everything off, and
+What the port adds to the game can be switched off, on a second page of the game's own Config menu. Extras, beside Back, goes there and back again. So do L and R and the two
+arrows, and L1 and R1 at the end of the help line show that it's there. In its first line, Original switches everything off, and
 Enhanced switches on what we suggest. Neither is lit when the switches below say something else. There is a switch each for
 autosaves, the map of a room and of the world, a room's exits on it, sorted spells in the junction menu, the report on the SeeD exam, junction sets
 and smooth battles. With Original the lower screen shows only the game's own menus and windows.
@@ -830,8 +850,11 @@ memory are the same with and without this. It is an extra with a switch, which E
 - **What isn't blended:** the picture before a cut of the camera, a fighter who jumps to another place, and one of many equal puffs that has no
   near neighbour in the last picture.
 - **When there is no picture between,** the game's own stays for all four vblanks: at a cut, while a timed move or the pause is on the screen, when a
-  picture uses itself as a texture (the fade at a battle's start, the mirror on stage 30) and when the game is behind. After a picture that came
-  too late, the next eight go without.
+  picture uses itself as a texture (the mirror on stage 30) and when the game is behind. After a picture that came
+  too late the next one goes without, and when that happens again soon, the next eight.
+- **The fade at a battle's start** also draws the picture onto itself, darker. The picture between has its own primitives' colors made darker by as much
+  instead, half-way between its neighbours, so that the camera's opening sweep is smooth too.
+- **The dither pattern** is the game's in every picture. Without it, as at first, every second picture was smoother than the ones beside it: a faint shimmer.
 - It needs the windows on the lower screen. With `--one-screen` there is none of this.
 
 The log says every 150 pictures whether it is on, how many there were between and why others had none, how many came too late, and what the second
@@ -887,6 +910,13 @@ Two rooms within a minute of play share a place, so that going to and fro doesn'
 the oldest one, and renames the new one to its name. When the console goes off in between, the others are whole, and `new.sav` is loaded
 too when it is. Each has a checksum, and a damaged one is passed over. When one can't be written, the game goes on, and the
 lower screen says "Autosave failed" for ten seconds, once in a session. The log says why.
+
+While one is written, "Saving..." is beside Menu for a second, below the map. It isn't there over a menu, a battle or the log.
+
+**The title's hand** starts on Continue or on Autosave, whichever has the newer save. A save on a memory card has no date, only the play time, which doesn't
+tell which of two games was played last, and the console's clock can be wrong. So whenever the game saves on a card, the port writes the number of the newest
+autosave into `autosave/card.txt`. An autosave with a higher number is newer than the card. Without that file the port can't know: the hand is on Continue, as in the original,
+and from then on it does know. When there is no save on a card, it is on Autosave. A card file that somebody copies to the SD card isn't noticed.
 
 After Game Over the title comes at once, without the intro, and its hand is on Autosave.
 
@@ -1161,28 +1191,40 @@ go to the next member where L and R do. Y in the start menu puts the menus back 
 room loads, while you save, in the menus and while somebody talks. Do the same with HOME. Does the picture ever stay dark, the music stop, get out of step with a movie or hold one note, or a button
 stay down?
 
+**New: the Circle Pad is a real stick.** In test 1 and in test 3, walk in a circle, and in any odd direction: does he go exactly where you push? Push it a little: he walks. Push it
+further: he runs. Is it easy to walk without running, and to run without pushing hard? Does he ever move while you don't touch it? Go through a menu, a dialog with a question, a battle and
+a game of cards with the Circle Pad: it should do what the d-pad does there. The d-pad itself walks in eight directions as before.
+
 **New: autosaves.** Play the game itself, and walk through a few rooms. Does the picture stop for a moment when a new room has just
 come up? Then press HOME and close the program, start it again, and choose Autosave on the title: the rooms you were in last are there. Lose a
 battle: the title comes with its hand on Autosave. Switch the console off once while you walk into a room, too: at least the
 autosave before that has to load. If the card is full, "Autosave failed" shows beside Menu for ten seconds.
 
+**New: "Saving...".** Whenever a room is saved, that stands beside Menu for a second. Is it long enough to notice, and small enough not to disturb?
+
+**New: the title's hand.** Walk through a door, close the program, and start it again: the hand is on Autosave. Now save at a save point, close it and start it again without
+going through another door: the hand is on Continue.
+
 **New: a question.** NEW GAME asks whether to play the original or the enhanced game. Is it clear what the two mean?
 
-**New: the Extras page.** In the menu, open Config and press R, or touch the arrow beside Back. Original switches off all that the port
+**New: the Extras page.** In the menu, open Config and touch Extras beside Back, or press R. Original switches off all that the port
 adds, and Enhanced switches it on again. Is it clear that the page is there, and what each switch does? The choice has to be
 the same after the next start.
 
 **New: smoother battles.** Tests 10 and 11 are the same fight against the robot of Dollet, with 30 and with 15 pictures a second. It is the heaviest fight,
-so play it for a minute or two in each, with a Guardian Force and a few spells. Test 12 is the battle of test 9 with 30. In the game itself it is off: open Config, press R, and
+so play it for a minute or two in each, with a Guardian Force and a few spells. Test 12 is the battle of test 9 with 30. In the game itself it is off: open Config, touch Extras, and
 switch on Smooth battles, the last line. Is the camera smoother, and the fighters? Does the fight ever get slower than with 15? Look at camera cuts, dust, shadows,
 the hand at a target and fast weapons for anything that jumps, doubles or tears. Spells and numbers still change 15 times a second.
+
+**New: what an ability does.** In test 7, open Junction, choose Squall, then Ability, and one of the two lower places. Hold the stylus on HP+20%, Str+20% and the like: the upper
+screen shows what each would change, with arrows and colours as for a spell. Do it with one that he has on already, too: it shows what he would lose.
 
 **New: junction sets.** In test 7, open Junction and choose Squall. Touch Sets, or press Y, and keep his junctions in the first place. Go to another member with a swipe, touch
 Sets again and choose that set. Is it clear what would change, for them and for Squall? Say Yes, and look whether it is what the page said. Is there anything you missed before you said Yes?
 
 **New: the report on the SeeD exam.** Load the save from just before the exam's result, beside the lift on the second floor of the Garden, and walk to
 the other end of the hallway: the scenes there lead to the result, about a minute later. The lower screen then shows what was marked and what it did to the rank. Is it
-clear, and large enough to read? Does it stay long enough? Later it is in the main menu, behind Report or Y. Does the red stand out enough?
+clear, and large enough to read? The map should stay on the lower screen until it comes, and the report should go by itself when that scene ends. Later it is in the main menu, behind Report or Y. Does the red stand out enough?
 
 Touch Log to see the log, and Close to leave it. At its foot are the pictures shown in the last second, and how long the
 console was busy for each. Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is
@@ -1318,7 +1360,8 @@ the PS1 and PSY-Z do, so a battle differs from it by one step in half its pixels
 copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
 
 - libgte: `RotTransSV`, `ApplyMatrixSV`, `ApplyTransposeMatrixLV`, `LoadAverageCol`, `LoadAverageShort12`,
-  `MulMatrix0`, `MulMatrix2` and `ScaleMatrixL`, through PSY-Z's GTE registers as the asm does.
+  `MulMatrix0`, `MulMatrix2`, `ScaleMatrixL`, `SetMulRotMatrix` and `RotColorDpq`, through PSY-Z's GTE registers as the asm
+  does.
   `RotMatrix_gte` is PSY-Z's `RotMatrix`, which may round differently (task C8 will show).
 - libgte: `VectorNormal` as `port_VectorNormal`, which returns the squared length as FF8's does
   (R33), and `CompMatrix` and `ScaleMatrix` as `port_CompMatrix` and `port_ScaleMatrix`, which also

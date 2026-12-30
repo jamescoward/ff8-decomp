@@ -5,7 +5,6 @@ CALL battle func_8009EF64 src/battle/bc_object3.c # result isn't set when the sw
 CALL battle func_800A7D8C src/battle/bc_object4.c # var_a3 isn't set when arg2 is above 5, so the game uses the caller's $a3; giving it a value changes the code (docs/port-requests.md R15)
 CALL battle func_800BD658 src/battle/bc_object11.c # slotIndex isn't set when no party slot has the flag, so the game uses a leftover $a0; giving it a value changes the code (docs/port-requests.md R15)
 CALL battle func_800BD658 src/battle/bc_object12.c # slotIndex isn't set when no party slot has the flag, so the game uses a leftover $a0; giving it a value changes the code (docs/port-requests.md R15)
-CALL battle func_800C7134 src/battle/bc_object15.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
 CALL battle func_800D674C src/battle/bc_object18.c # func_800D4294's default case calls it without setting $a3, so the game passes the caller's leftover $a3; giving it a value changes the code (docs/port-requests.md R15)
 CALL debug PrintBuildInfo src/debug/debug.c # reads $a1-$a3 only through PrintDebugText's unused format arguments
 CALL debug PrintDebugText src/debug/debug.c # sprintf gets three number arguments whatever the format; this call's format uses none of them
@@ -13,24 +12,6 @@ CALL debug PrintDebugText src/debug/debug_menu.c # sprintf gets three number arg
 CALL debug RunMenu src/debug/debug.c # the call passes fewer arguments than RunMenu's four and the rest are leftover registers; passing zeros changes the code (docs/port-requests.md R16)
 CALL debug RunMenu src/debug/debug_menu.c # the call passes fewer arguments than RunMenu's four and the rest are leftover registers; passing zeros changes the code (docs/port-requests.md R16)
 CALL debug func_8009A60C src/debug/debug.c # reads $a2 only through its RunMenu call, which passes two of four arguments (see RunMenu)
-CALL effect func_800C7134 src/effect/effect_076.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_800C7134 src/effect/effect_141_2BB0.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_800C7134 src/effect/effect_153.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_800C7134 src/effect/effect_185.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_800C7134 src/effect/effect_160_251C.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_800C7134 src/effect/effect_259_371C.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_800C7134 src/effect/effect_332_3658.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_800C7134 src/effect/effect_333_338C.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_800C7134 src/effect/effect_169.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_800C7134 src/effect/effect_200.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_800C7134 src/effect/effect_151.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_800C7134 src/effect/effect_156.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_800C7134 src/effect/effect_163.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_800C7134 src/effect/effect_251.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_800C7134 src/effect/effect_194.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_800C7134 src/effect/effect_197.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_800C7134 src/effect/effect_199.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
-CALL effect func_801A0020 src/effect/effect_318_32F4.c # false positive: the callee is the func_801A0020 of effect_318.c, which takes these arguments; the one that reads more is another effect's of the same name
 CALL effect func_8019D140 src/effect/effect_201.c # result isn't set when D_801B2740 isn't 0, so the original returns a leftover $a0; func_8019CED4 ignores the result and func_8019CEF4 only calls it when D_801B2740 is 0
 DECL effect func_801ACAC8 src/effect/effect_243.c # target sits in $a2 and is only read when parent.mtx is NULL, which the path that leaves it unset never makes it; giving it a value there changes the code
 DECL effect func_8019DD80 src/effect/effect_201.c # target sits in $a2 and is only read when parent.mtx is NULL, which the path that leaves it unset never makes it; giving it a value there changes the code
@@ -101,7 +82,6 @@ CALL world func_8009F6EC src/world/we_object7.c # the callee reads registers it 
 DECL battle func_8009EF64 src/battle/bc_object2.c # result isn't set when the switch value is above 2, so the game uses a leftover $a3; giving it a value changes the code (docs/port-requests.md R15)
 DECL battle func_800A7D8C src/battle/bc_object4.c # var_a3 isn't set when arg2 is above 5, so the game uses the caller's $a3; giving it a value changes the code (docs/port-requests.md R15)
 DECL battle func_800BD658 src/battle/bc_object11.c # slotIndex isn't set when no party slot has the flag, so the game uses a leftover $a0; giving it a value changes the code (docs/port-requests.md R15)
-DECL battle func_800C7134 src/battle/bc_object14.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
 DECL debug PrintBuildInfo src/debug/debug.c # reads $a1-$a3 only through PrintDebugText's unused format arguments
 DECL debug func_8009A60C src/debug/debug_menu.c # reads $a2 only through its RunMenu call, which passes two of four arguments (see RunMenu)
 DECL field func_800A62EC src/field/fe_object1_3.c # false positive: every call passes both arguments; the checker doesn't find the jump table, whose base is loaded into $s3 at the top of the function
@@ -117,12 +97,4 @@ DECL world func_8009F6EC src/world/we_object2.c # target isn't set when D_800C4D
 DECL menuext func_801E61B4 src/menu/menuext/menuext.c # came in with upstream's decompilation of menuext, not looked into yet
 CALL menuext func_801E61B4 src/menu/menuext/menuext.c # output isn't set when unk45 is above 4, so the game uses a leftover $a1; giving it a value changes the code (docs/port-requests.md R15)
 CALL menupty func_80036C74 src/menu/menupty/menupty2.c # reads $a0 and $a1 only through its unset first and second (see func_80036C74), and it takes no arguments, so passing any changes the code (docs/port-requests.md R15)
-DECL effect func_801A0020 src/effect/effect_137.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
-CALL effect func_801A0020 src/effect/effect_274_41D4.c # false positive: the callee is effect_274.c's own func_801A0020, which takes no arguments, not the library's static function of the same name
-DECL effect func_801A0020 src/effect/effect_274.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
-DECL effect func_801A0020 src/effect/effect_290.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
-DECL effect func_801A0020 src/effect/effect_308.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
-DECL effect func_801A0020 src/effect/effect_310.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
-DECL effect func_801A0020 src/effect/effect_314.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
-DECL effect func_801A0020 src/effect/effect_318.c # false positive: the caller is func_801A1C88 of the library, which calls its own static func_801A0020
 DECL effect func_8019D140 src/effect/effect_201.c # the same: the leftover $a0 is returned, not an argument

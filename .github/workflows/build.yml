@@ -59,6 +59,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 tools/portability/copies_test.py
 
+      - name: arg_check.py follows a call and a loop's first pass
+        if: ${{ !cancelled() }}
+        run: python3 tools/portability/arg_check_test.py
+
       # 900-odd existing findings, so this only reports for now.
       - name: Symbol hygiene (report only)
         if: ${{ !cancelled() }}
@@ -258,7 +262,7 @@ jobs:
           CMAKE_C_COMPILER_LAUNCHER: ccache
         run: |
           make -f port/Makefile -j$(nproc) port-host PYTHON=.venv/bin/python3 host_CC='ccache gcc'
-          .venv/bin/python3 port/tools/gen_relocs.py build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/relocs.txt
+          .venv/bin/python3 port/tools/gen_relocs.py --strict build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/relocs.txt
           cut -d: -f1 build/port/relocs.txt | sort | uniq -c
           grep -v '^untyped pointer' build/port/relocs.txt | head -100
           .venv/bin/python3 port/tools/check_nodata.py --linkinfo build/port/host/gen/linkinfo.json build/port/host/ff8

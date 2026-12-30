@@ -169,13 +169,22 @@ static unsigned int without_held_over(unsigned int pressed) {
 static void on_vsync(void) {
     char frame[PSYZ_PAD_BUF_LEN];
     unsigned int pressed = 0;
+    int right, up;
     vblanks++;
     port_cd_vsync();
     Psyz_PadsGet(0, frame, sizeof frame);
     if (frame[0] == 0x00) {
-        /* The Circle Pad walks too: the game's pad is a digital one. */
+        /* The game's pad is a DualShock, with the Circle Pad for its left stick. */
+        unsigned char axes[2];
         pressed = ~((unsigned char)frame[2] << 8 | (unsigned char)frame[3]) & 0xFFFF;
-        pressed = without_held_over(pressed | ctr_circle_pad());
+        ctr_circle_pad(&right, &up);
+        port_stick_axes(right, up, &axes[0], &axes[1]);
+        port_stick_dpad = port_stick_ways(axes[0], axes[1]) & ~pressed;
+        pressed = without_held_over(pressed | port_stick_dpad);
+        frame[1] = 0x73;
+        frame[4] = frame[5] = (char)0x80; /* the right one */
+        frame[6] = (char)axes[0];
+        frame[7] = (char)axes[1];
         frame[2] = (char)~(pressed >> 8);
         frame[3] = (char)~pressed;
         Psyz_PadsSet(0, frame, sizeof frame);

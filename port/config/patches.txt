@@ -7,6 +7,7 @@
 # decompilation changed there) fails the build. \n in either text is a newline.
 # A text that several files need is a template: %<name> | <old text> | <new text> | <count>, used as
 # <path> | %<name> | <words>. $1 to $9 stand for the words and $0 for the file's name without .c.
+# A <new text> of @<file> is what that file in port/config/ holds.
 
 # The port's versions of common.h's asm macros, before the inline functions that use them.
 include/common.h | static inline u32 linkPacket(u32 head, void *p) { | #include "port_common.h"\nstatic inline u32 linkPacket(u32 head, void *p) { | 1
@@ -86,6 +87,7 @@ src/field/fe_object1.c | while (UpdateCdRead() != CD_READ_IDLE);\n\n    g_curFie
 # A scenario fixture changes where a new game goes, once the title menu has set one up
 # (port/include/port_scenario_main.h, docs/port-plan.md task C7). The title menu's hand starts on
 # Continue, and on NEW GAME when the runtime is pressing Cross to get to a fixture.
+src/menu/menusav/menusav.c |         playSoundEffect(0x13);\n        g_chocoboWorldChanged = 0;\n |         playSoundEffect(0x13);\n        port_autosave_card_saved();\n        g_chocoboWorldChanged = 0;\n | 1
 src/menu/menusav/menusav.c | ctx->titleCursor = one; | ctx->titleCursor = port_title_begin(); | 1
 src/main.c | static CdFileDesc g_fileTableDesc[] = {{IMG_TOC_SECTOR, IMG_TOC_SIZE}};\n | static CdFileDesc g_fileTableDesc[] = {{IMG_TOC_SECTOR, IMG_TOC_SIZE}};\n#include "port_scenario_main.h"\n | 1
 src/main.c | IntroMain(INTRO_SCREEN_INSERT_DISC);\n            ReloadDiscTables();\n        }\n | IntroMain(INTRO_SCREEN_INSERT_DISC);\n            ReloadDiscTables();\n        }\n        port_scenario_apply();\n | 1
@@ -103,6 +105,9 @@ src/tripletriad/be_object1.c | void flipBuffers(void) {\n    flipTextBuffer();\n
 # The menu, once a frame, and the results screen after a battle, once a frame and once as it starts.
 src/menu/menumain/menumain2.c |         func_801F0038();\n        func_801F1584();\n |         func_801F0038();\n        port_scenario_frame();\n        func_801F1584();\n | 1
 src/battle_results/display.c |     ClearOTag(buf->ot, 2);\n    active = g_resultsDisplay;\n |     ClearOTag(buf->ot, 2);\n    port_scenario_frame();\n    active = g_resultsDisplay;\n | 1
+
+# The world map takes the d-pad before the stick, and the Circle Pad gives both (port/runtime/stick.c).
+src/world/we_object3.c | applyButtonRemapTranslation(D_800C9ED0) | applyButtonRemapTranslation(D_800C9ED0 & ~port_stick_dpad) | 1
 
 # While the Ragnarok lands or takes off, func_800A3C9C returns yaw without setting it. On the PS1 it is
 # $s1, which holds the low half of the address of D_800D2BE8 there.
@@ -144,8 +149,9 @@ include/battle/bc_object10.h | extern func_800B4BAC_buffer func_801A0000; | #def
 include/battle/bc_object11.h | #define FUNC_801A0000_ENTRY ((func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000) | #define FUNC_801A0000_ENTRY(arg) PORT_EFFECT(port_func_801A0000, arg) | 1
 src/battle/bc_object11.c | func_800BD5B0(D_800F16A4->unk6, FUNC_801A0000_ENTRY); | func_800BD5B0(D_800F16A4->unk6, (void *)PSX_ADDR(0x801A0000)); | 4
 src/battle/bc_object11.c | func_800BD5B0(D_800F16A4->unk6, func_801B0000); | func_800BD5B0(D_800F16A4->unk6, (void *)PSX_ADDR(0x801B0000)); | 1
-# The log says which effect each action loads (port_effect_load, port_mem.h).
-src/battle/bc_object11.c | func_800C5304(a0 + 0x2FE, a1); | a0 = port_effect_load(a0, D_800F16A4->unk0[0], D_800F16A4->unk0[1], D_800F16A4->unk4);\n    func_800C5304(a0 + 0x2FE, a1); | 1
+# The log says which effect each action loads (port_effect_load, port_mem.h). A fixture can put another in its place,
+# and the four of Gilgamesh (327 to 330) look at the action's number to tell which one they are.
+src/battle/bc_object11.c | func_800C5304(a0 + 0x2FE, a1); | a0 = port_effect_load(a0, D_800F16A4->unk0[0], D_800F16A4->unk0[1], D_800F16A4->unk4);\n    D_800F16A4->unk6 = a0;\n    func_800C5304(a0 + 0x2FE, a1); | 1
 # An effect that runs at 0x80190000 is read to 0x801A0000 and copied. And an effect the port has no C
 # for, or not all of it, ends where the first missing function is called (port_effect_start and
 # port_effect_run, port_mem.h).
@@ -180,6 +186,7 @@ src/battle/bc_object9.c | if (func_800B2B68(D_800EEC58) == 0) { | if (port_effec
 # These end without a return on a path the game takes, and their caller uses the value. On the PS1
 # it is what is left in $v0, the same every time (docs/port-requests.md R30).
 src/battle/bc_object4.c |         return (g_gameState.mainData.array210[idx] & (1 << bit))? 1 : 0;\n    }\n} |         return (g_gameState.mainData.array210[idx] & (1 << bit))? 1 : 0;\n    }\n    return 1;\n} | 1
+src/effect/effect_118_32F8.c |     // The original sets no return value here. $v0 holds the aligned address of func_800B36B8, which has no flag set.\n    func_800B36B8(sizeof(BattleEffectPrim));\n} |     // The original sets no return value here. $v0 holds the aligned address of func_800B36B8, which has no flag set.\n    func_800B36B8(sizeof(BattleEffectPrim));\n    return 0;\n} | 1
 
 # The original reads a register or stack slot here that nothing on the path has set, and uses the value.
 # docs/port-requests.md, "What the port should do with the unset values", says what the PS1 has there.
@@ -188,6 +195,8 @@ src/peripherals/memcard.c | GetMemoryCardChannelPort(chanId) | GetMemoryCardChan
 src/peripherals/memcard.c | GetMemoryCardChannelSlot(chanId) | GetMemoryCardChannelSlot(chan) | 1
 # Which tracks to stop: 0 stops the ones the handle names. The PS1 has 0 unless a button repeats that frame.
 src/menu/menusav/menusav.c | sndCmd21(D_801EC2F8); | sndCmd21(D_801EC2F8, 0); | 1
+# The PS1 has the address of the task here, below 0 as a number, so the level it is compared with always wins.
+src/effect/effect_112_0D38.c |     s32 level; // never set |     s32 level = 0; // never set | 1
 # A full queue of images: the PS1 returns the queue.
 src/battle/bc_object11.c |     // The original returns nothing when the queue is full, so callers must not rely on the result then.\n |     return (Tim *)D_800F1468;\n | 1
 # Command 1001 has no handler. The PS1 would stop at an unaligned write, so no working battle sends it.
@@ -320,11 +329,11 @@ src/menu/menujnc2/menujnc2.c |             ctx->itemPtr = getAbilityNamePtr(ctx-
 # A tap anywhere closes the window with what a Guardian Force has learned.
 src/menu/menujnc2/menujnc2.c |             ctx->unk64 += 0xAA;\n |             ctx->unk64 += 0xAA;\n            inputNew += port_junction_tapped(inputNew);\n | 1
 # The upper screen beside the junction menu: what is shown there, when it is drawn, and when the game has worked its numbers out.
-src/menu/menujnc2/menujnc2.c | #include "render.h"\n\n | #include "render.h"\n#include "port_junction_sets.h"\n\n | 1
+src/menu/menujnc2/menujnc2.c | #include "render.h"\n\n | #include "render.h"\n#include "port_junction_sets.h"\n#include "port_junction_ability.h"\n\n | 1
 # Sets of junctions to keep, in the place of the menu while their list is open (port/include/port_junction_sets.h).
 src/menu/menujnc2/menujnc2.c |     statePtr = &ctx->state;\n    state = ctx->state;\n\ndispatch:\n |     if (port_sets_update(ctx, inputRepeat, inputNew)) {\n        return;\n    }\n    statePtr = &ctx->state;\n    state = ctx->state;\n\ndispatch:\n | 1
 src/menu/menujnc2/menujnc2.c |     showGf = 0;\n    dl = renderStatDeltaBarExt(ctx, |     if (port_sets.state != PORT_SETS_CLOSED) {\n        cursorY = port_sets_draw(ctx, renderCtx, cursorY);\n        func_801F1B10();\n        storeGpuPacket(dl);\n        return cursorY;\n    }\n    showGf = 0;\n    dl = renderStatDeltaBarExt(ctx, | 1
-src/menu/menujnc2/menujnc2.c |     setMenuBrightness(ctx->unk3A);\n |     setMenuBrightness(ctx->unk3A);\n    port_junction_draw(ctx);\n | 1
+src/menu/menujnc2/menujnc2.c |     setMenuBrightness(ctx->unk3A);\n |     setMenuBrightness(ctx->unk3A);\n    port_junction_try_ability(ctx);\n    port_junction_draw(ctx);\n | 1
 src/menu/menujnc2/menujnc2.c |     CopyBytes((u8 *)&g_battleChars, (u8 *)&g_junctionPreview, sizeof(BattleCharData));\n |     CopyBytes((u8 *)&g_battleChars, (u8 *)&g_junctionPreview, sizeof(BattleCharData));\n    port_junction_worked_out(charIdx);\n | 1
 src/menu/menujnc2/menujnc2.c |     syncCharacterHp(charIdx);\n    func_801F5190(charIdx);\n |     syncCharacterHp(charIdx);\n    func_801F5190(charIdx);\n    port_junction_worked_out(charIdx);\n | 1
 src/menu/menujnc2/menujnc2.c | if (inputRepeat & PADL1) { | if (inputRepeat & port_touch_members(PADL1)) { | 1
@@ -450,11 +459,35 @@ src/menu/menushop/menushop2.c |     setMenuBrightness(s->menuColorIntensity);\n 
 # that function only returns its argument when $2 isn't 0, which was just checked. So the function has no C in src/
 # (docs/port-requests.md R39).
 %leftover_a0 | INCLUDE_ASM("asm/ovl/$0/nonmatchings/$0", $1); | void $1(void) {\n    if ($2 == 0 && $3() == 0) {\n        $4 -= 2;\n        if ($5(0) == 0) {\n            return;\n        }\n    }\n    $6->unk3E = $7->unkC8;\n} | 1
+src/effect/effect_006.c | %leftover_a0 | func_801A0298 D_801A846C func_801A05A8 D_801A75A4 func_801A0634 D_801A7588 D_801A75A0
 src/effect/effect_018.c | %leftover_a0 | func_801B0E04 D_801DF300 func_801B0FC4 D_801DE438 func_801B1050 D_801DE41C D_801DE434
+src/effect/effect_075.c | %leftover_a0 | func_801AE704 D_801D83F8 func_801AE8C4 D_801D7530 func_801AE950 D_801D7514 D_801D752C
+src/effect/effect_077.c | %leftover_a0 | func_801B1EB4 D_801C82F8 func_801B2074 D_801C7430 func_801B2100 D_801C7414 D_801C742C
+src/effect/effect_202.c | %leftover_a0 | func_8019FF24 D_801BCCE8 func_801A01D8 D_801BBE20 func_801A0264 D_801BBE04 D_801BBE1C
 src/effect/effect_203.c | %leftover_a0 | func_8019EF30 D_801C4ABC func_8019F140 D_801C3BF4 func_8019F1CC D_801C3BD8 D_801C3BF0
+src/effect/effect_204.c | %leftover_a0 | func_8019F3E4 D_801B5848 func_8019F5A4 D_801B4980 func_8019F630 D_801B4964 D_801B497C
+src/effect/effect_205.c | %leftover_a0 | func_8019E194 D_801B63F4 func_8019E5D8 D_801B552C func_8019E664 D_801B5510 D_801B5528
 src/effect/effect_206.c | %leftover_a0 | func_801A5A4C D_801C6A08 func_801A5CA8 D_801C5B40 func_801A5D34 D_801C5B24 D_801C5B3C
+src/effect/effect_208.c | %leftover_a0 | func_801AF52C D_801EA2C0 func_801AF7A8 D_801E93F8 func_801AF834 D_801E93DC D_801E93F4
+src/effect/effect_211.c | %leftover_a0 | func_801B1684 D_801E9364 func_801B1900 D_801E849C func_801B198C D_801E8480 D_801E8498
+src/effect/effect_219.c | %leftover_a0 | func_801AFDC4 D_801CAB84 func_801AFF84 D_801C9CBC func_801B0010 D_801C9CA0 D_801C9CB8
+src/effect/effect_220.c | %leftover_a0 | func_801AC6D4 D_801B7E78 func_801AC894 D_801B6FB0 func_801AC920 D_801B6F94 D_801B6FAC
+src/effect/effect_221.c | %leftover_a0 | func_801B0830 D_801C6E8C func_801B09F0 D_801C5FC4 func_801B0A7C D_801C5FA8 D_801C5FC0
+src/effect/effect_222.c | %leftover_a0 | func_801ACBF4 D_801C8984 func_801ACDB4 D_801C7ABC func_801ACE40 D_801C7AA0 D_801C7AB8
+src/effect/effect_223.c | %leftover_a0 | func_801ADF68 D_801C0C60 func_801AE378 D_801BFD98 func_801AE404 D_801BFD7C D_801BFD94
+src/effect/effect_228.c | %leftover_a0 | func_801AC7E0 D_801BDB1C func_801AC9A0 D_801BCC54 func_801ACA2C D_801BCC38 D_801BCC50
+src/effect/effect_229.c | %leftover_a0 | func_801AD618 D_801DB280 func_801AD7D8 D_801DA3B8 func_801AD864 D_801DA39C D_801DA3B4
+src/effect/effect_230.c | %leftover_a0 | func_801AC5CC D_801EA0B8 func_801AC78C D_801E91F0 func_801AC818 D_801E91D4 D_801E91EC
+src/effect/effect_231.c | %leftover_a0 | func_801ACE68 D_801D86BC func_801AD028 D_801D77F4 func_801AD0B4 D_801D77D8 D_801D77F0
+src/effect/effect_232.c | %leftover_a0 | func_801AC9C0 D_801DA8BC func_801ACB80 D_801D99F4 func_801ACC0C D_801D99D8 D_801D99F0
+src/effect/effect_233.c | %leftover_a0 | func_801ACF90 D_801B4410 func_801AD234 D_801B3548 func_801AD2C0 D_801B352C D_801B3544
 src/effect/effect_234.c | %leftover_a0 | func_801AD0D0 D_801C7544 func_801AD290 D_801C667C func_801AD31C D_801C6660 D_801C6678
 src/effect/effect_235.c | %leftover_a0 | func_801ACD34 D_801E5E54 func_801ACEF4 D_801E4F8C func_801ACF80 D_801E4F70 D_801E4F88
+src/effect/effect_236.c | %leftover_a0 | func_801ACA30 D_801F5C14 func_801ACBF0 D_801F4D4C func_801ACC7C D_801F4D30 D_801F4D48
+src/effect/effect_237.c | %leftover_a0 | func_801ACC14 D_801F664C func_801ACDD4 D_801F5784 func_801ACE60 D_801F5768 D_801F5780
+src/effect/effect_238.c | %leftover_a0 | func_801AC548 D_801E83DC func_801AC708 D_801E7514 func_801AC794 D_801E74F8 D_801E7510
+src/effect/effect_239.c | %leftover_a0 | func_801ACC40 D_801E0468 func_801ACE00 D_801DF5A0 func_801ACE8C D_801DF584 D_801DF59C
+src/effect/effect_240.c | %leftover_a0 | func_801ADE2C D_801D834C func_801ADFEC D_801D7484 func_801AE078 D_801D7468 D_801D7480
 src/effect/effect_241.c | %leftover_a0 | func_801ABE18 D_801D52A8 func_801ABFD8 D_801D43E0 func_801AC064 D_801D43C4 D_801D43DC
 src/effect/effect_242.c | %leftover_a0 | func_801AC6D4 D_801B7EEC func_801AC894 D_801B7024 func_801AC920 D_801B7008 D_801B7020
 src/effect/effect_243.c | %leftover_a0 | func_801ABC3C D_801CDE44 func_801ABDFC D_801CCF7C func_801ABE88 D_801CCF60 D_801CCF78
@@ -464,6 +497,47 @@ src/effect/effect_246.c | %leftover_a0 | func_801ABC3C D_801CDE44 func_801ABDFC 
 src/effect/effect_247.c | %leftover_a0 | func_801AC1AC D_801F16C4 func_801AC36C D_801F07FC func_801AC3F8 D_801F07E0 D_801F07F8
 src/effect/effect_248.c | %leftover_a0 | func_801ABAD8 D_801C9BB8 func_801ABC98 D_801C8CF0 func_801ABD24 D_801C8CD4 D_801C8CEC
 src/effect/effect_249.c | %leftover_a0 | func_801ABE18 D_801D52B0 func_801ABFD8 D_801D43E8 func_801AC064 D_801D43CC D_801D43E4
+src/effect/effect_250.c | %leftover_a0 | func_801ADC88 D_801B94D0 func_801ADE48 D_801B8608 func_801ADED4 D_801B85EC D_801B8604
+src/effect/effect_252.c | %leftover_a0 | func_801ABF94 D_801B997C func_801AC154 D_801B8AB4 func_801AC1E0 D_801B8A98 D_801B8AB0
+src/effect/effect_253.c | %leftover_a0 | func_801AD594 D_801D5064 func_801AD754 D_801D419C func_801AD7E0 D_801D4180 D_801D4198
+src/effect/effect_254.c | %leftover_a0 | func_801AD594 D_801D4F0C func_801AD754 D_801D4044 func_801AD7E0 D_801D4028 D_801D4040
+src/effect/effect_255.c | %leftover_a0 | func_801AD594 D_801D4F4C func_801AD754 D_801D4084 func_801AD7E0 D_801D4068 D_801D4080
+src/effect/effect_256.c | %leftover_a0 | func_801ABDB8 D_801C168C func_801ABFC8 D_801C07C4 func_801AC054 D_801C07A8 D_801C07C0
+src/effect/effect_257.c | %leftover_a0 | func_801AC714 D_801EE9B4 func_801AC8D4 D_801EDAEC func_801AC960 D_801EDAD0 D_801EDAE8
+src/effect/effect_258.c | %leftover_a0 | func_801AD46C D_801C7F5C func_801AD67C D_801C7094 func_801AD708 D_801C7078 D_801C7090
+src/effect/effect_261.c | %leftover_a0 | func_801AE730 D_801F9810 func_801AE8F0 D_801F8948 func_801AE97C D_801F892C D_801F8944
+src/effect/effect_262.c | %leftover_a0 | func_801ACB64 D_801E22C0 func_801ACD24 D_801E13F8 func_801ACDB0 D_801E13DC D_801E13F4
+src/effect/effect_263.c | %leftover_a0 | func_801AC7DC D_801EB974 func_801AC99C D_801EAAAC func_801ACA28 D_801EAA90 D_801EAAA8
+src/effect/effect_264.c | %leftover_a0 | func_801B0DBC D_801DCC04 func_801B0F7C D_801DBD3C func_801B1008 D_801DBD20 D_801DBD38
+src/effect/effect_265.c | %leftover_a0 | func_801AEB24 D_801E76E8 func_801AECE4 D_801E6820 func_801AED70 D_801E6804 D_801E681C
+src/effect/effect_266.c | %leftover_a0 | func_801B0C7C D_801E8604 func_801B0E3C D_801E773C func_801B0EC8 D_801E7720 D_801E7738
+src/effect/effect_267.c | %leftover_a0 | func_801B0C7C D_801BF15C func_801B0E3C D_801BE294 func_801B0EC8 D_801BE278 D_801BE290
+src/effect/effect_268.c | %leftover_a0 | func_801B0C7C D_801E95E8 func_801B0E3C D_801E8720 func_801B0EC8 D_801E8704 D_801E871C
+src/effect/effect_269.c | %leftover_a0 | func_801B1684 D_801DCB34 func_801B1900 D_801DBC6C func_801B198C D_801DBC50 D_801DBC68
+src/effect/effect_270.c | %leftover_a0 | func_801B0C7C D_801DD5CC func_801B0E3C D_801DC704 func_801B0EC8 D_801DC6E8 D_801DC700
+src/effect/effect_331.c | %leftover_a0 | func_801AC4D8 D_801D9174 func_801AC698 D_801D82AC func_801AC724 D_801D8290 D_801D82A8
+# Many of them draw a mesh with this function too, which keeps a register of its caller's in the work area. equiv.py sees that in the
+# one trial of 200 in which the mesh's points lie there as well, so there it has no C in src/ (docs/port-requests.md R40).
+%func_801A3DD8 | INCLUDE_ASM("asm/ovl/$0/nonmatchings/$0", $1); | @func_801A3DD8.c | 1
+src/effect/effect_006.c | %func_801A3DD8 | func_80195464 D_801A7584 D_801A75A0
+src/effect/effect_077.c | %func_801A3DD8 | func_801A3F90 D_801C7410 D_801C742C
+src/effect/effect_206.c | %func_801A3DD8 | func_80193F90 D_801C5B20 D_801C5B3C
+src/effect/effect_208.c | %func_801A3DD8 | func_801A4E20 D_801E93D8 D_801E93F4
+src/effect/effect_211.c | %func_801A3DD8 | func_801A4A48 D_801E847C D_801E8498
+src/effect/effect_240.c | %func_801A3DD8 | func_801A3DD8 D_801D7464 D_801D7480
+src/effect/effect_261.c | %func_801A3DD8 | func_801A3DD8 D_801F8928 D_801F8944
+src/effect/effect_264.c | %func_801A3DD8 | func_801A4124 D_801DBD1C D_801DBD38
+src/effect/effect_266.c | %func_801A3DD8 | func_801A4124 D_801E771C D_801E7738
+src/effect/effect_267.c | %func_801A3DD8 | func_801A4124 D_801BE274 D_801BE290
+src/effect/effect_268.c | %func_801A3DD8 | func_801A4124 D_801E8700 D_801E871C
+src/effect/effect_269.c | %func_801A3DD8 | func_801A4A48 D_801DBC4C D_801DBC68
+src/effect/effect_270.c | %func_801A3DD8 | func_801A4124 D_801DC6E4 D_801DC700
+# Two more in effect 204 that equiv.py has against any C in one trial of 200, in which the work area lies in the stack.
+src/effect/effect_204.c | INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80197EE4); | @effect_204_80197EE4.c | 1
+src/effect/effect_204.c | INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80198708); | @effect_204_80198708.c | 1
+# Apocalypse colours seven fighters from slot 3 on, where there are four. What lies behind the table of slots is no pointer, and
+# the PS1 writes to low memory through it.
+src/effect/effect_221.c |         index = 3;\n        count = 7;\n |         index = 3;\n        count = D_800EF2D0_COUNT - 3;\n | 1
 # The first of a loop's four turns in effect 318 asks how far an inner loop, which has not run yet, has got. The PS1 has an address
 # there, which reads as a number far below zero, so that turn always runs.
 src/effect/effect_318_32F4.c |     s32 j;\n\n    if (arg0->unkC == 2) {\n |     s32 j = 0;\n\n    if (arg0->unkC == 2) {\n | 1

@@ -18,6 +18,42 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019DB18": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads a mode field from a track state and updates a 16-bit value from the current stream entry: mode 0 copies the next raw value, mode 1 interpolates using the surrounding key values, and mode 2 compares a frame counter against a threshold. The updated value is stored in the track state and written to the caller's output pointer, with the return value distinguishing completion from more entries."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019DD40": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances four script/state records by calling func_8019DC10 with each record and its associated parameter pointer, increments a u16 counter at offset 0xE6 of the shared state, then calls func_8019CF44."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
  "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019EA2C": {
   "attempts": 1,
   "best_diff": 0,
@@ -27,5 +63,23 @@
   ],
   "status": "matched",
   "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_096/nonmatchings/effect_096_ADB4/func_8019FB28": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "If the s16 field at offset 0x166 of the struct pointed to by D_801D1774 is zero, it increments the byte at offset 0x29 of the passed entity (its pc field)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
  }
 }
