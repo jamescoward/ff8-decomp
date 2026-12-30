@@ -23,7 +23,8 @@ the battle's late and random, and these are added:
 
 sheet makes a picture of every STEPth frame (default 60) with its number, to choose cuts by.
 
-cut joins pieces of recordings into an mp4 for a phone, each pixel three by three, with a ring where the stylus is. LIST has a line for
+cut joins pieces of recordings into an mp4 for a phone, each pixel three by three, with a ring where the stylus is, and the Circle Pad beside the lower screen where a route uses it. For
+that, the route has to tap somewhere once: the cut finds by the taps which frame is when. LIST has a line for
 each piece: DIR FROM TO [CAPTION], in frames of its dump, TO left out. A caption shows for four seconds above the
 upper screen. # begins a comment. Nothing is sped up.
 
@@ -363,6 +364,16 @@ class Pen:
             log = json.load(f)
         self.steps = [(at, pen) for kind, at, pen in log if kind == "pen"]
         self.first = offset(folder, self.steps)
+        self.sticks = [(at, stick) for kind, at, stick in log if kind == "stick"]
+
+    def stick(self, frame):
+        """Where the Circle Pad is, in per cent to the right and up, or None in a recording without it."""
+        now, place = frame + self.first, (0, 0)
+        for at, stick in self.sticks:
+            if at > now:
+                break
+            place = stick or (0, 0)
+        return place if self.sticks else None
 
     def at(self, frame):
         """The place and how much of the ring shows: it goes slowly once the stylus is lifted."""
@@ -432,6 +443,21 @@ def ring(picture, place, left):
     picture[y0:y1, x0:x1] = part.astype(numpy.uint8)
 
 
+def circle_pad(picture, place):
+    """The Circle Pad in the black beside the lower screen."""
+    import numpy
+    x, y, reach = 20 * SCALE, (LOWER[1] + 120) * SCALE, 9 * SCALE
+    size = 18 * SCALE
+    v, u = numpy.mgrid[y - size:y + size, x - size:x + size]
+    part = picture[y - size:y + size, x - size:x + size].astype(numpy.float32)
+    far = min(1, 100 / max(1, math.hypot(*place))) / 100
+    knob = numpy.hypot(u - x - place[0] * far * reach, v - y + place[1] * far * reach)
+    around = numpy.hypot(u - x, v - y)
+    for share, colour in ((numpy.clip(3 - abs(around - size + 4), 0, 1), 120), (numpy.clip(8 * SCALE - knob, 0, 1), 235)):
+        part = part * (1 - share[..., None]) + colour * share[..., None]
+    picture[y - size:y + size, x - size:x + size] = part.astype(numpy.uint8)
+
+
 def sound(folder, start, end):
     import numpy
     data = subprocess.run(["ffmpeg", "-v", "quiet", "-i", os.path.join(folder, "dump.mkv"), "-map", "0:a", "-f", "s16le", "-"],
@@ -469,6 +495,8 @@ def cut(args):
             screens = small.repeat(SCALE, 0).repeat(SCALE, 1)
             if pen.at(frame):
                 ring(screens, *pen.at(frame))
+            if pen.stick(frame):
+                circle_pad(screens, pen.stick(frame))
             shown = max(0, min(1, since / 15, (4 * FPS - since) / 20))
             out = numpy.empty((height, width, 3), numpy.uint8)
             out[:] = empty[0, 0]
