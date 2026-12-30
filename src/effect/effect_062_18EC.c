@@ -98,7 +98,8 @@ typedef struct {
     /** 0x24 */ s16 unk024;
     /** 0x26 */ u8 pad026[0x29 - 0x26];
     /** 0x29 */ u8 pc;
-    /** 0x2A */ u8 pad02A[0x4C - 0x2A];
+    /** 0x2A */ u8 pad02A[0x30 - 0x2A];
+    /** 0x30 */ s32 unk030[D_800EF2D0_COUNT];
     /** 0x4C */ s16 unk04C;
 } func_801A2230_arg0;
 
@@ -217,7 +218,18 @@ static s32 func_801A205C(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_062/nonmatchings/effect_062_18EC", func_801A2108);
+void func_801A2108(EffectEntity *entity) {
+    func_801A2230_arg0 *view = (func_801A2230_arg0 *)entity;
+    BattleEffectSlot *slot = D_800EF2D0;
+    s32 i;
+
+    if (entity->unk024 >= 18) {
+        for (i = 0; i < D_800EF2D0_COUNT; slot++, i++) {
+            view->unk030[i] = slot->flags;
+        }
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_062/nonmatchings/effect_062_18EC", func_801A215C);
 
