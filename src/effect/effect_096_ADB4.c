@@ -214,7 +214,7 @@ typedef struct {
 
 static void func_8019B43C(s32 arg0, func_8019B43C_arg1 *arg1, s16 *arg2);
 
-typedef struct {
+struct func_8019D6C0_arg0 {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ SVECTOR unk4;
     /** 0x0C */ SVECTOR unkC;
@@ -238,7 +238,7 @@ typedef struct {
     /** 0x42 */ s16 unk42;
     /** 0x44 */ s16 unk44;
     /** 0x46 */ u8 pad46[2];
-} func_8019D6C0_arg0;
+};
 
 extern func_8019D6C0_arg0 D_801D12E0;
 
@@ -1065,7 +1065,75 @@ void func_8019D690(void) {
 void func_8019D6B8(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019D6C0);
+void func_8019D6C0(func_8019D6C0_arg0 *arg0, SVECTOR *arg1, s16 arg2) {
+    MATRIX mtx;
+    SVECTOR out;
+
+    effectMatrixIdentity(&mtx);
+    effectMatrixRotY(&mtx, D_801CA1EC->unkE8);
+    D_801CA1EC->unkAC = arg0;
+    D_801CA1EC->unkE2 = 0;
+    D_801CA1EC->unkD0 = 0;
+    D_801CA1EC->unk50 = arg0->unk0;
+    D_801CA1EC->unkA4 = *arg1;
+    switch (arg2) {
+    case 0:
+        D_801CA1EC->unkC2 = arg0->unk2A;
+        D_801CA1EC->unkC6 = arg0->unk2E;
+        D_801CA1EC->unkCA = arg0->unk32;
+        D_801CA1EC->unkBA = arg0->unk36;
+        D_801CA1EC->unkBE = arg0->unk26;
+        break;
+    case 1:
+        D_801CA1EC->unkC2 = D_801CA1EC->unkD8;
+        D_801CA1EC->unkC6 = D_801CA1EC->unkDA;
+        D_801CA1EC->unkCA = D_801CA1EC->unkDC;
+        D_801CA1EC->unkBA = D_801CA1EC->unkE0;
+        D_801CA1EC->unkBE = D_801CA1EC->unkDE;
+        break;
+    }
+    D_801CA1EC->unkD2 = arg0->unk3A;
+    D_801CA1EC->unkD4 = arg0->unk3C;
+    D_801CA1EC->unkD6 = arg0->unk3E;
+    D_801CA1EC->unkCE = arg0->unk24;
+    D_801CA1EC->unkC4 = arg0->unk2C;
+    D_801CA1EC->unkC8 = arg0->unk30;
+    D_801CA1EC->unkCC = arg0->unk34;
+    D_801CA1EC->unkB4 = arg0->unk40;
+    D_801CA1EC->unkB6 = arg0->unk42;
+    D_801CA1EC->unkB8 = arg0->unk44;
+    D_801CA1EC->unkBC = arg0->unk38;
+    D_801CA1EC->unkC0 = arg0->unk28;
+    D_801CA1EC->unkC6 = (D_801CA1EC->unkC6 + D_801CA1EC->unkE8) & 0xFFF;
+    D_801CA1EC->unkC8 = (D_801CA1EC->unkC8 + D_801CA1EC->unkE8) & 0xFFF;
+    switch (D_801CA1EC->unkCE) {
+    case 0:
+        D_801CA1EC->unk64 = D_801CA1EC->unkA4;
+        ApplyMatrixSV(&mtx, &arg0->unk4, &out);
+        D_801CA1EC->unk64.vx += out.vx;
+        D_801CA1EC->unk64.vy += out.vy;
+        D_801CA1EC->unk64.vz += out.vz;
+        D_801CA1EC->unk6C = D_801CA1EC->unkA4;
+        ApplyMatrixSV(&mtx, &arg0->unkC, &out);
+        D_801CA1EC->unk6C.vx += out.vx;
+        D_801CA1EC->unk6C.vy += out.vy;
+        D_801CA1EC->unk6C.vz += out.vz;
+        break;
+    case 1:
+        D_801CA1EC->unk74 = D_801CA1EC->unkA4;
+        ApplyMatrixSV(&mtx, &arg0->unk14, &out);
+        D_801CA1EC->unk74.vx += out.vx;
+        D_801CA1EC->unk74.vy += out.vy;
+        D_801CA1EC->unk74.vz += out.vz;
+        D_801CA1EC->unk7C = D_801CA1EC->unkA4;
+        ApplyMatrixSV(&mtx, &arg0->unk1C, &out);
+        D_801CA1EC->unk7C.vx += out.vx;
+        D_801CA1EC->unk7C.vy += out.vy;
+        D_801CA1EC->unk7C.vz += out.vz;
+        break;
+    }
+    func_8019D174();
+}
 
 void func_8019DA7C(D_801CA1EC_unk0 *arg0, s16 *arg1) {
     s16 *data = *arg0->unk0;
