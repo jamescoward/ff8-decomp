@@ -221,6 +221,7 @@ void *__wrap_PutDispEnv(short *env) {
 }
 
 static unsigned int missed;
+static int was_away; /* since the last VSync */
 
 unsigned int ctr_vblanks_missed(void) {
     return missed;
@@ -249,7 +250,8 @@ static int timed_vsync(int mode) {
     in_vsync -= s.on;
     if (s.on) {
         u32 now = C3D_FrameCounter(0), waited = mode > 0 ? (u32)mode : 1;
-        missed = now - last > waited ? now - last - waited : 0;
+        missed = now - last > waited && !was_away ? now - last - waited : 0;
+        was_away = 0;
         last = now;
     }
     end(&s);
@@ -298,6 +300,12 @@ void ctr_perf_away(void) {
 
 void ctr_perf_back(void) {
     end(&away);
+}
+
+void ctr_perf_was_away(uint64_t ticks) {
+    second_start += ticks;
+    beat_start += ticks;
+    was_away = 1;
 }
 
 /* --- what is told --------------------------------------------------------------------------------- */

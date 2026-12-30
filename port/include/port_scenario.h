@@ -37,6 +37,7 @@ typedef struct {
     int card_confirm;             /* 1 when a card put on a square by touch waits there to be placed */
     int smooth;                   /* 1 or 0 for that extra on or off (port_smooth_on) */
     int atb_wait;                 /* 1 when Config's ATB is on Wait */
+    int sleep;                    /* the minutes a sleep test is for */
     int movie;                    /* the movie to play where the game plays the opening */
 } PortScenario;
 
