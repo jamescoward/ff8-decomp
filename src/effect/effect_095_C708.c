@@ -2113,7 +2113,12 @@ void func_801A2AB4(void) {
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A2ABC);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A2D64);
+void func_801A2D64(EffectEntity *entity) {
+    entity->pos = D_801A9128->unk8;
+    entity->pos.vy = 0;
+    entity->pos.vz -= 0x2000;
+    entity->pc++;
+}
 
 static void func_801A2DB0(EffectEntity *entity) {
     entity->pc++;
