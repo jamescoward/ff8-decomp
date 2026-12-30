@@ -1073,7 +1073,46 @@ void func_801B3430(BattleEffectSlot *arg0) {
     func_800B36B8(sizeof(func_801B174C_scratch));
 }
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B36B4);
+void func_801B36B4(EffectEntity *entity) {
+    BattleEffectSlot *slot = &D_800EF2D0[entity->unk02C];
+    CVECTOR colour = slot->unk028.cv;
+    MATRIX mtx = slot->mtx;
+    SVECTOR offset;
+
+    slot->unk028.cv.r = colour.r * entity->unk058 / 16384;
+    slot->unk028.cv.g = colour.g * entity->unk058 / 16384;
+    slot->unk028.cv.b = colour.b * entity->unk058 / 16384;
+    slot->unk028.cv.cd = 2;
+
+    switch (entity->unk05E) {
+    case 0:
+        offset.vx = entity->unk05A / 256;
+        offset.vy = entity->unk05A / 128;
+        offset.vz = entity->unk05A / 64;
+        break;
+    case 1:
+        offset.vx = -(entity->unk05A * 16) / ONE;
+        offset.vy = entity->unk05A / 128;
+        offset.vz = entity->unk05A / 64;
+        break;
+    case 2:
+        offset.vx = entity->unk05A / 128;
+        offset.vy = entity->unk05A / 256;
+        offset.vz = entity->unk05A / 64;
+        break;
+    case 3:
+        offset.vx = -(entity->unk05A * 32) / ONE;
+        offset.vy = entity->unk05A / 256;
+        offset.vz = entity->unk05A / 64;
+        break;
+    }
+    slot->mtx.t[0] = mtx.t[0] + offset.vx;
+    slot->mtx.t[1] = mtx.t[1] - offset.vy;
+    slot->mtx.t[2] = mtx.t[2] + offset.vz;
+    func_801B3430(slot);
+    slot->unk028.cv = colour;
+    slot->mtx = mtx;
+}
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B3998);
 
