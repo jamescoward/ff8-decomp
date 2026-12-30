@@ -426,7 +426,7 @@ static s32 func_8019B2C0(D_801A8668_Node *arg0);
 static s32 func_8019B604(D_801A8668_Node *arg0);
 static s32 func_8019B8AC(D_801A8668_Node *arg0);
 static s32 func_8019BE70(D_801A8668_Node *arg0);
-s32 func_8019C514(D_801A8668_Node *arg0);
+static s32 func_8019C514(D_801A8668_Node *arg0);
 static void func_8019CB5C(void);
 static s32 func_8019CD28(D_801A8668_Node *arg0);
 static void func_8019D0B4(void);
@@ -3321,9 +3321,9 @@ static s32 func_8019BE70(D_801A8668_Node *arg0) {
     return 2;
 }
 
-#ifdef NON_MATCHING
-s32 func_8019C514(D_801A8668_Node *arg0) {
+static s32 func_8019C514(D_801A8668_Node *arg0) {
     BattleSpritePrim *prim;
+    u32 *ot;
     func_8019C514_work *work;
     s32 alive;
     s32 value;
@@ -3379,7 +3379,8 @@ s32 func_8019C514(D_801A8668_Node *arg0) {
             SetRotMatrix(&work->unk28);
             SetTransMatrix(&work->unk28);
             prim->frame = D_801A74B8[i].unk4;
-            D_800FA5F0 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+            ot = D_800FA5E8->ot;
+            D_800FA5F0 = (s32)func_800C9E10(prim, ot, 2, (void *)D_800FA5F0);
             if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
                 D_801A74B8[i].unk4++;
                 if ((s16)prim->nextOffset < 0) {
@@ -3436,9 +3437,6 @@ s32 func_8019C514(D_801A8668_Node *arg0) {
     }
     return 2;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_8019C514);
-#endif
 
 static void func_8019CB5C(void) {
     D_801A8668_Node *task;
