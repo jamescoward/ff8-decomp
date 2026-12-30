@@ -189,7 +189,22 @@ void func_801A40C8(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_285/nonmatchings/effect_285_3B08", func_801A4100);
+void func_801A4100(s32 arg0) {
+    s32 i;
+    s32 j;
+
+    // The match needs both loops to count down through the arrays.
+    for (i = 3; i != -1; i--) {
+        D_800EF738[i].unk001_1 = arg0 & 1;
+    }
+    for (j = D_800EF2D0_COUNT - 1; j != -1; j--) {
+        if (arg0 != 0) {
+            D_800EF2D0[j].flags = (D_800EF2D0[j].flags & ~BATTLE_SLOT_FLAG_UNK04) | (D_801AFFA0[j] & BATTLE_SLOT_FLAG_UNK04);
+        } else {
+            D_800EF2D0[j].flags |= BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
 
 POLY_F4 *func_801A41A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_F4 *arg4) {
     arg4->x1 = arg4->x3 = 320;
