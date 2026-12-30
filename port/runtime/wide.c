@@ -25,6 +25,7 @@ int port_wide_on, port_wide_beside, port_wide_above;
 #define RIGHT (W - LEFT)
 #define BOTTOM (H - TOP)
 #define WASH 8 /* pixels: what is smaller and touches the edge does so by chance, like a star */
+#define WAVE 24 /* pixels: as far as the edge of a picture that is waved comes in */
 #define SEMI 0x02
 #define TEXTURED 0x04
 #define FOURTH 0x08 /* of a polygon's corners */
@@ -173,22 +174,47 @@ typedef struct {
     float x, y, u, v;
 } Spot;
 
-/* The spot on the line through two others where x (or y) is what it says. The texture goes on at the same scale, but not past
- * what the larger picture has. */
+/* Whether a corner has the edge of what is copied, and that just where it was. */
+static int stands_still(float at, float from, int size) {
+    return (from <= 2 || from >= (float)size - 2) && at - from <= 2 && from - at <= 2;
+}
+
+/* The spot beyond an edge's corner where x (or y) is what it says. The texture goes on at the scale that it has from the inner corner to that one.
+ * But where the edge of a copy stands still while the rest is waved, the next corner says nothing, and it goes on as it is. */
 static Spot go_on(const Spot *edge, const Spot *in, float to, int down) {
     Spot out = *edge;
+    const float at = down ? edge->y : edge->x, from = down ? edge->v : edge->u;
     const float d = down ? in->y - edge->y : in->x - edge->x;
-    const float f = d != 0 ? ((down ? edge->y : edge->x) - to) / d : 0;
+    float scale = stands_still(at, from, down ? H : W) || d == 0 ? 1 : (down ? in->v - edge->v : in->u - edge->u) / d;
+    float there;
+    scale = scale > 2 ? 2 : scale < -2 ? -2 : scale;
+    there = from + (to - at) * scale;
     if (down) {
         out.y = to;
-        out.v += (edge->v - in->v) * f;
-        out.v = out.v < TOP ? TOP : out.v > BOTTOM ? BOTTOM : out.v;
+        out.v = there < TOP ? TOP : there > BOTTOM ? BOTTOM : there;
     } else {
         out.x = to;
-        out.u += (edge->u - in->u) * f;
-        out.u = out.u < LEFT ? LEFT : out.u > RIGHT ? RIGHT : out.u;
+        out.u = there < LEFT ? LEFT : there > RIGHT ? RIGHT : there;
     }
     return out;
+}
+
+/* Whether one side of a copy, from a to b, goes on past the old edge: at 0, or at size when it is the far one. at and from say where its corners are
+ * and what they show, and in where the other two are. In a picture that is waved the side can be a little inside, or the rest of the quad outside, but
+ * then it shows the edge of what is copied. */
+static int goes_on(float at_a, float at_b, float from_a, float from_b, float in_a, float in_b, int far, int size) {
+    const int end = (size == W ? PSYZ_WIDE_W - W : PSYZ_WIDE_H - H) / 2;
+    int its_edge;
+    if (far) {
+        at_a = (float)size - at_a;
+        at_b = (float)size - at_b;
+        from_a = (float)size - from_a;
+        from_b = (float)size - from_b;
+        in_a = (float)size - in_a;
+        in_b = (float)size - in_b;
+    }
+    its_edge = from_a <= 2 && from_b <= 2 && at_a <= WAVE && at_b <= WAVE;
+    return (at_a > (float)-end || at_b > (float)-end) && (its_edge || (at_a <= 0 && at_b <= 0 && in_a > 0 && in_b > 0));
 }
 
 /* A part of the last picture, of this one or of one that an effect draws elsewhere, as a texture. It comes from the larger picture, and what
@@ -197,10 +223,9 @@ static int copy(const PsyzWideDraw *draw, const Quad *q, int semi, int plain, un
     static const int cells[9] = {5, 0, 1, 2, 4, 6, 8, 9, 10}; /* the quad itself, and what is around it */
     const int page_x = (int)(tpage & 15) * 64, page_y = (int)(tpage & 0x10) * 16;
     const int from = picture_at(page_x + (q->u[0] + q->u[3]) / 2, page_y + (q->v[0] + q->v[3]) / 2);
-    /* the corners by where they are: left and right, top and bottom */
-    const int flip_x = q->x[0] + q->x[2] > q->x[1] + q->x[3], flip_y = q->y[0] + q->y[1] > q->y[2] + q->y[3];
-    const int turn = flip_x | flip_y << 1;
-    const int from_x = from == OTHER ? other.x : from * W, from_y = from == OTHER ? other.y : 0;
+    const int from_x = page_x - (from == OTHER ? other.x : from * W), from_y = page_y - (from == OTHER ? other.y : 0);
+    /* the corners by where they are: left and right, top and bottom. A wave can fold a quad over at an edge that stands still. */
+    int flip_x = q->x[0] + q->x[2] > q->x[1] + q->x[3], flip_y = q->y[0] + q->y[1] > q->y[2] + q->y[3], turn;
     PsyzWideVertex v[9 * 4];
     Spot spots[16];
     int i, k, n = 0, left, right, top, bottom, whole = 1;
@@ -208,19 +233,29 @@ static int copy(const PsyzWideDraw *draw, const Quad *q, int semi, int plain, un
         return 0;
     }
     for (i = 0; i < 4; i++) {
+        if (stands_still((float)q->x[i], (float)(from_x + q->u[i]), W)) {
+            flip_x = q->u[0] + q->u[2] > q->u[1] + q->u[3];
+        }
+        if (stands_still((float)q->y[i], (float)(from_y + q->v[i]), H)) {
+            flip_y = q->v[0] + q->v[1] > q->v[2] + q->v[3];
+        }
+    }
+    turn = flip_x | flip_y << 1;
+    for (i = 0; i < 4; i++) {
         Spot *at = &spots[5 + ((i ^ turn) & 1) + ((i ^ turn) >> 1) * 4];
         at->x = (float)q->x[i];
         at->y = (float)q->y[i];
-        at->u = (float)(page_x - from_x + q->u[i]);
-        at->v = (float)(page_y - from_y + q->v[i]);
+        at->u = (float)(from_x + q->u[i]);
+        at->v = (float)(from_y + q->v[i]);
         whole &= at->u >= LEFT && at->u <= RIGHT && at->v >= TOP && at->v <= BOTTOM;
     }
-#define BOTH(a, b, m, than, to) (spots[a].m than(to) && spots[b].m than(to))
-    left = BOTH(5, 9, x, <=, 0) && !BOTH(5, 9, x, <=, LEFT) && BOTH(6, 10, x, >, 0);
-    right = BOTH(6, 10, x, >=, W) && !BOTH(6, 10, x, >=, RIGHT) && BOTH(5, 9, x, <, W);
-    top = BOTH(5, 6, y, <=, 0) && !BOTH(5, 6, y, <=, TOP) && BOTH(9, 10, y, >, 0);
-    bottom = BOTH(9, 10, y, >=, H) && !BOTH(9, 10, y, >=, BOTTOM) && BOTH(5, 6, y, <, H);
-#undef BOTH
+#define GOES_ON(a, b, c, d, m, n, far, size) \
+    goes_on(spots[a].m, spots[b].m, spots[a].n, spots[b].n, spots[c].m, spots[d].m, far, size)
+    left = GOES_ON(5, 9, 6, 10, x, u, 0, W);
+    right = GOES_ON(6, 10, 5, 9, x, u, 1, W);
+    top = GOES_ON(5, 6, 9, 10, y, v, 0, H);
+    bottom = GOES_ON(9, 10, 5, 6, y, v, 1, H);
+#undef GOES_ON
     for (i = 4; i < 12; i += 4) {
         spots[i] = go_on(&spots[i + 1], &spots[i + 2], LEFT, 0);
         spots[i + 3] = go_on(&spots[i + 2], &spots[i + 1], RIGHT, 0);
@@ -315,6 +350,23 @@ static int wide_prim(const u_long *words, int len, const PsyzWideDraw *draw) {
     return 0;
 }
 
+/* The effects that still show where the old picture ended. While one plays, from its first picture to its last, the battle is as without this, with
+ * the soft sides. Each needs a reason. */
+static const struct {
+    short effect;
+    const char *why;
+} narrow[] = {
+    {62, "it is a picture of 320 by 240 pixels, with a line of text that comes from beyond it"},
+};
+
+static int is_narrow(void) {
+    const int effect = port_effect_number();
+    unsigned int i;
+    for (i = 0; i < sizeof narrow / sizeof *narrow && narrow[i].effect != effect; i++) {
+    }
+    return i < sizeof narrow / sizeof *narrow;
+}
+
 int port_wide_between(void) {
     return wide_now && wide_before;
 }
@@ -361,7 +413,7 @@ void port_wide_fighter(int i, const int *at) {
 
 /* The battle begins one of its two pictures. */
 void port_wide_begin(int x, int y, const void *view) {
-    const int want = port_wide_on && port_battle_below();
+    const int want = port_wide_on && port_battle_below() && !is_narrow();
     Psyz_WideSetHook(wide_prim);
     Psyz_WideSetAreaHook(wide_area);
     if (other.there && (!want || pictures - other.used > 1)) {

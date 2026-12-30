@@ -51,14 +51,16 @@ RAM = re.compile(r"(?<!\w)0x80[0-9A-Fa-f]{6}\b")
 LINK_BIT = re.compile(r"#define \w*(?:D_800FA5F0|UNK7C)_FLAG_80000000 (0x80000000)\b")
 # An effect reaches the data in its own overlay by an offset from the overlay's start, whose symbol is a function's.
 EFFECT_START = re.compile(r"(?<=\*\))&?func_(801A0000|80190000)\b(?!\s*\()")
-# The bounds of the picture that the effects hold a corner against, whose x and y are the halves of a word.
-OUTSIDE = [(re.compile(old), new) for old, new in (
-    (r"(?<=\(s16\)out->unk0 < )0(?=\))", "-port_wide_beside"),
-    (r"(?<=\(s16\)out->unk0 >= )320(?=\))", "320 + port_wide_beside"),
-    (r"(?<=\bout->unk0 >> 16 < )0(?=\))", "-port_wide_above"),
-    (r"(?<=\bout->unk0 >> 16 >= )224(?=\))", "224 + port_wide_above"),
-)]
-OUTSIDE_U16 = re.compile(r"\(u16\)(\w+->)([xy])([0-3]) > (320|216)\b")
+# How the effects, and the battle for them, find what is wholly outside of the PS1's picture: a flag for each corner that is past an
+# edge. The edge is a number, a macro for that, or a member that has been set to it. FLAG is what follows: the flag, and not a corner
+# that is moved to the edge.
+FLAG = r"(?=\)\s*\{\s*[\w.>\[\]-]+ (?:\|= |= (?!-?\d+;)))"
+EDGES = {"320": (320, "beside"), "321": (321, "beside"), "WIDTH": (320, "beside"),
+         "216": (216, "above"), "217": (217, "above"), "HEIGHT": (216, "above"), "224": (224, "above")}
+PAST = re.compile(r"(?:(?<=if \()|(?<=clip = )|(?<=reject = ))((?:\([us]16\))?\w+->[\w.\[\]]+(?: >> 16)?) (>=?) "
+                  r"(?:FUNC_\w+_SCREEN_|EFFECT_LIMIT_UNK)?(320|321|216|217|224|WIDTH|HEIGHT)\b(?:%s|(?=;))" % FLAG)
+BEFORE = re.compile(r"(?<=if \()(\(s16\)out->unk0|out->unk0 >> 16|\w+->unk0\.v[xy]) < 0%s" % FLAG)
+CORNER = re.compile(r"(?<=if \()(\w+->unk(?:1C|24|30)(?:\[0\])?\.unk(?:0\.v([xy])|([02]))) (<|>=) (\w+->unk\w+)%s" % FLAG)
 REG_PIN = re.compile(r'(\bregister\b[^;=()]*?)\s*(?:__asm__|asm)\s*\(\s*"[^"]*"\s*\)')
 EMPTY_CALL = re.compile(r"(\(\(\w[\w ]*\**\s*\(\*\)\(\)\)\s*\w+\))\(\)")
 # A new entry in a list of the battle's tasks, NULL when the list is full.
@@ -286,10 +288,14 @@ def portify(rel, text, report):
 
     if rel.startswith("src/effect/"):
         text = substitute(text, EFFECT_START, lambda m, code: "PSX_ADDR(0x%s)" % m.group(1))
-        for old, new in OUTSIDE:
-            text = substitute(text, old, lambda m, code: new)
-        text = substitute(text, OUTSIDE_U16, lambda m, code: "(u16)(%s%s%s + {0}) > %s + 2 * {0}".format(
-            "port_wide_beside" if m.group(2) == "x" else "port_wide_above") % m.groups())
+    if rel.startswith("src/effect/") or rel == "src/battle/bc_object16.c":
+        text = substitute(text, PAST, lambda m, code: "PORT_PAST(%s, %d, port_wide_%s)" % (
+            m.group(1), EDGES[m.group(3)][0] - (m.group(2) == ">="), EDGES[m.group(3)][1]))
+        text = substitute(text, BEFORE, lambda m, code: "%s < -port_wide_%s" % (
+            m.group(1), "above" if m.group(1)[-1] in "y6" else "beside"))
+        text = substitute(text, CORNER, lambda m, code: "%s %s %s %s port_wide_%s" % (
+            m.group(1), m.group(4), m.group(5), "-" if m.group(4) == "<" else "+",
+            "above" if m.group(2) == "y" or m.group(3) == "2" else "beside"))
 
     text = substitute(text, NEW_TASK, nullable_task)
 

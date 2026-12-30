@@ -262,6 +262,8 @@ int port_smooth_shows(void);
  * memory, and the camera is where the matrix says for the next. port_wide_fighter hears where a fighter's shadow is. The game leaves out what is wholly outside of its picture. That
  * is so many pixels further out, on either side and above and below, or 0. */
 extern int port_wide_on, port_wide_beside, port_wide_above;
+#define PORT_PAST(v, last, further) /* v is past the last pixel; the PS1's code counts what is below 0 too when v has no sign */ \
+    ((__typeof__(v))-1 > 0 ? (unsigned short)((v) + (further)) > (last) + 2 * (further) : (v) > (last) + (further))
 void port_wide_begin(int x, int y, const void *view);
 void port_wide_fighter(int fighter, const int *at);
 
