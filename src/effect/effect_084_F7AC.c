@@ -230,6 +230,12 @@ typedef struct {
     /** 0x60 */ s16 unk60;
 } func_801B3A00_arg0;
 
+// This task keeps a VECTOR at 0x30, where EffectEntity has the two SVECTORs unk030 and unk038.
+typedef struct {
+    /** 0x00 */ u8 pad00[0x30];
+    /** 0x30 */ VECTOR unk30;
+} func_801B3B80_arg0;
+
 s32 func_801B174C(func_801B155C_arg0 *arg0, func_800BB368_out *arg1, s32 arg2);
 
 extern s32 D_801E4910;
@@ -1536,7 +1542,18 @@ void func_801B3B64(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B3B80);
+void func_801B3B80(EffectEntity *entity) {
+    func_801B3B80_arg0 *arg0 = (func_801B3B80_arg0 *)entity;
+
+    if (entity->unk024 >= 32) {
+        entity->unk04C = &D_801B50A8;
+        arg0->unk30.vx = arg0->unk30.vy = arg0->unk30.vz = ONE;
+        entity->unk052 = -0x200;
+        entity->unk050 = ONE;
+        entity->flags &= ~EFFECT_FLAG_DONE;
+        entity->pc++;
+    }
+}
 
 void func_801B3BD8(EffectEntity *arg0) {
     arg0->unk050 -= 0x80;
