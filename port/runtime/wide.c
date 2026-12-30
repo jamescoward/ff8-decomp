@@ -503,24 +503,28 @@ static int is_narrow(void) {
     return i < sizeof narrow / sizeof *narrow;
 }
 
-/* These copy the screen to another place as they start, and show it from there. */
+/* These copy the screen to another place, and show it from there. */
 static const struct {
     short effect, x, y;
+    int pictures; /* it has made its first copy, or its last one, within so many */
 } copies[] = {
-    {203, 576, 256}, /* Cerberus: the last picture runs down like paint */
+    {203, 576, 256, 60},    /* Cerberus: the last picture runs down like paint */
+    {223, 384, 256, 10000}, /* the screen gets brighter by being added to itself, at the start and at the end */
 };
-
-#define SOON 30 /* pictures: within so many the effect has made its copy */
 
 static void copy_for_effect(void) {
     static int effect;
     const int before = effect;
     unsigned int i;
     effect = port_effect_number();
-    for (i = 0; i < sizeof copies / sizeof *copies && effect != before; i++) {
+    if (effect == before) {
+        return;
+    }
+    other.used = other.used > pictures ? pictures : other.used;
+    for (i = 0; i < sizeof copies / sizeof *copies; i++) {
         if (copies[i].effect == effect) {
             picture_elsewhere(copies[i].x, copies[i].y);
-            other.used += SOON;
+            other.used += copies[i].pictures;
         }
     }
 }
