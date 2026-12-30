@@ -1914,7 +1914,14 @@ void func_801B1EA4(void) {
 
 INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B1EAC);
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B1F58);
+void func_801B1F58(func_801B20F8_task *arg0) {
+    arg0->unk4C = &D_801B40D4;
+    arg0->unk38 = 0x1000;
+    arg0->unk34 = 0x1000;
+    arg0->unk30 = 0x1000;
+    arg0->unk50 = 0x1000;
+    arg0->unk29++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B1F88);
 
