@@ -1338,7 +1338,43 @@ static void func_8019F86C(SVECTOR *arg0) {
     g_effectPrimCursor = line;
 }
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019F9FC);
+void func_8019F9FC(void) {
+    MATRIX mtx;
+    SVECTOR offset;
+    SVECTOR moved;
+    SVECTOR pos;
+
+    effectMatrixIdentity(&mtx);
+    effectMatrixRotY(&mtx, D_801C3288->unkDA);
+    effectMatrixRotX(&mtx, D_801C3288->unkD8);
+    offset.vx = 0;
+    offset.vy = 0;
+    offset.vz = D_801C3288->unkDE;
+    gte_SetRotMatrix(&mtx);
+    gte_ldv0(&offset);
+    gte_mvmva(1, 0, 0, 3, 0);
+    gte_stsv(&moved);
+    switch (D_801C3288->unkCE) {
+    case 0:
+        pos.vx = D_801C3288->unk5C.vx + moved.vx;
+        pos.vy = D_801C3288->unk5C.vy + moved.vy;
+        pos.vz = D_801C3288->unk5C.vz + moved.vz;
+        D_801C3288->unk54 = pos;
+        break;
+    case 1:
+        pos.vx = D_801C3288->unk54.vx + moved.vx;
+        pos.vy = D_801C3288->unk54.vy + moved.vy;
+        pos.vz = D_801C3288->unk54.vz + moved.vz;
+        D_801C3288->unk5C.vx = pos.vx + moved.vx;
+        D_801C3288->unk5C.vy = pos.vy + moved.vy;
+        D_801C3288->unk5C.vz = pos.vz + moved.vz;
+        break;
+    }
+    D_800E3D78 = D_801C3288->unk5C;
+    D_800E3D70 = pos;
+    D_800FA500 = D_801C3288->unkE0;
+    D_800F02A0 = D_801C3288->unkDC;
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019FC2C);
 
@@ -1429,14 +1465,14 @@ void func_801A0758(func_801A0758_arg0 *arg0) {
     D_801C3288->unk0[1].unk0 = arg0->unk4;
     D_801C3288->unk0[2].unk0 = arg0->unk8;
     D_801C3288->unk0[3].unk0 = arg0->unkC;
-    func_801A0534(&D_801C3288->unk0[0], &D_801C3288->unk5E);
+    func_801A0534(&D_801C3288->unk0[0], &D_801C3288->unk5C.vy);
     func_801A0534(&D_801C3288->unk0[1], &D_801C3288->unkDE);
     func_801A0534(&D_801C3288->unk0[2], &D_801C3288->unkD8);
     func_801A0534(&D_801C3288->unk0[3], &D_801C3288->unkDA);
 }
 
 void func_801A07F8(void) {
-    func_801A06C8(&D_801C3288->unk0[0], &D_801C3288->unk5E);
+    func_801A06C8(&D_801C3288->unk0[0], &D_801C3288->unk5C.vy);
     func_801A06C8(&D_801C3288->unk0[1], &D_801C3288->unkDE);
     func_801A06C8(&D_801C3288->unk0[2], &D_801C3288->unkD8);
     func_801A06C8(&D_801C3288->unk0[3], &D_801C3288->unkDA);
