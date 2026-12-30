@@ -186,6 +186,8 @@ extern BattleSpriteAnim D_8019DFD8;
 
 extern BattleSpriteAnim D_8019E000;
 
+extern BattleSpriteAnim D_8019DEF4;
+
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
@@ -2018,7 +2020,16 @@ static s32 func_8019B6C4(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_6E64", func_8019B780);
+void func_8019B780(EffectEntity *entity) {
+    entity->pos.vx = 64;
+    entity->pos.vy = -28;
+    entity->pos.vz = D_8019E294->unkE0;
+    entity->unk04C = &D_8019DEF4;
+    entity->unk056 = -256;
+    entity->unk052 = 5;
+    entity->flags |= EFFECT_FLAG_DONE;
+    entity->pc++;
+}
 
 void func_8019B7D8(EffectEntity *entity) {
     if (entity->unk024 >= 20) {
