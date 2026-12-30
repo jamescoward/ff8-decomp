@@ -206,7 +206,28 @@ static void func_801A9130(EffectEmitter *emitter, EffectPoseStep *step, s32 copi
     g_effectStackTop += sizeof(func_801A9130_scratch);
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_90C8", func_801A9BCC);
+void func_801A9BCC(EffectEmitter *emitter) {
+    EffectPoseStep *step = g_effectDrawList->sources[emitter->unk06A];
+    s32 age = emitter->unk060;
+    s32 want;
+    s32 full;
+    s32 rest;
+    s32 i;
+
+    if (age < 40) {
+        want = step->unk0C8[age];
+        if (want != 0) {
+            full = want / step->unk036;
+            rest = want % step->unk036;
+            for (i = 0; i < full; i++) {
+                func_801A9130(emitter, step, step->unk036);
+            }
+            if (rest > 0) {
+                func_801A9130(emitter, step, rest);
+            }
+        }
+    }
+}
 
 void effectEmitterStep(EffectEmitter *emitter) {
     if (emitter->unk062 == 0) {
