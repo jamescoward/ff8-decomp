@@ -13,8 +13,14 @@
 #include "effect/lib/sprite.h"
 #include "psxsdk/libetc.h"
 #include "effect/lib/rotz.h"
+#include "effect/effect_037_0CCC.h"
+#include "effect/effect_037_C134.h"
 
-static s32 func_801AD664(EffectEntity *entity);
+void func_801ACC7C(EffectEntity *entity);
+
+static void func_801ACC34(EffectEntity *entity);
+
+static void func_801ACBD4(EffectEntity *entity);
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x60];
@@ -23,12 +29,6 @@ typedef struct {
     /** 0x88 */ SVECTOR unk88;
     /** 0x90 */ SVECTOR unk90[11];
 } func_801AD4AC_arg0;
-
-void func_801ACC7C(EffectEntity *entity);
-
-static void func_801ACC34(EffectEntity *entity);
-
-static void func_801ACBD4(EffectEntity *entity);
 
 static void func_801AC42C(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
 
@@ -371,43 +371,11 @@ INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801ADC3C);
 
 INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801ADDAC);
 
-void func_801ADE24(EffectEntity *entity) {
-    EffectEntity *child;
+INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801ADE24);
 
-    if (entity->unk024 == 42) {
-        child = effectSpawnTask(&D_801E35A8, func_801AD664, 304, entity);
-        func_801A0CCC(child, 128);
-        child->unk120 = 1;
-        entity->pc++;
-    }
-}
+INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801ADEA0);
 
-void func_801ADEA0(EffectEntity *entity) {
-    EffectEntity *child;
-
-    if (entity->unk024 == 44) {
-        child = effectSpawnTask(&D_801E35A8, func_801AD664, 304, entity);
-        func_801A0CCC(child, 128);
-        child->unk120 = 2;
-        entity->pc++;
-    }
-}
-
-void func_801ADF1C(EffectEntity *entity) {
-    EffectEntity *child;
-
-    if (entity->unk024 == 46) {
-        child = effectSpawnTask(&D_801E35A8, func_801AD664, 304, entity);
-        func_801A0CCC(child, 128);
-        child->unk120 = 3;
-        child = effectSpawnTask(&D_801E35A8, func_801AD664, 304, entity);
-        func_801A0CCC(child, 128);
-        child->unk120 = 4;
-        child->unk122 = 1;
-        entity->flags |= EFFECT_FLAG_STOP;
-        entity->pc++;
-    }
-}
+INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801ADF1C);
 
 void func_801ADFEC(EffectEntity *entity) {
 }
