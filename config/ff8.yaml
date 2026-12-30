@@ -7185,7 +7185,7 @@ binaries:
     - [0xB698, c, lib/fill]
     - [0xB6BC, c, lib/rot]
     - [0xB8C4, c, effect_099_B8C4]
-    - [0x134B0, .rodata, effect_099_311C]
+    - [0x134B0, .rodata, effect_099_1DA4]
     - [0x134D4, pad]
     - [0x134D8, .rodata, lib/particlestep]
     - [0x134EC, pad]
