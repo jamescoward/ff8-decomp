@@ -215,21 +215,6 @@ typedef struct {
     /** 0x10 */ s32 unk10;
 } func_801B155C_arg1;
 
-// unk30 overlaps EffectEntity's fields from unk030 to unk0C4, which hold separate values in other scripts.
-typedef union {
-    EffectEntity entity;
-    struct {
-        /** 0x000 */ u8 pad0[0x30];
-        /** 0x030 */ BattleEffectSlot unk30;
-        /** 0x0CC */ EffectMesh unkCC;
-        /** 0x0DC */ D_800F05F0_Entry unkDC;
-        /** 0x110 */ u8 pad110[0x114 - 0x110];
-        /** 0x114 */ VECTOR unk114;
-        /** 0x124 */ u8 pad124[0x13E - 0x124];
-        /** 0x13E */ s16 unk13E;
-    } parts;
-} func_801B155C_arg0;
-
 typedef struct {
     /** 0x00 */ MATRIX unk0;
     /** 0x20 */ func_800BB1B4_arg1 unk20;
