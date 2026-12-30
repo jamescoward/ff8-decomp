@@ -564,6 +564,19 @@ src/effect/effect_140_2990.c |     SVECTOR *nearest;\n |     SVECTOR *nearest = 
 # trail only gets shorter. It is the one that the function has just looked up.
 src/effect/effect_203.c |         width = target->unk8C.vx;\n |         target = ((func_801944D0_view *)D_801C3BD4)->unk98;\n        width = target->unk8C.vx;\n | 1
 src/effect/effect_206.c |         width = target->unk8C.vx;\n |         target = ((func_8019A72C_view *)D_801C5B20)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_202.c |         width = target->unk8C.vx;\n |         target = ((func_80194A78_view *)D_801BBE00)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_204.c |         width = target->unk8C.vx;\n |         target = ((func_80194628_view *)D_801B4960)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_219.c |         width = target->unk8C.vx;\n |         target = ((func_801A45DC_view *)D_801C9C9C)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_221.c |         width = target->unk8C.vx;\n |         target = ((func_801A5488_view *)D_801C5FA4)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_229.c |         width = target->unk8C.vx;\n |         target = ((func_801A40F0_view *)D_801DA398)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_250.c |         width = target->unk8C.vx;\n |         target = ((func_801A41C4_view *)D_801B85E8)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_253.c |         width = target->unk8C.vx;\n |         target = ((func_801A406C_view *)D_801D417C)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_254.c |         width = target->unk8C.vx;\n |         target = ((func_801A406C_view *)D_801D4024)->unk98;\n        width = target->unk8C.vx;\n | 1
+src/effect/effect_255.c |         width = target->unk8C.vx;\n |         target = ((func_801A406C_view *)D_801D4064)->unk98;\n        width = target->unk8C.vx;\n | 1
+# The original copies the three numbers of a matrix's place as the four of a VECTOR. The fourth lands behind the matrix, where the PS1 has
+# a local that is set later. The port may have a register there that it saved for the caller.
+src/effect/effect_166.c |     *(VECTOR *)m.t = *(VECTOR *)D_801D2800.t; |     m.t[0] = D_801D2800.t[0];\n    m.t[1] = D_801D2800.t[1];\n    m.t[2] = D_801D2800.t[2]; | 1
+src/effect/effect_312.c |     *(VECTOR *)m.t = *(VECTOR *)D_801D2758.t; |     m.t[0] = D_801D2758.t[0];\n    m.t[1] = D_801D2758.t[1];\n    m.t[2] = D_801D2758.t[2]; | 1
 
 # Sleep. The original gives the GTE the address of pos.pad where it means its value. The function always runs at the
 # same depth of the PS1's stack, so the weight is always the low half of 0x801FFE5E.
