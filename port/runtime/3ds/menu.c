@@ -14,7 +14,7 @@
 #include "ctr.h"
 
 #define MAX_TESTS 40
-#define SHOWN 17 /* lines of the list, with the others below them on the screen */
+#define SHOWN 15 /* lines of the list, with the others below them on the screen */
 #define NAME 40
 static char tests[MAX_TESTS][NAME]; /* without .txt */
 static int ntests;
