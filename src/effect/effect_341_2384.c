@@ -117,6 +117,14 @@ typedef struct {
 
 static s32 func_801A5830(func_801A5830_arg0 *arg0);
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} func_801A4C14_arg0;
+
+static s32 func_801A4C14(func_801A4C14_arg0 *arg0);
+
 #define D_801A0380_COUNT 8
 
 extern u16 D_801A0380[D_801A0380_COUNT];
@@ -548,7 +556,23 @@ INCLUDE_ASM("asm/ovl/effect_341/nonmatchings/effect_341_2384", func_801A4600);
 
 INCLUDE_ASM("asm/ovl/effect_341/nonmatchings/effect_341_2384", func_801A4688);
 
-INCLUDE_ASM("asm/ovl/effect_341/nonmatchings/effect_341_2384", func_801A4C14);
+static s32 func_801A4C14(func_801A4C14_arg0 *arg0) {
+    s32 sin;
+
+    if (arg0->unkE > 0) {
+        if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+            arg0->unkE--;
+        }
+        return 0;
+    }
+    sin = (rsin((arg0->unkC << 10) / 10 + 0x400) * 200) >> 12;
+    D_800F02C0.unk2 = (arg0->unkC & 1) ? sin : -sin;
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unkC++;
+        return (arg0->unkC > 9) * 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_341/nonmatchings/effect_341_2384", func_801A4D08);
 
