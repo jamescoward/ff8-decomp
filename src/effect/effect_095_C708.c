@@ -36,6 +36,7 @@ s32 func_801A06C8(D_801C3288_unk0 *arg0, s16 *arg1);
 void func_8019F9FC(void);
 
 extern SVECTOR D_801C3E10[];
+extern SVECTOR D_801C3D10[];
 extern SVECTOR D_801C4010;
 extern VECTOR D_801C4020;
 
@@ -90,13 +91,16 @@ typedef struct {
 } func_801A2438_arg0; /* 0xAC */
 
 // The task keeps vector arrays at 0x6C and 0xAC, where EffectEntity has separate fields.
-typedef struct {
-    /** 0x00 */ u8 pad0[0x6C];
-    /** 0x6C */ SVECTOR unk6C[4];
-    /** 0x8C */ u8 pad8C[0xAC - 0x8C];
-    /** 0xAC */ SVECTOR unkAC[4];
-    /** 0xCC */ s16 unkCC[4];
-    /** 0xD4 */ s16 unkD4[4];
+typedef union {
+    EffectEntity entity;
+    struct {
+        /** 0x00 */ u8 pad0[0x6C];
+        /** 0x6C */ SVECTOR unk6C[4];
+        /** 0x8C */ u8 pad8C[0xAC - 0x8C];
+        /** 0xAC */ SVECTOR unkAC[4];
+        /** 0xCC */ s16 unkCC[4];
+        /** 0xD4 */ s16 unkD4[4];
+    } parts;
 } func_801A3080_arg0;
 
 typedef struct {
@@ -455,6 +459,8 @@ void func_801A2764(EffectEntity *entity);
 void func_801A25E4(EffectEntity *entity);
 
 void func_801A232C(EffectEntity *entity);
+
+void func_801A29E0(EffectEntity *entity);
 
 static void func_801A25D0(EffectEntity *entity);
 
@@ -2160,10 +2166,53 @@ void func_801A2A5C(EffectEntity *entity) {
     }
 }
 
-void func_801A2AB4(void) {
+void func_801A2AB4(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A2ABC);
+s32 func_801A2ABC(func_801A3080_arg0 *arg0) {
+    EffectHandler handlers[3] = { func_801A29E0, func_801A2A5C, func_801A2AB4 };
+    MATRIX mtx;
+    SVECTOR sv;
+    SVECTOR *frame;
+    SVECTOR *next;
+    s32 i;
+
+    handlers[arg0->entity.pc](&arg0->entity);
+    effectMatrixIdentity(&mtx);
+    effectMatrixRotY(&mtx, 0x800);
+    ScaleMatrix(&mtx, &D_801C4020);
+    mtx.t[0] = D_801C4010.vx;
+    mtx.t[1] = D_801C4010.vy - 0x80;
+    mtx.t[2] = D_801C4010.vz + D_801A9128->unk8.vz - 0x2000;
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    for (i = 0; i < 4; i++) {
+        frame = &D_801C3D10[arg0->parts.unkCC[i]];
+        next = &D_801C3D10[arg0->parts.unkCC[i] + 1];
+        sv.vx = frame->vx + ((next->vx - frame->vx) * arg0->parts.unkD4[i]) / 16;
+        sv.vy = frame->vy + ((next->vy - frame->vy) * arg0->parts.unkD4[i]) / 16;
+        sv.vz = frame->vz + ((next->vz - frame->vz) * arg0->parts.unkD4[i]) / 16;
+        sv.vx += arg0->parts.unkAC[i].vx;
+        sv.vy += arg0->parts.unkAC[i].vy;
+        sv.vz += arg0->parts.unkAC[i].vz;
+        gte_ldv0(&sv);
+        gte_rt();
+        gte_stsv(&arg0->parts.unk6C[i]);
+    }
+    for (i = 0; i < 4; i++) {
+        arg0->entity.pos = arg0->parts.unk6C[i];
+        func_801A5AD8(&arg0->entity);
+    }
+    arg0->entity.unk024++;
+    if (arg0->entity.flags & EFFECT_FLAG_STOP) {
+        if (arg0->entity.wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(&arg0->entity);
+        return 2;
+    }
+    return 0;
+}
 
 void func_801A2D64(EffectEntity *entity) {
     entity->pos = D_801A9128->unk8;
@@ -2204,7 +2253,7 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A3020);
 void func_801A3078(EffectEntity *entity) {
 }
 
-s32 func_801A3080(EffectEntity *entity) {
+s32 func_801A3080(func_801A3080_arg0 *arg0) {
     EffectHandler handlers[3] = { func_801A2FA4, func_801A3020, func_801A3078 };
     MATRIX mtx;
     SVECTOR sv;
@@ -2212,7 +2261,7 @@ s32 func_801A3080(EffectEntity *entity) {
     SVECTOR *next;
     s32 i;
 
-    handlers[entity->pc](entity);
+    handlers[arg0->entity.pc](&arg0->entity);
     effectMatrixIdentity(&mtx);
     effectMatrixRotY(&mtx, 0x800);
     ScaleMatrix(&mtx, &D_801C4020);
@@ -2221,30 +2270,29 @@ s32 func_801A3080(EffectEntity *entity) {
     mtx.t[2] = D_801C4010.vz + D_801A9128->unk8.vz - 0x2000;
     SetRotMatrix(&mtx);
     SetTransMatrix(&mtx);
-    // The casts are repeated because keeping the converted pointer in a local changes the register allocation.
     for (i = 0; i < 4; i++) {
-        frame = &D_801C3E10[((func_801A3080_arg0 *)entity)->unkCC[i]];
-        next = &D_801C3E10[((func_801A3080_arg0 *)entity)->unkCC[i] + 1];
-        sv.vx = frame->vx + ((next->vx - frame->vx) * ((func_801A3080_arg0 *)entity)->unkD4[i]) / 16;
-        sv.vy = frame->vy + ((next->vy - frame->vy) * ((func_801A3080_arg0 *)entity)->unkD4[i]) / 16;
-        sv.vz = frame->vz + ((next->vz - frame->vz) * ((func_801A3080_arg0 *)entity)->unkD4[i]) / 16;
-        sv.vx += ((func_801A3080_arg0 *)entity)->unkAC[i].vx;
-        sv.vy += ((func_801A3080_arg0 *)entity)->unkAC[i].vy;
-        sv.vz += ((func_801A3080_arg0 *)entity)->unkAC[i].vz;
+        frame = &D_801C3E10[arg0->parts.unkCC[i]];
+        next = &D_801C3E10[arg0->parts.unkCC[i] + 1];
+        sv.vx = frame->vx + ((next->vx - frame->vx) * arg0->parts.unkD4[i]) / 16;
+        sv.vy = frame->vy + ((next->vy - frame->vy) * arg0->parts.unkD4[i]) / 16;
+        sv.vz = frame->vz + ((next->vz - frame->vz) * arg0->parts.unkD4[i]) / 16;
+        sv.vx += arg0->parts.unkAC[i].vx;
+        sv.vy += arg0->parts.unkAC[i].vy;
+        sv.vz += arg0->parts.unkAC[i].vz;
         gte_ldv0(&sv);
         gte_rt();
-        gte_stsv(&((func_801A3080_arg0 *)entity)->unk6C[i]);
+        gte_stsv(&arg0->parts.unk6C[i]);
     }
     for (i = 0; i < 4; i++) {
-        entity->pos = ((func_801A3080_arg0 *)entity)->unk6C[i];
-        func_801A5AD8(entity);
+        arg0->entity.pos = arg0->parts.unk6C[i];
+        func_801A5AD8(&arg0->entity);
     }
-    entity->unk024++;
-    if (entity->flags & EFFECT_FLAG_STOP) {
-        if (entity->wait != 0) {
+    arg0->entity.unk024++;
+    if (arg0->entity.flags & EFFECT_FLAG_STOP) {
+        if (arg0->entity.wait != 0) {
             return 0;
         }
-        effectReleaseWait(entity);
+        effectReleaseWait(&arg0->entity);
         return 2;
     }
     return 0;
