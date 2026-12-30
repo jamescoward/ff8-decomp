@@ -591,6 +591,12 @@ src/world/we_object4.c | if ((u16)starX < STAR_SCREEN_W && (s16)starY >= 0 && (s
 src/world/we_object4.c |         } while ((s16)nextColX < STAR_SCREEN_W);\n |         } while ((s16)nextColX < STAR_SCREEN_W + port_wide_beside);\n | 1
 src/world/we_object4.c |     while (x < 0x140) {\n        setPolyGT4(prim);\n |     if (x > -port_wide_beside) {\n        x -= 0x100;\n    }\n    while (x < 0x140 + port_wide_beside) {\n        setPolyGT4(prim);\n | 1
 
+# Effect 68's copy of a function of Scan (40) calls an address of Scan's overlay, which here is its own next
+# instruction. So it returns what $v0 holds: the start of the battle's data plus the member's offset.
+src/effect/effect_068_382C.c |     return func_801AA040(D_800ED148.entities[arg0 & 0xFF].comFileId); |     return (u8 *)&D_800ED148 + (arg0 & 0xFF) * sizeof(D_800ED148.entities[0]); | 1
+# The original never sets this member, so it holds whatever the stack had. The size it switches on is set just above.
+src/effect/effect_300_10C8.c |     req.unk18 = D_801DD170->unk85C; |     req.unk8.pad = 1;\n    req.unk18 = D_801DD170->unk85C; | 1
+
 # Soft sides (port/runtime/sides.c) want to know whether a film plays in the room or in its place.
 src/movie/movie.c |         if (value & MOVIE_FRAME_HIDE_FIELD) {\n |         port_sides_film(value);\n        if (value & MOVIE_FRAME_HIDE_FIELD) {\n | 1
 src/movie/movie.c |         ExitMovieMode();\n        g_fieldContext.movieMaskOff = 1;\n |         ExitMovieMode();\n        port_sides_film_ends();\n        g_fieldContext.movieMaskOff = 1;\n | 1
