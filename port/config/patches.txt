@@ -455,6 +455,15 @@ src/effect/effect_203.c | %leftover_a0 | func_8019EF30 D_801C4ABC func_8019F140 
 src/effect/effect_206.c | %leftover_a0 | func_801A5A4C D_801C6A08 func_801A5CA8 D_801C5B40 func_801A5D34 D_801C5B24 D_801C5B3C
 src/effect/effect_234.c | %leftover_a0 | func_801AD0D0 D_801C7544 func_801AD290 D_801C667C func_801AD31C D_801C6660 D_801C6678
 src/effect/effect_235.c | %leftover_a0 | func_801ACD34 D_801E5E54 func_801ACEF4 D_801E4F8C func_801ACF80 D_801E4F70 D_801E4F88
+src/effect/effect_241.c | %leftover_a0 | func_801ABE18 D_801D52A8 func_801ABFD8 D_801D43E0 func_801AC064 D_801D43C4 D_801D43DC
+src/effect/effect_242.c | %leftover_a0 | func_801AC6D4 D_801B7EEC func_801AC894 D_801B7024 func_801AC920 D_801B7008 D_801B7020
+src/effect/effect_243.c | %leftover_a0 | func_801ABC3C D_801CDE44 func_801ABDFC D_801CCF7C func_801ABE88 D_801CCF60 D_801CCF78
+src/effect/effect_244.c | %leftover_a0 | func_801ABC3C D_801CDE44 func_801ABDFC D_801CCF7C func_801ABE88 D_801CCF60 D_801CCF78
+src/effect/effect_245.c | %leftover_a0 | func_801ABC3C D_801CDE44 func_801ABDFC D_801CCF7C func_801ABE88 D_801CCF60 D_801CCF78
+src/effect/effect_246.c | %leftover_a0 | func_801ABC3C D_801CDE44 func_801ABDFC D_801CCF7C func_801ABE88 D_801CCF60 D_801CCF78
+src/effect/effect_247.c | %leftover_a0 | func_801AC1AC D_801F16C4 func_801AC36C D_801F07FC func_801AC3F8 D_801F07E0 D_801F07F8
+src/effect/effect_248.c | %leftover_a0 | func_801ABAD8 D_801C9BB8 func_801ABC98 D_801C8CF0 func_801ABD24 D_801C8CD4 D_801C8CEC
+src/effect/effect_249.c | %leftover_a0 | func_801ABE18 D_801D52B0 func_801ABFD8 D_801D43E8 func_801AC064 D_801D43CC D_801D43E4
 # The first of a loop's four turns in effect 318 asks how far an inner loop, which has not run yet, has got. The PS1 has an address
 # there, which reads as a number far below zero, so that turn always runs.
 src/effect/effect_318_32F4.c |     s32 j;\n\n    if (arg0->unkC == 2) {\n |     s32 j = 0;\n\n    if (arg0->unkC == 2) {\n | 1
