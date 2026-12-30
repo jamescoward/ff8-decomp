@@ -395,6 +395,14 @@ static s32 func_801A6288(D_801D07A4_Node *arg0);
 static s32 func_801A64AC(D_801D07A4_Node *arg0);
 static s32 func_801A726C(D_801CF984_Node *arg0);
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} func_801A6F74_arg0; /* 0x10 */
+
+static s32 func_801A6F74(func_801A6F74_arg0 *arg0);
+
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801D15D4 = D_801A970C;
     D_801CF934 = arg0;
@@ -2661,7 +2669,31 @@ static s32 func_801A6E04(D_801D07A4_Node *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_198/nonmatchings/effect_198", func_801A6F74);
+static s32 func_801A6F74(func_801A6F74_arg0 *arg0) {
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (!(D_801D15DC & D_801D15DC_FLAG_1)) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        if (arg0->unkE < 1) {
+            D_801CF934->unk008 = 2;
+            D_801CF934->unk009 = 0;
+            func_801A7054();
+        } else {
+            D_801CF934->unk008 = 1;
+            D_801CF934->unk009 = 0;
+            func_801A7054();
+        }
+    }
+    if (D_801CF934->unk009 == 1) {
+        arg0->unkC = -1;
+        arg0->unkE++;
+    }
+    arg0->unkC++;
+    return arg0->unkE >= 2 ? 2 : 0;
+}
 
 static void func_801A7054(void) {
     D_801D07A4_Node *task;
