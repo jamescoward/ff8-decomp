@@ -39,14 +39,15 @@ travel -27038 -65402 foot
 board garden
 # The ship lies in a bay behind a strait that is hardly wider than the Garden can turn.
 travel -24700 -57500 garden
-drive -24700 -54700 3000
-drive -24700 -51800 3000
-drive -24700 -48900 3000
-drive -24100 -45600 3000
-drive -21500 -44200 3000
-drive -18600 -44000 3000
-drive -16600 -45300 3000
-drive -18900 -46850 3000
+drive -24700 -54700 9000
+drive -24700 -51800 9000
+drive -24700 -48900 9000
+drive -24100 -45600 9000
+drive -21500 -44200 9000
+drive -18600 -43700 9000
+drive -15400 -43700 9000
+drive -15600 -46600 9000
+drive -18900 -46850 9000
 field 853 900
 wait 100
 through 600

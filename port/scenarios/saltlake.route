@@ -303,8 +303,12 @@ field 402 4000
 wait 200
 through 300
 exit 420
-wait 1000
+wait 400
 through 300
+# The view goes up to the city first.
+cross 3
+wait 600
+through 900
 exit 422
 wait 200
 through 300

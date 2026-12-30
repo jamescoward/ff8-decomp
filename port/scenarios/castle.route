@@ -1,0 +1,83 @@
+# Through the time compression to Ultimecia's castle, and the guardians there. It goes on from the save that adel.route ends with, and needs
+# disc 4 alone.
+saved
+battles down flee
+heal
+# The sorceresses, one after the other.
+walk 0 -1200
+cross 10
+wait 300
+through 900
+wait 600
+mode battle 900
+boss
+wait 200
+through 900
+story 4000
+heal
+# The orphanage, the beach and the chain up to the castle.
+exit 972
+wait 60
+through 300
+exit 597
+wait 60
+through 900
+cross 0
+wait 100
+through 900
+exit 599
+wait 60
+through 300
+exit 598
+wait 60
+through 300
+exit 596
+wait 60
+through 900
+cross 0
+wait 100
+talk 200 script-menu
+wait 100
+crew 0 1 3
+wait 200
+through 1500
+wait 200
+through 900
+field 569
+heal
+# The guardian of the stairs. Each one releases a seal: items first.
+exit 570
+wait 60
+through 300
+to 3
+talk 300 battle
+boss
+wait 200
+ask 0
+wait 200
+through 900
+heal
+# The chandelier in the hall behind falls when one walks over it, and breaks the hatch to the cellar.
+exit 577
+wait 60
+through 300
+exit 586
+wait 60
+through 300
+field 576
+use -330 1270
+wait 60
+ask 0
+wait 200
+through 600
+field 592
+heal
+to 3
+talk 300 battle
+boss
+wait 200
+# The last row lets the party save.
+ask 7
+wait 200
+through 900
+heal
