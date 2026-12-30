@@ -11,6 +11,8 @@
 
 void func_801A2A80(EffectEntity *entity);
 
+void func_801A26C4(EffectEntity *entity);
+
 void func_801A17B0(EffectEntity *entity);
 
 void func_801A19B0(EffectEntity *entity);
