@@ -49,6 +49,13 @@ typedef struct {
     /** 0x05 */ u8 unk5[1][2];
 } func_801AF4D4_record;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0x78];
+    /** 0x78 */ SVECTOR unk78;
+} D_801EA26C_Struct;
+
+extern D_801EA26C_Struct D_801EA26C;
+
 static void func_801AF8AC(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
 
 /**
@@ -761,7 +768,13 @@ static s32 func_801ADA3C(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801ADADC);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801ADB7C);
+void func_801ADB7C(EffectEntity *entity) {
+    entity->pos = D_801EA26C.unk78;
+    if (func_801AD670((func_801A745C_arg0 *)entity) == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801ADBF0(EffectEntity *entity) {
 }
