@@ -6,5 +6,6 @@
 
 void effectParticleAgeHold(EffectParticle *particle, EffectPoseStep *step);
 void effectParticleAdvance(EffectParticle *particle, EffectPoseStep *step);
+void effectParticlePose(EffectParticle *particle, EffectPoseStep *step);
 
 #endif /* EFFECT_EFFECT_097_5020_H */

@@ -7,9 +7,12 @@
 #include "effect/effect_097_5020.h"
 #include "effect/lib/emit.h"
 #include "effect/lib/common.h"
+#include "effect/lib/heading.h"
 #include "effect/lib/rotz.h"
 #include "effect/lib/vector.h"
+#include "effect/effect_097_224C.h"
 #include "effect/effect_097_A944.h"
+#include "psxsdk/inline_c.h"
 
 void func_80195020(EffectParticle *particle, EffectPoseStep *step) {
     EffectPrimBuild *prim;
@@ -235,4 +238,207 @@ void effectParticleAgeHold(EffectParticle *particle, EffectPoseStep *step) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_5020", effectParticlePose);
+void effectParticlePose(EffectParticle *particle, EffectPoseStep *step) {
+    VECTOR scale;
+    VECTOR unused; // never used, but the stack frame only matches with it
+    s32 i;
+
+    if (step->mode == 4 || step->mode == 5) {
+        // the compiled code only matches with this pointer, not with step->targets indexed directly
+        u8 *target = &step->targets[particle->unk1CA];
+
+        particle->stream = g_effectDrawList->targets[*target];
+        if (step->mode == 5) {
+            effectBlendPointSets(particle, step);
+        }
+        if (particle->unk1D6 == 0) {
+            func_8019224C(particle->stream, -8);
+        }
+    }
+    switch (step->unk01B) {
+    case 0:
+        TransposeMatrix(D_801C9D74, &particle->orient);
+        if (particle->angle.vz != 0) {
+            effectMatrixRotZ(&particle->orient, particle->angle.vz);
+        }
+        break;
+    case 3: {
+        EffectEmitter *owner = particle->owner;
+
+        switch (step->unk01D) {
+        case 0:
+            if (owner != NULL) {
+                particle->orient = owner->mtx;
+            } else {
+                effectMatrixIdentity(&particle->orient);
+            }
+            if (particle->angle.vz != 0) {
+                effectMatrixRotZ(&particle->orient, particle->angle.vz);
+            }
+            if (particle->angle.vx != 0) {
+                effectMatrixRotX(&particle->orient, particle->angle.vx);
+            }
+            if (particle->angle.vy != 0) {
+                effectMatrixRotY(&particle->orient, particle->angle.vy);
+            }
+            break;
+        case 1:
+            if (owner != NULL) {
+                particle->orient = owner->mtx;
+            } else {
+                effectMatrixIdentity(&particle->orient);
+            }
+            if (particle->angle.vy != 0) {
+                effectMatrixRotY(&particle->orient, particle->angle.vy);
+            }
+            if (particle->angle.vx != 0) {
+                effectMatrixRotX(&particle->orient, particle->angle.vx);
+            }
+            if (particle->angle.vz != 0) {
+                effectMatrixRotZ(&particle->orient, particle->angle.vz);
+            }
+            break;
+        case 2:
+            TransposeMatrix(D_801C9D74, &particle->orient);
+            if (particle->angle.vz != 0) {
+                effectMatrixRotZ(&particle->orient, particle->angle.vz);
+            }
+            if (particle->angle.vx != 0) {
+                effectMatrixRotX(&particle->orient, particle->angle.vx);
+            }
+            if (particle->angle.vy != 0) {
+                effectMatrixRotY(&particle->orient, particle->angle.vy);
+            }
+            break;
+        case 3:
+            TransposeMatrix(D_801C9D74, &particle->orient);
+            if (particle->angle.vy != 0) {
+                effectMatrixRotY(&particle->orient, particle->angle.vy);
+            }
+            if (particle->angle.vx != 0) {
+                effectMatrixRotX(&particle->orient, particle->angle.vx);
+            }
+            if (particle->angle.vz != 0) {
+                effectMatrixRotZ(&particle->orient, particle->angle.vz);
+            }
+            break;
+        }
+        break;
+    }
+    case 1:
+        effectMatrixIdentity(&particle->orient);
+        effectMatrixRotX(&particle->orient, 0x400);
+        break;
+    case 2: {
+        s16 angle = effectMatrixHeading(D_801C9D74);
+
+        effectMatrixIdentity(&particle->orient);
+        if (angle != 0) {
+            effectMatrixRotY(&particle->orient, angle);
+        }
+        break;
+    }
+    case 4: {
+        EffectEmitter *owner = particle->owner;
+
+        switch (step->unk01D) {
+        case 0:
+            if (owner != NULL) {
+                particle->orient = owner->mtx;
+            } else {
+                effectMatrixIdentity(&particle->orient);
+            }
+            if (particle->angle.vz != 0) {
+                effectMatrixRotZ(&particle->orient, particle->angle.vz);
+            }
+            if (particle->angle.vx != 0) {
+                effectMatrixRotX(&particle->orient, particle->angle.vx);
+            }
+            if (particle->angle.vy != 0) {
+                effectMatrixRotY(&particle->orient, particle->angle.vy);
+            }
+            break;
+        case 1:
+            if (owner != NULL) {
+                particle->orient = owner->mtx;
+            } else {
+                effectMatrixIdentity(&particle->orient);
+            }
+            if (particle->angle.vy != 0) {
+                effectMatrixRotY(&particle->orient, particle->angle.vy);
+            }
+            if (particle->angle.vx != 0) {
+                effectMatrixRotX(&particle->orient, particle->angle.vx);
+            }
+            if (particle->angle.vz != 0) {
+                effectMatrixRotZ(&particle->orient, particle->angle.vz);
+            }
+            break;
+        case 2:
+            TransposeMatrix(D_801C9D74, &particle->orient);
+            if (particle->angle.vz != 0) {
+                effectMatrixRotZ(&particle->orient, particle->angle.vz);
+            }
+            if (particle->angle.vx != 0) {
+                effectMatrixRotX(&particle->orient, particle->angle.vx);
+            }
+            if (particle->angle.vy != 0) {
+                effectMatrixRotY(&particle->orient, particle->angle.vy);
+            }
+            break;
+        case 3:
+            TransposeMatrix(D_801C9D74, &particle->orient);
+            if (particle->angle.vy != 0) {
+                effectMatrixRotY(&particle->orient, particle->angle.vy);
+            }
+            if (particle->angle.vx != 0) {
+                effectMatrixRotX(&particle->orient, particle->angle.vx);
+            }
+            if (particle->angle.vz != 0) {
+                effectMatrixRotZ(&particle->orient, particle->angle.vz);
+            }
+            break;
+        }
+        break;
+    }
+    }
+    if (step->mode == 4 || step->mode == 5) {
+        particle->color.r = step->unk0F0[particle->unk1CA];
+        particle->color.g = step->unk0F4[particle->unk1CA];
+        particle->color.b = step->unk0F8[particle->unk1CA];
+        particle->unk1CE = step->unk0FC[particle->unk1CA];
+        particle->scaleX = step->unk0E4[particle->unk1CA];
+        particle->scaleY = step->unk0E8[particle->unk1CA];
+        particle->scaleZ = step->unk0EC[particle->unk1CA];
+        scale.vx = particle->scaleX;
+        scale.vy = particle->scaleY;
+        scale.vz = particle->scaleZ;
+        ScaleMatrix(&particle->orient, &scale);
+    }
+    if (particle->copies == 1) {
+        particle->orient.t[0] = particle->pos[0].vx / 0x10000;
+        particle->orient.t[1] = particle->pos[0].vy / 0x10000;
+        particle->orient.t[2] = particle->pos[0].vz / 0x10000;
+        gte_MulMatrix0(D_801C9D74, &particle->orient, &particle->mtx);
+        gte_SetTransMatrix(D_801C9D74);
+        gte_ldlv0(particle->orient.t);
+        gte_rt();
+        gte_stlvnl(particle->mtx.t);
+        particle->mtx.t[2] += step->unk038;
+    } else {
+        for (i = 0; i < particle->copies; i++) {
+            particle->orient.t[0] = particle->pos[i].vx / 0x10000;
+            particle->orient.t[1] = particle->pos[i].vy / 0x10000;
+            particle->orient.t[2] = particle->pos[i].vz / 0x10000;
+            gte_MulMatrix0(D_801C9D74, &particle->orient, &particle->mtx);
+            gte_SetTransMatrix(D_801C9D74);
+            gte_ldlv0(particle->orient.t);
+            gte_rt();
+            gte_stlvnl(particle->mtx.t);
+            particle->offsets[i].vx = particle->mtx.t[0];
+            particle->offsets[i].vy = particle->mtx.t[1];
+            particle->offsets[i].vz = particle->mtx.t[2];
+            particle->offsets[i].vz += step->unk038;
+        }
+    }
+}
