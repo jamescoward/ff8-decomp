@@ -14,7 +14,13 @@
 #include "effect/effect_078.h"
 #include "effect/lib/draw.h"
 #include "effect/lib/list.h"
-#include "effect/effect_078_44FC.h"
+#include "effect/lib/particlestep.h"
+#include "effect/lib/aim.h"
+#include "effect/lib/trail.h"
+#include "effect/lib/strands.h"
+#include "effect/lib/drawscript.h"
+#include "effect/lib/packet.h"
+#include "effect/lib/pose.h"
 
 static s32 func_801A9C10(EffectEntity *entity);
 
@@ -82,7 +88,52 @@ s32 func_801A9E84(EffectEntity *entity);
 
 s32 func_801A9998(EffectEntity *entity);
 
-INCLUDE_ASM("asm/ovl/effect_078/nonmatchings/effect_078_9718", func_801A9718);
+void func_801A9718(EffectDrawScript *script) {
+    EffectModel *model = script->model;
+    EffectPoseTables *tables = script->tables;
+    s32 slot = script->slot;
+    EffectDrawList *list = &script->list;
+    SVECTOR from;
+    SVECTOR to;
+    s32 i;
+
+    list->held = script->unk29A;
+    list->unk024 = script->unk29C;
+    list->sources = tables->sources;
+    list->unk228 = tables->unk044;
+    list->targets = tables->targets;
+    list->frames = tables->frames;
+    g_effectDrawList = list;
+    if (tables->ready == 0) {
+        effectPoseTablesRelocate(tables);
+        tables->ready = 1;
+    }
+    g_effectDrawList->slot = slot;
+    g_effectDrawList->strandLen = 1;
+    g_effectDrawList->parts[0] =
+        script->animSet->anims[script->anim].parts[script->unk2B].half[0].unk0;
+    g_effectDrawList->span = script->unk29E;
+    g_effectDrawList->unk214 = g_effectDrawList->unk218 = g_effectDrawList->unk21C = ONE;
+    effectTrailAim();
+    if (g_effectDrawList->unk024 == 4) {
+        effectTrailPush(script);
+    }
+    effectStrandsAim(script);
+    if (g_effectDrawList->unk024 == 1) {
+
+        ((void (*)())effectStrandsSeed)(script);
+    }
+    if (g_effectDrawList->unk024 == 3) {
+        effectStrandsPush(script);
+    }
+    from = D_800EF2D0[g_effectDrawList->slot].pos;
+    to = D_800EF2D0[g_effectDrawList->parts[0]].pos;
+    from.vx -= to.vx;
+    from.vy -= to.vy;
+    from.vz -= to.vz;
+    g_effectDrawList->spread =
+        SquareRoot0(from.vx * from.vx + from.vy * from.vy + from.vz * from.vz);
+}
 
 s32 func_801A9998(EffectEntity *entity) {
     s32 done = 0;
@@ -96,7 +147,7 @@ s32 func_801A9998(EffectEntity *entity) {
         effectEmittersOnCue();
         effectListRun();
         effectDrawParticles();
-        func_801A4784();
+        effectParticleLateStep();
         g_effectDrawList->age++;
         if (g_effectDrawList->age >= g_effectDrawList->span) {
 
@@ -217,7 +268,16 @@ s32 func_801A9D2C(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_078/nonmatchings/effect_078_9718", func_801A9DCC);
+void func_801A9DCC(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+        func_801A9718(script);
+        func_801A9AC0(entity->unk02D);
+        func_801A9998(entity);
+        entity->pc++;
+    }
+}
 
 static void func_801A9E34(EffectEntity *entity) {
     if (func_801A9998(entity) != 0) {
@@ -368,7 +428,7 @@ s32 func_801AA36C(EffectEntity *entity) {
 
     *view = D_800F02C8;
     g_effectStackTop = (u8 *)view;
-    D_801D328C = view;
+    g_effectStackBase = view;
     if (entity->unk05C & EFFECT_FRAME_ODD) {
         g_effectPrimCursor = D_801D3FFC;
         D_801D3FF8 = D_801D4004;

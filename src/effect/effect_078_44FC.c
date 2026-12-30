@@ -4,11 +4,10 @@
  */
 #include "common.h"
 #include "effect/lib/particlestep.h"
-#include "effect/effect_078_44FC.h"
 #include "effect/lib/common.h"
 #include "effect/lib/func_801A29E8.h"
 
-void func_801A44FC(EffectParticle *particle, EffectPoseStep *step) {
+void effectBuildMeshPacket(EffectParticle *particle, EffectPoseStep *step) {
     func_801A4EC0_arg0 *prim;
 
     g_effectStackTop -= sizeof(func_801A4EC0_arg0);
@@ -57,40 +56,3 @@ void func_801A44FC(EffectParticle *particle, EffectPoseStep *step) {
     }
     g_effectStackTop += sizeof(func_801A4EC0_arg0);
 }
-
-INCLUDE_ASM("asm/ovl/effect_078/nonmatchings/effect_078_44FC", func_801A4784);
-
-INCLUDE_ASM("asm/ovl/effect_078/nonmatchings/effect_078_44FC", effectParticleAdvance);
-
-void effectParticleAgeHold(EffectParticle *particle, EffectPoseStep *step) {
-    switch (step->mode) {
-    case 0:
-        particle->unk1D0++;
-        if (particle->unk1D1 < particle->unk1D0) {
-            particle->unk1D0 = 0;
-            particle->unk1D2 = 1;
-        }
-        break;
-    case 2:
-        particle->unk1D0++;
-        if (particle->unk1D4 < particle->unk1D0) {
-            if (particle->unk1D5 != 0) {
-                particle->unk1D5--;
-                particle->unk1D0 = particle->unk1D3;
-            }
-        }
-        if (particle->unk1D0 > particle->unk1D1) {
-            particle->unk1D0 = 0;
-            particle->unk1D2 = 1;
-        }
-        break;
-    case 1:
-        particle->unk1D0++;
-        if (particle->unk1D1 < particle->unk1D0) {
-            particle->unk1D0 = 0;
-        }
-        break;
-    }
-}
-
-INCLUDE_ASM("asm/ovl/effect_078/nonmatchings/effect_078_44FC", effectParticlePose);
