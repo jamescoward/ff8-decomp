@@ -934,7 +934,22 @@ static s32 func_801B0090(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B0130);
+void func_801B0130(EffectEntity *entity) {
+    func_801A745C_arg0 *task = (func_801A745C_arg0 *)entity;
+
+    if (task->unk24 >= 4) {
+        func_801AF20C(task->unk74, task->unk94, task->unk78);
+        func_801A2074(&task->unk1C);
+        task->unk1C.vy = 0x100;
+        // Descending store order needed for the match.
+        task->unk50.vz = 0x1000;
+        task->unk50.vy = 0x1000;
+        task->unk50.vx = 0x1000;
+        task->unk88 = -0x800;
+        func_801AFD00(task);
+        task->unk29++;
+    }
+}
 
 void func_801B01B8(EffectEntity *entity) {
 
