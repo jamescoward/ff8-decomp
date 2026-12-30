@@ -486,7 +486,9 @@ Two things to watch with rooms at 60 (the owner, on 29 December 2026):
 - The setting for battles never leaks into a room.
 
 The scene to test is the attack on Galbadia Garden (the owner, on 30 December 2026): there the movie is the background, and people run and fight on
-it while the camera moves inside the movie. It isn't on disc 1, so look its rooms up with `port/tools/field_script.py --disc`. On disc 1, 29 rooms start a
+it while the camera moves inside the movie. It is on disc 2. When `gardens.route` played it, rooms 138, 140, 144, 152, 164, 187, 233, 253 and 678
+started a movie. Going by their scripts, the ones to test are 152 (movie 33), 164 (27 and 28) and 187 (25 and 26): only there are several people told to
+do something before the movie ends. On disc 3, the party walks over a playing movie in room 549, where Esthar appears. On disc 1, 29 rooms start a
 movie. Going by their scripts, people are told to move while it plays in rooms 712, 735 and 745, and the player can walk before it ends. Five
 rooms have a mask to draw over a movie: 229, 339, 735, 755 and 903. Start with 735, which has both.
 
@@ -557,7 +559,7 @@ known to show, and what is left:
   a piece of the arena that comes too near, and the PS1's picture ended just above.
 - A few skies are ragged in the outermost corners (89, 116, 191), and the wall of flames of 307 and the static of Doomtrain's arrival (206) end where they always did.
 
-Rooms are painted pictures, so only those wider than the screen could show more. The world map is in widescreen too, under the same switch.
+Rooms are painted pictures, so only those wider than the screen could show more. The world map follows once battles are done ("Feature freeze", below).
 
 **Rooms in widescreen** are decided (the owner, on 30 December 2026: "let's do both, keep wide rooms after release"). The soft coloured sides come
 first, before the release as planned below. After it, rooms whose picture is wide enough fill the screen, and all others keep the sides.
@@ -733,6 +735,12 @@ the ones the story needs in the summary.
    port next to the PS1's, and all five look the same there. So do Fire, Thunder, Blizzard, Cure, Cura, Esuna, Blind, Silence, 28, 57,
    109 and 120, eight pictures each. That was in battle 9 in place of the robot's attack, where the camera often misses the target:
    compare those again in a fight that shows them well (`--battle`) before calling them done.
+   What comes after an effect can be some battle frames later in the port than on the PS1, and still be on time. The PS1 can't keep up while a
+   big effect plays, and its battle falls behind the clock, but the sound doesn't, and the battle waits for the effect's last sound
+   (`func_800BD464`). So count vblanks there and not battle frames: from the start of the effect to the camera's cut after it are 331 on the PS1 and
+   332 in the port for 155, and 393 and 392 for 287, though the frames differ by four. After 308 the next attack comes 26 frames later, and that is
+   2227 and 2224 vblanks. 275 looks different where the camera flies through the attacker, but only in the emulator: its software GPU leaves out a whole
+   quad when one half of it is too large, and the PS1 looks at each half.
    Since the night of 27 December 2026 these play to their end too, and look like the PS1's in the same comparison: the Bomb's three
    attacks (179, 180 and 235), the Bite Bug's (234), the Caterchipillar's 154, the Geezard's (113), the Red Bat's (152), the Grat's
    Sleeping Gas (168), Protect (32), Reflect (106), Aura (111), Fira (142), Firaga (143), Regen (147), Meltdown (148) and the Gatling
@@ -1095,6 +1103,10 @@ From a new game, 296 of the 306 run for 200 vblanks on the host. The other ten d
 reach frame 60 on the PS1 either. Eight are test rooms by their file names: 83 (`test6`), 89, 93,
 94, 96, 97, 99 and 100 (`testbl0` to `testbl14`). The others are 329 (`domt6_1`) and 718
 (`glclub3`), whose model tables have the placeholder's old form on both discs.
+
+No real game comes to room 83, which stops the port because its people have no animations. Only the test rooms 73 and 78 to 80 lead there on
+discs 1 to 3, and on disc 4 also 978, which only 979 leads to: that is the ending, where the player can't walk and the exits are off. The world map's
+table of entrances has 83 too, but none of the map's scripts uses that entry.
 
 Disc 2 has 203 of disc 1's rooms, byte for byte the same, and 277 that disc 1 doesn't have:
 

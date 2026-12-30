@@ -46,7 +46,9 @@ static void port_scenario_members(int mask) {
     }
     for (i = 0; i < CHARACTER_COUNT; i++) {
         if (mask >> i & 1) {
-            PORT_SCENARIO_SET(g_gameState.chars[i].exists, g_gameState.chars[i].exists | CHAR_FLAG_PRESENT);
+            /* as ADDMEMBER does: Rinoa, Seifer and Edea can't be in the junction party of a dream */
+            int flags = i == CHAR_RINOA || i == CHAR_SEIFER || i == CHAR_EDEA ? CHAR_FLAG_PRESENT : CHAR_FLAG_PRESENT | CHAR_FLAG_UNK08;
+            PORT_SCENARIO_SET(g_gameState.chars[i].exists, g_gameState.chars[i].exists | flags);
         }
     }
 }

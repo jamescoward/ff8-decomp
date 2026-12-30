@@ -45,9 +45,11 @@ save saved-edea
 saved
 wait 60
 # Edea and Seifer are in the master's room.
+battles plan
 cross 1
 wait 200
-through 600
+talk 300 battle
+boss
 story 895
 wait 200
 through 600

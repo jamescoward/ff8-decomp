@@ -22,6 +22,9 @@ The lines:
     touch back|l|r|rules|menu|log|remove|info
                         tap that button below it. The report on the SeeD exam is "report"
     hand [X Y]          fail unless the menu's hand points there, as func_801F0954 is told. Alone, print the place
+    dragon              Laguna's fight with the dragon in his film (field 948): block when it strikes and hit it otherwise, and try
+                        again until he wins
+    rescue              Squall's flight to Rinoa in space (field 878): steer until he has her, and try again when he misses her
     talk N [FIELD|NAME] tap Cross up to N times, but stop when the field or the mode changes, or only once that
                         field or mode is there
     scene N             tap Cross up to N times, until the player can move, a battle starts, or the field or the
@@ -86,6 +89,9 @@ The lines:
     go X Y [N]          on the world map, walk there, for up to N vblanks (default 20000), and win the battles on the
                         way
     drive X Y [N]       the same in a car
+    board X Y           walk up to the Garden, the Ragnarok or a car that stands there, and get in
+    fly X Y             the same in the Ragnarok, to within 150 of the place. Cross lands it there or enters the town below, and
+                        at the Lunatic Pandora the game goes on by itself
     travel X Y [WITH]   on the world map, go there on foot, or WITH car or garden, by a way that the map's triangles allow. It
                         needs the disc's files as "make extract" unpacks them
     roam N              on the world map, walk about for up to N vblanks, until a battle starts
@@ -95,6 +101,7 @@ The lines:
     boss [N]            the same with the d-pad and a plan (play_fight.py): revive and heal with items, draw magic to stock N times
                         (the one that is best for Str, and the others leave one enemy alive for it), then Guardian Forces and
                         attacks. Members need the commands for it, which "equip" sets
+    boss spare ENEMY    the same with attacks and items only, and never on that enemy, counted from 0: Rinoa in the fight with Adel
     flee N [BUTTON]     the same, but escape whenever the battle allows it
     battles BUTTON [flee]
                         from here on, win the battles met on the way with that button, as fight does, or escape. "plan"
@@ -104,10 +111,13 @@ The lines:
     equip ROW GF...     in the main menu, with the hand on Junction, give the member in that row, counted from 0, those of these
                         Guardian Forces, by number and in order, that nobody has, the magic for attack, and the commands
                         GF, Draw and Item. Fails when it doesn't come to that
+    strong              make everyone's own HP, strength, magic and defence high, without touching the story, the junctions or the
+                        items, so that a route can look at the scenes behind the fights. Not on the emulator, and
+                        no route that is kept has it
     buy ROW N [ROW N]   in a shop, with the hand on Buy, take N of what is in that row, counted from 0, and leave. Fails when
                         the party doesn't have that much more afterwards
-    sell ITEM N [ITEM N]  in a shop, with the hand on Buy, sell N of that item, by number, and put the hand back
-                        for "buy", which has to come after it
+    sell ITEM N [ITEM N]  in a shop, with the hand on Buy, sell N of that item, by number, or all when there are
+                        fewer, and put the hand back for "buy", which has to come after it
     back                go back with Triangle until the menu is closed
     save [NAME]         save the game from the menu, at a save point or on the world map, over the save the hand is on, and take a
                         frame of it. "saved" is meant for the line after it
@@ -115,6 +125,7 @@ The lines:
                         and go on from here, up to 5 times
     field ID [N]        wait up to N vblanks (default 600) for that field, and fail without it
     mode NAME [N]       the same for the game's mode: field, world, battle, results, menu, script-menu
+    crew ID...          in the menu where the game asks for a party of three (Switch), pick these characters, by number, and leave
     party ID...         fail unless these characters, by number, are the battle party
     extras WHICH        from here on, have the port add this to the game: original, enhanced, or some of the switches in
                         port/runtime/extras.c, such as map,exits. A route starts with original, as the PS1 is
@@ -168,7 +179,7 @@ CODE_BUTTONS = [0x20, 0x40, 0x80, 0x10, 0x30, 0x50]  # for 1 to 6
 MODES = {"field": 1, "world": 2, "battle": 3, "results": 5, "menu": 6, "script-menu": 10, "cards": 8}
 
 # include/field.h and include/field/field_data.h
-ACTOR_SIZE, ACTOR_POS, ACTOR_TRIANGLE = 0x264, 0x190, 0x1FA
+ACTOR_SIZE, ACTOR_POS, ACTOR_TRIANGLE, ACTOR_ANIMATION = 0x264, 0x190, 0x1FA, 0x24E
 LINE_SIZE, LINE_POINTS = 0x1A0, 0x188
 CONTEXT_PARTY = CONTEXT_PLAYER = 0x12
 CONTEXT_HEADING = 0x1A8  # unk1A8, how far the camera turns the pad's directions, 256 for a whole turn
@@ -177,6 +188,9 @@ DIALOG_SIZE, DIALOG_FOCUS, NO_CHOICE = 0x3C, 8 * 0x3C + 0xC, 0xFF  # g_dialogs (
 CONTEXT_CONTROL_OFF = 0x15  # unk015. userControlOff can stay set when the player is free again
 DUEL, DUEL_LOST = 152, 95
 DUEL_BLOCKED = 340  # the scripts' variable with the blows that Squall has blocked in it
+RESCUE_OFFSET = 1040  # the variables 1040 and 1044 of field 878, how far she is to the right and up
+DRAGON, DRAGON_STRIKES = 2, 2  # the actor in field 948, and its animation
+MENU_TASKS, MENU_TASK_SIZE, CREW = 0x801FA550, 0x78, 0x44  # D_801FA550, and unk44 and unk47 of the Switch menu's work
 TITLE_FIELD = 75  # the intro and Game Over
 PARTY, PARTY_LOCK, BATTLE_PARTY = 0xAF4, 0xD22, 0xD38  # in g_gameState (include/gamestate.h)
 GAME_STATE_SIZE = 0x13A0  # of g_gameState
@@ -184,6 +198,7 @@ BATTLE_CHAR_SIZE = 0x1D0  # g_battleChars (include/battle.h)
 ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
 CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
 MAGIC, COMMANDS, JUNCTIONED_GFS = 0x10, 0x50, 0x58  # in a character
+STAT_BONUSES, STRONG, STRONG_HP = 0x0A, (100, 120, 100, 120, 20), 4000  # there, Str, Vit, Mag, Spr and Spd, for "strong"
 EQUIP = (21, 22, 23)  # GF, Draw and Item, as commands of a character
 POTION, HI_POTION, PHOENIX_DOWN, G_RETURNER = 1, 3, 7, 39
 ITEM_PAGE = 11  # rows of the menu's list of items
@@ -191,6 +206,7 @@ GFS, GF_SIZE, GF_EXISTS, GF_HP = 0x50, 0x44, 0x11, 0x12  # in g_gameState
 SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
 LOCK_DIGIT, LOCK_PRESSED, LOCK_CODES, LOCK_DOWN = 1033, 1036, 1038, 1041  # those of the locks in fields 902 and 903
 BATTLE_FLAGS, BATTLE_RESULT, GAME_OVER = 2, 7, 1  # in g_battleConfig (include/battle.h)
+WORLD_VEHICLE = 0x800C4D38  # what the party goes in: 0x30 to 0x32 the Garden, a chocobo and the Ragnarok, 0x20 to 0x28 a car
 WORLD_PLACE = 0x800C9748  # D_800C9748, x, height and y (include/world/we_object1.h)
 GATEWAYS, GATEWAY_SIZE, GATEWAY_COUNT, UNUSED = 0x64, 0x20, 12, (0x7FFF, 0xFFFF)
 
@@ -391,6 +407,7 @@ class Game:
         self.arrived = lambda: False
         self.line_now, self.battles_line = ("", 0, ""), ""
         self.came, self.kept = None, {}
+        self.height = None  # of the exit that the player is on the way to: stairs can pass above and below it
         self.sold = 0  # in the shop, which writes it down only when one leaves
         self.autosave = args.autosave
         self.extras = False
@@ -609,6 +626,9 @@ class Game:
         self.order("read %x %d" % (addr, struct.calcsize("<" + fmt)))
         return struct.unpack("<" + fmt, bytes.fromhex(self.answer()))
 
+    def write(self, addr, data):
+        self.order("write %x %s" % (addr, data.hex()))
+
     def value(self, name, fmt):
         return self.read(self.at[name], fmt)[0]
 
@@ -664,12 +684,12 @@ class Game:
         others = [i for i in range(self.value("g_fieldActorCount", "B")) if i not in party]
         return [self.place(actors + i * ACTOR_SIZE) for i in others]
 
-    def exits(self):
+    def exits(self, heights=False):
         info, out = self.value("g_curFieldInfo", "I"), []
         for i in range(GATEWAY_COUNT):
-            x0, y0, _, x1, y1, _, _, _, triangle, field = self.read(info + GATEWAYS + i * GATEWAY_SIZE, "6h2h2H")
+            x0, y0, z0, x1, y1, z1, _, _, triangle, field = self.read(info + GATEWAYS + i * GATEWAY_SIZE, "6h2h2H")
             if field not in UNUSED and triangle != 0xFFFF:
-                out.append((field, (x0, y0, x1, y1)))
+                out.append((field, (x0, y0, x1, y1)) + (((z0 + z1) / 2,) if heights else ()))
         return out
 
     def line(self, i):
@@ -685,12 +705,13 @@ class Game:
         if not count:
             raise Stop("no walkmesh")
         flat, near = self.read(corners, "%dh" % (count * 12)), self.read(links, "%dh" % (count * 3))
-        return [[flat[i * 12 + c * 4:i * 12 + c * 4 + 2] for c in range(3)] for i in range(count)], near
+        heights = [sum(flat[i * 12 + 2:i * 12 + 12:4]) / 3 for i in range(count)]
+        return [[flat[i * 12 + c * 4:i * 12 + c * 4 + 2] for c in range(3)] for i in range(count)], near, heights
 
     def path(self, x, y, avoid=()):
         """Points on the way to the place, or to the nearest one that can be reached. Not through an exit, over a line of the
         scripts, which can be a way out too, or by the places to avoid, if possible."""
-        triangles, near = self.mesh()
+        triangles, near, heights = self.mesh()
         count = len(triangles)
         middle = [(sum(p[0] for p in t) / 3, sum(p[1] for p in t) / 3) for t in triangles]
 
@@ -708,9 +729,10 @@ class Game:
             if i in seen:
                 continue
             seen.add(i)
-            if holds(triangles[i], x, y):
+            off = 0 if self.height is None else max(0, abs(heights[i] - self.height) - 300)
+            if holds(triangles[i], x, y) and not off:
                 return way + ((x, y),)
-            best = min(best, (math.dist(middle[i], (x, y)), way + (middle[i],)))
+            best = min(best, (math.dist(middle[i], (x, y)) + off, way + (middle[i],)))
             for side in range(3):
                 j = near[i * 3 + side]
                 if 0 <= j < count and j not in seen:
@@ -1115,6 +1137,54 @@ class Game:
         if now != EQUIP:
             raise Stop("the commands of member %d are %s" % (who, now))
 
+    def crew(self, wanted):
+        def look():
+            """Who is in the three places of the party, and in those of the others."""
+            for i in range(10):
+                them = self.read(MENU_TASKS + i * MENU_TASK_SIZE + CREW, "11B")
+                ids = [who for who in them if who != 0xFF]
+                if len(ids) > 2 and len(set(ids)) == len(ids) and max(ids) < 8:
+                    return them[:3], them[3:]
+            raise Stop("the game doesn't ask for a party")
+
+        def point(column, row):
+            """Columns 1 to 4 are the others'."""
+            for _ in range(12):
+                x, y = self.hand()
+                at = (0 if x < 200 else 1 + round((x - 208) / 38), round((y - 76) / (50 if x < 200 else 55)))
+                if at == (column, row):
+                    return
+                if (column == 0) != (at[0] == 0) or at[1] == row:
+                    tap(self, BUTTONS["left" if column < at[0] else "right"], 1)
+                else:
+                    tap(self, BUTTONS["up" if row < at[1] else "down"], 1)
+                self.hold(0, 20)
+            raise Stop("the hand is at %d %d" % self.hand())
+
+        self.hold(0, 100)
+        for who in wanted:
+            slots, others = look()
+            if who in slots:
+                continue
+            if who not in others:
+                raise Stop("character %d isn't there" % who)
+            point(0, min(range(3), key=lambda i: (slots[i] != 0xFF, slots[i] in wanted)))
+            tap(self, BUTTONS["cross"], 1)
+            self.hold(0, 30)
+            point(1 + others.index(who) % 4, others.index(who) // 4)
+            tap(self, BUTTONS["cross"], 1)
+            self.hold(0, 60)
+        if sorted(look()[0]) != sorted(wanted):
+            raise Stop("the party is %s" % (look()[0],))
+        self.back()
+
+    def strong(self):
+        characters = self.at["g_gameState"] + CHARACTERS
+        for at in range(characters, characters + 8 * CHARACTER_SIZE, CHARACTER_SIZE):
+            if self.read(at + CHARACTER_EXISTS, "H")[0] & 1:
+                self.write(at, struct.pack("<2H", STRONG_HP, STRONG_HP))  # now, and what was added to the most
+                self.write(at + STAT_BONUSES, bytes(STRONG))
+
     def buy(self, orders):
         def press(button, times=1, wait=40):
             for _ in range(times):
@@ -1145,13 +1215,16 @@ class Game:
                 tap(self, BUTTONS[button], 1)
                 self.hold(0, wait)
 
-        rows, at = list(self.read(self.at["g_gameState"] + ITEMS, "396B")[::2]), 0
+        items, at, self.sold = self.read(self.at["g_gameState"] + ITEMS, "396B"), 0, 0
+        rows = list(items[::2])
         press("right")
         press("cross", wait=60)
         for item, count in zip(orders[::2], orders[1::2]):
             if item not in rows:
                 raise Stop("no item %d to sell" % item)
             to = rows.index(item)  # eight on each page, and what is sold leaves its row empty
+            count = min(count, items[to * 2 + 1])
+            self.sold += count
             press("right" if to // 8 > at // 8 else "left", abs(to // 8 - at // 8))
             press("down" if to % 8 > at % 8 else "up", abs(to % 8 - at % 8), 20)
             press("cross", wait=60)
@@ -1159,7 +1232,6 @@ class Game:
             press("right", (count - 1) % 10, 20)
             press("cross", wait=60)
             at = to
-        self.sold = sum(orders[1::2])
         press("triangle", wait=60)
         press("left")
 
@@ -1259,6 +1331,47 @@ class Game:
             off = math.degrees(math.atan2(y - b, x - a) - math.atan2(b - v, a - u))
             off = (off + 180) % 360 - 180
             steer = "square" if abs(off) < 12 else "square+left" if off > 0 else "square+right"
+        raise Stop("still at %d %d" % self.world_place())
+
+    def board(self, x, y):
+        """Walk up to the vehicle that stands there, and get in."""
+        for tries in range(16):
+            try:
+                self.go(x, y, 60 + 20 * tries)
+            except Stop:
+                pass  # it is in the way itself
+            self.hold(0, 10)
+            if self.win():
+                continue
+            tap(self, BUTTONS["cross"], 1)
+            self.hold(0, 150)
+            if self.read(WORLD_VEHICLE, "I")[0] in range(0x20, 0x33):
+                return
+            self.hold(BUTTONS[("left", "up", "right", "down")[tries % 4]], 30)
+        raise Stop("no way into it from %d %d" % self.world_place())
+
+    def fly(self, x, y, vblanks):
+        """Fly the Ragnarok until within 150 of the place, which is half as wide as Esthar's landing pad."""
+        end = self.vblank + vblanks
+        while self.vblank < end:
+            u, v = self.world_place()
+            x, y = u + (x - u + 131072) % 262144 - 131072, v + (y - v + 98304) % 196608 - 98304  # over the map's edge
+            left = math.dist((x, y), (u, v))
+            if left < 150:
+                return
+            self.hold(BUTTONS["square"], 6 if left > 3000 else 2)
+            if left < 3000:
+                self.hold(0, 20)  # it glides on
+            if self.mode() != MODES["world"]:
+                return
+            a, b = self.world_place()
+            if not 0 < math.dist((a, b), (u, v)) < 100000:
+                continue
+            off = math.degrees(math.atan2(y - b, x - a) - math.atan2(b - v, a - u))
+            off = (off + 180) % 360 - 180
+            if abs(off) > 10:
+                way = BUTTONS["left" if off > 0 else "right"]
+                self.hold(way | (BUTTONS["square"] if left > 8000 else 0), 4 if abs(off) < 30 else 12)
         raise Stop("still at %d %d" % self.world_place())
 
     def await_(self, what, now, want, vblanks):
@@ -1407,9 +1520,9 @@ def check_member(game, words):
         raise Stop("the junction menu isn't about character %s, but %s" % (words[0], told[1:2]))
 
 
-def fight_by_plan(game, draws=0):
+def fight_by_plan(game, draws=0, spare=None):
     import play_fight
-    if game.mode() == MODES["battle"] and not play_fight.Fighter(game, Stop, draws).fight():
+    if game.mode() == MODES["battle"] and not play_fight.Fighter(game, Stop, draws, spare).fight():
         raise Lost("the party lost the battle")
     fight(game, 900)  # its results
 
@@ -1774,6 +1887,37 @@ def do(game, line):
     elif name == "hold":
         game.hold(buttons(words[0]), n[0])
         game.hold(0, 2)
+    elif name == "dragon":
+        beast = game.value("g_fieldActors", "I") + DRAGON * ACTOR_SIZE + ACTOR_ANIMATION
+        for _ in range(4000):
+            if game.field() != field:
+                break
+            if game.question():
+                game.ask(0, 20)
+            elif game.read(beast, "B")[0] == DRAGON_STRIKES:
+                game.hold(BUTTONS["square"], 4)
+            else:
+                for button in ("triangle", "cross"):  # Cross for what he says when he has won
+                    game.hold(BUTTONS[button], 2)
+                    game.hold(0, 2)
+        else:
+            raise Stop("the dragon always wins")
+        game.hold(0, 1)
+    elif name == "rescue":
+        offset = game.at["g_gameState"] + SCRIPT_VARIABLES + RESCUE_OFFSET
+        for _ in range(4000):
+            if game.field() != field:
+                break
+            if game.question():
+                game.ask(0, 20)
+            x, _, y = game.read(offset, "3h")
+            held = BUTTONS["triangle"]
+            held |= 0 if abs(x) < 60 else BUTTONS["right" if x > 0 else "left"]
+            held |= 0 if abs(y) < 60 else BUTTONS["up" if y > 0 else "down"]
+            game.hold(held, 4)
+        else:
+            raise Stop("she is always out of reach")
+        game.hold(0, 1)
     elif name == "mash":
         for _ in range(n[0]):
             game.hold(buttons(words[0]), 1)
@@ -1788,11 +1932,11 @@ def do(game, line):
         elif len(words) > 1:
             there = lambda: game.mode() == MODES[words[1]]
         if len(words) > 1 and words[1] == "script-menu":
-            # Only while a window waits for it: one press more would choose something in the menu.
+            # Only while a window or a battle's results wait for it: one press more would choose something in the menu.
             for _ in range(n[0]):
                 if there():
                     break
-                waits = game.read(game.at["g_dialogs"] + DIALOG_FOCUS, "b")[0] >= 0
+                waits = game.read(game.at["g_dialogs"] + DIALOG_FOCUS, "b")[0] >= 0 or not game.loaded()
                 game.hold(BUTTONS["cross"] if waits else 0, 6)
                 game.hold(0, 14)
         else:
@@ -1903,12 +2047,16 @@ def do(game, line):
         else:
             raise Stop("nothing came of it")
     elif name == "exit":
-        lines = [p for f, p in game.exits() if f == n[0]]
+        lines = [e[1:] for e in game.exits(heights=True) if e[0] == n[0]]
         if not lines:
             raise Stop("field %d has no exit to %d" % (field, n[0]))
-        way = lines[n[1] if len(n) > 1 else 0]
+        way, height = lines[n[1] if len(n) > 1 else 0]
         for tries in range(3):
-            game.over(way)
+            game.height = height
+            try:
+                game.over(way)
+            finally:
+                game.height = None
             while game.win():
                 if game.field() == field:
                     game.over(way)
@@ -1977,6 +2125,10 @@ def do(game, line):
         game.go(n[0], n[1], n[2] if len(n) > 2 else 20000)
     elif name == "drive":
         game.drive(n[0], n[1], n[2] if len(n) > 2 else 6000)
+    elif name == "board":
+        game.board(n[0], n[1])
+    elif name == "fly":
+        game.fly(n[0], n[1], n[2] if len(n) > 2 else 6000)
     elif name == "travel":
         by = words[2] if len(words) > 2 else "foot"
         world = WorldMap(by)
@@ -2009,7 +2161,10 @@ def do(game, line):
     elif name == "fight":
         fight(game, n[0], *words[1:])
     elif name == "boss":
-        fight_by_plan(game, n[0] if n else 0)
+        if "spare" in words:
+            fight_by_plan(game, 0, n[0])
+        else:
+            fight_by_plan(game, n[0] if n else 0)
         if game.mode() in (MODES["world"], MODES["field"]) and not tap(game, BUTTONS["cross"], 100, game.loaded):
             raise Stop("the results don't end")
     elif name == "flee":
@@ -2018,6 +2173,8 @@ def do(game, line):
         game.heal()
     elif name == "equip":
         game.equip(n[0], n[1:])
+    elif name == "strong":
+        game.strong()
     elif name == "buy":
         game.buy(n)
     elif name == "sell":
@@ -2035,6 +2192,8 @@ def do(game, line):
         game.await_("field", game.field, n[0], n[1] if len(n) > 1 else 600)
     elif name == "mode":
         game.await_("the mode", game.mode, MODES[words[0]], n[0] if n else 600)
+    elif name == "crew":
+        game.crew(n)
     elif name == "party":
         party = [c for c in game.read(game.at["g_gameState"] + BATTLE_PARTY, "3B") if c != 0xFF]
         if sorted(party) != sorted(n):

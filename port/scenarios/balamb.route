@@ -63,6 +63,25 @@ travel 18000 21500 garden
 travel 17500 24500 garden
 tap cross
 wait 200
+# Who left the party gave up their Guardian Forces, and these two have none yet.
+tap circle
+mode menu
+wait 150
+equip 0 0
+back
+wait 60
+tap circle
+mode menu
+wait 150
+equip 1
+back
+wait 60
+tap circle
+mode menu
+wait 150
+equip 2 1
+back
+wait 60
 travel 12600 26800 foot
 field 107
 wait 200
