@@ -1749,7 +1749,12 @@ static s32 func_8019F3C0(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019F460);
+void func_8019F460(EffectEntity *entity) {
+    if (func_80190334(2) != 0) {
+        entity->pos.vx = 0x7F;
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019F4A4);
 
