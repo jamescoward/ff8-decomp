@@ -587,8 +587,17 @@ src/battle/bc_object14.c |         ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 
 # Effect 68's copy of a function of Scan (40) calls an address of Scan's overlay, which here is its own next
 # instruction. So it returns what $v0 holds: the start of the battle's data plus the member's offset.
 src/effect/effect_068_382C.c |     return func_801AA040(D_800ED148.entities[arg0 & 0xFF].comFileId); |     return (u8 *)&D_800ED148 + (arg0 & 0xFF) * sizeof(D_800ED148.entities[0]); | 1
-# The original never sets this member, so it holds whatever the stack had. The size it switches on is set just above.
+# The original never sets this member, so it holds whatever the stack had. The size it switches on is set just above. In 109, 276
+# and 309 it was never 0 on the PS1. Hero (309) and Holy War (310) were too large without it.
 src/effect/effect_300_10C8.c |     req.unk18 = D_801DD170->unk85C; |     req.unk8.pad = 1;\n    req.unk18 = D_801DD170->unk85C; | 1
+src/effect/effect_109_3028.c |         req.unk18 = -0x100; |         req.unk8.pad = 1;\n        req.unk18 = -0x100; | 1
+src/effect/effect_276_3320.c |     req.unk18 = -0x80; |     req.unk8.pad = 1;\n    req.unk18 = -0x80; | 1
+src/effect/effect_309_3058.c |             req.unk18 = 0; |             req.unk8.pad = 1;\n            req.unk18 = 0; | 1
+src/effect/effect_309_3058.c |         req.unk18 = -arg0->unkE / 8; |         req.unk8.pad = 1;\n        req.unk18 = -arg0->unkE / 8; | 1
+src/effect/effect_310_3128.c |             req.unk18 = 0; |             req.unk8.pad = 1;\n            req.unk18 = 0; | 1
+src/effect/effect_310_3128.c |         req.unk18 = -arg0->unkE / 8; |         req.unk8.pad = 1;\n        req.unk18 = -arg0->unkE / 8; | 1
+# The same for the fade in Seifer's Demon Slice (251). Without a 0 there, its ring and its red burst turned black.
+src/effect/effect_251_4158.c |     req.unk24 = -0x80; |     req.unk24 = -0x80;\n    req.unk28 = 0; | 1
 
 # My Final Heaven's (215) and Different Beat's (216) main tasks return nothing until their last frame. On the PS1 $v0 still holds the result of
 # the comparison before it, which is 1, so the battle keeps the task.
@@ -598,5 +607,3 @@ src/effect/effect_216_6F7C.c |     return; // the match needs the bare return | 
 # Soft sides (port/runtime/sides.c) want to know whether a film plays in the room or in its place.
 src/movie/movie.c |         if (value & MOVIE_FRAME_HIDE_FIELD) {\n |         port_sides_film(value);\n        if (value & MOVIE_FRAME_HIDE_FIELD) {\n | 1
 src/movie/movie.c |         ExitMovieMode();\n        g_fieldContext.movieMaskOff = 1;\n |         ExitMovieMode();\n        port_sides_film_ends();\n        g_fieldContext.movieMaskOff = 1;\n | 1
-# The original never sets this member, so it holds whatever the stack had. The size it switches on is set just above.
-src/effect/effect_300_10C8.c |     req.unk18 = D_801DD170->unk85C; |     req.unk8.pad = 1;\n    req.unk18 = D_801DD170->unk85C; | 1
