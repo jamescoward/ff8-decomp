@@ -603,7 +603,8 @@ static func_801A4534_shard *func_801A4B34(void) {
     func_801A4534_shard *entry = D_801ADD3C;
     s32 i;
 
-    if (entry->unk0.pad == 0) {
+    // Nothing sets D_801ADD3C before the first call.
+    if (PSX_NULLABLE(entry)->unk0.pad == 0) {
 found:
         if (entry >= &D_801AE680->unk0[D_801AE6A4_SHARD_COUNT - 1]) {
             D_801ADD3C = D_801AE680->unk0;
