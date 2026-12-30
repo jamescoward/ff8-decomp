@@ -1078,7 +1078,9 @@ INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019D468);
 
 INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019D698);
 
-INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019DBB4);
+void func_8019DBB4(void) {
+    effectZeroWords(D_801CA1F8, sizeof(D_801CA1F8_Struct));
+}
 
 void func_8019DBDC(void) {
 }

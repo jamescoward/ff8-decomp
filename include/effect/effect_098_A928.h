@@ -7,6 +7,7 @@
 #include "psxsdk/libgte.h"
 
 void func_801A00A0(EffectEntity *entity);
+void func_8019DBB4(void);
 
 typedef struct {
     /** 0x000 */ u8 pad0[0x100];
@@ -18,6 +19,12 @@ typedef struct {
 } D_801CA558_Struct;
 
 extern D_801CA558_Struct *D_801CA558;
+
+typedef struct {
+    /** 0x000 */ u8 pad0[0xEC];
+} D_801CA1F8_Struct;
+
+extern D_801CA1F8_Struct *D_801CA1F8;
 
 extern func_800B2A84_List D_801CB1AC;
 
