@@ -1039,7 +1039,39 @@ void func_801B3314(void) {
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B331C);
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B3430);
+void func_801B3430(BattleEffectSlot *arg0) {
+    BattleEffectSlot *slot = arg0;
+    struct EffectAttachment *attachment;
+    func_801B174C_scratch *scratch;
+    MATRIX mtx;
+    MATRIX work;
+
+    scratch = func_800B3698(sizeof(func_801B174C_scratch));
+    mtx = slot->mtx;
+    attachment = &slot->unk060;
+    func_800BC420(attachment);
+    gte_MulMatrix0(&D_800F02C8, &mtx, &work);
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_ldlv0(mtx.t);
+    gte_rt();
+    gte_stlvnl(work.t);
+    func_800BD1B4(attachment, &work);
+    // D_800F085C is a byte cursor reused here as this pointer type.
+    scratch->unk20.unk04 = (func_800BB368_out *)D_800F085C;
+    scratch->unk20.unk14 = 0;
+    scratch->unk20.unk16 = 0;
+    scratch->unk20.unk18 = 320;
+    scratch->unk20.unk1A = 216;
+    scratch->unk20.unk1C.word = slot->unk028.word;
+    scratch->unk20.unk28 = scratch->unk20.unk29 = scratch->unk20.unk2A = slot->unk7;
+    scratch->unk20.unk24 = 0;
+    scratch->unk20.unk20 = slot->unk07C;
+    scratch->unk20.unk10 = D_801E4910;
+    // The render call takes and returns the effect primitive cursor as a 32-bit word.
+    g_effectPrimCursor = (void *)func_800BB1B4(attachment->mesh, &scratch->unk20, D_800FA5E8->ot, 4, (s32)g_effectPrimCursor);
+    func_800BC420(attachment);
+    func_800B36B8(sizeof(func_801B174C_scratch));
+}
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B36B4);
 
