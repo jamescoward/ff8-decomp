@@ -13,18 +13,21 @@
 #include "effect/lib/emit_common.h"
 #include "effect/gte_ldv3_block.h"
 
-typedef struct {
-    /** 0x00 */ u32 tag;
-    /** 0x04 */ u32 rgb;
-    /** 0x08 */ u16 x0;
-    /** 0x0A */ u16 y0;
-    /** 0x0C */ u16 x1;
-    /** 0x0E */ u16 y1;
-    /** 0x10 */ u16 x2;
-    /** 0x12 */ u16 y2;
-} func_80191DC8_packet;
+static EffectTri *func_80191DC8(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, EffectTri *arg3, s16 arg4);
 
-static func_80191DC8_packet *func_80191DC8(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, func_80191DC8_packet *arg3, s16 arg4);
+EffectTri *func_801920C8(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, EffectTri *arg3, s16 arg4);
+
+EffectTri *func_80192420(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, EffectTri *arg3, s16 arg4);
+
+EffectTri *func_801927DC(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, EffectTri *arg3, s16 arg4);
+
+EffectTri *func_80192BF4(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, EffectTri *arg3, s16 arg4);
+
+EffectTri *func_80192F30(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, EffectTri *arg3, s16 arg4);
+
+EffectTri *func_801932EC(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, EffectTri *arg3, s16 arg4);
+
+EffectTri *func_801936DC(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, EffectTri *arg3, s16 arg4);
 
 void func_80191D20(EffectEntity *entity);
 
@@ -145,9 +148,9 @@ s32 func_80191D28(EffectEntity *entity) {
     return 0;
 }
 
-static func_80191DC8_packet *func_80191DC8(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, func_80191DC8_packet *arg3, s16 arg4) {
+static EffectTri *func_80191DC8(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, EffectTri *arg3, s16 arg4) {
     EffectEmitTri *entry;
-    func_80191DC8_packet *tri;
+    EffectTri *tri;
     s32 *cursor;
     s32 *next;
     u32 *verts;
@@ -237,4 +240,54 @@ INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_1934", func_801932EC);
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_1934", func_801936DC);
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_1934", func_80193B58);
+EffectTri *func_80193B58(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, EffectTri *arg3, s16 arg4) {
+    if (!(arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK2000)) {
+        arg0->unk04 = arg0->dispatch + 2;
+    }
+    arg0->unk20 = (s32 *)((u8 *)arg0->dispatch + *arg0->dispatch);
+    if (!(arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK1000)) {
+        arg0->unk18 = 0;
+    }
+    gte_ldfcb(arg0->unk08.bytes.bgR, arg0->unk08.bytes.bgG, arg0->unk08.bytes.bgB);
+    if (*arg0->unk20 != 0) {
+        arg3 = func_80191DC8(arg0, arg1, arg2, arg3, arg4);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_801920C8(arg0, arg1, arg2, arg3, arg4);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_80192420(arg0, arg1, arg2, arg3, arg4);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_801927DC(arg0, arg1, arg2, arg3, arg4);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_80192BF4(arg0, arg1, arg2, arg3, arg4);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_80192F30(arg0, arg1, arg2, arg3, arg4);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_801932EC(arg0, arg1, arg2, arg3, arg4);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_801936DC(arg0, arg1, arg2, arg3, arg4);
+    } else {
+        arg0->unk20++;
+    }
+    return arg3;
+}
