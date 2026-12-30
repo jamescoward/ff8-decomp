@@ -3,7 +3,9 @@
 
 #include "common.h"
 #include "effect.h"
+#include "battle.h"
 #include "battle/bc_object9.h"
+#include "effect/lib/pose.h"
 #include "psxsdk/libgte.h"
 
 typedef struct {
@@ -47,6 +49,21 @@ extern u8 D_801A0D00[];
 
 extern s32 D_801C9D70;
 
+// unk30 overlaps EffectEntity's fields from unk030 to unk0C4, which hold separate values in other scripts.
+typedef union {
+    EffectEntity entity;
+    struct {
+        /** 0x000 */ u8 pad0[0x30];
+        /** 0x030 */ BattleEffectSlot unk30;
+        /** 0x0CC */ EffectMesh unkCC;
+        /** 0x0DC */ D_800F05F0_Entry unkDC;
+        /** 0x110 */ u8 pad110[0x114 - 0x110];
+        /** 0x114 */ VECTOR unk114;
+        /** 0x124 */ u8 pad124[0x13E - 0x124];
+        /** 0x13E */ s16 unk13E;
+    } parts;
+} func_8019DFC4_arg0;
+
 extern func_800B2A84_List D_801CEC2C;
 
 // func_8019AAD8 reads its request as this record instead of an EffectDrawRequest: it
@@ -60,11 +77,45 @@ typedef struct {
 
 extern SVECTOR D_801CAB5C[];
 
+/**
+ * The 0x540-byte task that func_8019B8E8 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
+ * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
+ * attachment and other fields.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad00[0x74];
+    /** 0x74 */ EffectPoseModel *unk74;
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
+    /** 0x80 */ s16 unk80;
+    /** 0x82 */ s16 unk82;
+    /** 0x84 */ u8 pad84[0x94 - 0x84];
+    /** 0x94 */ s32 unk94[299];
+} func_8019B8E8_task;
+
 extern func_800B2A84_List D_801D013C;
 
 void func_8019FB7C(EffectEntity *entity);
 
 extern u8 *D_801C9D7C;
+
+extern u8 D_801C9F0C[];
+
+extern u8 D_801C9FDC[];
+
+extern u8 D_801CA0EC[];
+
+extern u8 D_801CA90C[];
+
+extern func_800B2A84_List D_801CA9DC;
+
+extern u8 D_801CA9EC[];
+
+extern u8 D_801CBF1C[];
+
+extern u8 D_801CEAEC[];
+
+extern u8 D_801CEC3C[];
 
 extern func_800B2A84_List D_801CA0BC;
 
