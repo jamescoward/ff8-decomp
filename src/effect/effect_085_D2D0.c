@@ -1533,7 +1533,12 @@ void func_801B2CA0(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B2CE4);
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B2D64);
+void func_801B2D64(EffectEntity *entity) {
+    entity->unk040.vz--;
+    if (entity->unk040.vz <= 0) {
+        entity->pc++;
+    }
+}
 
 void func_801B2D98(EffectEntity *entity) {
     if (func_801A027C(3) != 0) {

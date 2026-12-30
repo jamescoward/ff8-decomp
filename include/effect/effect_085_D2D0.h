@@ -7,6 +7,7 @@
 #include "psxsdk/libgte.h"
 
 void func_801B31CC(EffectEntity *entity);
+void func_801B2D64(EffectEntity *entity);
 
 typedef struct {
     /** 0x000 */ u8 *unk0[32];
