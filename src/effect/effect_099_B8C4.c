@@ -316,7 +316,7 @@ void func_8019DA2C(EffectEntity *entity);
 
 void func_8019D984(EffectEntity *entity);
 
-void func_8019D92C(EffectEntity *entity);
+static void func_8019D92C(EffectEntity *entity);
 
 void func_8019D8C0(EffectEntity *entity);
 
@@ -950,7 +950,16 @@ static s32 func_8019D820(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019D8C0);
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019D92C);
+static void func_8019D92C(EffectEntity *entity) {
+    if (func_80190350(10) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    } else {
+        // This task holds a scale, a rotation and a pose buffer in bytes where EffectEntity has other fields. The cast is
+        // here because func_8019C8E0 only matches when its parameter already has the task's type.
+        func_8019C8E0((func_801A745C_arg0 *)entity);
+    }
+}
 
 void func_8019D984(EffectEntity *entity) {
 }
