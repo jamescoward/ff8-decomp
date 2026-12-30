@@ -293,7 +293,8 @@ typedef struct {
     /* 0x29A */ u16 unk29A;
     /* 0x29C */ s16 unk29C;
     /* 0x29E */ s16 unk29E;
-    /* 0x2A0 */ u8 pad2A0[0x2A4 - 0x2A0];
+    /** 0x2A0 */ s16 unk2A0;
+    /** 0x2A2 */ u8 pad2A2[0x2A4 - 0x2A2];
 } EffectDrawScript; /* 0x2A4 */
 
 /** @} */
