@@ -53,6 +53,12 @@ void func_801A0634(EffectEntity *entity);
 #define EFFECT_FRAME_ODD 0x1
 #define FUNC_8019DFA0_VALUE_7FFE 0x7FFE
 
+#define EFFECT_TINT_MAX 0x600
+
+#define EFFECT_TINT_STEP 0x80
+
+#define D_800EF738_COUNT 4
+
 s32 func_8019E5C8(EffectEntity *entity);
 
 void func_8019E4F8(EffectEntity *entity, s16 arg1);
@@ -253,7 +259,7 @@ void func_8019F2B8(EffectEntity *entity);
 
 void func_8019F210(EffectEntity *entity);
 
-void func_8019F1A8(EffectEntity *entity);
+static void func_8019F1A8(EffectEntity *entity);
 
 static void func_8019F15C(EffectEntity *entity);
 
@@ -1556,7 +1562,22 @@ static void func_8019F15C(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019F1A8);
+static void func_8019F1A8(EffectEntity *entity) {
+    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx += EFFECT_TINT_STEP;
+    if (entity->pos.vx >= EFFECT_TINT_MAX) {
+        entity->pos.vx = EFFECT_TINT_MAX;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+    for (i = 0; i < D_800EF738_COUNT; i++) {
+        tint->level = entity->pos.vx;
+        tint++;
+    }
+}
 
 void func_8019F210(EffectEntity *entity) {
 }
