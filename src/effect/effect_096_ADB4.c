@@ -239,6 +239,12 @@ void func_801A006C(EffectEntity *entity);
 
 void func_8019FFF4(EffectEntity *entity);
 
+void func_8019E930(EffectEntity *entity);
+
+void func_8019C520(void);
+
+void func_8019FDD8(EffectEntity *entity);
+
 void func_8019F59C(EffectEntity *entity);
 
 void func_8019F538(EffectEntity *entity);
@@ -1665,7 +1671,13 @@ void func_8019FF00(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019FF08);
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019FFF4);
+void func_8019FFF4(EffectEntity *entity) {
+    func_8019E930(entity);
+    func_8019C520();
+    effectSpawnTask(&D_801D17E8, func_8019C928, 0x30, entity);
+    effectSpawnTask(&D_801D1938, func_8019FDD8, 0x48, entity);
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_801A006C);
 
