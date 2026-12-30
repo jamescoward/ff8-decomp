@@ -546,6 +546,7 @@ static const struct {
     short effect, x, y;
     int pictures; /* it has made its first copy, or its last one, within so many */
 } copies[] = {
+    {66, 576, 256, 10000},  /* the last picture fades into the next one */
     {203, 576, 256, 60},    /* Cerberus: the last picture runs down like paint */
     {223, 384, 256, 10000}, /* the screen gets brighter by being added to itself, at the start and at the end */
     {256, 512, 256, 10000}, /* these two shake it, with a ghost of the last picture */
