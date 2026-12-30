@@ -11,6 +11,7 @@
 #include "effect/lib/rot.h"
 #include "effect/lib/entity.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object1.h"
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_098_9784.h"
 #include "effect/lib/fill.h"
@@ -966,7 +967,7 @@ void func_8019C874(void) {
     D_801CA558->unk164 = 0;
 }
 
-void func_8019C8A8(void) {
+void func_8019C8A8(s32 arg0) {
     D_801CA558->unk100 += D_801CA55C->unk8;
     D_801CA558->unk164 = 0;
 }
@@ -976,7 +977,7 @@ void func_8019C8D0(void) {
     D_801CA558->unk164 = 0;
 }
 
-void func_8019C918(void) {
+void func_8019C918(s32 arg0) {
     D_801CA558->unk100 += D_801CA55C->unk8;
     D_801CA558->unk16A = 1;
     D_801CA558->unk164 = 0;
@@ -986,7 +987,7 @@ void func_8019C94C(void) {
     D_801CA558->unk164 = 0;
 }
 
-void func_8019C95C(void) {
+void func_8019C95C(s32 arg0) {
     D_801CA558->unk164 = 0;
 }
 
@@ -994,7 +995,7 @@ void func_8019C96C(void) {
     D_801CA558->unk164 = 0;
 }
 
-void func_8019C97C(void) {
+void func_8019C97C(s32 arg0) {
     D_801CA558->unk164 = 0;
 }
 
@@ -1002,7 +1003,7 @@ void func_8019C98C(void) {
     D_801CA558->unk164 = 0;
 }
 
-void func_8019C99C(void) {
+void func_8019C99C(s32 arg0) {
     D_801CA558->unk164 = 0;
 }
 
@@ -1010,7 +1011,7 @@ void func_8019C9AC(void) {
     D_801CA558->unk164 = 0;
 }
 
-void func_8019C9BC(void) {
+void func_8019C9BC(s32 arg0) {
     D_801CA558->unk164 = 0;
 }
 
@@ -1069,7 +1070,55 @@ static s32 func_8019CE4C(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019CEEC);
+void func_8019CEEC(EffectEntity *entity) {
+    switch (D_801CA55C->unk0) {
+    case 0:
+        D_801CA55C++;
+        D_801CA558->unk166 = 1;
+        break;
+    case 1:
+        D_801CA558->unk164 = 1;
+        D_801CA55C->unkC = D_801CA558->unk100;
+        func_8009B5C4(D_801CA55C->unk2, D_801CA55C->unkC, 0, func_8019C8A8);
+        entity->pc++;
+        break;
+    case 2:
+        D_801CA558->unk164 = 1;
+        D_801CA55C->unkC = D_801CA558->unk104[D_801CA55C->unk4];
+        func_8009B5C4(D_801CA55C->unk2, D_801CA55C->unkC, 0, func_8019C95C);
+        entity->pc++;
+        break;
+    case 3:
+        D_801CA558->unk164 = 1;
+        D_801CA55C->unkC = D_801CA558->unk124[D_801CA55C->unk4];
+        func_8009B5C4(D_801CA55C->unk2, D_801CA55C->unkC, 0, func_8019C97C);
+        entity->pc++;
+        break;
+    case 4:
+        D_801CA558->unk164 = 1;
+        D_801CA55C->unkC = D_801CA558->unk144[D_801CA55C->unk4];
+        func_8009B5C4(D_801CA55C->unk2, D_801CA55C->unkC, 0, func_8019C99C);
+        entity->pc++;
+        break;
+    case 5:
+        D_801CA558->unk164 = 1;
+        D_801CA55C->unkC = D_801CA558->unk114[D_801CA55C->unk4];
+        func_8009B5C4(D_801CA55C->unk2, D_801CA55C->unkC, 0, func_8019C9BC);
+        entity->pc++;
+        break;
+    case 6:
+        D_801CA558->unk164 = 1;
+        D_801CA55C->unkC = D_801CA558->unk100;
+        func_8009B5C4(D_801CA55C->unk2, D_801CA55C->unkC, 0, func_8019C918);
+        entity->pc++;
+        break;
+    case 0xFF:
+        D_801CA558->unk166 = 0;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+        break;
+    }
+}
 
 void func_8019D0DC(EffectEntity *entity) {
     if (entity->flags & EFFECT_FLAG_STOP) {
