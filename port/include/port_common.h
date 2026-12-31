@@ -29,6 +29,18 @@
 #undef PSX_KUSEG_AS
 #define PSX_KUSEG_AS(v, from) ((v) != 0 && (s32)(from) < 0 ? PSX_KUSEG(v) : (s32)(v))
 
+/* The byte at p, as the PS1 has it, for code that reads past the end of a table into the addresses behind it. fn is the one
+ * function whose address can be there, and ps1 where the PS1 has it. */
+static __inline__ u8 port_ps1_byte(const u8 *p, const void *fn, u32 ps1) {
+    u32 at = (u32)p & 3, word = *(const u32 *)(p - at);
+    if (PSX_IS_PTR(word)) {
+        word = (word & 0xFFFFFF) | 0x80000000u;
+    } else if (word == (u32)fn) {
+        word = ps1;
+    }
+    return (u8)(word >> (at * 8));
+}
+
 /* PSY-Z runs the vblank handler from VSync(). */
 int VSync(int mode);
 #undef PSX_WAIT_INTERRUPT

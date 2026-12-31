@@ -223,7 +223,10 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   port-host UNSET=zero PORT_OUT=build/port-zero`), plays each effect or fixture with both and compares every picture. Run it on each
   effect that gains its last C. `--frames 20000 battle:9 field:180 world:3` plays a whole fight or a walk with random buttons, as `soak.py`
   does, and `--pad-random` does the same in fixtures such as `port/scenarios/menus.txt`. It compares while both play, and stops at the
-  first difference.
+  first difference. For a room of another disc, give that disc's image and `--disc-number`.
+- `python3 port/tools/unset_orders.py --disc DISC.cue` looks for the same in what random buttons seldom choose. It gives each order that
+  a battle allows once, with both programs side by side: every item and Guardian Force, all of Quistis's, Irvine's and Zell's limit breaks,
+  several of the others', the commands, and every spell there is to draw. All of it takes some 30 minutes. `limit:1:8` is one of them.
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
