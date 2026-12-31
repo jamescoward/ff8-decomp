@@ -1257,7 +1257,11 @@ class Game:
         return known, sorted(rows)
 
     def open_menu(self):
-        tap(self, BUTTONS["circle"], 1)
+        for _ in range(8):  # a room may not let it open yet
+            tap(self, BUTTONS["circle"], 1)
+            self.hold(0, 60)
+            if self.mode() == MODES["menu"]:
+                break
         self.await_("the mode", self.mode, MODES["menu"], 300)
         self.hold(0, 150)
 
