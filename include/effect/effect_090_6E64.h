@@ -10,6 +10,27 @@
 
 void func_8019D1E0(EffectEntity *entity);
 
+void func_80198188(EffectEntity *entity);
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+} func_8019AF38_arg1;
+
+void func_8019AF38(BattleEffectSlot *arg0, func_8019AF38_arg1 *arg1);
+
+s32 func_8019B8C8(EffectEntity *entity);
+
+void func_8019C2D8(EffectEntity *entity);
+
+void func_8019C3F8(EffectEntity *entity);
+
+void func_8019C480(EffectEntity *entity);
+
 void func_8019C3A0(EffectEntity *entity);
 
 void func_8019B67C(EffectEntity *entity);
@@ -221,5 +242,7 @@ typedef struct {
 } D_8019E294_Struct;
 
 extern D_8019E294_Struct *D_8019E294;
+
+void func_8019C96C(func_8019A568_arg0 *arg0);
 
 #endif /* EFFECT_EFFECT_090_6E64_H */
