@@ -15,20 +15,6 @@
 #include "effect/lib/rotz.h"
 #include "effect/lib/tint.h"
 
-typedef struct {
-    /** 0x00 */ u8 pad0[0x1C];
-    /** 0x1C */ SVECTOR unk1C;
-    /** 0x24 */ u8 pad24[0x26 - 0x24];
-    /** 0x26 */ u16 flags;
-    /** 0x28 */ u8 pad28[0x30 - 0x28];
-    /** 0x30 */ VECTOR unk30;
-    /** 0x40 */ EffectPrimColor unk40;
-    /** 0x44 */ SVECTOR unk44;
-    /** 0x4C */ s32 *unk4C;
-    /** 0x50 */ s16 unk50;
-    /** 0x52 */ s16 unk52;
-} func_801A5968_arg0;
-
 #define FUNC_801A263C_XY(x, y) ((x) | ((y) << 16))
 
 typedef struct {

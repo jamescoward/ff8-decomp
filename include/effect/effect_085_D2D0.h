@@ -7,7 +7,10 @@
 #include "psxsdk/libgte.h"
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x29];
+    /** 0x00 */ u8 pad0[0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 unk26;
+    /** 0x28 */ u8 unk28;
     /** 0x29 */ u8 unk29;
     /** 0x2A */ u8 pad2A[0x30 - 0x2A];
     /** 0x30 */ s32 unk30;
@@ -28,6 +31,14 @@ extern BattleSpriteAnim D_801B4134;
 void func_801B1F58(func_801B20F8_task *arg0);
 
 void func_801B1DFC(func_801B20F8_task *arg0);
+
+void func_801B1E30(func_801B20F8_task *arg0);
+
+void func_801B1F88(EffectEntity *entity);
+
+void func_801B1FFC(EffectEntity *entity);
+
+void func_801B2068(func_801B20F8_task *arg0);
 
 void func_801B31CC(EffectEntity *entity);
 void func_801B2D64(EffectEntity *entity);

@@ -64,6 +64,22 @@ typedef struct {
     /** 0x66 */ u8 pad66[0x68 - 0x66];
 } func_801A569C_arg0; /* 0x68 */
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1C];
+    /** 0x1C */ SVECTOR unk1C;
+    /** 0x24 */ u8 pad24[0x26 - 0x24];
+    /** 0x26 */ u16 flags;
+    /** 0x28 */ u8 pad28[0x30 - 0x28];
+    /** 0x30 */ VECTOR unk30;
+    /** 0x40 */ EffectPrimColor unk40;
+    /** 0x44 */ SVECTOR unk44;
+    /** 0x4C */ s32 *unk4C;
+    /** 0x50 */ s16 unk50;
+    /** 0x52 */ s16 unk52;
+} func_801A5968_arg0;
+
+void func_801A5C04(func_801A5968_arg0 *arg0, s16 arg1);
+
 EffectTri *func_801A569C(func_801A569C_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 
 extern s32 D_801E2B30;
