@@ -268,9 +268,69 @@ void effectEmitterStep(EffectEmitter *emitter) {
     func_801AB25C(emitter);
 }
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_B25C", effectEmitterOnStrand);
+void effectEmitterOnStrand(EffectEmitter *emitter) {
+    EffectPoseStep *step = g_effectDrawList->sources[emitter->unk06A];
+    SVECTOR offset;
+    SVECTOR turned;
+    MATRIX m;
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_B25C", effectEmitterOnTrail);
+    switch (step->anchor) {
+    case 0:
+        emitter->pos = g_effectDrawList->strands[1][emitter->unk06B];
+        break;
+    case 1:
+        emitter->pos = g_effectDrawList->strands[2][emitter->unk06B];
+        break;
+    case 2:
+        emitter->pos = g_effectDrawList->strands[3][emitter->unk06B];
+        break;
+    case 3:
+        emitter->pos = g_effectDrawList->strands[4][emitter->unk06B];
+        break;
+    }
+    offset.vx = step->offsetX / 0x10000;
+    offset.vy = step->offsetY / 0x10000;
+    offset.vz = step->offsetZ / 0x10000;
+    m = emitter->mtx;
+    gte_SetRotMatrix(&m);
+    gte_ldv0(&offset);
+    gte_mvmva(1, 0, 0, 3, 0);
+    gte_stsv(&turned);
+    emitter->pos.vx += turned.vx << 16;
+    emitter->pos.vy += turned.vy << 16;
+    emitter->pos.vz += turned.vz << 16;
+}
+
+void effectEmitterOnTrail(EffectEmitter *emitter) {
+    EffectPoseStep *step = g_effectDrawList->sources[emitter->unk06A];
+    SVECTOR offset;
+    SVECTOR turned;
+
+    switch (step->anchor) {
+    case 0:
+        emitter->pos = g_effectDrawList->trail[2];
+        break;
+    case 1:
+        emitter->pos = g_effectDrawList->trail[3];
+        break;
+    case 2:
+        emitter->pos = g_effectDrawList->trail[4];
+        break;
+    case 3:
+        emitter->pos = g_effectDrawList->trail[5];
+        break;
+    }
+    offset.vx = step->offsetX / 0x10000;
+    offset.vy = step->offsetY / 0x10000;
+    offset.vz = step->offsetZ / 0x10000;
+    gte_SetRotMatrix(&emitter->mtx);
+    gte_ldv0(&offset);
+    gte_mvmva(1, 0, 0, 3, 0);
+    gte_stsv(&turned);
+    emitter->pos.vx += turned.vx << 16;
+    emitter->pos.vy += turned.vy << 16;
+    emitter->pos.vz += turned.vz << 16;
+}
 
 void effectEmitterOnOwner(EffectEmitter *emitter) {
     EffectPoseStep *step = g_effectDrawList->sources[emitter->unk06A];
@@ -303,4 +363,142 @@ void effectEmitterOnOwner(EffectEmitter *emitter) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_B25C", effectEmitterSlide);
+void effectEmitterSlide(EffectEmitter *emitter) {
+    EffectPoseStep *step = g_effectDrawList->sources[emitter->unk06A];
+    u8 kind;
+    s32 index;
+    SVECTOR from;
+    SVECTOR to;
+    SVECTOR offset;
+    SVECTOR turned;
+    s32 t;
+
+    kind = step->unk100[emitter->unk060];
+    index = step->unk108[emitter->unk060];
+    switch (kind) {
+    case 0:
+        switch (index) {
+        case 0:
+            from.vx = g_effectDrawList->strands[1][emitter->unk06B].vx / 0x10000;
+            from.vy = g_effectDrawList->strands[1][emitter->unk06B].vy / 0x10000;
+            from.vz = g_effectDrawList->strands[1][emitter->unk06B].vz / 0x10000;
+            break;
+        case 1:
+            from.vx = g_effectDrawList->strands[2][emitter->unk06B].vx / 0x10000;
+            from.vy = g_effectDrawList->strands[2][emitter->unk06B].vy / 0x10000;
+            from.vz = g_effectDrawList->strands[2][emitter->unk06B].vz / 0x10000;
+            break;
+        case 2:
+            from.vx = g_effectDrawList->strands[3][emitter->unk06B].vx / 0x10000;
+            from.vy = g_effectDrawList->strands[3][emitter->unk06B].vy / 0x10000;
+            from.vz = g_effectDrawList->strands[3][emitter->unk06B].vz / 0x10000;
+            break;
+        case 3:
+            from.vx = g_effectDrawList->strands[4][emitter->unk06B].vx / 0x10000;
+            from.vy = g_effectDrawList->strands[4][emitter->unk06B].vy / 0x10000;
+            from.vz = g_effectDrawList->strands[4][emitter->unk06B].vz / 0x10000;
+            break;
+        }
+        break;
+    case 1:
+        switch (index) {
+        case 0:
+            from.vx = g_effectDrawList->trail[2].vx / 0x10000;
+            from.vy = g_effectDrawList->trail[2].vy / 0x10000;
+            from.vz = g_effectDrawList->trail[2].vz / 0x10000;
+            break;
+        case 1:
+            from.vx = g_effectDrawList->trail[3].vx / 0x10000;
+            from.vy = g_effectDrawList->trail[3].vy / 0x10000;
+            from.vz = g_effectDrawList->trail[3].vz / 0x10000;
+            break;
+        case 2:
+            from.vx = g_effectDrawList->trail[4].vx / 0x10000;
+            from.vy = g_effectDrawList->trail[4].vy / 0x10000;
+            from.vz = g_effectDrawList->trail[4].vz / 0x10000;
+            break;
+        case 3:
+            from.vx = g_effectDrawList->trail[5].vx / 0x10000;
+            from.vy = g_effectDrawList->trail[5].vy / 0x10000;
+            from.vz = g_effectDrawList->trail[5].vz / 0x10000;
+            break;
+        }
+        break;
+    }
+    offset.vx = step->unk110[emitter->unk060];
+    offset.vy = step->unk114[emitter->unk060];
+    offset.vz = step->unk118[emitter->unk060];
+    gte_SetRotMatrix(&emitter->mtx);
+    gte_ldv0(&offset);
+    gte_mvmva(1, 0, 0, 3, 0);
+    gte_stsv(&turned);
+    from.vx += turned.vx;
+    from.vy += turned.vy;
+    from.vz += turned.vz;
+    kind = step->unk104[emitter->unk060];
+    index = step->unk10C[emitter->unk060];
+    switch (kind) {
+    case 0:
+        switch (index) {
+        case 0:
+            to.vx = g_effectDrawList->strands[1][emitter->unk06B].vx / 0x10000;
+            to.vy = g_effectDrawList->strands[1][emitter->unk06B].vy / 0x10000;
+            to.vz = g_effectDrawList->strands[1][emitter->unk06B].vz / 0x10000;
+            break;
+        case 1:
+            to.vx = g_effectDrawList->strands[2][emitter->unk06B].vx / 0x10000;
+            to.vy = g_effectDrawList->strands[2][emitter->unk06B].vy / 0x10000;
+            to.vz = g_effectDrawList->strands[2][emitter->unk06B].vz / 0x10000;
+            break;
+        case 2:
+            to.vx = g_effectDrawList->strands[3][emitter->unk06B].vx / 0x10000;
+            to.vy = g_effectDrawList->strands[3][emitter->unk06B].vy / 0x10000;
+            to.vz = g_effectDrawList->strands[3][emitter->unk06B].vz / 0x10000;
+            break;
+        case 3:
+            to.vx = g_effectDrawList->strands[4][emitter->unk06B].vx / 0x10000;
+            to.vy = g_effectDrawList->strands[4][emitter->unk06B].vy / 0x10000;
+            to.vz = g_effectDrawList->strands[4][emitter->unk06B].vz / 0x10000;
+            break;
+        }
+        break;
+    case 1:
+        switch (index) {
+        case 0:
+            to.vx = g_effectDrawList->trail[2].vx / 0x10000;
+            to.vy = g_effectDrawList->trail[2].vy / 0x10000;
+            to.vz = g_effectDrawList->trail[2].vz / 0x10000;
+            break;
+        case 1:
+            to.vx = g_effectDrawList->trail[3].vx / 0x10000;
+            to.vy = g_effectDrawList->trail[3].vy / 0x10000;
+            to.vz = g_effectDrawList->trail[3].vz / 0x10000;
+            break;
+        case 2:
+            to.vx = g_effectDrawList->trail[4].vx / 0x10000;
+            to.vy = g_effectDrawList->trail[4].vy / 0x10000;
+            to.vz = g_effectDrawList->trail[4].vz / 0x10000;
+            break;
+        case 3:
+            to.vx = g_effectDrawList->trail[5].vx / 0x10000;
+            to.vy = g_effectDrawList->trail[5].vy / 0x10000;
+            to.vz = g_effectDrawList->trail[5].vz / 0x10000;
+            break;
+        }
+        break;
+    }
+    offset.vx = step->unk11C[emitter->unk060];
+    offset.vy = step->unk120[emitter->unk060];
+    offset.vz = step->unk124[emitter->unk060];
+    gte_SetRotMatrix(&emitter->mtx);
+    gte_ldv0(&offset);
+    gte_mvmva(1, 0, 0, 3, 0);
+    gte_stsv(&turned);
+    to.vx += turned.vx;
+    to.vy += turned.vy;
+    to.vz += turned.vz;
+    t = step->unk128[emitter->unk060];
+    emitter->pos.vx = (from.vx << 16) + ((to.vx - from.vx) * t << 4);
+    emitter->pos.vy = (from.vy << 16) + ((to.vy - from.vy) * t << 4);
+    emitter->pos.vz = (from.vz << 16) + ((to.vz - from.vz) * t << 4);
+}
