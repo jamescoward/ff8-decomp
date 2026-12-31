@@ -1206,6 +1206,9 @@ read, all 232 of disc 3 and all 60 of disc 4 ran on the host with random buttons
 ran again for 200, with all but 628 and 710 of disc 2's, and every one drew its frames.
 Rooms 296 on disc 3 and 565 on disc 4 leave the same memory as on the PS1 at frame 100, but for clocks, particles
 that follow a clock, music tracks in other slots and which of the two draw buffers is up.
+Only our filming goes wrong, in room 76 on disc 4: on the vblank after its movie ends, `--film` crashes the host program, because PSY-Z's
+copy of the picture (`Psyz_VideoAllocCapturedFrame`) gets a width that makes no sense. Without `--film`, or with one that starts later,
+the room runs on.
 In these runs a story room can leave for room 95, which goes to room 818 while variable 256 is under 216. Only
 disc 1 has 818, so on another disc the run ends there. Rooms 146 and 152 on disc 2 and 349 and 350 on disc 3 do
 that. Give `soak.py` a `--var256` from that disc's part of the story.

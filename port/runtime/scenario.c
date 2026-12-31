@@ -17,7 +17,8 @@
  *   battle=ID       battle: the encounter, met on the world map
  *   buffer=         battle: which of its two display buffers (0 or 1) is in use when the stage shows
  *   party1= party2= the characters who are with Squall, by id (1 Zell, 2 Irvine, 3 Quistis, 4 Rinoa,
- *                   5 Selphie)
+ *                   5 Selphie, 6 Seifer, 7 Edea)
+ *   dream=1         the party is Laguna, Kiros and Ward, as in a dream, with what Squall, Zell and Irvine have
  *   kit=1|2|3|4     the party can use magic, GFs, items and Draw, where a new game's can only attack: 1 as
  *                   strong as the game starts them, 2 with 1 HP each, 3 at a high level.
  *                   4 is for playing any battle to its end: every GF, 32 spells each, every item and limit
@@ -105,7 +106,8 @@ static const struct {
     {"vehicle", &port_scenario.vehicle},   {"battle", &port_scenario.battle},
     {"seed", &port_scenario.seed},         {"buffer", &port_scenario.buffer},
     {"movie", &port_scenario.movie},       {"party1", &port_scenario.party1},
-    {"party2", &port_scenario.party2},     {"var256", &port_scenario.var256},
+    {"party2", &port_scenario.party2},     {"dream", &port_scenario.dream},
+    {"var256", &port_scenario.var256},
     {"kit", &port_scenario.kit},           {"level", &port_scenario.level},
     {"disc", &port_scenario.disc},         {"effect", &port_scenario.effect},
     {"effect_monsters", &port_scenario.effect_monsters},

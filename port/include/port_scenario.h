@@ -21,6 +21,7 @@ typedef struct {
     int buffer;                   /* battle: the display buffer in use when the stage shows, 0 or 1 */
     int seed;                     /* what rand starts from */
     int party1, party2;           /* the second and third character of the party, by id */
+    int dream;                    /* 1 when the party is Laguna, Kiros and Ward */
     int kit;                      /* what the party can do in a battle */
     int level;                    /* the party's level with kit=4 */
     int var256;                   /* the field scripts' variable 256 */

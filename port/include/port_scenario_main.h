@@ -39,6 +39,18 @@ static void port_scenario_join(int slot, int character) {
     }
 }
 
+/* As the menu for a dream's party leaves it (src/menu/menupty/menupty2.c): the three have what Squall, Zell and Irvine have, and weapons
+ * of their own. */
+static void port_scenario_dream(void) {
+    int i;
+    PORT_SCENARIO_SET(g_gameState.mainData.partyLockFlag, g_gameState.mainData.partyLockFlag | PARTY_LOCK_LOCKED);
+    for (i = 0; i < 3; i++) {
+        port_scenario_join(i, i);
+        PORT_SCENARIO_SET(g_gameState.battleParty[i], CHAR_LAGUNA + i);
+        PORT_SCENARIO_SET(g_gameState.chars[i].characterId, CHAR_LAGUNA + i);
+    }
+}
+
 static void port_scenario_members(int mask) {
     int i;
     if (mask == PORT_SCENARIO_UNSET) {
@@ -178,6 +190,9 @@ static void port_scenario_apply(void) {
     }
     port_scenario_join(1, port_scenario.party1);
     port_scenario_join(2, port_scenario.party2);
+    if (port_scenario.dream == 1) {
+        port_scenario_dream();
+    }
     port_scenario_members(port_scenario.members);
     if (port_scenario.cards != PORT_SCENARIO_UNSET) {
         int i;
