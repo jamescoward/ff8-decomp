@@ -48,7 +48,7 @@ class Battle:
         self.taps = 0
         self.given, self.pictures, self.photos = {}, set(), photos
         self.mixed, self.pressed, self.ignored = False, 0, 0
-        self.flee = False
+        self.flee, self.spare = False, None  # the enemy that nobody may hit
 
     # What there is
 
@@ -189,7 +189,7 @@ class Battle:
                 self.ignored += 1  # who can be a target had just changed, and then a touch does nothing
                 self.tap(*BACK)
                 return False
-            for _ in range(120):  # the last enemy may have fallen just before
+            for _ in range(400):  # the last enemy may have fallen just before
                 if not self.fighting():
                     return False
                 self.step()
@@ -201,7 +201,7 @@ class Battle:
     def target(self, party=None):
         """Tap a name: one of the enemies', or with party that member's. Returns the target's number."""
         s = self.await_(TARGETS)
-        rows = [a for a in s.rows() if (a[1] < 3 if party is not None else a[1] >= 3)]
+        rows = [a for a in s.rows() if (a[1] < 3 if party is not None else a[1] >= 3 and a[1] - 3 != self.spare)]
         if not rows:  # the last enemy has just been beaten
             self.tap(*BACK)
             raise Closed

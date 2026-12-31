@@ -1,0 +1,128 @@
+# To the White SeeDs' ship and back to Rinoa. It goes on from the save that orphanage.route ends with, and needs disc 3 alone.
+saved
+battles down flee
+# Edea writes them a letter to the White SeeDs, or nobody on the ship says a word.
+# Edea's door is hardly 300 wide: from the north, and once more if a battle came between.
+travel -29450 -69300 foot
+travel -29450 -69960 foot
+travel -29450 -69300 foot
+travel -29450 -69960 foot
+travel -29450 -69300 foot
+travel -29450 -69960 foot
+field 505
+wait 100
+through 300
+walk 0 -150
+walk 0 250
+walk 0 700
+exit 502
+wait 100
+through 300
+exit 499
+wait 100
+through 300
+to 4
+wait 60
+through 900
+exit 502
+wait 100
+through 300
+exit 505
+wait 100
+through 300
+walk 0 250
+walk 0 -150
+exit 18
+mode world
+wait 100
+travel -27038 -65402 foot
+board garden
+# The ship lies in a bay behind a strait that is hardly wider than the Garden can turn.
+travel -24700 -57500 garden
+drive -24700 -54700 9000
+drive -24700 -51800 9000
+drive -24700 -48900 9000
+drive -24100 -45600 9000
+drive -21500 -44200 9000
+drive -18600 -43700 9000
+drive -15400 -43700 9000
+drive -15600 -46600 9000
+drive -18900 -46850 9000
+field 853 900
+wait 100
+through 600
+exit 849
+wait 100
+through 1500
+exit 857
+wait 100
+through 300
+to 3
+story 1450 12000
+story 1545 9000
+wait 200
+through 900
+# Back on the bridge. Squall takes Rinoa to Esthar, alone, along the railway from Fisherman's Horizon.
+use 0 1400
+wait 100
+through 60
+cross 0
+wait 60
+through 60
+cross 0
+wait 60
+ask 0 20
+wait 200
+through 60
+cross 3
+wait 60
+through 60
+exit 168
+wait 60
+through 60
+cross 4
+wait 60
+through 60
+cross 1
+wait 200
+through 900
+story 1547
+wait 700
+through 1500
+wait 200
+through 900
+story 1570
+walk -2700 0
+wait 100
+through 300
+cross 3
+story 1600
+wait 300
+through 1500
+to 1
+talk 3000 547
+wait 100
+through 1500
+# The others have come too, and Edea. The party for Esthar:
+to 4
+wait 60
+through 900
+wait 200
+to 4
+wait 60
+through 900
+wait 200
+# The two who went for a look come back once a button is pressed.
+tap down 5
+wait 200
+through 900
+mode script-menu 1500
+crew 0 1 3
+wait 100
+through 900
+story 1650
+cross 0
+mode world 900
+wait 200
+heal
+save saved-horizon-bridge

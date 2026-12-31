@@ -1,0 +1,50 @@
+# Disc 4: Adel in the Lunatic Pandora, and the save point in the time compression. It goes on from the save that pandora.route ends with, and
+# needs disc 4 alone.
+story 3860
+battles down flee
+heal
+exit 369
+wait 60
+through 300
+# Two ladders up the pipes: Cross takes hold of one only while the d-pad pushes towards it.
+walk -1450 -265
+hold up+cross 4
+hold up 10
+hold up+cross 4
+hold up 10
+hold up+cross 4
+hold up 300
+wait 60
+walk -1250 -700
+hold left+cross 4
+hold left 6
+hold left+cross 4
+hold left 6
+hold left+cross 4
+hold up 300
+wait 60
+exit 348
+wait 60
+through 300
+heal
+exit 349
+wait 60
+through 300
+exit 350
+wait 60
+through 900
+talk 900 battle
+# Adel, with Rinoa, who has to live.
+boss spare 1
+wait 200
+through 900
+wait 300
+through 900
+wait 200
+field 976
+heal
+walk 0 942
+wait 60
+tap cross 2
+wait 60
+save saved-compression
