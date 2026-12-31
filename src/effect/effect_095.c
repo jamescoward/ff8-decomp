@@ -10,8 +10,49 @@
 #include "effect.h"
 #include "effect/effect_095_C708.h"
 #include "effect/effect_095_18058.h"
+#include "effect/lib/entity.h"
+#include "effect/lib/tables.h"
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095", func_80190000);
+#define EFFECT_BANK_SIZE 0xC00
+
+func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
+    EffectEntity *entity;
+
+    D_801C3720 = 0;
+    D_801C3724 = 0;
+    func_800B2A00(&D_801C5BC0, D_801C5AF0, 100, 2);
+    entity = effectSpawnTask(&D_801C5BC0, func_801A8AF8, 100, NULL);
+    entity->animSet = arg0;
+    entity->unk02C = arg0->anims[entity->unk02A].unk000;
+    entity->unk02D = entity->animSet->anims[entity->unk02A].parts[entity->unk02B].half[0].unk0;
+    entity->pc = 0;
+    entity->unk05A = arg0->anims->unk010;
+    entity->unk058 = arg0->anims->unk011;
+    entity->unk02F = entity->unk05A - 1;
+    if (entity->unk02F < entity->unk058) {
+        entity->unk02F = entity->unk058;
+    }
+    if (!(arg0->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
+        func_800BB084(D_801A9EE0);
+    }
+    D_801C3730 = D_801A9EE0;
+    D_801C5AD8 = D_801C3730;
+    D_801C3730 += EFFECT_BANK_SIZE;
+    D_801C5AE0 = D_801C3730;
+    D_801C5ADC = D_801C3730;
+    D_801C3730 += EFFECT_BANK_SIZE;
+    D_801C5AE4 = D_801C3730;
+    func_800B2A00(&D_801C5D30, D_801C5BD0, 88, 4);
+    func_800B2A00(&D_801C3A70, D_801C3990, 72, 3);
+    func_800B2A00(&g_effectChildPool, D_801C4050, sizeof(EffectDrawScript), 10);
+    func_800B2A00(&D_801D33B0, D_801D0A10, 0x534, 8);
+    func_800B2A00(&D_801CF130, D_801C90F0, 224, 110);
+    func_800B2A00(&D_801D08B0, D_801CF140, 100, 60);
+    func_800B2A00(&D_801C3D00, D_801C3A80, 64, 10);
+    func_800B2A00(&D_801D0A00, D_801D08C0, sizeof(func_801A1788_arg0), 1);
+    func_800B2A00(&D_801C3920, D_801C38C0, 48, 2);
+    return &D_801C5BC0;
+}
 
 s32 func_80190288(s16 arg0) {
     s32 changed = 0;
