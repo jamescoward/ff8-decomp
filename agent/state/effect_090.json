@@ -898,5 +898,16 @@
   "status": "nonmatching",
   "updated": "2026-12-31",
   "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019D1E8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "orchestrator",
+  "notes": [
+   "The C compiles to the same instructions as the original, but can't go in as a match: the file's .rodata starts at 4 mod 8, and gcc's .align 3 puts four bytes in front of the switch table. It should match once config/ff8.yaml starts a new C file at this function. As guarded C, equiv.py agrees in all 200 trials but calls the evidence weak, because random states rarely reach the switch's cases."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-31",
+  "hint_rounds": []
  }
 }
