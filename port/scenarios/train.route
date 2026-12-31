@@ -26,7 +26,7 @@ to 5
 talk 30 script-menu
 wait 200
 # Potions, Hi-Potions, Phoenix Downs and Softs.
-buy 0 90 1 30 2 10 5 5
+buy most 2 10 500 1 30 500 5 5 100 0 90 100
 exit 102
 wait 100
 through 60
