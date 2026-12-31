@@ -110,7 +110,7 @@ The lines:
     battles BUTTON [flee]
                         from here on, win the battles met on the way with that button, as fight does, or escape. "plan"
                         for a button does it as boss does
-    heal                use G-Returners, Phoenix Downs, Potions, Hi-Potions and Mega-Potions from the menu until the GFs are awake and the
+    heal                on the world map, a Tent when somebody has less than half their HP. Then use G-Returners, Phoenix Downs, Potions, Hi-Potions and Mega-Potions from the menu until the GFs are awake and the
                         party's HP is full, or none is left
     equip ROW GF...     in the main menu, with the hand on Junction, give the member in that row, counted from 0, those of these
                         Guardian Forces, by number and in order, that nobody has, the magic for attack, and the commands
@@ -220,6 +220,7 @@ MEMBER_ABILITIES = range(39, 78)  # Str+20% and the like, which take one of a me
 STAT_BONUSES, STRONG, STRONG_HP = 0x0A, (100, 120, 100, 120, 20), 4000  # there, Str, Vit, Mag, Spr and Spd, for "strong"
 EQUIP = (21, 22, 23)  # GF, Draw and Item, as commands of a character
 POTION, HI_POTION, MEGA_POTION, PHOENIX_DOWN, G_RETURNER = 1, 3, 6, 7, 39
+TENT = 33
 ITEM_PAGE = 11  # rows of the menu's list of items
 GFS, GF_SIZE, GF_EXISTS, GF_HP, GF_KNOWN, GF_LEARNING = 0x50, 0x44, 0x11, 0x12, 0x14, 0x40  # in g_gameState
 BATTLE_CHAR_SIZE, BATTLE_CHAR_HP = 0x1D0, 0x172  # in g_battleChars
@@ -448,7 +449,7 @@ class Game:
         self.at = symbols()
         self.out = os.path.abspath(args.out)
         self.vblank = 0
-        self.battles = "none"
+        self.battles, self.draws = "none", 0
         self.flee = False
         self.ps1 = args.emulator
         if self.ps1:
@@ -1067,6 +1068,15 @@ class Game:
         tap(self, BUTTONS["down"], 1)
         tap(self, BUTTONS["cross"], 1)
         self.hold(0, 100)
+        row = self.item_row(TENT)
+        if mode == MODES["world"] and row is not None and self.party_hurt():
+            self.item_hand(row)
+            tap(self, BUTTONS["cross"], 1)
+            self.hold(0, 30)
+            tap(self, BUTTONS["cross"], 1)
+            self.hold(0, 100)
+            self.frame("tent")
+            self.item_hand(self.item_row(TENT) or row, back=True)
         for _ in range(self.knocked_out_gfs()):
             row = self.item_row(G_RETURNER)
             if row is None:
@@ -1532,7 +1542,7 @@ class Game:
         if not self.fighting():
             return False
         if self.battles == "plan":
-            fight_by_plan(self)
+            fight_by_plan(self, self.draws)
         else:
             fight(self, 900, self.battles, self.flee)
         if not tap(self, BUTTONS["cross"], 100, self.loaded):
@@ -2513,7 +2523,7 @@ def do(game, line):
     elif name == "battles":
         if words[0] != "plan":
             buttons(words[0])
-        game.battles, game.flee = words[0], "flee" in words
+        game.battles, game.flee, game.draws = words[0], "flee" in words, n[0] if n else 0
         game.battles_line = line
     elif name == "field":
         game.await_("field", game.field, n[0], n[1] if len(n) > 1 else 600)
