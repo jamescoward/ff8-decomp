@@ -215,6 +215,9 @@ src/effect/effect_112_0D38.c |     s32 level; // never set |     s32 level = 0; 
 # A fighter's animation script can store its working value before it has set it in that call: after some hits a monster turns to it. It is
 # kept in a register in which the caller has the script's address on the PS1, so the monster always turns the same way there.
 src/battle/bc_object13.c |     s32 acc;\n    s32 val;\n    u8 op;\n |     s32 acc = PSX_KUSEG((u32)arg0 & (PSX_RAM_SIZE - 1));\n    s32 val;\n    u8 op;\n | 1
+# "X's Y was blown away!": before the monster's first attack there is no target to take the spell from. The target's byte on the stack then
+# holds the low byte of the address of the monster's script on the PS1, saved there by the script's last choice of a target.
+src/battle/bc_object6.c | u8 func_800AB668(s32 arg0) {\n    u8 sp10;\n | u8 func_800AB668(s32 arg0) {\n    Unk4Struct *section = *D_800ED148.entities[arg0].monsterAiSection;\n    u8 sp10 = section->unk4 + (s32)section;\n | 1
 # A full queue of images: the PS1 returns the queue.
 src/battle/bc_object11.c |     // The original returns nothing when the queue is full, so callers must not rely on the result then.\n |     return (Tim *)D_800F1468;\n | 1
 # Command 1001 has no handler. The PS1 would stop at an unaligned write, so no working battle sends it.
