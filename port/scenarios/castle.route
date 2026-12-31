@@ -54,7 +54,8 @@ through 900
 field 569
 outfit
 heal
-# The guardian of the stairs. Each one releases a seal: items first.
+# The guardian of the stairs. Each one releases a seal: limit breaks first, for Ultimecia's
+# second form takes three quarters of everybody's HP at once.
 exit 570
 wait 60
 through 300
@@ -62,7 +63,7 @@ to 3
 talk 300 battle
 boss
 wait 200
-ask 0
+ask 5
 wait 200
 through 900
 heal

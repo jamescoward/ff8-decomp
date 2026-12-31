@@ -75,7 +75,8 @@ static size_t buffer_at, buffer_size;
 
 static const char *self_path(void) {
     const char *self = __system_argc > 0 && __system_argv ? __system_argv[0] : NULL;
-    return self && port_strncmp(self, "sdmc:/", 6) == 0 ? self + 5 : NULL;
+    /* A title has only the folder there (title.c). */
+    return self && port_strncmp(self, "sdmc:/", 6) == 0 && self[port_strlen(self) - 1] != '/' ? self + 5 : NULL;
 }
 
 int ctr_can_relaunch(void) {

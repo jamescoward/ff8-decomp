@@ -62,12 +62,13 @@ static int next_log(void) {
 static const char *since;
 
 static void draw(int chosen) {
+    const char *update = ctr_is_title() ? "How to update" : "Update from a phone";
     const int last = ntests + 1 < SHOWN ? 0 : ntests + 2 - SHOWN;
     int i, first = chosen - SHOWN / 2;
     first = first < 0 ? 0 : first > last ? last : first;
     printf("\x1b[2J\x1b[1;1HUp, Down and A to start. START: exit\n%s\n", first ? "  ..." : "");
     for (i = first; i <= ntests + 1 && i < first + SHOWN; i++) {
-        printf("%s %s\x1b[0m\n", i == chosen ? "\x1b[33m>" : " ", i > ntests ? "Update from a phone" : i ? tests[i - 1] : "The game");
+        printf("%s %s\x1b[0m\n", i == chosen ? "\x1b[33m>" : " ", i > ntests ? update : i ? tests[i - 1] : "The game");
     }
     printf("%s\nX: %s\n", first < last ? "  ..." : "", ctr_flush_all ? "careful drawing is ON (slower)" : "careful drawing, if the picture was\nbroken last time");
     printf("Y: %s\n", port_touch_on ? "the menu is on the lower screen, with\ntouch" : "the menu is on the upper screen,\nwithout touch");
@@ -115,7 +116,11 @@ int ctr_menu(CtrStart *start) {
             if (chosen <= ntests) {
                 break;
             }
-            ctr_update();
+            if (ctr_is_title()) {
+                ctr_title_update();
+            } else {
+                ctr_update();
+            }
             draw(chosen);
         }
         if (down & KEY_X) {

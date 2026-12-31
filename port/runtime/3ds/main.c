@@ -5,7 +5,8 @@
  * data folder before main runs (port/psyz/psyz/src/3ds/).
  *
  * The data folder is the .3dsx's own folder on the SD card (sdmc:/3ds/ff8/ when ff8.3dsx is there),
- * or sdmc:/psyz/ when it has none: a .3dsx sent with 3dslink, or started by an emulator. It holds:
+ * or sdmc:/psyz/ for a .3dsx sent with 3dslink. An installed title, or a .3dsx started by an emulator, has
+ * sdmc:/3ds/ff8/ (title.c). It holds:
  *
  *   the discs      the user's game, one image or up to four: .cue, raw .bin or .iso files
  *                  (port/runtime/disc.c). With an argument (3dslink ff8.3dsx -a DISC), only that one
@@ -244,15 +245,19 @@ int main(int argc, char **argv) {
     int disc;
     const char *scenario = "scenario.txt", *script = "run.txt", *log = "ff8.log";
     static CtrStart start;
+    ctr_check_model();
     ctr_update_finish();
     /* Before the log is begun: the one there may be a run's that crashed, which the PC wants. */
     if (ctr_agent_start("agent.txt")) {
         scenario = "agent/scenario.txt";
         script = "agent/run.txt";
-    } else if (!ctr_remote_start("remote.txt") && !file_exists(scenario) && !file_exists(script) && ctr_menu(&start)) {
-        scenario = start.scenario;
-        log = start.log;
-        port_script_player();
+    } else if (!ctr_remote_start("remote.txt") && !file_exists(scenario) && !file_exists(script)) {
+        ctr_check_files(argc > 1);
+        if (ctr_menu(&start)) {
+            scenario = start.scenario;
+            log = start.log;
+            port_script_player();
+        }
     }
     ctr_log_init(log);
     port_log("ff8 on the %s 3DS\n", ctr_is_new3ds() ? "New" : "old");

@@ -160,8 +160,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   `prison.route`, `escape.route`, `missile.route`, `garden.route`, `horizon.route`, `concert.route`, `balamb.route`,
   `trabia.route`, `gardens.route` and `edea.route` go on through disc 2. They need both discs: `--disc DISC1.cue --disc DISC2.cue`. From `tower.route` on, each
   starts from the save that the one before it ends with, so it can also start with `--card` and `load.route`. `orphanage.route`,
-  `train.route` (levels, magic and junctions; the story doesn't need it), `whiteseed.route`, `saltlake.route`, `lunargate.route`, `contactpoint.route` with `lunarbase.route`, `ragnarok.route`, `memorial.route` and
-  `pandora.route` are disc 3, and `adel.route` and `castle.route` go on to Ultimecia on disc 4. The first line of each says which discs it needs.
+  `train.route` (levels, magic and junctions; the story doesn't need it), `whiteseed.route`, `saltlake.route`, `lunargate.route`, `contactpoint.route` with `lunarbase.route`, `ragnarok.route`, `memorial.route`,
+  `retrain.route` (more training) and `pandora.route` are disc 3, and `adel.route` and `castle.route` go on to Ultimecia on disc 4. The first line of each says which discs it needs.
   `python3 port/tools/field_script.py 726` prints a room's script, with its exits and texts: which doors and people a route has
   to use, and what the story waits for. With `--disc DISC2.cue` before the number, a room of another disc.
   `--azahar` plays the 3DS program in the emulator instead (`port/tools/setup_3ds.sh` installs it), at about
@@ -362,7 +362,8 @@ clock, the pads, HOME and sleep, and the data folder before `main` runs:
   as offsets past its end, which the loader turns back into the same addresses.
 
 The data folder is the `.3dsx`'s folder on the SD card: put `ff8.3dsx` in `sdmc:/3ds/ff8/`. A
-`.3dsx` started without a folder (sent with `3dslink`, or by an emulator) uses `sdmc:/psyz/`. The
+`.3dsx` sent with `3dslink` uses `sdmc:/psyz/`. A program with no path at all, as an installed title or in an
+emulator, uses `sdmc:/3ds/ff8/` too (`port/runtime/3ds/title.c`), so a title and the `.3dsx` share their saves. The
 folder holds disc 1 and any others of the game (each a `.cue` with its `.bin`, a `.bin` or an `.iso`; what they are
 called doesn't matter, and an argument, `3dslink ff8.3dsx -a DISC`, is used alone), and
 `psxrel.bin` made for the 3DS's link: `python3 port/tools/gen_relocs.py
@@ -401,6 +402,11 @@ these two walk and run at odd angles, in a field and on the world map. After 200
 python3 port/tools/ram_compare.py --disc DISC.cue --frame 200 --player port/scenarios/stick.txt
 python3 port/tools/ram_compare.py --disc DISC.cue --frame 200 --player port/scenarios/stick_world.txt
 ```
+
+**What a player is told.** When something is missing, the lower screen says what it is and what to do, before the game
+starts: no disc image, no `psxrel.bin` or one for another build, an old 3DS, or no DSP firmware (then A plays on without sound). Scripted
+runs and a card with a `tests` folder skip the pages about files. `python3 port/tools/start_check.py --disc DISC.cue` leaves each out in Azahar
+and checks that its page comes up.
 
 In Azahar 2127.1 the program boots to the title menu as the host does (`field_init`, `intro`,
 then `menumain` and `menusav` once a button is pressed), on PSY-Z's citro3d renderer, and the

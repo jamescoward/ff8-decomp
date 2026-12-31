@@ -111,6 +111,16 @@ void ctr_bottom_page(const char *text);
 /* The program has stopped: show what the log has now, and nothing else any more. */
 void ctr_bottom_log_only(void);
 
+/* Starting for a player (title.c). Whether the program is an installed title, and not a .3dsx. */
+int ctr_is_title(void);
+/* Text on the whole lower screen until A. START ends the program. The name goes to the debug log, for tests. */
+void ctr_page(const char *name, const char *text);
+/* An old 3DS, or a file that is missing: say so and end. Without the sound's firmware the player can go on. */
+void ctr_check_model(void);
+void ctr_check_files(int disc_named);
+/* How to update a title, which "Update from a phone" can't do. */
+void ctr_title_update(void);
+
 /* Which button of the PS1 each of the 3DS's presses. */
 void ctr_set_buttons(void);
 
