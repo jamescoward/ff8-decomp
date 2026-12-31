@@ -128,7 +128,7 @@ The lines:
                         no route that is kept has it
     buy [most] ROW N [ROW N]
                         in a shop, with the hand on Buy, take N of what is in that row, counted from 0, and leave. Fails when
-                        the party doesn't have that much more afterwards, or with "most" takes what the money is enough for
+                        the party doesn't have that much more afterwards, or with "most" takes fewer when the money would fall below KEPT_GIL
     sell ITEM N [ITEM N]  in a shop, with the hand on Buy, sell N of that item, by number, or all when there are
                         fewer, and put the hand back for "buy", which has to come after it
     back                go back with Triangle until the menu is closed
@@ -225,6 +225,8 @@ BATTLE_CHAR_SIZE, BATTLE_CHAR_HP = 0x1D0, 0x172  # in g_battleChars
 GF_LEVELS, GF_LEVELS_SIZE = 0x618 + 8, 12  # in g_battleChars
 KERNEL_GFS, KERNEL_GF_SIZE, KERNEL_GF_ABILITIES = 0xF78, 132, 0x1C  # in g_kernel: what each can learn, 21 times a level, what comes first, and which
 FIELD_SHIFTS = {b"cdrom:\\SLUS_009.08": 4200, b"cdrom:\\SLUS_009.09": 6896, b"cdrom:\\SLUS_009.10": -2688}  # discs 2 to 4, see shift_field
+GIL = 0xB0C  # in g_gameState
+KEPT_GIL = 4000  # by "buy most": the hired car in Esthar costs 3500
 COUNTDOWN = 0xCD4  # in g_gameState, in seconds
 SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
 LOCK_DIGIT, LOCK_PRESSED, LOCK_CODES, LOCK_DOWN = 1033, 1036, 1038, 1041  # those of the locks in fields 902 and 903
@@ -1402,15 +1404,27 @@ class Game:
         def stock():
             return sum(self.read(self.at["g_gameState"] + ITEMS, "396B")[1::2])
 
-        before, at = stock(), 0
-        press("cross", wait=60)
-        for row, count in zip(orders[::2], orders[1::2]):
-            press("down" if row > at else "up", abs(row - at), 20)
+        def money():
+            return self.read(self.at["g_gameState"] + GIL, "I")[0]
+
+        def take(count):
             press("cross", wait=60)
             press("up", (count - 1) // 10, 20)
             press("right", (count - 1) % 10, 20)
             press("cross", wait=60)
+
+        before, at = stock(), 0
+        press("cross", wait=60)
+        for row, count in zip(orders[::2], orders[1::2]):
+            press("down" if row > at else "up", abs(row - at), 20)
             at = row
+            if most and money() > KEPT_GIL:
+                had = money()
+                take(1)
+                price = max(1, had - money())
+                count = min(count - 1, (money() - KEPT_GIL) // price)
+            if count > 0 and (not most or money() > KEPT_GIL):
+                take(count)
         self.back()  # and only now the game writes it down
         self.hold(0, 60)
         more, self.sold = sum(orders[1::2]) - self.sold, 0
