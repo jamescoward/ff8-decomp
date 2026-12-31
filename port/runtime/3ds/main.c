@@ -260,7 +260,7 @@ int main(int argc, char **argv) {
         }
     }
     ctr_log_init(log);
-    port_log("ff8 on the %s 3DS\n", ctr_is_new3ds() ? "New" : "old");
+    port_log("ff8-3ds version %s, %s\n", port_version(), ctr_is_title() ? "installed" : "a .3dsx");
     log_build("build.txt");
     if (ctr_power_since()[0]) {
         port_log("%s\n", ctr_power_since());

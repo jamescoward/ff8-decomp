@@ -2,7 +2,7 @@
 //
 // The install page's worker, after disc.js and psxrel.js in one script (port/tools/build_page.py): what takes long, away from the page.
 //
-// In:  {id, does: "look", file}           -> {id, number, sector}, at once
+// In:  {id, does: "look", file}           -> {id, number, lacksMovies}, at once
 //      {id, does: "verify", file}         -> {id, progress}..., {id, usual}
 //      {id, does: "tables", file, recipe} -> {id, progress}..., {id, tables}
 // What goes wrong: {id, error, known}, where known says that error is written for the player.
@@ -18,7 +18,7 @@ self.onmessage = async ({data: {id, does, file, recipe}}) => {
   try {
     const disc = await DiscImage.open(file, file.name), kind = disc.identify();
     if (does === "look") {
-      postMessage({id, number: kind.number, sector: disc.sector});
+      postMessage({id, number: kind.number, lacksMovies: disc.lacksMovies});
     } else if (does === "verify") {
       postMessage({id, usual: await disc.verify(kind, progress)});
     } else {

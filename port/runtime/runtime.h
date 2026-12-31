@@ -151,6 +151,9 @@ void port_stick_axes(int right, int up, unsigned char *x, unsigned char *y);
 /* The d-pad's directions for it, as libetc's PADL* bits. */
 unsigned int port_stick_ways(unsigned char x, unsigned char y);
 
+/* The commit that the program was built from, with a + when files were changed (version.c). */
+const char *port_version(void);
+
 /* --- the extras (extras.c, port_mem.h) ------------------------------------------------------------ */
 
 /* What the player has chosen, or Enhanced when there is nothing yet. Without this call the game is as the original, and has no

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The player's disc images: what each one is, whether it is whole, and its files. An image is a Blob, read a piece at a time, as they are
-// 700 MB each. port/runtime/disc.c reads the same kinds: raw sectors of 2352 bytes (.bin, .img) and plain ones of 2048 (.iso).
+// 700 MB each. port/runtime/disc.c reads the same kinds: raw sectors of 2352 bytes (.bin, .img) and
+// plain ones of 2048 (.iso). A plain image has lost what the movies need, so the player is asked for a raw one.
 "use strict";
 
 /* The four discs, with the SHA-1 of their usual dump, one track of raw sectors, as in tools/extract/extractdisc.py. */
@@ -99,7 +100,7 @@ class DiscImage {
   static async open(blob, name) {
     const disc = new DiscImage(blob, name), ending = name.toLowerCase().split(".").pop();
     if (PACKED[ending]) {
-      throw new DiscError(`This is ${PACKED[ending]}. Unpack it on your computer first, and choose the .bin, .img or .iso that comes out.`);
+      throw new DiscError(`This is ${PACKED[ending]}. Unpack it on your computer first, and choose the .bin or .img that comes out.`);
     }
     const bytes = async (at, size) => new Uint8Array(await blob.slice(at, at + size).arrayBuffer());
     const isVolume = (b, at) => String.fromCharCode(...b.subarray(at + 1, at + 6)) === "CD001";
@@ -111,7 +112,7 @@ class DiscImage {
       disc.sector = PLAIN;
       disc.at = 0;
     } else {
-      throw new DiscError("This isn't an image of a PlayStation disc, or it is damaged. Choose the large .bin, .img or .iso file of each disc.");
+      throw new DiscError("This isn't an image of a PlayStation disc, or it is damaged. Choose the large .bin or .img file of each disc.");
     }
     if (blob.size % disc.sector) throw new DiscError("This image was cut short, so a part of the disc is missing. Copy or make it again.");
     disc.sectors = blob.size / disc.sector;
@@ -147,6 +148,11 @@ class DiscImage {
   async file(name) {
     const {sector, size} = this.files.get(name);
     return this.read(sector, size);
+  }
+
+  /* Plain sectors have no room for all of a movie's bytes. */
+  get lacksMovies() {
+    return this.sector === PLAIN;
   }
 
   /* Which of the four discs it is. */

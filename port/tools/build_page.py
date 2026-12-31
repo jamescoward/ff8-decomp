@@ -17,6 +17,7 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 PAGE = os.path.join(ROOT, "port", "install")
+VERSION = b"ff8-3ds version:"  # port/runtime/version.c
 
 
 def commit(folder):
@@ -47,11 +48,17 @@ def main():
     program = os.path.join(args.dir, "ff8.3dsx")
     # The program and the recipe have to be of one link: it carries its id (port/tools/gen_link.py).
     link = json.load(open(recipe))["link"]
-    if b"ff8 link id:" + link.to_bytes(4, "little") not in open(program, "rb").read():
+    data = open(program, "rb").read()
+    if b"ff8 link id:" + link.to_bytes(4, "little") not in data:
         sys.exit("build_page.py: %s isn't from the link of %s: run make port-3ds" % (program, linkinfo))
     build = "ff8-decomp %s and psyz %s" % (commit(ROOT), commit(os.path.join(ROOT, "port", "psyz")))
+    version = data[data.index(VERSION) + len(VERSION):].split(b"\0")[0].decode()
+    if version.rstrip("+") != build.split()[1][:7]:
+        sys.exit("build_page.py: the program is version %s, and this is %s: run make port-3ds" % (version, build))
+    day = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%cd", "--date=format:%-d %B %Y"], check=True, capture_output=True,
+                         text=True).stdout.strip()
     read = lambda name: open(os.path.join(PAGE, name)).read()
-    scripts = script(' type="application/json" id="info"', json.dumps({"build": build, "cia": bool(args.cia)}))
+    scripts = script(' type="application/json" id="info"', json.dumps({"build": build, "version": version, "day": day, "cia": bool(args.cia)}))
     scripts += carried("recipe", recipe) + carried("program", program)
     if args.cia:
         scripts += carried("cia", args.cia)

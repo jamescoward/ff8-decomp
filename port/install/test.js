@@ -38,7 +38,9 @@ async function main() {
   const says = async (blob, name, words) => {
     await assert.rejects(async () => (await DiscImage.open(blob, name)).identify(), (e) => words.test(e.message) || assert.fail(e.message));
   };
-  assert.strictEqual((await DiscImage.open(iso("SLUS_009.09;1"), "3.iso")).identify().number, 3);
+  const third = await DiscImage.open(iso("SLUS_009.09;1"), "3.iso");
+  assert.strictEqual(third.identify().number, 3);
+  assert(third.lacksMovies);
   await says(iso("SLES_020.80;1"), "a.iso", /European version of a game \(SLES-02080\)/);
   await says(iso("SLPS_018.80;1"), "a.iso", /Japanese version of a game/);
   await says(iso("SLUS_005.94;1"), "a.iso", /another disc \(SLUS-00594\)/);
@@ -49,6 +51,7 @@ async function main() {
 
   const disc = await DiscImage.open(await fs.openAsBlob(discPath), discPath);
   assert.strictEqual(disc.identify(), DISCS[0]);
+  assert(!disc.lacksMovies);
   const start = Date.now();
   const made = await makePsxrel(JSON.parse(fs.readFileSync(recipePath)), await disc.file("SLUS_008.92"), (s, n) => disc.read(s, n), sha1);
   const seconds = (Date.now() - start) / 1000;
