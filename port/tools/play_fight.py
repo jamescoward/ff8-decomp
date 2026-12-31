@@ -296,11 +296,12 @@ class Fighter(by_touch.Battle):
         if self.casts(who):
             hit = sorted((hp[i][0] / hp[i][1], i) for i in there if hp[i][0] > 0 and i not in stone and self.game.vblank > self.healed[i] + 900)
             # Whoever has no Aura does more by healing than with an attack, where no Guardian Force may be called
-            if hit and hit[0][0] < (CAST_EARLY if self.spare is not None and not self.casts(who, AURA) else CAST):
+            if hit and hit[0][0] < (CAST_EARLY if self.spare is not None and not self.casts(who, AURA) else CAST if self.spare is not None or not self.casts(who, AURA) else 0):
                 self.wish = CURAGA, hit[0][1]
                 self.healed[hit[0][1]] = self.game.vblank
                 return "magic"
-        for spell, flag in SHIELDS:
+        # Whoever has Aura does most by using it, and leaves the shields to the others
+        for spell, flag in SHIELDS if self.spare is not None or not self.casts(who, AURA) else ():
             bare = [i for i in there if hp[i][0] > 0 and i not in stone and self.game.vblank > self.shielded.get((spell, i), -9999) + 1500
                     and not self.game.read(by_touch.ENTITIES + i * 0xD0 + 8, "I")[0] & flag]
             if bare and self.drawn >= self.draws and max(self.enemies(), default=0) > HARD and self.casts(who, spell):
