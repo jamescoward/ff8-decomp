@@ -212,6 +212,9 @@ src/effect/effect_287_3C54.c |     DVECTOR step;\n |     static DVECTOR step;\n 
 src/effect/effect_317_1268.c |     DVECTOR dir;\n |     static DVECTOR dir;\n | 1
 # The PS1 has the address of the task here, below 0 as a number, so the level it is compared with always wins.
 src/effect/effect_112_0D38.c |     s32 level; // never set |     s32 level = 0; // never set | 1
+# A fighter's animation script can store its working value before it has set it in that call: after some hits a monster turns to it. It is
+# kept in a register in which the caller has the script's address on the PS1, so the monster always turns the same way there.
+src/battle/bc_object13.c |     s32 acc;\n    s32 val;\n    u8 op;\n |     s32 acc = PSX_KUSEG((u32)arg0 & (PSX_RAM_SIZE - 1));\n    s32 val;\n    u8 op;\n | 1
 # A full queue of images: the PS1 returns the queue.
 src/battle/bc_object11.c |     // The original returns nothing when the queue is full, so callers must not rely on the result then.\n |     return (Tim *)D_800F1468;\n | 1
 # Command 1001 has no handler. The PS1 would stop at an unaligned write, so no working battle sends it.
