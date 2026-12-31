@@ -22,13 +22,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import azahar  # noqa: E402
 
 BUILD = os.path.join(azahar.ROOT, "build", "port", "3ds")
-# name, program, what is done to the card, the page that has to come up (None: the game runs)
+# name, program, what is done to the card (a number: by how much psxrel.bin gets longer), the page that has to come up (None: the game runs)
 CASES = [
     ("elf", "ff8.elf", None, None),
     ("3dsx", "ff8.3dsx", None, None),
     ("no_disc", "ff8.elf", "disc", "page: no disc"),
     ("no_psxrel", "ff8.elf", "psxrel.bin", "page: no psxrel.bin"),
     ("other_psxrel", "ff8.elf", "other", "page: another psxrel.bin"),
+    ("cut_by_one", "ff8.elf", -1, "page: cut psxrel.bin"),
+    ("cut_in_half", "ff8.elf", -100000, "page: cut psxrel.bin"),
+    ("cut_in_head", "ff8.elf", -246000, "page: cut psxrel.bin"),
+    ("empty_psxrel", "ff8.elf", -10000000, "page: cut psxrel.bin"),
+    ("long_psxrel", "ff8.elf", 4, "page: cut psxrel.bin"),
     ("no_sound", "ff8.elf", "dspfirm.cdc", "page: no sound"),
     ("no_sound_3dsx", "ff8.3dsx", "dspfirm.cdc", "page: no sound"),
     ("old", "ff8.elf", "old", "page: old model"),
@@ -47,10 +52,13 @@ def prepare(args, change):
                 os.remove(os.path.join(folder, name))
     elif change == "psxrel.bin":
         os.remove(os.path.join(folder, change))
-    elif change == "other":
+    elif change == "other" or isinstance(change, int):
         path = os.path.join(folder, "psxrel.bin")
         data = bytearray(open(path, "rb").read())
-        data[8] ^= 1  # the link id
+        if change == "other":
+            data[8] ^= 1  # the link id
+        else:
+            data = data[:max(0, len(data) + change)] + bytes(max(0, change))
         os.remove(path)
         with open(path, "wb") as f:
             f.write(data)

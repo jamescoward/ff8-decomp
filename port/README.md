@@ -408,7 +408,7 @@ python3 port/tools/ram_compare.py --disc DISC.cue --frame 200 --player port/scen
 ```
 
 **What a player is told.** When something is missing, the lower screen says what it is and what to do, before the game
-starts: no disc image, no `psxrel.bin` or one for another build, an old 3DS, or no DSP firmware (then A plays on without sound). Scripted
+starts: no disc image, no `psxrel.bin`, one that was cut short or one for another build, an old 3DS, or no DSP firmware (then A plays on without sound). Scripted
 runs and a card with a `tests` folder skip the pages about files. `python3 port/tools/start_check.py --disc DISC.cue` leaves each out in Azahar
 and checks that its page comes up.
 

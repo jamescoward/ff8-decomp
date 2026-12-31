@@ -22,27 +22,59 @@
 static uint32_t *rel;
 static uint32_t rel_sections;
 
-void psx_relocs_load(const char *path) {
-    FILE *f = fopen(path, "rb");
+/* The head lists the sections, so it says how long the file is. A copy that stopped halfway, over FTP or by hand, has a good head. */
+PsxRelocsState psx_relocs_state(const char *path) {
+    uint32_t head[4], section[3], i, end = 0;
     long size;
+    FILE *f = fopen(path, "rb");
     if (!f) {
+        return PSX_RELOCS_MISSING;
+    }
+    if (fread(head, sizeof head, 1, f) != 1 || port_memcmp(head, "FF8R", 4) != 0) {
+        fclose(f);
+        return PSX_RELOCS_CUT;
+    }
+    if (head[1] != PSXREL_VERSION || head[2] != psx_linkinfo_id) {
+        fclose(f);
+        return PSX_RELOCS_OTHER;
+    }
+    for (i = 0; i < head[3] && fread(section, sizeof section, 1, f) == 1; i++) {
+        if (section[1] + section[2] > end) {
+            end = section[1] + section[2];
+        }
+    }
+    fseek(f, 0, SEEK_END);
+    size = ftell(f);
+    fclose(f);
+    return i == head[3] && size == (long)((end + 3) & ~3u) ? PSX_RELOCS_FIT : PSX_RELOCS_CUT;
+}
+
+void psx_relocs_load(const char *path) {
+    const PsxRelocsState state = psx_relocs_state(path);
+    FILE *f;
+    long size;
+    if (state == PSX_RELOCS_MISSING) {
         port_fatal("can't open %s: make it with port/tools/gen_relocs.py (port/README.md)", path);
+    }
+    if (state == PSX_RELOCS_CUT) {
+        port_fatal("%s isn't whole: copy it again", path);
+    }
+    if (state == PSX_RELOCS_OTHER) {
+        port_fatal("%s was made for another build of the program (this one is %08X): make it again with port/tools/gen_relocs.py", path,
+                   psx_linkinfo_id);
+    }
+    f = fopen(path, "rb");
+    if (!f) {
+        port_fatal("can't open %s", path);
     }
     fseek(f, 0, SEEK_END);
     size = ftell(f);
     fseek(f, 0, SEEK_SET);
-    rel = size >= 16 ? malloc((size_t)size) : NULL;
+    rel = malloc((size_t)size);
     if (!rel || fread(rel, 1, (size_t)size, f) != (size_t)size) {
         port_fatal("%s: can't read it", path);
     }
     fclose(f);
-    if (port_memcmp(rel, "FF8R", 4) != 0 || rel[1] != PSXREL_VERSION) {
-        port_fatal("%s: not a version %d relocation table", path, PSXREL_VERSION);
-    }
-    if (rel[2] != psx_linkinfo_id) {
-        port_fatal("%s was made for another build of the program (link id %08X, this one is %08X): "
-                   "make it again with port/tools/gen_relocs.py", path, rel[2], psx_linkinfo_id);
-    }
     rel_sections = rel[3];
     port_log("relocations: %s, %u sections\n", path, rel_sections);
 }
