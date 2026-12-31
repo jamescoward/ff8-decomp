@@ -121,6 +121,7 @@ The lines:
     equip ROW GF...     in the main menu, with the hand on Junction, give the member in that row, counted from 0, those of these
                         Guardian Forces, by number and in order, that nobody has, the magic for attack, and the commands
                         GF, Draw and Item. Fails when it doesn't come to that
+    cast SPELL...       from here on, "boss" casts the first of these spells that somebody has in place of an attack
     want MONSTER SPELL...
                         from here on, draw from that monster where it is, by the number of its c0mNNN.dat, and those spells first
     item ID             use that item from the menu, by number: one that needs nobody to use it on, such as the Magical Lamp (168)
@@ -476,6 +477,7 @@ class Game:
         self.arrived = lambda: False
         self.line_now, self.battles_line = ("", 0, ""), ""
         self.came, self.kept = None, {}
+        self.spells = []  # to cast instead of an attack
         self.wanted = []  # a monster to draw from, and spells
         self.equipment = {None: EQUIP}  # by character, and for the others
         self.height = None  # of the exit that the player is on the way to: stairs can pass above and below it
@@ -2627,6 +2629,8 @@ def do(game, line):
         fight(game, n[0], *(words[1:] or ["none"]), flee=True)
     elif name == "heal":
         game.heal()
+    elif name == "cast":
+        game.spells = n
     elif name == "want":
         game.wanted = n
     elif name == "item":

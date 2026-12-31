@@ -334,7 +334,13 @@ class Fighter(by_touch.Battle):
                 return "draw"
             if len(alive) == 1:
                 return "wait"  # or there would be nobody left to draw from
-        return "gf" if self.calls(who) and self.spare is None and not (self.last and drawing) else "attack"
+        if self.calls(who) and self.spare is None and not (self.last and drawing):
+            return "gf"
+        spell = next((spell for spell in self.game.spells if self.casts(who, spell)), None)
+        if spell is not None:
+            self.wish = spell, None
+            return "magic"
+        return "attack"
 
     def fight(self):
         """Until the results. Whether the party has won."""

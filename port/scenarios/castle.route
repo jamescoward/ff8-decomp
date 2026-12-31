@@ -54,8 +54,10 @@ through 900
 field 569
 outfit
 heal
-# The guardian of the stairs. Each one releases a seal: limit breaks first, for Ultimecia's
-# second form takes three quarters of everybody's HP at once.
+# Tornado, Firaga, Blizzaga and Thundaga, as soon as magic is back.
+cast 18 3 6 9
+# The guardians. Each one releases a seal. The one on the stairs falls to plain attacks, and gives back magic: Curaga, and Shell and Aura
+# for what comes.
 exit 570
 wait 60
 through 300
@@ -63,10 +65,58 @@ to 3
 talk 300 battle
 boss
 wait 200
+ask 1
+wait 200
+through 900
+heal
+exit 569 2
+wait 60
+through 300
+# Krysta waits behind the chandelier, which holds only while the other party stands on the lever in 576.
+walk -486 -2055
+hold up 6
+wait 60
+ask 0
+wait 300
+exit 571
+wait 60
+through 300
+exit 576
+wait 60
+through 300
+walk -1521 716
+hold up 6
+wait 60
+tap cross
+wait 60
+ask 0
+wait 300
+heal
+exit 570
+wait 60
+through 300
+exit 577
+wait 60
+through 300
+exit 586
+wait 60
+through 300
+heal
+to 3
+talk 300 battle
+boss
+wait 200
+# With magic back, limit breaks: Ultimecia's second form takes three quarters of everybody's HP at once.
 ask 5
 wait 200
 through 900
 heal
+exit 577
+wait 60
+through 300
+exit 570
+wait 60
+through 300
 exit 569 2
 wait 60
 through 300
