@@ -100,7 +100,7 @@ class Battle:
             if kinds == (COMMANDS,) and s.kind != NOTHING and s.steady > 40:
                 self.tap(*BACK)  # an order that was given up has left a list open
             self.step()
-        raise self.stop("no %s, but %s" % (" or ".join(KINDS[k] for k in kinds), KINDS[s.kind]))
+        raise self.stop("no %s, but %s" % (" or ".join(KINDS[k] for k in kinds), KINDS[s.kind] if s.kind >= 0 else "no windows"))
 
     def row(self, sight, which=None, what=ROW):
         rows = [a for a in sight.rows(what) if which is None or a[1] == which]
