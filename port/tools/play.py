@@ -107,6 +107,7 @@ The lines:
                         (the one that is best for HP and Str, and the others leave one enemy alive for it), then Guardian Forces and
                         attacks. Members need the commands for it, which "equip" sets
     boss named          the same, and keep the name of the Guardian Force that joins the party afterwards
+    boss without GF     the same without that Guardian Force, by number: Raijin takes Quezacotl's lightning for healing
     boss N last         the same, but draw only once a single enemy is left, and don't kill it before
     boss spare ENEMY    the same with attacks and items only, and never on that enemy, counted from 0: Rinoa in the fight with Adel
     flee N [BUTTON]     the same, but escape whenever the battle allows it
@@ -219,6 +220,7 @@ BATTLE_CHAR_SIZE = 0x1D0  # g_battleChars (include/battle.h)
 ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
 CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
 MAGIC, COMMANDS, ABILITIES, JUNCTIONED_GFS = 0x10, 0x50, 0x54, 0x58  # in a character
+GF_ID = 64  # of the first Guardian Force, among the spells
 HP_J, STR_J = 1, 2
 EXP = 4  # in a character's data
 LEARN = "hp_j str_j f_mag_rf t_mag_rf str_20 str_40 str_60 hp_20 hp_40 hp_80 vit_j str_bonus hp_bonus spd_j mag_j vit_20 vit_40 spr_j mag_20 mag_40".split()
@@ -228,6 +230,7 @@ MEMBER_ABILITIES = range(39, 78)  # Str+20% and the like, which take one of a me
 STAT_BONUSES, STRONG, STRONG_HP = 0x0A, (100, 120, 100, 120, 20), 4000  # there, Str, Vit, Mag, Spr and Spd, for "strong"
 EQUIP = (21, 22, 23)  # GF, Draw and Item, as commands of a character. 20 is Magic
 POTION, HI_POTION, MEGA_POTION, PHOENIX_DOWN, G_RETURNER = 1, 3, 6, 7, 39
+SOFT, STATUS = 12, 0x96  # an item, and in a character's data
 TENT, CURAGA = 33, 23  # an item and a spell
 SHOP_PAGE = 8  # rows of the shop's list
 MENU_ARGS, ALLOW_SAVE = 0xE31, 1  # g_gameState.fieldVars.menuArgs, and its bit for standing at a save point
@@ -1039,6 +1042,9 @@ class Game:
     def health(self, character):
         return self.read(self.at["g_gameState"] + CHARACTERS + character * CHARACTER_SIZE, "H")[0]
 
+    def petrified(self, character):
+        return self.read(self.at["g_gameState"] + CHARACTERS + character * CHARACTER_SIZE + STATUS, "H")[0] & 4
+
     def party_hurt(self):
         """Whether somebody of the party has less than half their HP."""
         got = [self.read(self.at["g_battleChars"] + i * BATTLE_CHAR_SIZE + BATTLE_CHAR_HP, "2h") for i in range(3)]
@@ -1118,8 +1124,8 @@ class Game:
             self.hold(0, 30)
             self.item_hand(row, back=True)
         healer = self.healer(party)
-        for item, wanted in ((PHOENIX_DOWN, lambda c: not self.health(c)), (POTION, self.health), (HI_POTION, self.health)):
-            if healer is not None and item != PHOENIX_DOWN:
+        for item, wanted in ((PHOENIX_DOWN, lambda c: not self.health(c)), (SOFT, self.petrified), (POTION, self.health), (HI_POTION, self.health)):
+            if healer is not None and item not in (PHOENIX_DOWN, SOFT):
                 break
             for character in filter(wanted, party):
                 row = self.item_row(item)
@@ -1135,7 +1141,7 @@ class Game:
                     before = self.health(character)
                     tap(self, BUTTONS["cross"], 1)
                     self.hold(0, 40)
-                    if item == PHOENIX_DOWN:
+                    if item in (PHOENIX_DOWN, SOFT):
                         break
                 tap(self, BUTTONS["triangle"], 1)
                 self.hold(0, 30)
@@ -1912,10 +1918,10 @@ def check_member(game, words):
         raise Stop("the junction menu isn't about character %s, but %s" % (words[0], told[1:2]))
 
 
-def fight_by_plan(game, draws=0, spare=None, most=None, last=False):
+def fight_by_plan(game, draws=0, spare=None, most=None, last=False, without=None):
     import play_fight
     if game.mode() == MODES["battle"]:
-        fighter = play_fight.Fighter(game, Stop, draws, spare, last)
+        fighter = play_fight.Fighter(game, Stop, draws, spare, last, without)
         if most and max(fighter.enemies_at_first(), default=0) > most:
             fight(game, 900, flee=True)
             return
@@ -2602,6 +2608,8 @@ def do(game, line):
     elif name == "boss":
         if "spare" in words:
             fight_by_plan(game, 0, n[0])
+        elif "without" in words:
+            fight_by_plan(game, without=GF_ID + n[0])
         else:
             fight_by_plan(game, n[0] if n else 0, last="last" in words)
         for _ in range(40 if "named" in words else 0):  # Start goes to Confirm, as soon as the name is there

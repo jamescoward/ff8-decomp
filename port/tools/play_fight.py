@@ -29,9 +29,10 @@ UNUSABLE = 2  # in the last byte of an argument
 
 
 class Fighter(by_touch.Battle):
-    def __init__(self, game, stop, draws=0, spare=None, last=False):
+    def __init__(self, game, stop, draws=0, spare=None, last=False, without=None):
         super().__init__(game, stop, photos=False)
         self.spare = spare
+        self.without = without  # a Guardian Force that would heal an enemy
         self.last = last  # draw only from the last enemy, and keep that one alive until then
         self.draws, self.drawn, self.wish = draws, 0, None
         self.rolls = 0  # for a limit break
@@ -136,6 +137,14 @@ class Fighter(by_touch.Battle):
         spell = self.from_list(self.arguments(who, 0x82, 32), lambda a: a[0] == self.wish[0])
         return self.target(self.wish[1]), 2, spell
 
+    def gf(self, s, who, row, _):
+        self.choose(s, row)
+        gf = self.from_list(self.arguments(who, 0x122, 16), lambda a: a[0] != self.without)
+        return self.target(), 3, gf
+
+    def calls(self, who):
+        return self.can(who, by_touch.GF) and any(a[0] and a[0] != self.without and not a[4] & UNUSABLE for a in self.arguments(who, 0x122, 16))
+
     def draw(self, s, who, row, _):
         self.choose(s, row)
         self.target()
@@ -233,14 +242,14 @@ class Fighter(by_touch.Battle):
         there = [i for i in range(3) if hp[i]]
         down = [i for i in there if hp[i][0] <= 0]
         # A Guardian Force hurts all enemies, and takes the blows for who calls it. So it comes first, but not for the last one standing.
-        summons = self.can(who, by_touch.GF) and (self.drawn >= self.draws or not self.can(who, by_touch.DRAW)) and self.spare is None
+        summons = self.calls(who) and (self.drawn >= self.draws or not self.can(who, by_touch.DRAW)) and self.spare is None
         if down and PHOENIX_DOWN in items and (len(down) > 1 or not summons or self.casts(who)):
             self.wish = PHOENIX_DOWN, down[0]
             return "item"
         alive = [left for left in self.enemies() if left > 0]
         drawing = self.drawn < self.draws
         if self.last and drawing:
-            summons = self.can(who, by_touch.GF) and len(alive) > 1 and min(alive) > THRIFTY
+            summons = self.calls(who) and len(alive) > 1 and min(alive) > THRIFTY
         keeps = self.last and drawing and len(alive) == 1  # nothing may kill it yet
         alone = len(there) - len(down) == 1 or self.spare is not None and hp[who] and hp[who][0] < ALONE / 2 * hp[who][1]
         if alone and hp[who] and 0 < hp[who][0] < ALONE * hp[who][1] and self.casts(who):  # nobody else will
@@ -292,7 +301,7 @@ class Fighter(by_touch.Battle):
                 return "draw"
             if len(alive) == 1:
                 return "wait"  # or there would be nobody left to draw from
-        return "gf" if self.spare is None and not (self.last and drawing) else "attack"
+        return "gf" if self.calls(who) and self.spare is None and not (self.last and drawing) else "attack"
 
     def fight(self):
         """Until the results. Whether the party has won."""
