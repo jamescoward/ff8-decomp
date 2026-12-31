@@ -161,7 +161,7 @@ story 3850 9000
 wait 100
 talk 600 battle
 # Seifer.
-boss 10
+boss 40
 wait 200
 talk 600 script-menu
 crew 0 1 3

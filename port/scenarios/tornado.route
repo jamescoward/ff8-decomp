@@ -1,0 +1,23 @@
+# Tornado for a party that came from the new game: a hundred of them are 48 Str, or 3000 HP. Thrustaevis has it once the party's level is
+# above 30, on the plains in the west of Galbadia, and has few HP itself. It goes on from the save that curaga.route ends with, ends with one
+# on those plains, and needs disc 3 alone.
+saved
+battles down flee
+board ragnarok
+fly -56500 33800
+tap cross
+wait 400
+battles plan
+train 5 30 9000
+save tornado-1
+saved
+train 5 30 9000
+save tornado-2
+saved
+train 5 30 9000
+save tornado-3
+saved
+train 5 30 9000
+outfit
+heal
+save tornado
