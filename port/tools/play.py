@@ -1713,6 +1713,22 @@ class Game:
                 turn = math.degrees(math.atan2(b - v, a - u)) - angle
         raise Stop("still at %d %d" % self.world_place())
 
+    def back_to(self, x, y):
+        """Walk back on the world map, but stop when a battle begins, which is for others to fight."""
+        for _ in range(60):
+            u, v = self.world_place()
+            if math.dist((x, y), (u, v)) < 200:
+                return
+            for name, _ in WAYS[::2]:  # the camera turns with the player: try which way is nearer
+                self.hold(BUTTONS[name], 10)
+                if self.mode() != MODES["world"]:
+                    return
+                if math.dist((x, y), self.world_place()) < math.dist((x, y), (u, v)) - 20:
+                    self.hold(BUTTONS[name], 20)
+                    break
+            if self.mode() != MODES["world"]:
+                return
+
     def drive(self, x, y, vblanks, near=300):
         """Drive on the world map until so near to the place, or into a field."""
         end, still, off, best, round_it = self.vblank + vblanks, 0, 0, math.inf, 0
@@ -2608,10 +2624,15 @@ def do(game, line):
                 if game.program.poll() is not None or tries == 7 or isinstance(e, Lost):
                     raise
     elif name == "roam":
-        for i in range(0, n[0], 100):
-            game.hold(BUTTONS["left" if i % 200 else "right"], 100)
+        start = game.world_place()
+        for i in range(0, n[0], 30):
+            game.hold(BUTTONS["left" if i % 60 else "right"], 30)
             if game.mode() != MODES["world"]:
                 break
+            if math.dist(start, game.world_place()) > 600:  # it drifts, and there may be a door
+                game.back_to(*start)
+                if game.mode() != MODES["world"]:
+                    break
         else:
             raise Stop("no battle in %d vblanks" % n[0])
         game.hold(0, 1)
