@@ -264,7 +264,8 @@ class Fighter(by_touch.Battle):
         return enough[0][0]
 
     def plan(self, limit):
-        hp, items, who = self.hp(), self.items(), self.who()
+        hp, who = self.hp(), self.who()
+        items = self.items() if self.can(who, by_touch.ITEM) else set()
         there = [i for i in range(3) if hp[i]]
         down = [i for i in there if hp[i][0] <= 0]
         # A Guardian Force hurts all enemies, and takes the blows for who calls it. So it comes first, but not for the last one standing.
