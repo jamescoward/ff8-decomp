@@ -1278,18 +1278,20 @@ class Game:
 
     def share(self, party, have, knows):
         """Who of the party should have which Guardian Forces. Squall gets the best for HP and Str, then the others one for HP,
-        the least experienced first, and the rest go to whoever has fewest. Takes off those that are somewhere else."""
+        the least experienced first, and the rest go to whoever lacks what they have. Takes off those that are somewhere else."""
         state, inside = self.at["g_gameState"], [who for _, who in party]
         holds = self.held_forces()
         left = [gf for gf in have if not any(h >> gf & 1 for i, h in enumerate(holds) if i not in inside)]
         exp = lambda who: self.read(state + CHARACTERS + who * CHARACTER_SIZE + EXP, "I")[0]
         order, gets = sorted(inside, key=lambda who: (who != 0, exp(who))), {who: [] for who in inside}
-        while left:
-            for who in order[:len(left)]:
-                hp, strength = (lambda gf: HP_J in knows[gf]), (lambda gf: STR_J in knows[gf])
-                best = max(left, key=(lambda gf: hp(gf) + strength(gf)) if who == 0 else (lambda gf: (hp(gf), strength(gf))))
-                gets[who].append(best)
-                left.remove(best)
+        hp, strength = (lambda gf: HP_J in knows[gf]), (lambda gf: STR_J in knows[gf])
+        for who in order[:len(left)]:
+            best = max(left, key=(lambda gf: hp(gf) + strength(gf)) if who == 0 else (lambda gf: (hp(gf), strength(gf))))
+            gets[who].append(best)
+            left.remove(best)
+        for gf in left:  # to the most experienced who lacks what it has, or else to whoever has fewest
+            adds = lambda who: sum(does(gf) and not any(map(does, gets[who])) for does in (hp, strength))
+            gets[max(inside, key=lambda who: (adds(who), -len(gets[who]), exp(who)))].append(gf)
         for row, who in party:
             for gf in have:
                 if holds[who] >> gf & 1 and gf not in gets[who]:
