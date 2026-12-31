@@ -15,6 +15,22 @@ void func_801B204C(EffectEntity *entity);
 
 void func_801B20BC(EffectEntity *entity);
 
+void func_801B1D04(EffectEntity *entity);
+
+void func_801B1E00(EffectEntity *entity);
+
+void func_801B1F08(EffectEntity *entity);
+
+void func_801B1FC4(EffectEntity *entity);
+
+void func_801B2124(EffectEntity *entity);
+
+void func_801B21EC(EffectEntity *entity);
+
+void func_801B22E0(EffectEntity *entity);
+
+void func_801B23E4(EffectEntity *entity);
+
 typedef struct {
     /** 0x000 */ u8 *unk0[32];
     /** 0x080 */ u8 *unk80[32];
@@ -29,6 +45,8 @@ typedef struct {
     /** 0x16A */ u8 unk16A;
 } D_801DE2D8_Struct;
 
+extern D_801DE2D8_Struct D_801DE16C;
+
 extern D_801DE2D8_Struct *D_801DE2D8;
 
 extern func_800B2A84_List D_801DF1BC;
@@ -41,6 +59,8 @@ typedef struct {
     /** 0x08 */ s32 unk8;
     /** 0x0C */ u8 *unkC;
 } D_801DE2DC_Struct;
+
+extern D_801DE2DC_Struct D_801DE0D8[];
 
 extern D_801DE2DC_Struct *D_801DE2DC;
 
@@ -91,5 +111,7 @@ extern s32 D_801DEF60;
 s32 func_801B30A4(EffectEntity *entity);
 
 extern u8 D_801B36A0[];
+
+extern u8 D_801B37F0[];
 
 #endif /* EFFECT_EFFECT_079_C6E4_H */
