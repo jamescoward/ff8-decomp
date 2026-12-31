@@ -339,6 +339,7 @@ void ctr_log_close(void) {
     }
     log_open = 0;
     ctr_rest_stop();
+    ctr_power_left();
     if (log_thread) {
         log_quit = 1;
         LightEvent_Signal(&ring_filled);

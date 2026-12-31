@@ -61,6 +61,7 @@
  *                   on disc 1. The log then says when each of its pictures is decoded
  *   sleep=N         after the console has slept, the log opens on the lower screen and says how it went. N: for how many
  *                   minutes it should. On the 3DS only
+ *   sleep_keep=1    the program lets go of no hardware for that (port/runtime/3ds/power.c), to compare
  *   seed=N          what the game's rand starts from (the BIOS's srand), and the random sequences
  *                   the battle and the world map start from the vblank count
  *
@@ -113,7 +114,7 @@ static const struct {
     {"seed_rank", &port_scenario.seed_rank}, {"cards", &port_scenario.cards},
     {"card_rules", &port_scenario.card_rules}, {"card_trade", &port_scenario.card_trade}, {"card_game", &port_scenario.card_game}, {"card_confirm", &port_scenario.card_confirm},
     {"atb_wait", &port_scenario.atb_wait},
-    {"smooth", &port_scenario.smooth},     {"sleep", &port_scenario.sleep},
+    {"smooth", &port_scenario.smooth},     {"sleep", &port_scenario.sleep}, {"sleep_keep", &port_scenario.sleep_keep},
     {"sides", &port_scenario.sides},       {"wide", &port_scenario.wide},
 };
 

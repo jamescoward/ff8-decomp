@@ -257,6 +257,9 @@ int main(int argc, char **argv) {
     ctr_log_init(log);
     port_log("ff8 on the %s 3DS\n", ctr_is_new3ds() ? "New" : "old");
     log_build("build.txt");
+    if (ctr_power_since()[0]) {
+        port_log("%s\n", ctr_power_since());
+    }
     if (ctr_flush_all) {
         port_log("careful drawing\n");
     }

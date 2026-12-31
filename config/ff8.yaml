@@ -7014,6 +7014,7 @@ binaries:
     - [0x18D8C, pad]
     - [0x18D90, .rodata, lib/list]
     - [0x18DBC, .rodata, effect_095_C708]
+    - [0x190C4, pad]
     - [0x190C8, .rodata, effect_095_18058]
     - [0x19128, bin, effect_095_19128]
   - [0x4A964]

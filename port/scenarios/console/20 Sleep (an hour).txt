@@ -1,0 +1,7 @@
+# Test 13 for an hour: long enough for the battery's tenths of a percent to say what sleep costs.
+kind=field
+field=136
+party1=1
+party2=5
+seed=1
+sleep=60

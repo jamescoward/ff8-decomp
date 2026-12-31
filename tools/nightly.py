@@ -53,6 +53,16 @@ def log_tail(path, lines=15):
         return ""
 
 
+def timed(what, run, *args):
+    """Run a step, and say when it starts and how long it took, so that a slow night shows where."""
+    started = time.time()
+    print("%s: started\n" % what, end="", flush=True)
+    try:
+        return run(*args)
+    finally:
+        print("%s: ended after %.1f minutes\n" % (what, (time.time() - started) / 60), end="", flush=True)
+
+
 # Emulator checks
 
 def scenario_pokes(name, fixture, disc):
@@ -301,7 +311,7 @@ def main():
     listing, listing_error = None, None
     if emu_wanted:
         try:
-            listing = build_replacements()
+            listing = timed("building the NON_MATCHING C", build_replacements)
         except RuntimeError as e:
             listing_error = str(e)
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
@@ -311,11 +321,11 @@ def main():
                 record("emu-%s-screens" % name, "error", {"why": listing_error})
                 record("emu-%s-ram" % name, "error", {"why": listing_error})
             else:
-                emu[name] = pool.submit(emulator_fixture, name, config["fixtures"][name], disc, listing)
+                emu[name] = pool.submit(timed, "emu-" + name, emulator_fixture, name, config["fixtures"][name], disc, listing)
         port = {}
         for name, spec in config["fixtures"].items():
             if "fixture" in spec and wanted("port-%s-ram" % name):
-                port[name] = pool.submit(port_check, name, spec, disc)
+                port[name] = pool.submit(timed, "port-" + name, port_check, name, spec, disc)
         for name, future in emu.items():
             try:
                 together = future.result()
@@ -336,7 +346,7 @@ def main():
                 record("port-%s-ram" % name, "error", {"why": str(e).splitlines()[0]})
     # Last, since the checks above read build/ as the original.
     if wanted("nonmatching-build"):
-        record("nonmatching-build", *nonmatching_build())
+        record("nonmatching-build", *timed("nonmatching-build", nonmatching_build))
 
     commit = git("rev-parse", "HEAD").strip()
     previous = json.load(open(args.previous)) if args.previous and os.path.exists(args.previous) else None

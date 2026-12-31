@@ -33,7 +33,9 @@ Without FUNC it checks every function in src/ with a NON_MATCHING definition.
 Needs a verified build (the original symbols come from the built ELF) and tools/emu/setup.sh.
 """
 import argparse
+import concurrent.futures
 import filecmp
+import functools
 import glob
 import os
 import re
@@ -100,6 +102,7 @@ def source_of(name):
     sys.exit("no source in src/ for %s" % name)
 
 
+@functools.lru_cache(maxsize=None)
 def binaries():
     """name -> (object directory, ELF) for every binary, from splat's binary map."""
     text = open(os.path.join(ROOT, "build", "splat", "binaries.mk")).read()
@@ -174,15 +177,25 @@ def code_at(elf, addr, size):
     sys.exit("no code at %08X in %s" % (addr, elf))
 
 
+@functools.lru_cache(maxsize=None)
+def original_symbols(elf, local=False):
+    """global_symbols() of a verified binary, which many replacements are linked against."""
+    return global_symbols(os.path.join(ROOT, elf), local)
+
+
 class CantReplace(Exception):
     pass
 
 
-def link_replacement(name, src, binary, work, load):
-    """Compile name's NON_MATCHING C and link it at load against the original binary's symbols.
-    Returns (blob, FUNC line, end address)."""
+def link_replacement(name, src, binary, work, load, compiled=None):
+    """Compile name's NON_MATCHING C, unless compiled is its object already, and link it at load
+    against the original binary's symbols. Returns (blob, FUNC line, end address)."""
     os.makedirs(work, exist_ok=True)
-    obj = compile_nonmatching(src, binary, work)
+    if compiled:
+        # A copy, since the object changes below and other functions of the file need it too.
+        obj = shutil.copy(compiled, os.path.join(work, "source.o"))
+    else:
+        obj = compile_nonmatching(src, binary, work)
     if name not in global_symbols(obj):
         if name not in global_symbols(obj, local=True):
             raise CantReplace("%s has no %s with NON_MATCHING=1" % (src, name))
@@ -202,9 +215,9 @@ def link_replacement(name, src, binary, work, load):
     run([OBJCOPY, "--weaken-symbols=" + weak, obj, relinkable])
 
     original_elf = binaries()[binary][1]
-    original = global_symbols(os.path.join(ROOT, original_elf))
+    original = dict(original_symbols(original_elf))
     if name not in original:
-        original[name] = global_symbols(os.path.join(ROOT, original_elf), local=True).get(name)
+        original[name] = original_symbols(original_elf, local=True).get(name)
         if original[name] is None:
             raise CantReplace("%s is not in the %s ELF" % (name, binary))
     syms_ld = os.path.join(work, "symbols.ld")
@@ -236,14 +249,29 @@ def build_replacement(name, src, binary, work):
     return listing
 
 
+def compile_once(src, binary, work):
+    """The binary src is built into, and its object with NON_MATCHING=1."""
+    of = binary_of(src, binary)
+    return of, compile_nonmatching(src, of, work)
+
+
 def build_together(todo, binary, work):
     """One listing that swaps every function in todo at once. Returns (listing, patched
     addresses, {name: why it was left out})."""
     load, lines, patched, left_out = TOGETHER_ADDR, [], [], {}
+    # A file with many functions is compiled once, and the files side by side. The links go one after
+    # another, because each function's address depends on the size of those before it.
+    sources = sorted({src for _, src in todo})
+    with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
+        objects = {src: pool.submit(compile_once, src, binary, os.path.join(work, "objects")) for src in sources}
+        for done, future in enumerate(concurrent.futures.as_completed(objects.values()), 1):
+            if done % 25 == 0 or done == len(sources):
+                print("compiled %d of %d files" % (done, len(sources)), flush=True)
     for name, src in todo:
         try:
-            blob, func, end = link_replacement(name, src, binary_of(src, binary),
-                                               os.path.join(work, name), load)
+            of, compiled = objects[src].result()
+            # Two overlays can have a function of the same name.
+            blob, func, end = link_replacement(name, src, of, os.path.join(work, of, name), load, compiled)
         except (CantReplace, subprocess.CalledProcessError, SystemExit) as e:
             left_out[name] = str(e).strip().splitlines()[-1] if str(e).strip() else "doesn't build"
             continue

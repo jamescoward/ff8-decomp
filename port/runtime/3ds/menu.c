@@ -14,7 +14,7 @@
 #include "ctr.h"
 
 #define MAX_TESTS 40
-#define SHOWN 15 /* lines of the list, with the others below them on the screen */
+#define SHOWN 13 /* lines of the list, with the others below them on the screen */
 #define NAME 40
 static char tests[MAX_TESTS][NAME]; /* without .txt */
 static int ntests;
@@ -59,6 +59,8 @@ static int next_log(void) {
     return next;
 }
 
+static const char *since;
+
 static void draw(int chosen) {
     const int last = ntests + 1 < SHOWN ? 0 : ntests + 2 - SHOWN;
     int i, first = chosen - SHOWN / 2;
@@ -71,6 +73,9 @@ static void draw(int chosen) {
     printf("Y: %s\n", port_touch_on ? "the menu is on the lower screen, with\ntouch" : "the menu is on the upper screen,\nwithout touch");
     printf("L: %s\n", port_cards_confirm ? "a card put on a square waits for a\nsecond tap or Place" : "a card is played at once where it\nis put");
     printf("\n%s\n", ctr_is_new3ds() ? "New 3DS family: core 2 is there" : "An old 3DS: this is too slow for it");
+    if (since[0]) {
+        printf("\x1b[36m%s\x1b[0m\n", since);
+    }
     if (!exists("psxrel.bin")) {
         printf("\x1b[31mpsxrel.bin is missing\x1b[0m\n");
     }
@@ -92,15 +97,18 @@ int ctr_menu(CtrStart *start) {
     consoleSetWindow(&whole, 0, 0, 40, 30);
     find_tests(dir);
     closedir(dir);
+    since = ctr_power_since();
     draw(chosen);
     while (1) {
         u32 down;
         if (!aptMainLoop()) {
+            ctr_power_left();
             exit(0);
         }
         hidScanInput();
         down = hidKeysDown();
         if (down & KEY_START) {
+            ctr_power_left();
             exit(0);
         }
         if (down & KEY_A) {
