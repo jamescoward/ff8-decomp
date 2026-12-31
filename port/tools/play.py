@@ -234,7 +234,8 @@ MEMBER_ABILITIES = range(39, 78)  # Str+20% and the like, which take one of a me
 STAT_BONUSES, STRONG, STRONG_HP = 0x0A, (100, 120, 100, 120, 20), 4000  # there, Str, Vit, Mag, Spr and Spd, for "strong"
 EQUIP = (21, 22, 23)  # GF, Draw and Item, as commands of a character. 20 is Magic
 POTION, HI_POTION, MEGA_POTION, PHOENIX_DOWN, G_RETURNER = 1, 3, 6, 7, 39
-SOFT, STATUS = 12, 0x96  # an item, and in a character's data
+STATUS, SILENCED = 0x96, 0x10  # in a character's data (include/status.h)
+AILMENTS = {11: 0x02, 12: 0x04, 13: 0x08, 14: 0x10, 15: 0x40, 16: 0x5E}  # Antidote, Soft, Eye Drops, Echo Screen, Holy Water and Remedy
 TENT, CURAGA = 33, 23  # an item and a spell
 SHOP_PAGE = 8  # rows of the shop's list
 MENU_ARGS, ALLOW_SAVE = 0xE31, 1  # g_gameState.fieldVars.menuArgs, and its bit for standing at a save point
@@ -1047,8 +1048,8 @@ class Game:
     def health(self, character):
         return self.read(self.at["g_gameState"] + CHARACTERS + character * CHARACTER_SIZE, "H")[0]
 
-    def petrified(self, character):
-        return self.read(self.at["g_gameState"] + CHARACTERS + character * CHARACTER_SIZE + STATUS, "H")[0] & 4
+    def ails(self, character, what):
+        return self.read(self.at["g_gameState"] + CHARACTERS + character * CHARACTER_SIZE + STATUS, "H")[0] & what
 
     def party_hurt(self):
         """Whether somebody of the party has less than half their HP."""
@@ -1129,8 +1130,8 @@ class Game:
             self.hold(0, 30)
             self.item_hand(row, back=True)
         healer = self.healer(party)
-        for item, wanted in ((PHOENIX_DOWN, lambda c: not self.health(c)), (SOFT, self.petrified), (POTION, self.health), (HI_POTION, self.health)):
-            if healer is not None and item not in (PHOENIX_DOWN, SOFT):
+        for item, wanted in ((PHOENIX_DOWN, lambda c: not self.health(c)), *((i, lambda c, what=what: self.ails(c, what)) for i, what in AILMENTS.items()), (POTION, self.health), (HI_POTION, self.health)):
+            if healer is not None and item in (POTION, HI_POTION):
                 break
             for character in filter(wanted, party):
                 row = self.item_row(item)
@@ -1146,7 +1147,7 @@ class Game:
                     before = self.health(character)
                     tap(self, BUTTONS["cross"], 1)
                     self.hold(0, 40)
-                    if item in (PHOENIX_DOWN, SOFT):
+                    if item == PHOENIX_DOWN or item in AILMENTS:
                         break
                 tap(self, BUTTONS["triangle"], 1)
                 self.hold(0, 30)
@@ -1176,11 +1177,11 @@ class Game:
 
     def healer(self, party):
         """Who of the party has the most Curaga, or None."""
-        return max((c for c in party if dict(self.magic_of(c)).get(CURAGA)), key=lambda c: dict(self.magic_of(c))[CURAGA], default=None)
+        return max((c for c in party if dict(self.magic_of(c)).get(CURAGA) and not self.ails(c, SILENCED | 0x04)), key=lambda c: dict(self.magic_of(c))[CURAGA], default=None)
 
     def cast_curaga(self, party, present):
         """From the menu, on each of the party until their HP doesn't rise any more. On full HP it takes no magic."""
-        alive = [c for c in party if self.health(c)]
+        alive = [c for c in party if self.health(c) and not self.ails(c, 0x44)]  # it hurts a zombie
         healer = self.healer(alive)
         if healer is None:
             return
