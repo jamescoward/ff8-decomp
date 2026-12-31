@@ -102,18 +102,8 @@ static int disc_there(void) {
     return found;
 }
 
-/* Whether psxrel.bin is for this very program: its third word is the link id (port/tools/gen_relocs.py). */
-static int tables_fit(void) {
-    uint32_t head[3] = {0};
-    FILE *f = fopen("psxrel.bin", "rb");
-    size_t n = f ? fread(head, sizeof head[0], 3, f) : 0;
-    if (f) {
-        fclose(f);
-    }
-    return n == 3 && head[2] == psx_linkinfo_id;
-}
-
 void ctr_check_files(int disc_named) {
+    PsxRelocsState tables;
     if (exists("tests")) {
         return;
     }
@@ -123,12 +113,19 @@ void ctr_check_files(int disc_named) {
                              "images to this folder on the SD card:\n\n   \x1b[36m/3ds/ff8\x1b[0m\n\n"
                              "The install guide of ff8-3ds shows how,\nstep by step.\n\n\x1b[33mA: close\x1b[0m\n");
     }
-    if (!exists("psxrel.bin")) {
+    tables = psx_relocs_state("psxrel.bin");
+    if (tables == PSX_RELOCS_MISSING) {
         last_page("no psxrel.bin", "\x1b[33mOne file is missing: psxrel.bin\x1b[0m\n\n"
                                    "The install page of ff8-3ds makes it\nfrom your disc 1. Copy it to this folder\n"
                                    "on the SD card:\n\n   \x1b[36m/3ds/ff8\x1b[0m\n\n\x1b[33mA: close\x1b[0m\n");
     }
-    if (!tables_fit()) {
+    if (tables == PSX_RELOCS_CUT) {
+        last_page("cut psxrel.bin", "\x1b[33mpsxrel.bin isn't whole\x1b[0m\n\n"
+                                    "The copy on the SD card has another\nlength than it should have. It may have\nstopped halfway.\n\n"
+                                    "Copy the file again to this folder, over\nthe old one:\n\n   \x1b[36m/3ds/ff8\x1b[0m\n\n"
+                                    "Your saves are safe.\n\n\x1b[33mA: close\x1b[0m\n");
+    }
+    if (tables == PSX_RELOCS_OTHER) {
         last_page("another psxrel.bin", "\x1b[33mpsxrel.bin is for another version\x1b[0m\n\n"
                                         "Each version of ff8-3ds needs its own.\nGet the install page of the version "
                                         "you\nhave now, choose your disc 1 there, and\ncopy the new psxrel.bin over the one "
