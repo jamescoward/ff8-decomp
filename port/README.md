@@ -159,6 +159,7 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   the console's speed on four cores. The program connects to the tool because its data folder has a
   `remote.txt` with the tool's address. That would work on a console too, but nobody has tried it.
   `--emulator` plays the PS1 game itself, in PCSX-Redux (`bash tools/emu/setup.sh`), faster than the port on the host.
+  It takes the disc that the route starts on, any of the four, but `boss`, `strong` and `battles plan` work in the port only.
   The same routes work there, and a save goes from one to the other: `--card` takes the `bu00` of either. With
   `--states FILE` the tool writes down what the game would save after each line, and
   `python3 port/tools/play_compare.py PORT_FILE PS1_FILE` prints where the port and the PS1 went apart for good. The `frame`

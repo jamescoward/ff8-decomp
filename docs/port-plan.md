@@ -1036,8 +1036,8 @@ the ones the story needs in the summary.
    The story has been played to the last picture of the ending without a crash. For that the party was made strong (`strong`), the
    fights on the way were switched off from Esthar on, and in the last fight the party's HP was filled up from outside. With `strong` alone,
    all of disc 3 plays, and Adel, the sorceresses and Ultimecia's first body fall, but then the party runs out of potions. A party that
-   came from the new game, with nothing added, has finished every route up to `lunargate.route`. It has levels 13 to 15 and three
-   Guardian Forces.
+   came from the new game, with nothing added, has finished every route up to `lunarbase.route`, and then loses to the Propagators in the Ragnarok. It has
+   levels 13 to 15 and three Guardian Forces.
 
    **Next**: levels for that party, from fights with `battles plan` on the way, and more of the castle's guardians, who
    each release a seal. The one in the cellar answers every blow with lightning, so somebody has to absorb that.
