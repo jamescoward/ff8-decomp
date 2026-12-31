@@ -129,7 +129,7 @@ The lines:
     buy ROW N [ROW N]   in a shop, with the hand on Buy, take N of what is in that row, counted from 0, and leave. Fails when
                         the party doesn't have that much more afterwards
     buy most ROW N PRICE [ROW N PRICE]
-                        the same, but fewer when the party would keep less than KEPT_GIL
+                        the same, but fewer when the party would keep less than KEPT_GIL, as long as it needs a car
     sell ITEM N [ITEM N]  in a shop, with the hand on Buy, sell N of that item, by number, or all when there are
                         fewer, and put the hand back for "buy", which has to come after it
     back                go back with Triangle until the menu is closed
@@ -230,7 +230,7 @@ GF_LEVELS, GF_LEVELS_SIZE = 0x618 + 8, 12  # in g_battleChars
 KERNEL_GFS, KERNEL_GF_SIZE, KERNEL_GF_ABILITIES = 0xF78, 132, 0x1C  # in g_kernel: what each can learn, 21 times a level, what comes first, and which
 FIELD_SHIFTS = {b"cdrom:\\SLUS_009.08": 4200, b"cdrom:\\SLUS_009.09": 6896, b"cdrom:\\SLUS_009.10": -2688}  # discs 2 to 4, see shift_field
 GIL = 0xB0C  # in g_gameState
-KEPT_GIL = 4000  # by "buy most": the hired car in Esthar costs 3500
+KEPT_GIL, CAR_GONE = 4000, 3000  # by "buy most": the hired car in Esthar costs 3500, and from that point of the story on nobody needs it
 COUNTDOWN = 0xCD4  # in g_gameState, in seconds
 SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
 LOCK_DIGIT, LOCK_PRESSED, LOCK_CODES, LOCK_DOWN = 1033, 1036, 1038, 1041  # those of the locks in fields 902 and 903
@@ -1493,7 +1493,7 @@ class Game:
             press("cross", wait=60)
 
         if most:
-            left, wanted, orders = self.read(self.at["g_gameState"] + GIL, "I")[0] - KEPT_GIL, orders, []
+            left, wanted, orders = self.read(self.at["g_gameState"] + GIL, "I")[0] - (KEPT_GIL if self.story() < CAR_GONE else 0), orders, []
             for row, count, price in zip(wanted[::3], wanted[1::3], wanted[2::3]):
                 count = max(0, min(count, left // price))
                 left -= count * price
