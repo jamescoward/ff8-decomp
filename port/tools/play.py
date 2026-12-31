@@ -1171,6 +1171,7 @@ class Game:
                 break
             tap(self, BUTTONS["triangle"], 1)
             self.hold(0, 60)
+        self.win()  # a battle can begin as soon as the menu is closed
         self.await_("the mode", self.mode, mode, 300)
         self.hold(0, 20)
         if healer is not None:
