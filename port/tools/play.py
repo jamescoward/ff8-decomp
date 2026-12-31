@@ -97,6 +97,8 @@ The lines:
     travel X Y [WITH]   on the world map, go there on foot, or WITH car or garden, by a way that the map's triangles allow. It
                         needs the disc's files as "make extract" unpacks them
     roam N              on the world map, walk about for up to N vblanks, until a battle starts
+    train N [M]         on the world map, find and win N battles with the plan, drawing M times in each (0), and heal between them
+                        when somebody has less than half their HP
     wander N SEED       play at random for N vblanks: walk about, talk, open the menu, challenge to cards, fight
     fight N [BUTTON]    in a battle, tap Cross up to N times, until it is over and its result screens too. With a
                         button, tap that before every third Cross: "down" picks a character's second command
@@ -113,11 +115,20 @@ The lines:
     equip ROW GF...     in the main menu, with the hand on Junction, give the member in that row, counted from 0, those of these
                         Guardian Forces, by number and in order, that nobody has, the magic for attack, and the commands
                         GF, Draw and Item. Fails when it doesn't come to that
+    outfit              in the field or on the world map, make the party ready to fight: whoever has no Guardian Force gets one that nobody
+                        has, everybody gets the magic for attack, the commands GF, Draw and Item, and the best abilities that theirs
+                        know, and each Guardian Force learns the first it lacks of LEARN. Use it after a change of party, because the
+                        story then takes them away
+    refine ABILITY ITEM N WHO
+                        in the field or on the world map, make magic of N of that item, by number, for that character, with an ability by
+                        its name in include/ability.h: "refine i_mag_rf 111 20 0" is 20 Wizard Stones into 100 Blizzaga for Squall. Does
+                        nothing when nobody can or there aren't so many
     strong              make everyone's own HP, strength, magic and defence high, without touching the story, the junctions or the
                         items, so that a route can look at the scenes behind the fights. Not on the emulator, and
                         no route that is kept has it
-    buy ROW N [ROW N]   in a shop, with the hand on Buy, take N of what is in that row, counted from 0, and leave. Fails when
-                        the party doesn't have that much more afterwards
+    buy [most] ROW N [ROW N]
+                        in a shop, with the hand on Buy, take N of what is in that row, counted from 0, and leave. Fails when
+                        the party doesn't have that much more afterwards, or with "most" takes what the money is enough for
     sell ITEM N [ITEM N]  in a shop, with the hand on Buy, sell N of that item, by number, or all when there are
                         fewer, and put the hand back for "buy", which has to come after it
     back                go back with Triangle until the menu is closed
@@ -199,12 +210,20 @@ GAME_STATE_SIZE = 0x13A0  # of g_gameState
 BATTLE_CHAR_SIZE = 0x1D0  # g_battleChars (include/battle.h)
 ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
 CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
-MAGIC, COMMANDS, JUNCTIONED_GFS = 0x10, 0x50, 0x58  # in a character
+MAGIC, COMMANDS, ABILITIES, JUNCTIONED_GFS = 0x10, 0x50, 0x54, 0x58  # in a character
+STR_J = 2
+LEARN = "hp_j str_j f_mag_rf t_mag_rf str_20 str_40 str_60 hp_20 hp_40 hp_80 vit_j str_bonus hp_bonus spd_j mag_j vit_20 vit_40 spr_j mag_20 mag_40".split()
+ABILITIES_WANTED = "str_60 str_40 str_20 hp_80 hp_40 hp_20 vit_60 vit_40 vit_20 mag_40 mag_20".split()
+MENU_ABILITIES = range(92, 116)  # in the main menu's Ability line
+MEMBER_ABILITIES = range(39, 78)  # Str+20% and the like, which take one of a member's slots, of all in include/ability.h
 STAT_BONUSES, STRONG, STRONG_HP = 0x0A, (100, 120, 100, 120, 20), 4000  # there, Str, Vit, Mag, Spr and Spd, for "strong"
 EQUIP = (21, 22, 23)  # GF, Draw and Item, as commands of a character
 POTION, HI_POTION, MEGA_POTION, PHOENIX_DOWN, G_RETURNER = 1, 3, 6, 7, 39
 ITEM_PAGE = 11  # rows of the menu's list of items
-GFS, GF_SIZE, GF_EXISTS, GF_HP = 0x50, 0x44, 0x11, 0x12  # in g_gameState
+GFS, GF_SIZE, GF_EXISTS, GF_HP, GF_KNOWN, GF_LEARNING = 0x50, 0x44, 0x11, 0x12, 0x14, 0x40  # in g_gameState
+BATTLE_CHAR_SIZE, BATTLE_CHAR_HP = 0x1D0, 0x172  # in g_battleChars
+GF_LEVELS, GF_LEVELS_SIZE = 0x618 + 8, 12  # in g_battleChars
+KERNEL_GFS, KERNEL_GF_SIZE, KERNEL_GF_ABILITIES = 0xF78, 132, 0x1C  # in g_kernel: what each can learn, 21 times a level, what comes first, and which
 FIELD_SHIFTS = {b"cdrom:\\SLUS_009.08": 4200, b"cdrom:\\SLUS_009.09": 6896, b"cdrom:\\SLUS_009.10": -2688}  # discs 2 to 4, see shift_field
 COUNTDOWN = 0xCD4  # in g_gameState, in seconds
 SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
@@ -230,6 +249,11 @@ def symbols():
         with open(os.path.join(ROOT, "config", "symbols.%s.txt" % name)) as f:
             out.update((n, int(a, 16)) for n, a in re.findall(r"^(\w+) = 0x([0-9A-Fa-f]+);", f.read(), re.M))
     return out
+
+
+def ability_numbers():
+    with open(os.path.join(ROOT, "include", "ability.h")) as f:
+        return {n.lower(): int(i) for n, i in re.findall(r"ABILITY_(\w+)\s*= (\d+)", f.read())}
 
 
 def buttons(text):
@@ -999,6 +1023,11 @@ class Game:
     def health(self, character):
         return self.read(self.at["g_gameState"] + CHARACTERS + character * CHARACTER_SIZE, "H")[0]
 
+    def party_hurt(self):
+        """Whether somebody of the party has less than half their HP."""
+        got = [self.read(self.at["g_battleChars"] + i * BATTLE_CHAR_SIZE + BATTLE_CHAR_HP, "2h") for i in range(3)]
+        return any(now * 2 < most for now, most in got if 0 < most < 10000)
+
     def item_row(self, item):
         """The row of an item in the menu's list, or None when there is none."""
         stock = self.read(self.at["g_gameState"] + ITEMS, "396B")
@@ -1116,6 +1145,146 @@ class Game:
         self.await_("the mode", self.mode, mode, 300)
         self.hold(0, 100)
 
+    def learnable(self, gf):
+        """What a Guardian Force knows, and the abilities in the menu's list to learn from, by number (func_800369CC)."""
+        at = self.at["g_gameState"] + GFS + gf * GF_SIZE
+        bits = self.read(at + GF_KNOWN, "16B")
+        known = {i for i in range(128) if bits[i // 8] >> i % 8 & 1}
+        level = self.read(self.at["g_battleChars"] + GF_LEVELS + gf * GF_LEVELS_SIZE, "B")[0]
+        slots = self.read(self.at["g_kernel"] + KERNEL_GFS + gf * KERNEL_GF_SIZE + KERNEL_GF_ABILITIES, "84B")
+        slots = [slots[i:i + 3] for i in range(0, 84, 4)]
+        rows = set(known)
+        for need, _, ability in slots:
+            if need <= level or 101 <= need < 122 and slots[need - 101][2] in known:
+                rows.add(ability)
+        return known, sorted(rows)
+
+    def open_menu(self):
+        tap(self, BUTTONS["circle"], 1)
+        self.await_("the mode", self.mode, MODES["menu"], 300)
+        self.hold(0, 150)
+
+    def outfit(self):
+        state = self.at["g_gameState"]
+        party = [(row, who) for row, who in enumerate(self.read(state + PARTY, "3B")) if who < 8]
+        holds = [self.read(state + CHARACTERS + i * CHARACTER_SIZE + JUNCTIONED_GFS, "H")[0] for i in range(8)]
+        have = [i for i in range(16) if self.read(state + GFS + i * GF_SIZE + GF_EXISTS, "B")[0] & 1]
+        knows = {gf: self.learnable(gf)[0] for gf in have}
+        # Those who make somebody's attack strong go first
+        free = sorted((gf for gf in have if not any(h >> gf & 1 for h in holds)), key=lambda gf: STR_J not in knows[gf])
+        gets = {row: [] for row, _ in party}
+        for gf in free:
+            row = min(party, key=lambda m: (bin(holds[m[1]]).count("1") + len(gets[m[0]]), m[0]))[0]
+            gets[row].append(gf)
+        for row, who in party:
+            if not holds[who] and not gets[row]:
+                continue
+            self.open_menu()
+            self.equip(row, gets[row])
+            self.back()
+            self.hold(0, 60)
+            self.abilities(row, ABILITIES_WANTED)
+        for gf in have:
+            self.learn(gf, LEARN)
+
+    def refine(self, name, item, count, who):
+        ability, state = ability_numbers()[name], self.at["g_gameState"]
+        have = [i for i in range(16) if self.read(state + GFS + i * GF_SIZE + GF_EXISTS, "B")[0] & 1]
+        rows = sorted(set().union(*(self.learnable(gf)[0] for gf in have)) & set(MENU_ABILITIES))
+        row = self.item_row(item)
+        if ability not in rows or row is None or self.read(state + ITEMS + row * 2 + 1, "B")[0] < count:
+            return
+        present = [c for c in range(8) if self.read(state + CHARACTERS + c * CHARACTER_SIZE + CHARACTER_EXISTS, "H")[0] & 1]
+        magic = lambda: sum(self.read(state + CHARACTERS + who * CHARACTER_SIZE + MAGIC, "64B")[1::2])
+        before = magic()
+
+        def press(button, times=1, wait=60):
+            tap(self, BUTTONS[button], times)
+            self.hold(0, wait)
+
+        self.open_menu()
+        press("down", 5)
+        press("cross", wait=100)
+        press("down", rows.index(ability))
+        press("cross", wait=100)
+        self.item_hand(row)
+        press("cross")
+        press("down", present.index(who))
+        press("cross")
+        press("right", count - 1)
+        press("cross", wait=100)
+        self.back()
+        self.hold(0, 60)
+        if magic() == before:
+            raise Stop("no magic came of it")
+
+    def abilities(self, row, names):
+        def press(button, times=1, wait=40):
+            for _ in range(times):
+                tap(self, BUTTONS[button], 1)
+                self.hold(0, wait)
+
+        numbers, state = ability_numbers(), self.at["g_gameState"]
+        who = self.read(state + PARTY, "3B")[row]
+        at = state + CHARACTERS + who * CHARACTER_SIZE
+        forces, = self.read(at + JUNCTIONED_GFS, "H")
+        known = set().union(*(self.learnable(gf)[0] for gf in range(16) if forces >> gf & 1))
+        rows = sorted(i for i in known if i in MEMBER_ABILITIES)
+        wanted = [numbers[name] for name in names if numbers[name] in rows][:2]
+        now = self.read(at + ABILITIES, "2B")
+        if tuple(wanted) == now[:len(wanted)]:
+            return
+        self.open_menu()
+        press("cross", wait=60)
+        press("down", row, 20)
+        press("cross", wait=100)
+        press("left")
+        press("cross", wait=60)
+        press("down", 3)
+        for slot, ability in enumerate(wanted):
+            if slot:
+                press("down")
+            if ability == now[slot]:
+                continue
+            press("cross")
+            to = rows.index(ability)
+            press("right", to // ITEM_PAGE)
+            press("down", to % ITEM_PAGE)
+            self.frame("ability-%d-%d" % (row, slot))
+            press("cross")
+        self.back()
+        self.hold(0, 60)
+        now = self.read(at + ABILITIES, "2B")
+        if tuple(wanted) != now[:len(wanted)]:
+            raise Stop("the abilities of member %d are %s, not %s" % (who, now, wanted))
+
+    def learn(self, gf, names):
+        numbers = ability_numbers()
+        known, rows = self.learnable(gf)
+        wanted = [numbers[name] for name in names if numbers[name] in rows and numbers[name] not in known]
+        at = self.at["g_gameState"] + GFS + gf * GF_SIZE + GF_LEARNING
+        before = self.read(at, "B")[0]
+        if not wanted or wanted[0] == before:
+            return
+        have = [i for i in range(16) if self.read(self.at["g_gameState"] + GFS + i * GF_SIZE + GF_EXISTS, "B")[0] & 1]
+        self.open_menu()
+        for button, times, wait in (("down", 4, 20), ("cross", 1, 100), ("right", have.index(gf), 40), ("cross", 1, 80), ("cross", 1, 60)):
+            tap(self, BUTTONS[button], times)
+            self.hold(0, wait)
+        now, to = (rows.index(before) if before in rows else 0), rows.index(wanted[0])  # the hand starts on what it is learning
+        tap(self, BUTTONS["right" if to // ITEM_PAGE > now // ITEM_PAGE else "left"], abs(to // ITEM_PAGE - now // ITEM_PAGE))
+        self.hold(0, 40)
+        off = to % ITEM_PAGE - now % ITEM_PAGE
+        tap(self, BUTTONS["down" if off > 0 else "up"], abs(off))
+        self.hold(0, 20)
+        self.frame("learn-%d" % gf)
+        tap(self, BUTTONS["cross"], 1)
+        self.hold(0, 60)
+        self.back()
+        self.hold(0, 60)
+        if self.read(at, "B")[0] != wanted[0]:
+            raise Stop("Guardian Force %d learns %d, not %d" % (gf, self.read(at, "B")[0], wanted[0]))
+
     def equip(self, row, gfs):
         def press(button, times=1, wait=60):
             for _ in range(times):
@@ -1224,7 +1393,7 @@ class Game:
                 self.write(at, struct.pack("<2H", STRONG_HP, STRONG_HP))  # now, and what was added to the most
                 self.write(at + STAT_BONUSES, bytes(STRONG))
 
-    def buy(self, orders):
+    def buy(self, orders, most=False):
         def press(button, times=1, wait=40):
             for _ in range(times):
                 tap(self, BUTTONS[button], 1)
@@ -1245,7 +1414,7 @@ class Game:
         self.back()  # and only now the game writes it down
         self.hold(0, 60)
         more, self.sold = sum(orders[1::2]) - self.sold, 0
-        if stock() != before + more:
+        if stock() != before + more and not most:
             raise Stop("%d things more, not %d" % (stock() - before, more))
 
     def sell(self, orders):
@@ -1260,7 +1429,7 @@ class Game:
         press("cross", wait=60)
         for item, count in zip(orders[::2], orders[1::2]):
             if item not in rows:
-                raise Stop("no item %d to sell" % item)
+                continue
             to = rows.index(item)  # eight on each page, and what is sold leaves its row empty
             count = min(count, items[to * 2 + 1])
             self.sold += count
@@ -2235,6 +2404,18 @@ def do(game, line):
         else:
             raise Stop("no battle in %d vblanks" % n[0])
         game.hold(0, 1)
+    elif name == "train":
+        x, y = game.world_place()
+        for _ in range(n[0]):
+            if math.dist((x, y), game.world_place()) > 600:
+                game.go(x, y, 3000)
+            if game.mode() == MODES["world"]:
+                do(game, "roam 20000")
+            do(game, "boss %d" % (n[1] if len(n) > 1 else 0))
+            game.await_("the mode", game.mode, MODES["world"], 1500)
+            game.hold(0, 100)
+            if game.party_hurt():
+                game.heal()
     elif name == "wander":
         wander(game, *n)
     elif name == "fight":
@@ -2250,12 +2431,16 @@ def do(game, line):
         fight(game, n[0], *(words[1:] or ["none"]), flee=True)
     elif name == "heal":
         game.heal()
+    elif name == "outfit":
+        game.outfit()
+    elif name == "refine":
+        game.refine(words[0], *map(int, words[1:]))
     elif name == "equip":
         game.equip(n[0], n[1:])
     elif name == "strong":
         game.strong()
     elif name == "buy":
-        game.buy(n)
+        game.buy(n, "most" in words)
     elif name == "sell":
         game.sell(n)
     elif name == "back":

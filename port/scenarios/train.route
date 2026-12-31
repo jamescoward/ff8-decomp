@@ -1,0 +1,82 @@
+# Shopping in Balamb and training on Edea's cape, for a party that came from the new game: it goes on from the save that orphanage.route ends
+# with, ends with one at the same place, and needs the discs 2 and 3. The monsters on the cape are weak, and a battle there gives everybody 7
+# AP and some 300 experience points.
+saved
+battles down flee
+# The story has taken the Guardian Forces and the commands of the two others.
+# Wizard Stones make the strongest magic there is so far, for Squall's Str and HP.
+refine i_mag_rf 111 20 0
+outfit
+board garden
+travel 18000 21500 garden
+travel 17500 24500 garden
+tap cross
+wait 200
+travel 12600 26800 foot
+field 106
+wait 100
+through 60
+exit 102
+wait 100
+through 60
+exit 127
+wait 100
+through 60
+to 5
+talk 30 script-menu
+wait 200
+# Potions, Hi-Potions, Phoenix Downs and Softs.
+buy 0 90 1 30 2 10 5 5
+exit 102
+wait 100
+through 60
+exit 106
+wait 100
+through 60
+hold up 150
+mode world
+wait 100
+heal
+board garden
+travel -26400 -67700 garden
+tap cross
+wait 200
+heal
+save saved-shopped
+saved
+battles plan
+train 6 4
+refine f_mag_rf 111 20 0
+outfit
+heal
+save trained-1
+saved
+train 6 4
+refine f_mag_rf 111 20 0
+outfit
+heal
+save trained-2
+saved
+train 9
+refine f_mag_rf 111 20 0
+outfit
+heal
+save trained-3
+saved
+train 9
+refine f_mag_rf 111 20 0
+outfit
+heal
+save trained-4
+saved
+train 9
+refine f_mag_rf 111 20 0
+outfit
+heal
+save trained-5
+saved
+train 9
+refine f_mag_rf 111 20 0
+outfit
+heal
+save trained-6

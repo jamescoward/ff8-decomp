@@ -14,18 +14,7 @@ crew 0 1 3
 wait 100
 through 900
 # The story has taken the Guardian Forces and the commands of the two who come along.
-tap circle
-mode menu
-wait 150
-equip 0 0
-back
-wait 60
-tap circle
-mode menu
-wait 150
-equip 2 1
-back
-wait 60
+outfit
 exit 512
 wait 100
 through 600
@@ -329,14 +318,16 @@ tap left
 wait 40
 tap cross
 wait 100
-# Cloud's is the next one. A longer press goes too far.
-hold down 2
+# Cloud's is the next one.
+tap down
 wait 60
 tap cross
 # Now and then the shop gives something away first.
 talk 60 script-menu
 wait 200
-buy 0 40 1 5
+# The pieces of stone are worth more as money.
+sell 109 100
+buy most 0 40 1 5
 wait 200
 # Triangle goes to Exit.
 tap triangle

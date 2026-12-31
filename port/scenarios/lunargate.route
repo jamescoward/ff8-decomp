@@ -57,5 +57,6 @@ through 900
 cross 0
 mode world 900
 wait 200
+outfit
 heal
 save saved-lunar-gate-zell
