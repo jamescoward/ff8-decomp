@@ -97,7 +97,8 @@ The lines:
     travel X Y [WITH]   on the world map, go there on foot, or WITH car or garden, by a way that the map's triangles allow. It
                         needs the disc's files as "make extract" unpacks them
     roam N              on the world map, walk about for up to N vblanks, until a battle starts
-    train N [M]         on the world map, find and win N battles with the plan, drawing M times in each (0), and heal between them
+    train N [M [HP]]    on the world map, find and win N battles with the plan, drawing M times in each (0), and heal between them.
+                        Escape from an enemy with more than HP
                         when somebody has less than half their HP
     wander N SEED       play at random for N vblanks: walk about, talk, open the menu, challenge to cards, fight
     fight N [BUTTON]    in a battle, tap Cross up to N times, until it is over and its result screens too. With a
@@ -129,7 +130,7 @@ The lines:
     buy ROW N [ROW N]   in a shop, with the hand on Buy, take N of what is in that row, counted from 0, and leave. Fails when
                         the party doesn't have that much more afterwards
     buy most ROW N PRICE [ROW N PRICE]
-                        the same, but fewer when the party would keep less than KEPT_GIL
+                        the same, but fewer when the party would keep less than KEPT_GIL, as long as it needs a car
     sell ITEM N [ITEM N]  in a shop, with the hand on Buy, sell N of that item, by number, or all when there are
                         fewer, and put the hand back for "buy", which has to come after it
     back                go back with Triangle until the menu is closed
@@ -230,7 +231,7 @@ GF_LEVELS, GF_LEVELS_SIZE = 0x618 + 8, 12  # in g_battleChars
 KERNEL_GFS, KERNEL_GF_SIZE, KERNEL_GF_ABILITIES = 0xF78, 132, 0x1C  # in g_kernel: what each can learn, 21 times a level, what comes first, and which
 FIELD_SHIFTS = {b"cdrom:\\SLUS_009.08": 4200, b"cdrom:\\SLUS_009.09": 6896, b"cdrom:\\SLUS_009.10": -2688}  # discs 2 to 4, see shift_field
 GIL = 0xB0C  # in g_gameState
-KEPT_GIL = 4000  # by "buy most": the hired car in Esthar costs 3500
+KEPT_GIL, CAR_GONE = 4000, 3000  # by "buy most": the hired car in Esthar costs 3500, and from that point of the story on nobody needs it
 COUNTDOWN = 0xCD4  # in g_gameState, in seconds
 SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
 LOCK_DIGIT, LOCK_PRESSED, LOCK_CODES, LOCK_DOWN = 1033, 1036, 1038, 1041  # those of the locks in fields 902 and 903
@@ -636,7 +637,7 @@ class Game:
     def keep_autosaves(self):
         """Copy the new ones, and note where in the route the player came through the door."""
         now = self.mode(), self.field()
-        if now != self.came:
+        if now != self.came and (now[0] in (MODES["field"], MODES["world"]) or not self.came):  # coming back from a battle isn't a door
             self.came, self.door = now, self.line_now
         for name in ("1.sav", "2.sav", "3.sav"):
             try:
@@ -1493,7 +1494,7 @@ class Game:
             press("cross", wait=60)
 
         if most:
-            left, wanted, orders = self.read(self.at["g_gameState"] + GIL, "I")[0] - KEPT_GIL, orders, []
+            left, wanted, orders = self.read(self.at["g_gameState"] + GIL, "I")[0] - (KEPT_GIL if self.story() < CAR_GONE else 0), orders, []
             for row, count, price in zip(wanted[::3], wanted[1::3], wanted[2::3]):
                 count = max(0, min(count, left // price))
                 left -= count * price
@@ -1834,9 +1835,14 @@ def check_member(game, words):
         raise Stop("the junction menu isn't about character %s, but %s" % (words[0], told[1:2]))
 
 
-def fight_by_plan(game, draws=0, spare=None):
+def fight_by_plan(game, draws=0, spare=None, most=None):
     import play_fight
-    if game.mode() == MODES["battle"] and not play_fight.Fighter(game, Stop, draws, spare).fight():
+    if game.mode() == MODES["battle"]:
+        fighter = play_fight.Fighter(game, Stop, draws, spare)
+        if most and max(fighter.enemies_at_first(), default=0) > most:
+            fight(game, 900, flee=True)
+            return
+    if game.mode() == MODES["battle"] and not fighter.fight():
         raise Lost("the party lost the battle")
     fight(game, 900)  # its results
 
@@ -2506,7 +2512,8 @@ def do(game, line):
                 game.go(x, y, 3000)
             if game.mode() == MODES["world"]:
                 do(game, "roam 20000")
-            do(game, "boss %d" % (n[1] if len(n) > 1 else 0))
+            fight_by_plan(game, *n[1:2], most=n[2] if len(n) > 2 else None)
+            do(game, "boss")  # what comes after it
             game.await_("the mode", game.mode, MODES["world"], 1500)
             game.hold(0, 100)
             if game.party_hurt():

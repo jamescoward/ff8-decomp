@@ -23,12 +23,12 @@ to 5
 talk 30 script-menu
 wait 200
 # The money for what is sold can be counted only after leaving the shop.
-sell 109 99 118 99 27 99
+sell 84 1 131 99 154 100 118 99 110 99 109 99 132 99 178 1 181 1 27 99
 back
 wait 60
 talk 30 script-menu
 wait 200
-buy most 9 5 1000 1 45 500 2 10 500
+buy most 1 40 500 2 10 500 9 5 1000
 exit 102
 wait 100
 through 60

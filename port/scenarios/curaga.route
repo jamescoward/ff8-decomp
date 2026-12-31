@@ -1,0 +1,20 @@
+# Curaga for a party that came from the new game: a hundred of them are 2200 HP, or 65 Vit. The Caterchipillars in the forest east of Balamb
+# have it once the party's level is above 30. It goes on from the save that retrain.route ends with, ends with one by that forest, and needs
+# disc 3 alone.
+saved
+battles down flee
+outfit
+heal
+board ragnarok
+fly 16400 25200
+tap cross
+wait 400
+travel 17300 27000 foot
+heal
+battles plan
+# The T-Rexaurs there have far more HP than the party can deal with.
+train 10 30 9000
+train 4 30 9000
+outfit
+heal
+save curaga
