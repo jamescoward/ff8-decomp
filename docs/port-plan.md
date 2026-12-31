@@ -1051,16 +1051,16 @@ the ones the story needs in the summary.
    seal released there should be the limit breaks', because her second form takes three quarters of everybody's HP at once, and that is
    when limit breaks come.
 
-   A party that came from the new game, with nothing added, needs three more routes: `train.route` after `orphanage.route`, and
-   `retrain.route` and `curaga.route` after `memorial.route`. The first two fight on Edea's cape. The third draws Curaga from the
-   Caterchipillars near Balamb, a hundred for each, which is 2200 HP or 65 Vit and did more than some 90 fights. That party has finished disc 3,
-   Raijin, Fujin and Seifer included (levels 53 and 38, 2400 to 4600 HP), after several lost battles.
+   A party that came from the new game, with nothing added, has beaten Adel on disc 4, and needs these routes on the way: `train.route`
+   after `orphanage.route`, and after `memorial.route`, in this order, `retrain.route`, `curaga.route`, `tornado.route`, `diablos.route` and
+   `shell.route`. The first two only fight. The others draw Curaga, Tornado, Shell and Protect, from monsters that the world map's table of
+   encounters (`wmset.obj`) says are there, and win Diablos out of the Magical Lamp. Magic did more than levels: Curaga heals 2700 HP a turn,
+   Shell halves what Adel does, and Aura, drawn from Seifer, gives Squall a limit break at any time.
 
-   **Next**: that party against Adel and in the castle. Better magic is there to be drawn: Fujin has Full-Life, and Seifer has Aura. Exchanging
-   junctions in the menu gives a member's magic away too. Then more of the castle's guardians, who each release a seal. The one in the cellar
-   answers every blow with lightning, so somebody has to absorb that.
+   **Next**: that party in the castle, where all of this is sealed at first. More of the guardians, who each release a seal. The one in the
+   cellar answers every blow with lightning, so somebody has to absorb that.
    The routes of disc 1 leave out what players take along: Siren (drawn from Elvoret), Carbuncle (from the Iguions), Diablos (the Magical
-   Lamp, which the party still carries), the Brothers, and magic to junction. The shop in Balamb's station sells Phoenix Downs, but
+   Lamp, which `diablos.route` uses on disc 3), the Brothers, and magic to junction. The shop in Balamb's station sells Phoenix Downs, but
    nobody has tried it yet while the soldiers hold the town.
 
    The train to Timber crashed the port: sounds given by their address were never stopped, so the next room was

@@ -1,0 +1,23 @@
+# Shell and Protect for a party that came from the new game, against Raijin, Fujin and Adel. On this beach in Centra every battle is with
+# Vysage, Lefty and Righty, and Righty (c0m040) has both spells. It goes on from the save that diablos.route ends with, ends with one on that
+# beach, and needs disc 3 alone.
+saved
+battles down flee
+commands gf draw item
+outfit
+heal
+board ragnarok
+fly -47500 -8300
+tap cross
+wait 400
+travel -45000 -6200 foot
+want 40 30 29
+battles plan
+train 8 30
+save shell-1
+saved
+train 4 30
+commands gf magic item
+outfit
+heal
+save shell
