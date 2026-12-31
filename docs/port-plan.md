@@ -767,7 +767,8 @@ the ones the story needs in the summary.
    the January demo followed on 29 December: Seifer's No Mercy (200, #598) and Zell's Duel (274, #601). So did the attacks of the missile
    base's tank (241 to 249) on 30 December. The other effects of that family, most of the summons
    among them, have their C since the same day too (R40).
-   Griever's death (79), Angel Wing (84) and the Tonberry's Chef's Knife (90) play to their end since 31 December 2026. Two faint
+   Griever's death (79), Angel Wing (84), The End (85), Wishstar (88) and the Tonberry's Chef's Knife (90) play to their end since 31
+   December 2026. Two faint
    differences are open, and a real PS1 or a second emulator would settle them. In 84 the sky has dark bands in PCSX-Redux that the host's
    software renderer lacks (some 29 to 38 frames after the effect starts), and in 90 the rim of the black pool is reddish there and greenish
    on the host (from 36 frames after it starts). Both draw a faint colour with subtraction. It isn't the game's C: `--replay` of the PS1's own
