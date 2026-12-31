@@ -62,6 +62,7 @@ static int next_log(void) {
 static const char *since;
 
 static void draw(int chosen) {
+    const PsxRelocsState tables = psx_relocs_state("psxrel.bin");
     const char *update = ctr_is_title() ? "How to update" : "Update from a phone";
     const int last = ntests + 1 < SHOWN ? 0 : ntests + 2 - SHOWN;
     int i, first = chosen - SHOWN / 2;
@@ -77,8 +78,8 @@ static void draw(int chosen) {
     if (since[0]) {
         printf("\x1b[36m%s\x1b[0m\n", since);
     }
-    if (!exists("psxrel.bin")) {
-        printf("\x1b[31mpsxrel.bin is missing\x1b[0m\n");
+    if (tables != PSX_RELOCS_FIT) {
+        printf("\x1b[31mpsxrel.bin %s\x1b[0m\n", tables == PSX_RELOCS_MISSING ? "is missing" : tables == PSX_RELOCS_CUT ? "isn't whole: copy it again" : "is for another version");
     }
     if (!exists("sdmc:/3ds/dspfirm.cdc")) {
         printf("\x1b[31mNo sound: sdmc:/3ds/dspfirm.cdc is\nmissing (port/README.md)\x1b[0m\n");

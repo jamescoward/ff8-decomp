@@ -179,6 +179,9 @@ void port_cd_vsync(void);
 
 /* Read psxrel.bin (port/tools/gen_relocs.py) and check it was made for this program. */
 void psx_relocs_load(const char *path);
+/* What such a file is, from its head and its length alone. */
+typedef enum { PSX_RELOCS_FIT, PSX_RELOCS_MISSING, PSX_RELOCS_CUT, PSX_RELOCS_OTHER } PsxRelocsState;
+PsxRelocsState psx_relocs_state(const char *path);
 /* The relocations of a section: 0 for main, an overlay's id for an overlay. NULL if it has none. */
 const uint32_t *psx_relocs(uint32_t section);
 /* Convert the pointer words of a section that lie in psx_ram's [off, off + len). */
