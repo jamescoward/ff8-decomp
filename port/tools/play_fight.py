@@ -264,7 +264,8 @@ class Fighter(by_touch.Battle):
         return enough[0][0]
 
     def plan(self, limit):
-        hp, items, who = self.hp(), self.items(), self.who()
+        hp, who = self.hp(), self.who()
+        items = self.items() if self.can(who, by_touch.ITEM) else set()
         there = [i for i in range(3) if hp[i]]
         down = [i for i in there if hp[i][0] <= 0]
         # A Guardian Force hurts all enemies, and takes the blows for who calls it. So it comes first, but not for the last one standing.
@@ -293,13 +294,16 @@ class Fighter(by_touch.Battle):
             self.wish = CURAGA, 3 + self.spare
             return "magic"
         if self.casts(who):
-            hit = sorted((hp[i][0] / hp[i][1], i) for i in there if hp[i][0] > 0 and i not in stone and self.game.vblank > self.healed[i] + 900)
+            # First whoever has Aura, and with it does most of the damage
+            hit = sorted((hp[i][0] / hp[i][1] - (0.2 if i in self.aura else 0), i) for i in there
+                         if hp[i][0] > 0 and i not in stone and self.game.vblank > self.healed[i] + 900)
             # Whoever has no Aura does more by healing than with an attack, where no Guardian Force may be called
-            if hit and hit[0][0] < (CAST_EARLY if self.spare is not None and not self.casts(who, AURA) else CAST):
+            if hit and hit[0][0] < (CAST_EARLY if self.spare is not None and not self.casts(who, AURA) else CAST if self.spare is not None or not self.casts(who, AURA) else 0):
                 self.wish = CURAGA, hit[0][1]
                 self.healed[hit[0][1]] = self.game.vblank
                 return "magic"
-        for spell, flag in SHIELDS:
+        # Whoever has Aura does most by using it, and leaves the shields to the others
+        for spell, flag in SHIELDS if self.spare is not None or not self.casts(who, AURA) else ():
             bare = [i for i in there if hp[i][0] > 0 and i not in stone and self.game.vblank > self.shielded.get((spell, i), -9999) + 1500
                     and not self.game.read(by_touch.ENTITIES + i * 0xD0 + 8, "I")[0] & flag]
             if bare and self.drawn >= self.draws and max(self.enemies(), default=0) > HARD and self.casts(who, spell):
@@ -334,7 +338,13 @@ class Fighter(by_touch.Battle):
                 return "draw"
             if len(alive) == 1:
                 return "wait"  # or there would be nobody left to draw from
-        return "gf" if self.calls(who) and self.spare is None and not (self.last and drawing) else "attack"
+        if self.calls(who) and self.spare is None and not (self.last and drawing):
+            return "gf"
+        spell = next((spell for spell in self.game.spells if self.casts(who, spell)), None)
+        if spell is not None:
+            self.wish = spell, None
+            return "magic"
+        return "attack"
 
     def fight(self):
         """Until the results. Whether the party has won."""

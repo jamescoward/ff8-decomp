@@ -1047,9 +1047,7 @@ the ones the story needs in the summary.
 
    The story has been played to the last picture of the ending without a crash. For that the party was made strong (`strong`), the
    fights on the way were switched off from Esthar on, and in the last fight the party's HP was filled up from outside. With `strong` alone,
-   everything up to Ultimecia's third form plays, and `castle.route` ends there: nobody has won the last fight without help yet. The first
-   seal released there should be the limit breaks', because her second form takes three quarters of everybody's HP at once, and that is
-   when limit breaks come.
+   everything up to Ultimecia's third form plays, and `castle.route` ends there: nobody has won the last fight without help yet.
 
    A party that came from the new game, with nothing added, has beaten Adel on disc 4, and needs these routes on the way: `train.route`
    after `orphanage.route`, and after `memorial.route`, in this order, `retrain.route`, `curaga.route`, `tornado.route`, `diablos.route` and
@@ -1057,8 +1055,14 @@ the ones the story needs in the summary.
    encounters (`wmset.obj`) says are there, and win Diablos out of the Magical Lamp. Magic did more than levels: Curaga heals 2700 HP a turn,
    Shell halves what Adel does, and Aura, drawn from Seifer, gives Squall a limit break at any time.
 
-   **Next**: that party in the castle, where all of this is sealed at first. More of the guardians, who each release a seal. The one in the
-   cellar answers every blow with lightning, so somebody has to absorb that.
+   In the castle, where all of this is sealed at first, `castle.route` wins back magic from the guardian on the stairs, and limit breaks from
+   Krysta. The chandelier on the way to her holds only while the other party stands on the lever in room 576. That party then gets through
+   Ultimecia's first form in about half of its attempts (19 of 34), and had her second down from some 90000 HP to 35678. She grows with the
+   party's levels, picks three of the six herself, and the second form can fell all of them with one blow.
+
+   **Next**: more seals, items and revival first. Catoblepas needs the key to the treasure vault, the Red Giant the one to the prison, and
+   Tri-Point in the cellar answers every blow with lightning, so somebody has to absorb that. Then levels and magic for Irvine and
+   Selphie, who come to the last fight with 700 HP.
    The routes of disc 1 leave out what players take along: Siren (drawn from Elvoret), Carbuncle (from the Iguions), Diablos (the Magical
    Lamp, which `diablos.route` uses on disc 3), the Brothers, and magic to junction. The shop in Balamb's station sells Phoenix Downs, but
    nobody has tried it yet while the soldiers hold the town.

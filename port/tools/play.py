@@ -121,6 +121,8 @@ The lines:
     equip ROW GF...     in the main menu, with the hand on Junction, give the member in that row, counted from 0, those of these
                         Guardian Forces, by number and in order, that nobody has, the magic for attack, and the commands
                         GF, Draw and Item. Fails when it doesn't come to that
+    defend WHO...       from here on, "outfit" and "equip" give these characters, by number, the magic for defence
+    cast SPELL...       from here on, "boss" casts the first of these spells that somebody has in place of an attack
     want MONSTER SPELL...
                         from here on, draw from that monster where it is, by the number of its c0mNNN.dat, and those spells first
     item ID             use that item from the menu, by number: one that needs nobody to use it on, such as the Magical Lamp (168)
@@ -476,6 +478,8 @@ class Game:
         self.arrived = lambda: False
         self.line_now, self.battles_line = ("", 0, ""), ""
         self.came, self.kept = None, {}
+        self.defenders = []  # characters who get the magic for defence
+        self.spells = []  # to cast instead of an attack
         self.wanted = []  # a monster to draw from, and spells
         self.equipment = {None: EQUIP}  # by character, and for the others
         self.height = None  # of the exit that the player is on the way to: stairs can pass above and below it
@@ -959,6 +963,7 @@ class Game:
         length = math.hypot(nx, ny) or 1
         if (u - x) * nx + (v - y) * ny > 0:
             nx, ny = -nx, -ny
+        self.stepped = False
         try:
             self.walk(x - nx / length * 90, y - ny / length * 90)
         except Stop:
@@ -967,6 +972,7 @@ class Game:
         for _ in range(45):
             if self.left(field):
                 break
+            self.stepped = True
             self.hold(self.way(nx, ny), 2)
         self.hold(0, 1)
 
@@ -1253,7 +1259,11 @@ class Game:
         return known, sorted(rows)
 
     def open_menu(self):
-        tap(self, BUTTONS["circle"], 1)
+        for _ in range(8):  # a room may not let it open yet
+            tap(self, BUTTONS["circle"], 1)
+            self.hold(0, 60)
+            if self.mode() == MODES["menu"]:
+                break
         self.await_("the mode", self.mode, MODES["menu"], 300)
         self.hold(0, 150)
 
@@ -1485,7 +1495,9 @@ class Game:
             press("triangle", 2)
         if any(magic):
             press("right", 2, 20)
-            press("cross", 2)  # Auto, for attack
+            press("cross")  # Auto, and there for attack, magic or defence
+            press("right", 2 if who in self.defenders else 0, 20)
+            press("cross")
             press("right", 1, 20)
             press("cross")
         elif not free:
@@ -2503,8 +2515,9 @@ def do(game, line):
         line = game.line(n[0])
         start, half = game.side(line), math.dist(line[:2], line[2:]) / 2
         middle = (line[0] + line[2]) / 2, (line[1] + line[3]) / 2
-        # A battle can stop the player far off to one side of the line, behind it but without having gone over it.
-        near = lambda: math.dist(game.place(), middle) < half + 400
+        # A battle can stop the player far off to one side of the line, behind it but without having gone over it. One that
+        # the line itself starts may put the player anywhere.
+        near = lambda: game.stepped or math.dist(game.place(), middle) < half + 400
         for _ in range(4):  # a door in the way may only open when somebody comes near
             game.over(line)
             fought = False
@@ -2514,10 +2527,10 @@ def do(game, line):
                     game.over(line)
             if game.left(field) or game.side(line) != start and (near() or not fought):
                 break
+            if game.held() and fought:
+                game.hold(0, 100)  # the room may only just be back
             if game.held():
-                game.hold(0, 100)  # the room may only just be back after a battle
-                if game.held():
-                    break
+                break
     elif name == "duel":
         for _ in range(12):
             for row in (2, 1):  # look around for another option, and press the button of the emergency exit
@@ -2627,6 +2640,10 @@ def do(game, line):
         fight(game, n[0], *(words[1:] or ["none"]), flee=True)
     elif name == "heal":
         game.heal()
+    elif name == "defend":
+        game.defenders = n
+    elif name == "cast":
+        game.spells = n
     elif name == "want":
         game.wanted = n
     elif name == "item":
