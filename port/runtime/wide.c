@@ -619,6 +619,7 @@ static const struct {
 } copies[] = {
     {66, 576, 256, 10000},  /* the last picture fades into the next one */
     {203, 576, 256, 60},    /* Cerberus: the last picture runs down like paint */
+    {206, 576, 256, 10000}, /* Eden: a ghost of the last picture, in the flight through the colours, at the galaxy's middle and before the end */
     {223, 384, 256, 10000}, /* the screen gets brighter by being added to itself, at the start and at the end */
     {256, 512, 256, 10000}, /* these two shake it, with a ghost of the last picture */
     {258, 576, 256, 10000},
