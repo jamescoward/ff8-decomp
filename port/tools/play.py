@@ -1313,29 +1313,30 @@ class Game:
         known = set().union(*(self.learnable(gf)[0] for gf in range(16) if forces >> gf & 1))
         rows = sorted(i for i in known if i in MEMBER_ABILITIES)
         wanted = [numbers[name] for name in names if numbers[name] in rows][:2]
-        now = self.read(at + ABILITIES, "2B")
-        if tuple(wanted) == now[:len(wanted)]:
-            return
-        self.open_menu()
-        press("cross", wait=60)
-        press("down", row, 20)
-        press("cross", wait=100)
-        press("left")
-        press("cross", wait=60)
-        press("down", 3)
-        for slot, ability in enumerate(wanted):
-            if slot:
-                press("down")
-            if ability == now[slot]:
-                continue
-            press("cross")
-            to = rows.index(ability)
-            press("right", to // ITEM_PAGE)
-            press("down", to % ITEM_PAGE)
-            self.frame("ability-%d-%d" % (row, slot))
-            press("cross")
-        self.back()
-        self.hold(0, 60)
+        for _ in range(3):  # now and then the menu misses a button
+            now = self.read(at + ABILITIES, "2B")
+            if tuple(wanted) == now[:len(wanted)]:
+                return
+            self.open_menu()
+            press("cross", wait=60)
+            press("down", row, 20)
+            press("cross", wait=100)
+            press("left")
+            press("cross", wait=60)
+            press("down", 3)
+            for slot, ability in enumerate(wanted):
+                if slot:
+                    press("down")
+                if ability == now[slot]:
+                    continue
+                press("cross")
+                to = rows.index(ability)
+                press("right", to // ITEM_PAGE)
+                press("down", to % ITEM_PAGE)
+                self.frame("ability-%d-%d" % (row, slot))
+                press("cross")
+            self.back()
+            self.hold(0, 60)
         now = self.read(at + ABILITIES, "2B")
         if tuple(wanted) != now[:len(wanted)]:
             raise Stop("the abilities of member %d are %s, not %s" % (who, now, wanted))
