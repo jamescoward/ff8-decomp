@@ -406,9 +406,16 @@ HOME Menu. `port/runtime/3ds/rest.c` stops everything the program has going mean
 clock, its sound driver, the sound's thread, the reads from the disc and the watchdog of `hwrun.py`. An autosave that is being written gets to its end first, and the log is on
 the card. The buttons and the stylus that are down when the player comes back count once they have been let go.
 
-- **The log** says `system: the console goes to sleep, battery 84%`, and at waking how long it was, what the battery has then, whether
-  something ran meanwhile, and whether the disc is still read. The processor's clock in that line shows whether the console really slept: it should have counted much
-  less than the time that passed. That is a guess until a console has shown it. With the lid shut for 10 seconds and no sleep, the log says so.
+- **What the system does for the program** stops as well (`power.c`): the infrared chip isn't asked for ZL, ZR and the C-stick every 10 ms, and the processor goes back to its
+  ordinary clock without its second cache. Both come back at waking. `sleep_keep=1` in a fixture leaves them on, to compare.
+- **The log** says `system: the console goes to sleep, battery 84.3%`, and at waking how long it was, what the battery lost in an hour, whether
+  something ran meanwhile, whether the wireless is on (the system's own number for it), and whether the disc is still read. With the lid shut for 10 seconds and no sleep, it says so.
+- **Whether the console really slept.** The processor's clock stands still while it does. A thread that looks at that clock and at the real one every 10 seconds tells how long the console was
+  awake, and when: `seconds awake+asleep: 12+1790 11+1789` is a console that wakes for a moment every half hour. It also counts what the system asked of the program.
+- **What the console loses by itself** is needed beside that. When the program ends, it writes the battery to `battery.txt`, and the start menu then says what was lost since. So: end ff8
+  with START in the start menu, shut the lid on the HOME Menu, and start ff8 again after an hour or a night. The battery comes from the console's power chip in tenths of a percent, so an hour is enough.
+- **A night on the owner's New 2DS XL** (30 December 2026), before any of this: 7 h 34 min, from 93% to 54%, 5.2% an hour, though nothing of the program's ran. In a sleep of six minutes the day
+  before, the processor's clock counted three.
 - **Two screens used to stay awake for good.** "Update from a phone" has the Wi-Fi on, with which a console can't sleep. It now switches it off when no phone has
   asked for anything for four minutes, or one minute after the logs were sent, never in the middle of a transfer, and A switches it on again with the same code. And the screen
   after a crash didn't answer the lid or HOME.
@@ -1262,6 +1269,8 @@ seconds or more each:
 | 12 A battle | Test 9 with 30 pictures a second. | 15 |
 | 13 Sleep (5 minutes) | Follow the lower screen: off the charger, wait for the music, shut the lid. Open it after five minutes. The screen says how it went. Then touch Close and walk on: is the picture whole on both screens, does the music go on, and does every button work, ZL and ZR too? | 30 |
 | 14 Sleep (a whole night) | The same in the evening, and open it in the morning. The screen shows what the battery lost in an hour. A console that sleeps should lose only 1 or 2% an hour, and one that stays awake loses far more. | 30 |
+| 20 Sleep (an hour) | Test 13 for an hour, with the battery in tenths. | 30 |
+| 21 Sleep (an hour as before) | The same, but the program leaves on what it left on before. Only if test 20 is better than the night was. | 30 |
 | The game | Let the logos and the staff credits play for a minute: do the fades look jerky? Then press A once for the title menu, then Up for NEW GAME and A, and play as far as it goes. | |
 
 The menus are the new part. Open the main one with X in test 7, and in the game: it should come up on the bottom

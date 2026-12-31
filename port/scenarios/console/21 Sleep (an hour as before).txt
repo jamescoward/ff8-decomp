@@ -1,0 +1,8 @@
+# Test 20, but the program lets go of no hardware, as it was until 31 December 2026. Only the two together say anything.
+kind=field
+field=136
+party1=1
+party2=5
+seed=1
+sleep=60
+sleep_keep=1

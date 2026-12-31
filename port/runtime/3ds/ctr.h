@@ -41,6 +41,27 @@ void ctr_rest_vsync(void);
 /* A thread did some work: counted while the console is away, when none should. */
 enum { CTR_RAN_SOUND, CTR_RAN_DRIVER, CTR_RAN_DISC, CTR_RAN_GUARD, CTR_RAN_KINDS };
 void ctr_rest_ran(int who);
+/* What sleep costs (power.c). The battery, -1 for what isn't known: 256ths of a percent, millivolts, and the system's 0 to 5. */
+typedef struct {
+    int parts, millivolts, fifths, charging;
+} CtrBattery;
+typedef struct {
+    int known;
+    u64 awake; /* ms, while the console should have slept */
+    u32 naps;  /* how often it slept, at least */
+} CtrSleep;
+CtrBattery ctr_battery(void);
+const char *ctr_battery_say(const CtrBattery *b, char *text, size_t size);
+/* In percent, and percent an hour. Returns 0 when that can't be said, as on the charger. */
+int ctr_battery_lost(const CtrBattery *before, const CtrBattery *after, u64 ms, double *lost, double *an_hour);
+void ctr_time_say(u64 ms, char *text, size_t size);
+/* When the program ends, and at the next start: what was lost since, or "". */
+void ctr_power_left(void);
+const char *ctr_power_since(void);
+void ctr_power_let_go(void);
+int ctr_power_take_back(void); /* 0 when something doesn't come back */
+void ctr_power_watch(void);
+void ctr_power_seen(CtrSleep *out);
 /* Wait until every worker has nothing to do or waits in ctr_rest_wait (async.c). Returns 0 when one doesn't in time. */
 int ctr_workers_rest(int ms);
 /* Write what there is of the log to the card, and return once it is there. */
