@@ -896,7 +896,7 @@ python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt p
 
 A battle draws 15 pictures a second, as on the PS1. The port draws one more between each two of them, so that the camera and all
 that is solid moves 30 times a second (`port/runtime/smooth.c`). The game itself keeps its pace, and doesn't know: its own pictures and its
-memory are the same with and without this. It is an extra with a switch, which Enhanced leaves off until the owner has seen it on the console.
+memory are the same with and without this. It is an extra with a switch, which Enhanced has on (the owner, on 31 December 2026).
 `smooth=1` or `0` in a fixture decides it for that fight.
 
 - **Nothing is shown later.** The battle shows a picture only when the next one has been drawn. So both neighbours are there in time, and the
@@ -1358,8 +1358,8 @@ adds, and Enhanced switches it on again. Is it clear that the page is there, and
 the same after the next start.
 
 **New: smoother battles.** Tests 10 and 11 are the same fight against the robot of Dollet, with 30 and with 15 pictures a second. It is the heaviest fight,
-so play it for a minute or two in each, with a Guardian Force and a few spells. Test 12 is the battle of test 9 with 30. In the game itself it is off: open Config, touch Extras, and
-switch on Smooth battles, the last line but one. Is the camera smoother, and the fighters? Does the fight ever get slower than with 15? Look at camera cuts, dust, shadows,
+so play it for a minute or two in each, with a Guardian Force and a few spells. Test 12 is the battle of test 9 with 30. In the game itself Enhanced has it on, but a settings
+file from before keeps it off: then open Config, touch Extras, and switch on Smooth battles. Is the camera smoother, and the fighters? Does the fight ever get slower than with 15? Look at camera cuts, dust, shadows,
 the hand at a target and fast weapons for anything that jumps, doubles or tears. Spells and numbers still change 15 times a second.
 
 **New: summons that stay even.** In test 10, call Quezacotl and Shiva again: is it still like slowing down in places? Are his bolts whole, where they fell to pieces before? Then call one with
