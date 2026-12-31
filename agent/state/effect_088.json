@@ -302,5 +302,71 @@
   ],
   "status": "matched",
   "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801AEE50": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801AFC88": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801B052C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801B2CEC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801B3690": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_ED4C/func_801B28D8": {
+  "attempts": 1,
+  "best_diff": null,
+  "model": "orchestrator",
+  "notes": [
+   "Guarded C, the same as in the effects that already have a copy of this function; equiv.py agrees."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-31",
+  "hint_rounds": []
  }
 }
