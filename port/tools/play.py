@@ -20,7 +20,7 @@ The lines:
     mash BUTTONS N      the same as fast as the game can see it
     touch X Y [X Y]     tap the menu on the lower screen there, in the game's own pixels, 384 by 216. With a second
                         place, the stylus goes there before it is lifted
-    touch back|l|r|rules|menu|log|remove|info
+    touch back|l|r|rules|close|remove|info
                         tap that button below it. The report on the SeeD exam is "report"
     hand [X Y]          fail unless the menu's hand points there, as func_801F0954 is told. Alone, print the place
     dragon              Laguna's fight with the dragon in his film (field 948): block when it strikes and hit it otherwise, and try
@@ -97,7 +97,8 @@ The lines:
     travel X Y [WITH]   on the world map, go there on foot, or WITH car or garden, by a way that the map's triangles allow. It
                         needs the disc's files as "make extract" unpacks them
     roam N              on the world map, walk about for up to N vblanks, until a battle starts
-    train N [M]         on the world map, find and win N battles with the plan, drawing M times in each (0), and heal between them
+    train N [M [HP]]    on the world map, find and win N battles with the plan, drawing M times in each (0), and heal between them.
+                        Escape from an enemy with more than HP
                         when somebody has less than half their HP
     wander N SEED       play at random for N vblanks: walk about, talk, open the menu, challenge to cards, fight
     fight N [BUTTON]    in a battle, tap Cross up to N times, until it is over and its result screens too. With a
@@ -129,7 +130,7 @@ The lines:
     buy ROW N [ROW N]   in a shop, with the hand on Buy, take N of what is in that row, counted from 0, and leave. Fails when
                         the party doesn't have that much more afterwards
     buy most ROW N PRICE [ROW N PRICE]
-                        the same, but fewer when the party would keep less than KEPT_GIL
+                        the same, but fewer when the party would keep less than KEPT_GIL, as long as it needs a car
     sell ITEM N [ITEM N]  in a shop, with the hand on Buy, sell N of that item, by number, or all when there are
                         fewer, and put the hand back for "buy", which has to come after it
     back                go back with Triangle until the menu is closed
@@ -212,7 +213,7 @@ BATTLE_CHAR_SIZE = 0x1D0  # g_battleChars (include/battle.h)
 ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
 CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
 MAGIC, COMMANDS, ABILITIES, JUNCTIONED_GFS = 0x10, 0x50, 0x54, 0x58  # in a character
-STR_J = 2
+HP_J, STR_J = 1, 2
 LEARN = "hp_j str_j f_mag_rf t_mag_rf str_20 str_40 str_60 hp_20 hp_40 hp_80 vit_j str_bonus hp_bonus spd_j mag_j vit_20 vit_40 spr_j mag_20 mag_40".split()
 ABILITIES_WANTED = "str_60 str_40 str_20 hp_80 hp_40 hp_20 vit_60 vit_40 vit_20 mag_40 mag_20".split()
 MENU_ABILITIES = range(92, 116)  # in the main menu's Ability line
@@ -230,7 +231,7 @@ GF_LEVELS, GF_LEVELS_SIZE = 0x618 + 8, 12  # in g_battleChars
 KERNEL_GFS, KERNEL_GF_SIZE, KERNEL_GF_ABILITIES = 0xF78, 132, 0x1C  # in g_kernel: what each can learn, 21 times a level, what comes first, and which
 FIELD_SHIFTS = {b"cdrom:\\SLUS_009.08": 4200, b"cdrom:\\SLUS_009.09": 6896, b"cdrom:\\SLUS_009.10": -2688}  # discs 2 to 4, see shift_field
 GIL = 0xB0C  # in g_gameState
-KEPT_GIL = 4000  # by "buy most": the hired car in Esthar costs 3500
+KEPT_GIL, CAR_GONE = 4000, 3000  # by "buy most": the hired car in Esthar costs 3500, and from that point of the story on nobody needs it
 COUNTDOWN = 0xCD4  # in g_gameState, in seconds
 SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
 LOCK_DIGIT, LOCK_PRESSED, LOCK_CODES, LOCK_DOWN = 1033, 1036, 1038, 1041  # those of the locks in fields 902 and 903
@@ -621,9 +622,10 @@ class Game:
 
     def autosaved(self, route):
         """The lines done before the last autosave, which the hand is on after a lost battle. 0 without one."""
-        if not self.autosave:
+        listed = os.path.join(self.out, "autosaves", "list")
+        if not self.autosave or not os.path.exists(listed):
             return 0
-        with open(os.path.join(self.out, "autosaves", "list")) as f:
+        with open(listed) as f:
             _, room, at, battles = f.read().splitlines()[-1].split("\t")
         name, line = at.rsplit("@", 1)
         if int(room) != self.field() or name != route:
@@ -635,7 +637,7 @@ class Game:
     def keep_autosaves(self):
         """Copy the new ones, and note where in the route the player came through the door."""
         now = self.mode(), self.field()
-        if now != self.came:
+        if now != self.came and (now[0] in (MODES["field"], MODES["world"]) or not self.came):  # coming back from a battle isn't a door
             self.came, self.door = now, self.line_now
         for name in ("1.sav", "2.sav", "3.sav"):
             try:
@@ -1184,6 +1186,26 @@ class Game:
         """The Guardian Forces of each character, a bit for each."""
         return [self.read(self.at["g_gameState"] + CHARACTERS + i * CHARACTER_SIZE + JUNCTIONED_GFS, "H")[0] for i in range(8)]
 
+    def take_off(self, row, place):
+        """The Guardian Force in that place of the list, from the member in that row."""
+        self.open_menu()
+        for button, times, wait in (("cross", 1, 60), ("down", row, 40), ("cross", 1, 100), ("cross", 2, 60), ("down", place, 40),
+                                    ("cross", 1, 60)):
+            tap(self, BUTTONS[button], times)
+            self.hold(0, wait)
+        self.back()
+        self.hold(0, 60)
+
+    def share(self, party, have, knows):
+        """Take Guardian Forces from a member with several, for one who has none: those that do least for HP and Str."""
+        for _ in have:
+            holds = self.held_forces()
+            count = lambda who: bin(holds[who]).count("1")
+            row, who = max(party, key=lambda m: count(m[1]))
+            if count(who) < 2 or min(count(w) for _, w in party) + sum(not any(h >> gf & 1 for h in holds) for gf in have):
+                return
+            self.take_off(row, have.index(min((gf for gf in have if holds[who] >> gf & 1), key=lambda gf: len({HP_J, STR_J} & set(knows[gf])))))
+
     def fetch(self, party, have):
         """Take the Guardian Forces from those who aren't in the party, by exchanging junctions with somebody who has none."""
         characters = self.at["g_gameState"] + CHARACTERS
@@ -1195,13 +1217,7 @@ class Game:
             if holds[who] and len(party) > 1 and min(holds[i] for i in inside if i != who) == 0:
                 return
             for gf in [gf for gf in have if holds[who] >> gf & 1]:  # the magic goes too, and what is taken off stays here
-                self.open_menu()
-                for button, times, wait in (("cross", 1, 60), ("down", row, 40), ("cross", 1, 100), ("cross", 2, 60),
-                                            ("down", have.index(gf), 40), ("cross", 1, 60)):
-                    tap(self, BUTTONS[button], times)
-                    self.hold(0, wait)
-                self.back()
-                self.hold(0, 60)
+                self.take_off(row, have.index(gf))
             present = [c for c in range(8) if self.read(characters + c * CHARACTER_SIZE + CHARACTER_EXISTS, "H")[0] & 1]
             place = [c for c in present if c not in inside].index(other)
             for ways in ((), ("right", "cross")):  # where the party can be changed, the hand starts on that
@@ -1227,8 +1243,9 @@ class Game:
         party = [(row, who) for row, who in enumerate(self.read(state + PARTY, "3B")) if who < 8]
         have = [i for i in range(16) if self.read(state + GFS + i * GF_SIZE + GF_EXISTS, "B")[0] & 1]
         self.fetch(party, have)
-        holds = self.held_forces()
         knows = {gf: self.learnable(gf)[0] for gf in have}
+        self.share(party, have, knows)
+        holds = self.held_forces()
         # Those who make somebody's attack strong go first
         free = sorted((gf for gf in have if not any(h >> gf & 1 for h in holds)), key=lambda gf: STR_J not in knows[gf])
         gets = {row: [] for row, _ in party}
@@ -1298,29 +1315,30 @@ class Game:
         known = set().union(*(self.learnable(gf)[0] for gf in range(16) if forces >> gf & 1))
         rows = sorted(i for i in known if i in MEMBER_ABILITIES)
         wanted = [numbers[name] for name in names if numbers[name] in rows][:2]
-        now = self.read(at + ABILITIES, "2B")
-        if tuple(wanted) == now[:len(wanted)]:
-            return
-        self.open_menu()
-        press("cross", wait=60)
-        press("down", row, 20)
-        press("cross", wait=100)
-        press("left")
-        press("cross", wait=60)
-        press("down", 3)
-        for slot, ability in enumerate(wanted):
-            if slot:
-                press("down")
-            if ability == now[slot]:
-                continue
-            press("cross")
-            to = rows.index(ability)
-            press("right", to // ITEM_PAGE)
-            press("down", to % ITEM_PAGE)
-            self.frame("ability-%d-%d" % (row, slot))
-            press("cross")
-        self.back()
-        self.hold(0, 60)
+        for _ in range(3):  # now and then the menu misses a button
+            now = self.read(at + ABILITIES, "2B")
+            if tuple(wanted) == now[:len(wanted)]:
+                return
+            self.open_menu()
+            press("cross", wait=60)
+            press("down", row, 20)
+            press("cross", wait=100)
+            press("left")
+            press("cross", wait=60)
+            press("down", 3)
+            for slot, ability in enumerate(wanted):
+                if slot:
+                    press("down")
+                if ability == now[slot]:
+                    continue
+                press("cross")
+                to = rows.index(ability)
+                press("right", to // ITEM_PAGE)
+                press("down", to % ITEM_PAGE)
+                self.frame("ability-%d-%d" % (row, slot))
+                press("cross")
+            self.back()
+            self.hold(0, 60)
         now = self.read(at + ABILITIES, "2B")
         if tuple(wanted) != now[:len(wanted)]:
             raise Stop("the abilities of member %d are %s, not %s" % (who, now, wanted))
@@ -1476,7 +1494,7 @@ class Game:
             press("cross", wait=60)
 
         if most:
-            left, wanted, orders = self.read(self.at["g_gameState"] + GIL, "I")[0] - KEPT_GIL, orders, []
+            left, wanted, orders = self.read(self.at["g_gameState"] + GIL, "I")[0] - (KEPT_GIL if self.story() < CAR_GONE else 0), orders, []
             for row, count, price in zip(wanted[::3], wanted[1::3], wanted[2::3]):
                 count = max(0, min(count, left // price))
                 left -= count * price
@@ -1817,9 +1835,14 @@ def check_member(game, words):
         raise Stop("the junction menu isn't about character %s, but %s" % (words[0], told[1:2]))
 
 
-def fight_by_plan(game, draws=0, spare=None):
+def fight_by_plan(game, draws=0, spare=None, most=None):
     import play_fight
-    if game.mode() == MODES["battle"] and not play_fight.Fighter(game, Stop, draws, spare).fight():
+    if game.mode() == MODES["battle"]:
+        fighter = play_fight.Fighter(game, Stop, draws, spare)
+        if most and max(fighter.enemies_at_first(), default=0) > most:
+            fight(game, 900, flee=True)
+            return
+    if game.mode() == MODES["battle"] and not fighter.fight():
         raise Lost("the party lost the battle")
     fight(game, 900)  # its results
 
@@ -2489,7 +2512,8 @@ def do(game, line):
                 game.go(x, y, 3000)
             if game.mode() == MODES["world"]:
                 do(game, "roam 20000")
-            do(game, "boss %d" % (n[1] if len(n) > 1 else 0))
+            fight_by_plan(game, *n[1:2], most=n[2] if len(n) > 2 else None)
+            do(game, "boss")  # what comes after it
             game.await_("the mode", game.mode, MODES["world"], 1500)
             game.hold(0, 100)
             if game.party_hurt():
@@ -2523,6 +2547,7 @@ def do(game, line):
         game.sell(n)
     elif name == "back":
         game.back()
+        game.sold = 0
     elif name == "save":
         game.save(words[0] if words else None)
     elif name == "battles":
@@ -2548,7 +2573,7 @@ def do(game, line):
     elif name == "where":
         where(game)
     elif name == "touch":
-        game.touch(*({"back": [(50, 228)], "menu": [(50, 228)], "log": [(322, 228)], "l": [(156, 228)], "r": [(219, 228)],
+        game.touch(*({"back": [(50, 228)], "close": [(348, 228)], "l": [(156, 228)], "r": [(219, 228)],
                       "rules": [(187, 228)], "remove": [(187, 228)], "info": [(187, 228)],
                       "report": [(187, 228)], "sets": [(280, 228)], "extras": [(280, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
     elif name == "junction":

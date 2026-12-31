@@ -565,7 +565,7 @@ known to show, and what is left:
 - Not seen yet: the effects that have no C, Siren among them, and 188, 192 to 198 and 209, which stop with the attackers tried. Run `wide_check.py` on each effect that gets its C.
 - Where the camera is close to the ground, a few lines of it can be missing at the bottom for a moment, as in Gilgamesh's swords (327 to 330). The game leaves out
   a piece of the arena that comes too near, and the PS1's picture ended just above.
-- A few skies are ragged in the outermost corners (89, 116, 191), and the wall of flames of 307 and the static of Doomtrain's arrival (206) end where they always did.
+- The outermost edges are ragged for a moment in 65 (the ring of light that opens), 89 (dark strips), 124 (a ball of fire) and 191, and the wall of flames of 307 and the static of Doomtrain's arrival (206) end where they always did.
 
 Rooms are painted pictures, so only those wider than the screen could show more. The world map follows once battles are done ("Feature freeze", below).
 
@@ -767,7 +767,8 @@ the ones the story needs in the summary.
    the January demo followed on 29 December: Seifer's No Mercy (200, #598) and Zell's Duel (274, #601). So did the attacks of the missile
    base's tank (241 to 249) on 30 December. The other effects of that family, most of the summons
    among them, have their C since the same day too (R40).
-   Griever's death (79), Angel Wing (84) and the Tonberry's Chef's Knife (90) play to their end since 31 December 2026. Two faint
+   Griever's death (79), Angel Wing (84), The End (85), Wishstar (88) and the Tonberry's Chef's Knife (90) play to their end since 31
+   December 2026. Two faint
    differences are open, and a real PS1 or a second emulator would settle them. In 84 the sky has dark bands in PCSX-Redux that the host's
    software renderer lacks (some 29 to 38 frames after the effect starts), and in 90 the rim of the black pool is reddish there and greenish
    on the host (from 36 frames after it starts). Both draw a faint colour with subtraction. It isn't the game's C: `--replay` of the PS1's own
@@ -1043,12 +1044,18 @@ the ones the story needs in the summary.
 
    The story has been played to the last picture of the ending without a crash. For that the party was made strong (`strong`), the
    fights on the way were switched off from Esthar on, and in the last fight the party's HP was filled up from outside. With `strong` alone,
-   all of disc 3 plays, and Adel, the sorceresses and Ultimecia's first body fall, but then the party runs out of potions. A party that
-   came from the new game, with nothing added, has finished every route up to `lunargate.route`. It has levels 13 to 15 and three
-   Guardian Forces.
+   everything up to Ultimecia's third form plays, and `castle.route` ends there: nobody has won the last fight without help yet. The first
+   seal released there should be the limit breaks', because her second form takes three quarters of everybody's HP at once, and that is
+   when limit breaks come.
 
-   **Next**: levels for that party, from fights with `battles plan` on the way, and more of the castle's guardians, who
-   each release a seal. The one in the cellar answers every blow with lightning, so somebody has to absorb that.
+   A party that came from the new game, with nothing added, needs three more routes: `train.route` after `orphanage.route`, and
+   `retrain.route` and `curaga.route` after `memorial.route`. The first two fight on Edea's cape. The third draws Curaga from the
+   Caterchipillars near Balamb, a hundred for each, which is 2200 HP or 65 Vit and did more than some 90 fights. That party has finished disc 3,
+   Raijin, Fujin and Seifer included (levels 53 and 38, 2400 to 4600 HP), after several lost battles.
+
+   **Next**: that party against Adel and in the castle. Better magic is there to be drawn: Fujin has Full-Life, and Seifer has Aura. Exchanging
+   junctions in the menu gives a member's magic away too. Then more of the castle's guardians, who each release a seal. The one in the cellar
+   answers every blow with lightning, so somebody has to absorb that.
    The routes of disc 1 leave out what players take along: Siren (drawn from Elvoret), Carbuncle (from the Iguions), Diablos (the Magical
    Lamp, which the party still carries), the Brothers, and magic to junction. The shop in Balamb's station sells Phoenix Downs, but
    nobody has tried it yet while the soldiers hold the town.

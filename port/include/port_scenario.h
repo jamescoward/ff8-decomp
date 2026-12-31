@@ -41,6 +41,7 @@ typedef struct {
     int sides;                    /* the same for soft sides (port_sides_on) */
     int atb_wait;                 /* 1 when Config's ATB is on Wait */
     int sleep;                    /* the minutes a sleep test is for */
+    int sleep_keep;               /* 1: the program lets go of no hardware for it */
     int movie;                    /* the movie to play where the game plays the opening */
 } PortScenario;
 

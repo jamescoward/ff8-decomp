@@ -4,6 +4,7 @@
 #include "common.h"
 #include "effect.h"
 #include "effect/lib/pose.h"
+#include "effect/effect_088_588C.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object15.h"
 #include "psxsdk/libgte.h"
@@ -217,14 +218,40 @@ typedef struct {
     /** 0x84 */ u8 pad84[0x90 - 0x84];
 } func_801B37F4_task;
 
-typedef struct {
-    /** 0x00 */ u8 pad00[0x30];
-    /** 0x30 */ BattleEffectSlot unk30;
-    /** 0xCC */ u8 padCC[0x13A - 0xCC];
-    /** 0x13A */ s16 unk13A;
-} func_801B2264_arg0;
-
 // unk30 overlaps EffectEntity's fields from unk030 to unk0C4, which hold separate values in other scripts.
+// The 0x9C-byte tasks of func_801B36E4 start like the record that func_801A588C draws, and have a battle slot at 0x8C, where
+// EffectEntity has a halfword.
+typedef struct {
+    /** 0x00 */ func_801A588C_arg0 unk0;
+    /** 0x54 */ u8 pad54[0x8C - 0x54];
+    /** 0x8C */ BattleEffectSlot *unk8C;
+    /** 0x90 */ u8 pad90[0x9C - 0x90];
+} func_801B35E4_arg0;
+
+/**
+ * The 0x474-byte task that func_801AFC88 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
+ * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
+ * attachment and other fields.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad00[0x1C];
+    /** 0x1C */ SVECTOR unk1C;
+    /** 0x24 */ u8 pad24[0x29 - 0x24];
+    /** 0x29 */ u8 pc;
+    /** 0x2A */ u8 pad2A[0x50 - 0x2A];
+    /** 0x50 */ VECTOR unk50;
+    /** 0x60 */ u8 pad60[0x74 - 0x60];
+    /** 0x74 */ EffectPoseModel *unk74;
+    /** 0x78 */ s32 unk78;
+    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
+    /** 0x80 */ s16 unk80;
+    /** 0x82 */ s16 unk82;
+    /** 0x84 */ u8 pad84[0x94 - 0x84];
+    /** 0x94 */ s32 unk94[241];
+    /** 0x458 */ BattleEffectSlot *unk458;
+    /** 0x45C */ u8 pad45C[0x474 - 0x45C];
+} func_801AFF5C_arg0;
+
 typedef union {
     EffectEntity entity;
     struct {
@@ -236,7 +263,9 @@ typedef union {
         /** 0x114 */ VECTOR unk114;
         /** 0x124 */ u8 pad124[0x134 - 0x124];
         /** 0x134 */ s16 unk134;
-        /** 0x136 */ u8 pad136[0x13E - 0x136];
+        /** 0x136 */ u8 pad136[0x13A - 0x136];
+        /** 0x13A */ s16 unk13A;
+        /** 0x13C */ u8 pad13C[0x13E - 0x13C];
         /** 0x13E */ s16 unk13E;
         /** 0x140 */ u8 pad140[0x160 - 0x140];
     } parts;
@@ -250,11 +279,13 @@ s32 func_801B04D8(void);
 
 s32 func_801B0090(EffectEntity *entity);
 
+s32 func_801B021C(EffectEntity *entity);
+
 void func_801B02CC(s32 arg0);
 
 s32 func_801B1E9C(EffectEntity *entity);
 
-void func_801B2264(func_801B2264_arg0 *arg0, s16 arg1);
+void func_801B2264(func_801B231C_arg0 *arg0, s16 arg1);
 
 s32 func_801B3340(EffectEntity *entity);
 

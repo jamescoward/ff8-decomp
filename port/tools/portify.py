@@ -124,6 +124,15 @@ def check_config_paths():
         sys.exit("port config names files that don't exist (moved? renamed?):\n  " + "\n  ".join(missing))
 
 
+def check_doubled_patches():
+    """No two patches replace the same text. When the new text still has the old one in it both would apply, which
+    happens when two branches that each have the patch are merged."""
+    seen = {}
+    for n, path, old, _, _ in patches():
+        if seen.setdefault((path, old), n) != n:
+            sys.exit("port/config/patches.txt:%d replaces the same text of %s as line %d" % (n, path, seen[path, old]))
+
+
 def apply_patches(rel, text):
     for n, path, old, new, count in patches():
         if path != rel:
@@ -329,6 +338,7 @@ def main():
     args = ap.parse_args()
 
     check_config_paths()
+    check_doubled_patches()
     rel = os.path.relpath(os.path.abspath(args.src), ROOT)
     report = []
     text = portify(rel, open(args.src, encoding="utf-8").read(), report)

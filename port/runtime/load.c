@@ -343,6 +343,7 @@ void psx_cd_sector_read(uint32_t lba) {
 static int effect_runs; /* a battle effect does, from its start to its end */
 static unsigned int effect_steps; /* how often the battle has run one, once in each of its frames */
 static int effect_number;
+static unsigned int effect_first; /* effect_steps when it started */
 
 static void landed(const PsxOverlay *o) {
     const int field = port_strcmp(o->path, "bin/field/field.ovl") == 0;
@@ -547,6 +548,7 @@ void *port_effect_start(void *(*entry)(void *), void *effect, unsigned char *ove
         tint_before[i] = TINT_LEVEL(i);
     }
     windows_before = (WINDOWS & (WINDOWS_SHOWN | WINDOWS_SHOW)) && !(WINDOWS & WINDOWS_HIDE);
+    effect_first = effect_steps;
     port_log("effect: it starts in frame %u, at vblank %u\n", port_scenario_frames(), port_script_vblank());
     effect_runs = 1;
     enter_effect();
@@ -587,6 +589,10 @@ void port_effect_missing(const char *name) {
 
 int port_effect_number(void) {
     return effect_runs ? effect_number : 0;
+}
+
+int port_effect_step(void) {
+    return (int)(effect_steps - effect_first);
 }
 
 /* A summon's effect runs at 0x80190000, and the battle starts it another way. So a fixture's effect takes the place

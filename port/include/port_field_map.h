@@ -38,7 +38,7 @@ typedef struct {
 } PortMapShown;
 
 typedef struct {
-    s32 drawn, x, y, direction;
+    s32 drawn, x, y, direction, says;
 } PortMapPlayer;
 
 static u8 port_map_part[PORT_MAP_TRIANGLES]; /* the triangles of the floor that the map shows */
@@ -301,6 +301,7 @@ static void port_map_draw_player(const PortMapView *map, const PortMapPlayer *pl
         return;
     }
     port_map_list();
+    port_map_note(player->says);
     port_map_clip();
     for (outer = 0; player->drawn && outer < 2; outer++) { /* what is added later to an entry is drawn first: the dark edge */
         const s32 tip = 8 + outer * 3, back = 6 + outer * 2, side = 6 + outer * 2, notch = 2 + outer;
@@ -367,6 +368,7 @@ static void port_field_map(void) {
     player.x = port_map_x(&map, actor->posX / 4096, actor->posY / 4096);
     player.y = port_map_y(&map, actor->posX / 4096, actor->posY / 4096);
     player.direction = actor->facingDirection & ~3;
+    player.says = port_map_says();
     if (again || !port_map_same((const s32 *)&player, (const s32 *)&was_player, sizeof player / sizeof(s32))) {
         port_map_draw_player(&map, &player);
         was_player = player;

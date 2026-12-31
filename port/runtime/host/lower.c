@@ -17,7 +17,7 @@
 static unsigned short layers[PORT_LAYER_COUNT][PORT_UPPER_H * PORT_UPPER_W];
 static unsigned short behind[PORT_UPPER_H * PORT_UPPER_W];
 static unsigned char *between; /* its picture when it is wide: 3 bytes for each pixel */
-static int wanted, open_layer;
+static int wanted, open_layer, open_now;
 static DRAWENV before;
 
 static RECT screen(int layer) {
@@ -28,7 +28,7 @@ static RECT screen(int layer) {
         setRECT(&r, before.clip.x < PORT_BETWEEN_W ? 0 : PORT_BETWEEN_W, 0, PORT_BETWEEN_W, PORT_BETWEEN_H);
         return r;
     }
-    /* the game keeps palettes from line 224 on */
+    /* the game keeps palettes from line 224 on: plat_layer_drew has the lower screen's last lines */
     setRECT(&r, 0, 0, upper ? PORT_UPPER_W : PORT_BOTTOM_W, upper ? PORT_UPPER_H : PORT_BOTTOM_STRIP);
     return r;
 }
@@ -38,6 +38,53 @@ static void mark_drawn(int on) {
     DR_STP mark;
     SetDrawStp(&mark, on);
     DrawPrim(&mark);
+}
+
+/* The map fills the lower screen, whose last lines don't fit above the palettes. So each list is drawn again beside the first picture, and so
+ * many lines higher. */
+enum { HIGHER = 40, FOOT_X = PORT_BOTTOM_W, FOOT_Y = PORT_BOTTOM_STRIP - HIGHER, FOOT_H = PORT_BOTTOM_H - PORT_BOTTOM_STRIP };
+static unsigned short behind_foot[PORT_BOTTOM_STRIP * PORT_BOTTOM_W];
+static RECT clip; /* what the layer's own packets leave of its picture, as they say it */
+
+static void aim(int x, int y, const RECT *r) {
+    u_short offset[2] = {(u_short)x, (u_short)y};
+    const int top = r->y + y > 0 ? r->y + y : 0;
+    RECT inside;
+    DR_AREA area;
+    DR_OFFSET at;
+    setRECT(&inside, r->x + x, top, r->w, r->y + y + r->h - top);
+    inside.h = inside.h < 0 ? 0 : inside.h > PORT_BOTTOM_STRIP - top ? PORT_BOTTOM_STRIP - top : inside.h;
+    SetDrawArea(&area, &inside);
+    DrawPrim(&area);
+    SetDrawOffset(&at, offset);
+    DrawPrim(&at);
+}
+
+static RECT foot(void) {
+    RECT r;
+    setRECT(&r, FOOT_X, 0, PORT_BOTTOM_W, PORT_BOTTOM_STRIP);
+    return r;
+}
+
+void plat_layer_drew(void *list) {
+    RECT was = clip;
+    P_TAG *p;
+    if (!open_now || open_layer >= PORT_LAYER_UPPER) {
+        return;
+    }
+    for (p = list; p; p = isendprim(p) ? NULL : nextPrim(p)) {
+        PSYZ_GPU_WORD *code = ((DR_AREA *)p)->code;
+        if (getlen(p) == 2 && code[0] >> 24 == 0xE3) {
+            const int x0 = code[0] & 0x3FF, y0 = code[0] >> 10 & 0x1FF, x1 = code[1] & 0x3FF, y1 = code[1] >> 10 & 0x1FF;
+            const int top = y0 > HIGHER ? y0 - HIGHER : 0, last = y1 > HIGHER ? y1 - HIGHER : 0;
+            setRECT(&clip, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+            code[0] = 0xE3000000 | (unsigned int)(x0 + FOOT_X) | (unsigned int)top << 10;
+            code[1] = 0xE4000000 | (unsigned int)(x1 + FOOT_X) | (unsigned int)last << 10;
+        }
+    }
+    aim(FOOT_X, -HIGHER, &was);
+    DrawOTag(list);
+    aim(0, 0, &clip);
 }
 
 int plat_layer_begin(int layer, const void *from, const void *to) {
@@ -58,14 +105,28 @@ int plat_layer_begin(int layer, const void *from, const void *to) {
     SetDefDrawEnv(&env, all.x, all.y, all.w, all.h);
     env.dtd = 0;
     PutDrawEnv(&env);
+    if (layer < PORT_LAYER_UPPER) {
+        RECT beside = foot();
+        StoreImage(&beside, (u_long *)behind_foot);
+        ClearImage(&beside, 0, 0, 0);
+        setRECT(&clip, 0, 0, PORT_BOTTOM_W, PORT_BOTTOM_H);
+    }
     mark_drawn(1);
+    open_now = 1;
     return 0;
 }
 
 void plat_layer_end(void) {
     RECT all = screen(open_layer);
     mark_drawn(0);
+    open_now = 0;
     StoreImage(&all, (u_long *)layers[open_layer]);
+    if (open_layer < PORT_LAYER_UPPER) {
+        RECT last, beside = foot();
+        setRECT(&last, FOOT_X, FOOT_Y, PORT_BOTTOM_W, FOOT_H);
+        StoreImage(&last, (u_long *)&layers[open_layer][PORT_BOTTOM_STRIP * PORT_BOTTOM_W]);
+        LoadImage(&beside, (u_long *)behind_foot);
+    }
     if (open_layer == PORT_LAYER_BETWEEN) {
         free(between);
         between = Psyz_WideAllocCaptured(PSYZ_WIDE_FRAMES - 1);
@@ -135,10 +196,6 @@ unsigned char *plat_lower_picture(void) {
     for (y = 0; rgb && y < PORT_BOTTOM_H; y++) {
         for (x = 0; x < PORT_BOTTOM_W; x++) {
             unsigned short c = 0;
-            for (i = 0; y < PORT_BOTTOM_STRIP && i < PORT_LAYER_UPPER; i++) {
-                const unsigned short above = port_layer_shows(i) ? layers[i][y * PORT_BOTTOM_W + x] : 0;
-                c = above & DRAWN ? above : c;
-            }
             for (button = 0; button < PORT_BUTTON_COUNT; button++) {
                 left = port_bottom_button_x(button, &width);
                 if (y >= PORT_BOTTOM_STRIP && x >= left && x < left + width && port_button_shows(button)
@@ -148,6 +205,10 @@ unsigned char *plat_lower_picture(void) {
             }
             if (y >= PORT_BOTTOM_STRIP && port_bottom_said(&left, &width) && x >= left && x < left + width) {
                 c = port_bottom_said(&left, &width)[(y - PORT_BOTTOM_STRIP) * PORT_STRIP_W + x];
+            }
+            for (i = 0; i < PORT_LAYER_UPPER; i++) {
+                const unsigned short above = port_layer_shows(i) ? layers[i][y * PORT_BOTTOM_W + x] : 0;
+                c = above & DRAWN ? above : c;
             }
             for (i = 0; i < 3; i++) {
                 rgb[(y * PORT_BOTTOM_W + x) * 3 + i] = (unsigned char)((c >> 5 * i & 31) << 3);

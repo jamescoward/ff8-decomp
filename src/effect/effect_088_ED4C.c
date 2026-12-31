@@ -88,15 +88,6 @@ void func_801B1AA4(D_801E05F0_unk0 *arg0, s16 *arg1);
 
 #define FUNC_801B1AA4_VALUE_7FFE 0x7FFE
 
-// The 0x9C-byte tasks of func_801B36E4 start like the record that func_801A588C draws, and have a battle slot at 0x8C, where
-// EffectEntity has a halfword.
-typedef struct {
-    /** 0x00 */ func_801A588C_arg0 unk0;
-    /** 0x54 */ u8 pad54[0x8C - 0x54];
-    /** 0x8C */ BattleEffectSlot *unk8C;
-    /** 0x90 */ u8 pad90[0x9C - 0x90];
-} func_801B35E4_arg0;
-
 typedef struct {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
@@ -107,30 +98,6 @@ typedef struct {
 } func_801B27C8_record;
 
 static void func_801B2BA0(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
-
-/**
- * The 0x474-byte task that func_801AFC88 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
- * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
- * attachment and other fields.
- */
-typedef struct {
-    /** 0x00 */ u8 pad00[0x1C];
-    /** 0x1C */ SVECTOR unk1C;
-    /** 0x24 */ u8 pad24[0x29 - 0x24];
-    /** 0x29 */ u8 pc;
-    /** 0x2A */ u8 pad2A[0x50 - 0x2A];
-    /** 0x50 */ VECTOR unk50;
-    /** 0x60 */ u8 pad60[0x74 - 0x60];
-    /** 0x74 */ EffectPoseModel *unk74;
-    /** 0x78 */ s32 unk78;
-    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
-    /** 0x80 */ s16 unk80;
-    /** 0x82 */ s16 unk82;
-    /** 0x84 */ u8 pad84[0x94 - 0x84];
-    /** 0x94 */ s32 unk94[241];
-    /** 0x458 */ BattleEffectSlot *unk458;
-    /** 0x45C */ u8 pad45C[0x474 - 0x45C];
-} func_801AFF5C_arg0;
 
 static s32 func_801AF668(s32 *arg0, EffectPartFn arg1, EffectDrawRequest *arg2);
 
@@ -1731,8 +1698,8 @@ void func_801B21CC(s16 arg0, s16 arg1) {
     }
 }
 
-void func_801B2264(func_801B2264_arg0 *arg0, s16 arg1) {
-    func_801B1F3C(&arg0->unk30, arg0->unk13A, arg1);
+void func_801B2264(func_801B231C_arg0 *arg0, s16 arg1) {
+    func_801B1F3C(&arg0->parts.unk30, arg0->parts.unk13A, arg1);
 }
 
 void func_801B2294(func_801B2294_arg0 *arg0) {

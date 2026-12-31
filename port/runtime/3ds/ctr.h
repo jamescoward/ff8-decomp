@@ -41,6 +41,22 @@ void ctr_rest_vsync(void);
 /* A thread did some work: counted while the console is away, when none should. */
 enum { CTR_RAN_SOUND, CTR_RAN_DRIVER, CTR_RAN_DISC, CTR_RAN_GUARD, CTR_RAN_KINDS };
 void ctr_rest_ran(int who);
+/* What sleep costs (power.c). The battery, -1 for what isn't known: 256ths of a percent, millivolts, and the system's 0 to 5. */
+typedef struct {
+    int parts, millivolts, fifths, charging;
+} CtrBattery;
+CtrBattery ctr_battery(void);
+const char *ctr_battery_say(const CtrBattery *b, char *text, size_t size);
+/* In percent, and percent an hour. Returns 0 when that can't be said, as on the charger. */
+int ctr_battery_lost(const CtrBattery *before, const CtrBattery *after, uint64_t ms, double *lost, double *an_hour);
+void ctr_time_say(uint64_t ms, char *text, size_t size);
+/* When the program ends, and at the next start: what was lost since, or "". */
+void ctr_power_left(void);
+const char *ctr_power_since(void);
+void ctr_power_let_go(void);
+int ctr_power_take_back(void); /* 0 when something doesn't come back */
+void ctr_power_watch(void);
+void ctr_power_seen(void);
 /* Wait until every worker has nothing to do or waits in ctr_rest_wait (async.c). Returns 0 when one doesn't in time. */
 int ctr_workers_rest(int ms);
 /* Write what there is of the log to the card, and return once it is there. */
@@ -89,6 +105,16 @@ int ctr_log_rows(void);
 void ctr_bottom_page(const char *text);
 /* The program has stopped: show what the log has now, and nothing else any more. */
 void ctr_bottom_log_only(void);
+
+/* Starting for a player (title.c). Whether the program is an installed title, and not a .3dsx. */
+int ctr_is_title(void);
+/* Text on the whole lower screen until A. START ends the program. The name goes to the debug log, for tests. */
+void ctr_page(const char *name, const char *text);
+/* An old 3DS, or a file that is missing: say so and end. Without the sound's firmware the player can go on. */
+void ctr_check_model(void);
+void ctr_check_files(int disc_named);
+/* How to update a title, which "Update from a phone" can't do. */
+void ctr_title_update(void);
 
 /* Which button of the PS1 each of the 3DS's presses. */
 void ctr_set_buttons(void);

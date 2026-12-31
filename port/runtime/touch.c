@@ -9,6 +9,8 @@
  */
 #include <stdlib.h>
 
+#include <psyz/input.h>
+
 #include "runtime.h"
 
 /* A tap that the game hasn't asked for after so many vblanks is forgotten: the menu was busy, and may show something
@@ -35,8 +37,7 @@ static int down, began, at_x, at_y;
 static int from_x, from_y;
 static int tapped, tap_age, back, side, swiped;
 
-static int menu, menu_age;    /* Menu was touched */
-static int order, order_age;  /* one of orders was, in a battle */
+static int order, order_age; /* one of orders was, in a battle */
 
 static int cards_turn, cards_waits, rules, place, button; /* in Triple Triad */
 
@@ -45,22 +46,21 @@ static int cards_turn, cards_waits, rules, place, button; /* in Triple Triad */
 
 int port_bottom_button_x(int button, int *width) {
     static const short place[PORT_BUTTON_COUNT][2] = {
-        {4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {4, 96}, {208, 52}, {108, 96}, {108, 96}, {108, 96}, {208, 52}, {208, 52}, {264, 52}};
+        {4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {208, 52}, {108, 96}, {108, 96}, {108, 96}, {208, 52}, {208, 52}, {264, 52}};
     *width = place[button][1];
     return place[button][0];
 }
 
-/* What the game draws for them. The arrows are the platform's, since the game's letters have none that fit. Log is for
- * tests, so it is small and dark. */
+/* What the game draws for them. The arrows are the platform's, since the game's letters have none that fit.
+ * Close is there while the log is. */
 #define BRIGHT 0x1000
 #define PRESSED 0x1400
-#define DARK 0x900
 enum { FAILED_X = 104, FAILED_W = 156, SAVING_X = 108, SAVING_W = 80 };
 static const PortStripButton strip_buttons[] = {
     {0, 4, 1, 96, 22, "Back", BRIGHT, 0},   {0, 108, 1, 44, 22, "", BRIGHT, 0},
-    {0, 160, 1, 44, 22, "", BRIGHT, 0},     {0, 264, 4, 52, 18, "Log", DARK, 0},
+    {0, 160, 1, 44, 22, "", BRIGHT, 0},
     {1, 4, 1, 96, 22, "Back", PRESSED, 1},  {1, 108, 1, 44, 22, "", PRESSED, 1},
-    {1, 160, 1, 44, 22, "", PRESSED, 1},    {1, 264, 4, 52, 18, "Log", BRIGHT, 1},
+    {1, 160, 1, 44, 22, "", PRESSED, 1},
     {0, 208, 1, 52, 22, "Sets", BRIGHT, 0},  {1, 208, 1, 52, 22, "Sets", PRESSED, 1},
     {2, 108, 1, 96, 22, "Remove", BRIGHT, 0}, {3, 108, 1, 96, 22, "Remove", PRESSED, 1},
     {7, 4, 1, 96, 22, "Info", BRIGHT, 0},   {8, 4, 1, 96, 22, "Info", PRESSED, 1},
@@ -68,7 +68,6 @@ static const PortStripButton strip_buttons[] = {
     {2, 4, 1, 96, 22, "Report", BRIGHT, 0}, {3, 4, 1, 96, 22, "Report", PRESSED, 1},
     {4, 108, 1, 96, 22, "Rules", BRIGHT, 0}, {5, 108, 1, 96, 22, "Rules", PRESSED, 1},
     {4, 208, 1, 52, 22, "Place", BRIGHT, 0}, {5, 208, 1, 52, 22, "Place", PRESSED, 1},
-    {4, 4, 1, 96, 22, "Menu", BRIGHT, 0},    {5, 4, 1, 96, 22, "Menu", PRESSED, 1},
     {6, 208, 1, 52, 22, "Escape", BRIGHT, 0}, {7, 208, 1, 52, 22, "Escape", PRESSED, 1},
     {2, 208, 1, 52, 22, "Extras", BRIGHT, 0}, {3, 208, 1, 52, 22, "Extras", PRESSED, 1},
     {8, FAILED_X, 1, FAILED_W, 22, "Autosave failed", BRIGHT, 1},
@@ -89,11 +88,11 @@ void port_strip_drawn(void) {
 }
 
 const unsigned short *port_bottom_strip(int button) {
-    const int others = button == PORT_BUTTON_RULES || button == PORT_BUTTON_PLACE || button == PORT_BUTTON_MENU;
+    const int others = button == PORT_BUTTON_RULES || button == PORT_BUTTON_PLACE;
     const int row = (button == PORT_BUTTON_INFO                           ? 7
                      : button == PORT_BUTTON_ESCAPE                       ? 6
                      : others                                             ? 4
-                     : port_bottom.log || button == PORT_BUTTON_REMOVE || button == PORT_BUTTON_REPORT || button == PORT_BUTTON_EXTRAS ? 2
+                     : button == PORT_BUTTON_CLOSE || button == PORT_BUTTON_REMOVE || button == PORT_BUTTON_REPORT || button == PORT_BUTTON_EXTRAS ? 2
                                                                           : 0) +
                     (port_bottom.pressed == button);
     if ((button == PORT_BUTTON_INFO || button == PORT_BUTTON_REPORT) && port_bottom.styled) {
@@ -106,10 +105,10 @@ const unsigned short *port_bottom_said(int *x, int *width) {
     const int failed = port_bottom.says == PORT_SAYS_FAILED;
     *x = failed ? FAILED_X : SAVING_X;
     *width = failed ? FAILED_W : SAVING_W;
-    return port_bottom.styled && port_bottom.says ? strip_pixels + (failed ? 8 : 6) * PORT_STRIP_H * PORT_STRIP_W : NULL;
+    return port_bottom.styled && port_bottom.says && !port_map_shows() ? strip_pixels + (failed ? 8 : 6) * PORT_STRIP_H * PORT_STRIP_W : NULL;
 }
 
-/* For ten seconds in which the map shows, beside its button. */
+/* For ten seconds in which the map shows. */
 #define SAYS 600
 #define SAVING 60 /* a second, in vblanks */
 static int says, saving;
@@ -126,14 +125,11 @@ void port_touch_say_saving(void) {
 }
 
 int port_button_shows(int button) {
-    if (button == PORT_BUTTON_LOG) {
-        return 1;
+    if (button == PORT_BUTTON_CLOSE) {
+        return port_bottom.log;
     }
     if (port_report_shows()) {
         return button == PORT_BUTTON_BACK;
-    }
-    if (button == PORT_BUTTON_MENU) {
-        return port_map_shows() && !port_bottom.no_menu;
     }
     if (port_title_shows()) {
         return button == PORT_BUTTON_BACK && port_bottom.asks;
@@ -184,20 +180,51 @@ static int can_swipe(void) {
 
 unsigned int port_touch_vblanks;
 
+/* L, R and SELECT, held for half a second, open the log and close it. Nothing else uses these three together: the PS1's reset needs
+ * L2, R2 and START too, and Luma3DS's own menu is L, down and SELECT. The game gets no SELECT meanwhile, and none of the three
+ * after that until all are let go. */
+static void log_buttons(void) {
+    enum { SELECT = 0x0100, SIDES = 0x000C, OTHERS = 0x0803, HOLD = 30 };
+    static int since, used;
+    char frame[PSYZ_PAD_BUF_LEN];
+    unsigned int pressed, kept;
+    Psyz_PadsGet(0, frame, sizeof frame);
+    pressed = frame[0] ? 0 : ~((unsigned char)frame[2] << 8 | (unsigned char)frame[3]) & 0xFFFF;
+    kept = pressed;
+    used = used && pressed & (SELECT | SIDES);
+    if (used) {
+        kept &= ~(SELECT | SIDES);
+    } else if ((pressed & SIDES) == SIDES && !(pressed & OTHERS)) {
+        kept &= ~SELECT;
+        since = pressed & SELECT ? since + 1 : 0;
+        if (since == HOLD) {
+            used = 1;
+            since = 0;
+            port_bottom.log = !port_bottom.log;
+            port_log("touch: the log %s\n", port_bottom.log ? "opens" : "closes");
+        }
+    } else {
+        since = 0;
+    }
+    if (kept != pressed) {
+        frame[2] = (char)~(kept >> 8);
+        frame[3] = (char)~kept;
+        Psyz_PadsSet(0, frame, sizeof frame);
+    }
+}
+
 void port_touch_vsync(int held, int x, int y) {
-    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Place", "Menu", "Escape", "Remove", "Info", "Report", "Sets", "Extras", "Log"};
+    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Place", "Escape", "Remove", "Info", "Report", "Sets", "Extras", "Close"};
     int target;
     port_touch_vblanks++;
     if (!port_touch_on) {
         return;
     }
+    log_buttons();
     port_script_touch(&held, &x, &y);
     port_remote_touch(&held, &x, &y);
     if (tapped && ++tap_age > STALE) {
         tapped = 0;
-    }
-    if (menu && ++menu_age > STALE) {
-        menu = 0; /* the player couldn't open it just then */
     }
     if (order && ++order_age > STALE) {
         order = 0;
@@ -237,11 +264,8 @@ void port_touch_vsync(int held, int x, int y) {
             rules = 0x0020; /* Circle */
         } else if (began == BUTTONS + PORT_BUTTON_PLACE) {
             place = 1;
-        } else if (began == BUTTONS + PORT_BUTTON_MENU) {
-            menu = 1;
-            menu_age = 0;
-        } else if (began == BUTTONS + PORT_BUTTON_LOG) {
-            port_bottom.log = !port_bottom.log;
+        } else if (began == BUTTONS + PORT_BUTTON_CLOSE) {
+            port_bottom.log = 0;
         }
         if (began != NOTHING) {
             port_log("touch: %s at %d,%d\n", began == PICTURE ? "the menu" : names[began - BUTTONS], at_x, at_y);
@@ -359,16 +383,14 @@ void port_touch_cards_can(int turn, int show_rules, int show_place) {
     port_bottom.place = show_place;
 }
 
-int port_touch_menu_button(void) {
-    int pressed = menu;
-    menu = 0;
-    return pressed;
-}
-
 /* --- the room's map ------------------------------------------------------------------------------- */
 
 int port_map_on, port_map_show_exits;
 static int map_room = -1, map_again;
+
+int port_map_says(void) {
+    return port_bottom.says;
+}
 
 int port_map_shows(void) {
     return port_bottom.field && !port_bottom.menu && !port_bottom.log && !port_bottom.report;

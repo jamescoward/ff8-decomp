@@ -294,11 +294,12 @@ Decided by the owner on 24 December 2026:
    confirms and B goes back (decided by the owner on 24 December 2026). The prototype has to make sure
    that the change doesn't upset the field and battle.
 5. **The room map shows exits**, with an option to hide them.
-6. **The log and statistics** go behind a button, and are still saved to the SD card.
+6. **The log and statistics** go behind a button, and are still saved to the SD card. Since 31 December 2026 the button is gone (decided by the
+   owner), and L, R and SELECT held together open them.
 7. **L and R** are two small arrows beside the Back button, shown only on screens where they do something (decided by the
    owner on 25 December 2026, as a simple solution for now).
-8. **Our own buttons** look like the game's windows, with its letters and colours. Log is a test tool, so it is smaller
-   and darker (decided by the owner on 25 December 2026).
+8. **Our own buttons** look like the game's windows, with its letters and colours. (Decided by the
+   owner on 25 December 2026.)
 9. **Placing a card in Triple Triad** takes no extra confirm: a tap on a card and a tap on a free square plays it. A dragged
    card is played where it is let go over a free square, and goes back to the hand anywhere else. So a player who wants to think
    holds the card over the board, or taps another one first. A second tap on the card, or a touch that began before the player's
@@ -307,7 +308,7 @@ Decided by the owner on 24 December 2026:
    little larger, and can be moved, swapped or taken back, until it is tapped again or Place is touched. A places it too,
    B takes it back, and the d-pad goes on with the game's own pointer from there. It doesn't show which cards would turn.
 10. **The world map on the lower screen** is the game's own full map, with where the player is and looks, and beside it what the room's
-    map has: Menu, the party, time and gil. The upper screen shows only the world, without the globe in its corner. It marks only
+    map has: the party, time and gil. Neither has a button for the menu, which X opens (decided by the owner on 31 December 2026). The upper screen shows only the world, without the globe in its corner. It marks only
     what the original's map marks. Zooming and dragging come later (decided by the owner on 26 December 2026).
 
 ## What is built
@@ -338,7 +339,7 @@ layout of `layoutCardSlot` is flat, so the touch areas need no projection after 
 
 Step 5 (26 December 2026), but for the dialogue: UI layers and the field screen. While the player walks, the lower
 screen shows the room's floor from above with its exits and the player's arrow, the place, the party with its HP, the
-time and the gil, and a Menu button ("The room's map" in [port/README.md](../port/README.md)). What came out otherwise
+time and the gil ("The room's map" in [port/README.md](../port/README.md)). What came out otherwise
 than expected above:
 
 - The place names didn't have to be loaded like in a menu: the port reads them from the menus' overlay on the disc once.

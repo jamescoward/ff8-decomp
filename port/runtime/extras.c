@@ -55,6 +55,13 @@ const char *port_extras_help(int i) {
     return extras[i].help;
 }
 
+/* The switch for all of them. This is also where a player finds the version. */
+const char *port_extras_all_help(void) {
+    static char help[40];
+    snprintf(help, sizeof help, "All at once. Version %s", port_version());
+    return help;
+}
+
 int port_extras_on(int i) {
     return *extras[i].on;
 }

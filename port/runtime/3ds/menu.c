@@ -14,7 +14,7 @@
 #include "ctr.h"
 
 #define MAX_TESTS 40
-#define SHOWN 15 /* lines of the list, with the others below them on the screen */
+#define SHOWN 13 /* lines of the list, with the others below them on the screen */
 #define NAME 40
 static char tests[MAX_TESTS][NAME]; /* without .txt */
 static int ntests;
@@ -59,18 +59,24 @@ static int next_log(void) {
     return next;
 }
 
+static const char *since;
+
 static void draw(int chosen) {
+    const char *update = ctr_is_title() ? "How to update" : "Update from a phone";
     const int last = ntests + 1 < SHOWN ? 0 : ntests + 2 - SHOWN;
     int i, first = chosen - SHOWN / 2;
     first = first < 0 ? 0 : first > last ? last : first;
     printf("\x1b[2J\x1b[1;1HUp, Down and A to start. START: exit\n%s\n", first ? "  ..." : "");
     for (i = first; i <= ntests + 1 && i < first + SHOWN; i++) {
-        printf("%s %s\x1b[0m\n", i == chosen ? "\x1b[33m>" : " ", i > ntests ? "Update from a phone" : i ? tests[i - 1] : "The game");
+        printf("%s %s\x1b[0m\n", i == chosen ? "\x1b[33m>" : " ", i > ntests ? update : i ? tests[i - 1] : "The game");
     }
     printf("%s\nX: %s\n", first < last ? "  ..." : "", ctr_flush_all ? "careful drawing is ON (slower)" : "careful drawing, if the picture was\nbroken last time");
     printf("Y: %s\n", port_touch_on ? "the menu is on the lower screen, with\ntouch" : "the menu is on the upper screen,\nwithout touch");
     printf("L: %s\n", port_cards_confirm ? "a card put on a square waits for a\nsecond tap or Place" : "a card is played at once where it\nis put");
-    printf("\n%s\n", ctr_is_new3ds() ? "New 3DS family: core 2 is there" : "An old 3DS: this is too slow for it");
+    printf("\nVersion %s\n", port_version());
+    if (since[0]) {
+        printf("\x1b[36m%s\x1b[0m\n", since);
+    }
     if (!exists("psxrel.bin")) {
         printf("\x1b[31mpsxrel.bin is missing\x1b[0m\n");
     }
@@ -92,22 +98,29 @@ int ctr_menu(CtrStart *start) {
     consoleSetWindow(&whole, 0, 0, 40, 30);
     find_tests(dir);
     closedir(dir);
+    since = ctr_power_since();
     draw(chosen);
     while (1) {
         u32 down;
         if (!aptMainLoop()) {
+            ctr_power_left();
             exit(0);
         }
         hidScanInput();
         down = hidKeysDown();
         if (down & KEY_START) {
+            ctr_power_left();
             exit(0);
         }
         if (down & KEY_A) {
             if (chosen <= ntests) {
                 break;
             }
-            ctr_update();
+            if (ctr_is_title()) {
+                ctr_title_update();
+            } else {
+                ctr_update();
+            }
             draw(chosen);
         }
         if (down & KEY_X) {

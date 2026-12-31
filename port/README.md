@@ -57,6 +57,15 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   extra addresses that need a trampoline, when it asks for one. `port/config/pointers.txt` says of each word
   whose value alone makes it look like a pointer whether it is one. CI runs it with `--strict`, which fails
   on such a word the file doesn't have.
+- `port/install/` makes the same `psxrel.bin` in a browser, for players who have no split: `psxrel.js` follows the rules of
+  `gen_relocs.py`, and `disc.js` reads the disc image and says in plain words what is wrong with one. `port/tools/gen_recipe.py
+  build/port/3ds/gen/linkinfo.json build/port/3ds/recipe.json` writes what it has to know, from committed files and never from the disc.
+  `port/config/listed_pointers.txt` has the hundred pointers that only the split knows, and `--strict` compares it with the split.
+  `node port/install/test.js DISC1.bin build/port/3ds/recipe.json build/port/3ds/psxrel.bin` checks that both ways give the same file.
+- `python3 port/tools/build_page.py`, after `make port-3ds`, writes the install page for players, `build/port/install.html`: one file with the program and
+  all it needs in it, for one build. It works from any web server and as a file on the computer, loads nothing and sends nothing. In Chrome
+  and Edge it writes to the SD card itself; elsewhere it gives a zip. `node port/install/page_test.js build/port/install.html
+  build/port/3ds/psxrel.bin OUT DISC1.bin DISC2.bin DISC3.bin DISC4.bin` plays it in Chromium with real discs, and compares every file that comes out.
 - The host build also links the program you can run, `build/port/host/ff8`: the game's code,
   the runtime in `port/runtime/` and the C library. Every function still listed in `program.txt`
   is a stub (`port/tools/gen_stubs.py`) that stops the program and names the function the game
@@ -151,8 +160,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   `prison.route`, `escape.route`, `missile.route`, `garden.route`, `horizon.route`, `concert.route`, `balamb.route`,
   `trabia.route`, `gardens.route` and `edea.route` go on through disc 2. They need both discs: `--disc DISC1.cue --disc DISC2.cue`. From `tower.route` on, each
   starts from the save that the one before it ends with, so it can also start with `--card` and `load.route`. `orphanage.route`,
-  `train.route` (levels, magic and junctions; the story doesn't need it), `whiteseed.route`, `saltlake.route`, `lunargate.route`, `contactpoint.route` with `lunarbase.route`, `ragnarok.route`, `memorial.route` and
-  `pandora.route` are disc 3, and `adel.route` and `castle.route` go on to Ultimecia on disc 4. The first line of each says which discs it needs.
+  `train.route` (levels, magic and junctions; the story doesn't need it), `whiteseed.route`, `saltlake.route`, `lunargate.route`, `contactpoint.route` with `lunarbase.route`, `ragnarok.route`, `memorial.route`,
+  `retrain.route` and `curaga.route` (more training, and magic) and `pandora.route` are disc 3, and `adel.route` and `castle.route` go on to Ultimecia on disc 4. The first line of each says which discs it needs.
   `python3 port/tools/field_script.py 726` prints a room's script, with its exits and texts: which doors and people a route has
   to use, and what the story waits for. With `--disc DISC2.cue` before the number, a room of another disc.
   `--azahar` plays the 3DS program in the emulator instead (`port/tools/setup_3ds.sh` installs it), at about
@@ -356,7 +365,8 @@ clock, the pads, HOME and sleep, and the data folder before `main` runs:
   as offsets past its end, which the loader turns back into the same addresses.
 
 The data folder is the `.3dsx`'s folder on the SD card: put `ff8.3dsx` in `sdmc:/3ds/ff8/`. A
-`.3dsx` started without a folder (sent with `3dslink`, or by an emulator) uses `sdmc:/psyz/`. The
+`.3dsx` sent with `3dslink` uses `sdmc:/psyz/`. A program with no path at all, as an installed title or in an
+emulator, uses `sdmc:/3ds/ff8/` too (`port/runtime/3ds/title.c`), so a title and the `.3dsx` share their saves. The
 folder holds disc 1 and any others of the game (each a `.cue` with its `.bin`, a `.bin` or an `.iso`; what they are
 called doesn't matter, and an argument, `3dslink ff8.3dsx -a DISC`, is used alone), and
 `psxrel.bin` made for the 3DS's link: `python3 port/tools/gen_relocs.py
@@ -396,11 +406,38 @@ python3 port/tools/ram_compare.py --disc DISC.cue --frame 200 --player port/scen
 python3 port/tools/ram_compare.py --disc DISC.cue --frame 200 --player port/scenarios/stick_world.txt
 ```
 
+**What a player is told.** When something is missing, the lower screen says what it is and what to do, before the game
+starts: no disc image, no `psxrel.bin` or one for another build, an old 3DS, or no DSP firmware (then A plays on without sound). Scripted
+runs and a card with a `tests` folder skip the pages about files. `python3 port/tools/start_check.py --disc DISC.cue` leaves each out in Azahar
+and checks that its page comes up.
+
 In Azahar 2127.1 the program boots to the title menu as the host does (`field_init`, `intro`,
 then `menumain` and `menusav` once a button is pressed), on PSY-Z's citro3d renderer, and the
 d-pad moves the hand. The intro's music plays, with the SPU on core 2. How much of that core it takes
 hasn't been measured on a console yet, and Azahar's clock doesn't tell (it counts up to 1 ms of each
 4.2 ms tick with no voice playing).
+
+### The title for the HOME Menu
+
+```
+bash port/tools/setup_makerom.sh
+make -f port/Makefile port-cia
+```
+
+This packs the same program as `build/port/3ds/ff8.cia`, which FBI installs. It needs Pillow, and makerom, which the first line builds from its source
+at a pinned commit into `build/makerom/`. It holds none of the game's data, and reads the discs and `psxrel.bin` from `sdmc:/3ds/ff8/` as the
+`.3dsx` does. Both come from one link, so one `psxrel.bin` fits both.
+
+- `port/title/title.rsf` says what the title is and may do: 124 MB, 804 MHz with the L2 cache and core 2 on a New 3DS, and 64 MB on an old one, which only
+  shows that it can't run the game. A `.3dsx` has the Homebrew Launcher's rights; a title has just these. `port/tools/check_title.py` fails the
+  build when the program makes a system call that isn't in the list. The services in it were found by reading the code.
+- **The title id** (`UniqueId`) is `0xF8F08`. On 31 December 2026 it was in neither Universal-DB's whole list nor GBAtemp's "Homebrew CIAs UniqueID
+  Collection". 3dbrew wasn't checked. It never changes, since a console would keep both titles.
+- `port/title/draw.py` draws the icon and the banner. They are our own, and nothing of Square's may go in. `port/tools/make_banner.py` makes the
+  HOME Menu's model of the banner.
+- `start_check.py` installs the title in Azahar too, when it is there. Azahar has no HOME Menu and doesn't hold a title to its settings, so the
+  banner, and whether the settings are enough, are for a console to show.
+- It can't restart into a new build, so "Update from a phone" and `hwrun.py`'s runs one after another stay with the `.3dsx`.
 
 ### Sleep and the HOME Menu
 
@@ -409,9 +446,18 @@ HOME Menu. `port/runtime/3ds/rest.c` stops everything the program has going mean
 clock, its sound driver, the sound's thread, the reads from the disc and the watchdog of `hwrun.py`. An autosave that is being written gets to its end first, and the log is on
 the card. The buttons and the stylus that are down when the player comes back count once they have been let go.
 
-- **The log** says `system: the console goes to sleep, battery 84%`, and at waking how long it was, what the battery has then, whether
-  something ran meanwhile, and whether the disc is still read. The processor's clock in that line shows whether the console really slept: it should have counted much
-  less than the time that passed. That is a guess until a console has shown it. With the lid shut for 10 seconds and no sleep, the log says so.
+- **What the system does for the program** stops as well (`power.c`): the infrared chip isn't asked for ZL, ZR and the C-stick every 10 ms, and the processor goes back to its
+  ordinary clock without its second cache. Both come back at waking. `sleep_keep=1` in a fixture leaves them on, to compare.
+- **The log** says `system: the console goes to sleep, battery 84.3%`, and at waking how long it was, what the battery lost in an hour, whether
+  something ran meanwhile, whether the wireless is on (the system's own number for it), and whether the disc is still read. With the lid shut for 10 seconds and no sleep, it says so.
+- **Whether the program stood still.** The processor's clock counted 20% to 51% of the time in the first sleeps on a console, but that isn't time in which the program ran. In the first test of an
+  hour (31 December 2026) it counted 1156 s of 47 minutes, while a wait of one second on core 2 lasted until the lid was opened, and the system asked the program to sleep just once. So a thread on
+  each of the program's cores now looks at the clock chip, every second in the first minute and then every 10. `core 2: the program ran there for 0 s, in 2 looks` is one that stood still. What the
+  processor's clock counts meanwhile (`seconds counted+missed: 1156+1692`, in an order that isn't known) could be the system at work for the wireless, or only the clock: a program can't see that.
+- **What the console loses by itself** is needed beside that. When the program ends, it writes the battery to `battery.txt`, and the start menu then says what was lost since. So: end ff8
+  with START in the start menu, shut the lid on the HOME Menu, and start ff8 again after an hour or a night. The battery comes from the console's power chip in tenths of a percent, so an hour is enough.
+- **A night on the owner's New 2DS XL** (30 December 2026), before any of this: 7 h 34 min, from 93% to 54%, 5.2% an hour, though nothing of the program's ran. The test of an
+  hour after it: 47.8% to 45.4% in 67 minutes, 2.1% an hour.
 - **Two screens used to stay awake for good.** "Update from a phone" has the Wi-Fi on, with which a console can't sleep. It now switches it off when no phone has
   asked for anything for four minutes, or one minute after the logs were sent, never in the middle of a transfer, and A switches it on again with the same code. And the screen
   after a crash didn't answer the lid or HOME.
@@ -453,8 +499,10 @@ dimmed. The logos, Game Over and the screen that asks for a disc are on the uppe
   Over a list that the hand is in, it turns the pages as before.
 - Triple Triad is on the lower screen too, and the chosen card is large on the upper one ("Triple Triad", below).
 - Back, at the foot of the screen, goes back in all of them, as B does. The buttons work as before.
-- Log, small and dark at the right since it's for tests, shows the log and the statistics, and hides them again. The log goes to the SD card all the time.
-- While the player walks in a room, its map is there, with Menu in the place of Back ("The room's map", below).
+- L, R and SELECT, held together for half a second, show the log and the statistics, and hide them again. So does Close, beside them. There is no button for it, since it's for tests. The log goes
+  to the SD card all the time, and shows by itself when the game stops with an error. Nothing else uses these three together: the PS1's reset needs L2, R2 and START too, and
+  Luma3DS opens its own menu with L, down and SELECT.
+- While the player walks in a room, its map has the whole screen, without buttons ("The room's map", below). X opens the menu.
 - In a battle the game's own windows are there, and all orders can be given with the stylus ("Battles", below).
 - After the SeeD exam, a report on it is there, and later in the main menu ("The report on the SeeD exam", below).
 - Beside the junction menu, the upper screen shows all the character's numbers ("The junction menu", below).
@@ -622,7 +670,7 @@ python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_cards.
 
 **The room's map.** While the player walks in a room, the lower screen shows its floor from above, and the player's
 arrow on it. The place's name is above the map, and beside it are the party's names and HP, the time played and the gil.
-Menu opens the menu, as X does.
+There is no button on it: X opens the menu.
 
 - Up on the map is away from the camera, or up in the picture. The room's camera gives the turn, not the one of a movie.
 - The map shows the part of the floor that the player can walk on, as large as fits. A gallery or a storey that isn't
@@ -672,7 +720,7 @@ python3 port/tools/play.py --disc DISC.cue --card DIR port/scenarios/load.route 
 ```
 
 **The world's map.** On the world map the lower screen has the game's own full map, the one that SELECT opens in the original, with
-the name of the region above it, and the party, the time, the gil and Menu where they are in a room.
+the name of the region above it, and the party, the time and the gil where they are in a room.
 
 - It marks what the original's full map marks: the places the player knows (yellow), the vehicles (red, blinking), where the
   player is and looks, and where the camera looks. The arrows are as large as in the original, on a map 25/32 as large.
@@ -680,9 +728,8 @@ the name of the region above it, and the party, the time, the gil and Menu where
   its pointer and the places' names, and closes it again. In the original it goes from no map to the globe, the small map
   and the full one. In flight the full map is also where the Ragnarok's autopilot gets its goal.
 - It is there on foot, on a chocobo, in cars, trains and ships, and in flight, and while a train or a ship goes by itself. It goes while the
-  Ragnarok or the Garden takes off or lands, since the camera leaves the player then, and for battles. Menu shows only on foot, as
-  Circle opens the menu only there.
-- With the lower screen off (Y in the start menu), or while Log is open, all maps are as in the original.
+  Ragnarok or the Garden takes off or lands, since the camera leaves the player then, and for battles.
+- With the lower screen off (Y in the start menu), or while the log is open, all maps are as in the original.
 
 `port/include/port_world_map.h` draws it, and `port/runtime/touch_world.c` decides when it is there. The map's picture and the arrows are in the
 video memory all the time on the world map, for the small maps. Whether the player knows a place is up to the world's script, so
@@ -916,7 +963,7 @@ the scene itself, which the game always drew past its edges. It is an extra with
   and copies of the screen, also when they are zoomed or waved. A scene that an effect draws elsewhere in the video memory first gets the same treatment.
   The middle of the picture doesn't change by this.
 - **Some effects need more**, each in a table or a function with its number in `wide.c`: a sky, clouds or a wind that end a little past the old edges are stretched
-  from there on, flames are faded out, a frame around the picture is carried on, and a place that an effect copies the screen to keeps the sides too.
+  from there on or drawn larger as a whole, flames are faded out, a frame around the picture is carried on, and a place that an effect copies the screen to keeps the sides too.
   Those that are stretched, faded or carried on also look a little different just inside of the old edges.
 - **An effect that still has a seam** is in the table `narrow` in `wide.c`, with the reason. While it plays, the battle is as without this, with the soft sides.
 - **Smoother battles** have their pictures between just as wide.
@@ -929,8 +976,12 @@ On the console, compare the `perf` lines of tests 17 and 18 of the start menu wi
 
 `wide_check.py` plays battle effects in widescreen on the host, scores their pictures for lines along the old edges, and puts the worst of each in one image for a person to look
 at. It also counts where the middle isn't what the PS1's picture has in the same run, which has to be nowhere but in effects with a mend of their own
-(89, 140, 174, 204, 291, 306 and 325). One picture of 206, and a few pixels in three of 154 and 184, differ too, which nobody has looked into yet. The log says when a fighter stands where only
-the wide picture shows them:
+(65, 89, 99, 116, 140, 174, 204, 215, 216, 218, 285, 291, 306 and 325). One picture of 206, and a few pixels in three of 154 and 184, differ too, which nobody has looked into yet. The log says when a fighter stands where only
+the wide picture shows them.
+
+A round sky or clouds that end before the new edges leave ragged holes there, which make no line. The host's `--wide-gaps` finds them
+(`port/runtime/host/wide_gaps.c`): what covers the whole of the old picture but not what is around it. `wide_check.py` lists them in `OUT/gaps.txt`, with
+pictures in `OUT/NAME.gaps.png`. Not each is a fault, since there can be something else behind the holes, so look at the pictures too:
 
 ```
 python3 port/tools/wide_check.py --disc DISC.cue --effects 1-345
@@ -998,7 +1049,7 @@ the oldest one, and renames the new one to its name. When the console goes off i
 too when it is. Each has a checksum, and a damaged one is passed over. When one can't be written, the game goes on, and the
 lower screen says "Autosave failed" for ten seconds, once in a session. The log says why.
 
-While one is written, "Saving..." is beside Menu for a second, below the map. It isn't there over a menu, a battle or the log.
+While one is written, "Saving..." is below the gil for a second, beside the map. It isn't there over a menu, a battle or the log.
 
 **The title's hand** starts on Continue or on Autosave, whichever has the newer save. A save on a memory card has no date, only the play time, which doesn't
 tell which of two games was played last, and the console's clock can be wrong. So whenever the game saves on a card, the port writes the number of the newest
@@ -1265,6 +1316,8 @@ seconds or more each:
 | 12 A battle | Test 9 with 30 pictures a second. | 15 |
 | 13 Sleep (5 minutes) | Follow the lower screen: off the charger, wait for the music, shut the lid. Open it after five minutes. The screen says how it went. Then touch Close and walk on: is the picture whole on both screens, does the music go on, and does every button work, ZL and ZR too? | 30 |
 | 14 Sleep (a whole night) | The same in the evening, and open it in the morning. The screen shows what the battery lost in an hour. A console that sleeps should lose only 1 or 2% an hour, and one that stays awake loses far more. | 30 |
+| 20 Sleep (an hour) | Test 13 for an hour, with the battery in tenths. | 30 |
+| 21 Sleep (an hour as before) | The same, but the program leaves on what it left on before. Only if test 20 is better than the night was. | 30 |
 | The game | Let the logos and the staff credits play for a minute: do the fades look jerky? Then press A once for the title menu, then Up for NEW GAME and A, and play as far as it goes. | |
 
 The menus are the new part. Open the main one with X in test 7, and in the game: it should come up on the bottom
@@ -1274,6 +1327,11 @@ along a list. Turn the pages of a long list with the small arrows in its lower c
 Config, slide along the bars. Go back with Back and with B. Does anything do something else than you meant? Do the
 buttons still do all they did? The title has its picture on the top screen and its lines on the bottom one: are they easy to tap? Names are given on the bottom one too. Two arrows beside Back
 go to the next member where L and R do. Y in the start menu puts the menus back on the top screen.
+
+**New: what sleep costs.** Two sleeps of an hour each, off the charger, tell what a whole night did before. They need the same wireless setting, so leave it as it was in the night. First what the console loses by
+itself: press START in the start menu, stay on the HOME Menu, shut the lid for an hour, and start ff8 again. The start menu then has a line, "Closed for 1 h 2 min: battery 84.3% to 82.1%, 2.1% an
+hour". Then test 20, also for an hour or longer, and its screen says the same for ff8. Are the two about alike? If ff8 loses much more, do test 21 as well. Is anything missing after waking up: ZL, ZR, the sound,
+the speed? Send the logs in any case: they say whether the program stood still.
 
 **New: sleep.** Do tests 13 and 14 first, then shut the lid for a few seconds while you play: in a room, on the world map, in a battle, in the middle of a spell, in a movie, while a
 room loads, while you save, in the menus and while somebody talks. Do the same with HOME. Does the picture ever stay dark, the music stop, get out of step with a movie or hold one note, or a button
@@ -1286,9 +1344,9 @@ a game of cards with the Circle Pad: it should do what the d-pad does there. The
 **New: autosaves.** Play the game itself, and walk through a few rooms. Does the picture stop for a moment when a new room has just
 come up? Then press HOME and close the program, start it again, and choose Autosave on the title: the rooms you were in last are there. Lose a
 battle: the title comes with its hand on Autosave. Switch the console off once while you walk into a room, too: at least the
-autosave before that has to load. If the card is full, "Autosave failed" shows beside Menu for ten seconds.
+autosave before that has to load. If the card is full, "Autosave failed" shows below the gil for ten seconds.
 
-**New: "Saving...".** Whenever a room is saved, that stands beside Menu for a second. Is it long enough to notice, and small enough not to disturb?
+**New: "Saving...".** Whenever a room is saved, that stands below the gil for a second. Is it long enough to notice, and small enough not to disturb?
 
 **New: the title's hand.** Walk through a door, close the program, and start it again: the hand is on Autosave. Now save at a save point, close it and start it again without
 going through another door: the hand is on Continue.
@@ -1322,7 +1380,9 @@ Sets again and choose that set. Is it clear what would change, for them and for 
 the other end of the hallway: the scenes there lead to the result, about a minute later. The lower screen then shows what was marked and what it did to the rank. Is it
 clear, and large enough to read? The map should stay on the lower screen until it comes, and the report should go by itself when that scene ends. Later it is in the main menu, behind Report or Y. Does the red stand out enough?
 
-Touch Log to see the log, and Close to leave it. At its foot are the pictures shown in the last second, and how long the
+**New: the lower screen without Log and Menu.** The map of a room and of the world now has the whole screen, and X opens the menu. Is there anything you miss?
+
+Hold L, R and SELECT for half a second to see the log, and again, or touch Close, to leave it. At its foot are the pictures shown in the last second, and how long the
 console was busy for each. Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is
 expected; press START and go on with the next test.
 Some spells, summons and limit breaks show no picture of their own yet. They still do their damage.
@@ -1557,6 +1617,11 @@ code from Mednafen). When you copy or adapt a file from another project:
   (commit `c38de6b`), GPL-3.0-or-later. Each file says what was changed.
 - `port/runtime/wide.c`: new, but how it tells and carries on washes and copies of the screen, and the idea of a larger picture beside the PS1's, follow ff9-3ds
   `port/psx/wide.c`, `port/game/wide_grid.c` and `docs/widescreen.md` (commit `c7566b9`), GPL-3.0-or-later. PSY-Z's side of it was written without that code.
+- `port/title/title.rsf`: adapted from ff9-3ds `config/ff9.rsf` (commit `c7566b9`), CC0.
+- `port/tools/banner_model.py`: ff9-3ds `tools/banner_model.py` (commit `c7566b9`), CC0. `port/tools/make_banner.py` has its compression and its sound
+  container from ff9-3ds `tools/banner3d.py`, CC0 too.
+- `port/third_party/pycgfx/`: pycgfx by Floogle, MIT, as ff9-3ds has it (commit `c7566b9`). It only runs in the build.
+- makerom, from Project_CTR by 3DSGuy, applestash and Jakcron, MIT, packs the title. None of it is in the repository.
 - `port/tools/azahar.py`: written new, but the way it runs Azahar (a display of its own, a portable
   user directory, stopping only its own process) follows ff9-3ds `tools/azahar.sh` (commit
   `c38de6b`), CC0.

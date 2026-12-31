@@ -50,7 +50,7 @@ static s32 port_extras_update(CfgContext *config, s32 repeat, s32 pressed) {
     func_801E58EC(1, port_extras.row);
     if (port_extras.row == 0) {
         const s32 all = port_extras_all();
-        config->unk20 = port_letters(help, "Switch all of them at once");
+        config->unk20 = port_letters(help, port_extras_all_help());
         port_touch_values(3, all < 0 ? 1 : all * 2, PORT_EXTRAS_LEFT - 8, PORT_EXTRAS_RIGHT - 8);
         if ((repeat & (PADLleft | PADLright)) && all != ((repeat & PADLright) != 0)) {
             sendSpuCommand(2);

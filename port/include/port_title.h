@@ -13,7 +13,7 @@
 #define PORT_TITLE_H 44
 #define PORT_TITLE_PITCH 56
 #define PORT_TITLE_SCREEN_W 320
-#define PORT_TITLE_SCREEN_H 216 /* the strip with Log is below */
+#define PORT_TITLE_SCREEN_H 216 /* the strip with Back is below */
 #define PORT_TITLE_ART_Y 39     /* the picture has 145 lines of the screen's 224: in the middle, without the lines below it */
 
 /* A new game first asks how to play, in the place of the lines, when a person plays. */

@@ -124,12 +124,12 @@ def compare_sound(a, b):
 
 
 def read_card(folder):
-    return {os.path.basename(path): open(path, "rb").read() for path in glob.glob(os.path.join(folder, "user", "sdmc", "psyz", "bu*", "*"))}
+    return {os.path.basename(path): open(path, "rb").read() for path in glob.glob(os.path.join(folder, "user", "sdmc", "3ds", "ff8", "bu*", "*"))}
 
 
 def saves_wrong(folder, plain):
     wrong = [] if read_card(folder) == read_card(plain) else ["the memory card has something else"]
-    data = os.path.join(folder, "user", "sdmc", "psyz")
+    data = os.path.join(folder, "user", "sdmc", "3ds", "ff8")
     for path in glob.glob(os.path.join(data, "autosave", "*.sav")):
         save = open(path, "rb").read()
         magic, crc = struct.unpack("<II", save[:8])

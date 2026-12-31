@@ -4,7 +4,8 @@
 #
 #   make port-host    32-bit Linux (gcc -m32): the fast loop
 #   make port-3ds     devkitARM (DEVKITPRO, default /opt/devkitpro, with libctru and citro3d)
-#   make port         both
+#   make -f port/Makefile port-cia   the 3DS program as a title for the HOME Menu (needs makerom and Pillow)
+#   make port         the first two
 #
 # (make -f port/Makefile <target> does the same without the PS1 build's setup.)
 #
@@ -30,7 +31,7 @@ FORCE:
 
 # The runtime (port/runtime/, task C4) and the SDK's glue to PSY-Z (port/sdk/, task C5): plain C
 # for the target, not the decompilation's flags.
-RT_CFLAGS := -std=gnu99 -O2 -g -fno-builtin -fno-tree-loop-distribute-patterns -Wall -Wextra -Wno-unused-parameter -Iport/include -Iport/runtime
+RT_CFLAGS := -std=gnu99 -O2 -g -fno-builtin -fno-tree-loop-distribute-patterns -Wall -Wextra -Wno-unused-parameter -Iport/include -Iport/runtime -I$(PORT_OUT)/version
 
 # PSY-Z (port/psyz, docs/sdk-replacement.md) supplies the Psy-Q SDK. It is built with its own CMake
 # project, with the 24-bit primitive tag relative to psx_ram (PSYZ_ARENA_TAG, docs/port-design.md
@@ -161,6 +162,14 @@ $(PORT_OUT)/$(1)/program.txt: $$($(1)_NSOBJS) $$($(1)_GLOBJS) $(PORT_OUT)/$(1)/g
 port-$(1): $(PORT_OUT)/$(1)/missing.txt $(PORT_OUT)/addresses.txt $(PORT_OUT)/$(1)/program.txt $$($(1)_PROGRAM)
 endef
 
+# port/runtime/version.c's commit. The file is only written when it changes.
+VERSION_H := $(PORT_OUT)/version/version.h
+$(VERSION_H): FORCE
+	@mkdir -p $(dir $@)
+	@v=$$(git rev-parse --short=7 HEAD 2>/dev/null || echo unknown); git diff --quiet HEAD -- src include port config 2>/dev/null || v=$$v+; \
+		echo "#define PORT_VERSION \"$$v\"" > $@.tmp; cmp -s $@.tmp $@ && rm $@.tmp || mv $@.tmp $@
+$(PORT_OUT)/host/rt/version.o $(PORT_OUT)/3ds/rt/version.o: $(VERSION_H)
+
 # The host's runtime and program: build/port/host/ff8 (port/README.md). A function the program
 # still has no C for is a stub that stops it with the function's name (port/tools/gen_stubs.py).
 SPU_SRCS := $(wildcard port/spu/*.c)
@@ -213,7 +222,7 @@ comma := ,
 3ds_WRAP = -Wl,--wrap=__system_allocateHeaps -Wl,--undefined=__wrap___system_allocateHeaps \
             -Wl,--wrap=__aeabi_idivmod -Wl,--wrap=__aeabi_uidivmod $(addprefix -Wl$(comma)--wrap=,$(3ds_TIMED) $(POINTS))
 # The calls that port/runtime/3ds/perf.c times.
-3ds_TIMED := DrawOTag DrawOTagEnv DrawPrim DrawSync LoadImage StoreImage MoveImage ClearImage PutDrawEnv PutDispEnv \
+3ds_TIMED := svcSendSyncRequest DrawOTag DrawOTagEnv DrawPrim DrawSync LoadImage StoreImage MoveImage ClearImage PutDrawEnv PutDispEnv \
              Psyz_VideoVSync Psyz_3dsPresentNow Psyz_3dsPresentLater gspWaitForEvent C3D_FrameBegin C3D_FrameEnd C3D_SyncTextureCopy
 # What the libraries define, so that no stub stands in for it (gen_stubs.py --libs).
 3ds_LIBFILES = $(3ds_SDK_LIBS) $(DEVKITPRO)/libctru/lib/libctru.a $(DEVKITPRO)/libctru/lib/libcitro3d.a \
@@ -276,10 +285,9 @@ $(PORT_OUT)/3ds/ff8.elf: $(3ds_NSOBJS) $(PORT_OUT)/3ds/gen/tramp.o $(3ds_RT_OBJS
 	@$(3ds_CC) $(3ds_ARCH) -specs=3dsx.specs -o $@ $(3ds_NSOBJS) $(PORT_OUT)/3ds/gen/tramp.o $(3ds_RT_OBJS) \
 		$(PORT_OUT)/3ds/gen/stubs.o $(3ds_SDK_LIBS) $(3ds_CTRU) $(PORT_OUT)/3ds/gen/psx_syms.ld $(3ds_LINK) $(3ds_WRAP) \
 		-Wl,-Map,$(PORT_OUT)/3ds/ff8.map
-$(PORT_OUT)/3ds/ff8.smdh:
+$(PORT_OUT)/3ds/ff8.smdh: port/title/icon.png
 	@mkdir -p $(dir $@)
-	@$(DEVKITPRO)/tools/bin/smdhtool --create "ff8" "The FF8 decompilation's native port" "ff8-decomp" \
-		$(DEVKITPRO)/libctru/default_icon.png $@
+	@$(DEVKITPRO)/tools/bin/smdhtool --create "ff8-3ds" "ff8-3ds" "the ff8-3ds project" $< $@
 $(3ds_PROGRAM): $(PORT_OUT)/3ds/ff8.elf $(PORT_OUT)/3ds/ff8.smdh port/tools/check_3dsx.py
 	@$(DEVKITPRO)/tools/bin/3dsxtool $< $@.tmp --smdh=$(PORT_OUT)/3ds/ff8.smdh
 	@$(PYTHON) port/tools/check_3dsx.py $@.tmp && mv $@.tmp $@
@@ -292,5 +300,20 @@ $(3ds_BOOT): port/boot/boot.c port/runtime/3ds/loader.c port/runtime/3ds/ctr.h p
 	@$(3ds_CC) $(3ds_ARCH) $(3ds_RT_CFLAGS) -O2 -Wall -specs=3dsx.specs -o $(@:.3dsx=.elf) $(filter %.c,$^) -L$(DEVKITPRO)/libctru/lib -lctru -lm
 	@$(DEVKITPRO)/tools/bin/3dsxtool $(@:.3dsx=.elf) $@
 port-3ds: $(3ds_BOOT)
+
+# The title for the HOME Menu: build/port/3ds/ff8.cia (port/README.md). It needs makerom (port/tools/setup_makerom.sh) and Pillow, so it isn't
+# part of port-3ds.
+MAKEROM ?= $(firstword $(shell command -v makerom) build/makerom/makerom)
+3ds_CIA := $(PORT_OUT)/3ds/ff8.cia
+$(PORT_OUT)/3ds/ff8.bnr: port/title/banner.png port/tools/make_banner.py port/tools/banner_model.py
+	@mkdir -p $(dir $@)
+	@$(PYTHON) port/tools/make_banner.py $@
+$(3ds_CIA): $(PORT_OUT)/3ds/ff8.elf $(PORT_OUT)/3ds/ff8.smdh $(PORT_OUT)/3ds/ff8.bnr port/title/title.rsf port/tools/check_title.py
+	@$(PYTHON) port/tools/check_title.py $< port/title/title.rsf --objdump $(DEVKITARM)/bin/arm-none-eabi-objdump
+	@$(MAKEROM) -f cia -target t -o $@.tmp -elf $< -rsf port/title/title.rsf -icon $(PORT_OUT)/3ds/ff8.smdh -banner $(PORT_OUT)/3ds/ff8.bnr
+	@mv $@.tmp $@
+	@echo "$@: the title for the HOME Menu (install it with FBI)"
+.PHONY: port-cia
+port-cia: $(3ds_CIA)
 
 port: port-host port-3ds

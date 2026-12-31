@@ -14,7 +14,7 @@ CHOSEN = 0x80103254  # D_80103248[0].unk0C, a bit for each target the hand is on
 PHOENIX_DOWN = 7
 STONE, SOFTENERS = 4, (12, 16, 17)  # in the status, and Soft, Remedy and Remedy+
 CURES = [(1, 200), (2, 400), (3, 1000), (4, 2000), (5, 9999), (9, 9999)]  # Potion to X-Potion and Elixir, by number, and HP
-STRENGTH = 0x8007901C + 0x18  # g_magicJunctionData[].statJunction[1], 60 bytes for each spell: how strong it makes an attack
+JUNCTION = 0x8007901C + 0x17  # g_magicJunctionData[].statJunction, 60 bytes for each spell: what it does for HP, in hundreds, and Str
 CRISIS = 0.25  # of all HP, below which the game gives limit breaks
 WEAK = 0.55  # of all HP, below which somebody is healed
 HURT = 0.45  # below which that comes before a Guardian Force, which only shields who calls it
@@ -31,6 +31,7 @@ class Fighter(by_touch.Battle):
         self.rolls = 0  # for a limit break
         self.spells, self.row_drawn = {}, None  # the spell in each row of the enemy's, as far as drawn
         self.dueling = False  # between that order and its end
+        self.unseen = 0  # for how many vblanks there has been nothing to see of the windows
         self.full = set()  # who holds 100 of the spell in which row, and can only cast it
 
     # The windows are the same, but the hand goes there
@@ -77,8 +78,14 @@ class Fighter(by_touch.Battle):
             raise
 
     def tap(self, x, y, vblanks=4):
-        # What Scan shows closes with Cross alone.
-        self.button(TRIANGLE if (x, y) == by_touch.BACK and self.sight().kind != by_touch.NOTICE else CROSS)
+        self.button(TRIANGLE if (x, y) == by_touch.BACK else CROSS)
+
+    def step(self):
+        self.unseen = self.unseen + 1 if self.sight().kind < 0 else 0
+        if self.unseen >= 120:  # without the battle's windows: what Scan shows stays until then
+            self.game.hold(TRIANGLE, 20)
+            self.unseen = 0
+        self.game.hold(0, 1)
 
     def target(self, member=None):
         """Take the target the hand starts on, or that member of the party."""
@@ -124,9 +131,9 @@ class Fighter(by_touch.Battle):
             self.await_(by_touch.TARGETS)
             self.tap(*by_touch.BACK)
             return None
-        # Each once, and then the one that is best for Str
+        # Each once, and then the one that is best for HP and Str
         rows = [a[1] for a in s.rows()]
-        self.row_drawn = min(rows, key=lambda r: ((who, r) in self.full, r in self.spells, -self.strength(self.spells.get(r, 0))))
+        self.row_drawn = min(rows, key=lambda r: ((who, r) in self.full, r in self.spells, -self.worth(self.spells.get(r, 0))))
         self.choose(s, self.row_drawn)
         s = self.await_(by_touch.STOCK)
         self.drawn += 1
@@ -159,14 +166,16 @@ class Fighter(by_touch.Battle):
         self.dueling |= command[0] == DUEL
         return None, command[0], None
 
-    def strength(self, spell):
-        return self.game.read(STRENGTH + spell * 60, "B")[0]
+    def worth(self, spell):
+        hp, strength = self.game.read(JUNCTION + spell * 60, "2B")
+        return hp * 2 + strength
 
     def try_to_give(self, order):
         self.row_drawn, who = None, self.who()
         done = super().try_to_give(order)
         if done and self.row_drawn is not None and self.order(who)[1] == 6:
             self.spells[self.row_drawn] = self.order(who)[2]
+            print("  spell %d" % self.spells[self.row_drawn])
         return done
 
     # The plan
@@ -182,6 +191,14 @@ class Fighter(by_touch.Battle):
     def enemies(self):
         got = [self.game.read(by_touch.ENTITIES + i * 0xD0 + 0x18, "2i") for i in range(3, 7)]
         return [now for now, most in got if most > 0]
+
+    def enemies_at_first(self):
+        """The same, once the battle has begun."""
+        try:
+            self.await_(by_touch.COMMANDS, vblanks=3000)
+        except (by_touch.Closed, self.stop):
+            pass
+        return self.enemies()
 
     def items(self):
         stock = self.game.read(by_touch.ITEM_LIST, "160B")

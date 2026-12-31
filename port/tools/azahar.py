@@ -41,7 +41,7 @@ import zlib
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 AZAHAR = os.path.join(ROOT, "emu", "azahar", "squashfs-root", "AppRun")
 # Azahar gives a .3dsx no arguments, so PSY-Z's start-up uses this data folder (port/README.md).
-DATA_FOLDER = os.path.join("sdmc", "psyz")
+DATA_FOLDER = os.path.join("sdmc", "3ds", "ff8")
 # The two screens at 1:1: the top one at (0, 0), the bottom one at (40, 240).
 WINDOW = (400, 480)
 
@@ -184,7 +184,7 @@ def make_sd_card(args, user):
     for path in args.data:
         shutil.copy(path, folder)
     # libctru's NDSP wants the DSP's firmware there, and Azahar has a DSP of its own: it never looks inside.
-    os.makedirs(os.path.join(user, "sdmc", "3ds"))
+    os.makedirs(os.path.join(user, "sdmc", "3ds"), exist_ok=True)
     with open(os.path.join(user, "sdmc", "3ds", "dspfirm.cdc"), "wb") as f:
         f.write(bytes(0xC000))
     if args.scenario:
@@ -225,8 +225,8 @@ def stop(process):
             pass
 
 
-def start_emulator(args):
-    """Start the program on a display of its own. Returns the processes, the emulator first, and the file with
+def start_emulator(args, more=()):
+    """Start the program on a display of its own, or do with Azahar what `more` says. Returns the processes, the emulator first, and the file with
     the display's picture."""
     display, name, screen = start_display(args.out)
     env = dict(os.environ, DISPLAY=name, QT_QPA_PLATFORM="xcb", LC_ALL="C.UTF-8")
@@ -235,7 +235,7 @@ def start_emulator(args):
     with open(os.path.join(args.out, "azahar.out"), "wb") as out:
         # Azahar uses the "user" directory of the folder it starts in, when there is one.
         dump = ["-d", args.dump] if getattr(args, "dump", None) else []  # film.py's
-        azahar = subprocess.Popen([args.azahar] + dump + ["-f", args.program], cwd=args.out, env=env, stdout=out,
+        azahar = subprocess.Popen([args.azahar] + (list(more) or dump + ["-f", args.program]), cwd=args.out, env=env, stdout=out,
                                   stderr=subprocess.STDOUT, start_new_session=True)
     return (azahar, manager, display), screen
 
@@ -282,6 +282,9 @@ def play(args, user, folder):
                     window_shot(screen, os.path.join(args.out, shot.group(1) + ".window.png"))
                 elif said.startswith("frames: stopping at vblank"):
                     happened, done = None, True
+                elif said.startswith("page: "):  # it waits for a button (port/runtime/3ds/title.c)
+                    time.sleep(0.5)
+                    happened, done = said, True
                 elif said.startswith("fatal: "):
                     happened, done = "stopped: " + said[7:], True
             if ended and not done:

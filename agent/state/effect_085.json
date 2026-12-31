@@ -567,13 +567,14 @@
   "hint_rounds": []
  },
  "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B30F0": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The worker's C matches, but only with a word of padding after its handler table, because the next function's jump table is still asm. It can go in once func_801B31D4 is in a file of its own."
+   "The worker's C matches, but only with a word of padding after its handler table, because the next function's jump table is still asm. It can go in once func_801B31D4 is in a file of its own.",
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-31",
   "hint_rounds": []
  }

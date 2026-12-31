@@ -40,6 +40,7 @@ typedef struct {
     s32 x, y, looks, camera; /* looks: where the player does, and camera: the camera, or -1 when that isn't marked */
     s32 light;
     DVECTOR vehicles[3]; /* on the game's picture, -1 for none */
+    s32 says;
 } PortWorldPlayer;
 
 static s32 port_world_places(void) {
@@ -181,6 +182,7 @@ static void port_world_draw_player(const PortWorldShown *shown, const PortWorldP
         return;
     }
     port_map_list();
+    port_map_note(player->says);
     x0 = x0 > PORT_WORLD_X ? x0 : PORT_WORLD_X;
     y0 = y0 > PORT_WORLD_Y ? y0 : PORT_WORLD_Y;
     x1 = x1 < PORT_WORLD_X + PORT_WORLD_W ? x1 : PORT_WORLD_X + PORT_WORLD_W;
@@ -220,8 +222,7 @@ static void port_world_map(void) {
     PortWorldShown now;
     PortWorldPlayer player;
     s32 again;
-    /* where WorldMain opens the menu */
-    if (!port_world_shown(!port_world_scene(), (u32)D_800C4D38 < 0xA || D_800C4D38 == 0x80, &again)) {
+    if (!port_world_shown(!port_world_scene(), &again)) {
         return;
     }
     if (scene != 12) { /* in the full map the script's places are the pointer's */
@@ -248,6 +249,7 @@ static void port_world_map(void) {
     player.camera = (u32)(scene - 1) >= 4 ? (D_800C9770[1].vy + 0x400) & 0xFF0 : -1;
     func_8009D760(player.vehicles);
     player.light = D_800D23D0 & PORT_WORLD_LIGHT;
+    player.says = port_map_says();
     if (again || !port_map_same((const s32 *)&player, (const s32 *)&was_player, sizeof player / sizeof(s32))) {
         port_world_draw_player(&now, &player);
         was_player = player;
