@@ -2,6 +2,8 @@
 # discs 3 and 4.
 saved
 battles down flee
+# From here on Curaga is worth more than drawing.
+commands gf magic item
 outfit
 heal
 # Balamb once more, for Tents, Phoenix Downs and Hi-Potions: there is no other shop on the way to the end.
@@ -28,7 +30,7 @@ back
 wait 60
 talk 30 script-menu
 wait 200
-buy most 1 40 500 2 10 500 9 5 1000
+buy most 2 25 500 1 20 500 9 2 1000
 exit 102
 wait 100
 through 60
@@ -148,6 +150,9 @@ boss
 wait 200
 through 900
 story 3810
+# Squall draws Aura from Seifer, which gives limit breaks at any time.
+commands 0 magic draw item
+outfit
 heal
 exit 352
 wait 60
@@ -156,7 +161,7 @@ story 3850 9000
 wait 100
 talk 600 battle
 # Seifer.
-boss
+boss 40
 wait 200
 talk 600 script-menu
 crew 0 1 3

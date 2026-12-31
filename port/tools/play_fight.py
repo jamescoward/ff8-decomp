@@ -20,16 +20,25 @@ WEAK = 0.55  # of all HP, below which somebody is healed
 HURT = 0.45  # below which that comes before a Guardian Force, which only shields who calls it
 DUEL = 11  # Zell's limit break, as a command
 MOVES = [(CIRCLE, CROSS), (UP, DOWN), (RIGHT, LEFT)]  # its first ones: Punch Rush, Heel Drop and Booya
+CURAGA, CAST, CAST_EARLY = 23, 0.6, 0.85  # the spell, and of all HP, below which somebody gets it. It costs nothing that runs out
+ALONE = 0.5  # of all HP, below which the last one standing heals before anything else
+AURA = 32  # a spell, with which somebody has limit breaks whatever their HP are
+THRIFTY = 11000  # HP of the weakest, below which no Guardian Force is called while the last one has to live
+SPARE = 5000  # HP, below which the enemy who has to live gets Curaga too
 UNUSABLE = 2  # in the last byte of an argument
 
 
 class Fighter(by_touch.Battle):
-    def __init__(self, game, stop, draws=0, spare=None):
+    def __init__(self, game, stop, draws=0, spare=None, last=False):
         super().__init__(game, stop, photos=False)
         self.spare = spare
+        self.last = last  # draw only from the last enemy, and keep that one alive until then
         self.draws, self.drawn, self.wish = draws, 0, None
         self.rolls = 0  # for a limit break
         self.spells, self.row_drawn = {}, None  # the spell in each row of the enemy's, as far as drawn
+        self.aura = set()  # who has had Aura
+        self.healed = [-900] * 3  # when somebody last ordered Curaga for each member, for it takes a while
+        self.shares = [0, 0, 0]  # how often each member has drawn
         self.dueling = False  # between that order and its end
         self.unseen = 0  # for how many vblanks there has been nothing to see of the windows
         self.full = set()  # who holds 100 of the spell in which row, and can only cast it
@@ -121,6 +130,12 @@ class Fighter(by_touch.Battle):
         self.from_list([stock[i:i + 5] for i in range(0, 160, 5)], lambda a: a[0] == item)
         return self.target(member), 4, item
 
+    def magic(self, s, who, row, _):
+        """The spell that the wish says, on whom it says."""
+        self.choose(s, row)
+        spell = self.from_list(self.arguments(who, 0x82, 32), lambda a: a[0] == self.wish[0])
+        return self.target(self.wish[1]), 2, spell
+
     def draw(self, s, who, row, _):
         self.choose(s, row)
         self.target()
@@ -131,12 +146,13 @@ class Fighter(by_touch.Battle):
             self.await_(by_touch.TARGETS)
             self.tap(*by_touch.BACK)
             return None
-        # Each once, and then the one that is best for HP and Str
+        # Each once, and then Aura, or the one that is best for HP and Str
         rows = [a[1] for a in s.rows()]
         self.row_drawn = min(rows, key=lambda r: ((who, r) in self.full, r in self.spells, -self.worth(self.spells.get(r, 0))))
         self.choose(s, self.row_drawn)
         s = self.await_(by_touch.STOCK)
         self.drawn += 1
+        self.shares[who] += 1
         if self.game.read(by_touch.CHARS + who * by_touch.CHAR_SIZE, "8B")[3] & UNUSABLE:
             self.full.add((who, self.row_drawn))
             self.row_drawn = None
@@ -168,7 +184,7 @@ class Fighter(by_touch.Battle):
 
     def worth(self, spell):
         hp, strength = self.game.read(JUNCTION + spell * 60, "2B")
-        return hp * 2 + strength
+        return 1000 if spell == AURA else hp * 2 + strength
 
     def try_to_give(self, order):
         self.row_drawn, who = None, self.who()
@@ -204,6 +220,9 @@ class Fighter(by_touch.Battle):
         stock = self.game.read(by_touch.ITEM_LIST, "160B")
         return {stock[i] for i in range(0, 160, 5) if stock[i] and not stock[i + 4] & UNUSABLE}
 
+    def casts(self, who, spell=CURAGA):
+        return self.can(who, by_touch.MAGIC) and any(a[0] == spell and not a[4] & UNUSABLE for a in self.arguments(who, 0x82, 32))
+
     def cure(self, cures, hp):
         """The smallest that gives back most of what somebody lacks, or the best there is."""
         enough = [c for c in cures if c[1] >= (hp[1] - hp[0]) * 0.6] or cures[-1:]
@@ -214,17 +233,44 @@ class Fighter(by_touch.Battle):
         there = [i for i in range(3) if hp[i]]
         down = [i for i in there if hp[i][0] <= 0]
         # A Guardian Force hurts all enemies, and takes the blows for who calls it. So it comes first, but not for the last one standing.
-        summons = self.can(who, by_touch.GF) and self.drawn >= self.draws and self.spare is None
-        if down and PHOENIX_DOWN in items and (len(down) > 1 or not summons):
+        summons = self.can(who, by_touch.GF) and (self.drawn >= self.draws or not self.can(who, by_touch.DRAW)) and self.spare is None
+        if down and PHOENIX_DOWN in items and (len(down) > 1 or not summons or self.casts(who)):
             self.wish = PHOENIX_DOWN, down[0]
             return "item"
-        if limit and not summons and self.spare is None:
+        alive = [left for left in self.enemies() if left > 0]
+        drawing = self.drawn < self.draws
+        if self.last and drawing:
+            summons = self.can(who, by_touch.GF) and len(alive) > 1 and min(alive) > THRIFTY
+        keeps = self.last and drawing and len(alive) == 1  # nothing may kill it yet
+        alone = len(there) - len(down) == 1 or self.spare is not None and hp[who] and hp[who][0] < ALONE / 2 * hp[who][1]
+        if alone and hp[who] and 0 < hp[who][0] < ALONE * hp[who][1] and self.casts(who):  # nobody else will
+            self.wish = CURAGA, who
+            return "magic"
+        if limit and (not summons or who in self.aura) and not keeps:
+            self.rolls = 0
             return "limit"
         stone = [i for i in there if self.game.read(by_touch.ENTITIES + i * 0xD0 + 0x80, "H")[0] & STONE]
         softeners = [item for item in SOFTENERS if item in items]
         if stone and softeners:
             self.wish = softeners[0], stone[0]
             return "item"
+        if self.spare is not None and self.casts(who) and 0 < self.enemies()[self.spare] < SPARE:
+            self.wish = CURAGA, 3 + self.spare
+            return "magic"
+        if self.casts(who):
+            hit = sorted((hp[i][0] / hp[i][1], i) for i in there if hp[i][0] > 0 and i not in stone and self.game.vblank > self.healed[i] + 900)
+            # Whoever has no Aura does more by healing than with an attack, where no Guardian Force may be called
+            if hit and hit[0][0] < (CAST_EARLY if self.spare is not None and not self.casts(who, AURA) else CAST):
+                self.wish = CURAGA, hit[0][1]
+                self.healed[hit[0][1]] = self.game.vblank
+                return "magic"
+        if (self.drawn >= self.draws or self.shares[who] * 3 >= self.draws) and (who in self.aura and self.rolls < 8 or self.casts(who, AURA)):
+            if who in self.aura and self.rolls < 8:
+                self.rolls += 1
+                return "wait"
+            self.rolls, self.wish = 0, (AURA, who)
+            self.aura.add(who)
+            return "magic"
         cures = [(item, much) for item, much in CURES if item in items]
         hurt = sorted((hp[i][0] / hp[i][1], i) for i in there if 0 < hp[i][0] < HURT * hp[i][1] and i not in stone)
         if summons and hurt and cures:
@@ -233,7 +279,7 @@ class Fighter(by_touch.Battle):
         if summons:
             return "gf"
         # Who is hurt this much can have a limit break, worth many attacks. Each time the turn goes round the game rolls for it again.
-        if hp[who] and hp[who][0] < CRISIS * hp[who][1] and self.rolls < 12 and self.spare is None:
+        if hp[who] and hp[who][0] < CRISIS * hp[who][1] and self.rolls < 12 and self.spare is None and not keeps:
             self.rolls += 1
             return "wait"
         self.rolls = 0
@@ -241,12 +287,12 @@ class Fighter(by_touch.Battle):
         if weak and weak[0][0] < WEAK and cures:
             self.wish = self.cure(cures, hp[weak[0][1]]), weak[0][1]
             return "item"
-        if self.drawn < self.draws and any(self.can(i, by_touch.DRAW) for i in there if i not in down + stone):
+        if drawing and (len(alive) == 1 or not self.last) and any(self.can(i, by_touch.DRAW) for i in there if i not in down + stone):
             if self.can(who, by_touch.DRAW):
                 return "draw"
-            if len([left for left in self.enemies() if left > 0]) == 1:
+            if len(alive) == 1:
                 return "wait"  # or there would be nobody left to draw from
-        return "gf" if self.spare is None else "attack"
+        return "gf" if self.spare is None and not (self.last and drawing) else "attack"
 
     def fight(self):
         """Until the results. Whether the party has won."""

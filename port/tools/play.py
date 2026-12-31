@@ -104,8 +104,10 @@ The lines:
     fight N [BUTTON]    in a battle, tap Cross up to N times, until it is over and its result screens too. With a
                         button, tap that before every third Cross: "down" picks a character's second command
     boss [N]            the same with the d-pad and a plan (play_fight.py): revive and heal with items, draw magic to stock N times
-                        (the one that is best for Str, and the others leave one enemy alive for it), then Guardian Forces and
+                        (the one that is best for HP and Str, and the others leave one enemy alive for it), then Guardian Forces and
                         attacks. Members need the commands for it, which "equip" sets
+    boss named          the same, and keep the name of the Guardian Force that joins the party afterwards
+    boss N last         the same, but draw only once a single enemy is left, and don't kill it before
     boss spare ENEMY    the same with attacks and items only, and never on that enemy, counted from 0: Rinoa in the fight with Adel
     flee N [BUTTON]     the same, but escape whenever the battle allows it
     battles BUTTON [flee]
@@ -116,6 +118,10 @@ The lines:
     equip ROW GF...     in the main menu, with the hand on Junction, give the member in that row, counted from 0, those of these
                         Guardian Forces, by number and in order, that nobody has, the magic for attack, and the commands
                         GF, Draw and Item. Fails when it doesn't come to that
+    item ID             use that item from the menu, by number: one that needs nobody to use it on, such as the Magical Lamp (168)
+    commands [WHO] A B C
+                        from here on, "outfit" and "equip" give everybody, or that character, these commands: three of magic, gf, draw
+                        and item (gf draw item)
     outfit              in the field or on the world map, make the party ready to fight: whoever has no Guardian Force gets one that nobody
                         in the party has, everybody gets the magic for attack, the commands GF, Draw and Item, and the best abilities that theirs
                         know, and each Guardian Force learns the first it lacks of LEARN. Use it after a change of party, because the
@@ -214,14 +220,15 @@ ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
 CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
 MAGIC, COMMANDS, ABILITIES, JUNCTIONED_GFS = 0x10, 0x50, 0x54, 0x58  # in a character
 HP_J, STR_J = 1, 2
+EXP = 4  # in a character's data
 LEARN = "hp_j str_j f_mag_rf t_mag_rf str_20 str_40 str_60 hp_20 hp_40 hp_80 vit_j str_bonus hp_bonus spd_j mag_j vit_20 vit_40 spr_j mag_20 mag_40".split()
 ABILITIES_WANTED = "str_60 str_40 str_20 hp_80 hp_40 hp_20 vit_60 vit_40 vit_20 mag_40 mag_20".split()
 MENU_ABILITIES = range(92, 116)  # in the main menu's Ability line
 MEMBER_ABILITIES = range(39, 78)  # Str+20% and the like, which take one of a member's slots, of all in include/ability.h
 STAT_BONUSES, STRONG, STRONG_HP = 0x0A, (100, 120, 100, 120, 20), 4000  # there, Str, Vit, Mag, Spr and Spd, for "strong"
-EQUIP = (21, 22, 23)  # GF, Draw and Item, as commands of a character
+EQUIP = (21, 22, 23)  # GF, Draw and Item, as commands of a character. 20 is Magic
 POTION, HI_POTION, MEGA_POTION, PHOENIX_DOWN, G_RETURNER = 1, 3, 6, 7, 39
-TENT = 33
+TENT, CURAGA = 33, 23  # an item and a spell
 SHOP_PAGE = 8  # rows of the shop's list
 MENU_ARGS, ALLOW_SAVE = 0xE31, 1  # g_gameState.fieldVars.menuArgs, and its bit for standing at a save point
 ITEM_PAGE = 11  # rows of the menu's list of items
@@ -461,6 +468,7 @@ class Game:
         self.arrived = lambda: False
         self.line_now, self.battles_line = ("", 0, ""), ""
         self.came, self.kept = None, {}
+        self.equipment = {None: EQUIP}  # by character, and for the others
         self.height = None  # of the exit that the player is on the way to: stairs can pass above and below it
         self.sold = 0  # in the shop, which writes it down only when one leaves
         self.autosave = args.autosave
@@ -1049,6 +1057,21 @@ class Game:
             self.hold(0, 30)
         tap(self, BUTTONS["up" if back else "down"], row % ITEM_PAGE)
 
+    def use_item(self, item):
+        """From the menu, one that needs nobody to use it on, such as the Magical Lamp."""
+        row = self.item_row(item)
+        if row is None:
+            raise Stop("no item %d" % item)
+        self.open_menu()
+        for button, wait in (("down", 20), ("cross", 100)):
+            tap(self, BUTTONS[button], 1)
+            self.hold(0, wait)
+        self.item_hand(row)
+        for wait in (60, 60):
+            tap(self, BUTTONS["cross"], 1)
+            self.hold(0, wait)
+        self.frame("item-%d" % item)
+
     def knocked_out_gfs(self):
         gfs = [self.read(self.at["g_gameState"] + GFS + i * GF_SIZE, "%dB" % GF_SIZE) for i in range(16)]
         return sum(1 for gf in gfs if gf[GF_EXISTS] & 1 and not gf[GF_HP] | gf[GF_HP + 1] << 8)
@@ -1094,7 +1117,10 @@ class Game:
             tap(self, BUTTONS["triangle"], 1)
             self.hold(0, 30)
             self.item_hand(row, back=True)
+        healer = self.healer(party)
         for item, wanted in ((PHOENIX_DOWN, lambda c: not self.health(c)), (POTION, self.health), (HI_POTION, self.health)):
+            if healer is not None and item != PHOENIX_DOWN:
+                break
             for character in filter(wanted, party):
                 row = self.item_row(item)
                 if row is None:
@@ -1115,7 +1141,7 @@ class Game:
                 self.hold(0, 30)
                 self.item_hand(row, back=True)
         row, before = self.item_row(MEGA_POTION), None
-        if row is not None:
+        if row is not None and healer is None:
             self.item_hand(row)
             tap(self, BUTTONS["cross"], 1)
             self.hold(0, 30)
@@ -1129,6 +1155,43 @@ class Game:
             self.hold(0, 60)
         self.await_("the mode", self.mode, mode, 300)
         self.hold(0, 20)
+        if healer is not None:
+            self.cast_curaga(party, present)
+
+    def magic_of(self, character):
+        """Spells and how many of each, in the menu's order."""
+        stock = self.read(self.at["g_gameState"] + CHARACTERS + character * CHARACTER_SIZE + MAGIC, "64B")
+        return list(zip(stock[::2], stock[1::2]))
+
+    def healer(self, party):
+        """Who of the party has the most Curaga, or None."""
+        return max((c for c in party if dict(self.magic_of(c)).get(CURAGA)), key=lambda c: dict(self.magic_of(c))[CURAGA], default=None)
+
+    def cast_curaga(self, party, present):
+        """From the menu, on each of the party until their HP doesn't rise any more. On full HP it takes no magic."""
+        alive = [c for c in party if self.health(c)]
+        healer = self.healer(alive)
+        if healer is None:
+            return
+        slot = [spell for spell, _ in self.magic_of(healer)].index(CURAGA)
+        row = [c for c in self.read(self.at["g_gameState"] + PARTY, "3B") if c in present].index(healer)
+        self.open_menu()
+        for button, times, wait in (("down", 2, 20), ("cross", 1, 60), ("down", row, 20), ("cross", 1, 100), ("cross", 1, 60),
+                                    ("right", slot // 4, 40), ("down", slot % 4, 20), ("cross", 1, 60)):
+            for _ in range(times):
+                tap(self, BUTTONS[button], 1)
+                self.hold(0, wait)
+        at = 0
+        for character in sorted(alive):
+            tap(self, BUTTONS["down"], present.index(character) - at)
+            at = present.index(character)
+            before = -1
+            while self.health(character) != before:
+                before = self.health(character)
+                tap(self, BUTTONS["cross"], 1)
+                self.hold(0, 40)
+        self.back()
+        self.hold(0, 60)
 
     def saves(self):
         """What is on the host's memory card, to see whether it changes. The others write theirs elsewhere."""
@@ -1193,18 +1256,37 @@ class Game:
                                     ("cross", 1, 60)):
             tap(self, BUTTONS[button], times)
             self.hold(0, wait)
+        for _ in range(5):
+            if self.mode() != MODES["menu"]:
+                break
+            tap(self, BUTTONS["triangle"], 1)
+            self.hold(0, 60)
+        else:  # it asks whether to keep less HP
+            for button, wait in (("up", 40), ("cross", 80)):
+                tap(self, BUTTONS[button], 1)
+                self.hold(0, wait)
         self.back()
         self.hold(0, 60)
 
     def share(self, party, have, knows):
-        """Take Guardian Forces from a member with several, for one who has none: those that do least for HP and Str."""
-        for _ in have:
-            holds = self.held_forces()
-            count = lambda who: bin(holds[who]).count("1")
-            row, who = max(party, key=lambda m: count(m[1]))
-            if count(who) < 2 or min(count(w) for _, w in party) + sum(not any(h >> gf & 1 for h in holds) for gf in have):
-                return
-            self.take_off(row, have.index(min((gf for gf in have if holds[who] >> gf & 1), key=lambda gf: len({HP_J, STR_J} & set(knows[gf])))))
+        """Who of the party should have which Guardian Forces. Squall gets the best for HP and Str, then the others one for HP,
+        the least experienced first, and the rest go to whoever has fewest. Takes off those that are somewhere else."""
+        state, inside = self.at["g_gameState"], [who for _, who in party]
+        holds = self.held_forces()
+        left = [gf for gf in have if not any(h >> gf & 1 for i, h in enumerate(holds) if i not in inside)]
+        exp = lambda who: self.read(state + CHARACTERS + who * CHARACTER_SIZE + EXP, "I")[0]
+        order, gets = sorted(inside, key=lambda who: (who != 0, exp(who))), {who: [] for who in inside}
+        while left:
+            for who in order[:len(left)]:
+                hp, strength = (lambda gf: HP_J in knows[gf]), (lambda gf: STR_J in knows[gf])
+                best = max(left, key=(lambda gf: hp(gf) + strength(gf)) if who == 0 else (lambda gf: (hp(gf), strength(gf))))
+                gets[who].append(best)
+                left.remove(best)
+        for row, who in party:
+            for gf in have:
+                if holds[who] >> gf & 1 and gf not in gets[who]:
+                    self.take_off(row, have.index(gf))
+        return gets
 
     def fetch(self, party, have):
         """Take the Guardian Forces from those who aren't in the party, by exchanging junctions with somebody who has none."""
@@ -1244,14 +1326,9 @@ class Game:
         have = [i for i in range(16) if self.read(state + GFS + i * GF_SIZE + GF_EXISTS, "B")[0] & 1]
         self.fetch(party, have)
         knows = {gf: self.learnable(gf)[0] for gf in have}
-        self.share(party, have, knows)
+        wanted = self.share(party, have, knows)
         holds = self.held_forces()
-        # Those who make somebody's attack strong go first
-        free = sorted((gf for gf in have if not any(h >> gf & 1 for h in holds)), key=lambda gf: STR_J not in knows[gf])
-        gets = {row: [] for row, _ in party}
-        for gf in free:
-            row = min(party, key=lambda m: (bin(holds[m[1]]).count("1") + len(gets[m[0]]), m[0]))[0]
-            gets[row].append(gf)
+        gets = {row: [gf for gf in wanted[who] if not holds[who] >> gf & 1] for row, who in party}
         for row, who in party:
             if not holds[who] and not gets[row]:
                 continue
@@ -1351,9 +1428,8 @@ class Game:
         before = self.read(at, "B")[0]
         if not wanted or wanted[0] == before:
             return
-        have = [i for i in range(16) if self.read(self.at["g_gameState"] + GFS + i * GF_SIZE + GF_EXISTS, "B")[0] & 1]
         self.open_menu()
-        for button, times, wait in (("down", 4, 20), ("cross", 1, 100), ("right", have.index(gf), 40), ("cross", 1, 80), ("cross", 1, 60)):
+        for button, times, wait in (("down", 4, 20), ("cross", 1, 100), ("right", gf % 8, 40), ("down", gf // 8, 40), ("cross", 1, 80), ("cross", 1, 60)):
             tap(self, BUTTONS[button], times)
             self.hold(0, wait)
         now, to = (rows.index(before) if before in rows else 0), rows.index(wanted[0])  # the hand starts on what it is learning
@@ -1386,6 +1462,7 @@ class Game:
         have = [i for i in range(16) if self.read(state + GFS + i * GF_SIZE + GF_EXISTS, "B")[0] & 1]
         free = [gf for gf in gfs if gf in have and member(gf) is None]
         who = self.read(state + PARTY, "3B")[row]
+        equipment = self.equipment.get(who, self.equipment[None])
         now, magic = (0, 0, 0), ()
         if who < 8:
             now = self.read(characters + who * CHARACTER_SIZE + COMMANDS, "3B")
@@ -1411,12 +1488,12 @@ class Game:
             press("cross")
         # The menu goes to the commands by itself after a Guardian Force for somebody without magic.
         at = 0  # in the list of commands, where the hand stays from one slot to the next
-        for slot, command in enumerate(EQUIP):
+        for slot, command in enumerate(equipment):
             if slot:
                 press("down", 1, 20)
             if now[slot] != command:
                 press("cross")
-                to = command - EQUIP[0] + 1  # below Magic
+                to = command - EQUIP[0] + 1  # Magic is the first
                 press("down" if to > at else "up", abs(to - at), 20)
                 press("cross")
                 at = to
@@ -1427,7 +1504,7 @@ class Game:
         if who is None or who > 7:
             raise Stop("nobody has the Guardian Forces")
         now = self.read(characters + who * CHARACTER_SIZE + COMMANDS, "3B")
-        if now != EQUIP:
+        if now != equipment:
             raise Stop("the commands of member %d are %s" % (who, now))
 
     def crew(self, wanted):
@@ -1835,10 +1912,10 @@ def check_member(game, words):
         raise Stop("the junction menu isn't about character %s, but %s" % (words[0], told[1:2]))
 
 
-def fight_by_plan(game, draws=0, spare=None, most=None):
+def fight_by_plan(game, draws=0, spare=None, most=None, last=False):
     import play_fight
     if game.mode() == MODES["battle"]:
-        fighter = play_fight.Fighter(game, Stop, draws, spare)
+        fighter = play_fight.Fighter(game, Stop, draws, spare, last)
         if most and max(fighter.enemies_at_first(), default=0) > most:
             fight(game, 900, flee=True)
             return
@@ -2526,13 +2603,24 @@ def do(game, line):
         if "spare" in words:
             fight_by_plan(game, 0, n[0])
         else:
-            fight_by_plan(game, n[0] if n else 0)
+            fight_by_plan(game, n[0] if n else 0, last="last" in words)
+        for _ in range(40 if "named" in words else 0):  # Start goes to Confirm, as soon as the name is there
+            for button in ("start", "cross"):
+                tap(game, BUTTONS[button], 1)
+                game.hold(0, 30)
+            if game.loaded():
+                break
         if game.mode() in (MODES["world"], MODES["field"]) and not tap(game, BUTTONS["cross"], 100, game.loaded):
             raise Stop("the results don't end")
     elif name == "flee":
         fight(game, n[0], *(words[1:] or ["none"]), flee=True)
     elif name == "heal":
         game.heal()
+    elif name == "item":
+        game.use_item(n[0])
+    elif name == "commands":
+        who = int(words.pop(0)) if words[0].isdigit() else None
+        game.equipment[who] = tuple({"magic": 20, "gf": 21, "draw": 22, "item": 23}[word] for word in words)
     elif name == "outfit":
         game.outfit()
     elif name == "refine":
