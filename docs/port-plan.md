@@ -565,7 +565,7 @@ known to show, and what is left:
 - Not seen yet: the effects that have no C, Siren among them, and 188, 192 to 198 and 209, which stop with the attackers tried. Run `wide_check.py` on each effect that gets its C.
 - Where the camera is close to the ground, a few lines of it can be missing at the bottom for a moment, as in Gilgamesh's swords (327 to 330). The game leaves out
   a piece of the arena that comes too near, and the PS1's picture ended just above.
-- A few skies are ragged in the outermost corners (89, 116, 191), and the wall of flames of 307 and the static of Doomtrain's arrival (206) end where they always did.
+- The outermost edges are ragged for a moment in 65 (the ring of light that opens), 89 (dark strips), 124 (a ball of fire) and 191, and the wall of flames of 307 and the static of Doomtrain's arrival (206) end where they always did.
 
 Rooms are painted pictures, so only those wider than the screen could show more. The world map follows once battles are done ("Feature freeze", below).
 

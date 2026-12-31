@@ -959,7 +959,7 @@ the scene itself, which the game always drew past its edges. It is an extra with
   and copies of the screen, also when they are zoomed or waved. A scene that an effect draws elsewhere in the video memory first gets the same treatment.
   The middle of the picture doesn't change by this.
 - **Some effects need more**, each in a table or a function with its number in `wide.c`: a sky, clouds or a wind that end a little past the old edges are stretched
-  from there on, flames are faded out, a frame around the picture is carried on, and a place that an effect copies the screen to keeps the sides too.
+  from there on or drawn larger as a whole, flames are faded out, a frame around the picture is carried on, and a place that an effect copies the screen to keeps the sides too.
   Those that are stretched, faded or carried on also look a little different just inside of the old edges.
 - **An effect that still has a seam** is in the table `narrow` in `wide.c`, with the reason. While it plays, the battle is as without this, with the soft sides.
 - **Smoother battles** have their pictures between just as wide.
@@ -972,8 +972,12 @@ On the console, compare the `perf` lines of tests 17 and 18 of the start menu wi
 
 `wide_check.py` plays battle effects in widescreen on the host, scores their pictures for lines along the old edges, and puts the worst of each in one image for a person to look
 at. It also counts where the middle isn't what the PS1's picture has in the same run, which has to be nowhere but in effects with a mend of their own
-(89, 140, 174, 204, 291, 306 and 325). One picture of 206, and a few pixels in three of 154 and 184, differ too, which nobody has looked into yet. The log says when a fighter stands where only
-the wide picture shows them:
+(65, 89, 99, 116, 140, 174, 204, 215, 216, 218, 285, 291, 306 and 325). One picture of 206, and a few pixels in three of 154 and 184, differ too, which nobody has looked into yet. The log says when a fighter stands where only
+the wide picture shows them.
+
+A round sky or clouds that end before the new edges leave ragged holes there, which make no line. The host's `--wide-gaps` finds them
+(`port/runtime/host/wide_gaps.c`): what covers the whole of the old picture but not what is around it. `wide_check.py` lists them in `OUT/gaps.txt`, with
+pictures in `OUT/NAME.gaps.png`. Not each is a fault, since there can be something else behind the holes, so look at the pictures too:
 
 ```
 python3 port/tools/wide_check.py --disc DISC.cue --effects 1-345
