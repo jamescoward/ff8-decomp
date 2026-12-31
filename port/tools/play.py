@@ -2527,10 +2527,10 @@ def do(game, line):
                     game.over(line)
             if game.left(field) or game.side(line) != start and (near() or not fought):
                 break
+            if game.held() and fought:
+                game.hold(0, 100)  # the room may only just be back
             if game.held():
-                game.hold(0, 100)  # the room may only just be back after a battle
-                if game.held():
-                    break
+                break
     elif name == "duel":
         for _ in range(12):
             for row in (2, 1):  # look around for another option, and press the button of the emergency exit
