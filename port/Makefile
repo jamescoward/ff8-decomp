@@ -31,7 +31,7 @@ FORCE:
 
 # The runtime (port/runtime/, task C4) and the SDK's glue to PSY-Z (port/sdk/, task C5): plain C
 # for the target, not the decompilation's flags.
-RT_CFLAGS := -std=gnu99 -O2 -g -fno-builtin -fno-tree-loop-distribute-patterns -Wall -Wextra -Wno-unused-parameter -Iport/include -Iport/runtime
+RT_CFLAGS := -std=gnu99 -O2 -g -fno-builtin -fno-tree-loop-distribute-patterns -Wall -Wextra -Wno-unused-parameter -Iport/include -Iport/runtime -I$(PORT_OUT)/version
 
 # PSY-Z (port/psyz, docs/sdk-replacement.md) supplies the Psy-Q SDK. It is built with its own CMake
 # project, with the 24-bit primitive tag relative to psx_ram (PSYZ_ARENA_TAG, docs/port-design.md
@@ -161,6 +161,14 @@ $(PORT_OUT)/$(1)/program.txt: $$($(1)_NSOBJS) $$($(1)_GLOBJS) $(PORT_OUT)/$(1)/g
 
 port-$(1): $(PORT_OUT)/$(1)/missing.txt $(PORT_OUT)/addresses.txt $(PORT_OUT)/$(1)/program.txt $$($(1)_PROGRAM)
 endef
+
+# port/runtime/version.c's commit. The file is only written when it changes.
+VERSION_H := $(PORT_OUT)/version/version.h
+$(VERSION_H): FORCE
+	@mkdir -p $(dir $@)
+	@v=$$(git rev-parse --short=7 HEAD 2>/dev/null || echo unknown); git diff --quiet HEAD -- src include port config 2>/dev/null || v=$$v+; \
+		echo "#define PORT_VERSION \"$$v\"" > $@.tmp; cmp -s $@.tmp $@ && rm $@.tmp || mv $@.tmp $@
+$(PORT_OUT)/host/rt/version.o $(PORT_OUT)/3ds/rt/version.o: $(VERSION_H)
 
 # The host's runtime and program: build/port/host/ff8 (port/README.md). A function the program
 # still has no C for is a stub that stops it with the function's name (port/tools/gen_stubs.py).

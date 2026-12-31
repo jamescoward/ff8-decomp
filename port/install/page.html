@@ -63,7 +63,7 @@ label.kind { display: block; margin: .4rem 0; }
 <h2>2. Write to the SD card</h2>
 <p>Switch the console off, put its SD card into this computer, and choose the card itself, not a folder on it. The browser asks whether the page may save there.</p>
 <p><button id="write" disabled>Choose the SD card</button></p>
-<p class="soft">Saves and everything else on the card stay as they are.</p>
+<p class="soft">Before anything is written, the page shows what it will add and replace. It never deletes anything, and never touches your saves.</p>
 <p><button id="zip2" class="second" disabled>Or get the small files as a zip</button></p>
 </section>
 
@@ -71,6 +71,12 @@ label.kind { display: block; margin: .4rem 0; }
 <h2>2. Get the small files</h2>
 <p>This browser can't write to the card by itself. Chrome and Edge on a computer can. Here you get a zip, and copy the discs yourself.</p>
 <p><button id="zip" disabled>Get the zip</button></p>
+</section>
+
+<section id="plan" hidden>
+<h2>Ready to write to the card</h2>
+<div id="planned"></div>
+<p><button id="go">Write now</button> <button id="stop" class="second">Cancel</button></p>
 </section>
 
 <section id="work" hidden aria-live="polite">
@@ -81,7 +87,7 @@ label.kind { display: block; margin: .4rem 0; }
 
 <section id="done" hidden></section>
 
-<p class="soft">This page is for <span id="build"></span>. ff8-3ds is made by fans, isn't connected with Square Enix or Nintendo, and this page has no files from the discs in it. It is free software under the GPL, version 3 or later.</p>
+<p class="soft">Version <span id="version"></span>, from <span id="build"></span>. ff8-3ds is made by fans, isn't connected with Square Enix or Nintendo, and this page has no files from the discs in it. It is free software under the GPL, version 3 or later.</p>
 </main>
 <!--SCRIPTS-->
 </body>

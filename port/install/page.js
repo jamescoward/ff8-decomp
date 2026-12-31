@@ -6,6 +6,7 @@
 
 const $ = (id) => document.getElementById(id);
 const FOLDER = "3ds/ff8";
+const PROGRAM = `${FOLDER}/ff8.3dsx`;
 const MB = 1e6;
 const chosen = new Map(); // disc number -> {file, sector, usual: undefined while it is checked, then whether it is the usual dump}
 let busy = false, recipe = null, finishedTables = null;
@@ -146,16 +147,16 @@ function doing(what, part = 0, detail = "") {
 const kind = () => info.cia ? document.querySelector("input[name=kind]:checked").value : "3dsx";
 const imageName = (n) => `disc${n}.${chosen.get(n).sector === 2048 ? "iso" : "bin"}`;
 
-/* [[path on the card, bytes], ...] */
-async function smallFiles() {
+/* [[path on the card, bytes], ...]. For the HOME Menu the .3dsx comes too when the card may have one: an old one would stop at the new psxrel.bin. */
+async function smallFiles(launcherToo) {
   recipe ??= JSON.parse(new TextDecoder().decode(await carried("recipe")));
   if (!finishedTables) {
     const {tables} = await work("tables", chosen.get(1).file, (part) => doing("Reading disc 1", part), {recipe});
     finishedTables = tables;
   }
   const files = [[`${FOLDER}/psxrel.bin`, finishedTables], [`${FOLDER}/build.txt`, new TextEncoder().encode(info.build + "\n")]];
+  if (launcherToo || kind() === "3dsx") files.unshift([PROGRAM, await carried("program")]);
   if (kind() === "cia") files.push(["cias/ff8-3ds.cia", await carried("cia")]);
-  else files.unshift([`${FOLDER}/ff8.3dsx`, await carried("program")]);
   return files;
 }
 
@@ -203,7 +204,7 @@ async function guarded(task) {
 
 function download() {
   return guarded(async () => {
-    const files = await smallFiles();
+    const files = await smallFiles(true);
     const link = document.createElement("a");
     link.href = URL.createObjectURL(makeZip(files));
     link.download = "ff8-3ds-sd-card.zip";
@@ -253,47 +254,99 @@ async function put(root, path, blob, progress) {
   if ((await handle.getFile()).size !== blob.size) throw new Stop(`${path} didn't reach the card whole. Try it again.`);
 }
 
-/* The images that the card has already, by their size, so that a second visit doesn't copy 3 GB again. */
-async function imagesThere(root) {
-  const sizes = new Set();
+async function folderAt(root, path) {
   let folder = root;
-  for (const name of FOLDER.split("/")) {
-    if (!await has(folder, name, "getDirectoryHandle")) return sizes;
+  for (const name of path.split("/").filter(Boolean)) {
+    if (!await has(folder, name, "getDirectoryHandle")) return null;
     folder = await folder.getDirectoryHandle(name);
   }
-  for (const n of chosen.keys()) {
-    if (await has(folder, imageName(n), "getFileHandle")) sizes.add(`${imageName(n)} ${(await (await folder.getFileHandle(imageName(n))).getFile()).size}`);
+  return folder;
+}
+
+const isThere = async (root, path) => {
+  const cut = path.lastIndexOf("/"), folder = await folderAt(root, path.slice(0, Math.max(cut, 0)));
+  return folder !== null && await has(folder, path.slice(cut + 1), "getFileHandle");
+};
+
+/* The discs that the card has already, whatever their files are called: disc number -> {name, size}. */
+async function discsThere(root) {
+  const folder = await folderAt(root, FOLDER), out = new Map();
+  if (!folder) return out;
+  for await (const [name, handle] of folder.entries()) {
+    if (handle.kind !== "file" || !/\.(bin|iso)$/i.test(name) || name.startsWith(".") || name === "psxrel.bin") continue;
+    try {
+      const file = await handle.getFile(), {number} = await work("look", file);
+      if (!out.has(number) || name === imageName(number)) out.set(number, {name, size: file.size});
+    } catch (e) { // not a disc, or cut short: the program doesn't use it either
+    }
   }
-  return sizes;
+  return out;
+}
+
+/* What a test leaves there, with which the program starts in another way. */
+const FROM_TESTS = {tests: "getDirectoryHandle", "agent.txt": "getFileHandle", "remote.txt": "getFileHandle", "scenario.txt": "getFileHandle", "run.txt": "getFileHandle"};
+
+function agreed(lists, total, notes) {
+  $("work").hidden = true;
+  $("planned").replaceChildren(element("p", `This writes ${Math.round(total / MB)} MB.`), ...lists.filter(([, items]) => items.length).flatMap(([title, items]) => [element("p", title), list("ul", items)]),
+    ...notes.map((note) => element("p", note, "warn")));
+  $("plan").hidden = false;
+  $("plan").scrollIntoView({behavior: "smooth", block: "nearest"});
+  return new Promise((resolve) => {
+    $("go").onclick = () => resolve(true);
+    $("stop").onclick = () => resolve(false);
+  }).finally(() => $("plan").hidden = true);
 }
 
 $("write").addEventListener("click", () => guarded(async () => {
   const root = await showDirectoryPicker({id: "sd-card", mode: "readwrite"});
   if (!await has(root, "Nintendo 3DS", "getDirectoryHandle") && !await has(root, "luma", "getDirectoryHandle") &&
       !confirm(`"${root.name}" doesn't look like the SD card of a 3DS: it has no folder "Nintendo 3DS" at its top.\n\nWrite there all the same?`)) return;
-  const small = await smallFiles();
-  const there = await imagesThere(root);
-  const discs = [...chosen].sort(([a], [b]) => a - b).filter(([n, {file}]) => !there.has(`${imageName(n)} ${file.size}`));
-  const all = [...discs.map(([n, {file}]) => [`${FOLDER}/${imageName(n)}`, file, `disc ${n}`]), ...small.map(([path, bytes]) => [path, new Blob([bytes]), "the program"])];
-  const total = all.reduce((n, [, blob]) => n + blob.size, 0), start = performance.now();
+  doing("Looking at the card");
+  const there = await discsThere(root), notes = [], kept = [], all = [];
+  for (const [n, {file}] of [...chosen].sort(([a], [b]) => a - b)) {
+    const old = there.get(n);
+    if (old?.size === file.size) {
+      kept.push(`Disc ${n}, as ${old.name}`);
+    } else if (old && old.name !== imageName(n)) {
+      kept.push(`Disc ${n}, as ${old.name}`);
+      notes.push(`${old.name} on the card is another copy of disc ${n} than the one you chose. The game goes on using it. To use yours, delete that file ` +
+        "from the card and start again here.");
+    } else {
+      all.push([`${FOLDER}/${imageName(n)}`, file, `disc ${n}`]);
+    }
+  }
+  for (const [path, bytes] of await smallFiles(await isThere(root, PROGRAM))) all.push([path, new Blob([bytes]), "the program"]);
+  const added = [], replaced = [];
+  for (const [path] of all) (await isThere(root, path) ? replaced : added).push(path);
+  const folder = await folderAt(root, FOLDER), left = [];
+  for (const [name, what] of Object.entries(FROM_TESTS)) if (folder && await has(folder, name, what)) left.push(name);
+  if (left.length) {
+    notes.push(`In ${FOLDER} there is ${left.join(" and ")}, from tests. With that the game doesn't start in the usual way. Move it to another place to play normally.`);
+  }
+  const total = all.reduce((n, [, blob]) => n + blob.size, 0);
+  if (!await agreed([["New on the card:", added], ["Replaced:", replaced], ["On the card already, and not copied again:", kept],
+    ["Left alone:", ["your saves, autosaves, settings and logs, and everything else on the card"]]], total, notes)) return;
+  const start = performance.now();
   let written = 0;
   for (const [path, blob, what] of all) {
     await put(root, path, blob, (n) => {
       written += n;
-      const left = (performance.now() - start) / written * (total - written) / 60000;
+      const minutes = (performance.now() - start) / written * (total - written) / 60000;
       doing(`Writing ${what}`, written / total, `${Math.round(written / MB)} of ${Math.round(total / MB)} MB. ` +
-        (left < 1 ? "Less than a minute left." : `About ${Math.ceil(left)} minutes left.`) + " Leave the card in.");
+        (minutes < 1 ? "Less than a minute left." : `About ${Math.ceil(minutes)} minutes left.`) + " Leave the card in.");
     });
   }
-  const sound = await has(root, "3ds", "getDirectoryHandle") && await has(await root.getDirectoryHandle("3ds"), "dspfirm.cdc", "getFileHandle");
-  const notes = [];
-  if (chosen.size < 4) notes.push(element("p", "Not all four discs were chosen. The game stops where it needs one that isn't on the card. Come back with it at any time."));
-  if (!sound) notes.push(element("p", SOUND));
-  finish("The card is ready", ["Eject the card in your computer, and wait until it says that it is safe.", ...START[kind()]], notes);
+  const after = [...notes.map((note) => element("p", note, "warn"))];
+  const missing = [1, 2, 3, 4].filter((n) => !chosen.has(n) && !there.has(n));
+  if (missing.length) after.push(element("p", `Disc ${missing.join(" and ")} isn't on the card. The game stops where it needs it. Come back with it at any time.`));
+  if (!await isThere(root, "3ds/dspfirm.cdc")) after.push(element("p", SOUND));
+  finish("The card is ready", ["Eject the card in your computer, and wait until it says that it is safe.", ...START[kind()]], after);
 }));
 
 /* --- the start ------------------------------------------------------------------------------------ */
 
+$("version").textContent = `${info.version} (${info.day})`;
 $("build").textContent = info.build;
 $("kinds").hidden = !info.cia;
 $("direct").hidden = !window.showDirectoryPicker;

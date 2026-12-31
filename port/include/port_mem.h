@@ -343,6 +343,7 @@ int port_extras_there(void);
 int port_extras_count(void);
 const char *port_extras_name(int i);
 const char *port_extras_help(int i);
+const char *port_extras_all_help(void);
 int port_extras_on(int i);
 void port_extras_set(int i, int on);
 int port_extras_all(void);

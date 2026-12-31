@@ -73,7 +73,7 @@ static void draw(int chosen) {
     printf("%s\nX: %s\n", first < last ? "  ..." : "", ctr_flush_all ? "careful drawing is ON (slower)" : "careful drawing, if the picture was\nbroken last time");
     printf("Y: %s\n", port_touch_on ? "the menu is on the lower screen, with\ntouch" : "the menu is on the upper screen,\nwithout touch");
     printf("L: %s\n", port_cards_confirm ? "a card put on a square waits for a\nsecond tap or Place" : "a card is played at once where it\nis put");
-    printf("\n%s\n", ctr_is_new3ds() ? "New 3DS family: core 2 is there" : "An old 3DS: this is too slow for it");
+    printf("\nVersion %s\n", port_version());
     if (since[0]) {
         printf("\x1b[36m%s\x1b[0m\n", since);
     }
