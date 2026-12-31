@@ -963,6 +963,7 @@ class Game:
         length = math.hypot(nx, ny) or 1
         if (u - x) * nx + (v - y) * ny > 0:
             nx, ny = -nx, -ny
+        self.stepped = False
         try:
             self.walk(x - nx / length * 90, y - ny / length * 90)
         except Stop:
@@ -971,6 +972,7 @@ class Game:
         for _ in range(45):
             if self.left(field):
                 break
+            self.stepped = True
             self.hold(self.way(nx, ny), 2)
         self.hold(0, 1)
 
@@ -2513,8 +2515,9 @@ def do(game, line):
         line = game.line(n[0])
         start, half = game.side(line), math.dist(line[:2], line[2:]) / 2
         middle = (line[0] + line[2]) / 2, (line[1] + line[3]) / 2
-        # A battle can stop the player far off to one side of the line, behind it but without having gone over it.
-        near = lambda: math.dist(game.place(), middle) < half + 400
+        # A battle can stop the player far off to one side of the line, behind it but without having gone over it. One that
+        # the line itself starts may put the player anywhere.
+        near = lambda: game.stepped or math.dist(game.place(), middle) < half + 400
         for _ in range(4):  # a door in the way may only open when somebody comes near
             game.over(line)
             fought = False
