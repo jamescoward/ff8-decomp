@@ -388,10 +388,8 @@ static const struct {
     short effect;
     unsigned short page, colors; /* or 0: all that is semi-transparent */
 } stretched[] = {
-    {89, 0xBC, 0x3CD4},  /* the night sky */
     {204, 0xB8, 0x3F94}, /* the sky behind Alexander, a bent wall */
     {291, 0, 0},         /* Pandemona's wind */
-    {325, 0xB8, 0x3CD4}, /* the clouds behind Diablos */
 };
 
 static int stretch(const u_long *words, unsigned int code, unsigned int tpage, int off_x) {
@@ -428,10 +426,19 @@ static const struct {
     short percent, x, y;
     short first; /* the effect's step with which it starts */
 } grown[] = {
+    {65, 0xB7, 0x3C94, 125, 200, 120, 34}, /* the stars all around, once their ring has opened */
+    {89, 0xBC, 0x3CD4, 135, 200, 120, 0}, /* the night sky */
+    {99, 0xB6, 0x3C54, 125, 60, 95, 200}, /* clouds that end at the right */
     {116, 0xB6, 0x3C14, 145, 200, 120, 0}, /* the clouds before Quezacotl */
     {116, 0xB8, 0x3C54, 145, 200, 120, 0},
     {116, 0xBC, 0x3E14, 140, 212, 50, 280}, /* and what streams from his ball of light */
     {116, 0xB9, 0x3E54, 135, 212, 50, 280},
+    {215, 0xB7, 0x3CD4, 125, 200, 120, 0}, /* the stars around the Earth */
+    {216, 0xB8, 0x3C54, 130, 200, 120, 0}, /* a sky with clouds, in two halves */
+    {216, 0xB6, 0x3C14, 130, 200, 120, 0},
+    {218, 0xB6, 0x3FD4, 130, 200, 120, 0}, /* the whirl that brings Gilgamesh */
+    {285, 0xB6, 0x3C14, 120, 200, 125, 0}, /* a funnel of clouds */
+    {325, 0xB8, 0x3CD4, 130, 200, 120, 0}, /* the clouds behind Diablos */
 };
 
 static int grow(const u_long *words, unsigned int code, int off_x, int off_y) {
@@ -613,6 +620,7 @@ static const struct {
     {223, 384, 256, 10000}, /* the screen gets brighter by being added to itself, at the start and at the end */
     {256, 512, 256, 10000}, /* these two shake it, with a ghost of the last picture */
     {258, 576, 256, 10000},
+    {321, 576, 256, 10000}, /* a ghost of the last picture lies over a blast */
 };
 
 static void copy_for_effect(void) {
