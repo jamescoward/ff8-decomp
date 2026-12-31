@@ -116,7 +116,7 @@ The lines:
                         Guardian Forces, by number and in order, that nobody has, the magic for attack, and the commands
                         GF, Draw and Item. Fails when it doesn't come to that
     outfit              in the field or on the world map, make the party ready to fight: whoever has no Guardian Force gets one that nobody
-                        has, everybody gets the magic for attack, the commands GF, Draw and Item, and the best abilities that theirs
+                        in the party has, everybody gets the magic for attack, the commands GF, Draw and Item, and the best abilities that theirs
                         know, and each Guardian Force learns the first it lacks of LEARN. Use it after a change of party, because the
                         story then takes them away
     refine ABILITY ITEM N WHO
@@ -1167,11 +1167,54 @@ class Game:
         self.await_("the mode", self.mode, MODES["menu"], 300)
         self.hold(0, 150)
 
+    def held_forces(self):
+        """The Guardian Forces of each character, a bit for each."""
+        return [self.read(self.at["g_gameState"] + CHARACTERS + i * CHARACTER_SIZE + JUNCTIONED_GFS, "H")[0] for i in range(8)]
+
+    def fetch(self, party, have):
+        """Take the Guardian Forces from those who aren't in the party, by exchanging junctions with somebody who has none."""
+        characters = self.at["g_gameState"] + CHARACTERS
+        inside = [who for _, who in party]
+        magic = lambda who: sum(self.read(characters + who * CHARACTER_SIZE + MAGIC, "64B")[1::2])
+        for other in sorted((i for i, h in enumerate(self.held_forces()) if h and i not in inside), key=magic):
+            holds = self.held_forces()
+            row, who = min(party, key=lambda m: bin(holds[m[1]]).count("1"))
+            if holds[who] and len(party) > 1 and min(holds[i] for i in inside if i != who) == 0:
+                return
+            for gf in [gf for gf in have if holds[who] >> gf & 1]:  # the magic goes too, and what is taken off stays here
+                self.open_menu()
+                for button, times, wait in (("cross", 1, 60), ("down", row, 40), ("cross", 1, 100), ("cross", 2, 60),
+                                            ("down", have.index(gf), 40), ("cross", 1, 60)):
+                    tap(self, BUTTONS[button], times)
+                    self.hold(0, wait)
+                self.back()
+                self.hold(0, 60)
+            present = [c for c in range(8) if self.read(characters + c * CHARACTER_SIZE + CHARACTER_EXISTS, "H")[0] & 1]
+            place = [c for c in present if c not in inside].index(other)
+            for ways in ((), ("right", "cross")):  # where the party can be changed, the hand starts on that
+                self.open_menu()
+                for button, times, wait in (("down", 6, 40), ("cross", 1, 100), *((b, 1, 60) for b in ways), ("down", row, 40),
+                                            ("cross", 1, 60), ("right", 1 + place % 4, 40), ("down", place // 4, 40), ("cross", 1, 80)):
+                    tap(self, BUTTONS[button], times)
+                    self.hold(0, wait)
+                if self.held_forces()[other]:  # it asks, because HP change with the junctions
+                    tap(self, BUTTONS["up"], 1)
+                    self.hold(0, 40)
+                    tap(self, BUTTONS["cross"], 1)
+                    self.hold(0, 80)
+                self.back()
+                self.hold(0, 60)
+                if not self.held_forces()[other]:
+                    break
+            else:
+                return  # it isn't allowed here
+
     def outfit(self):
         state = self.at["g_gameState"]
         party = [(row, who) for row, who in enumerate(self.read(state + PARTY, "3B")) if who < 8]
-        holds = [self.read(state + CHARACTERS + i * CHARACTER_SIZE + JUNCTIONED_GFS, "H")[0] for i in range(8)]
         have = [i for i in range(16) if self.read(state + GFS + i * GF_SIZE + GF_EXISTS, "B")[0] & 1]
+        self.fetch(party, have)
+        holds = self.held_forces()
         knows = {gf: self.learnable(gf)[0] for gf in have}
         # Those who make somebody's attack strong go first
         free = sorted((gf for gf in have if not any(h >> gf & 1 for h in holds)), key=lambda gf: STR_J not in knows[gf])
@@ -1182,9 +1225,17 @@ class Game:
         for row, who in party:
             if not holds[who] and not gets[row]:
                 continue
-            self.open_menu()
-            self.equip(row, gets[row])
-            self.back()
+            for gfs in gets[row], []:  # now and then the menu misses a button in the list of commands
+                self.open_menu()
+                try:
+                    self.equip(row, gfs)
+                    break
+                except Stop:
+                    if gfs is not gets[row]:
+                        raise
+                finally:
+                    self.back()
+                    self.hold(0, 60)
             self.hold(0, 60)
             self.abilities(row, ABILITIES_WANTED)
         for gf in have:
