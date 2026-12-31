@@ -419,7 +419,8 @@ at a pinned commit into `build/makerom/`. It holds none of the game's data, and 
 - `port/title/title.rsf` says what the title is and may do: 124 MB, 804 MHz with the L2 cache and core 2 on a New 3DS, and 64 MB on an old one, which only
   shows that it can't run the game. A `.3dsx` has the Homebrew Launcher's rights; a title has just these. `port/tools/check_title.py` fails the
   build when the program makes a system call that isn't in the list. The services in it were found by reading the code.
-- **The title id** (`UniqueId`) isn't settled. Of the lists of other homebrew, only part of Universal-DB's has been searched so far.
+- **The title id** (`UniqueId`) is `0xF8F08`. On 31 December 2026 it was in neither Universal-DB's whole list nor GBAtemp's "Homebrew CIAs UniqueID
+  Collection". 3dbrew wasn't checked. It never changes, since a console would keep both titles.
 - `port/title/draw.py` draws the icon and the banner. They are our own, and nothing of Square's may go in. `port/tools/make_banner.py` makes the
   HOME Menu's model of the banner.
 - `start_check.py` installs the title in Azahar too, when it is there. Azahar has no HOME Menu and doesn't hold a title to its settings, so the

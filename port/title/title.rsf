@@ -9,7 +9,7 @@ BasicInfo:
 
 TitleInfo:
   Category: Application
-  # Not settled: it has to be checked against the lists of other homebrew before a release, and never changes after one.
+  # Never change it: a console would keep both titles. Where it was checked is in port/README.md.
   UniqueId: 0xF8F08
 
 Option:
