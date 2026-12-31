@@ -621,9 +621,10 @@ class Game:
 
     def autosaved(self, route):
         """The lines done before the last autosave, which the hand is on after a lost battle. 0 without one."""
-        if not self.autosave:
+        listed = os.path.join(self.out, "autosaves", "list")
+        if not self.autosave or not os.path.exists(listed):
             return 0
-        with open(os.path.join(self.out, "autosaves", "list")) as f:
+        with open(listed) as f:
             _, room, at, battles = f.read().splitlines()[-1].split("\t")
         name, line = at.rsplit("@", 1)
         if int(room) != self.field() or name != route:

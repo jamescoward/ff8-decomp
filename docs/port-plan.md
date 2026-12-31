@@ -1043,12 +1043,17 @@ the ones the story needs in the summary.
 
    The story has been played to the last picture of the ending without a crash. For that the party was made strong (`strong`), the
    fights on the way were switched off from Esthar on, and in the last fight the party's HP was filled up from outside. With `strong` alone,
-   all of disc 3 plays, and Adel, the sorceresses and Ultimecia's first body fall, but then the party runs out of potions. A party that
-   came from the new game, with nothing added, has finished every route up to `lunargate.route`. It has levels 13 to 15 and three
-   Guardian Forces.
+   everything up to Ultimecia's third form plays, and `castle.route` ends there: nobody has won the last fight without help yet. The first
+   seal released there should be the limit breaks', because her second form takes three quarters of everybody's HP at once, and that is
+   when limit breaks come.
 
-   **Next**: levels for that party, from fights with `battles plan` on the way, and more of the castle's guardians, who
-   each release a seal. The one in the cellar answers every blow with lightning, so somebody has to absorb that.
+   A party that came from the new game, with nothing added, needs two more routes: `train.route` after `orphanage.route`, and
+   `retrain.route` after `memorial.route`. Both fight on Edea's cape and end with a save. It gets past the eight Propagators, saves Rinoa
+   from the memorial and boards the Lunatic Pandora, where Raijin and Fujin still beat it (levels 36 and 20, 1700 to 2500 HP).
+
+   **Next**: strong magic for that party, which is worth more than levels. A hundred Firaga or Blizzaga (20 Wizard Stones, which the
+   monsters on the cape drop) are 1400 HP or 30 Str, and exchanging junctions in the menu gives the magic away too. Then more of the castle's
+   guardians, who each release a seal. The one in the cellar answers every blow with lightning, so somebody has to absorb that.
    The routes of disc 1 leave out what players take along: Siren (drawn from Elvoret), Carbuncle (from the Iguions), Diablos (the Magical
    Lamp, which the party still carries), the Brothers, and magic to junction. The shop in Balamb's station sells Phoenix Downs, but
    nobody has tried it yet while the soldiers hold the town.

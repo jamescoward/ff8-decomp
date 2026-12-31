@@ -31,6 +31,7 @@ class Fighter(by_touch.Battle):
         self.rolls = 0  # for a limit break
         self.spells, self.row_drawn = {}, None  # the spell in each row of the enemy's, as far as drawn
         self.dueling = False  # between that order and its end
+        self.noticed = 0  # for how many vblanks a notice has been there since the last order
         self.full = set()  # who holds 100 of the spell in which row, and can only cast it
 
     # The windows are the same, but the hand goes there
@@ -77,11 +78,14 @@ class Fighter(by_touch.Battle):
             raise
 
     def tap(self, x, y, vblanks=4):
-        if (x, y) == by_touch.BACK and self.sight().kind == by_touch.NOTICE:
-            self.game.hold(TRIANGLE, 20)  # what Scan shows doesn't see a short press
-            self.game.hold(0, 20)
-        else:
-            self.button(TRIANGLE if (x, y) == by_touch.BACK else CROSS)
+        self.button(TRIANGLE if (x, y) == by_touch.BACK else CROSS)
+
+    def step(self):
+        self.noticed += self.sight().kind == by_touch.NOTICE
+        if self.noticed >= 60:  # what Scan shows stays until then, and the windows under it come and go
+            self.game.hold(TRIANGLE, 20)
+            self.noticed = 0
+        self.game.hold(0, 1)
 
     def target(self, member=None):
         """Take the target the hand starts on, or that member of the party."""
@@ -166,7 +170,7 @@ class Fighter(by_touch.Battle):
         return self.game.read(STRENGTH + spell * 60, "B")[0]
 
     def try_to_give(self, order):
-        self.row_drawn, who = None, self.who()
+        self.row_drawn, who, self.noticed = None, self.who(), 0
         done = super().try_to_give(order)
         if done and self.row_drawn is not None and self.order(who)[1] == 6:
             self.spells[self.row_drawn] = self.order(who)[2]
