@@ -165,6 +165,10 @@ int port_disc_add(const char *path) {
         port_log("disc: %s isn't Final Fantasy VIII (USA)\n", path);
         return 0;
     }
+    if (images[n][0] != '\0') {
+        port_log("disc %d: %s is another image of it, which isn't used\n", n, path);
+        return n;
+    }
     if (port_strlen(path) >= sizeof images[n]) {
         port_fatal("%s: the path is too long", path);
     }

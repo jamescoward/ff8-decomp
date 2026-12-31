@@ -95,12 +95,12 @@ void plat_disc_inserted(const char *path) {
     }
 }
 
-/* Tell the runtime of the data folder's disc images: every .cue if there is one, else every .bin and .iso.
+/* Tell the runtime of the data folder's disc images: every .cue, then every .bin and .iso for the discs that no .cue gave.
  * Returns the lowest disc of the game among them, which is in the drive at the start. */
 static int find_discs(void) {
     static const char *const kinds[2][2] = {{".cue", NULL}, {".bin", ".iso"}};
     int k, first = 0;
-    for (k = 0; k < 2 && first == 0; k++) {
+    for (k = 0; k < 2; k++) {
         DIR *dir = opendir(".");
         struct dirent *e;
         if (!dir) {
