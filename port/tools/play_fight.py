@@ -20,7 +20,7 @@ WEAK = 0.55  # of all HP, below which somebody is healed
 HURT = 0.45  # below which that comes before a Guardian Force, which only shields who calls it
 DUEL = 11  # Zell's limit break, as a command
 MOVES = [(CIRCLE, CROSS), (UP, DOWN), (RIGHT, LEFT)]  # its first ones: Punch Rush, Heel Drop and Booya
-CURAGA, CAST = 23, 0.6  # the spell, and of all HP, below which somebody gets it. It costs nothing that runs out
+CURAGA, CAST, CAST_EARLY = 23, 0.6, 0.85  # the spell, and of all HP, below which somebody gets it. It costs nothing that runs out
 AURA = 32  # a spell, with which somebody has limit breaks whatever their HP are
 THRIFTY = 11000  # HP of the weakest, below which no Guardian Force is called while the last one has to live
 SPARE = 5000  # HP, below which the enemy who has to live gets Curaga too
@@ -254,7 +254,8 @@ class Fighter(by_touch.Battle):
             return "magic"
         if self.casts(who):
             hit = sorted((hp[i][0] / hp[i][1], i) for i in there if hp[i][0] > 0 and i not in stone and self.game.vblank > self.healed[i] + 900)
-            if hit and hit[0][0] < CAST:
+            # Whoever has no Aura does more by healing than with an attack, where no Guardian Force may be called
+            if hit and hit[0][0] < (CAST_EARLY if self.spare is not None and not self.casts(who, AURA) else CAST):
                 self.wish = CURAGA, hit[0][1]
                 self.healed[hit[0][1]] = self.game.vblank
                 return "magic"

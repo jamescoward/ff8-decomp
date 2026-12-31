@@ -218,6 +218,7 @@ ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
 CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
 MAGIC, COMMANDS, ABILITIES, JUNCTIONED_GFS = 0x10, 0x50, 0x54, 0x58  # in a character
 HP_J, STR_J = 1, 2
+EXP = 4  # in a character's data
 LEARN = "hp_j str_j f_mag_rf t_mag_rf str_20 str_40 str_60 hp_20 hp_40 hp_80 vit_j str_bonus hp_bonus spd_j mag_j vit_20 vit_40 spr_j mag_20 mag_40".split()
 ABILITIES_WANTED = "str_60 str_40 str_20 hp_80 hp_40 hp_20 vit_60 vit_40 vit_20 mag_40 mag_20".split()
 MENU_ABILITIES = range(92, 116)  # in the main menu's Ability line
@@ -1238,18 +1239,37 @@ class Game:
                                     ("cross", 1, 60)):
             tap(self, BUTTONS[button], times)
             self.hold(0, wait)
+        for _ in range(5):
+            if self.mode() != MODES["menu"]:
+                break
+            tap(self, BUTTONS["triangle"], 1)
+            self.hold(0, 60)
+        else:  # it asks whether to keep less HP
+            for button, wait in (("up", 40), ("cross", 80)):
+                tap(self, BUTTONS[button], 1)
+                self.hold(0, wait)
         self.back()
         self.hold(0, 60)
 
     def share(self, party, have, knows):
-        """Take Guardian Forces from a member with several, for one who has none: those that do least for HP and Str."""
-        for _ in have:
-            holds = self.held_forces()
-            count = lambda who: bin(holds[who]).count("1")
-            row, who = max(party, key=lambda m: count(m[1]))
-            if count(who) < 2 or min(count(w) for _, w in party) + sum(not any(h >> gf & 1 for h in holds) for gf in have):
-                return
-            self.take_off(row, have.index(min((gf for gf in have if holds[who] >> gf & 1), key=lambda gf: len({HP_J, STR_J} & set(knows[gf])))))
+        """Who of the party should have which Guardian Forces. Squall gets the best for HP and Str, then the others one for HP,
+        the least experienced first, and the rest go to whoever has fewest. Takes off those that are somewhere else."""
+        state, inside = self.at["g_gameState"], [who for _, who in party]
+        holds = self.held_forces()
+        left = [gf for gf in have if not any(h >> gf & 1 for i, h in enumerate(holds) if i not in inside)]
+        exp = lambda who: self.read(state + CHARACTERS + who * CHARACTER_SIZE + EXP, "I")[0]
+        order, gets = sorted(inside, key=lambda who: (who != 0, exp(who))), {who: [] for who in inside}
+        while left:
+            for who in order[:len(left)]:
+                hp, strength = (lambda gf: HP_J in knows[gf]), (lambda gf: STR_J in knows[gf])
+                best = max(left, key=(lambda gf: hp(gf) + strength(gf)) if who == 0 else (lambda gf: (hp(gf), strength(gf))))
+                gets[who].append(best)
+                left.remove(best)
+        for row, who in party:
+            for gf in have:
+                if holds[who] >> gf & 1 and gf not in gets[who]:
+                    self.take_off(row, have.index(gf))
+        return gets
 
     def fetch(self, party, have):
         """Take the Guardian Forces from those who aren't in the party, by exchanging junctions with somebody who has none."""
@@ -1289,14 +1309,9 @@ class Game:
         have = [i for i in range(16) if self.read(state + GFS + i * GF_SIZE + GF_EXISTS, "B")[0] & 1]
         self.fetch(party, have)
         knows = {gf: self.learnable(gf)[0] for gf in have}
-        self.share(party, have, knows)
+        wanted = self.share(party, have, knows)
         holds = self.held_forces()
-        # Those who make somebody's attack strong go first
-        free = sorted((gf for gf in have if not any(h >> gf & 1 for h in holds)), key=lambda gf: STR_J not in knows[gf])
-        gets = {row: [] for row, _ in party}
-        for gf in free:
-            row = min(party, key=lambda m: (bin(holds[m[1]]).count("1") + len(gets[m[0]]), m[0]))[0]
-            gets[row].append(gf)
+        gets = {row: [gf for gf in wanted[who] if not holds[who] >> gf & 1] for row, who in party}
         for row, who in party:
             if not holds[who] and not gets[row]:
                 continue
