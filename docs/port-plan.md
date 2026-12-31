@@ -562,12 +562,12 @@ So far (30 December 2026): built ("Widescreen battles" in `port/README.md`), wit
 known to show, and what is left:
 
 - Of the effects that play, two stay narrow: 62, a picture of 320 by 240 itself, and 175, which breaks the screen into pieces.
-- Not seen yet: 110, 159, 161 to 165, 188, 192 to 198, 224, 225 and 334 to 337, which don't start or stop the program with the attackers tried.
-  Run `wide_check.py` on each effect that gets its C.
+- Seen as real orders of the party, not only as `effect=`: all 16 Guardian Forces, Irvine's shots (188, 192 to 198), the moves that end Zell's Duel, and 162 and 163.
+- Not seen yet: 110, 159, 161, 164, 165, 224, 225 and 334 to 337. Run `wide_check.py` on each effect that gets its C.
 - Where the camera is close to the ground, a few lines of it can be missing at the bottom for a moment, as in Gilgamesh's swords (327 to 330). The game leaves out
   a piece of the arena that comes too near, and the PS1's picture ended just above.
-- The outermost edges are ragged for a moment in 65 (the ring of light that opens), 89 (dark strips), 124 (a ball of fire) and 191, and the static of Doomtrain's arrival (206) ends where it always did. The wall of flames of 307
-  has an end of its own, which only the wider picture shows.
+- The outermost edges are ragged for a moment in 65 (the ring of light that opens), 89 (dark strips), 124 (a ball of fire) and 325 (as Diablos leaves),
+  and the static of Eden's arrival (206) ends where it always did. The wall of flames of 307 has an end of its own, which only the wider picture shows.
 
 Rooms are painted pictures, so only those wider than the screen could show more. The world map follows once battles are done ("Feature freeze", below).
 

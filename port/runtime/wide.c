@@ -433,6 +433,8 @@ static const struct {
     {116, 0xB8, 0x3C54, 145, 200, 120, 0},
     {116, 0xBC, 0x3E14, 140, 212, 50, 280}, /* and what streams from his ball of light */
     {116, 0xB9, 0x3E54, 135, 212, 50, 280},
+    {191, 0x39, 0x3F24, 135, 200, 120, 0}, /* the whirl behind Doomtrain */
+    {206, 0x3A, 0x3F64, 135, 200, 120, 0}, /* the colours around Eden's victims */
     {215, 0xB7, 0x3CD4, 125, 200, 120, 0}, /* the stars around the Earth */
     {216, 0xB8, 0x3C54, 130, 200, 120, 0}, /* a sky with clouds, in two halves */
     {216, 0xB6, 0x3C14, 130, 200, 120, 0},

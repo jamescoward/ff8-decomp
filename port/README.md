@@ -972,7 +972,7 @@ On the console, compare the `perf` lines of tests 17 and 18 of the start menu wi
 
 `wide_check.py` plays battle effects in widescreen on the host, scores their pictures for lines along the old edges, and puts the worst of each in one image for a person to look
 at. It also counts where the middle isn't what the PS1's picture has in the same run, which has to be nowhere but in effects with a mend of their own
-(65, 89, 99, 116, 140, 174, 204, 215, 216, 218, 285, 291, 306 and 325). One picture of 206, and a few pixels in three of 154 and 184, differ too, which nobody has looked into yet. The log says when a fighter stands where only
+(65, 89, 99, 116, 140, 174, 191, 204, 206, 215, 216, 218, 285, 291, 306 and 325). One picture of 206, and a few pixels in three of 154 and 184, differ too, which nobody has looked into yet. The log says when a fighter stands where only
 the wide picture shows them.
 
 A round sky or clouds that end before the new edges leave ragged holes there, which make no line. The host's `--wide-gaps` finds them
