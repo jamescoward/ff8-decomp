@@ -6773,7 +6773,9 @@ binaries:
     - [0x6C38, c, lib/fill]
     - [0x6C5C, c, lib/rot]
     - [0x6E64, c, effect_090_6E64]
+    - [0xD1E8, c, effect_090_D1E8]
     - [0xD934, .rodata, effect_090_6E64]
+    - [0xDA7C, .rodata, effect_090_D1E8]
     - [0xDADC, bin, effect_090]
   - [0x5BC20]
 - name: effect_091

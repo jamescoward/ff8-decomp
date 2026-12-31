@@ -1,6 +1,11 @@
 # The Ragnarok and its eight Propagators, up to the flight home. It goes on from the save that lunarbase.route ends with, and needs disc 3
 # alone.
 saved
+# Rinoa comes with nothing. What is left of the Wizard Stones becomes Blizzaga.
+refine i_mag_rf 111 20 0
+refine i_mag_rf 111 20 4
+outfit
+heal
 cross 0
 wait 200
 through 900

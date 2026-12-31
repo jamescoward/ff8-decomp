@@ -749,10 +749,12 @@ the ones the story needs in the summary.
    332 in the port for 155, and 393 and 392 for 287, though the frames differ by four. After 308 the next attack comes 26 frames later, and that is
    2227 and 2224 vblanks. 275 looks different where the camera flies through the attacker, but only in the emulator: its software GPU leaves out a whole
    quad when one half of it is too large, and the PS1 looks at each half.
-   Irvine's Shot plays its effects itself: `port/scenarios/battle_shot.txt` fires it. 196 and 198 look the same on both. 200 has a large green
-   shape near the camera of which the port shows more in some frames and the PS1 emulator more in others. The rule for 275 explains only the
-   first kind, so the second is still open. `gpu_capture.py` can't help yet: the emulator halted when it was tried with this effect in a fixture.
-   262, a trail behind Kiros's weapon, needs one of Laguna's dreams, because a fixture has no data for Kiros and draws a giant.
+   Irvine's Shot plays its effects itself: `port/scenarios/battle_shot.txt` fires it. 196 and 198 look the same on both. In 200 a large green
+   shape near the camera shows at other moments than in the PS1 emulator, and the port is right. Its far corners are at -1024, where the GTE
+   stops, so the GPU's size rule decides: the PS1 leaves out a triangle wider than 1023 or higher than 511. Computed that way from the
+   polygons in the port's memory, the port's picture comes out. The emulator also draws one that is 1208 high.
+   262 is Kiros's limit break, Blood Pain, and needs one of Laguna's dreams, because a fixture has no data for Kiros and draws a giant. In the
+   dream of `saltlake.route` it plays to its end, and the red trail follows both blades. It hasn't been put beside the PS1's.
    Since the night of 27 December 2026 these play to their end too, and look like the PS1's in the same comparison: the Bomb's three
    attacks (179, 180 and 235), the Bite Bug's (234), the Caterchipillar's 154, the Geezard's (113), the Red Bat's (152), the Grat's
    Sleeping Gas (168), Protect (32), Reflect (106), Aura (111), Fira (142), Firaga (143), Regen (147), Meltdown (148) and the Gatling
@@ -765,6 +767,12 @@ the ones the story needs in the summary.
    the January demo followed on 29 December: Seifer's No Mercy (200, #598) and Zell's Duel (274, #601). So did the attacks of the missile
    base's tank (241 to 249) on 30 December. The other effects of that family, most of the summons
    among them, have their C since the same day too (R40).
+   Griever's death (79), Angel Wing (84) and the Tonberry's Chef's Knife (90) play to their end since 31 December 2026. Two faint
+   differences are open, and a real PS1 or a second emulator would settle them. In 84 the sky has dark bands in PCSX-Redux that the host's
+   software renderer lacks (some 29 to 38 frames after the effect starts), and in 90 the rim of the black pool is reddish there and greenish
+   on the host (from 36 frames after it starts). Both draw a faint colour with subtraction. It isn't the game's C: `--replay` of the PS1's own
+   drawing commands shows them too. `gpu_capture.py --frame 595` with the fixture that `effect_compare.py` writes for 84 (the effect starts in
+   frame 561 there), and `--frame 480` with the one for `--summon 90` (it starts in 440), capture such a frame.
    Quezacotl, Shiva and Ifrit play to their end since 26 December 2026. In Azahar the battle keeps its 15
    pictures a second through all three. Its busiest pictures there take 45 ms of the 67 there are, which says nothing about the
    console's GPU or caches.
@@ -1036,8 +1044,8 @@ the ones the story needs in the summary.
    The story has been played to the last picture of the ending without a crash. For that the party was made strong (`strong`), the
    fights on the way were switched off from Esthar on, and in the last fight the party's HP was filled up from outside. With `strong` alone,
    all of disc 3 plays, and Adel, the sorceresses and Ultimecia's first body fall, but then the party runs out of potions. A party that
-   came from the new game, with nothing added, has finished every route up to `lunarbase.route`, and then loses to the Propagators in the Ragnarok. It has
-   levels 13 to 15 and three Guardian Forces.
+   came from the new game, with nothing added, has finished every route up to `lunargate.route`. It has levels 13 to 15 and three
+   Guardian Forces.
 
    **Next**: levels for that party, from fights with `battles plan` on the way, and more of the castle's guardians, who
    each release a seal. The one in the cellar answers every blow with lightning, so somebody has to absorb that.
