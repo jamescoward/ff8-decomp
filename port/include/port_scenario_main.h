@@ -32,16 +32,22 @@
 extern u8 D_80083756; /* not 0 once Squall is a SeeD (src/menu/menumain/menumain3.c) */
 
 static void port_scenario_join(int slot, int character) {
-    if (character >= CHAR_LAGUNA && character <= CHAR_WARD) {
-        /* as the menu for a dream's party does: they have the numbers of one of the others, here Zell, Irvine or Quistis */
-        int member = character - CHAR_LAGUNA + CHAR_ZELL;
-        port_scenario_join(slot, member);
-        PORT_SCENARIO_SET(g_gameState.battleParty[slot], character);
-        PORT_SCENARIO_SET(g_gameState.chars[member].characterId, character);
-    } else if (character != PORT_SCENARIO_UNSET) {
+    if (character != PORT_SCENARIO_UNSET) {
         PORT_SCENARIO_SET(g_gameState.mainData.party.partyMembers[slot], character);
         PORT_SCENARIO_SET(g_gameState.battleParty[slot], character);
         PORT_SCENARIO_SET(g_gameState.chars[character].exists, g_gameState.chars[character].exists | CHAR_FLAG_PRESENT);
+    }
+}
+
+/* As the menu for a dream's party leaves it (src/menu/menupty/menupty2.c): the three have what Squall, Zell and Irvine have, and weapons
+ * of their own. */
+static void port_scenario_dream(void) {
+    int i;
+    PORT_SCENARIO_SET(g_gameState.mainData.partyLockFlag, g_gameState.mainData.partyLockFlag | PARTY_LOCK_LOCKED);
+    for (i = 0; i < 3; i++) {
+        port_scenario_join(i, i);
+        PORT_SCENARIO_SET(g_gameState.battleParty[i], CHAR_LAGUNA + i);
+        PORT_SCENARIO_SET(g_gameState.chars[i].characterId, CHAR_LAGUNA + i);
     }
 }
 
@@ -184,6 +190,9 @@ static void port_scenario_apply(void) {
     }
     port_scenario_join(1, port_scenario.party1);
     port_scenario_join(2, port_scenario.party2);
+    if (port_scenario.dream == 1) {
+        port_scenario_dream();
+    }
     port_scenario_members(port_scenario.members);
     if (port_scenario.cards != PORT_SCENARIO_UNSET) {
         int i;

@@ -256,14 +256,17 @@ def check(args, order):
         seed, = numbers
     elif what == "limit":
         who, seed = numbers
-        party, member = ([who, RINOA if who == QUISTIS or who >= LAGUNA else QUISTIS], 1) if who else (party, 0)
-        if who in (SEIFER, EDEA):
+        party, member = ([who, RINOA if who == QUISTIS else QUISTIS], 1) if who else (party, 0)
+        if who >= LAGUNA:
+            party, member = None, who - LAGUNA
+        if who >= SEIFER:
             level = 8  # a new game's have few HP, and the monsters' level goes by the party's
     out = os.path.join(args.out, order.replace(":", "-"))
     os.makedirs(out, exist_ok=True)
     fixture = os.path.join(out, "fixture.txt")
     with open(fixture, "w") as f:
-        f.write("kind=battle\nbattle=%d\nbuffer=1\nseed=%d\nparty1=%d\nparty2=%d\nkit=4\nlevel=%d\n" % (battle, seed, *party, level))
+        f.write("kind=battle\nbattle=%d\nbuffer=1\nseed=%d\nkit=4\nlevel=%d\n" % (battle, seed, level) +
+                ("party1=%d\nparty2=%d\n" % tuple(party) if party else "dream=1\n"))
     game = Twins(argparse.Namespace(disc=[args.disc], out=out, card=None, scenario=fixture, emulator=False, azahar=False, autosave=False,
                                     battles_by_touch=False, states=None))
     result = "SAME"
