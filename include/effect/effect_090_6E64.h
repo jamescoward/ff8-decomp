@@ -98,8 +98,6 @@ extern SVECTOR D_801A6288[];
 
 extern func_800B2A84_List D_801ABA98;
 
-void func_8019D1E8(EffectEntity *entity);
-
 extern s16 D_8019E298;
 
 extern s16 D_8019E29A;
@@ -125,6 +123,8 @@ extern u8 *D_801A6028;
 extern u8 *D_801A6024;
 
 extern u8 *D_801A602C;
+
+extern s32 D_801A601C;
 
 /**
  * The 0x520-byte task that func_80197DD0 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
@@ -163,6 +163,14 @@ typedef union {
     } parts;
 } func_8019A568_arg0;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0x04];
+    /** 0x04 */ s32 unk04;
+    /** 0x08 */ s32 unk08;
+    /** 0x0C */ s32 unk0C;
+    /** 0x10 */ s32 unk10;
+} func_8019A568_arg1;
+
 extern func_800B2A84_List D_801A6108;
 
 extern u8 D_801A6038[];
@@ -182,8 +190,6 @@ extern u8 D_801AAEF8[];
 extern u8 D_801DF1E0[];
 
 extern u8 D_801E7600[];
-
-s32 func_8019D70C(EffectEntity *entity);
 
 typedef struct {
     /** 0x00 */ s16 **unk0;
@@ -244,5 +250,30 @@ typedef struct {
 extern D_8019E294_Struct *D_8019E294;
 
 void func_8019C96C(func_8019A568_arg0 *arg0);
+
+void func_80197DD0(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2,
+                   s16 arg3, s16 arg4, s16 arg5);
+
+s32 func_80198368(EffectEntity *entity);
+
+void func_801988E0(void);
+
+s32 func_80198CE8(EffectEntity *entity);
+
+void func_8019A568(func_8019A568_arg0 *arg0, func_8019A568_arg1 *arg1, u16 arg2);
+
+void func_8019B0AC(EffectEntity *entity);
+
+s32 func_8019BA84(EffectEntity *entity);
+
+s32 func_8019BF88(EffectEntity *entity);
+
+s32 func_8019CA0C(EffectEntity *entity);
+
+s32 func_8019CC54(EffectEntity *entity);
+
+s32 func_8019CD84(EffectEntity *entity);
+
+s32 func_8019D11C(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_090_6E64_H */
