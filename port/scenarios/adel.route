@@ -2,6 +2,8 @@
 # needs disc 4 alone.
 story 3860
 battles down flee
+# From here on Curaga is worth more than drawing.
+commands gf magic item
 outfit
 heal
 exit 369
