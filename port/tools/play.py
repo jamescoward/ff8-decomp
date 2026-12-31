@@ -117,6 +117,7 @@ The lines:
     equip ROW GF...     in the main menu, with the hand on Junction, give the member in that row, counted from 0, those of these
                         Guardian Forces, by number and in order, that nobody has, the magic for attack, and the commands
                         GF, Draw and Item. Fails when it doesn't come to that
+    item ID             use that item from the menu, by number: one that needs nobody to use it on, such as the Magical Lamp (168)
     commands [WHO] A B C
                         from here on, "outfit" and "equip" give everybody, or that character, these commands: three of magic, gf, draw
                         and item (gf draw item)
@@ -1054,6 +1055,21 @@ class Game:
             tap(self, BUTTONS["left" if back else "right"], 1)
             self.hold(0, 30)
         tap(self, BUTTONS["up" if back else "down"], row % ITEM_PAGE)
+
+    def use_item(self, item):
+        """From the menu, one that needs nobody to use it on, such as the Magical Lamp."""
+        row = self.item_row(item)
+        if row is None:
+            raise Stop("no item %d" % item)
+        self.open_menu()
+        for button, wait in (("down", 20), ("cross", 100)):
+            tap(self, BUTTONS[button], 1)
+            self.hold(0, wait)
+        self.item_hand(row)
+        for wait in (60, 60):
+            tap(self, BUTTONS["cross"], 1)
+            self.hold(0, wait)
+        self.frame("item-%d" % item)
 
     def knocked_out_gfs(self):
         gfs = [self.read(self.at["g_gameState"] + GFS + i * GF_SIZE, "%dB" % GF_SIZE) for i in range(16)]
@@ -2594,6 +2610,8 @@ def do(game, line):
         fight(game, n[0], *(words[1:] or ["none"]), flee=True)
     elif name == "heal":
         game.heal()
+    elif name == "item":
+        game.use_item(n[0])
     elif name == "commands":
         who = int(words.pop(0)) if words[0].isdigit() else None
         game.equipment[who] = tuple({"magic": 20, "gf": 21, "draw": 22, "item": 23}[word] for word in words)
