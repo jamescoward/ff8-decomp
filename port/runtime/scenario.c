@@ -17,7 +17,8 @@
  *   battle=ID       battle: the encounter, met on the world map
  *   buffer=         battle: which of its two display buffers (0 or 1) is in use when the stage shows
  *   party1= party2= the characters who are with Squall, by id (1 Zell, 2 Irvine, 3 Quistis, 4 Rinoa,
- *                   5 Selphie)
+ *                   5 Selphie, 6 Seifer, 7 Edea). 8 Laguna, 9 Kiros and 10 Ward are there in a dream, with what
+ *                   Zell, Irvine or Quistis has, who can't be in the party then
  *   kit=1|2|3|4     the party can use magic, GFs, items and Draw, where a new game's can only attack: 1 as
  *                   strong as the game starts them, 2 with 1 HP each, 3 at a high level.
  *                   4 is for playing any battle to its end: every GF, 32 spells each, every item and limit

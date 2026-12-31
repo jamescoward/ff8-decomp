@@ -8,9 +8,11 @@ It plays both programs of unset_check.py side by side, sends them the same butto
 their memory. Each ORDER has a battle of its own, by a party that has everything (kit=4 in port/runtime/scenario.c), and is one of:
 
     item:N              an item by its number, 1 to 32
+    magic:N             a spell, 1 to 50, but not 20, which nobody can have
     gf:N                a Guardian Force as an ability, 64 to 79
     limit:WHO:N         a limit break. WHO is the character: Zell (1) ends his Duel with move N, 6 to 9, Irvine (2) has ammunition
-                        N, 0 to 7, and Quistis (3) Blue Magic N, 0 to 15. For Squall (0), Rinoa (4) and Selphie (5) chance decides, and N is the seed
+                        N, 0 to 7, and Quistis (3) Blue Magic N, 0 to 15. For Squall (0), Rinoa (4) and Selphie (5) chance decides,
+                        and N is the seed, as for Seifer (6), Edea (7), Laguna (8), Kiros (9) and Ward (10), who have one each
     command:N           the party's third commands, which go by the seed N, 0 to 17
     draw:BATTLE:LEVEL   every spell of each enemy in that battle, stocked and cast
 
@@ -32,11 +34,11 @@ import play_fight
 import unset_check
 
 BATTLE, LEVEL = 40, 100
-ZELL, IRVINE, QUISTIS, RINOA, SELPHIE = range(1, 6)
+ZELL, IRVINE, QUISTIS, RINOA, SELPHIE, SEIFER, EDEA, LAGUNA, KIROS, WARD = range(1, 11)
 DRAWS = [(270, 100), (366, 100), (461, 100), (187, 25), (205, 8), (462, 8), (118, 25), (368, 100), (431, 8), (71, 100), (326, 8), (354, 8),
          (372, 8), (377, 8), (410, 8), (441, 8), (795, 100)]
 HP = 0x172  # in a member: what it is and what it can be
-GFS = 0x122  # in a member: the Guardian Forces, as arguments of a command
+SPELLS, GFS = (0x82, 32), (0x122, 16)  # in a member: the magic and the Guardian Forces, as arguments of a command
 KERNEL = 0x80078E00  # g_kernel
 DUEL_MOVES, DUEL_GRAPH, DUEL_NODES = KERNEL + 0x48B8, KERNEL + 0x49F8, 25  # duel[], 32 bytes each, and duelParams[]
 DUEL = 0x80103340  # D_80103340: the time left, and at 0x19, 0x1A and 0x1D the state, the three moves offered and their nodes
@@ -123,15 +125,22 @@ class Orders(play_fight.Fighter):
         super().item(s, who, row, _)
         return None, 4, self.number
 
-    def gf(self, s, who, row, _):
-        """Whoever has it junctioned, this member can call it."""
+    def borrow(self, s, who, row, where):
+        """Whoever has the spell or Guardian Force, this member can use it."""
         for member in range(3):
-            for gf in self.arguments(member, GFS, 16):
-                if gf[0] == self.number:
-                    self.game.write(windows.CHARS + who * windows.CHAR_SIZE + GFS, bytes(gf))
+            for argument in self.arguments(member, *where):
+                if argument[0] == self.number:
+                    self.game.write(windows.CHARS + who * windows.CHAR_SIZE + where[0], bytes(argument))
         self.choose(s, row)
-        self.from_list(self.arguments(who, GFS, 16), lambda gf: gf[0] == self.number)
+        self.from_list(self.arguments(who, *where), lambda argument: argument[0] == self.number)
         self.target()
+
+    def magic(self, s, who, row, _):
+        self.borrow(s, who, row, SPELLS)
+        return None, 2, self.number
+
+    def gf(self, s, who, row, _):
+        self.borrow(s, who, row, GFS)
         return None, 3, self.number
 
     def press(self, which, cursor):
@@ -215,7 +224,7 @@ class Orders(play_fight.Fighter):
 
     def give_all(self, what):
         """Give the order, or for draws and commands all of them."""
-        needs = {"item": windows.ITEM, "gf": windows.GF, "draw": windows.DRAW}
+        needs = {"item": windows.ITEM, "magic": windows.MAGIC, "gf": windows.GF, "draw": windows.DRAW}
         start = self.game.vblank
         while self.fighting() and self.game.vblank < start + (30000 if what == "draw" else 9000) and self.enemy < 4:
             self.heal(what == "limit")
@@ -247,7 +256,9 @@ def check(args, order):
         seed, = numbers
     elif what == "limit":
         who, seed = numbers
-        party, member = ([who, QUISTIS if who != QUISTIS else RINOA], 1) if who else (party, 0)
+        party, member = ([who, RINOA if who == QUISTIS or who >= LAGUNA else QUISTIS], 1) if who else (party, 0)
+        if who in (SEIFER, EDEA):
+            level = 8  # a new game's have few HP, and the monsters' level goes by the party's
     out = os.path.join(args.out, order.replace(":", "-"))
     os.makedirs(out, exist_ok=True)
     fixture = os.path.join(out, "fixture.txt")
@@ -279,8 +290,10 @@ def check(args, order):
 
 def everything():
     limits = [(0, range(1, 9)), (ZELL, range(6, 10)), (IRVINE, range(8)), (QUISTIS, range(16)), (RINOA, range(1, 9)),
-              (SELPHIE, range(1, 9))]
-    return (["item:%d" % n for n in range(1, 33)] + ["gf:%d" % n for n in range(64, 80)] +
+              (SELPHIE, range(1, 9)), (SEIFER, range(1, 3)), (EDEA, range(1, 3)),
+              (LAGUNA, range(1, 3)), (KIROS, range(1, 3)), (WARD, range(1, 3))]
+    return (["item:%d" % n for n in range(1, 33)] + ["magic:%d" % n for n in range(1, 51) if n != 20] +
+            ["gf:%d" % n for n in range(64, 80)] +
             ["limit:%d:%d" % (who, n) for who, numbers in limits for n in numbers] +
             ["command:%d" % n for n in range(18)] + ["draw:%d:%d" % d for d in DRAWS])
 

@@ -32,7 +32,13 @@
 extern u8 D_80083756; /* not 0 once Squall is a SeeD (src/menu/menumain/menumain3.c) */
 
 static void port_scenario_join(int slot, int character) {
-    if (character != PORT_SCENARIO_UNSET) {
+    if (character >= CHAR_LAGUNA && character <= CHAR_WARD) {
+        /* as the menu for a dream's party does: they have the numbers of one of the others, here Zell, Irvine or Quistis */
+        int member = character - CHAR_LAGUNA + CHAR_ZELL;
+        port_scenario_join(slot, member);
+        PORT_SCENARIO_SET(g_gameState.battleParty[slot], character);
+        PORT_SCENARIO_SET(g_gameState.chars[member].characterId, character);
+    } else if (character != PORT_SCENARIO_UNSET) {
         PORT_SCENARIO_SET(g_gameState.mainData.party.partyMembers[slot], character);
         PORT_SCENARIO_SET(g_gameState.battleParty[slot], character);
         PORT_SCENARIO_SET(g_gameState.chars[character].exists, g_gameState.chars[character].exists | CHAR_FLAG_PRESENT);
