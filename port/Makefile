@@ -213,7 +213,7 @@ comma := ,
 3ds_WRAP = -Wl,--wrap=__system_allocateHeaps -Wl,--undefined=__wrap___system_allocateHeaps \
             -Wl,--wrap=__aeabi_idivmod -Wl,--wrap=__aeabi_uidivmod $(addprefix -Wl$(comma)--wrap=,$(3ds_TIMED) $(POINTS))
 # The calls that port/runtime/3ds/perf.c times.
-3ds_TIMED := DrawOTag DrawOTagEnv DrawPrim DrawSync LoadImage StoreImage MoveImage ClearImage PutDrawEnv PutDispEnv \
+3ds_TIMED := svcSendSyncRequest DrawOTag DrawOTagEnv DrawPrim DrawSync LoadImage StoreImage MoveImage ClearImage PutDrawEnv PutDispEnv \
              Psyz_VideoVSync Psyz_3dsPresentNow Psyz_3dsPresentLater gspWaitForEvent C3D_FrameBegin C3D_FrameEnd C3D_SyncTextureCopy
 # What the libraries define, so that no stub stands in for it (gen_stubs.py --libs).
 3ds_LIBFILES = $(3ds_SDK_LIBS) $(DEVKITPRO)/libctru/lib/libctru.a $(DEVKITPRO)/libctru/lib/libcitro3d.a \
