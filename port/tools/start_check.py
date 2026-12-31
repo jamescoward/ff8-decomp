@@ -6,13 +6,16 @@
 
 Azahar starts both without the Homebrew Launcher's environment, as the HOME Menu starts a title, so the data folder has to be
 sdmc:/3ds/ff8/. Each file that the game needs is then left out once, and the page that
-says so has to come up; so has the one for an old 3DS. OUT/NAME/end.window.png has each page. It can't tell what a title may use
-on a console (its access list).
+says so has to come up; so has the one for an old 3DS. OUT/NAME/end.window.png has each page. When there is a build/port/3ds/ff8.cia
+(make port-cia), that is installed and started as a title too. Azahar doesn't hold a title to what its settings allow it
+(port/title/title.rsf), so a console still has to show that they are enough.
 """
 import argparse
+import glob
 import os
 import re
 import sys
+import time
 from concurrent.futures import ProcessPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -29,6 +32,9 @@ CASES = [
     ("no_sound", "ff8.elf", "dspfirm.cdc", "page: no sound"),
     ("no_sound_3dsx", "ff8.3dsx", "dspfirm.cdc", "page: no sound"),
     ("old", "ff8.elf", "old", "page: old model"),
+    ("cia", "ff8.cia", None, None),
+    ("cia_no_sound", "ff8.cia", "dspfirm.cdc", "page: no sound"),
+    ("cia_old", "ff8.cia", "old", "page: old model"),
 ]
 
 
@@ -58,6 +64,24 @@ def prepare(args, change):
     return user, folder
 
 
+def install(args, user):
+    """Have Azahar install the .cia, and return the program that it unpacked."""
+    content = os.path.join(user, "sdmc", "Nintendo 3DS", "*", "*", "title", "00040000", "*", "content", "*.app")
+    processes, _ = azahar.start_emulator(args, ["-i", args.program])
+    end, size, found = time.monotonic() + 60, -1, []
+    while time.monotonic() < end:
+        time.sleep(1)
+        found = glob.glob(content)
+        if found and os.path.getsize(found[0]) == size:
+            break
+        size = os.path.getsize(found[0]) if found else -1
+    azahar.stop_emulator(processes, args, user, os.path.join(user, azahar.DATA_FOLDER))
+    if not found:
+        raise RuntimeError("Azahar didn't install %s" % args.program)
+    os.remove(os.path.join(user, "log", "azahar_log.txt"))  # azahar.play waits for the program's own
+    return found[0]
+
+
 def run(case, discs, out):
     name, program, change, page = case
     ap = argparse.ArgumentParser()
@@ -67,6 +91,8 @@ def run(case, discs, out):
     args.verbose, args.seconds, args.out = False, 90, os.path.join(out, name)
     azahar.prepare_out(args)
     user, folder = prepare(args, change)
+    if program.endswith(".cia"):
+        args.program = install(args, user)
     happened = azahar.play(args, user, folder)
     good = happened == page
     return good, "%-14s %s: %s" % (name, "good" if good else "WRONG", happened or "the game runs")
@@ -80,7 +106,7 @@ def main():
     discs = [os.path.abspath(d) for d in args.disc]
     azahar.make_psxrel(os.path.join(BUILD, "ff8.3dsx"))  # once, before they run side by side
     with ProcessPoolExecutor(3) as pool:
-        jobs = [pool.submit(run, case, discs, os.path.abspath(args.out)) for case in CASES]
+        jobs = [pool.submit(run, case, discs, os.path.abspath(args.out)) for case in CASES if os.path.exists(os.path.join(BUILD, case[1]))]
         results = [job.result() for job in jobs]
     for _, line in results:
         print(line)

@@ -405,6 +405,27 @@ d-pad moves the hand. The intro's music plays, with the SPU on core 2. How much 
 hasn't been measured on a console yet, and Azahar's clock doesn't tell (it counts up to 1 ms of each
 4.2 ms tick with no voice playing).
 
+### The title for the HOME Menu
+
+```
+bash port/tools/setup_makerom.sh
+make port-cia
+```
+
+This packs the same program as `build/port/3ds/ff8.cia`, which FBI installs. It needs Pillow, and makerom, which the first line builds from its source
+at a pinned commit into `build/makerom/`. It holds none of the game's data, and reads the discs and `psxrel.bin` from `sdmc:/3ds/ff8/` as the
+`.3dsx` does. Both come from one link, so one `psxrel.bin` fits both.
+
+- `port/title/title.rsf` says what the title is and may do: 124 MB, 804 MHz with the L2 cache and core 2 on a New 3DS, and 64 MB on an old one, which only
+  shows that it can't run the game. A `.3dsx` has the Homebrew Launcher's rights; a title has just these. `port/tools/check_title.py` fails the
+  build when the program makes a system call that isn't in the list. The services in it were found by reading the code.
+- **The title id** (`UniqueId`) isn't settled. Of the lists of other homebrew, only part of Universal-DB's has been searched so far.
+- `port/title/draw.py` draws the icon and the banner. They are our own, and nothing of Square's may go in. `port/tools/make_banner.py` makes the
+  HOME Menu's model of the banner.
+- `start_check.py` installs the title in Azahar too, when it is there. Azahar has no HOME Menu and doesn't hold a title to its settings, so the
+  banner, and whether the settings are enough, are for a console to show.
+- It can't restart into a new build, so "Update from a phone" and `hwrun.py`'s runs one after another stay with the `.3dsx`.
+
 ### Sleep and the HOME Menu
 
 With the lid shut the console sleeps, wherever the player is, and the game goes on where it was when it opens. The same goes for the
@@ -1575,6 +1596,11 @@ code from Mednafen). When you copy or adapt a file from another project:
   (commit `c38de6b`), GPL-3.0-or-later. Each file says what was changed.
 - `port/runtime/wide.c`: new, but how it tells and carries on washes and copies of the screen, and the idea of a larger picture beside the PS1's, follow ff9-3ds
   `port/psx/wide.c`, `port/game/wide_grid.c` and `docs/widescreen.md` (commit `c7566b9`), GPL-3.0-or-later. PSY-Z's side of it was written without that code.
+- `port/title/title.rsf`: adapted from ff9-3ds `config/ff9.rsf` (commit `c7566b9`), CC0.
+- `port/tools/banner_model.py`: ff9-3ds `tools/banner_model.py` (commit `c7566b9`), CC0. `port/tools/make_banner.py` has its compression and its sound
+  container from ff9-3ds `tools/banner3d.py`, CC0 too.
+- `port/third_party/pycgfx/`: pycgfx by Floogle, MIT, as ff9-3ds has it (commit `c7566b9`). It only runs in the build.
+- makerom, from Project_CTR by 3DSGuy, applestash and Jakcron, MIT, packs the title. None of it is in the repository.
 - `port/tools/azahar.py`: written new, but the way it runs Azahar (a display of its own, a portable
   user directory, stopping only its own process) follows ff9-3ds `tools/azahar.sh` (commit
   `c38de6b`), CC0.

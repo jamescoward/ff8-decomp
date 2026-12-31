@@ -225,8 +225,8 @@ def stop(process):
             pass
 
 
-def start_emulator(args):
-    """Start the program on a display of its own. Returns the processes, the emulator first, and the file with
+def start_emulator(args, more=()):
+    """Start the program on a display of its own, or do with Azahar what `more` says. Returns the processes, the emulator first, and the file with
     the display's picture."""
     display, name, screen = start_display(args.out)
     env = dict(os.environ, DISPLAY=name, QT_QPA_PLATFORM="xcb", LC_ALL="C.UTF-8")
@@ -235,7 +235,7 @@ def start_emulator(args):
     with open(os.path.join(args.out, "azahar.out"), "wb") as out:
         # Azahar uses the "user" directory of the folder it starts in, when there is one.
         dump = ["-d", args.dump] if getattr(args, "dump", None) else []  # film.py's
-        azahar = subprocess.Popen([args.azahar] + dump + ["-f", args.program], cwd=args.out, env=env, stdout=out,
+        azahar = subprocess.Popen([args.azahar] + (list(more) or dump + ["-f", args.program]), cwd=args.out, env=env, stdout=out,
                                   stderr=subprocess.STDOUT, start_new_session=True)
     return (azahar, manager, display), screen
 

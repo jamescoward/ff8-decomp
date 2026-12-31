@@ -462,9 +462,9 @@ report: objdiff-config
 	@python3 tools/objdiff/progress_html.py $(BUILD_DIR)/report.json $(BUILD_DIR)/progress.html
 
 ### Native port (port/Makefile, GPL-3.0-or-later). Needs no disc. ###
-port port-host port-3ds:
+port port-host port-3ds port-cia:
 	@$(MAKE) -f port/Makefile $@
 
 .PHONY: FORCE all full build verify check setup extract mkpsxiso split splat-config clean permute build-overlays \
-        expected objdiff-config report port port-host port-3ds \
+        expected objdiff-config report port port-host port-3ds port-cia \
         split-$(MAIN) $(foreach ovl,$(ALL_OVERLAYS),split-$(ovl) build-$(ovl) verify-$(ovl))
