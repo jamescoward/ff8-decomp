@@ -62,6 +62,10 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   build/port/3ds/gen/linkinfo.json build/port/3ds/recipe.json` writes what it has to know, from committed files and never from the disc.
   `port/config/listed_pointers.txt` has the hundred pointers that only the split knows, and `--strict` compares it with the split.
   `node port/install/test.js DISC1.bin build/port/3ds/recipe.json build/port/3ds/psxrel.bin` checks that both ways give the same file.
+- `python3 port/tools/build_page.py`, after `make port-3ds`, writes the install page for players, `build/port/install.html`: one file with the program and
+  all it needs in it, for one build. It works from any web server and as a file on the computer, loads nothing and sends nothing. In Chrome
+  and Edge it writes to the SD card itself; elsewhere it gives a zip. `node port/install/page_test.js build/port/install.html
+  build/port/3ds/psxrel.bin OUT DISC1.bin DISC2.bin DISC3.bin DISC4.bin` plays it in Chromium with real discs, and compares every file that comes out.
 - The host build also links the program you can run, `build/port/host/ff8`: the game's code,
   the runtime in `port/runtime/` and the C library. Every function still listed in `program.txt`
   is a stub (`port/tools/gen_stubs.py`) that stops the program and names the function the game

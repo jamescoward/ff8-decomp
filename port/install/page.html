@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Nothing leaves the page: with this the browser itself refuses every connection. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Install ff8-3ds</title>
+<style>
+:root { color-scheme: light dark; --bg: #f4f6f6; --card: #fff; --ink: #17262a; --soft: #5a6c71; --line: #d5dede; --main: #0f6d78; --on: #fff; --good: #1c7a45; --bad: #b02a1f; --warn: #8a5a00; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101a1d; --card: #182528; --ink: #e8efef; --soft: #9db0b4; --line: #2d3f43; --main: #57c0cb; --on: #06262b; --good: #6fd39a; --bad: #ff9a8c; --warn: #f0c060; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
+main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+h1 { margin: 0 0 .3rem; font-size: 1.9rem; }
+h2 { margin: 0 0 .5rem; font-size: 1.2rem; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.2rem; margin-top: 1rem; }
+p { margin: .5rem 0; }
+.soft { color: var(--soft); }
+button, .pick { font: inherit; font-weight: 600; display: inline-block; border: 1px solid var(--main); border-radius: 8px; padding: .55rem 1rem; background: var(--main); color: var(--on); cursor: pointer; }
+button.second { background: transparent; color: var(--main); }
+button:disabled { opacity: .45; cursor: default; }
+.pick:focus-within, button:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; }
+.pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#drop { border: 2px dashed var(--line); border-radius: 10px; padding: 1.2rem; text-align: center; }
+#drop.over { border-color: var(--main); }
+ul.discs { list-style: none; margin: 1rem 0 0; padding: 0; }
+ul.discs li { display: grid; grid-template-columns: 4.5rem 1fr; gap: .1rem .5rem; padding: .55rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+ul.discs b { grid-row: span 2; }
+progress { width: 100%; height: .6rem; accent-color: var(--main); }
+.good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+#problems p { border-left: 4px solid var(--bad); padding-left: .8rem; }
+code { background: var(--bg); border-radius: 4px; padding: .05rem .3rem; overflow-wrap: anywhere; }
+label.kind { display: block; margin: .4rem 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Install ff8-3ds</h1>
+<p>This page gets the SD card ready from your own discs of Final Fantasy VIII. Your files stay on this computer: nothing is uploaded, and the page works without the internet.</p>
+<p class="soft">You need a New Nintendo 3DS, New 3DS XL or New 2DS XL with Luma3DS, the four discs of the American version as image files, and 3 GB free on the SD card.</p>
+
+<section>
+<h2>1. Your discs</h2>
+<div id="drop">
+<p>Drop the image files of your discs here, or</p>
+<label class="pick">Choose the files<input id="files" type="file" multiple></label>
+<p class="soft">The large .bin, .img or .iso of each disc. You can choose all four at once.</p>
+</div>
+<ul class="discs" id="discs"></ul>
+<div id="problems" role="alert"></div>
+<p class="soft">Only updating ff8-3ds? Then disc 1 is enough.</p>
+</section>
+
+<section id="kinds" hidden>
+<h2>How do you want to start the game?</h2>
+<label class="kind"><input type="radio" name="kind" value="cia" checked> From the HOME Menu, like any other game</label>
+<label class="kind"><input type="radio" name="kind" value="3dsx"> From the Homebrew Launcher</label>
+</section>
+
+<section id="direct" hidden>
+<h2>2. Write to the SD card</h2>
+<p>Switch the console off, put its SD card into this computer, and choose the card itself, not a folder on it. The browser asks whether the page may save there.</p>
+<p><button id="write" disabled>Choose the SD card</button></p>
+<p class="soft">Saves and everything else on the card stay as they are.</p>
+<p><button id="zip2" class="second" disabled>Or get the small files as a zip</button></p>
+</section>
+
+<section id="byhand" hidden>
+<h2>2. Get the small files</h2>
+<p>This browser can't write to the card by itself. Chrome and Edge on a computer can. Here you get a zip, and copy the discs yourself.</p>
+<p><button id="zip" disabled>Get the zip</button></p>
+</section>
+
+<section id="work" hidden aria-live="polite">
+<h2 id="doing"></h2>
+<progress id="bar" max="1" value="0"></progress>
+<p id="detail" class="soft"></p>
+</section>
+
+<section id="done" hidden></section>
+
+<p class="soft">This page is for <span id="build"></span>. ff8-3ds is made by fans, isn't connected with Square Enix or Nintendo, and this page has no files from the discs in it. It is free software under the GPL, version 3 or later.</p>
+</main>
+<!--SCRIPTS-->
+</body>
+</html>
