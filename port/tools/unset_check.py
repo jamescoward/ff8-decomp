@@ -84,6 +84,8 @@ def fixture_of(args, what):
         extra = []
     elif kind in soak.KEYS and number.isdigit():
         text = "kind=%s\n%s=%s\nseed=%d\n" % (kind, soak.KEYS[kind], number, args.seed)
+        if args.disc_number:
+            text += "disc=%d\n" % args.disc_number
         if kind == "battle":
             text += "\n".join(soak.fight(argparse.Namespace(kind=kind, seed=args.seed, fight=args.level), int(number))) + "\n"
         extra = ["--after-battle", "120"] if kind == "battle" else ["--pad-random", str(args.seed + int(number))]
@@ -142,6 +144,7 @@ def main():
     ap.add_argument("--seconds", type=int, default=600)
     ap.add_argument("--seed", type=int, default=1, help="for the buttons of a fight or a walk")
     ap.add_argument("--level", type=int, default=60, help="of the party in a fight")
+    ap.add_argument("--disc-number", type=int, help="which of the four --disc is, for the rooms that only it has")
     ap.add_argument("--pad-random", action="store_true", help="press buttons at random in the fixtures too")
     ap.add_argument("--no-build", action="store_true", help="both programs are there already")
     ap.add_argument("what", nargs="+", metavar="EFFECT|KIND:ID|FIXTURE")
