@@ -1075,6 +1075,13 @@ class Game:
             self.hold(0, 30)
         tap(self, BUTTONS["up" if back else "down"], row % ITEM_PAGE)
 
+    def item_done(self, item, row):
+        """Back from choosing whom to use it on to the list's first row. After the last one of them the menu goes to the list by itself."""
+        if self.item_row(item) == row:
+            tap(self, BUTTONS["triangle"], 1)
+            self.hold(0, 30)
+        self.item_hand(row, back=True)
+
     def use_item(self, item):
         """From the menu, one that needs nobody to use it on, such as the Magical Lamp."""
         row = self.item_row(item)
@@ -1132,9 +1139,7 @@ class Game:
             self.hold(0, 30)
             tap(self, BUTTONS["cross"], 1)
             self.hold(0, 40)
-            tap(self, BUTTONS["triangle"], 1)
-            self.hold(0, 30)
-            self.item_hand(row, back=True)
+            self.item_done(G_RETURNER, row)
         healer = self.healer(party)
         for item, wanted in ((PHOENIX_DOWN, lambda c: not self.health(c)), *((i, lambda c, what=what: self.ails(c, what)) for i, what in AILMENTS.items()), (POTION, self.health), (HI_POTION, self.health)):
             if healer is not None and item in (POTION, HI_POTION):
@@ -1153,11 +1158,9 @@ class Game:
                     before = self.health(character)
                     tap(self, BUTTONS["cross"], 1)
                     self.hold(0, 40)
-                    if item == PHOENIX_DOWN or item in AILMENTS:
+                    if item == PHOENIX_DOWN or item in AILMENTS or self.item_row(item) != row:
                         break
-                tap(self, BUTTONS["triangle"], 1)
-                self.hold(0, 30)
-                self.item_hand(row, back=True)
+                self.item_done(item, row)
         row, before = self.item_row(MEGA_POTION), None
         if row is not None and healer is None:
             self.item_hand(row)
