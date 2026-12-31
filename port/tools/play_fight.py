@@ -18,6 +18,8 @@ STRENGTH = 0x8007901C + 0x18  # g_magicJunctionData[].statJunction[1], 60 bytes 
 CRISIS = 0.25  # of all HP, below which the game gives limit breaks
 WEAK = 0.55  # of all HP, below which somebody is healed
 HURT = 0.45  # below which that comes before a Guardian Force, which only shields who calls it
+DUEL = 11  # Zell's limit break, as a command
+MOVES = [(CIRCLE, CROSS), (UP, DOWN), (RIGHT, LEFT)]  # its first ones: Punch Rush, Heel Drop and Booya
 UNUSABLE = 2  # in the last byte of an argument
 
 
@@ -28,6 +30,7 @@ class Fighter(by_touch.Battle):
         self.draws, self.drawn, self.wish = draws, 0, None
         self.rolls = 0  # for a limit break
         self.spells, self.row_drawn = {}, None  # the spell in each row of the enemy's, as far as drawn
+        self.dueling = False  # between that order and its end
         self.full = set()  # who holds 100 of the spell in which row, and can only cast it
 
     # The windows are the same, but the hand goes there
@@ -53,12 +56,24 @@ class Fighter(by_touch.Battle):
             raise by_touch.Closed
         self.button(CROSS)
 
+    def duel(self):
+        """While no window is open, give Zell's moves. Their time runs out in the end."""
+        start = self.game.vblank
+        while self.fighting() and self.sight().kind == by_touch.NOTHING and self.game.vblank < start + 1200:
+            for move in MOVES:
+                for button in move:
+                    self.button(button)
+        if self.game.vblank > start + 300:
+            self.dueling = False
+
     def await_(self, *kinds, vblanks=600):
+        if self.dueling and kinds == (by_touch.COMMANDS,):
+            self.duel()
         try:
             return super().await_(*kinds, vblanks=vblanks)
         except self.stop:
-            if self.fighting() and self.sight().kind == by_touch.COMMANDS:
-                raise by_touch.Closed  # the press came while the window changed
+            if self.fighting() and self.sight().kind in (by_touch.COMMANDS, by_touch.NOTHING):
+                raise by_touch.Closed  # the press came while the window changed, or a limit break closed them all
             raise
 
     def tap(self, x, y, vblanks=4):
@@ -140,7 +155,9 @@ class Fighter(by_touch.Battle):
             self.button(CROSS)
         if s.kind == by_touch.TARGETS:
             self.target()
-        return None, self.commands(who)[4][0], None
+        command = self.commands(who)[4]
+        self.dueling |= command[0] == DUEL
+        return None, command[0], None
 
     def strength(self, spell):
         return self.game.read(STRENGTH + spell * 60, "B")[0]

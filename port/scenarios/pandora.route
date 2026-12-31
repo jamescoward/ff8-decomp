@@ -22,7 +22,7 @@ through 60
 to 5
 talk 30 script-menu
 wait 200
-buy most 9 8 1000 2 10 500 1 40 500
+buy most 9 5 1000 1 45 500 2 10 500
 exit 102
 wait 100
 through 60
