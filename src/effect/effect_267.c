@@ -1,3 +1,5 @@
+#include "effect/tail_func_801A5744.h"
+#include "effect/link_func_801A3F88.h"
 #include "common.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libc.h"
@@ -3144,15 +3146,11 @@ void func_801A5410(void) {
 void func_801A5418(void) {
 }
 
-#ifdef NON_MATCHING
 void func_801A5420(s32 arg0, u32 *arg1) {
     if (arg0 < FUNC_801A5420_COUNT) {
-        addPrim(&D_801BE278->unk4C[arg0], arg1);
+        link_func_801A3F88((u32 *)(arg0 * 4 + (s32)D_801BE278->unk4C), arg1);
     }
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_267/nonmatchings/effect_267", func_801A5420);
-#endif
 
 void func_801A5484(void) {
     func_801A6A24_entry *entry;
@@ -4483,7 +4481,6 @@ void func_801A8598(void) {
     D_801BE294++;
 }
 
-#ifdef NON_MATCHING
 void func_801A85DC(void) {
     POLY_F4 *poly;
     DR_MODE *mode;
@@ -4503,41 +4500,52 @@ void func_801A85DC(void) {
     if (red < 0) {
         red = -red;
         ((func_801A8A90_view *)D_801BE274)->unkF0.word = getTPage(0, 2, 0, 0);
-    }
-    if (red > 255) {
+        if (red > 255) {
+            red = 255;
+        }
+    } else if (red > 255) {
         red = 255;
     }
     if (green < 0) {
         green = -green;
         ((func_801A8A90_view *)D_801BE274)->unkF0.word = getTPage(0, 2, 0, 0);
-    }
-    if (green > 255) {
+        if (green > 255) {
+            green = 255;
+        }
+    } else if (green > 255) {
         green = 255;
     }
     if (blue < 0) {
         blue = -blue;
         ((func_801A8A90_view *)D_801BE274)->unkF0.word = getTPage(0, 2, 0, 0);
-    }
-    if (blue > 255) {
+        if (blue > 255) {
+            blue = 255;
+        }
+    } else if (blue > 255) {
         blue = 255;
     }
+    green <<= 8;
+    blue <<= 16;
     poly = (POLY_F4 *)D_801BE27C->unk7C;
-    setlen(poly, 5);
-    colour = red | (green << 8) | (blue << 16);
+    setPrimLen(poly, 5);
+    colour = red | green | blue;
     if (colour == 0) {
         return;
     }
-    *(u32 *)&poly->r0 = colour | 0x2A000000;
-    setXYWH(poly, 0, 0, 320, 256);
-    addPrim(&D_801BE278->unk4C[depth], poly);
-    mode = (DR_MODE *)((POLY_F4 *)PSX_LINK_ADDR(poly) + 1);
+    colour |= 0x2A000000;
+    *(u32 *)&poly->r0 = colour;
+    *(s32 *)&poly->x0 = 0;
+    *(s32 *)&poly->x1 = 320;
+    *(s32 *)&poly->x2 = 256 << 16;
+    *(s32 *)&poly->x3 = (256 << 16) | 320;
+    link_func_801A3F88(&D_801BE278->unk4C[depth], poly);
+    poly++;
+    mode = (DR_MODE *)poly;
     SetDrawMode(mode, 0, 0, ((func_801A8A90_view *)D_801BE274)->unkF0.word, NULL);
-    addPrim(&D_801BE278->unk4C[0], mode);
-    D_801BE27C->unk7C = (s32)(mode + 1);
+    link_func_801A3F88(&D_801BE278->unk4C[0], mode);
+    mode++;
+    D_801BE27C->unk7C = (s32)mode;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_267/nonmatchings/effect_267", func_801A85DC);
-#endif
 
 void func_801A87E4(void) {
 }
@@ -5660,88 +5668,103 @@ void func_801AA55C(void) {
     func_801AA738();
 }
 
-#ifdef NON_MATCHING
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ SVECTOR unk18;
+} func_801AA738_corners;
+
 void func_801AA738(void) {
-    func_801AA738_view *view = (func_801AA738_view *)D_801BE274;
-    SVECTOR *corners = view->unkE0.corners;
-    s32 *words = D_801BE274->unk90.words.unk0;
+    func_801AA738_corners *corners = (func_801AA738_corners *)((func_801AA738_view *)D_801BE274)->unkE0.corners;
     POLY_FT4 *poly = (POLY_FT4 *)D_801BE27C->unk7C;
-    // The original writes the colours and texture coordinates through a pointer of its own.
-    POLY_FT4 *attributes = poly;
     func_801AA738_record *record;
     s32 count;
-    s32 colour;
+    s32 size;
+    s32 sum;
+    s32 wide;
+    s32 high;
     s32 width;
     s32 height;
     s32 scaled;
-    s32 left;
-    s32 top;
-    s32 depth;
-    s32 tpage;
-    u32 *ot;
+    s32 value;
+    s32 colour;
 
-    count = *words++;
-    record = (func_801AA738_record *)words;
-    corners[0].vz = corners[1].vz = corners[2].vz = corners[3].vz = 0;
+    record = (func_801AA738_record *)D_801BE274->unk90.words.unk0;
+    count = *(s32 *)record;
+    record = (func_801AA738_record *)((s32 *)record + 1);
+    corners->unk10.vz = corners->unk18.vz = corners->unk0.vz = corners->unk8.vz = 0;
     // The original's loop ends on 0, so a count below 0 wouldn't stop it either.
-    for (; count != 0; count--, record++) {
-        if (record->unk10 == 128 || (D_801BE290->unkDE & 0x8)) {
-            colour = D_801BE274->unk90.words.unk8;
+    for (; count != 0; count--) {
+        value = record->unk10;
+        if (value == 128) {
+            colour = D_801BE274->unk90.words.unk8 | 0x2C000000;
+        } else if (D_801BE290->unkDE & 0x8) {
+            colour = D_801BE274->unk90.words.unk8 | 0x2C000000;
         } else {
-            colour = (record->unk10 << 16) | (record->unk10 << 8) | record->unk10;
-            colour |= D_801BE290->unkCC & D_801BE290_STRUCT_UNKCC_FLAG_2000000;
+            wide = value << 8;
+            wide |= value;
+            wide <<= 8;
+            wide |= value;
+            size = D_801BE290->unkCC;
+            value = size & D_801BE290_STRUCT_UNKCC_FLAG_2000000;
+            colour = value | wide | 0x2C000000;
         }
-        *(s32 *)&attributes->r0 = colour | 0x2C000000;
-        attributes->clut = record->unkE;
-        width = record->unkC & 0xFF;
-        height = record->unkC & 0xFF00;
-        *(u16 *)&attributes->u0 = record->unkA;
-        *(u16 *)&attributes->u1 = record->unkA + width;
-        *(u16 *)&attributes->u2 = record->unkA + height;
-        *(u16 *)&attributes->u3 = record->unkA + width + height;
-        width *= 16;
-        scaled = record->unk4 * width / ONE;
-        left = record->unk0 + width / 2 - scaled / 2;
-        corners[1].vx = corners[3].vx = left + scaled;
-        corners[0].vx = corners[2].vx = left;
+        *(s32 *)&poly->r0 = colour;
+        poly->clut = record->unkE;
+        width = record->unkC;
+        value = record->unkA;
+        height = width & 0xFF00;
+        width &= 0xFF;
+        *(u16 *)&poly->u0 = value;
+        *(u16 *)&poly->u1 = value + width;
+        *(u16 *)&poly->u2 = value + height;
+        *(u16 *)&poly->u3 = value + width + height;
+        wide = width * 16;
+        scaled = record->unk4 * wide;
+        value = record->unk0 + (s32)((u32)wide / 2);
+        size = scaled / ONE;
+        value -= size / 2;
+        corners->unk8.vx = corners->unk18.vx = value + size;
+        corners->unk0.vx = corners->unk10.vx = value;
         height = (height >> 8) * 16;
-        scaled = record->unk6 * height / ONE;
-        top = record->unk2 + height / 2 - scaled / 2;
-        corners[2].vy = corners[3].vy = top + scaled;
-        corners[0].vy = corners[1].vy = top;
-        corners[0].vz = corners[1].vz = corners[2].vz = corners[3].vz = 0;
-        gte_ldv3(&corners[0], &corners[1], &corners[2]);
+        high = record->unk6 * height;
+        value = record->unk2 + height / 2;
+        size = high / ONE;
+        value -= size / 2;
+        corners->unk10.vy = corners->unk18.vy = value + size;
+        corners->unk0.vy = corners->unk8.vy = value;
+        corners->unk0.vz = corners->unk8.vz = corners->unk10.vz = corners->unk18.vz = 0;
+        gte_ldv3(&corners->unk0, &corners->unk8, &corners->unk10);
         gte_rtpt();
         gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
         gte_avsz3();
-        gte_stotz(&view->unkE0.depths[0]);
-        gte_ldv0(&corners[3]);
+        gte_stotz(&((func_801AA738_view *)D_801BE274)->unkE0.depths[0]);
+        gte_ldv0(&corners->unk18);
         gte_rtps();
         gte_stsxy(&poly->x3);
-        gte_stszotz(&view->unkE0.depths[1]);
-        depth = (view->unkE0.depths[0] + view->unkE0.depths[1]) / 2 >> 2;
-        ot = &D_801BE278->unk4C[depth];
-        addPrim(ot, poly);
-        poly = (POLY_FT4 *)PSX_LINK_ADDR(poly);
-        tpage = D_801BE290->unkDE & 0x4 ? D_801BE274->unk90.words.unk4 : record->unk12;
-        attributes->tpage = tpage;
-        if ((tpage & 0x60) == getTPage(0, 1, 0, 0)) {
-            setlen(poly, 9);
+        gte_stszotz(&((func_801AA738_view *)D_801BE274)->unkE0.depths[1]);
+        sum = ((func_801AA738_view *)D_801BE274)->unkE0.depths[0] + ((func_801AA738_view *)D_801BE274)->unkE0.depths[1];
+        value = sum / 2 >> 2;
+        link_func_801A3F88(&D_801BE278->unk4C[value], poly);
+        if (D_801BE290->unkDE & 0x4) {
+            value = poly->tpage = D_801BE274->unk90.sv.vz;
+        } else {
+            value = poly->tpage = record->unk12;
+        }
+        value &= 0x60;
+        if (value == getTPage(0, 1, 0, 0)) {
+            setPrimLen(poly, 9);
             poly++;
-            attributes++;
         } else {
             // A draw mode command follows in the same packet.
-            setlen(poly, 10);
-            *(u32 *)(poly + 1) = _get_mode(0, 1, getTPage(0, 1, 0, 0));
+            tail_func_801A5744(poly);
             poly = (POLY_FT4 *)((u32 *)(poly + 1) + 1);
-            attributes = (POLY_FT4 *)((u32 *)(attributes + 1) + 1);
         }
+        record++;
     }
     D_801BE27C->unk7C = (s32)poly;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_267/nonmatchings/effect_267", func_801AA738);
-#endif
 
 void func_801AAA9C(void) {
 }
