@@ -99,8 +99,8 @@
   "updated": "2026-12-30"
  },
  "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B19C4": {
-  "attempts": 1,
-  "best_diff": 21,
+  "attempts": 2,
+  "best_diff": 0,
   "hint_rounds": [
    {
     "best_after": 21,
@@ -109,12 +109,13 @@
     "status": "stuck"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "orchestrator",
   "notes": [
-   "In the second loop, gcc merges the two clamp stores by redirecting the positive-clamp branch to the negative clamps store and hoists the loop increments before the draw call, while the target keeps each clamp store separate and schedules the call argument in the jal delay slot. I tried condition/order variants, separate and chained scale assignments, direct field stores, separate loop variables, and loop forms; the best match remained 21 instructions different."
+   "In the second loop, gcc merges the two clamp stores by redirecting the positive-clamp branch to the negative clamps store and hoists the loop increments before the draw call, while the target keeps each clamp store separate and schedules the call argument in the jal delay slot. I tried condition/order variants, separate and chained scale assignments, direct field stores, separate loop variables, and loop forms; the best match remained 21 instructions different.",
+   "The orchestrator wrote it by hand from matched C of the same shape in another effect."
   ],
-  "status": "stuck",
-  "updated": "2026-12-30"
+  "status": "matched",
+  "updated": "2026-12-31"
  },
  "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B1DFC": {
   "attempts": 1,
@@ -452,6 +453,127 @@
    "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
   ],
   "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_1F10/func_801A5C04": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801AD4F4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801AEAE8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B171C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B1864": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B1C38": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B20F8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "orchestrator",
+  "notes": [
+   "The orchestrator wrote it by hand from matched C of the same shape in another effect."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B234C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B2524": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B27DC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_085/nonmatchings/effect_085_D2D0/func_801B30F0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The worker's C matches, but only with a word of padding after its handler table, because the next function's jump table is still asm. It can go in once func_801B31D4 is in a file of its own."
+  ],
+  "status": "stuck",
   "updated": "2026-12-31",
   "hint_rounds": []
  }
