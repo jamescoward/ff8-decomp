@@ -6585,6 +6585,7 @@ binaries:
     - [0x13ADC, pad]
     - [0x13AE0, .rodata, lib/list]
     - [0x13B0C, .rodata, effect_085_D2D0]
+    - [0x13C74, pad]
     - [0x13C78, .rodata, effect_085_131D4]
     - [0x13CCC, bin, effect_085_13CCC]
   - [0x5174C]
