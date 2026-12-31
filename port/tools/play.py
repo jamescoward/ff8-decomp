@@ -126,9 +126,10 @@ The lines:
     strong              make everyone's own HP, strength, magic and defence high, without touching the story, the junctions or the
                         items, so that a route can look at the scenes behind the fights. Not on the emulator, and
                         no route that is kept has it
-    buy [most] ROW N [ROW N]
-                        in a shop, with the hand on Buy, take N of what is in that row, counted from 0, and leave. Fails when
-                        the party doesn't have that much more afterwards, or with "most" takes fewer when the money would fall below KEPT_GIL
+    buy ROW N [ROW N]   in a shop, with the hand on Buy, take N of what is in that row, counted from 0, and leave. Fails when
+                        the party doesn't have that much more afterwards
+    buy most ROW N PRICE [ROW N PRICE]
+                        the same, but fewer when the party would keep less than KEPT_GIL
     sell ITEM N [ITEM N]  in a shop, with the hand on Buy, sell N of that item, by number, or all when there are
                         fewer, and put the hand back for "buy", which has to come after it
     back                go back with Triangle until the menu is closed
@@ -1404,31 +1405,28 @@ class Game:
         def stock():
             return sum(self.read(self.at["g_gameState"] + ITEMS, "396B")[1::2])
 
-        def money():
-            return self.read(self.at["g_gameState"] + GIL, "I")[0]
-
         def take(count):
             press("cross", wait=60)
             press("up", (count - 1) // 10, 20)
             press("right", (count - 1) % 10, 20)
             press("cross", wait=60)
 
+        if most:
+            left, wanted, orders = self.read(self.at["g_gameState"] + GIL, "I")[0] - KEPT_GIL, orders, []
+            for row, count, price in zip(wanted[::3], wanted[1::3], wanted[2::3]):
+                count = max(0, min(count, left // price))
+                left -= count * price
+                orders += [row, count] if count else []
         before, at = stock(), 0
         press("cross", wait=60)
         for row, count in zip(orders[::2], orders[1::2]):
             press("down" if row > at else "up", abs(row - at), 20)
             at = row
-            if most and money() > KEPT_GIL:
-                had = money()
-                take(1)
-                price = max(1, had - money())
-                count = min(count - 1, (money() - KEPT_GIL) // price)
-            if count > 0 and (not most or money() > KEPT_GIL):
-                take(count)
+            take(count)
         self.back()  # and only now the game writes it down
         self.hold(0, 60)
         more, self.sold = sum(orders[1::2]) - self.sold, 0
-        if stock() != before + more and not most:
+        if stock() != before + more:
             raise Stop("%d things more, not %d" % (stock() - before, more))
 
     def sell(self, orders):

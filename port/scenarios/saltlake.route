@@ -325,9 +325,7 @@ tap cross
 # Now and then the shop gives something away first.
 talk 60 script-menu
 wait 200
-# The pieces of stone are worth more as money.
-sell 109 100
-buy most 0 40 1 5
+buy most 0 40 500 1 5 500
 wait 200
 # Triangle goes to Exit.
 tap triangle
