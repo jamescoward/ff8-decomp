@@ -844,7 +844,7 @@ class Game:
         for near, skip in ((70, False), (20, False), (70, False), (70, False), (70, True)):
             if self.left(field):
                 return
-            way = self.path(x, y, avoid)
+            way = self.path(x, y, avoid if self.height is None else ())  # a place to avoid would close every turn of a spiral
             for i, point in enumerate(way):
                 free = self.straight(*point, 35 if i == len(way) - 1 else near)
                 if not free or self.left(field):
@@ -892,6 +892,9 @@ class Game:
         except Stop:
             if not self.left(field):
                 raise  # otherwise a battle has just taken the room's place in memory
+        floor = self.read(self.player() + ACTOR_TRIANGLE, "H")[0]
+        if self.height is not None and not self.left(field) and abs(self.mesh()[2][floor] - self.height) > 600:
+            return  # still on another turn of the stairs, under the line or over it
         for _ in range(45):
             if self.left(field):
                 break
@@ -2082,12 +2085,12 @@ def do(game, line):
         if not lines:
             raise Stop("field %d has no exit to %d" % (field, n[0]))
         way, height = lines[n[1] if len(n) > 1 else 0]
-        for tries in range(3):
+        for tries in range(8):  # long stairs take several walks
             game.height = height
             try:
                 game.over(way)
             except Stop:
-                if tries == 2 or game.field() != field or not game.held():
+                if tries == 7 or game.field() != field or not game.held():
                     raise
                 tap(game, BUTTONS["cross"], 60, lambda: not game.held())  # a line on the way has something to say
                 continue
@@ -2103,7 +2106,7 @@ def do(game, line):
                     game.await_("field", game.field, n[0], 120)
                 break
             except Stop:
-                if tries == 2 or game.field() != field:
+                if tries == 7 or game.field() != field:
                     raise
     elif name == "cross":
         if len(n) > 1:
