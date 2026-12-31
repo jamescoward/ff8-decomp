@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Look for seams in battles in widescreen (port/runtime/wide.c), on the host.
 
-    wide_check.py --disc DISC [--every FRAMES] [--count N] [--jobs N] [--out DIR] [--battle N] --effects N,N-N,...
+    wide_check.py --disc DISC [--every FRAMES] [--count N] [--jobs N] [--out DIR] [--battle N] [--lost] --effects N,N-N,...
     wide_check.py --disc DISC [--from VBLANK] ... FIXTURE...
 
 With --effects it plays --battle (default 40) for each of these battle effects, in place of the monsters' own (effect_compare.py), and
@@ -19,6 +19,11 @@ A sky, clouds or a tunnel that covers the PS1's picture and ends before the larg
 program finds those (port/runtime/host/wide_gaps.c), and they are in OUT/gaps.txt: how many of the 1500 squares of 4 by 4 pixels around
 the old picture are bare at the worst moment, for each texture page and palette. OUT/NAME.gaps.png has the pictures nearest to the worst.
 Look at each: another picture may lie behind the holes, or the scene may end there on purpose.
+
+A model or an effect that loses a piece beside the PS1's picture, because the game leaves out what is wholly outside of that, makes no line and
+no such hole. With --lost each is played twice more, with the scene moved so that what was beside one side or the other lies within the
+old picture, and the pictures are compared. OUT/lost.txt has how much more of the new sides differs than of the middle, in percent, and
+OUT/NAME.lost.png the worst pictures, above the same place in the moved scene. What isn't part of the scene doesn't move, so look here too.
 
 Everything in --out comes from the game: keep it in build/.
 """
@@ -71,6 +76,24 @@ def score(p):
     return max((v, k) for k, v in found.items())
 
 
+def lost(p, q, x, y):
+    """How much of what is beside the PS1's picture in p is missing, when q has the scene moved by x, y (each to one side only)."""
+    h, w = p.shape[:2]
+    a = p[max(0, -y):h - max(0, y), max(0, -x):w - max(0, x)].astype(np.int32)
+    b = q[max(0, y):h - max(0, -y), max(0, x):w - max(0, -x)].astype(np.int32)
+    differs = np.abs(a - b).max(axis=2) > 64
+    beside = np.zeros(differs.shape, bool)
+    if x < 0:
+        beside[:, -LEFT:] = True
+    else:
+        beside[:, :LEFT] = True
+    if y < 0:
+        beside[-TOP:] = True
+    else:
+        beside[:TOP] = True
+    return 100 * float(differs[beside].mean() - differs[~beside].mean())
+
+
 def marked(p):
     """The picture with a border that says where the edges are."""
     h, w = p.shape[:2]
@@ -96,6 +119,7 @@ def main():
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--seconds", type=int, default=300)
     ap.add_argument("--extras", default="wide")
+    ap.add_argument("--lost", action="store_true")
     ap.add_argument("--program", default=os.path.join(ROOT, "build/port/host/ff8"))
     ap.add_argument("--psxrel", default=os.path.join(ROOT, "build/port/psxrel.bin"))
     ap.add_argument("--out", default="build/port/wide")
@@ -131,7 +155,7 @@ def main():
         log_file = os.path.join(folder, "port.log")
         if fixture:
             vblanks = range(args.start, args.start + step * args.count, step)
-            extra = ["--pad-random", str(args.seed), "--frames", str(vblanks[-1] + 4)]
+            ended, extra = None, ["--pad-random", str(args.seed), "--frames", str(vblanks[-1] + 4)]
             log = program(os.path.abspath(fixture), log_file, extra + shots(folder, vblanks))
         else:
             number, fixture = int(name), os.path.join(folder, "fixture.txt")
@@ -142,8 +166,8 @@ def main():
                 f.write(text + "effect=%d\n" % number)
             vblanks = range(400, 400 + step * 1000, step)
             starts = r"effect: number %d loads at.*?effect: it starts in frame \d+, at vblank (\d+)" % number
-            log = program(fixture, log_file, shots(folder, vblanks),
-                          re.compile(starts + r".*?effect: (it ends in frame|it calls|one the port doesn't have)", re.S))
+            ended, extra = re.compile(starts + r".*?effect: (it ends in frame|it calls|one the port doesn't have)", re.S), []
+            log = program(fixture, log_file, shots(folder, vblanks), ended)
             begun = re.search(starts, log, re.S)
             if not begun:
                 return name, None, "it never started"
@@ -171,6 +195,23 @@ def main():
             taken = sorted({min((abs(int(v) - at), v) for _, _, v in found)[1] for _, at, _ in largest[:args.worst]})
             rows = [marked(np.asarray(Image.open(os.path.join(folder, "%d.ppm" % v)))) for v in taken]
             Image.fromarray(np.concatenate(rows, axis=1)).save(os.path.join(out, name + ".gaps.png"))
+        if args.lost:
+            worst = []
+            for x, y in ((-LEFT, -TOP), (LEFT, TOP)):
+                moved = os.path.join(folder, "moved")
+                os.makedirs(moved, exist_ok=True)
+                program(os.path.abspath(fixture), os.path.join(moved, "port.log"),
+                        extra + ["--wide-shift", "%d,%d" % (x, y)] + shots(moved, sorted(v for _, _, v in found)), ended)
+                for _, _, v in found:
+                    pair = [os.path.join(where, "%d.ppm" % v) for where in (folder, moved)]
+                    if all(os.path.exists(path) and os.path.getsize(path) == 400 * 240 * 3 + 15 for path in pair):
+                        a, b = (np.asarray(Image.open(path)) for path in pair)
+                        worst.append((lost(a, b, x, y), v, np.concatenate((marked(a), marked(b)))))
+                shutil.rmtree(moved)
+            worst.sort(key=lambda w: -w[0])
+            if worst:
+                pieces[name] = [w[:2] for w in worst[:args.worst]]
+                Image.fromarray(np.concatenate([w[2] for w in worst[:args.worst]], axis=1)).save(os.path.join(out, name + ".lost.png"))
         for path in glob.glob(os.path.join(folder, "*.ppm")):
             os.remove(path)
         cut = re.search(r"effect: it calls (\S+)", log)
@@ -180,7 +221,7 @@ def main():
 
     jobs = [("%03d" % e, None) for e in numbers(args.effects)]
     jobs += [(os.path.splitext(os.path.basename(f))[0], f) for f in args.fixture]
-    results, gaps = [], {}
+    results, gaps, pieces = [], {}, {}
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         for done in concurrent.futures.as_completed([pool.submit(play, job) for job in jobs]):
             results.append(done.result())
@@ -188,6 +229,10 @@ def main():
     results.sort(key=lambda r: -(r[1] if r[1] is not None else 1000))
     with open(os.path.join(out, "scores.txt"), "w") as f:
         f.write("".join("%s: %s\n" % (name, text) for name, _, text in results))
+    if args.lost:
+        with open(os.path.join(out, "lost.txt"), "w") as f:
+            for name, worst in sorted(pieces.items(), key=lambda item: -item[1][0][0]):
+                f.write("%s: %s\n" % (name, " ".join("%.1f@%d" % w for w in worst)))
     with open(os.path.join(out, "gaps.txt"), "w") as f:
         for name, largest in sorted(gaps.items(), key=lambda item: -item[1][0][0]):
             f.write("%s: %s\n" % (name, "; ".join("%d at %d, %s" % found for found in largest)))

@@ -445,12 +445,13 @@ int port_wide_between(void);
 void port_wide_ends(void);
 void port_wide_room(void);
 
-/* On the host, with --wide-gaps: the log says where what is behind a scene ends before the wide picture does (host/wide_gaps.c). */
+/* On the host, with --wide-gaps: the log says where what is behind a scene ends before the wide picture does (host/wide_gaps.c).
+ * With --wide-shift X,Y the battle's scene is moved by that. */
 #ifdef __3DS__
 #define port_wide_drew(words, off_x, off_y) ((void)0)
 #define port_wide_gaps(w, h) ((void)0)
 #else
-extern int port_wide_gaps_on;
+extern int port_wide_gaps_on, port_wide_shift[2];
 void port_wide_drew(const unsigned long *words, int off_x, int off_y);
 void port_wide_gaps(int w, int h);
 #endif

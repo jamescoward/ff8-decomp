@@ -62,6 +62,19 @@ PAST = re.compile(r"(?:(?<=if \()|(?<=clip = )|(?<=reject = ))((?:\([us]16\))?\w
                   r"(?:FUNC_\w+_SCREEN_|EFFECT_LIMIT_UNK|EFFECT_EMIT_CLIP_(?=[XY]))?(320|321|216|217|224|WIDTH|HEIGHT|X|Y)\b(?:%s|(?=;))" % FLAG)
 BEFORE = re.compile(r"(?<=if \()(\(s16\)out->unk0|out->unk0 >> 16|\w+->unk0\.v[xy]) < 0%s" % FLAG)
 CORNER = re.compile(r"(?<=if \()((?:\w+->unk(?:1C|20|24|30)(?:\[0\])?\.|out->)unk(?:0\.v([xy])|([02]))) (<|>=) (\w+->unk\w+)%s" % FLAG)
+# What compares with one of these and is none of the above stops the build, unless it is in LEFT with the reason why it stays.
+EDGE = r"(?:319|320|321|215|216|217|223|224|225|0x13F|0x140|0x141|0xD7|0xD8|0xD9)"
+COMPARED = re.compile(r"(?<![-<>])[<>]=? ?\(?(?:\w+(?:->|\.))*(\w+)\b(?! [+-] port_wide)")
+COMPARED_LAST = re.compile(r"\b(\w+)\)? [<>]=? ")  # the same the other way round
+LOOP = re.compile(r"(?:^|\(|;)\s*\w+ (?:<|>)=? \w+;")
+LEFT = [
+    ("", r"\w+->unk4\.v[xy] >= \d+\)", "a corner's place in the copied picture, which is kept inside it"),
+    ("", r"next >= \d+\)? (?:\?|\{)|^if \(next >= 216\)", "the last tile of a picture that is copied in tiles"),
+    ("effect_038_", r"prim->[xy]\d < (?:320|240)", "only what is past both an edge of the sides and one above or below is left out, or nothing at all"),
+    ("effect_066", r"time < 224", "a time"),
+    ("bc_object21", r"x > 319", "letters over the battle"),
+]
+_macros = {}
 # The same for the world map, which asks whether a corner is in the picture.
 WITHIN = re.compile(r"(\w+\[-\d\]\.v[xy]|\(sxy & 0xFFFF\)|\(sxy >> 16\)) < (320|240)U?\b")
 REG_PIN = re.compile(r'(\bregister\b[^;=()]*?)\s*(?:__asm__|asm)\s*\(\s*"[^"]*"\s*\)')
@@ -276,6 +289,38 @@ def nullable_task(m, code):
     return "%s%sPSX_NZ(%s)" % m.groups()
 
 
+def macro(name, code):
+    """What a macro in the file or the headers stands for."""
+    if not _macros:
+        for folder, _, names in os.walk(os.path.join(ROOT, "include")):
+            for header in names:
+                with open(os.path.join(folder, header), encoding="utf-8") as f:
+                    _macros.update(re.findall(r"^#define (\w+) (\w+)\s*(?://.*)?$", f.read(), re.M))
+    own = re.search(r"^#define %s (\w+)" % name, code, re.M)
+    return own.group(1) if own else _macros.get(name, "")
+
+
+def check_edges(rel, text):
+    """Stop at a test for the PS1's edges that isn't moved further out for widescreen."""
+    code = blank_comments(text)
+    dead = matching_only_lines(code) | define_lines(code)
+    limits = set(re.findall(r"(?:->|\.)(\w+) = (?:320|321|216|217|224);", code))
+    for m in (*COMPARED.finditer(code), *COMPARED_LAST.finditer(code)):
+        name = m.group(1)
+        if not (name in limits or name.isupper() or re.fullmatch(EDGE, name)):
+            continue
+        number, line = code.count("\n", 0, m.end()) + 1, code[code.rfind("\n", 0, m.start()) + 1:code.find("\n", m.end())].strip()
+        if name in limits:
+            if not re.search(r"unk0(?:\.v[xy])? (?:<|>)=? \w+->%s\)" % name, line):
+                continue  # another member of that name
+        elif not re.fullmatch(EDGE, macro(name, code) if name.isupper() else name):
+            continue
+        if number in dead or LOOP.search(line) or any(where in rel and re.search(what, line) for where, what, _ in LEFT):
+            continue
+        sys.exit("%s:%d: \"%s\" may leave out what widescreen shows past the PS1's edges: teach PAST, BEFORE or CORNER in portify.py this "
+                 "form, or add it to LEFT with the reason why it stays" % (rel, number, line))
+
+
 def portify(rel, text, report):
     text = apply_patches(rel, text)
     text = substitute(text, REG_PIN, lambda m, code: m.group(1))
@@ -308,6 +353,9 @@ def portify(rel, text, report):
         text = substitute(text, CORNER, lambda m, code: "%s %s %s %s port_wide_%s" % (
             m.group(1), m.group(4), m.group(5), "-" if m.group(4) == "<" else "+",
             "above" if m.group(2) == "y" or m.group(3) == "2" else "beside"))
+
+    if rel.startswith(("src/effect/", "src/battle/")):
+        check_edges(rel, text)
 
     if rel in ("src/world/we_object6.c", "src/world/we_object11.c"):
         text = substitute(text, WITHIN, lambda m, code: "PORT_WITHIN(%s, %s, port_wide_%s)" % (
