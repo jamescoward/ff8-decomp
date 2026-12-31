@@ -501,7 +501,7 @@ has seen it ("Smoother battles" in `port/README.md`). The camera, the stage, the
 15 times a second as before, but go with the camera. No delay is added: the battle shows a picture only when the next is drawn. The game's
 own pictures and memory are the same as without it, in 60 stretches of fights with `port/tools/smooth_check.py`.
 Since 30 December the opening sweep is smooth as well, and the pictures between have the game's dither pattern.
-**For the owner to try on the console:** tests 10 to 12 of the kit, a summon, and the `perf battle` and `smooth:` lines of the log. Then decide whether Enhanced has it. Left for later: effects at 30,
+**For the owner to try on the console:** tests 10 to 12 of the kit, a summon, and the `perf battle` and `smooth:` lines of the log. Then decide whether Enhanced has it: "Yes turn them on please" (31 December 2026). Left for later: effects at 30,
 the picture between while a timed move is on the screen, and Doomtrain's arrival, which hasn't been looked at.
 
 The owner's test on 30 December 2026: ordinary fights are fine, but Quezacotl and Shiva visibly slowed down in the fight with the robot, and something was slightly
@@ -556,16 +556,19 @@ What to do first (30 December 2026). ff9-3ds v0.8 (`c7566b9`, 26 December 2026) 
 - What it costs there: about a quarter more to fill, and what is newly visible. Its battle background is drawn past the edges without any culling.
 
 The owner on 30 December 2026: "worth building and seeing how it looks. I guess it'll have a flag to switch it off in config so we can always say it's a
-bit janky". The switch is off in *Enhanced* too until the owner has seen it.
+bit janky". The owner on 31 December 2026, after the first tests on the console: "I think we'd have it on, looks great." So it is on in *Enhanced* and
+off in *Original*. Somebody who has a settings file already keeps what it says.
 
-So far (30 December 2026): built ("Widescreen battles" in `port/README.md`), with the switch off everywhere until the owner has seen it. What is
+So far (31 December 2026): built ("Widescreen battles" in `port/README.md`). What is
 known to show, and what is left:
 
 - Of the effects that play, two stay narrow: 62, a picture of 320 by 240 itself, and 175, which breaks the screen into pieces.
-- Not seen yet: the effects that have no C, Siren among them, and 188, 192 to 198 and 209, which stop with the attackers tried. Run `wide_check.py` on each effect that gets its C.
+- Seen as real orders of the party, not only as `effect=`: all 16 Guardian Forces, Irvine's shots (188, 192 to 198), the moves that end Zell's Duel, and 162 and 163.
+- Not seen yet: 110, 159, 161, 164, 165, 224, 225 and 334 to 337. Run `wide_check.py` on each effect that gets its C.
 - Where the camera is close to the ground, a few lines of it can be missing at the bottom for a moment, as in Gilgamesh's swords (327 to 330). The game leaves out
   a piece of the arena that comes too near, and the PS1's picture ended just above.
-- The outermost edges are ragged for a moment in 65 (the ring of light that opens), 89 (dark strips), 124 (a ball of fire) and 191, and the wall of flames of 307 and the static of Doomtrain's arrival (206) end where they always did.
+- The outermost edges are ragged for a moment in 65 (the ring of light that opens), 89 (dark strips), 124 (a ball of fire) and 325 (as Diablos leaves),
+  and the static of Eden's arrival (206) ends where it always did. The wall of flames of 307 has an end of its own, which only the wider picture shows.
 
 Rooms are painted pictures, so only those wider than the screen could show more. The world map follows once battles are done ("Feature freeze", below).
 
@@ -1375,7 +1378,7 @@ smoother world map, as described under Phase D, and the world map in widescreen 
 2. **Stereoscopic 3D.** Battles and the world map have real depth, rooms only that of their layers, and menus and movies stay flat.
    - Everything is drawn twice, and the depth has to be kept from the GTE.
    - Azahar shows both eyes. It still needs a tester with a New 3DS, since the owner's 2DS has no 3D screen.
-3. **No random encounters.** Undecided, and the owner's call. If it comes at all, it is off by default, in Extras and not in *Enhanced*, and bosses
+3. **No random encounters.** It is off by default, in Extras and not in *Enhanced*, and bosses
    and fixed fights stay.
 4. **A folder for mods** on the SD card, `3ds/ff8/mods/<name>/`: whole files, by their name on the disc, that are read in place of the original's.
    It is for balance mods, and later for replacement textures (at the end of this plan).
@@ -1399,6 +1402,20 @@ smoother world map, as described under Phase D, and the world map in widescreen 
    - ff9-3ds runs on it, and its `docs/widescreen.md` tells of an Azahar slowed down to match a real one. So most of the work needs no
      console, but a volunteer has to confirm it. That may be somebody with an original 3DS, who can test stereoscopic 3D too.
    - What makes the port faster there saves battery on the new models too.
+10. **Chocobo World** in a corner of the lower screen (the owner's idea, on 31 December 2026), last. It is shown at twice the PocketStation's size, 64 by 64
+   pixels, and a tap makes it large enough to play.
+   - Decided by the owner: a small ARM7 core runs the PocketStation program from the player's own disc, and the game's World and Home menus are connected to a
+     virtual save block. The few BIOS calls are written by ourselves, since Sony's BIOS can be neither shipped nor asked for.
+   - Set aside: the same program translated to C, perhaps later.
+   - Set aside: no mini-game, and its items by another way, as the remaster does.
+   - Open: the last three digits of the PocketStation's serial number decide which items come. It can be a fixed good number (211), a random table for each
+     item as on the PC, or a number made from the console that meeting other players changes. The item ranks aren't verified.
+   - To check first: that the program is whole on the USA disc, and which BIOS calls it makes.
+11. **One tidy file** with the discs inside, as a second choice of the install page. ff9-3ds does it, with 1.7 GB. For now the discs stay separate.
+
+The order (the owner, on 31 December 2026): the first update brings the switch for no random encounters, triple speed, rooms at 60, the smoother world map and rooms in widescreen. The
+second is stereoscopic 3D, and the third the old 3DS. Then comes the folder for mods, with research first: what exists, which is mostly for the PC, and what could be
+converted. Battle assist and other changes to the game itself are for some day. Unattended runs on the console are shelved for FF8.
 
 **Easy to install** (the owner, on 27 and 30 December 2026) belongs to this too, once the game plays through: people make the game from their own
 discs without a terminal. This is packaging, so the feature freeze doesn't stop it.

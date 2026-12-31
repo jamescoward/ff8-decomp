@@ -62,7 +62,7 @@ all four on the card, the game goes on by itself.
 Saving works as in the original, on a memory card that is a file on your SD card. The game also saves by itself when you walk into a room: choose
 Autosave on the title screen to go on from there.
 
-NEW GAME asks whether you want the original or the enhanced game. Autosaves and most of what ff8-3ds adds come with the enhanced one. You can change it
+NEW GAME asks whether you want the original or the enhanced game. Autosaves, widescreen, smoother battles and most of what ff8-3ds adds come with the enhanced one. You can change it
 at any time: open Config in the menu and touch Extras.
 
 ## Updating

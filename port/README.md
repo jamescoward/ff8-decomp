@@ -900,7 +900,7 @@ python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt p
 
 A battle draws 15 pictures a second, as on the PS1. The port draws one more between each two of them, so that the camera and all
 that is solid moves 30 times a second (`port/runtime/smooth.c`). The game itself keeps its pace, and doesn't know: its own pictures and its
-memory are the same with and without this. It is an extra with a switch, which Enhanced leaves off until the owner has seen it on the console.
+memory are the same with and without this. It is an extra with a switch, which Enhanced has on (the owner, on 31 December 2026).
 `smooth=1` or `0` in a fixture decides it for that fight.
 
 - **Nothing is shown later.** The battle shows a picture only when the next one has been drawn. So both neighbours are there in time, and the
@@ -952,7 +952,7 @@ What each function of the game that this hooks into does, from its code, to be c
 ### Widescreen battles
 
 A battle fills the upper screen: 400 by 240 pixels, one for one, with the PS1's picture of 320 by 216 in the middle. Nothing is stretched. What shows around it is
-the scene itself, which the game always drew past its edges. It is an extra with a switch, `wide`, which Enhanced leaves off until the owner has decided, and
+the scene itself, which the game always drew past its edges. It is an extra with a switch, `wide`, which Enhanced has on (the owner, on 31 December 2026), and
 `wide=1` or `0` in a fixture decides it there. It needs the windows on the lower screen, as smoother battles do. Buttons and touch don't change.
 
 - **The PS1's picture stays as it is** for everything that copies the screen. PSY-Z draws each of the battle's two pictures as the middle of a larger one
@@ -976,7 +976,7 @@ On the console, compare the `perf` lines of tests 17 and 18 of the start menu wi
 
 `wide_check.py` plays battle effects in widescreen on the host, scores their pictures for lines along the old edges, and puts the worst of each in one image for a person to look
 at. It also counts where the middle isn't what the PS1's picture has in the same run, which has to be nowhere but in effects with a mend of their own
-(65, 89, 99, 116, 140, 174, 204, 215, 216, 218, 285, 291, 306 and 325). One picture of 206, and a few pixels in three of 154 and 184, differ too, which nobody has looked into yet. The log says when a fighter stands where only
+(65, 89, 99, 116, 140, 174, 191, 204, 206, 215, 216, 218, 285, 291, 306 and 325). One picture of 206, and a few pixels in three of 154 and 184, differ too, which nobody has looked into yet. The log says when a fighter stands where only
 the wide picture shows them.
 
 A round sky or clouds that end before the new edges leave ragged holes there, which make no line. The host's `--wide-gaps` finds them
@@ -1098,6 +1098,10 @@ mean the same as on the host, and vblanks count from the scenario's start. Every
 - `NAME.window.png`: the emulator's window a moment later, both screens at 1:1. It shows what the
   player sees: the frame as scaled for the top screen, and the log and the renderer's numbers.
 - `game.log` and `azahar.log`: the program's log and the emulator's.
+
+The console's graphics chip drops a triangle that reaches x 1024 of the video memory, and Azahar draws it. PSY-Z compiled with `PSYZ_3DS_LIKE_CONSOLE` leaves such
+triangles out here too, for finding what is missing on a console only. `--frame` reads the video memory back, which mends some of these faults: only the first
+picture after a change of screen (a menu closed, a fight begun) is a strict test then, so use one `--frame` for each run.
 
 It ends with status 0 when every frame was written, and with 1 when the program stopped on an error
 or was still running after `--seconds` (default 300). The field above takes some 15 seconds on four
@@ -1358,8 +1362,8 @@ adds, and Enhanced switches it on again. Is it clear that the page is there, and
 the same after the next start.
 
 **New: smoother battles.** Tests 10 and 11 are the same fight against the robot of Dollet, with 30 and with 15 pictures a second. It is the heaviest fight,
-so play it for a minute or two in each, with a Guardian Force and a few spells. Test 12 is the battle of test 9 with 30. In the game itself it is off: open Config, touch Extras, and
-switch on Smooth battles, the last line but one. Is the camera smoother, and the fighters? Does the fight ever get slower than with 15? Look at camera cuts, dust, shadows,
+so play it for a minute or two in each, with a Guardian Force and a few spells. Test 12 is the battle of test 9 with 30. In the game itself Enhanced has it on, but a settings
+file from before keeps it off: then open Config, touch Extras, and switch on Smooth battles. Is the camera smoother, and the fighters? Does the fight ever get slower than with 15? Look at camera cuts, dust, shadows,
 the hand at a target and fast weapons for anything that jumps, doubles or tears. Spells and numbers still change 15 times a second.
 
 **New: summons that stay even.** In test 10, call Quezacotl and Shiva again: is it still like slowing down in places? Are his bolts whole, where they fell to pieces before? Then call one with

@@ -1,4 +1,4 @@
-# Test 9 with 30 pictures a second. Test 9 itself goes by the Extras page.
+# Test 9 with 30 pictures a second. Test 9 itself has 15, whatever the Extras page says.
 kind=battle
 battle=48
 buffer=1

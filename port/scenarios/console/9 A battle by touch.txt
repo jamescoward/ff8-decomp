@@ -5,3 +5,4 @@ buffer=1
 kit=1
 party1=3
 party2=5
+smooth=0
