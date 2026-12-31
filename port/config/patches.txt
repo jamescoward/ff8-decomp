@@ -605,9 +605,6 @@ src/effect/effect_069_3A4C.c |     if (PSX_NULLABLE(entry)->unk0.pad == 0) { |  
 # Battles in widescreen (port/runtime/wide.c): the battle begins one of its two pictures.
 src/battle/bc_object14.c |         ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);\n |         port_smooth_waited();\n        port_wide_begin(D_800FA508[D_800E3F78 ^ 1].clip.x, D_800FA508[D_800E3F78 ^ 1].clip.y, &D_800F02C8);\n        ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);\n | 1
 
-# Battles in widescreen (port/runtime/wide.c): the battle begins one of its two pictures.
-src/battle/bc_object14.c |         ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);\n |         port_wide_begin(D_800FA508[D_800E3F78 ^ 1].clip.x, D_800FA508[D_800E3F78 ^ 1].clip.y, &D_800F02C8);\n        ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);\n | 1
-
 # The world map in widescreen: it begins one of its two.
 src/world/we_object3.c |     PutDrawEnv(&D_800D244C->drawEnv);\n    PutDispEnv(&D_800D244C->disp);\n |     port_wide_world(D_800D244C->drawEnv.clip.x, D_800D244C->drawEnv.clip.y, D_800D244C->drawEnv.clip.h);\n    PutDrawEnv(&D_800D244C->drawEnv);\n    PutDispEnv(&D_800D244C->disp);\n | 1
 src/btl_transition.c |     ot = SNAPSHOT_COPY_OT;\n |     port_wide_swirl(0);\n    ot = SNAPSHOT_COPY_OT;\n | 1

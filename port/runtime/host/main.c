@@ -31,6 +31,7 @@
  *              (port/runtime/remote.c, port/tools/play.py)
  * --lower      draw the room's map of the 3DS's lower screen (lower.c), to see whether that changes the game's memory
  * --screens    write the upper screen of the 3DS at each vblank from one to another, soft sides included (sides.c)
+ * --wide-gaps  with widescreen, log where what is behind a battle's scene ends before the larger picture does (wide_gaps.c)
  * --software   draw with PSY-Z's software renderer, which blends and dithers 15-bit pixels as the PS1
  *              does: the reference for the 3DS's renderer (port/tools/render_compare.py)
  * --watch-kernel
@@ -245,7 +246,7 @@ static void usage(void) {
           "           [--continue-missing] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]...\n"
           "           [--frame VBLANK:FILE]... [--scenario-pokes FILE] [--ram-at FRAME:FILE]...\n"
           "           [--watch-kernel] [--wav FILE] [--software] [--replay FILE] [--remote IN:OUT]\n"
-          "           [--screens FROM-TO:FILE]\n",
+          "           [--screens FROM-TO:FILE] [--wide-gaps]\n",
           stderr);
     exit(2);
 }
@@ -280,6 +281,8 @@ int main(int argc, char **argv) {
     for (i = 1; i < argc; i++) {
         if (port_strcmp(argv[i], "--disc") == 0 && i + 1 < argc && ndiscs < PORT_DISCS) {
             discs[ndiscs++] = argv[++i];
+        } else if (port_strcmp(argv[i], "--wide-gaps") == 0) {
+            port_wide_gaps_on = 1;
         } else if (port_strcmp(argv[i], "--lower") == 0) {
             plat_lower_always();
         } else if (port_strcmp(argv[i], "--screens") == 0 && i + 1 < argc) {

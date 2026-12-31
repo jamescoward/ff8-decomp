@@ -15,6 +15,11 @@ differ there than a pixel further in or out, in the worst stretch of 24 pixels. 
 the same run, which the program counts for each picture. Nothing here fails: a person looks at each high score. For that OUT/NAME.png has the
 worst --worst (default 4) pictures of each, with marks beside the edges, and OUT/scores.txt a line for each, the highest first.
 
+A sky, clouds or a tunnel that covers the PS1's picture and ends before the larger one's edges makes ragged holes there but no line. The
+program finds those (port/runtime/host/wide_gaps.c), and they are in OUT/gaps.txt: how many of the 1500 squares of 4 by 4 pixels around
+the old picture are bare at the worst moment, for each texture page and palette. OUT/NAME.gaps.png has the pictures nearest to the worst.
+Look at each: another picture may lie behind the holes, or the scene may end there on purpose.
+
 Everything in --out comes from the game: keep it in build/.
 """
 import argparse
@@ -107,7 +112,7 @@ def main():
         """Runs the program until it ends, or until its log has what ended matches, and returns the log."""
         command = [os.path.abspath(args.program), "--disc", os.path.abspath(args.disc), "--psxrel",
                    os.path.abspath(args.psxrel), "--software", "--no-wait", "--lower", "--extras", args.extras,
-                   "--scenario", fixture] + extra
+                   "--scenario", fixture, "--wide-gaps"] + extra
         until = time.monotonic() + args.seconds
         with open(log, "w") as f:
             process = subprocess.Popen(command, cwd=os.path.dirname(log), stdout=f, stderr=subprocess.STDOUT)
@@ -157,6 +162,15 @@ def main():
         found.sort(reverse=True)
         rows = [marked(np.asarray(Image.open(os.path.join(folder, "%d.ppm" % v)))) for _, _, v in found[:args.worst]]
         Image.fromarray(np.concatenate(rows, axis=1)).save(os.path.join(out, name + ".png"))
+        worst = {}
+        for cells, v, material in re.findall(r"wide: gaps of (\d+) cells at vblank (\d+): (page \w+, palette \w+)", log):
+            worst[material] = max(worst.get(material, (0, 0)), (int(cells), int(v)))
+        largest = sorted(((n, v, material) for material, (n, v) in worst.items()), reverse=True)
+        if largest:
+            gaps[name] = largest
+            taken = sorted({min((abs(int(v) - at), v) for _, _, v in found)[1] for _, at, _ in largest[:args.worst]})
+            rows = [marked(np.asarray(Image.open(os.path.join(folder, "%d.ppm" % v)))) for v in taken]
+            Image.fromarray(np.concatenate(rows, axis=1)).save(os.path.join(out, name + ".gaps.png"))
         for path in glob.glob(os.path.join(folder, "*.ppm")):
             os.remove(path)
         cut = re.search(r"effect: it calls (\S+)", log)
@@ -166,7 +180,7 @@ def main():
 
     jobs = [("%03d" % e, None) for e in numbers(args.effects)]
     jobs += [(os.path.splitext(os.path.basename(f))[0], f) for f in args.fixture]
-    results = []
+    results, gaps = [], {}
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         for done in concurrent.futures.as_completed([pool.submit(play, job) for job in jobs]):
             results.append(done.result())
@@ -174,6 +188,9 @@ def main():
     results.sort(key=lambda r: -(r[1] if r[1] is not None else 1000))
     with open(os.path.join(out, "scores.txt"), "w") as f:
         f.write("".join("%s: %s\n" % (name, text) for name, _, text in results))
+    with open(os.path.join(out, "gaps.txt"), "w") as f:
+        for name, largest in sorted(gaps.items(), key=lambda item: -item[1][0][0]):
+            f.write("%s: %s\n" % (name, "; ".join("%d at %d, %s" % found for found in largest)))
 
 
 if __name__ == "__main__":

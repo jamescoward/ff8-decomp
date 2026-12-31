@@ -54,6 +54,13 @@ static int swirls; /* the swirl into a battle, from the world map */
 enum { MAP_H = 224, KEPT_X = 384, KEPT_Y = 256 }; /* src/btl_transition.c */
 enum { ROOM_X = 512 };                              /* a room's second picture (src/field/fe_object1.c) */
 
+static int from_x, from_y; /* where the corners of what is drawn count from, in the larger picture */
+
+static void draw_words(const u_long *words, int len) {
+    Psyz_WidePrim(words, len);
+    port_wide_drew(words, from_x, from_y);
+}
+
 /* An upright rectangle, or a quad. The corners are in the order of a POLY_FT4, and count from the PS1's picture. */
 typedef struct {
     int x[4], y[4], u[4], v[4];
@@ -371,7 +378,7 @@ static int fades_out(const u_long *words, unsigned int code, unsigned int tpage,
         return 0;
     }
     p[0] |= (u_long)(code | SHADED) << 24;
-    Psyz_WidePrim(p, 12);
+    draw_words(p, 12);
     return 1;
 }
 
@@ -409,9 +416,49 @@ static int stretch(const u_long *words, unsigned int code, unsigned int tpage, i
         }
     }
     if (beside) {
-        Psyz_WidePrim(p, len);
+        draw_words(p, len);
     }
     return beside != 0;
+}
+
+/* Round skies and clouds, which fill the PS1's picture and end just past it on every side. All of one is drawn larger, from the given point. */
+static const struct {
+    short effect;
+    unsigned short page, colors;
+    short percent, x, y;
+    short first; /* the effect's step with which it starts */
+} grown[] = {
+    {116, 0xB6, 0x3C14, 145, 200, 120, 0}, /* the clouds before Quezacotl */
+    {116, 0xB8, 0x3C54, 145, 200, 120, 0},
+    {116, 0xBC, 0x3E14, 140, 212, 50, 280}, /* and what streams from his ball of light */
+    {116, 0xB9, 0x3E54, 135, 212, 50, 280},
+};
+
+static int grow(const u_long *words, unsigned int code, int off_x, int off_y) {
+    const int step = code & SHADED ? 3 : 2, corners = code & FOURTH ? 4 : 3, len = step * corners + !(code & SHADED), effect = port_effect_number();
+    const unsigned int page = (unsigned int)(words[2 + step] >> 16) & 0x1FF, colors = (unsigned int)(words[2] >> 16) & 0xFFFF;
+    u_long p[12];
+    unsigned int k;
+    int i;
+    for (k = 0; k < sizeof grown / sizeof *grown; k++) {
+        if (grown[k].effect == effect && grown[k].page == page && grown[k].colors == colors && port_effect_step() >= grown[k].first) {
+            break;
+        }
+    }
+    if (k == sizeof grown / sizeof *grown) {
+        return 0;
+    }
+    for (i = 0; i < len; i++) {
+        p[i] = words[i];
+    }
+    for (i = 0; i < corners; i++) {
+        const int x = signed_11((uint32_t)words[1 + i * step]) + off_x - grown[k].x;
+        const int y = signed_11((uint32_t)words[1 + i * step] >> 16) + off_y - grown[k].y;
+        const int far_x = x * grown[k].percent / 100 + grown[k].x - off_x, far_y = y * grown[k].percent / 100 + grown[k].y - off_y;
+        p[1 + i * step] = pack(far_x < -1024 ? -1024 : far_x > 1023 ? 1023 : far_x, far_y < -1024 ? -1024 : far_y > 1023 ? 1023 : far_y);
+    }
+    draw_words(p, len);
+    return 1;
 }
 
 /* Effects 174 and 306 lay a yellow picture with a hole in it over the scene, half in one quad and half in another. What its edges show goes on past them. */
@@ -450,15 +497,14 @@ static void frame_goes_on(const u_long *words, unsigned int tpage, int off_x, in
             p[1 + i * 2] = (u_long)(px & 0xFFFF) | (u_long)(py & 0xFFFF) << 16;
             p[2 + i * 2] = (u_long)(down ? u[from] | same << 8 : same | v[from] << 8) | (words[2 + i * 2] & 0xFFFF0000u);
         }
-        Psyz_WidePrim(p, 9);
+        draw_words(p, 9);
         if (!down) {
             at[a] = at[a + across] = end;
         }
     }
 }
 
-/* PSY-Z calls this before it draws a primitive to the larger picture. */
-static int wide_prim(const u_long *words, int len, const PsyzWideDraw *draw) {
+static int mend(const u_long *words, int len, const PsyzWideDraw *draw) {
     const unsigned int code = (unsigned int)(words[0] >> 24) & 0xFF;
     const int semi = (code & SEMI) != 0, textured = (code & TEXTURED) != 0;
     const int off_x = draw->offset_x - draw->x, off_y = draw->offset_y - draw->y;
@@ -491,6 +537,9 @@ static int wide_prim(const u_long *words, int len, const PsyzWideDraw *draw) {
         }
         return copy(draw, &q, semi, 1, tpage); /* sprites aren't dithered */
     }
+    if ((code & (0xE0 | TEXTURED)) == (0x20 | TEXTURED) && grow(words, code, off_x, off_y)) {
+        return 1;
+    }
     if ((code & (0xE0 | FOURTH)) != (0x20 | FOURTH) || len < 1 + 4 * (1 + textured) + (code & SHADED ? 3 : 0)) {
         return 0;
     }
@@ -522,6 +571,18 @@ static int wide_prim(const u_long *words, int len, const PsyzWideDraw *draw) {
         return upright(&q, x, y, corner) && wash(draw, q.color[0], semi, x[0], y[0], x[1], y[1]);
     }
     return 0;
+}
+
+/* PSY-Z calls this before it draws a primitive to the larger picture. */
+static int wide_prim(const u_long *words, int len, const PsyzWideDraw *draw) {
+    int whole;
+    from_x = draw->offset_x - draw->x - LEFT;
+    from_y = draw->offset_y - draw->y - TOP;
+    whole = mend(words, len, draw);
+    if (!whole) {
+        port_wide_drew(words, from_x, from_y);
+    }
+    return whole;
 }
 
 /* The effects that still show where the old picture ended. While one plays, from its first picture to its last, the battle is as without this, with
@@ -616,6 +677,7 @@ void port_wide_fighter(int i, const int *at) {
 }
 
 static void begin(int x, int y, int h, int want) {
+    port_wide_gaps(W, H);
     ends = swirls = 0;
     if (Psyz_WideSetFrame(x != 0, x, y, want ? W : 0, h) != 0 && want) {
         port_log("wide: it can't be drawn\n");
