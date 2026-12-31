@@ -97,7 +97,8 @@ The lines:
     travel X Y [WITH]   on the world map, go there on foot, or WITH car or garden, by a way that the map's triangles allow. It
                         needs the disc's files as "make extract" unpacks them
     roam N              on the world map, walk about for up to N vblanks, until a battle starts
-    train N [M]         on the world map, find and win N battles with the plan, drawing M times in each (0), and heal between them
+    train N [M [HP]]    on the world map, find and win N battles with the plan, drawing M times in each (0), and heal between them.
+                        Escape from an enemy with more than HP
                         when somebody has less than half their HP
     wander N SEED       play at random for N vblanks: walk about, talk, open the menu, challenge to cards, fight
     fight N [BUTTON]    in a battle, tap Cross up to N times, until it is over and its result screens too. With a
@@ -1834,9 +1835,14 @@ def check_member(game, words):
         raise Stop("the junction menu isn't about character %s, but %s" % (words[0], told[1:2]))
 
 
-def fight_by_plan(game, draws=0, spare=None):
+def fight_by_plan(game, draws=0, spare=None, most=None):
     import play_fight
-    if game.mode() == MODES["battle"] and not play_fight.Fighter(game, Stop, draws, spare).fight():
+    if game.mode() == MODES["battle"]:
+        fighter = play_fight.Fighter(game, Stop, draws, spare)
+        if most and max(fighter.enemies_at_first(), default=0) > most:
+            fight(game, 900, flee=True)
+            return
+    if game.mode() == MODES["battle"] and not fighter.fight():
         raise Lost("the party lost the battle")
     fight(game, 900)  # its results
 
@@ -2506,7 +2512,8 @@ def do(game, line):
                 game.go(x, y, 3000)
             if game.mode() == MODES["world"]:
                 do(game, "roam 20000")
-            do(game, "boss %d" % (n[1] if len(n) > 1 else 0))
+            fight_by_plan(game, *n[1:2], most=n[2] if len(n) > 2 else None)
+            do(game, "boss")  # what comes after it
             game.await_("the mode", game.mode, MODES["world"], 1500)
             game.hold(0, 100)
             if game.party_hurt():
