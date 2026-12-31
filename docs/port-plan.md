@@ -1047,13 +1047,14 @@ the ones the story needs in the summary.
    seal released there should be the limit breaks', because her second form takes three quarters of everybody's HP at once, and that is
    when limit breaks come.
 
-   A party that came from the new game, with nothing added, needs two more routes: `train.route` after `orphanage.route`, and
-   `retrain.route` after `memorial.route`. Both fight on Edea's cape and end with a save. It gets past the eight Propagators, saves Rinoa
-   from the memorial and boards the Lunatic Pandora, where Raijin and Fujin still beat it (levels 42 and 27, 2000 to 2700 HP), though once only Fujin was left.
+   A party that came from the new game, with nothing added, needs three more routes: `train.route` after `orphanage.route`, and
+   `retrain.route` and `curaga.route` after `memorial.route`. The first two fight on Edea's cape. The third draws Curaga from the
+   Caterchipillars near Balamb, a hundred for each, which is 2200 HP or 65 Vit and did more than some 90 fights. That party has finished disc 3,
+   Raijin, Fujin and Seifer included (levels 53 and 38, 2400 to 4600 HP), after several lost battles.
 
-   **Next**: strong magic for that party, which is worth more than levels. A hundred Firaga or Blizzaga (20 Wizard Stones, which the
-   monsters on the cape drop) are 1400 HP or 30 Str, and exchanging junctions in the menu gives the magic away too. Then more of the castle's
-   guardians, who each release a seal. The one in the cellar answers every blow with lightning, so somebody has to absorb that.
+   **Next**: that party against Adel and in the castle. Better magic is there to be drawn: Fujin has Full-Life, and Seifer has Aura. Exchanging
+   junctions in the menu gives a member's magic away too. Then more of the castle's guardians, who each release a seal. The one in the cellar
+   answers every blow with lightning, so somebody has to absorb that.
    The routes of disc 1 leave out what players take along: Siren (drawn from Elvoret), Carbuncle (from the Iguions), Diablos (the Magical
    Lamp, which the party still carries), the Brothers, and magic to junction. The shop in Balamb's station sells Phoenix Downs, but
    nobody has tried it yet while the soldiers hold the town.
