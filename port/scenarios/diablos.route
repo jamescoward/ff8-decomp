@@ -43,7 +43,7 @@ save before-diablos
 saved
 item 168
 wait 300
-boss
+boss named
 wait 200
 through 300
 outfit

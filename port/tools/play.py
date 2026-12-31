@@ -106,6 +106,7 @@ The lines:
     boss [N]            the same with the d-pad and a plan (play_fight.py): revive and heal with items, draw magic to stock N times
                         (the one that is best for HP and Str, and the others leave one enemy alive for it), then Guardian Forces and
                         attacks. Members need the commands for it, which "equip" sets
+    boss named          the same, and keep the name of the Guardian Force that joins the party afterwards
     boss N last         the same, but draw only once a single enemy is left, and don't kill it before
     boss spare ENEMY    the same with attacks and items only, and never on that enemy, counted from 0: Rinoa in the fight with Adel
     flee N [BUTTON]     the same, but escape whenever the battle allows it
@@ -2604,6 +2605,11 @@ def do(game, line):
             fight_by_plan(game, 0, n[0])
         else:
             fight_by_plan(game, n[0] if n else 0, last="last" in words)
+        if "named" in words:  # Start goes to Confirm
+            game.hold(0, 300)
+            for button in ("start", "cross"):
+                tap(game, BUTTONS[button], 1)
+                game.hold(0, 60)
         if game.mode() in (MODES["world"], MODES["field"]) and not tap(game, BUTTONS["cross"], 100, game.loaded):
             raise Stop("the results don't end")
     elif name == "flee":
