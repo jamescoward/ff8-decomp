@@ -21,6 +21,7 @@ HURT = 0.45  # below which that comes before a Guardian Force, which only shield
 DUEL = 11  # Zell's limit break, as a command
 MOVES = [(CIRCLE, CROSS), (UP, DOWN), (RIGHT, LEFT)]  # its first ones: Punch Rush, Heel Drop and Booya
 CURAGA, CAST, CAST_EARLY = 23, 0.6, 0.85  # the spell, and of all HP, below which somebody gets it. It costs nothing that runs out
+SHIELDS, HARD = ((30, 0x40), (29, 0x20)), 12000  # Shell and Protect, and their bits in BattleEntity.flags. For enemies with more HP
 ALONE = 0.5  # of all HP, below which the last one standing heals before anything else
 AURA = 32  # a spell, with which somebody has limit breaks whatever their HP are
 THRIFTY = 11000  # HP of the weakest, below which no Guardian Force is called while the last one has to live
@@ -38,6 +39,7 @@ class Fighter(by_touch.Battle):
         self.draws, self.drawn, self.wish = draws, 0, None
         self.rolls = 0  # for a limit break
         self.spells, self.row_drawn = {}, None  # the spell in each row of the enemy's, as far as drawn
+        self.shielded = {}  # when Shell and Protect were last cast on each member
         self.aura = set()  # who has had Aura
         self.healed = [-900] * 3  # when somebody last ordered Curaga for each member, for it takes a while
         self.shares = [0, 0, 0]  # how often each member has drawn
@@ -150,7 +152,9 @@ class Fighter(by_touch.Battle):
 
     def draw(self, s, who, row, _):
         self.choose(s, row)
-        self.target()
+        kinds = self.monsters()
+        there = [i for i, left in enumerate(self.enemies()) if left > 0 and self.game.wanted and kinds[i] == self.game.wanted[0]]
+        self.target(3 + there[0] if there else None)
         s = self.await_(by_touch.SPELLS, by_touch.NOTICE)
         if s.kind == by_touch.NOTICE:  # the enemy has nothing
             self.draws = 0
@@ -196,6 +200,8 @@ class Fighter(by_touch.Battle):
 
     def worth(self, spell):
         hp, strength = self.game.read(JUNCTION + spell * 60, "2B")
+        if spell in self.game.wanted[1:]:
+            return 2000 - self.game.wanted.index(spell)
         return 1000 if spell == AURA else hp * 2 + strength
 
     def try_to_give(self, order):
@@ -219,6 +225,10 @@ class Fighter(by_touch.Battle):
     def enemies(self):
         got = [self.game.read(by_touch.ENTITIES + i * 0xD0 + 0x18, "2i") for i in range(3, 7)]
         return [now for now, most in got if most > 0]
+
+    def monsters(self):
+        """The numbers of their c0mNNN.dat."""
+        return [self.game.read(by_touch.ENTITIES + i * 0xD0 + 0xBB, "B")[0] - 16 for i in range(3, 7)]
 
     def enemies_at_first(self):
         """The same, once the battle has begun."""
@@ -276,6 +286,13 @@ class Fighter(by_touch.Battle):
                 self.wish = CURAGA, hit[0][1]
                 self.healed[hit[0][1]] = self.game.vblank
                 return "magic"
+        for spell, flag in SHIELDS:
+            bare = [i for i in there if hp[i][0] > 0 and i not in stone and self.game.vblank > self.shielded.get((spell, i), -9999) + 1500
+                    and not self.game.read(by_touch.ENTITIES + i * 0xD0 + 8, "I")[0] & flag]
+            if bare and self.drawn >= self.draws and max(self.enemies(), default=0) > HARD and self.casts(who, spell):
+                self.wish = spell, bare[0]
+                self.shielded[self.wish] = self.game.vblank
+                return "magic"
         if (self.drawn >= self.draws or self.shares[who] * 3 >= self.draws) and (who in self.aura and self.rolls < 8 or self.casts(who, AURA)):
             if who in self.aura and self.rolls < 8:
                 self.rolls += 1
@@ -309,6 +326,10 @@ class Fighter(by_touch.Battle):
     def fight(self):
         """Until the results. Whether the party has won."""
         self.flee, seen = False, None
+        self.enemies_at_first()
+        if self.game.wanted and self.game.wanted[0] not in self.monsters():
+            self.draws = 0
+        print("  monsters %s" % " ".join(str(kind) for kind in self.monsters() if kind < 200), flush=True)
         while self.game.mode() == by_touch.BATTLE:
             try:
                 s = self.await_(by_touch.COMMANDS, vblanks=12000)
