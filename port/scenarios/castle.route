@@ -160,6 +160,9 @@ wait 100
 ladder 2 down 583
 wait 100
 through 300
+# Zell and Quistis only heal and shield in the last fight.
+defend 1 3
+outfit
 # At the save point a Tent works, sealed or not.
 walk 565 6055
 wait 60

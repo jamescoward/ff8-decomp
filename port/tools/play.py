@@ -121,6 +121,7 @@ The lines:
     equip ROW GF...     in the main menu, with the hand on Junction, give the member in that row, counted from 0, those of these
                         Guardian Forces, by number and in order, that nobody has, the magic for attack, and the commands
                         GF, Draw and Item. Fails when it doesn't come to that
+    defend WHO...       from here on, "outfit" and "equip" give these characters, by number, the magic for defence
     cast SPELL...       from here on, "boss" casts the first of these spells that somebody has in place of an attack
     want MONSTER SPELL...
                         from here on, draw from that monster where it is, by the number of its c0mNNN.dat, and those spells first
@@ -477,6 +478,7 @@ class Game:
         self.arrived = lambda: False
         self.line_now, self.battles_line = ("", 0, ""), ""
         self.came, self.kept = None, {}
+        self.defenders = []  # characters who get the magic for defence
         self.spells = []  # to cast instead of an attack
         self.wanted = []  # a monster to draw from, and spells
         self.equipment = {None: EQUIP}  # by character, and for the others
@@ -1487,7 +1489,9 @@ class Game:
             press("triangle", 2)
         if any(magic):
             press("right", 2, 20)
-            press("cross", 2)  # Auto, for attack
+            press("cross")  # Auto, and there for attack, magic or defence
+            press("right", 2 if who in self.defenders else 0, 20)
+            press("cross")
             press("right", 1, 20)
             press("cross")
         elif not free:
@@ -2629,6 +2633,8 @@ def do(game, line):
         fight(game, n[0], *(words[1:] or ["none"]), flee=True)
     elif name == "heal":
         game.heal()
+    elif name == "defend":
+        game.defenders = n
     elif name == "cast":
         game.spells = n
     elif name == "want":
