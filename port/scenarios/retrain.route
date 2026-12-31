@@ -1,0 +1,29 @@
+# More training on Edea's cape, for a party that came from the new game: it goes on from the save that memorial.route ends with, and ends with
+# one at the same place. Rinoa is some fifteen levels behind by then. Needs disc 3 alone.
+saved
+# Magic Stones become Thundara for Squall and Zell, for all the strong magic is Rinoa's by now.
+refine t_mag_rf 110 20 0
+refine t_mag_rf 110 20 1
+outfit
+heal
+# Away from Edea's door.
+travel -27500 -67500 foot
+battles plan
+train 10
+refine f_mag_rf 111 20 0
+outfit
+heal
+save retrained-1
+saved
+train 10
+refine f_mag_rf 111 20 0
+outfit
+heal
+save retrained-2
+saved
+train 10
+refine f_mag_rf 111 20 0
+outfit
+heal
+save retrained-3
+saved
