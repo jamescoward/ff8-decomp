@@ -216,8 +216,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   does, and `--pad-random` does the same in fixtures such as `port/scenarios/menus.txt`. It compares while both play, and stops at the
   first difference. For a room of another disc, give that disc's image and `--disc-number`.
 - `python3 port/tools/unset_orders.py --disc DISC.cue` looks for the same in what random buttons seldom choose. It gives each order that
-  a battle allows once, with both programs side by side: every item and Guardian Force, all of Quistis's, Irvine's and Zell's limit breaks,
-  several of the others', the commands, and every spell there is to draw. All of it takes some 30 minutes. `limit:1:8` is one of them.
+  a battle allows once, with both programs side by side: every item, spell and Guardian Force, all of Quistis's, Irvine's, Zell's and the
+  guests' limit breaks, several of the others', the commands, and the spells of 17 battles to draw. All of it takes some 40 minutes. `limit:1:8` is one of them.
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
