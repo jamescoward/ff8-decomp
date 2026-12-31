@@ -205,6 +205,7 @@ EQUIP = (21, 22, 23)  # GF, Draw and Item, as commands of a character
 POTION, HI_POTION, MEGA_POTION, PHOENIX_DOWN, G_RETURNER = 1, 3, 6, 7, 39
 ITEM_PAGE = 11  # rows of the menu's list of items
 GFS, GF_SIZE, GF_EXISTS, GF_HP = 0x50, 0x44, 0x11, 0x12  # in g_gameState
+FIELD_SHIFTS = {b"cdrom:\\SLUS_009.08": 4200, b"cdrom:\\SLUS_009.09": 6896, b"cdrom:\\SLUS_009.10": -2688}  # discs 2 to 4, see shift_field
 COUNTDOWN = 0xCD4  # in g_gameState, in seconds
 SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
 LOCK_DIGIT, LOCK_PRESSED, LOCK_CODES, LOCK_DOWN = 1033, 1036, 1038, 1041  # those of the locks in fields 902 and 903
@@ -242,6 +243,22 @@ def holds(triangle, x, y):
     ends = zip(triangle, triangle[1:] + triangle[:1])
     sides = [(b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) for a, b in ends]
     return min(sides) >= 0 or max(sides) <= 0
+
+
+def shift_field(at, cue):
+    """The PS1's own field program on discs 2 to 4 has tables of rooms and movies of another size, so all that is behind them is
+    somewhere else than on disc 1. The port runs disc 1's program with every disc."""
+    with open(cue) as f:
+        image = os.path.join(os.path.dirname(cue), re.search(r'FILE "(.+?)"', f.read())[1])
+    with open(image, "rb") as f:
+        head = f.read(200000)
+    shift = next((by for name, by in FIELD_SHIFTS.items() if name in head), 0)
+    with open(os.path.join(ROOT, "config", "symbols.field.txt")) as f:
+        names = re.findall(r"^(\w+) = 0x", f.read(), re.M)
+    end = at["g_movieTable"]
+    for name in names:
+        if at.get(name, 0) > end:
+            at[name] += shift
 
 
 def ps1_card(folder):
@@ -407,6 +424,8 @@ class Game:
         self.battles = "none"
         self.flee = False
         self.ps1 = args.emulator
+        if self.ps1:
+            shift_field(self.at, args.disc[0])
         self.window = None
         self.arrived = lambda: False
         self.line_now, self.battles_line = ("", 0, ""), ""
@@ -705,7 +724,11 @@ class Game:
     def mesh(self):
         """The corners of the walkmesh's triangles, and the triangle on each side of them."""
         corners, links = self.value("g_fieldWalkmeshVerts", "I"), self.value("g_fieldWalkmeshAdjacency", "I")
-        count = self.triangles()
+        for _ in range(100):  # the room may only just have come
+            count = self.triangles()
+            if count or self.mode() != MODES["field"]:
+                break
+            self.hold(0, 2)
         if not count:
             raise Stop("no walkmesh")
         flat, near = self.read(corners, "%dh" % (count * 12)), self.read(links, "%dh" % (count * 3))
@@ -1266,9 +1289,11 @@ class Game:
         return self.mode() == MODES["field"] and self.triangles() > 0
 
     def triangles(self):
-        """How many triangles the field's walkmesh has, or 0."""
-        count = (self.value("g_fieldWalkmeshAdjacency", "I") - self.value("g_fieldWalkmeshVerts", "I")) // 24
-        return count if 0 < count < 4096 else 0
+        """How many triangles the field's walkmesh has, or 0. Right after a change of rooms the new walkmesh can be there while
+        the game still looks for its neighbours where the old room's were."""
+        corners = self.value("g_fieldWalkmeshVerts", "I")
+        count = (self.value("g_fieldWalkmeshAdjacency", "I") - corners) // 24
+        return count if 0 < count < 4096 and self.read(corners - 4, "H")[0] == count else 0
 
     def win(self):
         """If a battle has started, win it, and go through its results, which show in the next mode."""
@@ -2086,6 +2111,9 @@ def do(game, line):
             game.height = height
             try:
                 game.over(way)
+                while game.win():
+                    if game.field() == field:
+                        game.over(way)
             except Stop:
                 if tries == 2 or game.field() != field or not game.held():
                     raise
@@ -2093,9 +2121,6 @@ def do(game, line):
                 continue
             finally:
                 game.height = None
-            while game.win():
-                if game.field() == field:
-                    game.over(way)
             try:
                 if n[0] < 72:  # one of the ways out to the world map
                     game.await_("the mode", game.mode, MODES["world"], 300)
