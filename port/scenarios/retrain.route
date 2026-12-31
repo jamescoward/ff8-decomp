@@ -27,3 +27,16 @@ outfit
 heal
 save retrained-3
 saved
+# The next hundred Firaga are for Zell.
+train 12
+refine f_mag_rf 111 20 1
+outfit
+heal
+save retrained-4
+saved
+train 12
+refine f_mag_rf 111 20 1
+outfit
+heal
+save retrained-5
+saved

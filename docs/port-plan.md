@@ -1049,7 +1049,7 @@ the ones the story needs in the summary.
 
    A party that came from the new game, with nothing added, needs two more routes: `train.route` after `orphanage.route`, and
    `retrain.route` after `memorial.route`. Both fight on Edea's cape and end with a save. It gets past the eight Propagators, saves Rinoa
-   from the memorial and boards the Lunatic Pandora, where Raijin and Fujin still beat it (levels 36 and 20, 1700 to 2500 HP).
+   from the memorial and boards the Lunatic Pandora, where Raijin and Fujin still beat it (levels 42 and 27, 2000 to 2700 HP), though once only Fujin was left.
 
    **Next**: strong magic for that party, which is worth more than levels. A hundred Firaga or Blizzaga (20 Wizard Stones, which the
    monsters on the cape drop) are 1400 HP or 30 Str, and exchanging junctions in the menu gives the magic away too. Then more of the castle's
