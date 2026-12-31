@@ -636,7 +636,7 @@ class Game:
     def keep_autosaves(self):
         """Copy the new ones, and note where in the route the player came through the door."""
         now = self.mode(), self.field()
-        if now != self.came:
+        if now[0] in (MODES["field"], MODES["world"]) and now != self.came:  # coming back from a battle isn't a door
             self.came, self.door = now, self.line_now
         for name in ("1.sav", "2.sav", "3.sav"):
             try:
