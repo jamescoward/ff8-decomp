@@ -410,12 +410,13 @@ the card. The buttons and the stylus that are down when the player comes back co
   ordinary clock without its second cache. Both come back at waking. `sleep_keep=1` in a fixture leaves them on, to compare.
 - **The log** says `system: the console goes to sleep, battery 84.3%`, and at waking how long it was, what the battery lost in an hour, whether
   something ran meanwhile, whether the wireless is on (the system's own number for it), and whether the disc is still read. With the lid shut for 10 seconds and no sleep, it says so.
-- **Whether the console really slept.** The processor's clock stands still while it does. A thread that looks at that clock and at the real one every 10 seconds tells how long the console was
-  awake, and when: `seconds awake+asleep: 12+1790 11+1789` is a console that wakes for a moment every half hour. It also counts what the system asked of the program.
+- **Whether the console really slept.** In the first two sleeps on a console the processor's clock ran for 46% and 51% of the time. It isn't known yet whether it stands still in between, as
+  the console wakes up over and over, or is only slower. A thread looks at it and at the clock chip, every second in the first minute and then every 10. `the clock chip at each second of the
+  processor's: 1 2 3 34 35` is a console that slept for half a minute, and `2 4 6 8 10` one whose processor's clock is slow. `seconds awake+asleep: 12+1790 11+1789` has the whole time in the
+  same way. The log also counts what the system asked of the program.
 - **What the console loses by itself** is needed beside that. When the program ends, it writes the battery to `battery.txt`, and the start menu then says what was lost since. So: end ff8
   with START in the start menu, shut the lid on the HOME Menu, and start ff8 again after an hour or a night. The battery comes from the console's power chip in tenths of a percent, so an hour is enough.
-- **A night on the owner's New 2DS XL** (30 December 2026), before any of this: 7 h 34 min, from 93% to 54%, 5.2% an hour, though nothing of the program's ran. In a sleep of six minutes the day
-  before, the processor's clock counted three.
+- **A night on the owner's New 2DS XL** (30 December 2026), before any of this: 7 h 34 min, from 93% to 54%, 5.2% an hour, though nothing of the program's ran.
 - **Two screens used to stay awake for good.** "Update from a phone" has the Wi-Fi on, with which a console can't sleep. It now switches it off when no phone has
   asked for anything for four minutes, or one minute after the logs were sent, never in the middle of a transfer, and A switches it on again with the same code. And the screen
   after a crash didn't answer the lid or HOME.

@@ -47,14 +47,14 @@ typedef struct {
 } CtrBattery;
 typedef struct {
     int known;
-    u64 awake; /* ms, while the console should have slept */
-    u32 naps;  /* how often it slept, at least */
+    uint64_t awake; /* ms, while the console should have slept */
+    uint32_t naps;  /* how often it slept, at least */
 } CtrSleep;
 CtrBattery ctr_battery(void);
 const char *ctr_battery_say(const CtrBattery *b, char *text, size_t size);
 /* In percent, and percent an hour. Returns 0 when that can't be said, as on the charger. */
-int ctr_battery_lost(const CtrBattery *before, const CtrBattery *after, u64 ms, double *lost, double *an_hour);
-void ctr_time_say(u64 ms, char *text, size_t size);
+int ctr_battery_lost(const CtrBattery *before, const CtrBattery *after, uint64_t ms, double *lost, double *an_hour);
+void ctr_time_say(uint64_t ms, char *text, size_t size);
 /* When the program ends, and at the next start: what was lost since, or "". */
 void ctr_power_left(void);
 const char *ctr_power_since(void);

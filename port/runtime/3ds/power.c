@@ -3,8 +3,9 @@
  * What sleep costs, and why: the battery to a tenth of a percent, what the program lets go of while the console is away, and how much of
  * that time the console was awake all the same. For rest.c and the start menu.
  *
- * A thread looks at two clocks every 10 seconds: the real one, and the processor's, which stands still when the console is fully asleep, and so
- * does this thread. So the difference between two looks is how long the console really slept in between.
+ * A thread looks at two clocks every 10 seconds, and every second in the first minute: the clock chip's, and the processor's, by which this thread waits. That one ran for 46% and 51%
+ * of the time in the first two sleeps on a console. Either it stands still in between, and the console wakes up over and over: then the chip's clock jumps now and then. Or it is
+ * only slower: then each look finds the same small difference. osGetTime wouldn't tell, since it counts by the processor's clock too, until the system corrects it.
  *
  * What the program loses is only worth something beside what this console loses with nothing running. So the battery is written to a file when the
  * program ends, and the next start says what was lost since.
@@ -17,7 +18,8 @@
 #include "../runtime.h"
 #include "ctr.h"
 
-#define LOOK_NS 10000000000LL
+#define SECOND_NS 1000000000LL
+#define EARLY 60 /* looks */
 #define ASLEEP_MS 2000 /* the clocks have to be so far apart to count as sleep */
 #define KEPT 96
 #define LEFT_FILE "battery.txt"
@@ -27,7 +29,7 @@
 
 CtrBattery ctr_battery(void) {
     CtrBattery b = {-1, -1, -1, 0};
-    u8 value, level[3]; /* the MCU's registers 0x0B to 0x0D: per cent, 256ths of one, and 256ths of 5 volts */
+    u8 value, level[3] = {0xFF, 0, 0}; /* the MCU's registers 0x0B to 0x0D: per cent, 256ths of one, and 256ths of 5 volts */
     srvSetBlockingPolicy(true); /* an error, not a wait, when a service isn't to be had */
     if (R_SUCCEEDED(mcuHwcInit())) {
         if (R_SUCCEEDED(MCUHWC_ReadRegister(0x0B, &level[0], 1)) && R_SUCCEEDED(MCUHWC_ReadRegister(0x0C, &level[1], 1)) &&
@@ -155,7 +157,9 @@ static struct {
     Thread thread;
     LightEvent stop;
     u32 stretches, naps, looks;
-    u64 awake, asleep; /* ms */
+    int chip;
+    u64 start, awake, asleep; /* ms */
+    u16 early[EARLY]; /* by the clock chip, at each of the first looks */
     struct {
         u32 awake, asleep; /* seconds: awake for so long, and then asleep */
     } kept[KEPT];
@@ -177,37 +181,41 @@ Result __wrap_svcSendSyncRequest(Handle session) {
     return __real_svcSendSyncRequest(session);
 }
 
+/* The clock chip's, in ms, to a second. */
+static u64 chip_time(void) {
+    s64 ms;
+    return watch.chip && R_SUCCEEDED(PTMSYSM_GetRtcTime(&ms)) ? (u64)ms : osGetTime();
+}
+
 static void watch_main(void *unused) {
-    u64 real = osGetTime(), ticks = svcGetSystemTick(), stretch = 0;
+    u64 real = chip_time(), ticks = svcGetSystemTick(), awake = 0;
     int last = 0;
     (void)unused;
-    while (!last) {
-        u64 real_now, ticks_now, awake;
+    while (!last) { /* real and ticks: when the console slept last */
+        u64 real_now, ticks_now;
         s64 asleep;
-        last = LightEvent_WaitTimeout(&watch.stop, LOOK_NS) == 0;
-        real_now = osGetTime();
+        last = LightEvent_WaitTimeout(&watch.stop, watch.looks < EARLY ? SECOND_NS : 10 * SECOND_NS) == 0;
+        real_now = chip_time();
         ticks_now = svcGetSystemTick();
         awake = (ticks_now - ticks) / (SYSCLOCK_ARM11 / 1000);
         asleep = (s64)(real_now - real) - (s64)awake;
+        if (watch.looks < EARLY) {
+            watch.early[watch.looks] = (u16)((real_now - watch.start) / 1000);
+        }
         watch.looks++;
-        watch.awake += awake;
-        stretch += awake;
         if (asleep >= ASLEEP_MS || last) {
-            if (asleep >= ASLEEP_MS) {
-                watch.asleep += (u64)asleep;
-                watch.naps++;
-            } else {
-                asleep = 0;
-            }
+            asleep = asleep >= ASLEEP_MS ? asleep : 0;
+            watch.awake += awake;
+            watch.asleep += (u64)asleep;
+            watch.naps += asleep != 0;
             if (watch.stretches < KEPT) {
-                watch.kept[watch.stretches].awake = (u32)(stretch / 1000);
+                watch.kept[watch.stretches].awake = (u32)(awake / 1000);
                 watch.kept[watch.stretches].asleep = (u32)(asleep / 1000);
             }
             watch.stretches++;
-            stretch = 0;
+            real = real_now;
+            ticks = ticks_now;
         }
-        real = real_now;
-        ticks = ticks_now;
     }
 }
 
@@ -218,12 +226,14 @@ void ctr_power_watch(void) {
     for (i = 0; i < 3; i++) {
         asked[i] = 0;
     }
+    watch.chip = R_SUCCEEDED(ptmSysmInit());
+    watch.start = chip_time();
     counting = 1;
     watch.thread = threadCreate(watch_main, NULL, 4 * 1024, 0x3F, ctr_is_new3ds() ? 2 : 0, false);
 }
 
 void ctr_power_seen(CtrSleep *out) {
-    char text[200];
+    char text[400];
     u32 i, n = 0;
     counting = 0;
     memset(out, 0, sizeof *out);
@@ -232,6 +242,9 @@ void ctr_power_seen(CtrSleep *out) {
         threadJoin(watch.thread, U64_MAX);
         threadFree(watch.thread);
         watch.thread = NULL;
+        if (watch.chip) {
+            ptmSysmExit();
+        }
         out->known = 1;
         out->awake = watch.awake;
         out->naps = watch.naps;
@@ -240,6 +253,13 @@ void ctr_power_seen(CtrSleep *out) {
              "%lu answers. Wireless %u, strength %u\n",
              (unsigned int)(watch.awake / 1000), (unsigned int)(watch.asleep / 1000), watch.naps, watch.looks, asked[0], asked[1], asked[2],
              OS_SharedConfig->network_state, osGetWifiStrength());
+    for (i = 0; i < watch.looks && i < EARLY; i++) {
+        n += (u32)snprintf(text + n, sizeof text - n, " %u", watch.early[i]);
+    }
+    if (n) {
+        port_log("system: the clock chip (%d) at each second of the processor's:%s\n", watch.chip, text);
+        n = 0;
+    }
     for (i = 0; i < watch.stretches && i < KEPT; i++) {
         n += (u32)snprintf(text + n, sizeof text - n, " %lu+%lu", watch.kept[i].awake, watch.kept[i].asleep);
         if (i % 12 == 11 || i + 1 == watch.stretches || i + 1 == KEPT) {
