@@ -54,13 +54,14 @@ EFFECT_START = re.compile(r"(?<=\*\))&?func_(801A0000|80190000)\b(?!\s*\()")
 # How the effects, and the battle for them, find what is wholly outside of the PS1's picture: a flag for each corner that is past an
 # edge. The edge is a number, a macro for that, or a member that has been set to it. FLAG is what follows: the flag, and not a corner
 # that is moved to the edge.
-FLAG = r"(?=\)\s*\{\s*[\w.>\[\]-]+ (?:\|= |= (?!-?\d+;)))"
+FLAG = r"(?=\)\s*\{\s*(?:(?:\*\(u16 \*\)&?)?[\w.>\[\]-]+ (?:\|= |= (?!-?\d+;))|(?:flags|[\w.>\[\]-]+\.half) = \d;))"
 EDGES = {"320": (320, "beside"), "321": (321, "beside"), "WIDTH": (320, "beside"),
-         "216": (216, "above"), "217": (217, "above"), "HEIGHT": (216, "above"), "224": (224, "above")}
+         "216": (216, "above"), "217": (217, "above"), "HEIGHT": (216, "above"), "224": (224, "above"),
+         "X": (321, "beside"), "Y": (217, "above")}
 PAST = re.compile(r"(?:(?<=if \()|(?<=clip = )|(?<=reject = ))((?:\([us]16\))?\w+->[\w.\[\]]+(?: >> 16)?) (>=?) "
-                  r"(?:FUNC_\w+_SCREEN_|EFFECT_LIMIT_UNK)?(320|321|216|217|224|WIDTH|HEIGHT)\b(?:%s|(?=;))" % FLAG)
+                  r"(?:FUNC_\w+_SCREEN_|EFFECT_LIMIT_UNK|EFFECT_EMIT_CLIP_(?=[XY]))?(320|321|216|217|224|WIDTH|HEIGHT|X|Y)\b(?:%s|(?=;))" % FLAG)
 BEFORE = re.compile(r"(?<=if \()(\(s16\)out->unk0|out->unk0 >> 16|\w+->unk0\.v[xy]) < 0%s" % FLAG)
-CORNER = re.compile(r"(?<=if \()(\w+->unk(?:1C|24|30)(?:\[0\])?\.unk(?:0\.v([xy])|([02]))) (<|>=) (\w+->unk\w+)%s" % FLAG)
+CORNER = re.compile(r"(?<=if \()((?:\w+->unk(?:1C|20|24|30)(?:\[0\])?\.|out->)unk(?:0\.v([xy])|([02]))) (<|>=) (\w+->unk\w+)%s" % FLAG)
 # The same for the world map, which asks whether a corner is in the picture.
 WITHIN = re.compile(r"(\w+\[-\d\]\.v[xy]|\(sxy & 0xFFFF\)|\(sxy >> 16\)) < (320|240)U?\b")
 REG_PIN = re.compile(r'(\bregister\b[^;=()]*?)\s*(?:__asm__|asm)\s*\(\s*"[^"]*"\s*\)')

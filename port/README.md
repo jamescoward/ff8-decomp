@@ -960,7 +960,7 @@ the scene itself, which the game always drew past its edges. It is an extra with
 
 - **The PS1's picture stays as it is** for everything that copies the screen. PSY-Z draws each of the battle's two pictures as the middle of a larger one
   (`Psyz_WideSetFrame`), and brings the middle to the video memory when something reads it there. On the 3DS everything is still drawn once.
-- **What the game leaves out** because it is wholly outside of its picture is now left out further out. The effects have more than a thousand such places in a handful
+- **What the game leaves out** because it is wholly outside of its picture is now left out further out. The effects have some four thousand such places in a handful
   of forms, which `portify.py` changes (`PORT_PAST`), and the battle's models one (`port_smooth.h`).
 - **What ends at the old edge only because the picture did** goes on past it (`port/runtime/wide.c`, a primitive at a time): washes and flashes in one colour or shaded,
   and copies of the screen, also when they are zoomed or waved. A scene that an effect draws elsewhere in the video memory first gets the same treatment.
