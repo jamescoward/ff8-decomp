@@ -1282,6 +1282,11 @@ Config, slide along the bars. Go back with Back and with B. Does anything do som
 buttons still do all they did? The title has its picture on the top screen and its lines on the bottom one: are they easy to tap? Names are given on the bottom one too. Two arrows beside Back
 go to the next member where L and R do. Y in the start menu puts the menus back on the top screen.
 
+**New: what sleep costs.** Two sleeps of an hour each, off the charger, tell what a whole night did before. They need the same wireless setting, so leave it as it was in the night. First what the console loses by
+itself: press START in the start menu, stay on the HOME Menu, shut the lid for an hour, and start ff8 again. The start menu then has a line, "Closed for 1 h 2 min: battery 84.3% to 82.1%, 2.1% an
+hour". Then test 20, also for an hour or longer, and its screen says the same for ff8. Are the two about alike? If ff8 loses much more, do test 21 as well. Is anything missing after waking up: ZL, ZR, the sound,
+the speed? Send the logs in any case: they say when the console was awake, and that is what counts most.
+
 **New: sleep.** Do tests 13 and 14 first, then shut the lid for a few seconds while you play: in a room, on the world map, in a battle, in the middle of a spell, in a movie, while a
 room loads, while you save, in the menus and while somebody talks. Do the same with HOME. Does the picture ever stay dark, the music stop, get out of step with a movie or hold one note, or a button
 stay down?
