@@ -48,4 +48,16 @@ wait 200
 through 300
 outfit
 heal
-save diablos
+save diablos-1
+saved
+# He learns his HP junction from battles.
+battles plan
+train 6 0 9000
+outfit
+heal
+save diablos-2
+saved
+train 6 0 9000
+outfit
+heal
+save diablos-3

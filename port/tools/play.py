@@ -2605,11 +2605,12 @@ def do(game, line):
             fight_by_plan(game, 0, n[0])
         else:
             fight_by_plan(game, n[0] if n else 0, last="last" in words)
-        if "named" in words:  # Start goes to Confirm
-            game.hold(0, 300)
+        for _ in range(40 if "named" in words else 0):  # Start goes to Confirm, as soon as the name is there
             for button in ("start", "cross"):
                 tap(game, BUTTONS[button], 1)
-                game.hold(0, 60)
+                game.hold(0, 30)
+            if game.loaded():
+                break
         if game.mode() in (MODES["world"], MODES["field"]) and not tap(game, BUTTONS["cross"], 100, game.loaded):
             raise Stop("the results don't end")
     elif name == "flee":
