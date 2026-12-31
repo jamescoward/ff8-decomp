@@ -70,7 +70,7 @@ exit 404
 wait 60
 through 300
 # The Pandora passes here between ten and five minutes on the clock.
-wait 14500
+clock 570
 battles plan
 cross 0
 wait 100
@@ -86,3 +86,6 @@ exit 398
 wait 60
 through 300
 cross 0
+field 370 1500
+# What waits there ends the party's part, and the story goes on in space.
+talk 900 861

@@ -13,6 +13,7 @@ and this program reads where the game is from its memory (port/runtime/remote.c)
 The lines:
 
     wait N              let N vblanks pass
+    clock N             wait until the countdown on the screen has N seconds left, or fewer
     hold BUTTONS N      hold them for N vblanks: up down left right cross circle square triangle start select
                         l1 l2 r1 r2, several joined by +
     tap BUTTONS [N]     press and let go, N times
@@ -204,6 +205,7 @@ EQUIP = (21, 22, 23)  # GF, Draw and Item, as commands of a character
 POTION, HI_POTION, MEGA_POTION, PHOENIX_DOWN, G_RETURNER = 1, 3, 6, 7, 39
 ITEM_PAGE = 11  # rows of the menu's list of items
 GFS, GF_SIZE, GF_EXISTS, GF_HP = 0x50, 0x44, 0x11, 0x12  # in g_gameState
+COUNTDOWN = 0xCD4  # in g_gameState, in seconds
 SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
 LOCK_DIGIT, LOCK_PRESSED, LOCK_CODES, LOCK_DOWN = 1033, 1036, 1038, 1041  # those of the locks in fields 902 and 903
 BATTLE_FLAGS, BATTLE_RESULT, GAME_OVER = 2, 7, 1  # in g_battleConfig (include/battle.h)
@@ -1907,6 +1909,12 @@ def do(game, line):
         game.win()  # a fight that a scene has just started
     if name == "wait":
         game.hold(0, n[0])
+    elif name == "clock":
+        left = lambda: game.read(game.at["g_gameState"] + COUNTDOWN, "I")[0]
+        if not left():
+            raise Stop("no clock runs")
+        while left() > n[0]:
+            game.hold(0, 30)
     elif name == "hold":
         game.hold(buttons(words[0]), n[0])
         game.hold(0, 2)
@@ -2078,6 +2086,11 @@ def do(game, line):
             game.height = height
             try:
                 game.over(way)
+            except Stop:
+                if tries == 2 or game.field() != field or not game.held():
+                    raise
+                tap(game, BUTTONS["cross"], 60, lambda: not game.held())  # a line on the way has something to say
+                continue
             finally:
                 game.height = None
             while game.win():
@@ -2107,14 +2120,23 @@ def do(game, line):
                 game.arrived = lambda: False
             return
         line = game.line(n[0])
-        start = game.side(line)
+        start, half = game.side(line), math.dist(line[:2], line[2:]) / 2
+        middle = (line[0] + line[2]) / 2, (line[1] + line[3]) / 2
+        # A battle can stop the player far off to one side of the line, behind it but without having gone over it.
+        near = lambda: math.dist(game.place(), middle) < half + 400
         for _ in range(4):  # a door in the way may only open when somebody comes near
             game.over(line)
+            fought = False
             while game.win():
-                if game.field() == field and game.side(line) == start:
+                fought = True
+                if game.field() == field and (game.side(line) == start or not near()):
                     game.over(line)
-            if game.left(field) or game.side(line) != start or game.held():
+            if game.left(field) or game.side(line) != start and (near() or not fought):
                 break
+            if game.held():
+                game.hold(0, 100)  # the room may only just be back after a battle
+                if game.held():
+                    break
     elif name == "duel":
         for _ in range(12):
             for row in (2, 1):  # look around for another option, and press the button of the emergency exit

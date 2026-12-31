@@ -749,6 +749,10 @@ the ones the story needs in the summary.
    332 in the port for 155, and 393 and 392 for 287, though the frames differ by four. After 308 the next attack comes 26 frames later, and that is
    2227 and 2224 vblanks. 275 looks different where the camera flies through the attacker, but only in the emulator: its software GPU leaves out a whole
    quad when one half of it is too large, and the PS1 looks at each half.
+   Irvine's Shot plays its effects itself: `port/scenarios/battle_shot.txt` fires it. 196 and 198 look the same on both. 200 has a large green
+   shape near the camera of which the port shows more in some frames and the PS1 emulator more in others. The rule for 275 explains only the
+   first kind, so the second is still open. `gpu_capture.py` can't help yet: the emulator halted when it was tried with this effect in a fixture.
+   262, a trail behind Kiros's weapon, needs one of Laguna's dreams, because a fixture has no data for Kiros and draws a giant.
    Since the night of 27 December 2026 these play to their end too, and look like the PS1's in the same comparison: the Bomb's three
    attacks (179, 180 and 235), the Bite Bug's (234), the Caterchipillar's 154, the Geezard's (113), the Red Bat's (152), the Grat's
    Sleeping Gas (168), Protect (32), Reflect (106), Aura (111), Fira (142), Firaga (143), Regen (147), Meltdown (148) and the Gatling
@@ -1032,8 +1036,8 @@ the ones the story needs in the summary.
    The story has been played to the last picture of the ending without a crash. For that the party was made strong (`strong`), the
    fights on the way were switched off from Esthar on, and in the last fight the party's HP was filled up from outside. With `strong` alone,
    all of disc 3 plays, and Adel, the sorceresses and Ultimecia's first body fall, but then the party runs out of potions. A party that
-   came from the new game, with nothing added, has finished every route up to `whiteseed.route`, and `saltlake.route` when the fights there went
-   well. It has levels 13 to 15 and three Guardian Forces.
+   came from the new game, with nothing added, has finished every route up to `lunargate.route`. It has levels 13 to 15 and three
+   Guardian Forces.
 
    **Next**: levels for that party, from fights with `battles plan` on the way, and more of the castle's guardians, who
    each release a seal. The one in the cellar answers every blow with lightning, so somebody has to absorb that.

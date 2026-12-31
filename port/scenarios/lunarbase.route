@@ -29,10 +29,9 @@ through 200
 to 4
 wait 60
 through 300
-exit 873
-wait 60
-through 300
+# Once they have all been spoken to, the line starts a scene that leads on to 873.
 cross 0
+talk 900 873
 wait 300
 through 600
 wait 200
@@ -291,7 +290,7 @@ to 4
 hear 40
 wait 100
 through 600
-field 878 9000
+talk 1500 878
 wait 200
 through 100
 rescue

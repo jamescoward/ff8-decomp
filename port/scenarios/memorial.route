@@ -42,7 +42,8 @@ wait 2600
 through 600
 wait 1000
 through 900
-hold down 60
+# Down the steps with her.
+cross 1
 wait 1300
 story 3300 3000
 talk 3000 world
