@@ -1,0 +1,35 @@
+# Pointers in the binaries' data that the rules of port/tools/gen_relocs.py don't find by their value alone. The decompilation's
+# split names them, so gen_relocs.py knows them from there. The install page (port/install/) makes psxrel.bin without a split, and
+# takes them from here. gen_relocs.py --strict fails when this list and the split don't agree.
+#
+#   BINARY ram ADDRESS... # WHY         the word becomes a psx_ram address
+#   BINARY OTHER ADDRESS... # WHY       it points to a function of the binary OTHER
+
+main ram 80053C58 80053C60 80053C68 80053C70 80053C78 80053C80 80053C88 80053C90 80053C98 80053CA0 80053CA8 80053CB0 80053CB8 80053CC0 80053CC8 80053CD0 80053CD8 # load_table: where each file is loaded, with flags in the low bits
+main ram 8005D950 # inside the SDK's libcd, not a multiple of 4
+effect_040 ram 801AA320 # into the RAM behind the effect's file
+effect_055 ram 801A8F08 # into the RAM behind the effect's file
+effect_068 ram 801AA2B0 # into the RAM behind the effect's file
+effect_072 ram 801A8F68 # into the RAM behind the effect's file
+
+# menumain's table of what each menu screen starts with.
+menumain menuabl 801F7EDC
+menumain menucfg 801F7EAC
+menumain menucrd 801F7EA4
+menumain menuext 801F7F04
+menumain menugf 801F7E8C 801F7F2C
+menumain menuitem 801F7E7C 801F7EE4
+menumain menujnc2 801F7EF4 801F7EFC
+menumain menumgc 801F7E84
+menumain menupty 801F7EB4 801F7EBC 801F7ED4 801F7F54
+menumain menusav 801F7E9C 801F7EEC 801F7F44
+menumain menushop 801F7EC4 801F7ECC
+menumain menusts 801F7E94 801F7F4C
+menumain menutest 801F7F24
+menumain menutips 801F7F14
+menumain menutmag 801F7F34 801F7F3C 801F7F64
+menumain menututo 801F7F0C 801F7F1C 801F7F5C
+
+# Stages have no rules, since models and textures are nearly all of their data. These two have code.
+stage_137 ram 8013EEAC 8013EEB0 8013EEB4 8013EEB8 8013EEBC 8013EEC0 8013EEC4 8013EEC8 8013EECC 8013EED0 8013EED4 8013EED8 8013EEDC 8013EEE0 8013EEE4 8013EEE8 8013EEEC 8013EEF0 8013EEF4 8013EEF8 8013EEFC 8013EF00 8013EF04 8013EF08 8013EF0C 8013EF10 8013EF14 8013EF18 8013EF1C 8013EF20 8013EF38 8013EF3C 8013EF40 8013EF44 8013EF48 8013EF4C 8013EF50 8013EF54 8013EF58 8013EF5C
+stage_142 ram 8013EF78 8013EF7C 8013EF80 8013EF84 8013EF88 8013EF8C 8013EF94 8013EF98

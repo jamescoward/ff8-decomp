@@ -57,6 +57,11 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   extra addresses that need a trampoline, when it asks for one. `port/config/pointers.txt` says of each word
   whose value alone makes it look like a pointer whether it is one. CI runs it with `--strict`, which fails
   on such a word the file doesn't have.
+- `port/install/` makes the same `psxrel.bin` in a browser, for players who have no split: `psxrel.js` follows the rules of
+  `gen_relocs.py`, and `disc.js` reads the disc image and says in plain words what is wrong with one. `port/tools/gen_recipe.py
+  build/port/3ds/gen/linkinfo.json build/port/3ds/recipe.json` writes what it has to know, from committed files and never from the disc.
+  `port/config/listed_pointers.txt` has the hundred pointers that only the split knows, and `--strict` compares it with the split.
+  `node port/install/test.js DISC1.bin build/port/3ds/recipe.json build/port/3ds/psxrel.bin` checks that both ways give the same file.
 - The host build also links the program you can run, `build/port/host/ff8`: the game's code,
   the runtime in `port/runtime/` and the C library. Every function still listed in `program.txt`
   is a stub (`port/tools/gen_stubs.py`) that stops the program and names the function the game
