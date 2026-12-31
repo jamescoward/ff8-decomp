@@ -904,9 +904,9 @@
   "best_diff": 0,
   "model": "orchestrator",
   "notes": [
-   "The C compiles to the same instructions as the original, but can't go in as a match: the file's .rodata starts at 4 mod 8, and gcc's .align 3 puts four bytes in front of the switch table. It should match once config/ff8.yaml starts a new C file at this function. As guarded C, equiv.py agrees in all 200 trials but calls the evidence weak, because random states rarely reach the switch's cases."
+   "Matches now that config/ff8.yaml starts a new C file at this function, which puts the switch table where the original has it."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-31",
   "hint_rounds": []
  }

@@ -8,6 +8,7 @@
 #include "character.h"
 #include "effect.h"
 #include "effect/effect_090_6E64.h"
+#include "effect/effect_090_D1E8.h"
 #include "effect/lib/entity.h"
 
 #define EFFECT_BANK_SIZE 0x6000
