@@ -110,6 +110,35 @@ def reviewed(path=POINTERS):
     return out
 
 
+LISTED = os.path.join(ff8bins.ROOT, "port", "config", "listed_pointers.txt")
+
+
+def listed(path=LISTED):
+    """{binary: {vram: "ram" or the binary whose function it is}} from port/config/listed_pointers.txt."""
+    out = collections.defaultdict(dict)
+    for line in open(path):
+        fields = line.partition("#")[0].split()
+        for a in fields[2:]:
+            out[fields[0]][int(a, 16)] = fields[1]
+    return out
+
+
+def unlisted(b, bins, res, relocs, known, listing):
+    """Lines for the report: where the rules and port/config/listed_pointers.txt give something else than the split did."""
+    bi = bins[b]
+    found = relocs_of(b, bins, res, [], set(), known, set(), split=False)
+    for v, owner in listing.items():
+        value = int.from_bytes(bi.bytes[bi.off_of(v):bi.off_of(v) + 4], "little")
+        if v in found:
+            found[v] = "listed, though the rules find it"
+        elif owner == "ram":
+            found[v] = "psx_ram + 0x%X" % (value & 0x1FFFFF)
+        else:
+            found[v] = res.qualified(owner, res.starts[owner].get(value, "?"))
+    return ["listed pointers: %s 0x%08X is %s by the split and %s by the rules and port/config/listed_pointers.txt"
+            % (b, v, relocs.get(v), found.get(v)) for v in sorted(set(relocs) | set(found)) if relocs.get(v) != found.get(v)]
+
+
 def guesses(bi, relocs):
     """The relocated words that nothing but their value says are pointers. Those in a row of three are pointers: a
     chance address hardly comes three times over. Two are enough for the starts of functions, which are far
@@ -162,10 +191,10 @@ def in_run(bi, vram, lo, hi, area):
     return last - first >= 8
 
 
-def relocs_of(b, bins, res, report, func_names, known, mid_code):
+def relocs_of(b, bins, res, report, func_names, known, mid_code, split=True):
     """known: what port/config/pointers.txt says of b's words. mid_code: a set that gets the words
     that point into code, but not at a function. vram -> target for binary b: "psx_ram + 0x..", "psx_scratchpad + 0x..", or a native symbol
-    (with " + addend")."""
+    (with " + addend"). Without split, only what the rules find in the bytes, as the install page does."""
     bi = bins[b]
     funcs, starts = res.funcs, res.starts
     regions = [(bi.vram_of(lo), bi.vram_of(hi)) for lo, hi in bi.data_spans()]
@@ -183,7 +212,7 @@ def relocs_of(b, bins, res, report, func_names, known, mid_code):
             return res.qualified(target, starts[target][value])
         return None
 
-    words = data_words(bi, bins)
+    words = data_words(bi, bins) if split else {}
     for vram, (value, operand) in sorted(words.items()):
         if not in_region(vram) or vram % 4 or operand.startswith(".L") or known.get(vram) == "keep":
             continue
@@ -230,9 +259,9 @@ def relocs_of(b, bins, res, report, func_names, known, mid_code):
     if b.startswith("stage_"):
         return relocs
     known_data = data_ranges(b)
-    after = past_file(bi) if b.startswith("effect_") else (0, 0)
+    after = past_file(bi) if b.startswith("effect_") and split else (bi.vram_of(bi.end),) * 2
     # Effects 173 and 186 reach a part of it only through a table, so no line of their code names those addresses.
-    further = (after[0], after[0] + 0x4000) if b.startswith("effect_") else (0, 0)
+    further = (bi.vram_of(bi.end), bi.vram_of(bi.end) + 0x4000) if b.startswith("effect_") else (0, 0)
     # A menu screen's tables also point at menumain's functions. A battle effect's data has too many
     # words that only look like the battle's.
     callable_in = [b, "main"] + (["menumain"] if "menumain" in bi.under else [])
@@ -396,7 +425,7 @@ def build(linkinfo_path, out_path, report_path=None, strict=False):
     report = []
 
     func_names = set().union(*funcs.values())
-    known = reviewed()
+    known, listing = reviewed(), listed()
     doubts = ["not needed: %s in port/config/pointers.txt isn't a binary" % b for b in sorted(set(known) - set(bins))]
     sections = []
     counts = collections.Counter()
@@ -405,6 +434,8 @@ def build(linkinfo_path, out_path, report_path=None, strict=False):
         mid_code = set()
         relocs = relocs_of(b, bins, res, report, func_names, known[b], mid_code)
         doubts += unreviewed(b, bi, relocs, known[b], mid_code)
+        if strict:
+            doubts += unlisted(b, bins, res, relocs, known[b], listing[b])
         counts["words"] += len(relocs)
         if b == "main":
             chunks = main_chunks(bi, relocs)
@@ -444,7 +475,7 @@ def build(linkinfo_path, out_path, report_path=None, strict=False):
 
 
     if strict and doubts:
-        sys.exit("\n".join(doubts + ["gen_relocs.py: port/config/pointers.txt doesn't fit the binaries' data"]))
+        sys.exit("\n".join(doubts + ["gen_relocs.py: port/config/ doesn't fit the binaries' data"]))
 
 
 if __name__ == "__main__":
