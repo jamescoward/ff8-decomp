@@ -110,7 +110,7 @@ The lines:
     battles BUTTON [flee]
                         from here on, win the battles met on the way with that button, as fight does, or escape. "plan"
                         for a button does it as boss does
-    heal                on the world map, a Tent when somebody has less than half their HP. Then use G-Returners, Phoenix Downs, Potions, Hi-Potions and Mega-Potions from the menu until the GFs are awake and the
+    heal                on the world map and at save points, a Tent when somebody has less than half their HP. Then use G-Returners, Phoenix Downs, Potions, Hi-Potions and Mega-Potions from the menu until the GFs are awake and the
                         party's HP is full, or none is left
     equip ROW GF...     in the main menu, with the hand on Junction, give the member in that row, counted from 0, those of these
                         Guardian Forces, by number and in order, that nobody has, the magic for attack, and the commands
@@ -221,6 +221,8 @@ STAT_BONUSES, STRONG, STRONG_HP = 0x0A, (100, 120, 100, 120, 20), 4000  # there,
 EQUIP = (21, 22, 23)  # GF, Draw and Item, as commands of a character
 POTION, HI_POTION, MEGA_POTION, PHOENIX_DOWN, G_RETURNER = 1, 3, 6, 7, 39
 TENT = 33
+SHOP_PAGE = 8  # rows of the shop's list
+MENU_ARGS, ALLOW_SAVE = 0xE31, 1  # g_gameState.fieldVars.menuArgs, and its bit for standing at a save point
 ITEM_PAGE = 11  # rows of the menu's list of items
 GFS, GF_SIZE, GF_EXISTS, GF_HP, GF_KNOWN, GF_LEARNING = 0x50, 0x44, 0x11, 0x12, 0x14, 0x40  # in g_gameState
 BATTLE_CHAR_SIZE, BATTLE_CHAR_HP = 0x1D0, 0x172  # in g_battleChars
@@ -1053,6 +1055,7 @@ class Game:
         """In the menu, wake the GFs with G-Returners, which a Tent doesn't do, then use Phoenix Downs, Potions, Hi-Potions
         and Mega-Potions on the party until everyone's HP is full or none is left."""
         mode, state = self.mode(), self.at["g_gameState"]
+        save_point = self.read(state + MENU_ARGS, "B")[0] & ALLOW_SAVE
         exists = state + CHARACTERS + CHARACTER_EXISTS
         present = [c for c in range(8) if self.read(exists + c * CHARACTER_SIZE, "H")[0] & 1]
         party = [c for c in self.read(state + PARTY, "3B") if c in present]  # Laguna's take the places of others
@@ -1069,7 +1072,7 @@ class Game:
         tap(self, BUTTONS["cross"], 1)
         self.hold(0, 100)
         row = self.item_row(TENT)
-        if mode == MODES["world"] and row is not None and self.party_hurt():
+        if row is not None and (mode == MODES["world"] or save_point) and self.party_hurt():
             self.item_hand(row)
             tap(self, BUTTONS["cross"], 1)
             self.hold(0, 30)
@@ -1481,7 +1484,9 @@ class Game:
         before, at = stock(), 0
         press("cross", wait=60)
         for row, count in zip(orders[::2], orders[1::2]):
-            press("down" if row > at else "up", abs(row - at), 20)
+            pages, rows = row // SHOP_PAGE - at // SHOP_PAGE, row % SHOP_PAGE - at % SHOP_PAGE
+            press("right" if pages > 0 else "left", abs(pages))
+            press("down" if rows > 0 else "up", abs(rows), 20)
             at = row
             take(count)
         self.back()  # and only now the game writes it down
