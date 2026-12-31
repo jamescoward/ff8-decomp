@@ -368,5 +368,357 @@
   "status": "nonmatching",
   "updated": "2026-12-31",
   "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B3C2C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B3F60": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "orchestrator",
+  "notes": [
+   "The orchestrator wrote it by hand from matched C of the same shape in another effect."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B40D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B41E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4308": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4378": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B43D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B44C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4568": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B45B8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4654": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B46A8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4798": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4880": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4904": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B49A4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4A48": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4B14": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4BE4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4C40": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4CB8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4D20": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "orchestrator",
+  "notes": [
+   "The orchestrator wrote it by hand from matched C of the same shape in another effect."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4D70": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4E7C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4ECC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B4F30": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B5164": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B52EC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B5340": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B539C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "orchestrator",
+  "notes": [
+   "The orchestrator wrote it by hand from matched C of the same shape in another effect."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B542C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "orchestrator",
+  "notes": [
+   "The orchestrator wrote it by hand from matched C of the same shape in another effect."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_088/nonmatchings/effect_088_13988/func_801B5688": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
  }
 }
