@@ -984,10 +984,16 @@ the wide picture shows them.
 
 A round sky or clouds that end before the new edges leave ragged holes there, which make no line. The host's `--wide-gaps` finds them
 (`port/runtime/host/wide_gaps.c`): what covers the whole of the old picture but not what is around it. `wide_check.py` lists them in `OUT/gaps.txt`, with
-pictures in `OUT/NAME.gaps.png`. Not each is a fault, since there can be something else behind the holes, so look at the pictures too:
+pictures in `OUT/NAME.gaps.png`. Not each is a fault, since there can be something else behind the holes, so look at the pictures too.
+
+What an effect or a model leaves out beside the old picture makes neither. `--lost` plays everything twice more with the scene moved by as much as the
+picture is wider (the host's `--wide-shift`), so that it lies within the old edges, and compares: `OUT/lost.txt` and `OUT/NAME.lost.png`. Quezacotl had 20.6
+percent there while his wings were cut, and 0.9 without that. `portify.py` stops at a test for the old edges that it doesn't know, so that a new one can't slip by.
+
 
 ```
 python3 port/tools/wide_check.py --disc DISC.cue --effects 1-345
+python3 port/tools/wide_check.py --disc DISC.cue --lost --effects 116
 python3 port/tools/wide_check.py --disc DISC.cue port/scenarios/battle_touch.txt
 ```
 

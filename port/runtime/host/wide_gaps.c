@@ -3,6 +3,9 @@
  * Whether what is behind a scene reaches the edges of the wide picture (port/tools/wide_check.py): --wide-gaps marks where the polygons of each
  * texture page and palette are, on a grid of 4 by 4 pixels. A sky, clouds or a tunnel that covers the whole PS1 picture and leaves holes
  * around it ends too soon.
+ *
+ * --wide-shift moves the scene by so many pixels, as the battle does when the picture shakes. What only the wide picture shows then lies within
+ * the PS1's, where the game leaves nothing out.
  */
 #include <libgpu.h>
 #include <psyz/video.h>
@@ -15,7 +18,8 @@
 #define DOWN (PSYZ_WIDE_H / CELL)
 #define MATERIALS 64
 
-int port_wide_gaps_on;
+int port_wide_gaps_on, port_wide_shift[2];
+extern short D_800FA504[]; /* by how much the battle shakes its next picture (src/battle/bc_object14.c) */
 
 static struct {
     unsigned int key;
@@ -83,6 +87,10 @@ void port_wide_drew(const u_long *words, int off_x, int off_y) {
 void port_wide_gaps(int w, int h) {
     const int left = (PSYZ_WIDE_W - w) / 2, top = (PSYZ_WIDE_H - h) / 2, effect = port_effect_number();
     int m, i, j, t;
+    if (h == PORT_BETWEEN_H) { /* a battle, which takes this for its next picture and clears it */
+        D_800FA504[0] += port_wide_shift[0];
+        D_800FA504[1] += port_wide_shift[1];
+    }
     if (effect != told_effect) {
         told_effect = effect;
         tolds = 0;
