@@ -4,7 +4,8 @@
 #
 #   make port-host    32-bit Linux (gcc -m32): the fast loop
 #   make port-3ds     devkitARM (DEVKITPRO, default /opt/devkitpro, with libctru and citro3d)
-#   make port         both
+#   make -f port/Makefile port-cia   the 3DS program as a title for the HOME Menu (needs makerom and Pillow)
+#   make port         the first two
 #
 # (make -f port/Makefile <target> does the same without the PS1 build's setup.)
 #
@@ -276,10 +277,9 @@ $(PORT_OUT)/3ds/ff8.elf: $(3ds_NSOBJS) $(PORT_OUT)/3ds/gen/tramp.o $(3ds_RT_OBJS
 	@$(3ds_CC) $(3ds_ARCH) -specs=3dsx.specs -o $@ $(3ds_NSOBJS) $(PORT_OUT)/3ds/gen/tramp.o $(3ds_RT_OBJS) \
 		$(PORT_OUT)/3ds/gen/stubs.o $(3ds_SDK_LIBS) $(3ds_CTRU) $(PORT_OUT)/3ds/gen/psx_syms.ld $(3ds_LINK) $(3ds_WRAP) \
 		-Wl,-Map,$(PORT_OUT)/3ds/ff8.map
-$(PORT_OUT)/3ds/ff8.smdh:
+$(PORT_OUT)/3ds/ff8.smdh: port/title/icon.png
 	@mkdir -p $(dir $@)
-	@$(DEVKITPRO)/tools/bin/smdhtool --create "ff8" "The FF8 decompilation's native port" "ff8-decomp" \
-		$(DEVKITPRO)/libctru/default_icon.png $@
+	@$(DEVKITPRO)/tools/bin/smdhtool --create "ff8-3ds" "ff8-3ds" "the ff8-3ds project" $< $@
 $(3ds_PROGRAM): $(PORT_OUT)/3ds/ff8.elf $(PORT_OUT)/3ds/ff8.smdh port/tools/check_3dsx.py
 	@$(DEVKITPRO)/tools/bin/3dsxtool $< $@.tmp --smdh=$(PORT_OUT)/3ds/ff8.smdh
 	@$(PYTHON) port/tools/check_3dsx.py $@.tmp && mv $@.tmp $@
@@ -292,5 +292,20 @@ $(3ds_BOOT): port/boot/boot.c port/runtime/3ds/loader.c port/runtime/3ds/ctr.h p
 	@$(3ds_CC) $(3ds_ARCH) $(3ds_RT_CFLAGS) -O2 -Wall -specs=3dsx.specs -o $(@:.3dsx=.elf) $(filter %.c,$^) -L$(DEVKITPRO)/libctru/lib -lctru -lm
 	@$(DEVKITPRO)/tools/bin/3dsxtool $(@:.3dsx=.elf) $@
 port-3ds: $(3ds_BOOT)
+
+# The title for the HOME Menu: build/port/3ds/ff8.cia (port/README.md). It needs makerom (port/tools/setup_makerom.sh) and Pillow, so it isn't
+# part of port-3ds.
+MAKEROM ?= $(firstword $(shell command -v makerom) build/makerom/makerom)
+3ds_CIA := $(PORT_OUT)/3ds/ff8.cia
+$(PORT_OUT)/3ds/ff8.bnr: port/title/banner.png port/tools/make_banner.py port/tools/banner_model.py
+	@mkdir -p $(dir $@)
+	@$(PYTHON) port/tools/make_banner.py $@
+$(3ds_CIA): $(PORT_OUT)/3ds/ff8.elf $(PORT_OUT)/3ds/ff8.smdh $(PORT_OUT)/3ds/ff8.bnr port/title/title.rsf port/tools/check_title.py
+	@$(PYTHON) port/tools/check_title.py $< port/title/title.rsf --objdump $(DEVKITARM)/bin/arm-none-eabi-objdump
+	@$(MAKEROM) -f cia -target t -o $@.tmp -elf $< -rsf port/title/title.rsf -icon $(PORT_OUT)/3ds/ff8.smdh -banner $(PORT_OUT)/3ds/ff8.bnr
+	@mv $@.tmp $@
+	@echo "$@: the title for the HOME Menu (install it with FBI)"
+.PHONY: port-cia
+port-cia: $(3ds_CIA)
 
 port: port-host port-3ds
