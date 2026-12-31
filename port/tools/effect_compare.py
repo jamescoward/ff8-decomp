@@ -149,14 +149,18 @@ MARGIN = 32  # of 256: how much further the mean of a square has to go on one si
 FPS = 15
 
 
+def film_line(line):
+    """What the line before each picture of a film says: the vblank, the frame, the width, the height and whether it is one between."""
+    return map(int, re.match(rb"FILM vblank (\d+) frame (\d+) (\d+)x(\d+) between (\d)", line).groups())
+
+
 def read_film(path):
     """[(vblank, frame, whether it is one between, picture)] from what --film wrote (port/runtime/script.c)."""
     import numpy as np
     data, at, film = open(path, "rb").read(), 0, []
     while at < len(data):
         end = data.index(b"\n", at)
-        vblank, frame, w, h, between = map(int, re.match(
-            rb"FILM vblank (\d+) frame (\d+) (\d+)x(\d+) between (\d)", data[at:end]).groups())
+        vblank, frame, w, h, between = film_line(data[at:end])
         film.append((vblank, frame, between, np.frombuffer(data, np.uint8, w * h * 3, end + 1).reshape(h, w, 3)))
         at = end + 1 + w * h * 3
     return film

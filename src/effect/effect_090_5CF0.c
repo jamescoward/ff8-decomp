@@ -24,15 +24,6 @@ extern DR_ENV D_801A5AB8[2];
 extern DRAWENV D_801A5B38[2];
 extern DRAWENV D_801A5BF8[2];
 
-typedef struct {
-    /** 0x00 */ s16 unk0;
-    /** 0x02 */ s16 unk2;
-    /** 0x04 */ s16 unk4;
-    /** 0x06 */ s16 unk6;
-    /** 0x08 */ s16 unk8;
-    /** 0x0A */ s16 unkA;
-} func_80195F7C_arg1;
-
 // An entry of D_800EF738 (BattleTint) as the model drawn from it. BattleTint cannot
 // hold these fields: it has no EffectMesh or EffectAttachment and its colour is bytes.
 typedef struct {
@@ -347,4 +338,10 @@ static void func_801965BC(SVECTOR *arg0, func_80195F7C_arg1 *arg1) {
     AddPrim(D_800FA5E8->ot, offsetPrim);
 }
 
-INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_5CF0", func_80196BF8);
+void func_80196BF8(SVECTOR *arg0, func_80195F7C_arg1 *arg1) {
+    if (D_800EF738[0].unk000 == 0x8E) {
+        func_801965BC(arg0, arg1);
+    } else {
+        func_80195F7C(arg0, arg1);
+    }
+}

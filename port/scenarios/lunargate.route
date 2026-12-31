@@ -1,0 +1,61 @@
+# The Lunar Gate: Squall and Rinoa fly into space, and Zell leads the others back to Esthar. It goes on from the save that
+# saltlake.route ends with, and needs disc 3 alone.
+saved
+battles down flee
+travel 95600 -10100 foot
+field 545
+wait 200
+through 600
+to 3
+wait 60
+through 600
+exit 541
+wait 100
+through 600
+wait 100
+through 600
+cross 0
+wait 200
+through 900
+wait 200
+through 900
+exit 544
+wait 100
+through 600
+wait 100
+through 600
+cross 0
+# Zell takes over on the ground. Irvine flies with the two.
+ask 1 60
+wait 60
+ask 0 60
+wait 300
+through 600
+mode script-menu 1500
+crew 4 0 2
+wait 200
+through 600
+story 2120
+cross 1
+wait 200
+through 900
+field 540 3000
+wait 200
+talk 3000 541
+wait 200
+through 900
+story 2130
+walk 5200 -2300
+wait 60
+through 300
+cross 1
+wait 200
+talk 600 script-menu
+crew 1 7 5
+wait 200
+through 900
+cross 0
+mode world 900
+wait 200
+heal
+save saved-lunar-gate-zell

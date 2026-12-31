@@ -189,7 +189,7 @@ class Battle:
                 self.ignored += 1  # who can be a target had just changed, and then a touch does nothing
                 self.tap(*BACK)
                 return False
-            for _ in range(120):  # the last enemy may have fallen just before
+            for _ in range(400):  # the last enemy may have fallen just before
                 if not self.fighting():
                     return False
                 self.step()

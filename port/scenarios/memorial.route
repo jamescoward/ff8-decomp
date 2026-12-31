@@ -1,0 +1,87 @@
+# Rinoa's rescue from the Sorceress Memorial, and the promise in the field of flowers. It goes on from the save that ragnarok.route ends
+# with, and needs disc 3 alone.
+saved
+battles down flee
+board ragnarok
+fly 79644 -5318
+tap cross
+wait 300
+# The way in is on the memorial's far side.
+travel 77960 -10436 foot
+go 77850 -10900 200
+go 77824 -11400 600
+field 497
+wait 100
+through 300
+exit 489
+wait 100
+through 1500
+to 3
+wait 200
+through 1500
+story 3200
+wait 400
+through 1500
+wait 300
+cross 3
+wait 100
+through 1500
+cross 1
+wait 100
+through 1500
+story 3220
+exit 491
+wait 100
+through 1500
+cross 0
+# She is let out of the capsule, in a film.
+story 3250 9000
+field 489 3000
+# A man in green has them let go. Cross would only talk to the guard again and hold everything up, so the route waits.
+wait 2600
+through 600
+wait 1000
+through 900
+# Down the steps with her.
+cross 1
+wait 1300
+story 3300 3000
+talk 3000 world
+wait 300
+# They are aboard already.
+fly -26889 -65443
+tap cross
+wait 300
+# Edea's door is hardly 300 wide: from the north, and once more if a battle came between.
+travel -29450 -69300 foot
+travel -29450 -69960 foot
+travel -29450 -69300 foot
+travel -29450 -69960 foot
+travel -29450 -69300 foot
+travel -29450 -69960 foot
+field 505
+wait 100
+through 600
+exit 506
+wait 100
+through 1500
+story 3494
+walk 250 -1150
+use 144 -1398
+through 2000
+story 3496
+use 349 -1155
+through 2500
+story 3500
+exit 505
+wait 60
+through 900
+cross 0
+wait 60
+through 1500
+story 3600
+exit 18
+mode world
+wait 100
+heal
+save saved-promise
