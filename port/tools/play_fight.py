@@ -204,6 +204,15 @@ class Fighter(by_touch.Battle):
             return 2000 - self.game.wanted.index(spell)
         return 1000 if spell == AURA else hp * 2 + strength
 
+    def give(self, order):
+        for tries in range(5):
+            try:
+                return super().give(order)
+            except self.stop as e:  # now and then the game doesn't take one, as when somebody was knocked out in between
+                if " gave " not in str(e) or tries == 4:
+                    raise
+                print("  %s" % e, flush=True)
+
     def try_to_give(self, order):
         self.row_drawn, who, self.giving = None, self.who(), order
         done = super().try_to_give(order)
