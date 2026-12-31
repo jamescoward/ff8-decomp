@@ -620,7 +620,9 @@ static const struct {
     {223, 384, 256, 10000}, /* the screen gets brighter by being added to itself, at the start and at the end */
     {256, 512, 256, 10000}, /* these two shake it, with a ghost of the last picture */
     {258, 576, 256, 10000},
-    {321, 576, 256, 10000}, /* a ghost of the last picture lies over a blast */
+    {76, 576, 256, 10000},  /* these three show a ghost of the last picture too */
+    {209, 576, 256, 10000},
+    {321, 576, 256, 10000},
 };
 
 static void copy_for_effect(void) {

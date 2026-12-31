@@ -1095,6 +1095,10 @@ mean the same as on the host, and vblanks count from the scenario's start. Every
   player sees: the frame as scaled for the top screen, and the log and the renderer's numbers.
 - `game.log` and `azahar.log`: the program's log and the emulator's.
 
+The console's graphics chip drops a triangle that reaches x 1024 of the video memory, and Azahar draws it. PSY-Z compiled with `PSYZ_3DS_LIKE_CONSOLE` leaves such
+triangles out here too, for finding what is missing on a console only. `--frame` reads the video memory back, which mends some of these faults: only the first
+picture after a change of screen (a menu closed, a fight begun) is a strict test then, so use one `--frame` for each run.
+
 It ends with status 0 when every frame was written, and with 1 when the program stopped on an error
 or was still running after `--seconds` (default 300). The field above takes some 15 seconds on four
 cores with no GPU, and four such runs at once some 20, as the emulator goes as fast as it can. The program sees
