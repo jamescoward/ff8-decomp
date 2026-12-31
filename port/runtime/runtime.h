@@ -306,14 +306,13 @@ enum {
     PORT_BUTTON_R,
     PORT_BUTTON_RULES,
     PORT_BUTTON_PLACE,
-    PORT_BUTTON_MENU,
     PORT_BUTTON_ESCAPE,
     PORT_BUTTON_REMOVE,
     PORT_BUTTON_INFO,
     PORT_BUTTON_REPORT,
     PORT_BUTTON_SETS,
     PORT_BUTTON_EXTRAS,
-    PORT_BUTTON_LOG,
+    PORT_BUTTON_CLOSE,
     PORT_BUTTON_COUNT
 };
 
@@ -328,26 +327,24 @@ typedef struct {
     int cards;   /* the menu is a game of Triple Triad */
     int rules;   /* and it would show the rules: the button for them */
     int place;   /* and a card lies on a square, until it is placed: the button for that */
-    int field;   /* the map of the room or of the world, and Menu, while no menu is open */
-    int no_menu; /* but Menu would do nothing: in a car, say */
+    int field;   /* the map of the room or of the world, on the whole screen, while no menu is open */
     int battle;  /* a battle's own windows, while no menu is open */
     int back;    /* and Back would close one of them */
     int escape;  /* and the party can be given orders, so it can try to escape: Escape, which is held */
     int pages;   /* and a list has more pages than are shown: the arrows, to turn them */
     int results; /* the menu is what a battle brought, where a tap goes on, without Back */
     int styled;  /* the game has drawn the buttons (port_bottom_strip) */
-    int says;    /* what the port says beside Menu for a while: PORT_SAYS_FAILED or PORT_SAYS_SAVING */
+    int says;    /* what the port says about an autosave for a while: PORT_SAYS_FAILED or PORT_SAYS_SAVING */
     int report;  /* the report on the SeeD exam in a layer, in the place of the map or of the menu, and Back */
     int above;   /* the upper screen has the third layer over the room that it keeps */
-    int log;     /* the log and the statistics in place of all that, until Log is touched again */
+    int log;     /* the log and the statistics in place of all that, and Close (port_touch_vsync) */
     int pressed; /* the button under the stylus, or -1 */
 } PortBottom;
 extern PortBottom port_bottom;
 
 /* The strip in which the game has drawn that button as it is now, or NULL before the first menu. */
 const unsigned short *port_bottom_strip(int button);
-/* The same for what it says about an autosave beside Menu, and where that is. */
-enum { PORT_SAYS_NOTHING, PORT_SAYS_FAILED, PORT_SAYS_SAVING };
+/* The same for what it says about an autosave, and where that is, or NULL while a map says it (port_map_says, port_mem.h). */
 const unsigned short *port_bottom_said(int *x, int *width);
 /* Whether it is there now. */
 int port_button_shows(int button);
@@ -383,6 +380,8 @@ void port_model_frame(void);
 int plat_layer_begin(int layer, const void *from, const void *to);
 void plat_layer_end(void);
 void plat_layer_again(int layer);
+/* port_layer_draw has drawn that list. It isn't needed any more, and may be changed. */
+void plat_layer_drew(void *list);
 /* Whether there is a lower screen, or a picture of one is wanted, so that a layer would be drawn. */
 int plat_layer_there(void);
 /* What the lower screen shows, 3 bytes for each pixel, for tests, or NULL. The host has no such screen and draws it for

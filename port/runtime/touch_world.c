@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
  * The world's map on the lower screen (port/include/port_world_map.h draws it): when it is there, and what SELECT does
- * meanwhile. It takes the place of the room's map (port_bottom.field, touch.c), with the same Menu below it.
+ * meanwhile. It takes the place of the room's map (port_bottom.field, touch.c).
  */
 #include "runtime.h"
 
 static int before_full = -1; /* which of the game's own maps SELECT left for the full one */
 
-int port_world_shown(int shows, int can_menu, int *again) {
+int port_world_shown(int shows, int *again) {
     if (!port_touch_on || !port_map_on || !shows) {
         port_bottom.field = 0;
         return 0;
@@ -18,7 +18,6 @@ int port_world_shown(int shows, int can_menu, int *again) {
         port_layer_again(PORT_LAYER_MOVING);
     }
     port_bottom.field = 1;
-    port_bottom.no_menu = !can_menu;
     return 1;
 }
 
@@ -26,7 +25,6 @@ void port_world_left(int menu_follows) {
     if (!menu_follows) {
         port_bottom.field = 0;
     }
-    port_bottom.no_menu = 0;
     before_full = -1;
 }
 

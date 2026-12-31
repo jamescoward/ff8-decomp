@@ -11,7 +11,7 @@
 #include "port_map_side.h"
 
 #define PORT_EXAM_MARKS_H 137
-#define PORT_EXAM_H_ALL (PORT_MAP_Y + PORT_MAP_H)
+#define PORT_EXAM_H_ALL 216 /* Back is below */
 #define PORT_EXAM_ROW 26        /* two lines for each mark */
 #define PORT_EXAM_POINTS 252    /* where the two columns of numbers end */
 #define PORT_EXAM_WORTH 310

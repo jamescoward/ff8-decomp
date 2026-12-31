@@ -276,11 +276,12 @@ void port_wide_fighter(int fighter, const int *at);
 /* The room's map on the lower screen (port_field_map.h, touch.c). The field's loop calls the first once for each
  * picture, with whether the player can walk, and whether there is no room to show, as in a movie. It returns 1 when
  * the map is to be drawn, and sets again when that means all of it. The loop calls the second when it is over, with
- * whether another room follows, and the third to know if Menu was touched, which opens the menu as Circle does. The
- * place's name is in the game's letters. */
+ * whether another room follows. port_map_says is what a map has to say about an autosave now. The place's name is in the
+ * game's letters. */
 int port_field_shown(int room, int walks, int no_room, int stays, int *again);
 void port_field_left(int room_follows);
-int port_touch_menu_button(void);
+enum { PORT_SAYS_NOTHING, PORT_SAYS_FAILED, PORT_SAYS_SAVING };
+int port_map_says(void);
 extern int port_map_show_exits;
 /* The extra that puts the best spells for a stat first in the junction menu (port_junction.h). */
 extern int port_junction_sorted;
@@ -362,11 +363,10 @@ enum { PORT_MAP_LIST_SIZE = 0x1000 };
 void *port_map_list_memory(void);
 
 /* The world's map there (port_world_map.h, touch_world.c). WorldMain calls the first once for each picture, with whether
- * the map is there now, and whether Menu would open the menu. It returns 1 when the map is to be drawn, and sets again when
- * that means all of it. The second is for when the loop is over. The third says that the lower screen has the map, so that
+ * the map is there now. It returns 1 when the map is to be drawn, and sets again when that means all of it. The second is for when the loop is over. The third says that the lower screen has the map, so that
  * the upper one needs no globe. The last two are for SELECT, which goes from one of the game's own maps to the next: from
  * which one it goes on, and which one there is afterwards. */
-int port_world_shown(int shows, int can_menu, int *again);
+int port_world_shown(int shows, int *again);
 void port_world_left(int menu_follows);
 int port_world_below(void);
 int port_world_select(int map);

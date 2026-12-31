@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
  * The lower screen while the game runs (port/runtime/touch.c, docs/touch-ui-research.md): the port's own buttons at
- * the foot, and above them the game's menu when it is open, the room's map while the player walks, a battle's windows, or
- * else nothing.
+ * the foot, and above them the game's menu when it is open, or a battle's windows. While the player walks, the room's map has all of
+ * it.
  * PSY-Z draws those (Psyz_3dsSetLowerScreen, Psyz_3dsShowLayer). The log and the statistics are written to memory all
- * the time, and copied to the screen while the Log button has them open.
+ * the time, and copied to the screen while they are open (log_buttons in touch.c).
  */
 #include <3ds.h>
 #include <stdio.h>
@@ -97,7 +97,6 @@ static void draw_strip(void) {
     memset(strip, 0, sizeof strip);
     if (port_report_shows()) {
         draw_button(PORT_BUTTON_BACK, "Back", 2);
-        draw_button(PORT_BUTTON_LOG, "Log", 1);
         return;
     }
     if (port_battle_shows()) {
@@ -143,11 +142,10 @@ static void draw_strip(void) {
     if (port_title_shows() && port_bottom.asks) {
         draw_button(PORT_BUTTON_BACK, "Back", 2);
     }
-    if (port_button_shows(PORT_BUTTON_MENU)) {
-        draw_button(PORT_BUTTON_MENU, "Menu", 2);
-    }
     draw_said();
-    draw_button(PORT_BUTTON_LOG, port_bottom.log ? "Close" : "Log", 1);
+    if (port_bottom.log) {
+        draw_button(PORT_BUTTON_CLOSE, "Close", 1);
+    }
 }
 
 /* The log's picture, with the strip in its place, to the buffer that isn't on the screen. */
@@ -235,6 +233,10 @@ int plat_layer_begin(int layer, const void *from, const void *to) {
 
 void plat_layer_end(void) {
     Psyz_3dsEndLayer();
+}
+
+void plat_layer_drew(void *list) {
+    (void)list; /* it has all of the layer's lines */
 }
 
 void plat_layer_again(int layer) {
