@@ -1264,15 +1264,6 @@ class Game:
                                     ("cross", 1, 60)):
             tap(self, BUTTONS[button], times)
             self.hold(0, wait)
-        for _ in range(5):
-            if self.mode() != MODES["menu"]:
-                break
-            tap(self, BUTTONS["triangle"], 1)
-            self.hold(0, 60)
-        else:  # it asks whether to keep less HP
-            for button, wait in (("up", 40), ("cross", 80)):
-                tap(self, BUTTONS[button], 1)
-                self.hold(0, wait)
         self.back()
         self.hold(0, 60)
 
@@ -1627,9 +1618,13 @@ class Game:
         press("left")
 
     def back(self):
-        for _ in range(10):
+        for tries in range(12):
             if self.mode() not in (MODES["menu"], MODES["script-menu"]):
                 return
+            if tries == 5 and self.mode() == MODES["menu"]:  # it asks whether to keep junctions that lower somebody's HP
+                for button, wait in (("up", 40), ("cross", 80)):
+                    tap(self, BUTTONS[button], 1)
+                    self.hold(0, wait)
             tap(self, BUTTONS["triangle"], 1)
             self.hold(0, 60)
         raise Stop("the menu doesn't close")
