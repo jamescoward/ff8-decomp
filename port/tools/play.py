@@ -1428,9 +1428,8 @@ class Game:
         before = self.read(at, "B")[0]
         if not wanted or wanted[0] == before:
             return
-        have = [i for i in range(16) if self.read(self.at["g_gameState"] + GFS + i * GF_SIZE + GF_EXISTS, "B")[0] & 1]
         self.open_menu()
-        for button, times, wait in (("down", 4, 20), ("cross", 1, 100), ("right", have.index(gf), 40), ("cross", 1, 80), ("cross", 1, 60)):
+        for button, times, wait in (("down", 4, 20), ("cross", 1, 100), ("right", gf % 8, 40), ("down", gf // 8, 40), ("cross", 1, 80), ("cross", 1, 60)):
             tap(self, BUTTONS[button], times)
             self.hold(0, wait)
         now, to = (rows.index(before) if before in rows else 0), rows.index(wanted[0])  # the hand starts on what it is learning

@@ -51,6 +51,7 @@ heal
 save diablos-1
 saved
 # He learns his HP junction from battles.
+travel 16400 25200 foot
 battles plan
 train 6 0 9000
 outfit
