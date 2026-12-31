@@ -21,7 +21,7 @@
 #define PORT_MAP_X 0
 #define PORT_MAP_Y 24
 #define PORT_MAP_W 210
-#define PORT_MAP_H 192
+#define PORT_MAP_H 216
 #define PORT_SIDE_X PORT_MAP_W
 #define PORT_SCREEN_W 320
 #define PORT_SIDE_W (PORT_SCREEN_W - PORT_MAP_W)
@@ -181,6 +181,22 @@ static void port_map_beside(const PortMapBeside *shown) {
     port_map_number(x + 62, bottom + 10, shown->minutes % 60, 2, 2, DIALOG_COLOR_WHITE);
     port_map_number(x, bottom + 32, shown->gil, 8, 1, DIALOG_COLOR_WHITE);
     port_map_icon(x + 66, bottom + 32, ICON_GIL);
+    port_map_flush();
+}
+
+/* What is said about an autosave, below the gil. It is in the layer that moves, so that the map isn't drawn again for it. */
+static void port_map_note(s32 says) {
+    static const char *const lines[][2] = {[PORT_SAYS_FAILED] = {"Autosave", "failed"}, [PORT_SAYS_SAVING] = {"Saving...", ""}};
+    u8 text[16];
+    s32 i;
+    if (says == PORT_SAYS_NOTHING) {
+        return;
+    }
+    port_map_area(PORT_SIDE_X, PORT_MAP_Y, PORT_SIDE_W, PORT_MAP_H);
+    for (i = 0; i < 2; i++) {
+        port_map_text(PORT_SIDE_X + 8, PORT_MAP_Y + PORT_PARTY_H + 53 + i * 13, port_letters(text, lines[says][i]),
+                      says == PORT_SAYS_FAILED ? DIALOG_COLOR_YELLOW : DIALOG_COLOR_WHITE);
+    }
     port_map_flush();
 }
 

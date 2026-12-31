@@ -327,6 +327,7 @@ void *port_list_memory(void **kept, unsigned int size) {
 /* port_mem.h */
 void port_layer_draw(void *list) {
     DrawOTag(list);
+    plat_layer_drew(list);
 }
 
 void SetDrawStp(DR_STP *p, int pbw) {

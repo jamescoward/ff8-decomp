@@ -495,8 +495,10 @@ dimmed. The logos, Game Over and the screen that asks for a disc are on the uppe
   Over a list that the hand is in, it turns the pages as before.
 - Triple Triad is on the lower screen too, and the chosen card is large on the upper one ("Triple Triad", below).
 - Back, at the foot of the screen, goes back in all of them, as B does. The buttons work as before.
-- Log, small and dark at the right since it's for tests, shows the log and the statistics, and hides them again. The log goes to the SD card all the time.
-- While the player walks in a room, its map is there, with Menu in the place of Back ("The room's map", below).
+- L, R and SELECT, held together for half a second, show the log and the statistics, and hide them again. So does Close, beside them. There is no button for it, since it's for tests. The log goes
+  to the SD card all the time, and shows by itself when the game stops with an error. Nothing else uses these three together: the PS1's reset needs L2, R2 and START too, and
+  Luma3DS opens its own menu with L, down and SELECT.
+- While the player walks in a room, its map has the whole screen, without buttons ("The room's map", below). X opens the menu.
 - In a battle the game's own windows are there, and all orders can be given with the stylus ("Battles", below).
 - After the SeeD exam, a report on it is there, and later in the main menu ("The report on the SeeD exam", below).
 - Beside the junction menu, the upper screen shows all the character's numbers ("The junction menu", below).
@@ -664,7 +666,7 @@ python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menu_cards.
 
 **The room's map.** While the player walks in a room, the lower screen shows its floor from above, and the player's
 arrow on it. The place's name is above the map, and beside it are the party's names and HP, the time played and the gil.
-Menu opens the menu, as X does.
+There is no button on it: X opens the menu.
 
 - Up on the map is away from the camera, or up in the picture. The room's camera gives the turn, not the one of a movie.
 - The map shows the part of the floor that the player can walk on, as large as fits. A gallery or a storey that isn't
@@ -714,7 +716,7 @@ python3 port/tools/play.py --disc DISC.cue --card DIR port/scenarios/load.route 
 ```
 
 **The world's map.** On the world map the lower screen has the game's own full map, the one that SELECT opens in the original, with
-the name of the region above it, and the party, the time, the gil and Menu where they are in a room.
+the name of the region above it, and the party, the time and the gil where they are in a room.
 
 - It marks what the original's full map marks: the places the player knows (yellow), the vehicles (red, blinking), where the
   player is and looks, and where the camera looks. The arrows are as large as in the original, on a map 25/32 as large.
@@ -722,9 +724,8 @@ the name of the region above it, and the party, the time, the gil and Menu where
   its pointer and the places' names, and closes it again. In the original it goes from no map to the globe, the small map
   and the full one. In flight the full map is also where the Ragnarok's autopilot gets its goal.
 - It is there on foot, on a chocobo, in cars, trains and ships, and in flight, and while a train or a ship goes by itself. It goes while the
-  Ragnarok or the Garden takes off or lands, since the camera leaves the player then, and for battles. Menu shows only on foot, as
-  Circle opens the menu only there.
-- With the lower screen off (Y in the start menu), or while Log is open, all maps are as in the original.
+  Ragnarok or the Garden takes off or lands, since the camera leaves the player then, and for battles.
+- With the lower screen off (Y in the start menu), or while the log is open, all maps are as in the original.
 
 `port/include/port_world_map.h` draws it, and `port/runtime/touch_world.c` decides when it is there. The map's picture and the arrows are in the
 video memory all the time on the world map, for the small maps. Whether the player knows a place is up to the world's script, so
@@ -1040,7 +1041,7 @@ the oldest one, and renames the new one to its name. When the console goes off i
 too when it is. Each has a checksum, and a damaged one is passed over. When one can't be written, the game goes on, and the
 lower screen says "Autosave failed" for ten seconds, once in a session. The log says why.
 
-While one is written, "Saving..." is beside Menu for a second, below the map. It isn't there over a menu, a battle or the log.
+While one is written, "Saving..." is below the gil for a second, beside the map. It isn't there over a menu, a battle or the log.
 
 **The title's hand** starts on Continue or on Autosave, whichever has the newer save. A save on a memory card has no date, only the play time, which doesn't
 tell which of two games was played last, and the console's clock can be wrong. So whenever the game saves on a card, the port writes the number of the newest
@@ -1335,9 +1336,9 @@ a game of cards with the Circle Pad: it should do what the d-pad does there. The
 **New: autosaves.** Play the game itself, and walk through a few rooms. Does the picture stop for a moment when a new room has just
 come up? Then press HOME and close the program, start it again, and choose Autosave on the title: the rooms you were in last are there. Lose a
 battle: the title comes with its hand on Autosave. Switch the console off once while you walk into a room, too: at least the
-autosave before that has to load. If the card is full, "Autosave failed" shows beside Menu for ten seconds.
+autosave before that has to load. If the card is full, "Autosave failed" shows below the gil for ten seconds.
 
-**New: "Saving...".** Whenever a room is saved, that stands beside Menu for a second. Is it long enough to notice, and small enough not to disturb?
+**New: "Saving...".** Whenever a room is saved, that stands below the gil for a second. Is it long enough to notice, and small enough not to disturb?
 
 **New: the title's hand.** Walk through a door, close the program, and start it again: the hand is on Autosave. Now save at a save point, close it and start it again without
 going through another door: the hand is on Continue.
@@ -1371,7 +1372,9 @@ Sets again and choose that set. Is it clear what would change, for them and for 
 the other end of the hallway: the scenes there lead to the result, about a minute later. The lower screen then shows what was marked and what it did to the rank. Is it
 clear, and large enough to read? The map should stay on the lower screen until it comes, and the report should go by itself when that scene ends. Later it is in the main menu, behind Report or Y. Does the red stand out enough?
 
-Touch Log to see the log, and Close to leave it. At its foot are the pictures shown in the last second, and how long the
+**New: the lower screen without Log and Menu.** The map of a room and of the world now has the whole screen, and X opens the menu. Is there anything you miss?
+
+Hold L, R and SELECT for half a second to see the log, and again, or touch Close, to leave it. At its foot are the pictures shown in the last second, and how long the
 console was busy for each. Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is
 expected; press START and go on with the next test.
 Some spells, summons and limit breaks show no picture of their own yet. They still do their damage.
