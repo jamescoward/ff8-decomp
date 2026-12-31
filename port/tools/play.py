@@ -107,7 +107,9 @@ The lines:
                         (the one that is best for HP and Str, and the others leave one enemy alive for it), then Guardian Forces and
                         attacks. Members need the commands for it, which "equip" sets
     boss named          the same, and keep the name of the Guardian Force that joins the party afterwards
-    boss without GF     the same without that Guardian Force, by number: Raijin takes Quezacotl's lightning for healing
+    boss without GF [first ENEMY]
+                        the same without that Guardian Force, by number: Raijin takes Quezacotl's lightning for healing. Attacks go
+                        to that enemy first, counted from 0
     boss N last         the same, but draw only once a single enemy is left, and don't kill it before
     boss spare ENEMY    the same with attacks and items only, and never on that enemy, counted from 0: Rinoa in the fight with Adel
     flee N [BUTTON]     the same, but escape whenever the battle allows it
@@ -1918,10 +1920,10 @@ def check_member(game, words):
         raise Stop("the junction menu isn't about character %s, but %s" % (words[0], told[1:2]))
 
 
-def fight_by_plan(game, draws=0, spare=None, most=None, last=False, without=None):
+def fight_by_plan(game, draws=0, spare=None, most=None, last=False, without=None, first=None):
     import play_fight
     if game.mode() == MODES["battle"]:
-        fighter = play_fight.Fighter(game, Stop, draws, spare, last, without)
+        fighter = play_fight.Fighter(game, Stop, draws, spare, last, without, first)
         if most and max(fighter.enemies_at_first(), default=0) > most:
             fight(game, 900, flee=True)
             return
@@ -2609,7 +2611,7 @@ def do(game, line):
         if "spare" in words:
             fight_by_plan(game, 0, n[0])
         elif "without" in words:
-            fight_by_plan(game, without=GF_ID + n[0])
+            fight_by_plan(game, without=GF_ID + n[0], first=n[1] if "first" in words else None)
         else:
             fight_by_plan(game, n[0] if n else 0, last="last" in words)
         for _ in range(40 if "named" in words else 0):  # Start goes to Confirm, as soon as the name is there

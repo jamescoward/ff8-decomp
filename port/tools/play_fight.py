@@ -29,9 +29,10 @@ UNUSABLE = 2  # in the last byte of an argument
 
 
 class Fighter(by_touch.Battle):
-    def __init__(self, game, stop, draws=0, spare=None, last=False, without=None):
+    def __init__(self, game, stop, draws=0, spare=None, last=False, without=None, first=None):
         super().__init__(game, stop, photos=False)
         self.spare = spare
+        self.first, self.giving = first, None  # the enemy whom attacks go to while that one lives, and the order at hand
         self.without = without  # a Guardian Force that would heal an enemy
         self.last = last  # draw only from the last enemy, and keep that one alive until then
         self.draws, self.drawn, self.wish = draws, 0, None
@@ -100,6 +101,8 @@ class Fighter(by_touch.Battle):
     def target(self, member=None):
         """Take the target the hand starts on, or that member of the party."""
         self.await_(by_touch.TARGETS)
+        if member is None and self.giving == "attack" and self.first is not None and self.enemies()[self.first] > 0:
+            member = 3 + self.first
         if member is not None:
             for button in (DOWN, DOWN, UP, UP, RIGHT, UP, DOWN, DOWN, LEFT, UP, DOWN, DOWN):
                 if self.game.read(CHOSEN, "H")[0] == 1 << member:
@@ -196,7 +199,7 @@ class Fighter(by_touch.Battle):
         return 1000 if spell == AURA else hp * 2 + strength
 
     def try_to_give(self, order):
-        self.row_drawn, who = None, self.who()
+        self.row_drawn, who, self.giving = None, self.who(), order
         done = super().try_to_give(order)
         if done and self.row_drawn is not None and self.order(who)[1] == 6:
             self.spells[self.row_drawn] = self.order(who)[2]
