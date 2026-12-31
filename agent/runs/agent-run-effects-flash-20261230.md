@@ -393,6 +393,16 @@ Effects 079, 084, 085, 088 and 090 only. Another session took 095 to 100 over.
 - Cost: Flash $7.18, review $13.38. Nothing hit the plan's limit.
 - Port: this session didn't build the port.
 
+### Fourth part (04:15 to 05:20 UTC on 31 December)
+
+Effects 085 and 088, once pull request #678 had split their files. Effect 090's file was split the same way before, in #686.
+
+- Functions: 28 tried, 28 matched by the worker, all under 0x240 bytes. The orchestrator wrote four more by hand (`func_801B3F60`, `func_801B4D20`, `func_801B539C` and `func_801B542C` of 088) and finished `func_801B30F0` of 085, whose C the worker had matched before.
+- The orchestrator read all 28 against `agent/review.md` instead of a reviewer. It gave the handlers of the two scripts one parameter type, which removed a dozen casts, moved two structs to the header instead of keeping copies, and rewrote `func_801B41E0` and the loops of `func_801B3C2C`.
+- `func_801B30F0` needs a `pad` line in `config/ff8.yaml` between its file's tables and the next file's switch table, as other files have.
+- Left without C in effects 079, 084, 085, 088 and 090: nothing. The function that sets a texture frame is guarded C in each but 085, which doesn't have it.
+- Cost: Flash $1.36, review $0.
+
 ### First part (10:22 to 10:36 UTC, pull request #646)
 
 DeepSeek Flash through the Command Code plan was the only worker (`--tries 2`, no larger model, no hint rounds), on functions of up to 0x240 bytes in effects 079, 084, 085, 088, 090 and 095 to 100 only,
