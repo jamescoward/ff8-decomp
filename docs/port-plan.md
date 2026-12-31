@@ -569,6 +569,9 @@ known to show, and what is left:
   a piece of the arena that comes too near, and the PS1's picture ended just above.
 - The outermost edges are ragged for a moment in 65 (the ring of light that opens), 89 (dark strips), 124 (a ball of fire) and 325 (as Diablos leaves),
   and the static of Eden's arrival (206) ends where it always did. The wall of flames of 307 has an end of its own, which only the wider picture shows.
+- In Quezacotl's strike (116) the thick band of lightning ends with a straight cut about 30 pixels before the right edge, for a fifth of a second. It is the
+  model's own end, just past the PS1's edge, so it needs a mend in `wide.c`. It waits until after the release.
+- On the host only, the lower screen's picture spoils the sides of single wide pictures, because it is drawn in the same video memory.
 
 Rooms are painted pictures, so only those wider than the screen could show more. The world map follows once battles are done ("Feature freeze", below).
 
