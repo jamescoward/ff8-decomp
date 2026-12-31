@@ -44,6 +44,7 @@ through 1500
 wait 200
 through 900
 field 569
+outfit
 heal
 # The guardian of the stairs. Each one releases a seal: items first.
 exit 570
