@@ -245,5 +245,669 @@
   ],
   "status": "matched",
   "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_5CF0/func_80196BF8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Checks whether the first byte of D_800EF738 is 0x8E and forwards its two arguments to func_801965BC when it is, otherwise to func_80195F7C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019B2B0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the global effect animation state by calling func_8019A100, decrements the entity's s16 field at offset 0x74, and increments the entity's handler index at offset 0x29 once that field is zero or negative."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019B4A8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the effect timer with func_80199534 and, once func_80190334(6) reports the sequence has reached step 6, picks one of two parameter tables depending on whether the state field at offset 0x4E is below 0x1000, passes the table and a state vector to func_80199A80, and increments the entity's program counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019B780": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the entity's position x and y, assigns its animation pointer and two scalar fields, sets EFFECT_FLAG_DONE and advances pc, then stores D_8019E294->unkE0 into the position z coordinate."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019B7D8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Checks whether the entity's frame counter at offset 0x24 has reached 20; if so, it sets the s16 at offset 0x74 to 4, clears the EFFECT_FLAG_DONE bit in the entity's flags, and increments the handler pc. It is one entry in the handler table used by func_8019B8C8."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019B810": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances an effect's counter, and when the value at offset 0x50 is at least 5 resets it to 3 and decrements the value at offset 0x74; if that decrement becomes non-positive, it advances the entity's pc by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019B984": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes an effect entity's position from constants and D_8019E294->unkE0, sets its animation pointer to D_8019DFD8 and two fields at 0x52 and 0x56, sets EFFECT_FLAG_DONE, and advances its program counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019B9D8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "An effect script handler that, when the entity's unk024 is non-negative, sets its unk06E to 0x18, clears EFFECT_FLAG_DONE in its flags, and advances its script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019BB3C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Handler step that points the entity's animation field at D_8019E000, sets the s16 fields at offsets 0x52 and 0x56 to 6 and 0, and advances the script counter at offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019BDD4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the entity's s16 at 0x24 is at least 41, it copies the 8-byte vector at D_8019DADC->unk0 into the entity's position, sets two s16 fields at 0x78 and 0x74 to 0x40 and 0, adds 0x120 to the position's z component, and advances the entity's opcode counter at 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019BEC0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the opcode pointer once the effect entity's frame counter reaches 0x52, resetting unk074 to zero and setting unk078 to 0x80."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019C3A0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the task's unk024 reaches 0x1C, the function sets the field at 0x13A to 0x1000, clears EFFECT_FLAG_DONE, and advances the script pc. It then copies the 0x13A field into 0x13C and calls func_8019A4B0 with a zero argument."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019C5CC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_8019A65C on the entity, then if func_80190314(3) returns nonzero, clears bit 0x20 of the entity's unk030 first component and advances its pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019C61C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_8019A65C on the effect entity, and once the entity's unk138 value reaches at least 3, copies the 8-byte vector at offset 0x124 to offset 0x140 and advances the script pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019C830": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_8019A65C on the entity, then, once its unk138 field reaches at least 4, zeroes fields unk124, unk126 and unk128, calls func_8019A628 with argument 2, and advances the entity's pc by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019C890": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_8019A6F8 for the entity, and when it returns 1 sets the s16 field at offset 0x134 to 60 and increments the entity's pc byte. When the entity's s16 field at offset 0x136 is 30, it also calls func_800C4A00(0x80, 1, 0x7F)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019C8F4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "This effect task handler checks func_8019024C with argument 8; when that returns nonzero, it stores 10 into the task's s16 field at offset 0x134 and advances the task's pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019CB98": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the entity's 16-bit field at 0x76 to zero, then for four consecutive BattleTint entries at D_800EF738 sets the level to that value and clears the red, green and blue components, and finally increments the entity's program counter at 0x29. It is one handler in the three-function table used by func_8019CC54."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019CD20": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the entity's 0x76 halfword by 0x100; when it reaches zero or below it zeroes the field, sets the stop flag, and advances the opcode counter. It then writes that value to the level field of each of four BattleTint entries."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019CE24": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Starts the vibration pattern for the effect (storing the returned id in D_8019DADC->unk52), spawns a child task using func_8019B6C4 with stride 0x7C, and advances the entity's program counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019D060": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-30",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the s16 at entity offset 0x44 and, when it becomes zero or negative, writes 1 to the s16 at D_8019DADC offset 0x48 and increments the byte at entity offset 0x29."
+  ],
+  "status": "matched",
+  "updated": "2026-12-30"
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_11F8/func_801911F8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_80198108": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "orchestrator",
+  "notes": [
+   "The orchestrator wrote it by hand from matched C of the same shape in another effect."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_80198188": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_80198368": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019849C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_80198530": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019AF38": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019B0AC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019B350": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019B8C8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019BA0C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019BC5C": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019BE40": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019BEF0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019C038": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019C128": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019C2D8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019C3F8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019C480": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019C688": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019C714": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019C96C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019CA0C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019CBE4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched by the worker without an automatic review; the orchestrator read it against the review rules."
+  ],
+  "status": "matched",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019AB24": {
+  "attempts": 1,
+  "best_diff": null,
+  "model": "orchestrator",
+  "notes": [
+   "Guarded C, the same as in the effects that already have a copy of this function; equiv.py agrees."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-31",
+  "hint_rounds": []
+ },
+ "asm/ovl/effect_090/nonmatchings/effect_090_6E64/func_8019D1E8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "orchestrator",
+  "notes": [
+   "The C compiles to the same instructions as the original, but can't go in as a match: the file's .rodata starts at 4 mod 8, and gcc's .align 3 puts four bytes in front of the switch table. It should match once config/ff8.yaml starts a new C file at this function. As guarded C, equiv.py agrees in all 200 trials but calls the evidence weak, because random states rarely reach the switch's cases."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-31",
+  "hint_rounds": []
  }
 }

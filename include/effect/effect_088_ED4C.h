@@ -23,6 +23,8 @@ typedef struct {
     /** 0x16A */ u8 unk16A;
 } D_801E8B80_Struct;
 
+extern D_801E8B80_Struct D_801E8A14;
+
 extern D_801E8B80_Struct *D_801E8B80;
 
 extern func_800B2A84_List D_801E9D04;
@@ -42,6 +44,8 @@ typedef struct {
     /** 0x0C */ u8 *unkC;
 } D_801E8B84_Struct;
 
+extern D_801E8B84_Struct D_801E0570[];
+
 extern D_801E8B84_Struct *D_801E8B84;
 
 extern u8 D_801E8C64[];
@@ -60,7 +64,14 @@ typedef struct {
     /** 0x00 */ MATRIX unk0;
     /** 0x20 */ u8 pad20[0x28];
     /** 0x48 */ SVECTOR *unk48;
-    /** 0x4C */ u8 pad4C[0x14];
+    /** 0x4C */ s16 unk4C;
+    /** 0x4E */ u16 unk4E;
+    /** 0x50 */ s16 unk50;
+    /** 0x52 */ s16 unk52;
+    /** 0x54 */ s16 unk54;
+    /** 0x56 */ s16 unk56;
+    /** 0x58 */ s16 unk58;
+    /** 0x5A */ u8 pad5A[0x60 - 0x5A];
 } func_801AEE50_arg2;
 
 extern SVECTOR D_801E9D14[];
@@ -84,6 +95,8 @@ extern u8 D_801EEFB4[];
 extern u8 D_801E8B94[];
 
 extern u8 D_801E8D54[];
+
+s32 func_801B36E4(EffectEntity *entity);
 
 void func_801B5688(EffectEntity *entity);
 

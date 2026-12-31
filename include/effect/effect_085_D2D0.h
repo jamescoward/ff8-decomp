@@ -6,6 +6,54 @@
 #include "battle/bc_object9.h"
 #include "psxsdk/libgte.h"
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1C];
+    /** 0x1C */ SVECTOR unk1C;
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 unk26;
+    /** 0x28 */ u8 unk28;
+    /** 0x29 */ u8 unk29;
+    /** 0x2A */ u8 pad2A[0x30 - 0x2A];
+    /** 0x30 */ s32 unk30;
+    /** 0x34 */ s32 unk34;
+    /** 0x38 */ s32 unk38;
+    /** 0x3C */ u8 pad3C[0x4C - 0x3C];
+    /** 0x4C */ BattleSpriteAnim *unk4C;
+    /** 0x50 */ s16 unk50;
+    /** 0x52 */ u8 pad52[0x54 - 0x52];
+    /** 0x54 */ SVECTOR unk54[4];
+    /** 0x74 */ SVECTOR unk74[4];
+    /** 0x94 */ SVECTOR unk94[4];
+    /** 0xB4 */ SVECTOR unkB4[4];
+    /** 0xD4 */ s16 unkD4[4];
+    /** 0xDC */ s16 unkDC;
+    /** 0xDE */ s16 unkDE;
+    /** 0xE0 */ s16 unkE0;
+    /** 0xE2 */ u8 padE2[0xE4 - 0xE2];
+} func_801B20F8_task;
+
+extern BattleSpriteAnim D_801B4074;
+
+extern BattleSpriteAnim D_801B40D4;
+
+extern BattleSpriteAnim D_801B4134;
+
+void func_801B1F58(func_801B20F8_task *arg0);
+
+void func_801B171C(func_801B20F8_task *arg0);
+
+void func_801B1864(EffectEntity *entity);
+
+void func_801B1DFC(func_801B20F8_task *arg0);
+
+void func_801B1E30(func_801B20F8_task *arg0);
+
+void func_801B1F88(EffectEntity *entity);
+
+void func_801B1FFC(EffectEntity *entity);
+
+void func_801B2068(func_801B20F8_task *arg0);
+
 void func_801B31CC(EffectEntity *entity);
 void func_801B2D64(EffectEntity *entity);
 
@@ -45,15 +93,6 @@ extern D_801E2CC0_Struct *D_801E2CC0;
 extern u8 D_801B96E4[];
 
 extern s32 D_801E2B34;
-
-// func_801AD4F4 reads its request as this record instead of an EffectDrawRequest: it
-// starts with a whole matrix, not a pointer to one.
-typedef struct {
-    /** 0x00 */ MATRIX unk0;
-    /** 0x20 */ u8 pad20[0x28];
-    /** 0x48 */ SVECTOR *unk48;
-    /** 0x4C */ u8 pad4C[0x14];
-} func_801AD4F4_arg2;
 
 extern SVECTOR D_801E3BB0[];
 
