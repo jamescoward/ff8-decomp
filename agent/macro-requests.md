@@ -18,6 +18,10 @@ The functions named in the tables were looked up and are all still guarded. Rows
 
 ## Packet link
 
+**Decided on 31 December 2026:** the owner leaves this until after the release, so neither macro is allowed now. The lead session's proposal for then is narrower than the
+recommendation below: only a version that tells the compiler that it changes the pointer (`"+r"`). It covers the 69 small functions (func_801A3F88 and func_80195908 with their
+copies), and not the 116 that need the hidden side effect. The trial branch stays, unmerged.
+
 **The question for the owner:** may effect functions use one more inline asm macro, `link_func_801A3F88(ot, p)` (a placeholder name), and may func_801A5744 and
 its copies use a second one, `tail_func_801A5744(p)`? Tried on the branch `claude/trial-packet-link`, which isn't for merging.
 
