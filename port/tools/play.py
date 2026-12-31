@@ -13,6 +13,7 @@ and this program reads where the game is from its memory (port/runtime/remote.c)
 The lines:
 
     wait N              let N vblanks pass
+    clock N             wait until the countdown on the screen has N seconds left, or fewer
     hold BUTTONS N      hold them for N vblanks: up down left right cross circle square triangle start select
                         l1 l2 r1 r2, several joined by +
     tap BUTTONS [N]     press and let go, N times
@@ -89,7 +90,8 @@ The lines:
     go X Y [N]          on the world map, walk there, for up to N vblanks (default 20000), and win the battles on the
                         way
     drive X Y [N]       the same in a car
-    board X Y           walk up to the Garden, the Ragnarok or a car that stands there, and get in
+    board garden        walk up to the Garden, wherever it stands, and get in. "board ragnarok" does the same
+    board X Y           walk up to a car that stands there, and get in
     fly X Y             the same in the Ragnarok, to within 150 of the place. Cross lands it there or enters the town below, and
                         at the Lunatic Pandora the game goes on by itself
     travel X Y [WITH]   on the world map, go there on foot, or WITH car or garden, by a way that the map's triangles allow. It
@@ -106,7 +108,7 @@ The lines:
     battles BUTTON [flee]
                         from here on, win the battles met on the way with that button, as fight does, or escape. "plan"
                         for a button does it as boss does
-    heal                use G-Returners, Phoenix Downs, Potions and Hi-Potions from the menu until the GFs are awake and the
+    heal                use G-Returners, Phoenix Downs, Potions, Hi-Potions and Mega-Potions from the menu until the GFs are awake and the
                         party's HP is full, or none is left
     equip ROW GF...     in the main menu, with the hand on Junction, give the member in that row, counted from 0, those of these
                         Guardian Forces, by number and in order, that nobody has, the magic for attack, and the commands
@@ -200,13 +202,16 @@ CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameSta
 MAGIC, COMMANDS, JUNCTIONED_GFS = 0x10, 0x50, 0x58  # in a character
 STAT_BONUSES, STRONG, STRONG_HP = 0x0A, (100, 120, 100, 120, 20), 4000  # there, Str, Vit, Mag, Spr and Spd, for "strong"
 EQUIP = (21, 22, 23)  # GF, Draw and Item, as commands of a character
-POTION, HI_POTION, PHOENIX_DOWN, G_RETURNER = 1, 3, 7, 39
+POTION, HI_POTION, MEGA_POTION, PHOENIX_DOWN, G_RETURNER = 1, 3, 6, 7, 39
 ITEM_PAGE = 11  # rows of the menu's list of items
 GFS, GF_SIZE, GF_EXISTS, GF_HP = 0x50, 0x44, 0x11, 0x12  # in g_gameState
+FIELD_SHIFTS = {b"cdrom:\\SLUS_009.08": 4200, b"cdrom:\\SLUS_009.09": 6896, b"cdrom:\\SLUS_009.10": -2688}  # discs 2 to 4, see shift_field
+COUNTDOWN = 0xCD4  # in g_gameState, in seconds
 SCRIPT_VARIABLES = 0xD60  # in g_gameState, the field scripts' variables
 LOCK_DIGIT, LOCK_PRESSED, LOCK_CODES, LOCK_DOWN = 1033, 1036, 1038, 1041  # those of the locks in fields 902 and 903
 BATTLE_FLAGS, BATTLE_RESULT, GAME_OVER = 2, 7, 1  # in g_battleConfig (include/battle.h)
-WORLD_VEHICLE = 0x800C4D38  # what the party goes in: 0x30 to 0x32 the Garden, a chocobo and the Ragnarok, 0x20 to 0x28 a car
+WORLD_VEHICLE, GARDEN = 0x800C4D38, 0x30  # what the party goes in: 0x30 to 0x32 the Garden, a chocobo and the Ragnarok, 0x20 to 0x28 a car
+WORLD_SLOTS, WORLD_SLOT_SIZE, WORLD_SLOT_COUNT, MODELS = 0x800DBFB8, 40, 8, {"garden": 0x40, "ragnarok": 1}  # D_800DBFB8, SlotEntry, its marker
 WORLD_PLACE = 0x800C9748  # D_800C9748, x, height and y (include/world/we_object1.h)
 GATEWAYS, GATEWAY_SIZE, GATEWAY_COUNT, UNUSED = 0x64, 0x20, 12, (0x7FFF, 0xFFFF)
 
@@ -238,6 +243,22 @@ def holds(triangle, x, y):
     ends = zip(triangle, triangle[1:] + triangle[:1])
     sides = [(b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) for a, b in ends]
     return min(sides) >= 0 or max(sides) <= 0
+
+
+def shift_field(at, cue):
+    """The PS1's own field program on discs 2 to 4 has tables of rooms and movies of another size, so all that is behind them is
+    somewhere else than on disc 1. The port runs disc 1's program with every disc."""
+    with open(cue) as f:
+        image = os.path.join(os.path.dirname(cue), re.search(r'FILE "(.+?)"', f.read())[1])
+    with open(image, "rb") as f:
+        head = f.read(200000)
+    shift = next((by for name, by in FIELD_SHIFTS.items() if name in head), 0)
+    with open(os.path.join(ROOT, "config", "symbols.field.txt")) as f:
+        names = re.findall(r"^(\w+) = 0x", f.read(), re.M)
+    end = at["g_movieTable"]
+    for name in names:
+        if at.get(name, 0) > end:
+            at[name] += shift
 
 
 def ps1_card(folder):
@@ -403,6 +424,8 @@ class Game:
         self.battles = "none"
         self.flee = False
         self.ps1 = args.emulator
+        if self.ps1:
+            shift_field(self.at, args.disc[0])
         self.window = None
         self.arrived = lambda: False
         self.line_now, self.battles_line = ("", 0, ""), ""
@@ -701,7 +724,11 @@ class Game:
     def mesh(self):
         """The corners of the walkmesh's triangles, and the triangle on each side of them."""
         corners, links = self.value("g_fieldWalkmeshVerts", "I"), self.value("g_fieldWalkmeshAdjacency", "I")
-        count = self.triangles()
+        for _ in range(100):  # the room may only just have come
+            count = self.triangles()
+            if count or self.mode() != MODES["field"]:
+                break
+            self.hold(0, 2)
         if not count:
             raise Stop("no walkmesh")
         flat, near = self.read(corners, "%dh" % (count * 12)), self.read(links, "%dh" % (count * 3))
@@ -990,15 +1017,19 @@ class Game:
         return sum(1 for gf in gfs if gf[GF_EXISTS] & 1 and not gf[GF_HP] | gf[GF_HP + 1] << 8)
 
     def heal(self):
-        """In the menu, wake the GFs with G-Returners, which a Tent doesn't do, then use Phoenix Downs, Potions and Hi-Potions
-        on the party until everyone's HP is full or none is left."""
+        """In the menu, wake the GFs with G-Returners, which a Tent doesn't do, then use Phoenix Downs, Potions, Hi-Potions
+        and Mega-Potions on the party until everyone's HP is full or none is left."""
         mode, state = self.mode(), self.at["g_gameState"]
         exists = state + CHARACTERS + CHARACTER_EXISTS
         present = [c for c in range(8) if self.read(exists + c * CHARACTER_SIZE, "H")[0] & 1]
         party = [c for c in self.read(state + PARTY, "3B") if c in present]  # Laguna's take the places of others
         if self.read(state + PARTY_LOCK, "B")[0] & 1:
             present = sorted(party)
-        tap(self, BUTTONS["circle"], 1)
+        for _ in range(8):  # a room may not let the menu open yet
+            tap(self, BUTTONS["circle"], 1)
+            self.hold(0, 60)
+            if self.mode() == MODES["menu"]:
+                break
         self.await_("the mode", self.mode, MODES["menu"], 300)
         self.hold(0, 150)
         tap(self, BUTTONS["down"], 1)
@@ -1036,6 +1067,14 @@ class Game:
                 tap(self, BUTTONS["triangle"], 1)
                 self.hold(0, 30)
                 self.item_hand(row, back=True)
+        row, before = self.item_row(MEGA_POTION), None
+        if row is not None:
+            self.item_hand(row)
+            tap(self, BUTTONS["cross"], 1)
+            self.hold(0, 30)
+            while before != (before := [self.health(c) for c in party]):
+                tap(self, BUTTONS["cross"], 1)
+                self.hold(0, 40)
         for _ in range(4):
             if self.mode() != MODES["menu"]:
                 break
@@ -1250,9 +1289,11 @@ class Game:
         return self.mode() == MODES["field"] and self.triangles() > 0
 
     def triangles(self):
-        """How many triangles the field's walkmesh has, or 0."""
-        count = (self.value("g_fieldWalkmeshAdjacency", "I") - self.value("g_fieldWalkmeshVerts", "I")) // 24
-        return count if 0 < count < 4096 else 0
+        """How many triangles the field's walkmesh has, or 0. Right after a change of rooms the new walkmesh can be there while
+        the game still looks for its neighbours where the old room's were."""
+        corners = self.value("g_fieldWalkmeshVerts", "I")
+        count = (self.value("g_fieldWalkmeshAdjacency", "I") - corners) // 24
+        return count if 0 < count < 4096 and self.read(corners - 4, "H")[0] == count else 0
 
     def win(self):
         """If a battle has started, win it, and go through its results, which show in the next mode."""
@@ -1307,13 +1348,16 @@ class Game:
 
     def drive(self, x, y, vblanks):
         """Drive on the world map until within 300 of the place, or into a field."""
-        end, still = self.vblank + vblanks, 0
+        end, still, off = self.vblank + vblanks, 0, 0
         steer = "square"
         while self.vblank < end:
             u, v = self.world_place()
             x, y = u + (x - u + 131072) % 262144 - 131072, v + (y - v + 98304) % 196608 - 98304  # over the map's edge
             if math.dist((x, y), (u, v)) < 300:
                 self.hold(0, 60)
+                return
+            if abs(off) > 20 and math.dist((x, y), (u, v)) < 3500 and self.read(WORLD_VEHICLE, "I")[0] == GARDEN:
+                self.fly(x, y, end - self.vblank, 300)  # or it goes round the place for ever
                 return
             self.hold(buttons(steer), 6)
             if self.mode() != MODES["world"]:
@@ -1350,14 +1394,14 @@ class Game:
             self.hold(BUTTONS[("left", "up", "right", "down")[tries % 4]], 30)
         raise Stop("no way into it from %d %d" % self.world_place())
 
-    def fly(self, x, y, vblanks):
-        """Fly the Ragnarok until within 150 of the place, which is half as wide as Esthar's landing pad."""
-        end = self.vblank + vblanks
+    def fly(self, x, y, vblanks, near=150):
+        """Fly the Ragnarok, or steer the Garden, until so near to the place. Esthar's landing pad is twice 150 wide."""
+        end, still = self.vblank + vblanks, 0
         while self.vblank < end:
             u, v = self.world_place()
             x, y = u + (x - u + 131072) % 262144 - 131072, v + (y - v + 98304) % 196608 - 98304  # over the map's edge
             left = math.dist((x, y), (u, v))
-            if left < 150:
+            if left < near:
                 return
             self.hold(BUTTONS["square"], 6 if left > 3000 else 2)
             if left < 3000:
@@ -1365,6 +1409,12 @@ class Game:
             if self.mode() != MODES["world"]:
                 return
             a, b = self.world_place()
+            still = still + 1 if math.dist((a, b), (u, v)) < 5 else 0
+            if still > 6:  # aground: straight back, which also shows which way it looks
+                self.hold(BUTTONS["triangle"], 60)
+                self.hold(0, 20)
+                a, b, u, v = u, v, *self.world_place()
+                still = 0
             if not 0 < math.dist((a, b), (u, v)) < 100000:
                 continue
             off = math.degrees(math.atan2(y - b, x - a) - math.atan2(b - v, a - u))
@@ -1884,6 +1934,12 @@ def do(game, line):
         game.win()  # a fight that a scene has just started
     if name == "wait":
         game.hold(0, n[0])
+    elif name == "clock":
+        left = lambda: game.read(game.at["g_gameState"] + COUNTDOWN, "I")[0]
+        if not left():
+            raise Stop("no clock runs")
+        while left() > n[0]:
+            game.hold(0, 30)
     elif name == "hold":
         game.hold(buttons(words[0]), n[0])
         game.hold(0, 2)
@@ -2055,11 +2111,16 @@ def do(game, line):
             game.height = height
             try:
                 game.over(way)
+                while game.win():
+                    if game.field() == field:
+                        game.over(way)
+            except Stop:
+                if tries == 2 or game.field() != field or not game.held():
+                    raise
+                tap(game, BUTTONS["cross"], 60, lambda: not game.held())  # a line on the way has something to say
+                continue
             finally:
                 game.height = None
-            while game.win():
-                if game.field() == field:
-                    game.over(way)
             try:
                 if n[0] < 72:  # one of the ways out to the world map
                     game.await_("the mode", game.mode, MODES["world"], 300)
@@ -2084,14 +2145,23 @@ def do(game, line):
                 game.arrived = lambda: False
             return
         line = game.line(n[0])
-        start = game.side(line)
+        start, half = game.side(line), math.dist(line[:2], line[2:]) / 2
+        middle = (line[0] + line[2]) / 2, (line[1] + line[3]) / 2
+        # A battle can stop the player far off to one side of the line, behind it but without having gone over it.
+        near = lambda: math.dist(game.place(), middle) < half + 400
         for _ in range(4):  # a door in the way may only open when somebody comes near
             game.over(line)
+            fought = False
             while game.win():
-                if game.field() == field and game.side(line) == start:
+                fought = True
+                if game.field() == field and (game.side(line) == start or not near()):
                     game.over(line)
-            if game.left(field) or game.side(line) != start or game.held():
+            if game.left(field) or game.side(line) != start and (near() or not fought):
                 break
+            if game.held():
+                game.hold(0, 100)  # the room may only just be back after a battle
+                if game.held():
+                    break
     elif name == "duel":
         for _ in range(12):
             for row in (2, 1):  # look around for another option, and press the button of the emergency exit
@@ -2126,7 +2196,16 @@ def do(game, line):
     elif name == "drive":
         game.drive(n[0], n[1], n[2] if len(n) > 2 else 6000)
     elif name == "board":
-        game.board(n[0], n[1])
+        if words[0] in MODELS:
+            for i in range(WORLD_SLOT_COUNT):
+                x, _, y, _, model = game.read(WORLD_SLOTS + i * WORLD_SLOT_SIZE, "4iB")
+                if model == MODELS[words[0]]:
+                    break
+            else:
+                raise Stop("no %s on the map" % words[0])
+            game.board(x, y)
+        else:
+            game.board(n[0], n[1])
     elif name == "fly":
         game.fly(n[0], n[1], n[2] if len(n) > 2 else 6000)
     elif name == "travel":

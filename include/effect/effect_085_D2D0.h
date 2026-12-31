@@ -7,6 +7,54 @@
 #include "battle/bc_object9.h"
 #include "psxsdk/libgte.h"
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1C];
+    /** 0x1C */ SVECTOR unk1C;
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 unk26;
+    /** 0x28 */ u8 unk28;
+    /** 0x29 */ u8 unk29;
+    /** 0x2A */ u8 pad2A[0x30 - 0x2A];
+    /** 0x30 */ s32 unk30;
+    /** 0x34 */ s32 unk34;
+    /** 0x38 */ s32 unk38;
+    /** 0x3C */ u8 pad3C[0x4C - 0x3C];
+    /** 0x4C */ BattleSpriteAnim *unk4C;
+    /** 0x50 */ s16 unk50;
+    /** 0x52 */ u8 pad52[0x54 - 0x52];
+    /** 0x54 */ SVECTOR unk54[4];
+    /** 0x74 */ SVECTOR unk74[4];
+    /** 0x94 */ SVECTOR unk94[4];
+    /** 0xB4 */ SVECTOR unkB4[4];
+    /** 0xD4 */ s16 unkD4[4];
+    /** 0xDC */ s16 unkDC;
+    /** 0xDE */ s16 unkDE;
+    /** 0xE0 */ s16 unkE0;
+    /** 0xE2 */ u8 padE2[0xE4 - 0xE2];
+} func_801B20F8_task;
+
+extern BattleSpriteAnim D_801B4074;
+
+extern BattleSpriteAnim D_801B40D4;
+
+extern BattleSpriteAnim D_801B4134;
+
+void func_801B1F58(func_801B20F8_task *arg0);
+
+void func_801B171C(func_801B20F8_task *arg0);
+
+void func_801B1864(EffectEntity *entity);
+
+void func_801B1DFC(func_801B20F8_task *arg0);
+
+void func_801B1E30(func_801B20F8_task *arg0);
+
+void func_801B1F88(EffectEntity *entity);
+
+void func_801B1FFC(EffectEntity *entity);
+
+void func_801B2068(func_801B20F8_task *arg0);
+
 void func_801B31CC(EffectEntity *entity);
 void func_801B2D64(EffectEntity *entity);
 
@@ -46,15 +94,6 @@ extern D_801E2CC0_Struct *D_801E2CC0;
 extern u8 D_801B96E4[];
 
 extern s32 D_801E2B34;
-
-// func_801AD4F4 reads its request as this record instead of an EffectDrawRequest: it
-// starts with a whole matrix, not a pointer to one.
-typedef struct {
-    /** 0x00 */ MATRIX unk0;
-    /** 0x20 */ u8 pad20[0x28];
-    /** 0x48 */ SVECTOR *unk48;
-    /** 0x4C */ u8 pad4C[0x14];
-} func_801AD4F4_arg2;
 
 extern SVECTOR D_801E3BB0[];
 
@@ -172,11 +211,21 @@ s32 func_801B2A14(EffectEntity *entity);
 
 /**
  * The 0x2DC-byte task that func_801AE3B0 spawns keeps a model pointer, a word and an s16 at 0x74, 0x78 and 0x82, where
- * EffectEntity has two s16s and padding. From 0x94 to its end it is a pose buffer, where EffectEntity has an
+ * EffectEntity has two s16s and padding. From 0x94 to 0x2C4 it is a pose buffer, where EffectEntity has an
  * attachment and other fields.
  */
 typedef struct {
-    /** 0x00 */ u8 pad00[0x74];
+    /** 0x00 */ u8 pad00[0x1C];
+    /** 0x1C */ SVECTOR unk1C;
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 unk26;
+    /** 0x28 */ u8 pad28;
+    /** 0x29 */ u8 unk29;
+    /** 0x2A */ u8 pad2A[0x50 - 0x2A];
+    /** 0x50 */ VECTOR unk50;
+    /** 0x60 */ SVECTOR unk60;
+    /** 0x68 */ SVECTOR unk68;
+    /** 0x70 */ u8 pad70[0x74 - 0x70];
     /** 0x74 */ EffectPoseModel *unk74;
     /** 0x78 */ s32 unk78;
     /** 0x7C */ u8 pad7C[0x80 - 0x7C];
@@ -185,12 +234,23 @@ typedef struct {
     /** 0x84 */ u8 pad84[0x8A - 0x84];
     /** 0x8A */ s16 unk8A;
     /** 0x8C */ u8 pad8C[0x94 - 0x8C];
-    /** 0x94 */ s32 unk94[146];
+    /** 0x94 */ s32 unk94[140];
+    /** 0x2C4 */ s16 unk2C4;
+    /** 0x2C6 */ s16 unk2C6;
+    /** 0x2C8 */ u8 pad2C8[0x2CC - 0x2C8];
+    /** 0x2CC */ s16 unk2CC;
+    /** 0x2CE */ s16 unk2CE;
+    /** 0x2D0 */ s16 unk2D0;
+    /** 0x2D2 */ u8 pad2D2[0x2D4 - 0x2D2];
+    /** 0x2D4 */ s16 unk2D4;
+    /** 0x2D6 */ s16 unk2D6;
+    /** 0x2D8 */ s16 unk2D8;
+    /** 0x2DA */ s16 unk2DA;
 } func_801AE684_arg0;
 
 func_801AE684_arg0 *func_801AE3B0(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2, s16 arg3, s16 arg4, s16 arg5);
 
-s32 func_801B1EAC(EffectEntity *entity);
+s32 func_801B1EAC(func_801B20F8_task *arg0);
 
 extern EffectPoseModel D_801EC814;
 

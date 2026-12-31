@@ -25,6 +25,8 @@ void func_801A05F0(void);
 
 void effectMatrixIdentity(MATRIX *m);
 
+void func_801A0C58(MATRIX *m);
+
 void effectMatrixRotX(MATRIX *m, s32 angle);
 
 extern u8 D_801EFFF4[];

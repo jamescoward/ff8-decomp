@@ -1,0 +1,138 @@
+# Laguna's plan, and the Lunatic Pandora up to the end of disc 3. It goes on from the save that memorial.route ends with, and needs the
+# discs 3 and 4.
+saved
+battles down flee
+board ragnarok
+# Over the round building in the middle of Esthar, Cross lands on the Airstation.
+fly 54786 -5635
+tap cross
+field 462 900
+wait 100
+through 600
+exit 465
+wait 40
+exit 412
+wait 40
+exit 447
+wait 40
+exit 441
+wait 40
+exit 450
+wait 60
+cross 0
+ask 0
+wait 60
+through 900
+wait 300
+through 900
+exit 533
+wait 40
+through 300
+cross 1
+wait 40
+through 300
+exit 536
+wait 40
+through 300
+exit 537
+wait 40
+through 900
+wait 300
+through 900
+cross 0
+wait 100
+through 900
+wait 300
+through 1500
+story 3602
+to 3
+wait 40
+through 2500
+story 3604
+to 3
+ask 0
+wait 40
+through 2500
+story 3790 9000
+mode world 6000
+wait 300
+fly 86016 -26624
+field 967 1500
+# Selphie flies the ship through the Pandora's shield.
+talk 200 968
+story 3800 6000
+wait 100
+through 900
+to 6
+wait 100
+through 300
+exit 830
+wait 60
+through 300
+# Raijin and Fujin once more, in the entrance.
+battles plan
+heal
+cross 0
+wait 100
+through 900
+cross 0
+talk 600 battle
+boss
+wait 200
+through 1500
+story 3802
+heal
+exit 379
+wait 60
+through 900
+exit 380
+wait 40
+through 300
+exit 373
+wait 40
+through 300
+exit 375
+wait 40
+through 300
+cross 0
+field 371 900
+wait 200
+through 600
+cross 2
+field 392 900
+wait 600
+through 600
+exit 401
+wait 60
+through 300
+exit 369
+wait 60
+talk 600 battle
+boss
+wait 200
+through 900
+story 3810
+heal
+exit 352
+wait 60
+through 1500
+story 3850 9000
+wait 100
+talk 600 battle
+# Seifer.
+boss
+wait 200
+talk 600 script-menu
+crew 0 1 3
+wait 200
+talk 900 script-menu
+wait 300
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 300
+frame disc-3-end

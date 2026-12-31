@@ -749,6 +749,10 @@ the ones the story needs in the summary.
    332 in the port for 155, and 393 and 392 for 287, though the frames differ by four. After 308 the next attack comes 26 frames later, and that is
    2227 and 2224 vblanks. 275 looks different where the camera flies through the attacker, but only in the emulator: its software GPU leaves out a whole
    quad when one half of it is too large, and the PS1 looks at each half.
+   Irvine's Shot plays its effects itself: `port/scenarios/battle_shot.txt` fires it. 196 and 198 look the same on both. 200 has a large green
+   shape near the camera of which the port shows more in some frames and the PS1 emulator more in others. The rule for 275 explains only the
+   first kind, so the second is still open. `gpu_capture.py` can't help yet: the emulator halted when it was tried with this effect in a fixture.
+   262, a trail behind Kiros's weapon, needs one of Laguna's dreams, because a fixture has no data for Kiros and draws a giant.
    Since the night of 27 December 2026 these play to their end too, and look like the PS1's in the same comparison: the Bomb's three
    attacks (179, 180 and 235), the Bite Bug's (234), the Caterchipillar's 154, the Geezard's (113), the Red Bat's (152), the Grat's
    Sleeping Gas (168), Protect (32), Reflect (106), Aura (111), Fira (142), Firaga (143), Regen (147), Meltdown (148) and the Gatling
@@ -1019,12 +1023,24 @@ the ones the story needs in the summary.
    save in the great hall (field 685). `edea.route` gets the last key, meets Seifer and Edea in the master's room and beats them in the
    hall below. It ends with the save for disc 3 (story 900).
 
-   So there is a route for the whole of disc 2. The routes from `balamb.route` on were played with a party from a fixture (`kit=4`,
-   `level=30`: all Guardian Forces and magic), which kept its saves from one route to the next. The party that has come all the
-   way from the new game is at level 12 to 14 with three Guardian Forces. It has played as far as the morning after the concert, where
-   `concert.route` ends (story 743). In Balamb it beats Raijin after some tries, and then loses to Raijin and Fujin together.
+   Disc 3 has nine routes, and ends with the save for disc 4. `orphanage.route` starts in the infirmary (story 900) and goes to
+   Edea's house on the cape. `whiteseed.route` steers the Garden through the strait to the White SeeDs' ship, then carries Rinoa
+   over the railway to Esthar's edge. `saltlake.route` crosses the lake, has Laguna's dream of Esthar and the hired car, and
+   ends at the Lunar Gate. `lunargate.route` sends Squall and Rinoa into space, `contactpoint.route` gets Zell's party aboard the
+   Lunatic Pandora, and `lunarbase.route` has the Lunar Base and Rinoa lost in space. There is no place to save between those
+   two, so they are played one after the other. `ragnarok.route` clears the ship of its Propagators and brings it home,
+   `memorial.route` gets Rinoa out of the Sorceress Memorial, and `pandora.route` boards the Lunatic Pandora with the Ragnarok and
+   beats Raijin, Fujin and Seifer. On disc 4, `adel.route` beats Adel and saves in the time compression, and `castle.route` has
+   the sorceresses, the way up to Ultimecia's castle, the guardian on the stairs, the clock tower and the first of Ultimecia's fights.
 
-   **Next**: make that party stronger, play `balamb.route` to `edea.route` with it, and then disc 3 from room 245, with discs 2 and 3.
+   The story has been played to the last picture of the ending without a crash. For that the party was made strong (`strong`), the
+   fights on the way were switched off from Esthar on, and in the last fight the party's HP was filled up from outside. With `strong` alone,
+   all of disc 3 plays, and Adel, the sorceresses and Ultimecia's first body fall, but then the party runs out of potions. A party that
+   came from the new game, with nothing added, has finished every route up to `lunarbase.route`, and then loses to the Propagators in the Ragnarok. It has
+   levels 13 to 15 and three Guardian Forces.
+
+   **Next**: levels for that party, from fights with `battles plan` on the way, and more of the castle's guardians, who
+   each release a seal. The one in the cellar answers every blow with lightning, so somebody has to absorb that.
    The routes of disc 1 leave out what players take along: Siren (drawn from Elvoret), Carbuncle (from the Iguions), Diablos (the Magical
    Lamp, which the party still carries), the Brothers, and magic to junction. The shop in Balamb's station sells Phoenix Downs, but
    nobody has tried it yet while the soldiers hold the town.

@@ -150,13 +150,16 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   `parade.route` follow, to the end of disc 1 (`docs/port-plan.md`, Phase E item 5), and `winhill.route`,
   `prison.route`, `escape.route`, `missile.route`, `garden.route`, `horizon.route`, `concert.route`, `balamb.route`,
   `trabia.route`, `gardens.route` and `edea.route` go on through disc 2. They need both discs: `--disc DISC1.cue --disc DISC2.cue`. From `tower.route` on, each
-  starts from the save that the one before it ends with, so it can also start with `--card` and `load.route`.
+  starts from the save that the one before it ends with, so it can also start with `--card` and `load.route`. `orphanage.route`,
+  `whiteseed.route`, `saltlake.route`, `lunargate.route`, `contactpoint.route` with `lunarbase.route`, `ragnarok.route`, `memorial.route` and
+  `pandora.route` are disc 3, and `adel.route` and `castle.route` go on to Ultimecia on disc 4. The first line of each says which discs it needs.
   `python3 port/tools/field_script.py 726` prints a room's script, with its exits and texts: which doors and people a route has
   to use, and what the story waits for. With `--disc DISC2.cue` before the number, a room of another disc.
   `--azahar` plays the 3DS program in the emulator instead (`port/tools/setup_3ds.sh` installs it), at about
   the console's speed on four cores. The program connects to the tool because its data folder has a
   `remote.txt` with the tool's address. That would work on a console too, but nobody has tried it.
   `--emulator` plays the PS1 game itself, in PCSX-Redux (`bash tools/emu/setup.sh`), faster than the port on the host.
+  It takes the disc that the route starts on, any of the four, but `boss`, `strong` and `battles plan` work in the port only.
   The same routes work there, and a save goes from one to the other: `--card` takes the `bu00` of either. With
   `--states FILE` the tool writes down what the game would save after each line, and
   `python3 port/tools/play_compare.py PORT_FILE PS1_FILE` prints where the port and the PS1 went apart for good. The `frame`
@@ -205,6 +208,11 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   two up by the battle's frames, says where the port's picture changes in another way than the PS1's, and makes a film of both side by side.
   `--film --summon 116 185` does it for Guardian Forces, `--azahar` with the 3DS program in place of the host's, and `--smooth` also looks at the
   pictures that smoother battles put between.
+- `python3 port/tools/unset_check.py --disc DISC.cue 1-20 251` finds what depends on a local variable that the game never sets. The
+  original gets what is left on the PS1's stack there, and the port gets something else in each build, so a picture or a pointer can be right
+  on the host and wrong on the 3DS. It builds the host program twice, with such locals filled with zeros and with a pattern (`make -f port/Makefile
+  port-host UNSET=zero PORT_OUT=build/port-zero`), plays each effect or fixture with both and compares every picture. Run it on each
+  effect that gains its last C. It works for rooms, menus and the world map too, given a fixture that goes there.
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
