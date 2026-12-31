@@ -31,6 +31,7 @@ class Fighter(by_touch.Battle):
         self.rolls = 0  # for a limit break
         self.spells, self.row_drawn = {}, None  # the spell in each row of the enemy's, as far as drawn
         self.dueling = False  # between that order and its end
+        self.unseen = 0  # for how many vblanks there has been nothing to see of the windows
         self.full = set()  # who holds 100 of the spell in which row, and can only cast it
 
     # The windows are the same, but the hand goes there
@@ -77,8 +78,14 @@ class Fighter(by_touch.Battle):
             raise
 
     def tap(self, x, y, vblanks=4):
-        # What Scan shows closes with Cross alone.
-        self.button(TRIANGLE if (x, y) == by_touch.BACK and self.sight().kind != by_touch.NOTICE else CROSS)
+        self.button(TRIANGLE if (x, y) == by_touch.BACK else CROSS)
+
+    def step(self):
+        self.unseen = self.unseen + 1 if self.sight().kind < 0 else 0
+        if self.unseen >= 120:  # without the battle's windows: what Scan shows stays until then
+            self.game.hold(TRIANGLE, 20)
+            self.unseen = 0
+        self.game.hold(0, 1)
 
     def target(self, member=None):
         """Take the target the hand starts on, or that member of the party."""
