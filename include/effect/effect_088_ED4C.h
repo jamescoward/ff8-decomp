@@ -3,11 +3,12 @@
 
 #include "common.h"
 #include "effect.h"
+#include "effect/lib/pose.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object15.h"
 #include "psxsdk/libgte.h"
-
-void func_801B5680(EffectEntity *entity);
+#include "battle/bc_object11.h"
+#include "battle.h"
 
 typedef struct {
     /** 0x000 */ u8 *unk0[32];
@@ -98,8 +99,6 @@ extern u8 D_801E8D54[];
 
 s32 func_801B36E4(EffectEntity *entity);
 
-void func_801B5688(EffectEntity *entity);
-
 extern func_800B2A84_List D_801E8D44;
 
 extern func_800B2A84_List D_801E8BF4;
@@ -121,8 +120,6 @@ extern u8 *D_801E9AB4;
 extern u8 *D_801E9AB0;
 
 extern u8 *D_801E9AB8;
-
-s32 func_801B5C8C(EffectEntity *entity);
 
 typedef struct {
     /** 0x00 */ s16 **unk0;
@@ -181,5 +178,88 @@ typedef struct {
 } D_801E05F0_Struct;
 
 extern D_801E05F0_Struct *D_801E05F0;
+
+EffectEntity *func_801AFC88(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), EffectPoseModel *arg2, s16 arg3, s16 arg4, s16 arg5);
+
+void func_801B2CEC(EffectEntity *entity);
+
+s32 func_801B0950(EffectEntity *entity);
+
+void func_801B052C(void);
+
+s32 func_801B2410(EffectEntity *entity);
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x04];
+    /** 0x04 */ s32 unk04;
+    /** 0x08 */ s32 unk08;
+    /** 0x0C */ s32 unk0C;
+    /** 0x10 */ s32 unk10;
+} func_801B231C_arg1;
+
+s32 func_801B24AC(EffectEntity *entity);
+
+void func_801B29B8(EffectEntity *arg0, s32 (*arg1)(EffectEntity *), func_801B231C_arg1 *arg2, u16 arg3);
+
+void func_801B23DC(EffectEntity *entity, s16 arg1);
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1C];
+    /** 0x1C */ SVECTOR unk1C;
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 flags;
+    /** 0x28 */ u8 wait;
+    /** 0x29 */ u8 pc;
+    /** 0x2A */ u8 pad2A[0x78 - 0x2A];
+    /** 0x78 */ SVECTOR unk78;
+    /** 0x80 */ s16 unk80;
+    /** 0x82 */ s16 unk82;
+    /** 0x84 */ u8 pad84[0x90 - 0x84];
+} func_801B37F4_task;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x30];
+    /** 0x30 */ BattleEffectSlot unk30;
+    /** 0xCC */ u8 padCC[0x13A - 0xCC];
+    /** 0x13A */ s16 unk13A;
+} func_801B2264_arg0;
+
+// unk30 overlaps EffectEntity's fields from unk030 to unk0C4, which hold separate values in other scripts.
+typedef union {
+    EffectEntity entity;
+    struct {
+        /** 0x000 */ u8 pad0[0x30];
+        /** 0x030 */ BattleEffectSlot unk30;
+        /** 0x0CC */ EffectMesh unkCC;
+        /** 0x0DC */ D_800F05F0_Entry unkDC;
+        /** 0x110 */ u8 pad110[0x114 - 0x110];
+        /** 0x114 */ VECTOR unk114;
+        /** 0x124 */ u8 pad124[0x134 - 0x124];
+        /** 0x134 */ s16 unk134;
+        /** 0x136 */ u8 pad136[0x13E - 0x136];
+        /** 0x13E */ s16 unk13E;
+        /** 0x140 */ u8 pad140[0x160 - 0x140];
+    } parts;
+} func_801B231C_arg0;
+
+s32 func_801B250C(func_801B231C_arg0 *arg0, func_800BB368_out *arg1, s32 arg2);
+
+extern s32 D_801E9AA8;
+
+s32 func_801B04D8(void);
+
+s32 func_801B0090(EffectEntity *entity);
+
+void func_801B02CC(s32 arg0);
+
+s32 func_801B1E9C(EffectEntity *entity);
+
+void func_801B2264(func_801B2264_arg0 *arg0, s16 arg1);
+
+s32 func_801B3340(EffectEntity *entity);
+
+s32 func_801B3534(EffectEntity *entity);
+
+s32 func_801B38E0(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_088_ED4C_H */

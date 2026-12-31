@@ -60,7 +60,7 @@ typedef struct {
     /** 0x4C */ u8 pad4C[0x14];
 } func_8019AF48_arg2;
 
-extern SVECTOR D_801D15E8[];
+extern s32 D_801D15E8;
 
 extern func_800B2A84_List D_801D5648;
 
@@ -103,7 +103,7 @@ typedef struct func_8019D6C0_arg0 func_8019D6C0_arg0;
 
 typedef struct {
     /** 0x00 */ D_801CA1EC_unk0 unk0[4];
-    /** 0x50 */ s32 unk50;
+    /** 0x50 */ u16 *unk50;
     /** 0x54 */ SVECTOR unk54;
     /** 0x5C */ SVECTOR unk5C;
     /** 0x64 */ SVECTOR unk64;
@@ -137,7 +137,7 @@ typedef struct {
     /** 0xDC */ s16 unkDC;
     /** 0xDE */ s16 unkDE;
     /** 0xE0 */ s16 unkE0;
-    /** 0xE2 */ s16 unkE2;
+    /** 0xE2 */ u16 unkE2;
     /** 0xE4 */ u8 padE4[0xE6 - 0xE4];
     /** 0xE6 */ s16 unkE6;
     /** 0xE8 */ s16 unkE8;

@@ -52,7 +52,21 @@ void func_80195020(EffectParticle *particle, EffectPoseStep *step) {
     g_effectStackTop += sizeof(EffectPrimBuild);
 }
 
-INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_5020", effectParticleLateStep);
+void effectParticleLateStep(void) {
+    EffectParticle *particle = g_effectDrawList->head;
+
+    while (particle != NULL) {
+        if (particle->unk008 == 1) {
+            s32 idx = particle->unk1D6;
+            EffectPoseStep *step = g_effectDrawList->sources[idx];
+
+            if ((u32)(step->mode - 4) < 2 && particle->stream != NULL) {
+                func_80195020(particle, step);
+            }
+        }
+        particle = particle->next;
+    }
+}
 
 void effectParticleAdvance(EffectParticle *particle, EffectPoseStep *step) {
     VECTOR posed[4];

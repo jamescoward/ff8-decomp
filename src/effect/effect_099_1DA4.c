@@ -8,10 +8,12 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_099_1DA4.h"
 #include "effect/lib/common.h"
+#include "effect/lib/rotz.h"
 #include "character.h"
 #include "effect/lib/tint.h"
 #include "effect/effect_099_311C.h"
 #include "effect/lib/func_801A199C.h"
+#include "battle/bc_object16.h"
 
 #define FUNC_80192608_XY(x, y) ((x) | ((y) << 16))
 
@@ -416,4 +418,31 @@ s32 func_80192944(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_1DA4", func_80192A08);
+void func_80192A08(EffectEntity *entity) {
+    func_80192A08_arg0 *arg0 = (func_80192A08_arg0 *)entity;
+    MATRIX mtx;
+    BattleEffectPrim *prim;
+
+    if (arg0->flags & EFFECT_FLAG_DONE) {
+        return;
+    }
+    effectMatrixIdentity(&mtx);
+    effectMatrixRotY(&mtx, arg0->unk44.vy);
+    effectMatrixRotX(&mtx, arg0->unk44.vx);
+    effectMatrixRotZ(&mtx, arg0->unk44.vz);
+    mtx.t[0] = arg0->pos.vx;
+    mtx.t[1] = arg0->pos.vy;
+    mtx.t[2] = arg0->pos.vz;
+    ScaleMatrix(&mtx, &arg0->unk30);
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = arg0->unk4C;
+    prim->unk08.cv = arg0->unk40;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+    prim->depth = arg0->unk50;
+    prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    g_effectPrimCursor = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)g_effectPrimCursor);
+    func_800B36B8(sizeof(BattleEffectPrim));
+}

@@ -5,6 +5,7 @@
 #include "common.h"
 #include "battle.h"
 #include "effect/effect_087_12D2C.h"
+#include "effect/effect_087_13FF8.h"
 #include "effect/effect_087_DB98.h"
 #include "effect/effect_087.h"
 #include "character.h"

@@ -18,7 +18,7 @@ func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
     EffectEntity *entity;
 
     // The match needs the vector cleared with two word stores, one through each symbol.
-    *(s32 *)D_801D15E8 = 0;
+    D_801D15E8 = 0;
     D_801D15EC = 0;
     func_800B2A00(&D_801D2258, D_801D2188, 100, 2);
     entity = effectSpawnTask(&D_801D2258, func_801A0498, 100, NULL);
