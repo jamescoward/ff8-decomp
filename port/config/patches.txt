@@ -218,6 +218,12 @@ src/battle/bc_object13.c |     s32 acc;\n    s32 val;\n    u8 op;\n |     s32 ac
 # "X's Y was blown away!": before the monster's first attack there is no target to take the spell from. The target's byte on the stack then
 # holds the low byte of the address of the monster's script on the PS1, saved there by the script's last choice of a target.
 src/battle/bc_object6.c | u8 func_800AB668(s32 arg0) {\n    u8 sp10;\n | u8 func_800AB668(s32 arg0) {\n    Unk4Struct *section = *D_800ED148.entities[arg0].monsterAiSection;\n    u8 sp10 = section->unk4 + (s32)section;\n | 1
+# Demi and effect 283 bend a monster by a table of 128 rows, and take row 128 for what is that far from the middle or farther: the effect's
+# tasks, with addresses. Some of their bytes are small enough to count.
+src/effect/effect_107_2B6C.c | extern u8 D_801AEA54[][128];\n | extern u8 D_801AEA54[][128];\ns32 func_801A4904();\n | 1
+src/effect/effect_107_2B6C.c | range = D_801AEA54[distY][distX]; | range = distY < 128 ? D_801AEA54[distY][distX] : port_ps1_byte(&D_801AEA54[distY][distX], func_801A4904, 0x801A4904); | 1
+src/effect/effect_283_3AAC.c | } D_801AEA50_data;\n | } D_801AEA50_data;\nstatic s32 func_801A4780(func_801A4780_arg0 *arg0);\n | 1
+src/effect/effect_283_3AAC.c | range = D_801AAA50[distY][distX]; | range = distY < 128 ? D_801AAA50[distY][distX] : port_ps1_byte(&D_801AAA50[distY][distX], func_801A4780, 0x801A4780); | 1
 # A full queue of images: the PS1 returns the queue.
 src/battle/bc_object11.c |     // The original returns nothing when the queue is full, so callers must not rely on the result then.\n |     return (Tim *)D_800F1468;\n | 1
 # Command 1001 has no handler. The PS1 would stop at an unaligned write, so no working battle sends it.
