@@ -112,7 +112,7 @@ to 5
 talk 30 script-menu
 wait 200
 sell 16 15 9 4
-buy 0 20 1 24 2 20
+buy 0 20 1 24 2 12
 exit 102
 wait 100
 through 60

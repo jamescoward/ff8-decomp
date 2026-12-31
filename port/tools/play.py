@@ -1075,6 +1075,13 @@ class Game:
             self.hold(0, 30)
         tap(self, BUTTONS["up" if back else "down"], row % ITEM_PAGE)
 
+    def item_done(self, item, row):
+        """Back from choosing whom to use it on to the list's first row. After the last one of them the menu goes to the list by itself."""
+        if self.item_row(item) == row:
+            tap(self, BUTTONS["triangle"], 1)
+            self.hold(0, 30)
+        self.item_hand(row, back=True)
+
     def use_item(self, item):
         """From the menu, one that needs nobody to use it on, such as the Magical Lamp."""
         row = self.item_row(item)
@@ -1132,9 +1139,7 @@ class Game:
             self.hold(0, 30)
             tap(self, BUTTONS["cross"], 1)
             self.hold(0, 40)
-            tap(self, BUTTONS["triangle"], 1)
-            self.hold(0, 30)
-            self.item_hand(row, back=True)
+            self.item_done(G_RETURNER, row)
         healer = self.healer(party)
         for item, wanted in ((PHOENIX_DOWN, lambda c: not self.health(c)), *((i, lambda c, what=what: self.ails(c, what)) for i, what in AILMENTS.items()), (POTION, self.health), (HI_POTION, self.health)):
             if healer is not None and item in (POTION, HI_POTION):
@@ -1153,11 +1158,9 @@ class Game:
                     before = self.health(character)
                     tap(self, BUTTONS["cross"], 1)
                     self.hold(0, 40)
-                    if item == PHOENIX_DOWN or item in AILMENTS:
+                    if item == PHOENIX_DOWN or item in AILMENTS or self.item_row(item) != row:
                         break
-                tap(self, BUTTONS["triangle"], 1)
-                self.hold(0, 30)
-                self.item_hand(row, back=True)
+                self.item_done(item, row)
         row, before = self.item_row(MEGA_POTION), None
         if row is not None and healer is None:
             self.item_hand(row)
@@ -1171,6 +1174,7 @@ class Game:
                 break
             tap(self, BUTTONS["triangle"], 1)
             self.hold(0, 60)
+        self.win()  # a battle can begin as soon as the menu is closed
         self.await_("the mode", self.mode, mode, 300)
         self.hold(0, 20)
         if healer is not None:
@@ -1709,18 +1713,22 @@ class Game:
                 turn = math.degrees(math.atan2(b - v, a - u)) - angle
         raise Stop("still at %d %d" % self.world_place())
 
-    def drive(self, x, y, vblanks):
-        """Drive on the world map until within 300 of the place, or into a field."""
-        end, still, off = self.vblank + vblanks, 0, 0
+    def drive(self, x, y, vblanks, near=300):
+        """Drive on the world map until so near to the place, or into a field."""
+        end, still, off, best, round_it = self.vblank + vblanks, 0, 0, math.inf, 0
         steer = "square"
         while self.vblank < end:
             u, v = self.world_place()
             x, y = u + (x - u + 131072) % 262144 - 131072, v + (y - v + 98304) % 196608 - 98304  # over the map's edge
-            if math.dist((x, y), (u, v)) < 300:
-                self.hold(0, 60)
+            if math.dist((x, y), (u, v)) < near:
+                if near == 300:
+                    self.hold(0, 60)
                 return
-            if abs(off) > 20 and math.dist((x, y), (u, v)) < 3500 and self.read(WORLD_VEHICLE, "I")[0] == GARDEN:
-                self.fly(x, y, end - self.vblank, 300)  # or it goes round the place for ever
+            left = math.dist((x, y), (u, v))
+            round_it = 0 if left < best - 50 else round_it + 1
+            best = min(best, left)
+            if round_it > 100 and left < 3500 and self.read(WORLD_VEHICLE, "I")[0] == GARDEN:
+                self.fly(x, y, end - self.vblank, 300)  # it goes round the place, and would for ever
                 return
             self.hold(buttons(steer), 6)
             if self.mode() != MODES["world"]:
@@ -2589,7 +2597,10 @@ def do(game, line):
                 for x, y in path:
                     if game.mode() == MODES["field"]:
                         return
-                    (game.go if by == "foot" else game.drive)(int(x), int(y), 1500 if by == "foot" else 900)
+                    if by == "foot":
+                        game.go(int(x), int(y), 1500)
+                    else:  # the Garden is too heavy to turn round for every place on the way
+                        game.drive(int(x), int(y), 900, 900 if by == "garden" and (x, y) != path[-1] else 300)
                 game.hold(0, 60)  # the last step can bring a battle
                 if not game.win():
                     return

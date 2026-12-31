@@ -569,6 +569,9 @@ known to show, and what is left:
   a piece of the arena that comes too near, and the PS1's picture ended just above.
 - The outermost edges are ragged for a moment in 65 (the ring of light that opens), 89 (dark strips), 124 (a ball of fire) and 325 (as Diablos leaves),
   and the static of Eden's arrival (206) ends where it always did. The wall of flames of 307 has an end of its own, which only the wider picture shows.
+- In Quezacotl's strike (116) the thick band of lightning ends with a straight cut about 30 pixels before the right edge, for a fifth of a second. It is the
+  model's own end, just past the PS1's edge, so it needs a mend in `wide.c`. It waits until after the release.
+- On the host only, the lower screen's picture spoils the sides of single wide pictures, because it is drawn in the same video memory.
 
 Rooms are painted pictures, so only those wider than the screen could show more. The world map follows once battles are done ("Feature freeze", below).
 
@@ -1054,6 +1057,11 @@ the ones the story needs in the summary.
    `shell.route`. The first two only fight. The others draw Curaga, Tornado, Shell and Protect, from monsters that the world map's table of
    encounters (`wmset.obj`) says are there, and win Diablos out of the Magical Lamp. Magic did more than levels: Curaga heals 2700 HP a turn,
    Shell halves what Adel does, and Aura, drawn from Seifer, gives Squall a limit break at any time.
+
+   With Enhanced (widescreen, 30 pictures a second in battles, soft sides, the lower screen), the same party went from the new game to the end
+   of disc 2 on 31 December 2026, on the host, and through Dollet in Azahar. No fault in the game came up. Pictures of every part were looked at,
+   and two faults in widescreen mended: what most summons have past the old edges, and Eden's ghost of the last picture. Discs 3 and 4 with
+   Enhanced are still to play, from the save that `edea.route` ends with.
 
    In the castle, where all of this is sealed at first, `castle.route` wins back magic from the guardian on the stairs, and limit breaks from
    Krysta. The chandelier on the way to her holds only while the other party stands on the lever in room 576. That party then gets through
