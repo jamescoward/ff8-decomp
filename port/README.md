@@ -948,7 +948,7 @@ What each function of the game that this hooks into does, from its code, to be c
 ### Widescreen battles
 
 A battle fills the upper screen: 400 by 240 pixels, one for one, with the PS1's picture of 320 by 216 in the middle. Nothing is stretched. What shows around it is
-the scene itself, which the game always drew past its edges. It is an extra with a switch, `wide`, which Enhanced leaves off until the owner has decided, and
+the scene itself, which the game always drew past its edges. It is an extra with a switch, `wide`, which Enhanced has on (the owner, on 31 December 2026), and
 `wide=1` or `0` in a fixture decides it there. It needs the windows on the lower screen, as smoother battles do. Buttons and touch don't change.
 
 - **The PS1's picture stays as it is** for everything that copies the screen. PSY-Z draws each of the battle's two pictures as the middle of a larger one

@@ -556,9 +556,10 @@ What to do first (30 December 2026). ff9-3ds v0.8 (`c7566b9`, 26 December 2026) 
 - What it costs there: about a quarter more to fill, and what is newly visible. Its battle background is drawn past the edges without any culling.
 
 The owner on 30 December 2026: "worth building and seeing how it looks. I guess it'll have a flag to switch it off in config so we can always say it's a
-bit janky". The switch is off in *Enhanced* too until the owner has seen it.
+bit janky". The owner on 31 December 2026, after the first tests on the console: "I think we'd have it on, looks great." So it is on in *Enhanced* and
+off in *Original*. Somebody who has a settings file already keeps what it says.
 
-So far (30 December 2026): built ("Widescreen battles" in `port/README.md`), with the switch off everywhere until the owner has seen it. What is
+So far (31 December 2026): built ("Widescreen battles" in `port/README.md`). What is
 known to show, and what is left:
 
 - Of the effects that play, two stay narrow: 62, a picture of 320 by 240 itself, and 175, which breaks the screen into pieces.

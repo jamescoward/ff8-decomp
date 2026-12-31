@@ -4,3 +4,4 @@ entrance=0
 vehicle=0
 party1=1
 party2=5
+wide=0
