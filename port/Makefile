@@ -4,7 +4,7 @@
 #
 #   make port-host    32-bit Linux (gcc -m32): the fast loop
 #   make port-3ds     devkitARM (DEVKITPRO, default /opt/devkitpro, with libctru and citro3d)
-#   make port-cia     the 3DS program as a title for the HOME Menu (needs makerom and Pillow)
+#   make -f port/Makefile port-cia   the 3DS program as a title for the HOME Menu (needs makerom and Pillow)
 #   make port         the first two
 #
 # (make -f port/Makefile <target> does the same without the PS1 build's setup.)

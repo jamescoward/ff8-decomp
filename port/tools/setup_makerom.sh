@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Build makerom, which packs the HOME Menu title (make port-cia), into build/makerom/, from its source at a pinned commit.
+# Build makerom, which packs the HOME Menu title (make -f port/Makefile port-cia), into build/makerom/, from its source at a pinned commit.
 #
 # makerom is from https://github.com/3DSGuy/Project_CTR, MIT. It runs on this machine only, and nothing of it is in the repository.
 #

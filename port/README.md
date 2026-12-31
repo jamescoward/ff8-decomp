@@ -409,7 +409,7 @@ hasn't been measured on a console yet, and Azahar's clock doesn't tell (it count
 
 ```
 bash port/tools/setup_makerom.sh
-make port-cia
+make -f port/Makefile port-cia
 ```
 
 This packs the same program as `build/port/3ds/ff8.cia`, which FBI installs. It needs Pillow, and makerom, which the first line builds from its source

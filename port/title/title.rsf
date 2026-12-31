@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: CC0-1.0
 #
-# What the installed title is and may do on a console, for makerom (make port-cia). Adapted from ff9-3ds config/ff9.rsf
+# What the installed title is and may do on a console, for makerom (make -f port/Makefile port-cia). Adapted from ff9-3ds config/ff9.rsf
 # (https://github.com/maurizi/ff9-3ds, commit c7566b9), the usual homebrew template with a New 3DS's settings.
 BasicInfo:
   Title: "ff8-3ds"

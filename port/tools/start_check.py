@@ -7,7 +7,7 @@
 Azahar starts both without the Homebrew Launcher's environment, as the HOME Menu starts a title, so the data folder has to be
 sdmc:/3ds/ff8/. Each file that the game needs is then left out once, and the page that
 says so has to come up; so has the one for an old 3DS. OUT/NAME/end.window.png has each page. When there is a build/port/3ds/ff8.cia
-(make port-cia), that is installed and started as a title too. Azahar doesn't hold a title to what its settings allow it
+(make -f port/Makefile port-cia), that is installed and started as a title too. Azahar doesn't hold a title to what its settings allow it
 (port/title/title.rsf), so a console still has to show that they are enough.
 """
 import argparse
