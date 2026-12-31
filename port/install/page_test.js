@@ -24,6 +24,18 @@ async function choose(page, discs) {
   await page.waitForFunction((n) => document.querySelectorAll("#discs .good").length === n, discs.length, {timeout: 120000});
 }
 
+/* As much of a disc 2 with sectors of 2048 bytes as tells what it is. */
+function plainDisc() {
+  const image = Buffer.alloc(20 * 2048), name = "SLUS_009.08;1", at = 18 * 2048;
+  image.write("\x01CD001", 16 * 2048, "latin1");
+  image.writeUInt32LE(18, 16 * 2048 + 158);
+  image.writeUInt32LE(2048, 16 * 2048 + 166);
+  image[at] = 34 + name.length;
+  image[at + 32] = name.length;
+  image.write(name, at + 33, "latin1");
+  return image;
+}
+
 /* The files of a zip that stores them as they are, by the zip's own directory. */
 function unzip(zip) {
   const out = new Map(), end = zip.length - 22;
@@ -44,8 +56,10 @@ async function asFile(browser, file, psxrel, out, discs) {
   page.on("pageerror", (e) => assert.fail(e));
   await page.goto(pathToFileURL(file).href);
   await page.screenshot({path: path.join(out, "1 start.png"), fullPage: true});
-  await page.setInputFiles("#files", [{name: "game.7z", mimeType: "", buffer: Buffer.alloc(10)}, {name: "photo.iso", mimeType: "", buffer: Buffer.alloc(99999)}]);
-  await page.waitForFunction(() => document.querySelectorAll("#problems p").length === 2);
+  await page.setInputFiles("#files", [{name: "game.7z", mimeType: "", buffer: Buffer.alloc(10)}, {name: "photo.iso", mimeType: "", buffer: Buffer.alloc(99999)},
+    {name: "plain.iso", mimeType: "", buffer: plainDisc()}]);
+  await page.waitForFunction(() => document.querySelectorAll("#problems p").length === 3);
+  assert.match(await page.innerText("#problems"), /plain\.iso: This is disc 2, but this kind of \.iso has lost the movies/);
   await page.screenshot({path: path.join(out, "2 wrong files.png"), fullPage: true});
   assert(await page.isDisabled("#zip2"));
   await choose(page, discs.slice(0, 1));

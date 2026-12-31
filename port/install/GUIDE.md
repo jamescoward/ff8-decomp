@@ -8,8 +8,8 @@ half an hour, most of it waiting for files to copy.
 - A **New** Nintendo 3DS, New 3DS XL or New 2DS XL. The older models (3DS, 3DS XL, 2DS) can't run it yet. If you aren't sure which you have: the
   New ones have the buttons ZL and ZR, and a small nub above A, B, X and Y.
 - **Luma3DS** on it. If your console has no custom firmware, follow <https://3ds.hacks.guide> first.
-- The four discs of the **American** version of Final Fantasy VIII, as image files on your computer: a `.bin`, `.img` or `.iso` of about 700 MB
-  for each disc. The European and Japanese versions don't work.
+- The four discs of the **American** version of Final Fantasy VIII, as image files on your computer: a `.bin` or `.img` of about 700 MB for each disc.
+  An ordinary `.iso` doesn't work, since it has lost the movies. The European and Japanese versions don't work.
 - **3 GB** free on the console's SD card, and a way to put the card into your computer.
 - The file `install.html` that came with ff8-3ds.
 

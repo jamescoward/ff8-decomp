@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const FOLDER = "3ds/ff8";
 const PROGRAM = `${FOLDER}/ff8.3dsx`;
 const MB = 1e6;
-const chosen = new Map(); // disc number -> {file, sector, usual: undefined while it is checked, then whether it is the usual dump}
+const chosen = new Map(); // disc number -> {file, usual: undefined while it is checked, then whether it is the usual dump}
 let busy = false, recipe = null, finishedTables = null;
 
 class Stop extends Error {} // with a text for the player
@@ -94,13 +94,17 @@ async function add(files) {
   for (const file of files) {
     if (/\.(cue|ccd|sub|txt)$/i.test(file.name)) continue; // small companions of the images, which nothing needs
     try {
-      const {number, sector} = await work("look", file);
+      const {number, lacksMovies} = await work("look", file);
+      if (lacksMovies) {
+        problem(file.name, `This is disc ${number}, but this kind of .iso has lost the movies and their sound. Make the image of the disc again, as BIN/CUE.`);
+        continue;
+      }
       const before = chosen.get(number);
       if (before && added.includes(before)) {
         problem(file.name, `This is disc ${number} again, the same as ${before.file.name}. Each disc is needed once.`);
         continue;
       }
-      const disc = {file, sector};
+      const disc = {file};
       if (number === 1) finishedTables = null;
       chosen.set(number, disc);
       added.push(disc);
@@ -145,7 +149,7 @@ function doing(what, part = 0, detail = "") {
 }
 
 const kind = () => info.cia ? document.querySelector("input[name=kind]:checked").value : "3dsx";
-const imageName = (n) => `disc${n}.${chosen.get(n).sector === 2048 ? "iso" : "bin"}`;
+const imageName = (n) => `disc${n}.bin`;
 
 /* [[path on the card, bytes], ...]. For the HOME Menu the .3dsx comes too when the card may have one: an old one would stop at the new psxrel.bin. */
 async function smallFiles(launcherToo) {
@@ -211,7 +215,7 @@ function download() {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);
     const discs = [...chosen].sort(([a], [b]) => a - b).map(([n, {file}]) => {
-      const right = /\.(bin|iso)$/i.test(file.name);
+      const right = /\.bin$/i.test(file.name);
       return `Copy ${file.name} into the folder ${FOLDER} on the card${right ? "." : `, and name the copy ${imageName(n)} there.`}`;
     });
     finish("The zip is ready", ["Switch the console off and put its SD card into this computer.",
@@ -268,15 +272,15 @@ const isThere = async (root, path) => {
   return folder !== null && await has(folder, path.slice(cut + 1), "getFileHandle");
 };
 
-/* The discs that the card has already, whatever their files are called: disc number -> {name, size}. */
+/* The discs that the card has already, whatever their files are called: disc number -> {name, size, lacksMovies}. */
 async function discsThere(root) {
   const folder = await folderAt(root, FOLDER), out = new Map();
   if (!folder) return out;
   for await (const [name, handle] of folder.entries()) {
     if (handle.kind !== "file" || !/\.(bin|iso)$/i.test(name) || name.startsWith(".") || name === "psxrel.bin") continue;
     try {
-      const file = await handle.getFile(), {number} = await work("look", file);
-      if (!out.has(number) || name === imageName(number)) out.set(number, {name, size: file.size});
+      const file = await handle.getFile(), {number, lacksMovies} = await work("look", file);
+      if (!out.has(number) || name === imageName(number)) out.set(number, {name, size: file.size, lacksMovies});
     } catch (e) { // not a disc, or cut short: the program doesn't use it either
     }
   }
@@ -310,7 +314,7 @@ $("write").addEventListener("click", () => guarded(async () => {
       kept.push(`Disc ${n}, as ${old.name}`);
     } else if (old && old.name !== imageName(n)) {
       kept.push(`Disc ${n}, as ${old.name}`);
-      notes.push(`${old.name} on the card is another copy of disc ${n} than the one you chose. The game goes on using it. To use yours, delete that file ` +
+      notes.push(`${old.name} on the card is another copy of disc ${n} than the one you chose${old.lacksMovies ? ", without the movies" : ""}. The game goes on using it. To use yours, delete that file ` +
         "from the card and start again here.");
     } else {
       all.push([`${FOLDER}/${imageName(n)}`, file, `disc ${n}`]);
