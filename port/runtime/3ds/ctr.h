@@ -45,11 +45,6 @@ void ctr_rest_ran(int who);
 typedef struct {
     int parts, millivolts, fifths, charging;
 } CtrBattery;
-typedef struct {
-    int known;
-    uint64_t awake; /* ms, while the console should have slept */
-    uint32_t naps;  /* how often it slept, at least */
-} CtrSleep;
 CtrBattery ctr_battery(void);
 const char *ctr_battery_say(const CtrBattery *b, char *text, size_t size);
 /* In percent, and percent an hour. Returns 0 when that can't be said, as on the charger. */
@@ -61,7 +56,7 @@ const char *ctr_power_since(void);
 void ctr_power_let_go(void);
 int ctr_power_take_back(void); /* 0 when something doesn't come back */
 void ctr_power_watch(void);
-void ctr_power_seen(CtrSleep *out);
+void ctr_power_seen(void);
 /* Wait until every worker has nothing to do or waits in ctr_rest_wait (async.c). Returns 0 when one doesn't in time. */
 int ctr_workers_rest(int ms);
 /* Write what there is of the log to the card, and return once it is there. */

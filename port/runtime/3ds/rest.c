@@ -109,7 +109,7 @@ static void go_away(int sleep) {
 }
 
 /* The start menu's sleep tests (sleep= in a fixture): how it went, on the lower screen. The log says the same in every game. */
-static void test_ends(u64 slept, const CtrBattery *b, const CtrSleep *seen, int disc, int still) {
+static void test_ends(u64 slept, const CtrBattery *b, int disc, int still) {
     char length[32], before[32], after[32], text[800];
     const int longer = slept >= (u64)port_scenario.sleep * 60000;
     double lost, an_hour;
@@ -124,10 +124,6 @@ static void test_ends(u64 slept, const CtrBattery *b, const CtrSleep *seen, int 
         n += snprintf(text + n, sizeof text - n, "%sThat is %.1f%% an hour: %s\n", an_hour < 4.0 ? "" : "!", an_hour,
                       an_hour < 4.0 ? "good" : "TOO MUCH");
     }
-    if (seen->known) {
-        ctr_time_say(seen->awake, length, sizeof length);
-        n += snprintf(text + n, sizeof text - n, "The console was awake for %s\n", length);
-    }
     n += snprintf(text + n, sizeof text - n, "\n%s\n%s\n\n", still ? "The program stood still: good" : "!Something ran meanwhile",
                   disc ? "The disc can be read: good" : "!The disc can't be read");
     snprintf(text + n, sizeof text - n, "Now touch Close and play on. Are the\npicture, the music and all the\nbuttons as before?\n");
@@ -140,7 +136,6 @@ static void come_back(int sleep) {
     static const char *const names[CTR_RAN_KINDS] = {"sound", "driver", "disc", "watchdog"};
     u64 ticks, slept;
     CtrBattery b;
-    CtrSleep seen;
     double lost, an_hour;
     int i, disc, well, still = 1;
     if (!away) {
@@ -164,7 +159,7 @@ static void come_back(int sleep) {
     if (ctr_battery_lost(&battery_before, &b, slept, &lost, &an_hour)) {
         say("system: %.1f%% of the battery in that time, %.1f%% an hour, and %d mV after %d\n", lost, an_hour, b.millivolts, battery_before.millivolts);
     }
-    ctr_power_seen(&seen);
+    ctr_power_seen();
     if (!well) {
         say("system: ZL, ZR and the C-stick don't come back\n");
     }
@@ -180,7 +175,7 @@ static void come_back(int sleep) {
     disc = port_disc_there();
     say(disc ? "system: the disc is read as before\n" : "system: the disc's image can't be read any more\n");
     if (sleep && port_scenario.sleep > 0) {
-        test_ends(slept, &b, &seen, disc, still);
+        test_ends(slept, &b, disc, still);
     }
     ctr_perf_back();
     ctr_perf_was_away(svcGetSystemTick() - tick_before);
