@@ -346,6 +346,20 @@ from 16:32 UTC, when the lead session asked for them, the functions over 0x240 b
 - The plan's 5-hour limit stopped the run from 10:36 to 15:20 UTC. Functions were started until 18:24 UTC.
 - Port: this session didn't build the port.
 
+### Third part (18:24 UTC on 30 December to 01:10 UTC on 31 December)
+
+Effects 079, 084, 085, 088 and 090 only. Another session took 095 to 100 over.
+
+- Functions: 169 tried, 160 matched by the worker. Under 0x100 bytes 125 of 134, from 0x100 to 0x240 bytes 33 of 33, over 0x240 bytes 2 of 2. The orchestrator finished the nine others, most of which needed a field that a shared header didn't have.
+- Review: until 23:40 UTC each function was reviewed as usual ($13.38, 13 fixed). To stay within a limit for reviews that the lead session set, the worker's last 92 matches were kept as patches instead, and the orchestrator, which is Opus, read them in batches against `agent/review.md`, rewrote what broke a rule and
+  committed them by effect. Their rows say so.
+- By hand: 16 functions. `effectEmitterOnStrand`, `effectEmitterOnTrail` and `effectEmitterSlide` compile from the bodies in `src/effect/lib/spawn.c` as they are. `func_801B19C4` and `func_801B20F8` of effect 085 match when both branches of the clamp assign the scale: with one assignment after them, the loop is short enough for gcc to
+  move the constant out of it. A permuter run (`-j2`, stopped after about seven minutes) showed that the loop needed more instructions.
+- The function that sets a texture frame (`func_801AF5E4` of 079 and its three twins) is guarded C, as in twelve merged effects.
+- Left without C: 085 `func_801B30F0` and `func_801B31D4`, 090 `func_8019D1E8`, and 088 from `func_801B3988` on (33 functions), which the session of pull request #678 has.
+- Cost: Flash $7.18, review $13.38. Nothing hit the plan's limit.
+- Port: this session didn't build the port.
+
 ### First part (10:22 to 10:36 UTC, pull request #646)
 
 DeepSeek Flash through the Command Code plan was the only worker (`--tries 2`, no larger model, no hint rounds), on functions of up to 0x240 bytes in effects 079, 084, 085, 088, 090 and 095 to 100 only,
