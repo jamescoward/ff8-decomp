@@ -1058,6 +1058,11 @@ the ones the story needs in the summary.
    encounters (`wmset.obj`) says are there, and win Diablos out of the Magical Lamp. Magic did more than levels: Curaga heals 2700 HP a turn,
    Shell halves what Adel does, and Aura, drawn from Seifer, gives Squall a limit break at any time.
 
+   With Enhanced (widescreen, 30 pictures a second in battles, soft sides, the lower screen), the same party went from the new game to the end
+   of disc 2 on 31 December 2026, on the host, and through Dollet in Azahar. No fault in the game came up. Pictures of every part were looked at,
+   and two faults in widescreen mended: what most summons have past the old edges, and Eden's ghost of the last picture. Discs 3 and 4 with
+   Enhanced are still to play, from the save that `edea.route` ends with.
+
    In the castle, where all of this is sealed at first, `castle.route` wins back magic from the guardian on the stairs, and limit breaks from
    Krysta. The chandelier on the way to her holds only while the other party stands on the lever in room 576. That party then gets through
    Ultimecia's first form in about half of its attempts (19 of 34), and had her second down from some 90000 HP to 35678. She grows with the
