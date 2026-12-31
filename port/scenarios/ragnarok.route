@@ -80,7 +80,19 @@ through 300
 cross 0
 wait 60
 through 200
+# The fight ends outside. Back in, to the save point at the other end of the room, where a Tent does its work too.
+exit 838
+wait 100
+walk -367 2160
+hold up 10
+wait 60
+through 200
 heal
+save saved-aboard
+saved
+walk -100 -480
+hold down 30
+wait 200
 exit 844
 exit 840
 exit 832
@@ -89,7 +101,20 @@ walk 0 -400
 wait 200
 boss
 through 300
+exit 844
+exit 836
+exit 838
+wait 100
+walk -367 2160
+hold up 10
+wait 60
+through 200
 heal
+save saved-aboard
+saved
+walk -100 -480
+hold down 30
+wait 200
 exit 844
 exit 823
 wait 60

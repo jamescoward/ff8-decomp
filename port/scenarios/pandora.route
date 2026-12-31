@@ -4,6 +4,34 @@ saved
 battles down flee
 outfit
 heal
+# Balamb once more, for Tents, Phoenix Downs and Hi-Potions: there is no other shop on the way to the end.
+board ragnarok
+fly 16400 25200
+tap cross
+wait 400
+travel 12600 26800 foot
+field 106
+wait 100
+through 60
+exit 102
+wait 100
+through 60
+exit 127
+wait 100
+through 60
+to 5
+talk 30 script-menu
+wait 200
+buy most 9 8 1000 2 10 500 1 40 500
+exit 102
+wait 100
+through 60
+exit 106
+wait 100
+through 60
+hold up 150
+mode world
+wait 100
 board ragnarok
 # Over the round building in the middle of Esthar, Cross lands on the Airstation.
 fly 54786 -5635

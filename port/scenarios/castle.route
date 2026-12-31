@@ -2,6 +2,7 @@
 # disc 4 alone.
 saved
 battles down flee
+outfit
 heal
 # The sorceresses, one after the other.
 walk 0 -1200
@@ -34,6 +35,13 @@ through 300
 exit 596
 wait 60
 through 900
+# The last save point before the castle seals the menu's Save.
+walk -465 -2601
+wait 60
+through 200
+heal
+save saved-gate
+saved
 cross 0
 wait 100
 talk 200 script-menu
@@ -100,6 +108,10 @@ wait 100
 ladder 2 down 583
 wait 100
 through 300
+# At the save point a Tent works, sealed or not.
+walk 565 6055
+wait 60
+through 200
 heal
 exit 573
 wait 60
