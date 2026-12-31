@@ -6,6 +6,8 @@ Whoever is ready draws magic to stock when asked to, calls the Guardian Force, r
 when there is one, softens and heals, and attacks when there is nothing better. It reads whose turn it is, the lists and HP as
 play_battle.py does.
 """
+import random
+
 import play_battle as by_touch
 
 DOWN, LEFT, RIGHT, UP, CROSS, TRIANGLE, CIRCLE = 0x4000, 0x8000, 0x2000, 0x1000, 0x40, 0x10, 0x20
@@ -106,7 +108,9 @@ class Fighter(by_touch.Battle):
         if member is None and self.giving == "attack" and self.first is not None and self.enemies()[self.first] > 0:
             member = 3 + self.first
         if member is not None:
-            for button in (DOWN, DOWN, UP, UP, RIGHT, UP, DOWN, DOWN, LEFT, UP, DOWN, DOWN):
+            # Which way leads there depends on where everybody stands, and a fixed order can go round between two of them.
+            ways = random.Random(member)
+            for button in (ways.choice((DOWN, UP, LEFT, RIGHT)) for _ in range(40)):
                 if self.game.read(CHOSEN, "H")[0] == 1 << member:
                     break
                 self.button(button)
