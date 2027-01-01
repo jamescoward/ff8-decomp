@@ -363,7 +363,7 @@ void port_extras_answer(int enhanced);
  * port_speed_held repeat what they said last. port_speed_settle makes the two places that the game draws in the same again, for who fades
  * or keeps them. port_speed_third is 1 in each third vblank, or in all of them at the normal speed. */
 enum { PORT_SPEED = 3 };
-void port_speed_room(int walks, int own_pace);
+void port_speed_room(int walks, int no_room, int own_pace);
 void port_speed_world(int own_pace);
 void port_speed_battle(int own_pace, int window);
 void port_speed_speech(void);

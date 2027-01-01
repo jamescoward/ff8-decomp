@@ -343,7 +343,7 @@ static void port_field_map(void) {
     s32 again;
     const s32 walks = g_fieldContext.unk015 == 0 && g_fieldContext.userControlOff == 0;
     const s32 no_room = g_fieldContext.entityIndex[0] == 0xFF || g_curFieldId == PORT_MAP_TITLE_ROOM || func_800BE274() != 0;
-    port_speed_room(walks, no_room || port_speed_countdown());
+    port_speed_room(walks, no_room, port_speed_countdown());
     if (port_field_exam(walks, no_room) ||
         !port_field_shown(g_curFieldId, walks, no_room, port_exam_awaited(PORT_EXAM_WORD(256)), &again)) {
         return;

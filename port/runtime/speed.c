@@ -16,12 +16,13 @@
 
 static int on;
 static int slow = 1;      /* the game is where it keeps its own pace */
+static int plays;         /* there is a room, the world map or a battle, and no film */
 static int owed;          /* vblanks of the game's that haven't been waited for, less than PORT_SPEED */
 static int controlled;    /* pictures of the room in which the player can't walk, in a row */
 static int speech;        /* vblanks until a monster's words are given up, which haven't shown yet, or -1 while they show */
 
 int port_speed_button(void) {
-    return !port_touch_on || !port_extras_speed() ? PORT_SPEED_NO_BUTTON : on ? PORT_SPEED_FAST : PORT_SPEED_NORMAL;
+    return !port_touch_on || !port_extras_speed() || !plays ? PORT_SPEED_NO_BUTTON : on ? PORT_SPEED_FAST : PORT_SPEED_NORMAL;
 }
 
 int port_speed_fast(void) {
@@ -70,16 +71,19 @@ int port_speed_third(void) {
  * begun. A scene takes longer. */
 #define SCENE 12
 
-void port_speed_room(int walks, int own_pace) {
+void port_speed_room(int walks, int no_room, int own_pace) {
     controlled = walks ? 0 : controlled + 1;
-    keep_pace(own_pace || controlled > SCENE);
+    plays = !no_room && (walks || plays);
+    keep_pace(no_room || own_pace || controlled > SCENE);
 }
 
 void port_speed_world(int own_pace) {
+    plays = 1;
     keep_pace(own_pace);
 }
 
 void port_speed_menu(void) {
+    plays = 0;
     keep_pace(1);
 }
 
@@ -90,6 +94,7 @@ void port_speed_speech(void) {
 }
 
 void port_speed_battle(int own_pace, int window) {
+    plays = 1;
     if (window && speech) {
         speech = -1;
     } else if (speech) {
