@@ -226,6 +226,7 @@ BATTLE_CHAR_SIZE = 0x1D0  # g_battleChars (include/battle.h)
 ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
 CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
 MAGIC, COMMANDS, ABILITIES, JUNCTIONED_GFS = 0x10, 0x50, 0x54, 0x58  # in a character
+REFINED = {("f_mag_rf", 111): 3, ("i_mag_rf", 111): 6, ("t_mag_rf", 110): 8}  # the magic that comes of an item: Firaga, Blizzaga, Thundara
 GF_ID = 64  # of the first Guardian Force, among the spells
 HP_J, STR_J = 1, 2
 EXP = 4  # in a character's data
@@ -1375,7 +1376,11 @@ class Game:
         if ability not in rows or row is None or self.read(state + ITEMS + row * 2 + 1, "B")[0] < count:
             return
         present = [c for c in range(8) if self.read(state + CHARACTERS + c * CHARACTER_SIZE + CHARACTER_EXISTS, "H")[0] & 1]
-        magic = lambda: sum(self.read(state + CHARACTERS + who * CHARACTER_SIZE + MAGIC, "64B")[1::2])
+        slots = lambda: self.read(state + CHARACTERS + who * CHARACTER_SIZE + MAGIC, "64B")
+        magic = lambda: sum(slots()[1::2])
+        made = REFINED.get((name, item))
+        if made and (made, 100) in zip(slots()[::2], slots()[1::2]):
+            return  # nobody can hold more than 100 of one
         before = magic()
 
         def press(button, times=1, wait=60):
@@ -1712,6 +1717,22 @@ class Game:
             if math.dist((a, b), (u, v)) > 20:
                 turn = math.degrees(math.atan2(b - v, a - u)) - angle
         raise Stop("still at %d %d" % self.world_place())
+
+    def back_to(self, x, y):
+        """Walk back on the world map, but stop when a battle begins, which is for others to fight."""
+        for _ in range(60):
+            u, v = self.world_place()
+            if math.dist((x, y), (u, v)) < 200:
+                return
+            for name, _ in WAYS[::2]:  # the camera turns with the player: try which way is nearer
+                self.hold(BUTTONS[name], 10)
+                if self.mode() != MODES["world"]:
+                    return
+                if math.dist((x, y), self.world_place()) < math.dist((x, y), (u, v)) - 20:
+                    self.hold(BUTTONS[name], 20)
+                    break
+            if self.mode() != MODES["world"]:
+                return
 
     def drive(self, x, y, vblanks, near=300):
         """Drive on the world map until so near to the place, or into a field."""
@@ -2608,10 +2629,15 @@ def do(game, line):
                 if game.program.poll() is not None or tries == 7 or isinstance(e, Lost):
                     raise
     elif name == "roam":
-        for i in range(0, n[0], 100):
-            game.hold(BUTTONS["left" if i % 200 else "right"], 100)
+        start = game.world_place()
+        for i in range(0, n[0], 30):
+            game.hold(BUTTONS["left" if i % 60 else "right"], 30)
             if game.mode() != MODES["world"]:
                 break
+            if math.dist(start, game.world_place()) > 600:  # it drifts, and there may be a door
+                game.back_to(*start)
+                if game.mode() != MODES["world"]:
+                    break
         else:
             raise Stop("no battle in %d vblanks" % n[0])
         game.hold(0, 1)

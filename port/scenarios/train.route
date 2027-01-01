@@ -26,7 +26,7 @@ to 5
 talk 30 script-menu
 wait 200
 # Potions, Hi-Potions, Phoenix Downs and Softs.
-buy 0 90 1 30 2 10 5 5
+buy most 2 10 500 1 30 500 5 5 100 0 90 100
 exit 102
 wait 100
 through 60
@@ -41,40 +41,48 @@ board garden
 travel -26400 -67700 garden
 tap cross
 wait 200
+# Off to the open grass, away from the Garden and from the door of Edea's house, and back there before each round.
+travel -27700 -68400 foot
 heal
 save saved-shopped
 saved
 battles plan
+travel -27700 -68400 foot
 train 6 4
 refine f_mag_rf 111 20 0
 outfit
 heal
 save trained-1
 saved
+travel -27700 -68400 foot
 train 6 4
 refine f_mag_rf 111 20 0
 outfit
 heal
 save trained-2
 saved
+travel -27700 -68400 foot
 train 9
 refine f_mag_rf 111 20 0
 outfit
 heal
 save trained-3
 saved
+travel -27700 -68400 foot
 train 9
 refine f_mag_rf 111 20 0
 outfit
 heal
 save trained-4
 saved
+travel -27700 -68400 foot
 train 9
 refine f_mag_rf 111 20 0
 outfit
 heal
 save trained-5
 saved
+travel -27700 -68400 foot
 train 9
 refine f_mag_rf 111 20 0
 outfit
