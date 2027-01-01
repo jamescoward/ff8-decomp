@@ -141,6 +141,7 @@ unsigned int plat_ms(uint64_t ticks) {
  *                      none since the game's own work takes no time */
 #define VBLANK_US 16683
 static uint32_t fixture_vblanks;
+static uint32_t fixture_us; /* the sound goes on at its own pace when the game is faster */
 
 static int fixture_clock(void) {
     return port_scenario.kind != PORT_SCENARIO_NONE;
@@ -154,6 +155,13 @@ int __wrap_Psyz_VideoVSync(int mode) {
         return (int)fixture_vblanks;
     }
     if (mode >= 0 && mode != 1) {
+        if (port_speed_fast()) {
+            mode = port_speed_waits(mode ? mode : 1);
+            if (mode == 0) {
+                return 0;
+            }
+            mode = mode == 1 ? 0 : mode;
+        }
         port_smooth_vsync();
         port_sides_vsync();
     }
@@ -164,7 +172,7 @@ int __wrap_Psyz_VideoVSync(int mode) {
 uint32_t __real_Psyz_OsNowUs(void);
 uint32_t __wrap_Psyz_OsNowUs(void);
 uint32_t __wrap_Psyz_OsNowUs(void) {
-    return fixture_clock() ? fixture_vblanks * VBLANK_US : __real_Psyz_OsNowUs();
+    return fixture_clock() ? fixture_us : __real_Psyz_OsNowUs();
 }
 
 int __real_Psyz_OsThreadStart(void (*fn)(void), const char *name);
@@ -183,6 +191,7 @@ void __real_Psyz_KernelVBlank(void);
 void __wrap_Psyz_KernelVBlank(void);
 void __wrap_Psyz_KernelVBlank(void) {
     fixture_vblanks++;
+    fixture_us += port_speed_fast() ? VBLANK_US / PORT_SPEED : VBLANK_US;
     __real_Psyz_KernelVBlank();
 }
 

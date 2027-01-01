@@ -139,6 +139,9 @@ static void draw_strip(void) {
             draw_button(PORT_BUTTON_PLACE, "Place", 1);
         }
     }
+    if (port_button_shows(PORT_BUTTON_SPEED)) {
+        draw_button(PORT_BUTTON_SPEED, port_bottom.speed == PORT_SPEED_FAST ? "3x" : "1x", 2);
+    }
     if (port_title_shows() && port_bottom.asks) {
         draw_button(PORT_BUTTON_BACK, "Back", 2);
     }
@@ -251,6 +254,14 @@ unsigned char *plat_lower_picture(void) {
     return NULL; /* it is on the screen */
 }
 
+void ctr_vsync_waits(int on) {
+    static PsyzVsyncMode before;
+    if (!on) {
+        before = Psyz_VideoGetVsyncMode();
+    }
+    Psyz_VideoSetVsyncMode(on ? before : PSYZ_VSYNC_LIMITLESS);
+}
+
 /* The picture between two of a battle's is in a layer. */
 void ctr_bottom_between(void) {
     if (log_pixels) {
@@ -286,7 +297,7 @@ int plat_present_now(void) {
 }
 
 int plat_present_later(int layer, unsigned int vblank) {
-    return Psyz_3dsPresentLater(layer, vblank);
+    return Psyz_3dsPresentLater(layer, vblank - ctr_vblanks_ahead());
 }
 
 int plat_forget_later(void) {

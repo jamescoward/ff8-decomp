@@ -15,6 +15,7 @@
 #define PORT_WORLD_MAP_H
 
 #include "port_map_side.h"
+#include "port_speed.h"
 
 /* The game's picture is 256 by 192, and this is 25 of 32 of that. */
 #define PORT_WORLD_W 200
@@ -22,6 +23,7 @@
 #define PORT_WORLD_X (PORT_MAP_X + (PORT_MAP_W - PORT_WORLD_W) / 2)
 #define PORT_WORLD_Y (PORT_MAP_Y + (PORT_MAP_H - PORT_WORLD_H) / 2)
 #define PORT_WORLD_PLACES 128
+#define PORT_WORLD_DIALOGS 13 /* D_800C526C has so many slots */
 #define PORT_WORLD_LOOKS 4 /* so many places for each picture, to see whether the player knows them by now */
 #define PORT_WORLD_ARROW 20 /* no part of the player's arrows is farther away */
 #define PORT_WORLD_LIGHT 0x1C /* the arrow and the vehicles go through 8 steps of light, 4 vblanks each */
@@ -40,7 +42,7 @@ typedef struct {
     s32 x, y, looks, camera; /* looks: where the player does, and camera: the camera, or -1 when that isn't marked */
     s32 light;
     DVECTOR vehicles[3]; /* on the game's picture, -1 for none */
-    s32 says;
+    s32 says, speed;
 } PortWorldPlayer;
 
 static s32 port_world_places(void) {
@@ -183,6 +185,7 @@ static void port_world_draw_player(const PortWorldShown *shown, const PortWorldP
     }
     port_map_list();
     port_map_note(player->says);
+    port_map_speed(player->speed);
     x0 = x0 > PORT_WORLD_X ? x0 : PORT_WORLD_X;
     y0 = y0 > PORT_WORLD_Y ? y0 : PORT_WORLD_Y;
     x1 = x1 < PORT_WORLD_X + PORT_WORLD_W ? x1 : PORT_WORLD_X + PORT_WORLD_W;
@@ -212,6 +215,14 @@ static s32 port_world_scene(void) {
     return state == 5 || state == 6 || state == 8 || state == 9;
 }
 
+/* A script of the world has a window open, or the player moves the hand over the full map. */
+static s32 port_world_own_pace(void) {
+    s32 i;
+    for (i = 0; i < PORT_WORLD_DIALOGS && D_800C526C[i].field00 == -1; i++) {
+    }
+    return i < PORT_WORLD_DIALOGS || D_800D23D8.header[0] == 12 || port_speed_countdown();
+}
+
 /* Once for each picture of the world map. */
 static void port_world_map(void) {
     static PortWorldShown was;
@@ -222,6 +233,7 @@ static void port_world_map(void) {
     PortWorldShown now;
     PortWorldPlayer player;
     s32 again;
+    port_speed_world(port_world_own_pace());
     if (!port_world_shown(!port_world_scene(), &again)) {
         return;
     }
@@ -250,6 +262,7 @@ static void port_world_map(void) {
     func_8009D760(player.vehicles);
     player.light = D_800D23D0 & PORT_WORLD_LIGHT;
     player.says = port_map_says();
+    player.speed = port_speed_button();
     if (again || !port_map_same((const s32 *)&player, (const s32 *)&was_player, sizeof player / sizeof(s32))) {
         port_world_draw_player(&now, &player);
         was_player = player;

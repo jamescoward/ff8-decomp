@@ -46,7 +46,7 @@ static int cards_turn, cards_waits, rules, place, button; /* in Triple Triad */
 
 int port_bottom_button_x(int button, int *width) {
     static const short place[PORT_BUTTON_COUNT][2] = {
-        {4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {208, 52}, {108, 96}, {108, 96}, {108, 96}, {208, 52}, {208, 52}, {264, 52}};
+        {4, 96}, {108, 44}, {160, 44}, {108, 96}, {208, 52}, {208, 52}, {108, 96}, {108, 96}, {108, 96}, {208, 52}, {208, 52}, {264, 52}, {264, 52}};
     *width = place[button][1];
     return place[button][0];
 }
@@ -70,6 +70,7 @@ static const PortStripButton strip_buttons[] = {
     {4, 208, 1, 52, 22, "Place", BRIGHT, 0}, {5, 208, 1, 52, 22, "Place", PRESSED, 1},
     {6, 208, 1, 52, 22, "Escape", BRIGHT, 0}, {7, 208, 1, 52, 22, "Escape", PRESSED, 1},
     {2, 208, 1, 52, 22, "Extras", BRIGHT, 0}, {3, 208, 1, 52, 22, "Extras", PRESSED, 1},
+    {0, 264, 1, 52, 22, "1x", BRIGHT, 0},   {1, 264, 1, 52, 22, "3x", PRESSED, 1},
     {8, FAILED_X, 1, FAILED_W, 22, "Autosave failed", BRIGHT, 1},
     {6, SAVING_X, 1, SAVING_W, 22, "Saving...", BRIGHT, 0},
 };
@@ -94,7 +95,7 @@ const unsigned short *port_bottom_strip(int button) {
                      : others                                             ? 4
                      : button == PORT_BUTTON_CLOSE || button == PORT_BUTTON_REMOVE || button == PORT_BUTTON_REPORT || button == PORT_BUTTON_EXTRAS ? 2
                                                                           : 0) +
-                    (port_bottom.pressed == button);
+                    (button == PORT_BUTTON_SPEED ? port_bottom.speed == PORT_SPEED_FAST : port_bottom.pressed == button);
     if ((button == PORT_BUTTON_INFO || button == PORT_BUTTON_REPORT) && port_bottom.styled) {
         return strip_pixels + row * PORT_STRIP_H * PORT_STRIP_W - PORT_INFO_AT;
     }
@@ -127,6 +128,9 @@ void port_touch_say_saving(void) {
 int port_button_shows(int button) {
     if (button == PORT_BUTTON_CLOSE) {
         return port_bottom.log;
+    }
+    if (button == PORT_BUTTON_SPEED) {
+        return port_bottom.speed != PORT_SPEED_NO_BUTTON;
     }
     if (port_report_shows()) {
         return button == PORT_BUTTON_BACK;
@@ -214,7 +218,7 @@ static void log_buttons(void) {
 }
 
 void port_touch_vsync(int held, int x, int y) {
-    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Place", "Escape", "Remove", "Info", "Report", "Sets", "Extras", "Close"};
+    static const char *const names[PORT_BUTTON_COUNT] = {"Back", "L", "R", "Rules", "Place", "Escape", "Remove", "Info", "Report", "Sets", "Extras", "Close", "Speed"};
     int target;
     port_touch_vblanks++;
     if (!port_touch_on) {
@@ -266,6 +270,8 @@ void port_touch_vsync(int held, int x, int y) {
             place = 1;
         } else if (began == BUTTONS + PORT_BUTTON_CLOSE) {
             port_bottom.log = 0;
+        } else if (began == BUTTONS + PORT_BUTTON_SPEED) {
+            port_speed_tap();
         }
         if (began != NOTHING) {
             port_log("touch: %s at %d,%d\n", began == PICTURE ? "the menu" : names[began - BUTTONS], at_x, at_y);
@@ -278,6 +284,7 @@ void port_touch_vsync(int held, int x, int y) {
     says -= port_bottom.says == PORT_SAYS_FAILED;
     saving = saving && port_touch_vblanks - saving_from < SAVING;
     down = held;
+    port_bottom.speed = port_bottom.menu || port_bottom.title || port_bottom.log || port_report_shows() ? PORT_SPEED_NO_BUTTON : port_speed_button();
     port_bottom.pressed = held && began >= BUTTONS && target == began ? began - BUTTONS : -1;
 }
 
@@ -463,6 +470,7 @@ int port_battle_shows(void) {
 }
 
 void port_battle_open(void) {
+    port_speed_pictures_begin();
     if (port_touch_on) {
         port_bottom.field = 0;
         port_bottom.battle = 1;
@@ -474,6 +482,7 @@ void port_battle_open(void) {
 }
 
 void port_battle_close(int results_follow) {
+    port_speed_pictures_begin();
     port_bottom.battle = 0;
     port_bottom.still = port_bottom.still && results_follow;
     port_battle_can(0, 0, 0);
@@ -526,6 +535,7 @@ int port_battle_escape(void) {
 }
 
 void port_battle_over(int won) {
+    port_speed_menu();
     if (port_bottom.battle && won) {
         port_menu_coming();
     }
@@ -610,6 +620,10 @@ void port_menu_coming(void) {
 
 void port_menu_open(int behind) {
     port_report_close();
+    port_speed_menu();
+    if (!behind) {
+        port_speed_off();
+    }
     if (port_touch_on) {
         port_bottom.still = port_bottom.menu = behind;
         port_bottom.title = title_came = !behind;

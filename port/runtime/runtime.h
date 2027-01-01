@@ -162,6 +162,20 @@ void port_extras_load(void);
 /* --extras. Returns -1 for a name that isn't one. */
 int port_extras_option(const char *value);
 
+/* --- three times the speed (speed.c, port_mem.h) ---------------------------------------------------- */
+
+/* Whether the button for it is there: a person plays, and not with Original, or a test asks for it. */
+int port_extras_speed(void);
+/* The player's tap, and off without one. */
+void port_speed_tap(void);
+void port_speed_off(void);
+/* The game goes fast now: that is on, and it isn't somewhere with its own pace. */
+int port_speed_fast(void);
+/* The game waits for so many vblanks. Returns how many of them it has to wait for. */
+int port_speed_waits(int vblanks);
+/* A menu, a game of cards or what a battle brought is there, which all keep their own pace. */
+void port_speed_menu(void);
+
 /* --- autosaves (autosave.c, port_autosave.h) ------------------------------------------------------ */
 
 /* The extra for them. In a fixture none are written unless it asks, with --autosave. */
@@ -319,6 +333,7 @@ enum {
     PORT_BUTTON_SETS,
     PORT_BUTTON_EXTRAS,
     PORT_BUTTON_CLOSE,
+    PORT_BUTTON_SPEED,
     PORT_BUTTON_COUNT
 };
 
@@ -343,6 +358,7 @@ typedef struct {
     int says;    /* what the port says about an autosave for a while: PORT_SAYS_FAILED or PORT_SAYS_SAVING */
     int report;  /* the report on the SeeD exam in a layer, in the place of the map or of the menu, and Back */
     int above;   /* the upper screen has the third layer over the room that it keeps */
+    int speed;   /* the button for three times the speed: PORT_SPEED_NO_BUTTON and so on, port_mem.h */
     int log;     /* the log and the statistics in place of all that, and Close (port_touch_vsync) */
     int pressed; /* the button under the stylus, or -1 */
 } PortBottom;

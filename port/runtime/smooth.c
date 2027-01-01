@@ -1112,7 +1112,7 @@ void port_smooth_picture(const void *table, const short *corner, const short *of
     uint32_t began;
     due = ready = 0;
     port_smooth_catches = 0;
-    if (!port_smooth_on || !port_battle_below()) {
+    if (!port_smooth_on || !port_battle_below() || port_speed_fast()) {
         now->there = last->there = 0;
         if (++off == TOLD_EVERY) {
             port_log("smooth: off, %u pictures\n", off);
@@ -1218,7 +1218,7 @@ static int draw_between(void) {
 }
 
 void port_smooth_waited(void) {
-    if (plat_present_now() == 0) {
+    if (!port_speed_fast() && plat_present_now() == 0) {
         at_once = is_shown = 1;
         shown = (unsigned int)VSync(-1) - flipped;
     }

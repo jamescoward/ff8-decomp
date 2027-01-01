@@ -401,8 +401,8 @@ src/tripletriad/be_object3.c | if (g_padPressed[2] == 0) {\n                    
 # saveAndClearFramebuffer, but in the first room already, while both of its pictures are black.
 src/field/fe_object1.c | void func_80099348(void) {\n | #include "port_field_map.h"\n#include "port_touch_strip.h"\n\nvoid func_80099348(void) {\n | 1
 src/field/fe_object1.c |         ClearImage(&g_drawEnvs[1].clip, 0, 0, 0);\n    } else {\n        g_fieldContext.unk1A5 = 0;\n |         ClearImage(&g_drawEnvs[1].clip, 0, 0, 0);\n        port_touch_strip();\n    } else {\n        g_fieldContext.unk1A5 = 0;\n | 1
-src/field/fe_object1.c |             DrawOTag(&D_800C71E0->ot[0xFFF]);\n        }\n |             DrawOTag(&D_800C71E0->ot[0xFFF]);\n            port_sides_room();\n        }\n        port_field_map();\n | 1
-src/field/fe_object1.c |         func_80099348();\n        DrawSyncCallback(0);\n |         func_80099348();\n        port_field_left(g_fieldContext.mode == FIELD_MODE_FIELD || g_fieldContext.mode == FIELD_MODE_MENU);\n        DrawSyncCallback(0);\n | 1
+src/field/fe_object1.c |             DrawOTag(&D_800C71E0->ot[0xFFF]);\n        }\n |             if (port_speed_drew()) {\n                DrawOTag(&D_800C71E0->ot[0xFFF]);\n            }\n            port_sides_room();\n        }\n        port_field_map();\n | 1
+src/field/fe_object1.c |         func_80099348();\n        DrawSyncCallback(0);\n |         port_speed_pictures_begin();\n        func_80099348();\n        port_speed_settle();\n        port_field_left(g_fieldContext.mode == FIELD_MODE_FIELD || g_fieldContext.mode == FIELD_MODE_MENU);\n        DrawSyncCallback(0);\n | 1
 
 # A battle's own windows on the lower screen, and the stylus on them (port/include/port_touch_battle.h). func_800D5E48 updates
 # the nine slots, and func_800D60F4 draws them.
@@ -461,7 +461,7 @@ src/main.c | #include "common.h"\n | #include "common.h"\n#include "port_autosav
 # full map at once (func_8009DB88).
 src/world/we_object0.c | s32 WorldMain(void)\n{\n | #include "port_world_map.h"\n\ns32 WorldMain(void)\n{\n | 1
 src/world/we_object0.c |         if (D_800C4D28 == MAP_DISPLAY_GLOBE) {\n |         port_world_map();\n        if (port_world_below() && D_800C4D28 != MAP_DISPLAY_FULL) {\n        } else if (D_800C4D28 == MAP_DISPLAY_GLOBE) {\n | 1
-src/world/we_object0.c |     func_800A9E24(D_800D244C);\n    func_8009C6CC(30, 0); |     port_world_left(g_worldTransfer.mode == WORLD_EXIT_TO_MENU);\n    func_800A9E24(D_800D244C);\n    func_8009C6CC(30, 0); | 1
+src/world/we_object0.c |     func_800A9E24(D_800D244C);\n    func_8009C6CC(30, 0); |     port_speed_settle();\n    port_world_left(g_worldTransfer.mode == WORLD_EXIT_TO_MENU);\n    func_800A9E24(D_800D244C);\n    func_8009C6CC(30, 0); | 1
 src/world/we_object2.c |             s32 val6 = D_800C4D28 + 1;\n            s32 val7 = D_800C4D28 + 1;\n |             s32 val6 = port_world_select(D_800C4D28) + 1;\n            s32 val7 = val6;\n | 1
 src/world/we_object2.c |                 func_8009D8A8(8);\n                func_8009D8A8(3);\n            }\n |                 func_8009D8A8(8);\n                func_8009D8A8(3);\n            }\n            D_800C4D28 = port_world_selected(D_800C4D28);\n | 1
 
@@ -601,16 +601,16 @@ src/snd_track.c | g_sndSeqState->unk5E = 0;\n            g_sndSeqState->unk00 = 
 src/battle/bc_object11.c | s32 func_800BB1B4(struct EffectMesh *arg0, func_800BB1B4_arg1 *arg1, u32 *arg2, s32 arg3, s32 arg4) {\n | #include "port_smooth.h"\n\ns32 port_model_draw(struct EffectMesh *arg0, func_800BB1B4_arg1 *arg1, u32 *arg2, s32 arg3, s32 arg4) {\n | 1
 src/battle/bc_object11.c | s32 func_800BC060(BattleEffectSlot *slot, u32 *buf, s32 mode, s32 head) {\n | s32 port_shadow_draw(BattleEffectSlot *slot, u32 *buf, s32 mode, s32 head) {\n | 1
 src/battle/bc_object14.c |         D_800FA504[0] = 0;\n    }\n    D_800E3F78 ^= 1;\n |         D_800FA504[0] = 0;\n        port_smooth_picture(D_800F1BE8[D_800E3F78].unk0000, &D_800FA508[D_800E3F78 ^ 1].clip.x, D_800FA508[D_800E3F78 ^ 1].ofs, &D_800F02C8);\n    }\n    D_800E3F78 ^= 1;\n | 1
-src/battle/bc_object17.c |             PutDispEnv(func_800CF3FC());\n |             PutDispEnv(func_800CF3FC());\n            port_smooth_flipped(D_800FB440);\n | 1
+src/battle/bc_object17.c |             PutDispEnv(func_800CF3FC());\n |             if (shows) {\n                PutDispEnv(func_800CF3FC());\n            }\n            port_smooth_flipped(D_800FB440);\n | 1
 # Effect 69 reads its list's first free entry through NULL. Address 6 of a PS1 holds a part of the BIOS's code, which
 # isn't zero, so it goes on to search the list. The port has zeros there and would hand out address 0.
 src/effect/effect_069_3A4C.c |     if (PSX_NULLABLE(entry)->unk0.pad == 0) { |     if (entry != NULL && entry->unk0.pad == 0) { | 1
 
 # Battles in widescreen (port/runtime/wide.c): the battle begins one of its two pictures.
-src/battle/bc_object14.c |         ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);\n |         port_smooth_waited();\n        port_wide_begin(D_800FA508[D_800E3F78 ^ 1].clip.x, D_800FA508[D_800E3F78 ^ 1].clip.y, &D_800F02C8);\n        ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);\n | 1
+src/battle/bc_object14.c |         ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);\n |         if (port_speed_draws(&D_800FA508[D_800E3F78 ^ 1].clip.x, &D_800F1BE8[D_800E3F78].unk0000[BATTLE_OT_LEN - 1])) {\n            port_smooth_waited();\n            port_wide_begin(D_800FA508[D_800E3F78 ^ 1].clip.x, D_800FA508[D_800E3F78 ^ 1].clip.y, &D_800F02C8);\n            ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);\n        }\n | 1
 
 # The world map in widescreen: it begins one of its two.
-src/world/we_object3.c |     PutDrawEnv(&D_800D244C->drawEnv);\n    PutDispEnv(&D_800D244C->disp);\n |     port_wide_world(D_800D244C->drawEnv.clip.x, D_800D244C->drawEnv.clip.y, D_800D244C->drawEnv.clip.h);\n    PutDrawEnv(&D_800D244C->drawEnv);\n    PutDispEnv(&D_800D244C->disp);\n | 1
+src/world/we_object3.c |     PutDrawEnv(&D_800D244C->drawEnv);\n    PutDispEnv(&D_800D244C->disp);\n |     port_wide_world(D_800D244C->drawEnv.clip.x, D_800D244C->drawEnv.clip.y, D_800D244C->drawEnv.clip.h);\n    PutDrawEnv(&D_800D244C->drawEnv);\n    if (port_speed_shows(&D_800D244C->disp)) {\n        PutDispEnv(&D_800D244C->disp);\n    }\n | 1
 src/btl_transition.c |     ot = SNAPSHOT_COPY_OT;\n |     port_wide_swirl(0);\n    ot = SNAPSHOT_COPY_OT;\n | 1
 src/btl_transition.c |     MoveImage(&g_snapshotRect, 0, 0);\n |     port_wide_swirl(1);\n    MoveImage(&g_snapshotRect, 0, 0);\n | 1
 src/world/we_object3.c | if (sp->sx < SCREEN_X_MAX) {\n | if (PORT_WITHIN(sp->sx, SCREEN_X_MAX, port_wide_beside)) {\n | 1
@@ -645,3 +645,25 @@ src/effect/effect_216_6F7C.c |     return; // the match needs the bare return | 
 # Soft sides (port/runtime/sides.c) want to know whether a film plays in the room or in its place.
 src/movie/movie.c |         if (value & MOVIE_FRAME_HIDE_FIELD) {\n |         port_sides_film(value);\n        if (value & MOVIE_FRAME_HIDE_FIELD) {\n | 1
 src/movie/movie.c |         ExitMovieMode();\n        g_fieldContext.movieMaskOff = 1;\n |         ExitMovieMode();\n        port_sides_film_ends();\n        g_fieldContext.movieMaskOff = 1;\n | 1
+
+# No random encounters (an extra): the same place where the game looks for the ability that keeps them away, in rooms and on the world map.
+src/field/fe_object1_2b.c |     if (g_battleChars.abilityFlags & 8) {\n        return;\n |     if ((g_battleChars.abilityFlags & 8) || port_no_encounters) {\n        return;\n | 1
+src/world/we_object1.c |     if (g_battleChars.abilityFlags & 8) {\n        val1 = 2;\n |     if ((g_battleChars.abilityFlags & 8) || port_no_encounters) {\n        val1 = 2;\n | 1
+
+# Three times the speed (port/runtime/speed.c): what isn't drawn isn't shown either, and the last picture stays. In a room:
+src/field/fe_object1.c |             frames--;\n        }\n        PutDispEnv(&g_dispEnvs[g_bufferIndex]);\n |             frames--;\n        }\n        if (port_speed_shows(&g_dispEnvs[g_bufferIndex])) {\n            PutDispEnv(&g_dispEnvs[g_bufferIndex]);\n        }\n | 1
+src/field/fe_object1.c |             FieldPause(NULL);\n |             port_speed_settle();\n            FieldPause(NULL);\n | 1
+src/field/fe_object1.c |         if (g_fieldContext.unk1AA == 1) {\n |         if (port_speed_draws(&g_drawEnvs[g_bufferIndex].clip.x, &D_800C71E0->ot[0xFFF]) && g_fieldContext.unk1AA == 1) {\n | 1
+# On the world map:
+src/world/we_object3.c |     if (skipPresent == 0) {\n        if (D_800D23D8.header[0] == 0xC) {\n |     if (skipPresent == 0) {\n        if (!port_speed_draws(&D_800D244C->drawEnv.clip.x, &D_800D244C->primList[BSC_HUD_IDX])) {\n        } else if (D_800D23D8.header[0] == 0xC) {\n | 1
+src/world/we_object3.c |             DrawOTag(&D_800D244C->primList[BSC_HUD_IDX]);\n |             if (port_speed_drew()) {\n                DrawOTag(&D_800D244C->primList[BSC_HUD_IDX]);\n            }\n | 1
+src/world/we_object0.c |                 setupWorldRender();\n |                 port_speed_settle();\n                setupWorldRender();\n | 1
+# In a battle, which draws its windows and hands over the picture that is shown, at each vblank. What they cover comes back from a copy, and
+# while the last picture stays there is no new one to copy.
+src/battle/bc_object14.c |         DrawOTag(&D_800F1BE8[D_800E3F78].unk0000[BATTLE_OT_LEN - 1]);\n |         if (port_speed_drew()) {\n            DrawOTag(&D_800F1BE8[D_800E3F78].unk0000[BATTLE_OT_LEN - 1]);\n        }\n | 1
+src/battle/bc_object17.c |             spad->unk22 = 0;\n            if (D_800FB43C != NULL) {\n |             const int shows = port_speed_shows(func_800CF3FC());\n            spad->unk22 = shows ? 0 : spad->unk22;\n            if (shows && D_800FB43C != NULL) {\n | 1
+src/battle/bc_object17.c |     if (D_800FB43C != NULL) {\n        func_800CF630();\n    }\n |     if (D_800FB43C != NULL) {\n        const u8 flipped = spad->unk21;\n        spad->unk21 = flipped && !port_speed_held();\n        func_800CF630();\n        spad->unk21 = flipped;\n    }\n | 1
+# A monster's words, which the game shows for a time of its own.
+src/battle/bc_object9.c | void* func_800B0398(u8* arg0) {\n | void* func_800B0398(u8* arg0) {\n    port_speed_speech();\n | 1
+# A button that is held repeats as often in a second as always.
+src/peripherals/gamepad.c |         counter--;\n        if (counter < 0) { |         counter -= port_speed_third();\n        if (counter < 0) { | 1
