@@ -252,6 +252,7 @@ int main(int argc, char **argv) {
         scenario = "agent/scenario.txt";
         script = "agent/run.txt";
     } else if (!ctr_remote_start("remote.txt") && !file_exists(scenario) && !file_exists(script)) {
+        ctr_show_notices();
         ctr_check_files(argc > 1);
         if (ctr_menu(&start)) {
             scenario = start.scenario;

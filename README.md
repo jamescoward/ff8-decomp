@@ -60,4 +60,7 @@ The decompilation (`src/`, `include/`, `config/`) and the tools are released und
 ([LICENSE](LICENSE)). The native port in `port/` is GPL-3.0-or-later ([port/LICENSE](port/LICENSE));
 `port/README.md` explains the split.
 
-This project does not contain any game assets or copyrighted material. It is a clean-room decompilation for educational and preservation purposes. You must provide your own copy of the game to build.
+There are no files of the game in this repository. You need your own copy of the game to build it or to play the port.
+
+This is a project by fans. It isn't affiliated with, or endorsed by, Square Enix, Sony or Nintendo. Final Fantasy is a
+trademark of Square Enix.

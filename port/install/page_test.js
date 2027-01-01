@@ -68,7 +68,17 @@ async function asFile(browser, file, psxrel, out, discs) {
   await page.waitForSelector("#done:not([hidden])");
   await page.screenshot({path: path.join(out, "3 zip.png"), fullPage: true});
   const files = unzip(fs.readFileSync(path.join(out, "ff8-3ds-sd-card.zip")));
-  assert.deepStrictEqual([...files.keys()], ["3ds/ff8/ff8.3dsx", "3ds/ff8/psxrel.bin", "3ds/ff8/build.txt", "cias/ff8-3ds.cia"]);
+  assert.deepStrictEqual([...files.keys()], ["3ds/ff8/ff8.3dsx", "3ds/ff8/psxrel.bin", "3ds/ff8/build.txt", "3ds/ff8/notices.txt", "cias/ff8-3ds.cia"]);
+  const notices = files.get("3ds/ff8/notices.txt").toString();
+  for (const name of ["ff9-3ds", "Mednafen", "PSY-Z", "P3P3DS", "libctru", "citro3d", "newlib", "makerom"]) assert(notices.includes(name), `${name} in the notices`);
+  for (const id of ["#source", "#sourcePsyz"]) {
+    const link = await page.getAttribute(id, "href");
+    assert.match(link, /^https:\/\/github\.com\/jamescoward\/[\w-]+\/tree\/[0-9a-f]{40}$/);
+    assert(notices.includes(link));
+  }
+  await page.click("#credits summary");
+  await page.waitForFunction((length) => document.getElementById("creditsText").textContent.length === length, notices.length);
+  await page.locator("#credits").screenshot({path: path.join(out, "3 notices.png")});
   assert(files.get("3ds/ff8/psxrel.bin").equals(psxrel), "psxrel.bin in the zip");
   assert.deepStrictEqual(asked, [], "the page asked the network for something");
   /* And a browser that has no window for a folder. */
@@ -76,7 +86,8 @@ async function asFile(browser, file, psxrel, out, discs) {
   await page.reload();
   assert(await page.isVisible("#zip") && !await page.isVisible("#write"));
   await page.close();
-  return {"3ds/ff8/ff8.3dsx": digest(files.get("3ds/ff8/ff8.3dsx")), "3ds/ff8/psxrel.bin": digest(psxrel), "cias/ff8-3ds.cia": digest(files.get("cias/ff8-3ds.cia"))};
+  return {"3ds/ff8/ff8.3dsx": digest(files.get("3ds/ff8/ff8.3dsx")), "3ds/ff8/psxrel.bin": digest(psxrel), "3ds/ff8/notices.txt": digest(files.get("3ds/ff8/notices.txt")),
+    "cias/ff8-3ds.cia": digest(files.get("cias/ff8-3ds.cia"))};
 }
 
 /* What is on the played card before, beside its discs. */
@@ -132,7 +143,7 @@ async function fillCard(page, file, digests, out, discs, played) {
       assert(at >= 0, `no "${title}" in the plan`);
       return plan.slice(at + 1, end);
     };
-    assert.deepStrictEqual(under("New on the card:"), ["3ds/ff8/disc4.bin", "cias/ff8-3ds.cia"]);
+    assert.deepStrictEqual(under("New on the card:"), ["3ds/ff8/disc4.bin", "3ds/ff8/notices.txt", "cias/ff8-3ds.cia"]);
     assert.deepStrictEqual(under("Replaced:"), ["3ds/ff8/disc3.bin", "3ds/ff8/ff8.3dsx", "3ds/ff8/psxrel.bin", "3ds/ff8/build.txt"]);
     assert.deepStrictEqual(under("On the card already, and not copied again:"), ["Disc 1, as Final Fantasy VIII (USA) (Disc 1).bin", "Disc 2, as two.bin"]);
     assert(plan.some((line) => line.includes("tests and agent.txt")));
