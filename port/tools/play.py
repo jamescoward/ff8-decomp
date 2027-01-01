@@ -226,6 +226,7 @@ BATTLE_CHAR_SIZE = 0x1D0  # g_battleChars (include/battle.h)
 ITEMS = 0xB44  # in g_gameState, an item's number and how many, 198 times
 CHARACTERS, CHARACTER_SIZE, CHARACTER_EXISTS = 0x490, 0x98, 0x94  # in g_gameState (include/character.h)
 MAGIC, COMMANDS, ABILITIES, JUNCTIONED_GFS = 0x10, 0x50, 0x54, 0x58  # in a character
+REFINED = {("f_mag_rf", 111): 3, ("i_mag_rf", 111): 6, ("t_mag_rf", 110): 8}  # the magic that comes of an item: Firaga, Blizzaga, Thundara
 GF_ID = 64  # of the first Guardian Force, among the spells
 HP_J, STR_J = 1, 2
 EXP = 4  # in a character's data
@@ -1375,7 +1376,11 @@ class Game:
         if ability not in rows or row is None or self.read(state + ITEMS + row * 2 + 1, "B")[0] < count:
             return
         present = [c for c in range(8) if self.read(state + CHARACTERS + c * CHARACTER_SIZE + CHARACTER_EXISTS, "H")[0] & 1]
-        magic = lambda: sum(self.read(state + CHARACTERS + who * CHARACTER_SIZE + MAGIC, "64B")[1::2])
+        slots = lambda: self.read(state + CHARACTERS + who * CHARACTER_SIZE + MAGIC, "64B")
+        magic = lambda: sum(slots()[1::2])
+        made = REFINED.get((name, item))
+        if made and (made, 100) in zip(slots()[::2], slots()[1::2]):
+            return  # nobody can hold more than 100 of one
         before = magic()
 
         def press(button, times=1, wait=60):
