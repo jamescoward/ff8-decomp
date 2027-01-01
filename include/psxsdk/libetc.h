@@ -3,34 +3,27 @@
 
 #include "common.h"
 
-/*
- * PAD I/O (SIO Pad)
- */
-#define PADLup     (1<<12)
-#define PADLdown   (1<<14)
-#define PADLleft   (1<<15)
-#define PADLright  (1<<13)
-#define PADRup     (1<< 4)
-#define PADRdown   (1<< 6)
-#define PADRleft   (1<< 7)
-#define PADRright  (1<< 5)
-#define PADi       (1<< 9)
-#define PADj       (1<<10)
-#define PADk       (1<< 8)
-#define PADl       (1<< 3)
-#define PADm       (1<< 1)
-#define PADn       (1<< 2)
-#define PADo       (1<< 0)
-#define PADh       (1<<11)
-#define PADL1      PADn
-#define PADL2      PADo
-#define PADR1      PADl
-#define PADR2      PADm
-#define PADstart   PADh
-#define PADselect  PADk
+// The bits of a pad's buttons.
+#define PADL2 0x0001
+#define PADR2 0x0002
+#define PADL1 0x0004
+#define PADR1 0x0008
+#define PADRup 0x0010
+#define PADRright 0x0020
+#define PADRdown 0x0040
+#define PADRleft 0x0080
+#define PADselect 0x0100
+#define PADi 0x0200
+#define PADj 0x0400
+#define PADstart 0x0800
+#define PADLup 0x1000
+#define PADLright 0x2000
+#define PADLdown 0x4000
+#define PADLleft 0x8000
 
-#define MOUSEleft  (1<<3)
-#define MOUSEright (1<<2)
+// The same for a mouse's.
+#define MOUSEright 0x0004
+#define MOUSEleft 0x0008
 
 /* --- Scratch pad (0x1F800000 - 0x1F800400) --- */
 #define getScratchAddr(offset)  ((u32 *)(0x1F800000 + (offset) * 4))

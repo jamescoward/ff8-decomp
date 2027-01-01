@@ -1,57 +1,68 @@
 #ifndef PSXSDK_LIBMCX_H
 #define PSXSDK_LIBMCX_H
 
-#define McxFuncGetApl 1
-#define McxFuncExecApl 2
-#define McxFuncGetTime 3
-#define McxFuncGetMem 4
-#define McxFuncSetMem 5
-#define McxFuncShowTrans 6
-#define McxFuncHideTrans 7
-#define McxFuncCurrCtrl 8
-#define McxFuncSetLED 9
-#define McxFuncGetSerial 10
-#define McxFuncExecFlag 11
-#define McxFuncAllInfo 12
-#define McxFuncFlashAcs 13
-#define McxFuncReadDev 14
-#define McxFuncWriteDev 15
-#define McxFuncGetUIFS 16
-#define McxFuncSetUIFS 17
-#define McxFuncSetTime 18
-#define McxFuncCardType 19
+#include "common.h"
 
-#define McxSyncRun 0
-#define McxSyncNone (-1)
-#define McxSyncFin 1
+// What McxSync returns.
+enum {
+    McxSyncNone = -1,
+    McxSyncRun = 0,
+    McxSyncFin = 1
+};
 
-#define McxErrSuccess 0
-#define McxErrNoCard 1
-#define McxErrInvalid 2
-#define McxErrNewCard 3
+// The result that McxSync stores.
+enum {
+    McxErrSuccess = 0,
+    McxErrNoCard = 1,
+    McxErrInvalid = 2,
+    McxErrNewCard = 3
+};
+
+// The function that McxSync stores, each named after the one that starts it.
+enum {
+    McxFuncGetApl = 1,
+    McxFuncExecApl = 2,
+    McxFuncGetTime = 3,
+    McxFuncGetMem = 4,
+    McxFuncSetMem = 5,
+    McxFuncShowTrans = 6,
+    McxFuncHideTrans = 7,
+    McxFuncCurrCtrl = 8,
+    McxFuncSetLED = 9,
+    McxFuncGetSerial = 10,
+    McxFuncExecFlag = 11,
+    McxFuncAllInfo = 12,
+    McxFuncFlashAcs = 13,
+    McxFuncReadDev = 14,
+    McxFuncWriteDev = 15,
+    McxFuncGetUIFS = 16,
+    McxFuncSetUIFS = 17,
+    McxFuncSetTime = 18,
+    McxFuncCardType = 19
+};
 
 void McxStartCom(void);
 void McxStopCom(void);
 int McxSync(int, long *, long *);
 
-int McxGetApl(int, long *);
-int McxExecApl(int, int, long);
-int McxGetTime(int, unsigned char *);
-int McxGetMem(int, unsigned char *, unsigned, unsigned);
-int McxSetMem(int, unsigned char *, unsigned, unsigned);
-int McxShowTrans(int, int, int);
-int McxHideTrans(int);
-int McxCurrCtrl(int, int, int, int);
-int McxFlashAcs(int, int);
-int McxGetSerial(int, unsigned long *);
-int McxSetLED(int, int);
-int McxAllInfo(int, unsigned char *);
-int McxExecFlag(int, int, int);
-int McxReadDev(int, int, unsigned char *, unsigned char *);
-int McxWriteDev(int, int, unsigned char *, unsigned char *);
-int McxSetTime(int, unsigned char *);
-int McxGetUIFS(int, unsigned char *);
-int McxSetUIFS(int, unsigned char *);
+int McxAllInfo(int, u8 *);
 int McxCardType(int);
+int McxCurrCtrl(int, int, int, int);
+int McxExecApl(int, int, long);
+int McxExecFlag(int, int, int);
+int McxFlashAcs(int, int);
+int McxGetApl(int, long *);
+int McxGetMem(int, u8 *, unsigned, unsigned);
+int McxGetSerial(int, unsigned long *);
+int McxGetTime(int, u8 *);
+int McxGetUIFS(int, u8 *);
+int McxHideTrans(int);
+int McxReadDev(int, int, u8 *, u8 *);
+int McxSetLED(int, int);
+int McxSetMem(int, u8 *, unsigned, unsigned);
+int McxSetTime(int, u8 *);
+int McxSetUIFS(int, u8 *);
+int McxShowTrans(int, int, int);
+int McxWriteDev(int, int, u8 *, u8 *);
 
 #endif

@@ -3,31 +3,39 @@
 
 #include "common.h"
 
-#define PadStateDiscon		0
-#define PadStateFindPad		1
-#define PadStateFindCTP1	2
-#define PadStateFindCTP2	3
-#define PadStateReqInfo		4
-#define PadStateExecCmd		5
-#define PadStateStable		6
+// What PadGetState returns.
+enum {
+    PadStateDiscon = 0,
+    PadStateFindPad = 1,
+    PadStateFindCTP1 = 2,
+    PadStateFindCTP2 = 3,
+    PadStateReqInfo = 4,
+    PadStateExecCmd = 5,
+    PadStateStable = 6
+};
 
-#define InfoActFunc		1
-#define InfoActSub		2
-#define InfoActSize		3
-#define InfoActCurr		4
-#define InfoActSign		5
+// What to ask PadInfoAct about an actuator.
+enum {
+    InfoActFunc = 1,
+    InfoActSub = 2,
+    InfoActSize = 3,
+    InfoActCurr = 4,
+    InfoActSign = 5
+};
 
-void PadInitDirect(unsigned char *, unsigned char *);
-int PadChkVsync(void);
+void PadInitDirect(u8 *, u8 *);
 void PadStartCom(void);
 void PadStopCom(void);
-unsigned PadEnableCom(unsigned mode);
-int PadGetState(int port);
-int PadInfoMode(int port, int term, int offs);
-int PadInfoAct(int port, int actno, int term);
-int PadInfoComb(int port, int listno, int offs);
-int PadSetActAlign(int, unsigned char *);
-int PadSetMainMode(int socket, int offs, int lock);
-void PadSetAct(int, unsigned char *, int);
+unsigned PadEnableCom(unsigned);
+int PadChkVsync(void);
+
+int PadGetState(int);
+int PadInfoMode(int, int, int);
+int PadInfoAct(int, int, int);
+int PadInfoComb(int, int, int);
+
+int PadSetMainMode(int, int, int);
+int PadSetActAlign(int, u8 *);
+void PadSetAct(int, u8 *, int);
 
 #endif
