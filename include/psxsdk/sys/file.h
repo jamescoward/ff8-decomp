@@ -1,26 +1,22 @@
-#ifndef _SYS_FILE_H
-#define _SYS_FILE_H
+#ifndef PSXSDK_SYS_FILE_H
+#define PSXSDK_SYS_FILE_H
 
 #include "psxsdk/sys/fcntl.h"
 
-// Flags for open()
-#define O_RDONLY        FREAD
-#define O_WRONLY        FWRITE
-#define O_RDWR          FREAD|FWRITE
-#define O_CREAT         FCREAT  // open with file create
-#define O_NOBUF         FNBUF	// no device buffer and console interrupt
-#define O_NBLOCK        FNBLOCK	// non blocking mode
-#define O_NOWAIT        FASYNC	// asyncronous i/o
+// The second argument of open().
+#define O_RDONLY FREAD
+#define O_WRONLY FWRITE
+#define O_RDWR (O_RDONLY | O_WRONLY)
+#define O_NBLOCK FNBLOCK
+#define O_CREAT FCREAT
+#define O_NOBUF FNBUF
+#define O_NOWAIT FASYNC
 
+// The third argument of lseek().
 #ifndef SEEK_SET
 #define SEEK_SET 0
-#endif
-#ifndef SEEK_CUR
 #define SEEK_CUR 1
-#endif
-#ifndef SEEK_END
 #define SEEK_END 2
 #endif
 
-#endif /* _SYS_FILE_H */
-
+#endif
