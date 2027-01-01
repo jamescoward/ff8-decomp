@@ -22,3 +22,8 @@ Raw notes, collected while they are fresh. The retrospective itself is written a
 - By the run logs (about 2,100 matched functions, late December's sessions missing) Flash matched 51 percent of the
   functions, 34 percent by size. Against the 5,600 different bodies its 1,054 are about a fifth.
 - Next time: run the fingerprints before anything else, and sort the work by how many copies one match brings.
+- Where it came from: upstream shared the effect engine by hand in September (`src/effect/lib`). The survey of every function
+  ran on 29 November, from a brief that was probably written by an agent (the chat it came from wasn't found). It asked only to
+  measure the effects. 38,308 unfinished effect functions came down to about 5,600 to match, and the copying began about an
+  hour later (#20, #21, #23).
+- The largest speed-up was a cheap count followed by an ordinary script, not a better model. Measure before building.
