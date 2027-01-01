@@ -12,3 +12,13 @@ Raw notes, collected while they are fresh. The retrospective itself is written a
 - Not a clean comparison: the early misses were mostly battle code, some of it `$gp` scratchpad code that no C matches,
   and the six were effects. Six functions are few.
 - Next time: record "out of time" apart from "stuck", and try more time before a larger model.
+
+## Look for copies first
+
+- About 37,600 functions were finished between 25 November and 1 January. Of the 29,800 that can be traced by name, 5,600
+  bodies differ once names are taken out, and 24,200 (81 percent) are copies. Nearly all copies are in the battle effects.
+- Counted from the finished C, not from a log: most copies came from `tools/dedup/`, some from agents. The 7,800 functions
+  that were renamed since aren't in it.
+- By the run logs (about 2,100 matched functions, late December's sessions missing) Flash matched 51 percent of the
+  functions, 34 percent by size. Against the 5,600 different bodies its 1,054 are about a fifth.
+- Next time: run the fingerprints before anything else, and sort the work by how many copies one match brings.
