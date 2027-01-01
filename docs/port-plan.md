@@ -1062,7 +1062,7 @@ the ones the story needs in the summary.
    of disc 2 on 31 December 2026, on the host, and through Dollet in Azahar. No fault in the game came up. Pictures of every part were looked at,
    and two faults in widescreen mended: what most summons have past the old edges, and Eden's ghost of the last picture. On disc 3 it
    came as far as the entrance of the Lunatic Pandora, again without a fault in the game. Straight from `memorial.route` it lost every try against
-   Raijin and Fujin there, and it lost in the fifth of the six rounds of `retrain.route`. Still to play with Enhanced: the five routes of training
+   Raijin and Fujin there, and it lost in the fifth and last round of `retrain.route`. Still to play with Enhanced: the five routes of training
    named above, the rest of `pandora.route`, and disc 4.
 
    In the castle, where all of this is sealed at first, `castle.route` wins back magic from the guardian on the stairs, and limit breaks from
