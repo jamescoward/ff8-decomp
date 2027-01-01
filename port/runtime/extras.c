@@ -26,8 +26,8 @@ static const struct {
     {"sets", "Junction sets", "Keep junctions for later", &port_sets_on, 1},
     {"smooth", "Smooth battles", "Show twice as many pictures", &port_smooth_on, 1},
     {"wide", "Widescreen", "Wide battles and world map", &port_wide_on, 1},
-    {"encounters", "No random battles", "Only the story brings fights", &port_no_encounters, 0},
     {"sides", "Soft sides", "Fill the black at the sides", &port_sides_on, 1},
+    {"encounters", "No random battles", "Only the story brings fights", &port_no_encounters, 0},
 };
 #define COUNT ((int)(sizeof extras / sizeof *extras))
 

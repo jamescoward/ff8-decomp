@@ -875,7 +875,8 @@ What the port adds to the game can be switched off, on a second page of the game
 arrows, and L1 and R1 at the end of the help line show that it's there. In its first line, Original switches everything off, and
 Enhanced switches on what we suggest. Neither is lit when the switches below say something else. There is a switch each for
 autosaves, the map of a room and of the world, a room's exits on it, sorted spells in the junction menu, the report on the SeeD exam, junction sets,
-smooth battles, wide battles and soft sides. With Original the lower screen shows only the game's own menus and windows.
+smooth battles, wide battles, soft sides and no random battles ("No random battles", below). Enhanced has all of them but the last, so with that one on
+neither word is lit. With Original the lower screen shows only the game's own menus and windows. The page has no room for another line.
 
 Touch itself, and which screen something is on, have no switch. What is only there so that the owner can choose between two ways
 is in the start menu.
@@ -898,6 +899,72 @@ is in the start menu.
 python3 port/tools/play.py --disc DISC.cue port/scenarios/new_game_touch.route
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/extras_touch.route
 ```
+
+### No random battles
+
+A switch on the Extras page, off at first and not in Enhanced. It is asked in the two places where the game looks for the ability that keeps encounters
+away (Enc-None), and does just what that does: the steps to the next fight aren't counted.
+
+- **Fights that a script or a place on the world map starts still come**, since they don't go through there.
+- **The training centre in the Garden has no monsters then**, and neither has any other place to train, but the fight of the story there comes. What only comes of
+  random fights has to wait too: levels, items, cards and magic from monsters, and a Guardian Force like Tonberry, who only comes after many fights with his kind. The
+  switch can be turned off in the menu at any time, in the same room too.
+
+| Function | What it does |
+|---|---|
+| `func_800A5D28` (field) | Counts the player's steps in a room and starts a random battle |
+| `func_800997E8` (world) | Does the same on the world map |
+
+`speed_check.py --quiet` walks for a long time in a room and on the world map, which has to come to a fight without the switch and to none with it.
+`--story` does the opposite with a fight of the story, which has to come either way:
+
+```
+python3 port/tools/speed_check.py --disc DISC.cue --quiet --seeds 0 --frames 3000 port/scenarios/walk_room.txt port/scenarios/walk_world.txt
+python3 port/tools/speed_check.py --disc DISC.cue --story --seeds 0 --frames 5000 port/scenarios/story_fight.txt
+```
+
+### Three times the speed
+
+The button at the foot of the lower screen, on the right, in a room, on the world map and in a battle. It says `1x`, and after a tap `3x` in yellow. It is off after every start and
+at the title, isn't in any file, and isn't there with Original (`port/runtime/speed.c`).
+
+**The game does what it always does, step for step.** It counts its vblanks as before, but only each third of them is waited for, and only each third of
+its pictures is drawn. So a save made at three times the speed is, to the byte, the one that the same buttons make at the normal speed.
+
+| | |
+|---|---|
+| Music and sounds | At their normal speed: the sound driver has a clock of its own |
+| Films | At the normal speed |
+| Scenes in a room | At the normal speed: wherever the player can't walk for longer than a door takes (12 of the game's pictures). Talks, and what goes with music, are among them |
+| A countdown | At the normal speed while it runs, in rooms, on the world map and in battles |
+| Squall's trigger, Renzokuken, Duel, Shot and other timed moves | At the normal speed while they are timed (all are in slot 6 of the battle's windows) |
+| Guardian Forces | Fast, until the player holds SELECT or presses Square to boost: then at the normal speed to the end of the summon |
+| A monster that speaks | At the normal speed while its words show |
+| Menus, cards, shops, what a battle brought, the full map | At the normal speed |
+| Small games in which the player walks | Fast. One tap turns it off |
+| The play time | Goes with the game's steps, so three times as fast |
+| Autosaves | As always, after the same steps in a room |
+| Smoother battles | Off meanwhile, as there are no pictures to put between |
+| A button that is held | Repeats as often in a second as always, so that the hand can still be aimed |
+
+- **A picture that isn't drawn isn't shown either:** the last one stays (`port_speed_draws`, `port_speed_shows`). A list that changes something in the video memory for
+  longer than its picture is drawn all the same. Before a fade or a pause both of the game's pictures are made the same (`port_speed_settle`).
+- **When the work takes too long** nothing is waited for, and the game goes as fast as it can. The sound is on another core, and doesn't notice.
+- The log says when it is tapped, when the game keeps its own pace and when not, and every 300 pictures how many were drawn. In the `perf` lines the vblanks are the game's: 90 a second
+  in a room (30 normally), and 180 in a battle (60).
+
+In Azahar three rooms (134, 165 and 241) and an ordinary fight hold three times the speed, with 12 to 19 of a picture's 33 ms and 42 of its 67 in use. The world map takes 30 to 42 of
+its 33, and so has 2.4 to 2.9 times. The console took about two thirds of Azahar's time there before, and half in battles, so it may well hold it. It hasn't been tried there
+yet. The busiest rooms, which take 22 of their 33 ms at the normal speed, won't.
+
+`speed_check.py` plays fixtures at both speeds, with the same buttons, and compares the game's memory. `speed.route` taps the button, wins a fight and saves:
+
+```
+python3 port/tools/speed_check.py --disc DISC.cue port/scenarios/field.txt port/scenarios/walk_world.txt port/scenarios/battle_touch.txt
+python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus_world.txt port/scenarios/speed.route
+```
+
+`--extras speed` has the button in a scripted run.
 
 ### Smoother battles
 

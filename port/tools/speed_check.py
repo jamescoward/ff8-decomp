@@ -25,7 +25,7 @@ import ram_diff  # noqa: E402
 
 GAME_STATE, GAME_STATE_SIZE = 0x77378, 0x13A0  # g_gameState (include/gamestate.h)
 KERNEL = 0x10000  # below it PSY-Z has its own buffers, and lists that the port draws
-TAP = ["--touch", "20:290,228", "--touch", "24:off"]
+TAP = ["--touch", "200:290,228", "--touch", "204:off"]  # a battle has to be there first
 # Where drawNumber has the digits of the number that it draws, and a battle's windows, each with whether it is to be drawn again.
 NOT_THE_SAME = re.compile(r"^(D_80083908|D_80102E78)$")
 BATTLE_LISTS = range(0xFB458, 0x102C60)  # what a battle draws over its picture at each vblank goes by the picture that is shown
