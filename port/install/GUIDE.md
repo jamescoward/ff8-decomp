@@ -73,6 +73,26 @@ at any time: open Config in the menu and touch Extras.
 
 Always use the files of one version together. If ff8-3ds says that `psxrel.bin` is for another version, do these steps again.
 
+### Over Wi-Fi, with the card left in the console
+
+This is for an update, when the discs are on the card already. You need an FTP app on the console, such as FTPD, and one on your computer or phone. An iPhone's
+Files app can't do FTP by itself.
+
+1. Open the new `install.html`, choose **disc 1 only**, and press the button for the **zip**. Every browser has it, on a phone too, if disc 1 is on that phone.
+2. Unzip it. On a phone, tap it in the Files app.
+3. Start the FTP app on the console and leave the console open, on its charger. Type the address it shows into the FTP app on your computer or phone, which has to be on the
+   same Wi-Fi. If you can choose a transfer mode, choose binary.
+4. Copy the files over the old ones:
+
+   | From the zip | To this folder on the console |
+   |---|---|
+   | everything in `3ds/ff8` | `/3ds/ff8` |
+   | `ff8-3ds.cia`, in `cias` | `/cias` (make the folder if it isn't there) |
+
+   Copy the files, not the folders: some FTP apps replace a whole folder, and your discs and saves are in `/3ds/ff8`.
+5. **Compare the size of each file**, in bytes, with the one from the zip. FTP can cut a file short. If one differs, copy it again.
+6. Close the FTP app, and install `ff8-3ds.cia` with FBI, as under "2. Install it". If you start ff8-3ds from the Homebrew Launcher, there is nothing to install.
+
 ## Your saves
 
 They are in `3ds/ff8` on the SD card: `bu00` and `bu10` are the two memory cards, and `autosave` has the autosaves. Copy these three folders to your
