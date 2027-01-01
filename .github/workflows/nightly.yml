@@ -173,6 +173,9 @@ jobs:
       - name: Build the 3DS program
         run: make -f port/Makefile -j$(nproc) port-3ds PYTHON=.venv/bin/python3
 
+      - name: The 3DS program holds no game data
+        run: .venv/bin/python3 port/tools/check_nodata.py --linkinfo build/port/3ds/gen/linkinfo.json build/port/3ds/ff8.elf build/port/3ds/ff8.3dsx
+
       # What the programs write comes from the game: it stays in build/ and is never uploaded.
       - name: The field runs its 300 vblanks
         run: |
