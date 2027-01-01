@@ -64,7 +64,7 @@ Original: https://github.com/Xeeynamo/psyz
 What PSY-Z says of its licences:
 
 %s""" % (psyz, read("port", "psyz", "LICENSE"))
-    yield "PSY-Z: decomp", read("port", "psyz", "decomp", "LICENSE")
+    yield "PSY-Z: decomp", "PSY-Z's decompilation of Sony's library, of which parts are in this program.\n\n" + read("port", "psyz", "decomp", "LICENSE")
     yield "PSY-Z: P3P3DS", "Source: https://github.com/endercodezz/P3P3DS\n\n" + read("port", "psyz", "psyz", "src", "3ds", "LICENSE.P3P3DS")
     yield "MPL 2.0", "PSY-Z's own code and devkitARM's start-up code are under this one. Source of the latter: https://github.com/devkitPro/devkitarm-crtls\n\n" + \
         read("port", "psyz", "psyz", "src", "psyz", "LICENSE")

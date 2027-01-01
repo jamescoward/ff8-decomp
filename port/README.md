@@ -1574,9 +1574,9 @@ Everything in `port/` is GPL-3.0-or-later ([LICENSE](LICENSE)), except the submo
 third-party code inside it, which keep their own licences:
 
 - `port/psyz/`: PSY-Z. Its own `LICENSE` names MPL 2.0 for `psyz/src/3ds/` (with parts of P3P3DS, MIT), `psyz/src/platform/`
-  and `psyz/src/psyz/`, and MIT for `nugget/`, `psyq2elf/`, `samples/` and `ztest/`; `decomp/LICENSE` is MIT. It lists
-  `psyz/include` as "Unlicensed". What that means for a port that is compiled against those headers isn't clear, and
-  is a question for its author.
+  and `psyz/src/psyz/`, and MIT for `nugget/`, `psyq2elf/`, `samples/` and `ztest/`. It lists `psyz/include`, which the port is compiled against,
+  as "Unlicensed". `decomp/` has a `LICENSE` of its own, MIT. It is a decompilation of Sony's library, and 35 of its files, of libgpu, libcd,
+  libspu, libgte, libcard and libc2, end up in the 3DS program.
   Its files keep their own licence when the port links them, and changes to its MPL files are
   published under MPL 2.0.
 
