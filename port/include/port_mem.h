@@ -359,7 +359,7 @@ void port_extras_answer(int enhanced);
 /* Three times the speed (port/runtime/speed.c). A room, the world map and a battle say for each of their pictures or vblanks whether they
  * keep their own pace now; for a room that is also where the player can't walk for longer than a door takes, and for a battle while a
  * monster speaks, which port_speed_speech tells of, until the window has come and gone. port_speed_draws is asked before a picture is drawn, with
- * its drawing area (a RECT) and its list, and port_speed_shows before one is shown, with its DISPENV: when they say 0 that is left out. port_speed_drew and
+ * its drawing area (a RECT) and its list, which may change something in the video memory for longer (NULL: it doesn't), and port_speed_shows before one is shown, with its DISPENV: when they say 0 that is left out. port_speed_drew and
  * port_speed_held repeat what they said last. port_speed_settle makes the two places that the game draws in the same again, for who fades
  * or keeps them. port_speed_third is 1 in each third vblank, or in all of them at the normal speed. */
 enum { PORT_SPEED = 3 };

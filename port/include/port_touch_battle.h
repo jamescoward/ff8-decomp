@@ -607,13 +607,13 @@ static u32 port_battle_follow(void) {
 void func_800DF9A4(void);
 
 /* All moves that are timed are in slot 6, Squall's trigger too, which has no window. So is the time for boosting a Guardian Force, all through
- * its film: that goes fast until the player begins, with SELECT or Square. The pause is in slot 8. */
+ * its film: that goes fast until the player begins, with SELECT or Square. */
 static s32 port_battle_own_pace(void) {
     static s32 boosts;
     const PortBattleSlot *slots = (const PortBattleSlot *)D_80102E78;
     const s32 summons = slots[6].update == func_800DF9A4;
     boosts = summons && (boosts || (PORT_BATTLE_PAD->held & (PADselect | PADRleft)));
-    return boosts || (slots[6].update != NULL && !summons) || slots[8].draw != NULL || port_speed_countdown();
+    return boosts || (slots[6].update != NULL && !summons) || port_speed_countdown();
 }
 
 /* func_800D5E48 is about to update this slot. The stylus is followed once for each vblank, before the slot that gets the

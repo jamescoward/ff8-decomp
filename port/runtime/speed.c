@@ -59,8 +59,9 @@ int port_speed_waits(int vblanks) {
     return waits;
 }
 
+/* In a scripted run a held button repeats with the game's steps, so that the run is the same at either speed. */
 int port_speed_third(void) {
-    return !port_speed_fast() || owed == 0;
+    return !port_speed_fast() || owed == 0 || port_script_repeats();
 }
 
 /* --- where it goes fast ---------------------------------------------------------------------------- */
@@ -113,6 +114,12 @@ static struct {
     unsigned int pictures, drawn;
 } told;
 
+/* The copies to somewhere else in the last list that was drawn: from where, to where and how large. Some effects keep a ghost of
+ * the last picture with one in every list. The same one again can wait for the next list that is drawn. */
+#define COPIES 8
+static uint32_t copies[COPIES][3];
+static int ncopies;
+
 static struct Place *place(int x, int y) {
     int i;
     for (i = 0; i < 2; i++) {
@@ -125,7 +132,7 @@ static struct Place *place(int x, int y) {
 
 void port_speed_pictures_begin(void) {
     places[0].there = places[1].there = 0;
-    step = held = 0;
+    step = held = ncopies = 0;
     drew = 1;
     wanted = NULL;
     controlled = speech = 0;
@@ -144,10 +151,18 @@ static int is_picture(int x, int y) {
 
 #define END 0xFFFFFF
 
+static int is_copied_each_time(const uint32_t *copy) {
+    int i;
+    for (i = 0; i < ncopies && port_memcmp(copies[i], copy, sizeof copies[i]) != 0; i++) {
+    }
+    return i < ncopies;
+}
+
 /* Whether a list changes something in the video memory that is there for longer than its picture. */
 static int lasts(const void *list) {
     const uint32_t *packet = list;
-    int steps;
+    uint32_t found[COPIES][3];
+    int steps, nfound = 0, once = 0;
     for (steps = 0; steps < 0x10000; steps++) {
         const int count = (int)(packet[0] >> 24);
         int i = 1;
@@ -159,8 +174,15 @@ static int lasts(const void *list) {
                 }
                 i += 3;
             } else if (code >= 0x80 && code < 0xA0) { /* a copy */
-                if (i + 3 > count || !is_picture((int)(packet[i + 2] & 0x3FF), (int)(packet[i + 2] >> 16 & 0x1FF))) {
+                if (i + 3 > count) {
                     return 1;
+                }
+                if (!is_picture((int)(packet[i + 2] & 0x3FF), (int)(packet[i + 2] >> 16 & 0x1FF))) {
+                    if (nfound == COPIES) {
+                        return 1;
+                    }
+                    once |= !is_copied_each_time(&packet[i + 1]);
+                    port_copy(found[nfound++], &packet[i + 1], sizeof found[0]);
                 }
                 i += 4;
             } else if (code >= 0xA0 && code < 0xE0) {
@@ -177,7 +199,11 @@ static int lasts(const void *list) {
             }
         }
         if ((packet[0] & END) == END) {
-            return 0;
+            if (once) { /* so this one is drawn */
+                port_copy(copies, found, sizeof found);
+                ncopies = nfound;
+            }
+            return once;
         }
         packet = (const uint32_t *)(psx_ram + (packet[0] & (PSX_RAM_SIZE - 1)));
     }
@@ -196,7 +222,7 @@ int port_speed_draws(const short *clip, const void *list) {
     p->there = 1;
     p->at = *(const RECT *)clip;
     step++;
-    drew = !port_speed_fast() || step >= PORT_SPEED || !places[0].there || !places[1].there || lasts(list);
+    drew = !port_speed_fast() || step >= PORT_SPEED || !places[0].there || !places[1].there || (list && lasts(list));
     step = drew ? 0 : step;
     if (port_speed_fast()) {
         told.pictures++;

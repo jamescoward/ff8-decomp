@@ -26,8 +26,8 @@ import ram_diff  # noqa: E402
 GAME_STATE, GAME_STATE_SIZE = 0x77378, 0x13A0  # g_gameState (include/gamestate.h)
 KERNEL = 0x10000  # below it PSY-Z has its own buffers, and lists that the port draws
 TAP = ["--touch", "20:290,228", "--touch", "24:off"]
-# g_engine has the counts after which a button that is held is pressed again, which takes as long as at the normal speed.
-NOT_THE_SAME = re.compile(r"^g_engine$")
+NOT_THE_SAME = re.compile(r"^D_80083908$")  # where drawNumber has the digits of the number that it draws
+BATTLE_LISTS = range(0xFB458, 0x102C60)  # what a battle draws over its picture at each vblank goes by the picture that is shown
 
 
 def main():
@@ -48,7 +48,7 @@ def main():
     frames = args.frames.split(",")
     program = os.path.join(ram_diff.ROOT, "build", "port", "host", "ff8")
     syms = ram_diff.program_symbols(program)
-    owners = ram_diff.Owners(syms, syms["psx_ram"], ram_diff.names_of(program, ["field", "menumain"]))
+    owners = {kind: ram_diff.Owners(syms, syms["psx_ram"], ram_diff.names_of(program, [kind, "menumain"])) for kind in ("field", "world", "battle")}
 
     def run(job):
         which, fixture, seed = job
@@ -74,6 +74,8 @@ def main():
     bad = 0
     for i, (fixture, seed) in enumerate(runs):
         (slow, slow_log), (fast, fast_log) = done[2 * i:2 * i + 2]
+        with open(fixture) as f:
+            kind = re.search(r"^kind=(\w+)", f.read(), re.M).group(1)
         what = "%s, %s" % (os.path.basename(fixture), "seed %d" % seed if seed else "no buttons")
         if args.quiet:
             battles = ["bin/battle/battle.ovl" in log for log in (slow_log, fast_log)]
@@ -91,12 +93,12 @@ def main():
                 bad += any(there)
                 continue
             a, b = (open(p, "rb").read() for p in paths)
-            found = {}
+            found, battle = {}, "bin/battle/battle.ovl" in fast_log
             if a[GAME_STATE:GAME_STATE + GAME_STATE_SIZE] != b[GAME_STATE:GAME_STATE + GAME_STATE_SIZE]:
                 found["THE SAVE"] = 1
             for at, (x, y) in enumerate(zip(struct.iter_unpack("<I", a), struct.iter_unpack("<I", b))):
-                if at >= KERNEL // 4 and x != y:
-                    name = owners.name(at * 4).split("+")[0]
+                if at >= KERNEL // 4 and x != y and not (battle and at * 4 in BATTLE_LISTS):
+                    name = owners[kind].name(at * 4).split("+")[0]
                     if not NOT_THE_SAME.match(name):
                         found[name] = found.get(name, 0) + 1
             print("%s, frame %s: %s" % (what, frame, " ".join("%s:%d" % x for x in found.items()) or "the same"))

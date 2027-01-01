@@ -654,8 +654,8 @@ src/world/we_object1.c |     if (g_battleChars.abilityFlags & 8) {\n        val1
 src/field/fe_object1.c |             frames--;\n        }\n        PutDispEnv(&g_dispEnvs[g_bufferIndex]);\n |             frames--;\n        }\n        if (port_speed_shows(&g_dispEnvs[g_bufferIndex])) {\n            PutDispEnv(&g_dispEnvs[g_bufferIndex]);\n        }\n | 1
 src/field/fe_object1.c |             FieldPause(NULL);\n |             port_speed_settle();\n            FieldPause(NULL);\n | 1
 src/field/fe_object1.c |         if (g_fieldContext.unk1AA == 1) {\n |         if (port_speed_draws(&g_drawEnvs[g_bufferIndex].clip.x, &D_800C71E0->ot[0xFFF]) && g_fieldContext.unk1AA == 1) {\n | 1
-# On the world map:
-src/world/we_object3.c |     if (skipPresent == 0) {\n        if (D_800D23D8.header[0] == 0xC) {\n |     if (skipPresent == 0) {\n        if (!port_speed_draws(&D_800D244C->drawEnv.clip.x, &D_800D244C->primList[BSC_HUD_IDX])) {\n        } else if (D_800D23D8.header[0] == 0xC) {\n | 1
+# On the world map, whose lists each bring the palettes back and shade them for their own picture, so that nothing of one is missing in the next:
+src/world/we_object3.c |     if (skipPresent == 0) {\n        if (D_800D23D8.header[0] == 0xC) {\n |     if (skipPresent == 0) {\n        if (!port_speed_draws(&D_800D244C->drawEnv.clip.x, NULL)) {\n        } else if (D_800D23D8.header[0] == 0xC) {\n | 1
 src/world/we_object3.c |             DrawOTag(&D_800D244C->primList[BSC_HUD_IDX]);\n |             if (port_speed_drew()) {\n                DrawOTag(&D_800D244C->primList[BSC_HUD_IDX]);\n            }\n | 1
 src/world/we_object0.c |                 setupWorldRender();\n |                 port_speed_settle();\n                setupWorldRender();\n | 1
 # In a battle, which draws its windows and hands over the picture that is shown, at each vblank. What they cover comes back from a copy, and
@@ -663,6 +663,7 @@ src/world/we_object0.c |                 setupWorldRender();\n |                
 src/battle/bc_object14.c |         DrawOTag(&D_800F1BE8[D_800E3F78].unk0000[BATTLE_OT_LEN - 1]);\n |         if (port_speed_drew()) {\n            DrawOTag(&D_800F1BE8[D_800E3F78].unk0000[BATTLE_OT_LEN - 1]);\n        }\n | 1
 src/battle/bc_object17.c |             spad->unk22 = 0;\n            if (D_800FB43C != NULL) {\n |             const int shows = port_speed_shows(func_800CF3FC());\n            spad->unk22 = shows ? 0 : spad->unk22;\n            if (shows && D_800FB43C != NULL) {\n | 1
 src/battle/bc_object17.c |     if (D_800FB43C != NULL) {\n        func_800CF630();\n    }\n |     if (D_800FB43C != NULL) {\n        const u8 flipped = spad->unk21;\n        spad->unk21 = flipped && !port_speed_held();\n        func_800CF630();\n        spad->unk21 = flipped;\n    }\n | 1
+src/battle/bc_object17.c |                 func_800D29E8();\n |                 if (shows) {\n                    func_800D29E8();\n                }\n | 1
 # A monster's words, which the game shows for a time of its own.
 src/battle/bc_object9.c | void* func_800B0398(u8* arg0) {\n | void* func_800B0398(u8* arg0) {\n    port_speed_speech();\n | 1
 # A button that is held repeats as often in a second as always.
