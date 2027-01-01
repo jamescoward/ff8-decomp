@@ -32,6 +32,9 @@ progress { width: 100%; height: .6rem; accent-color: var(--main); }
 .good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
 #problems p { border-left: 4px solid var(--bad); padding-left: .8rem; }
 code { background: var(--bg); border-radius: 4px; padding: .05rem .3rem; overflow-wrap: anywhere; }
+a { color: var(--main); }
+summary { cursor: pointer; color: var(--main); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; line-height: 1.4; max-height: 30rem; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .8rem; }
 label.kind { display: block; margin: .4rem 0; }
 </style>
 </head>
@@ -87,7 +90,9 @@ label.kind { display: block; margin: .4rem 0; }
 
 <section id="done" hidden></section>
 
-<p class="soft">Version <span id="version"></span>, from <span id="build"></span>. ff8-3ds is made by fans, isn't connected with Square Enix or Nintendo, and this page has no files from the discs in it. It is free software under the GPL, version 3 or later.</p>
+<p class="soft">Version <span id="version"></span>, from <span id="build"></span>. ff8-3ds is made by fans and isn't affiliated with Square Enix, Sony or Nintendo. This page has no files of the game in it: you need your own copy. ff8-3ds is free software under the GPL, version 3 or later.</p>
+<p class="soft">Its source, as it is in this version: <a id="source" rel="noreferrer">ff8-decomp</a> and <a id="sourcePsyz" rel="noreferrer">psyz</a>. Other people's work is in it too, and this says whose, with their licences:</p>
+<details id="credits"><summary>Credits and licences</summary><pre id="creditsText"></pre></details>
 </main>
 <!--SCRIPTS-->
 </body>

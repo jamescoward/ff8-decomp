@@ -1429,6 +1429,31 @@ smoother world map, as described under Phase D, and the world map in widescreen 
      item as on the PC, or a number made from the console that meeting other players changes. The item ranks aren't verified.
    - To check first: that the program is whole on the USA disc, and which BIOS calls it makes.
 11. **One tidy file** with the discs inside, as a second choice of the install page. ff9-3ds does it, with 1.7 GB. For now the discs stay separate.
+12. **Headers of our own in place of `psyz/include`**, in an early update and piece by piece (the owner, on 1 January 2027), because PSY-Z states no licence for
+   that folder. Counted at psyz `1ff88af`, without comments and blank lines. The efforts are guesses.
+   - The game's own C uses `include/psxsdk` already. `psyz/include` is for `port/runtime/`, `port/sdk/` and PSY-Z's own code, so the new headers go into our fork of it.
+     They can start from `include/psxsdk`, which is CC0. Code of ff9-3ds is GPL and can't go into `port/psyz`.
+   - Each header is a step of its own. The layout check (`port/sdk/layout.h`), the host and the 3DS build, PSY-Z's tests and the comparisons of pictures and sound say whether
+     it is right.
+
+   | Headers | Lines | What is used of them | What can stand there | Effort |
+   |---|---|---|---|---|
+   | `libetc`, `libapi`, `kernel`, `libpress`, `romio` and the small ones of the C library | 520 | the pads' buttons, events, files, the MDEC's calls | `include/psxsdk`, with the missing prototypes | small |
+   | `libcd`, `libspu` | 490 | about 100 of 380 names, most of them by PSY-Z itself | `include/psxsdk`, and constants written from public hardware documents | small to middling |
+   | `libgpu` | 600 | the primitives, the environments and their macros | `include/psxsdk/libgpu.h` has most. The 24-bit tag relative to `psx_ram` is the port's own | middling |
+   | `libgte` | 1460 | about 90 of 300 names by the port: the types and the `gte_` macros, which are calls here | the types of `include/psxsdk/libgte.h`, and calls into `port/sdk/gte.c` | middling |
+   | `psyz.h`, `psyz/*.h` | 750 | PSY-Z's own interface: video, sound, input, arena | new headers for the same functions, last of all | middling |
+   | `libgs`, `libsnd`, `libhmd`, `libds`, `libmcrd`, `libmcx` | 990 | libmcx by `port/sdk/psyq.c`, the others only by PSY-Z's `libgs.c` and `libsnd.c` | `include/psxsdk/libmcx.h`, and the others left out of our build with those two files | small |
+
+   **The decompiled library parts** (`decomp/`, MIT) come after that, and only as far as it is worth it: 35 files with 3150 lines, some 42 KB of the program.
+
+   | Library | Files, lines | What can stand there | Effort |
+   |---|---|---|---|
+   | libspu | 24, 1050 | the port's own SPU has the registers (`port/spu/`), so each call is a few writes to them | small to middling |
+   | libgpu | 4, 1300 | of our own: the drawing and display environments, the ordering table and the queue, over PSY-Z's renderer; ff9-3ds's `port/psx/gpu.c` as an example, or used outside `port/psyz` | large, and every picture depends on it |
+   | libcd | 3, 530 | `port/runtime/disc.c` reads the discs already. ff9-3ds's `port/psx/cd.c` has the commands and their timing | middling |
+   | libgte | 2, 260 | `ratan2` and `MatrixNormal`, which must give the PS1's values to the last bit | small |
+   | libcard, libc2 | 2, 20 | a few lines of our own | small |
 
 The order (the owner, on 31 December 2026): the first update brings the switch for no random encounters, triple speed, rooms at 60, the smoother world map and rooms in widescreen. The
 second is stereoscopic 3D, and the third the old 3DS. Then comes the folder for mods, with research first: what exists, which is mostly for the PC, and what could be

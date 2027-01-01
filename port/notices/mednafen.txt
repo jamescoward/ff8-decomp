@@ -1,0 +1,6 @@
+The MDEC decoder (port/sdk/mdec_decode.c) came with ff9-3ds. Its dequantization precision, clamps and colour conversion are adapted from the
+PSX module of Mednafen, src/psx/mdec.cpp.
+
+Copyright (C) 2011-2016 Mednafen Team
+Licence: GPL-2.0-or-later, used here under version 3 of the GPL, whose text is above.
+Source: https://github.com/libretro-mirrors/mednafen-git/blob/f0ee9d595db68ad5247ba5ac6a8367fdced9c3fc/src/psx/mdec.cpp

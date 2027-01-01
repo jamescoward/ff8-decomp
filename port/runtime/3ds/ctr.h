@@ -113,6 +113,8 @@ void ctr_page(const char *name, const char *text);
 /* An old 3DS, or a file that is missing: say so and end. Without the sound's firmware the player can go on. */
 void ctr_check_model(void);
 void ctr_check_files(int disc_named);
+/* The credits and licences on the lower screen, when SELECT is held while the program starts. */
+void ctr_show_notices(void);
 /* How to update a title, which "Update from a phone" can't do. */
 void ctr_title_update(void);
 

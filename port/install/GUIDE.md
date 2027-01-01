@@ -13,7 +13,8 @@ half an hour, most of it waiting for files to copy.
 - **3 GB** free on the console's SD card, and a way to put the card into your computer.
 - The file `install.html` that came with ff8-3ds.
 
-ff8-3ds comes without the game. Please don't ask for the discs or share yours.
+ff8-3ds comes without the game: you need your own copy. Please don't ask for the discs or share yours. It is made by fans and isn't affiliated with Square
+Enix, Sony or Nintendo.
 
 ## 1. Get the card ready
 
@@ -93,3 +94,8 @@ computer now and then. Removing ff8-3ds from the HOME Menu doesn't delete them.
 
 Delete the folder `3ds/ff8` from the card. That deletes your saves too, so copy them first if you want to keep them. For the HOME Menu, also delete the
 title in System Settings, under Data Management.
+
+## Credits and licences
+
+ff8-3ds is free software, and other people's work is in it. Whose, their licences, and where the source is: open "Credits and licences" at the foot of
+`install.html`, read `3ds/ff8/notices.txt` on the card, or hold **SELECT** while ff8-3ds starts.

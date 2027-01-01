@@ -209,7 +209,7 @@ $(PORT_OUT)/addresses.txt: $(PORT_HDRS) $(foreach b,$(PORT_BINS),$(addprefix $(P
 3ds_RT_OBJS := $(patsubst port/runtime/%.c,$(PORT_OUT)/3ds/rt/%.o,$(3ds_RT_SRCS)) \
                $(patsubst port/sdk/%.c,$(PORT_OUT)/3ds/rt/sdk/%.o,$(host_SDK_SRCS)) \
                $(patsubst port/spu/%.c,$(PORT_OUT)/3ds/rt/spu/%.o,$(SPU_SRCS)) \
-               $(PORT_OUT)/3ds/rt/sdk/layout_game.o
+               $(PORT_OUT)/3ds/rt/sdk/layout_game.o $(PORT_OUT)/3ds/rt/notices_text.o
 3ds_PROGRAM := $(PORT_OUT)/3ds/ff8.3dsx
 3ds_PSYZ := $(PORT_OUT)/3ds/psyz
 # A battle's picture takes 9% less of the CPU than with -O2.
@@ -277,6 +277,14 @@ $(PORT_OUT)/3ds/rt/spu/%.o: port/spu/%.c $(wildcard port/spu/*.h) port/Makefile
 $(PORT_OUT)/3ds/rt/sdk/layout_game.o: port/sdk/layout_game.c port/sdk/layout.h $(PORT_HDRS) $(wildcard port/include/*.h) port/Makefile
 	@mkdir -p $(dir $@)
 	@$(3ds_CC) $(3ds_ARCH) $(DECOMP_CFLAGS) -c $< -o $@
+# The credits and licences: for the install page and the card, and in the program's own lines. The files are only written when they change.
+$(PORT_OUT)/3ds/notices.txt: FORCE
+	@$(PYTHON) port/tools/notices.py $@ --narrow $(PORT_OUT)/3ds/gen/notices.txt
+$(PORT_OUT)/3ds/gen/notices.txt: $(PORT_OUT)/3ds/notices.txt
+	@:
+$(PORT_OUT)/3ds/rt/notices_text.o: $(PORT_OUT)/3ds/gen/notices.txt port/Makefile
+	@mkdir -p $(dir $@)
+	@printf '.section .rodata\n.global ctr_notices_text\nctr_notices_text: .incbin "$<"\n.byte 0\n' | $(3ds_CC) $(3ds_ARCH) -x assembler -c - -o $@
 $(PORT_OUT)/3ds/gen/stubs.o: $(PORT_OUT)/3ds/program.txt $(3ds_RT_OBJS) $(3ds_SDK_LIBS) port/tools/gen_stubs.py port/tools/ff8link.py
 	@$(PYTHON) port/tools/gen_stubs.py --arch arm --nm $(3ds_NM) --program-txt $< --linkinfo $(PORT_OUT)/3ds/gen/linkinfo.json \
 		--libs $(3ds_LIBFILES) --out $(PORT_OUT)/3ds/gen/stubs_arm.s --runtime $(3ds_RT_OBJS)

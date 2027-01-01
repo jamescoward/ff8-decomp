@@ -1573,7 +1573,10 @@ What these reports find that the decompilation side should fix is in
 Everything in `port/` is GPL-3.0-or-later ([LICENSE](LICENSE)), except the submodules and
 third-party code inside it, which keep their own licences:
 
-- `port/psyz/`: PSY-Z. MPL 2.0 for `psyz/src/psyz/` and `psyz/src/platform/`, MIT for the rest.
+- `port/psyz/`: PSY-Z. Its own `LICENSE` names MPL 2.0 for `psyz/src/3ds/` (with parts of P3P3DS, MIT), `psyz/src/platform/`
+  and `psyz/src/psyz/`, and MIT for `nugget/`, `psyq2elf/`, `samples/` and `ztest/`. It lists `psyz/include`, which the port is compiled against,
+  as "Unlicensed". `decomp/` has a `LICENSE` of its own, MIT. It is a decompilation of Sony's library, and 35 of its files, of libgpu, libcd,
+  libspu, libgte, libcard and libc2, end up in the 3DS program.
   Its files keep their own licence when the port links them, and changes to its MPL files are
   published under MPL 2.0.
 
@@ -1635,6 +1638,12 @@ code from Mednafen). When you copy or adapt a file from another project:
 - `port/runtime/load.c` and `port/runtime/host/main.c`: partly adapted from ff9-3ds
   `port/psx/psxrel.c`, `port/psx/mem.c` and `port/pc/platform.c` (commit `41c3c74`),
   GPL-3.0-or-later.
+
+### Credits in the program
+
+`port/tools/notices.py` puts together the credits and licences of everything that is linked into the 3DS program, with links to both sources at the
+commits built. The texts are in `port/notices/`, each as its project gives it, and PSY-Z's are read from `port/psyz`. They are at the foot of the install page, in
+`notices.txt` beside the files that it writes, and in the program itself: hold SELECT while it starts. A new library in `build/port/3ds/ff8.map` needs its text there.
 
 Anyone given a build of the port must be able to get its full source, including this
 directory and the PSY-Z commit it was built with. No build may contain game data.

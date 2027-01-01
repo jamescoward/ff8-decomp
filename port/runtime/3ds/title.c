@@ -145,6 +145,93 @@ void ctr_check_files(int disc_named) {
     }
 }
 
+/* --- credits and licences --- */
+
+#define ROWS 27 /* of the text: the two below say which buttons turn the pages */
+
+extern const char ctr_notices_text[]; /* port/tools/notices.py, in lines of 39 letters */
+
+static const char *next_line(const char *at) {
+    const char *end = strchr(at, '\n');
+    return end ? end + 1 : at + strlen(at);
+}
+
+static const char *line_before(const char *at) {
+    if (at > ctr_notices_text) {
+        at--;
+    }
+    while (at > ctr_notices_text && at[-1] != '\n') {
+        at--;
+    }
+    return at;
+}
+
+static int starts_part(const char *at) {
+    return strncmp(at, "===== ", 6) == 0;
+}
+
+static const char *turn(const char *at, u32 down) {
+    const char *to = at;
+    int i;
+    if (down & (KEY_DOWN | KEY_RIGHT)) {
+        for (i = 0; i < ROWS; i++) {
+            to = next_line(to);
+        }
+    } else if (down & (KEY_UP | KEY_LEFT)) {
+        for (i = 0; i < ROWS; i++) {
+            to = line_before(to);
+        }
+    } else if (down & KEY_R) {
+        do {
+            to = next_line(to);
+        } while (*to && !starts_part(to));
+    } else if (down & KEY_L) {
+        do {
+            to = line_before(to);
+        } while (to > ctr_notices_text && !starts_part(to));
+    }
+    return *to ? to : at;
+}
+
+void ctr_show_notices(void) {
+    PrintConsole whole, *before;
+    const char *at = ctr_notices_text, *shown = NULL;
+    hidScanInput();
+    if (!(hidKeysHeld() & KEY_SELECT)) {
+        return;
+    }
+    before = consoleSelect(&whole);
+    whole = *before;
+    consoleSetWindow(&whole, 0, 0, 40, 30);
+    svcOutputDebugString("page: notices", 13);
+    while (aptMainLoop()) {
+        u32 down;
+        if (at != shown) {
+            const char *end = at;
+            int i;
+            for (i = 0; i < ROWS; i++) {
+                end = next_line(end);
+            }
+            printf("\x1b[2J\x1b[1;1H%.*s", (int)(end - at), at);
+            printf("\x1b[29;1H\x1b[33mUp, Down: turn   L, R: another part\x1b[30;1HA: play   START: close\x1b[0m");
+            shown = at;
+        }
+        gspWaitForVBlank();
+        hidScanInput();
+        down = hidKeysDown();
+        if (down & KEY_START) {
+            exit(0);
+        }
+        if (down & KEY_A) {
+            printf("\x1b[2J");
+            consoleSelect(before);
+            return;
+        }
+        at = turn(at, down);
+    }
+    exit(0);
+}
+
 void ctr_title_update(void) {
     ctr_page("update", "\x1b[33mUpdating ff8-3ds\x1b[0m\n\n"
                        "The one on the HOME Menu can't update\nitself yet. To update it:\n\n"

@@ -158,7 +158,8 @@ async function smallFiles(launcherToo) {
     const {tables} = await work("tables", chosen.get(1).file, (part) => doing("Reading disc 1", part), {recipe});
     finishedTables = tables;
   }
-  const files = [[`${FOLDER}/psxrel.bin`, finishedTables], [`${FOLDER}/build.txt`, new TextEncoder().encode(info.build + "\n")]];
+  const files = [[`${FOLDER}/psxrel.bin`, finishedTables], [`${FOLDER}/build.txt`, new TextEncoder().encode(info.build + "\n")],
+    [`${FOLDER}/notices.txt`, await carried("notices")]];
   if (launcherToo || kind() === "3dsx") files.unshift([PROGRAM, await carried("program")]);
   if (kind() === "cia") files.push(["cias/ff8-3ds.cia", await carried("cia")]);
   return files;
@@ -352,6 +353,11 @@ $("write").addEventListener("click", () => guarded(async () => {
 
 $("version").textContent = `${info.version} (${info.day})`;
 $("build").textContent = info.build;
+$("source").href = info.source;
+$("sourcePsyz").href = info.sourcePsyz;
+$("credits").addEventListener("toggle", async () => {
+  $("creditsText").textContent ||= new TextDecoder().decode(await carried("notices"));
+});
 $("kinds").hidden = !info.cia;
 $("direct").hidden = !window.showDirectoryPicker;
 $("byhand").hidden = !$("direct").hidden;

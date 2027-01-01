@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later
  * Integer MDEC reconstruction. Dequantization precision, signed-nine-bit
  * clamps and colour rounding are adapted from Mednafen's PSX MDEC research
- * (Copyright (C) 2011-2016 Mednafen Team). See third_party/mednafen/README.md.
+ * (Copyright (C) 2011-2016 Mednafen Team). See port/notices/mednafen.txt.
  * Matrix passes retain the caller's full signed scale values.
  *
  * From ff9-3ds port/psx/mdec_decode.c (https://github.com/maurizi/ff9-3ds, commit c38de6b).
