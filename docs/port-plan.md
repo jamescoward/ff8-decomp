@@ -1455,6 +1455,32 @@ smoother world map, as described under Phase D, and the world map in widescreen 
    | libgte | 2, 260 | `ratan2` and `MatrixNormal`, which must give the PS1's values to the last bit | small |
    | libcard, libc2 | 2, 20 | a few lines of our own | small |
 
+13. **Updating from inside the game** (the owner, on 1 January 2027), in this order. The first two belong to the first update, the third to the second.
+   1. **The console makes `psxrel.bin` itself**, from the recipe in the program and disc 1 on the card. Today the install page does it (`port/install/psxrel.js`).
+      - It does so at the first start and whenever the link id differs, with a progress line. It writes a new file and renames it once that is whole.
+      - An update is then one file, the `.cia` or the `.3dsx`. There are no tables to copy, so none can be cut short or belong to another version.
+      - The recipe has nothing from the disc in it: 0.5 MB, 79 KB compressed. The work is to read and unpack 531 overlays (67 MB on the disc, 119 MB unpacked), one at a time. The page takes 2 to 5 seconds on a
+        computer. The console may need a minute or more, which is a guess: time and memory have to be measured.
+      - It needs disc 1, whichever disc the player is on. The `.cia` and the `.3dsx` share the folder, so two versions side by side would make the file again at each change, or
+        each keeps its own, named after its link id.
+   2. **"Update from a phone" for everyone**, in the style of the game's own menu and reachable from the ordinary game, for the installed title as well as the `.3dsx`. Today it is in the
+      test menu, and takes only test kits for the `.3dsx`.
+      - It takes a release file, and checks that it is whole before anything is replaced.
+      - On leaving it the network is off and the console can sleep again, as now.
+      - The title needs the system's right to install titles (`am:net` in `port/title/title.rsf`), which it doesn't have yet.
+   3. **"Check for updates"** in the same menu. It looks at the project's releases on GitHub only when the player asks, shows the version and what is new, and offers Install or Not now.
+      - It sends nothing about the player, and nothing runs in the background. GitHub sees the console's internet address, as with any download, and the page that explains it has to say so.
+      - It needs HTTPS that GitHub accepts. Rather than the system's own, which is old: curl (8.4.0) and mbedTLS (2.28.8), which devkitPro has for the 3DS, with certificates of our own choice. Those
+        run out, and then the phone is the way.
+      - Before anything is installed, a signature is checked against a public key in the program. The private key is the owner's, and is never in the repository, nor in CI unless they
+        decide so. Without it there are no updates this way, so it needs a safe copy.
+      - It downloads to a new file, and nothing is replaced until that is whole and its signature is right. When an installation breaks off, the title may be gone from the HOME Menu. The
+        downloaded file stays on the card, so that FBI can install it.
+      - The releases hold nothing from the discs.
+
+   Open: whether the title can replace itself while it runs, as FBI is said to do. That has to be tried on a console, also with the power going off in the middle. Saves aren't touched, since they are in
+   `3ds/ff8` and not in the title. Versions from before this know nothing of it, and are updated by hand once more (`port/install/GUIDE.md`).
+
 The order (the owner, on 31 December 2026): the first update brings the switch for no random encounters, triple speed, rooms at 60, the smoother world map and rooms in widescreen. The
 second is stereoscopic 3D, and the third the old 3DS. Then comes the folder for mods, with research first: what exists, which is mostly for the PC, and what could be
 converted. Battle assist and other changes to the game itself are for some day. Unattended runs on the console are shelved for FF8.
