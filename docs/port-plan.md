@@ -1384,8 +1384,9 @@ That project's `docs/PICA200_NOTES.md` and `docs/DIAGNOSTICS.md` are also worth 
 the console: hardware facts with sources, some measured on a New 3DS, and guards against a graphics chip that stops. Its own code is CC0; see the
 FFX notes for its other parts.
 
-**After the release** (the owner's list, 29 December 2026). Nothing here starts before it. In the first update come rooms at 60 pictures a second and the
-smoother world map, as described under Phase D, and the world map in widescreen if it isn't in the release.
+**After the release** (the owner's list, 29 December 2026). Nothing here starts before it. The world map in widescreen comes in the first update if it isn't in
+the release. Rooms at 60 pictures a second and the smoother world map, as described under Phase D, were to be in the first update too. On 1 January 2027 the owner moved them
+out of it, as they are large jobs. They have no update yet.
 
 1. **Triple speed**, as in the remaster, with a button on the touch screen.
    - Music, speech and movies keep their normal speed.
@@ -1481,7 +1482,7 @@ smoother world map, as described under Phase D, and the world map in widescreen 
    Open: whether the title can replace itself while it runs, as FBI is said to do. That has to be tried on a console, also with the power going off in the middle. Saves aren't touched, since they are in
    `3ds/ff8` and not in the title. Versions from before this know nothing of it, and are updated by hand once more (`port/install/GUIDE.md`).
 
-The order (the owner, on 31 December 2026): the first update brings the switch for no random encounters, triple speed, rooms at 60, the smoother world map and rooms in widescreen. The
+The order (the owner, on 31 December 2026 and 1 January 2027; it can still change until work on an update starts): the first update brings the switch for no random encounters, triple speed and rooms in widescreen. The
 second is stereoscopic 3D, and the third the old 3DS. Then comes the folder for mods, with research first: what exists, which is mostly for the PC, and what could be
 converted. Battle assist and other changes to the game itself are for some day. Unattended runs on the console are shelved for FF8.
 
