@@ -16,6 +16,7 @@
 #include "field/fe_object1.h"
 #include "port_exam.h"
 #include "port_map_side.h"
+#include "port_speed.h"
 #include "ui/dialog.h"
 
 #define PORT_MAP_MARGIN 14 /* around the floor, in the map's window */
@@ -38,7 +39,7 @@ typedef struct {
 } PortMapShown;
 
 typedef struct {
-    s32 drawn, x, y, direction, says;
+    s32 drawn, x, y, direction, says, speed;
 } PortMapPlayer;
 
 static u8 port_map_part[PORT_MAP_TRIANGLES]; /* the triangles of the floor that the map shows */
@@ -302,6 +303,7 @@ static void port_map_draw_player(const PortMapView *map, const PortMapPlayer *pl
     }
     port_map_list();
     port_map_note(player->says);
+    port_map_speed(player->speed);
     port_map_clip();
     for (outer = 0; player->drawn && outer < 2; outer++) { /* what is added later to an entry is drawn first: the dark edge */
         const s32 tip = 8 + outer * 3, back = 6 + outer * 2, side = 6 + outer * 2, notch = 2 + outer;
@@ -341,6 +343,7 @@ static void port_field_map(void) {
     s32 again;
     const s32 walks = g_fieldContext.unk015 == 0 && g_fieldContext.userControlOff == 0;
     const s32 no_room = g_fieldContext.entityIndex[0] == 0xFF || g_curFieldId == PORT_MAP_TITLE_ROOM || func_800BE274() != 0;
+    port_speed_room(walks, no_room, port_speed_countdown());
     if (port_field_exam(walks, no_room) ||
         !port_field_shown(g_curFieldId, walks, no_room, port_exam_awaited(PORT_EXAM_WORD(256)), &again)) {
         return;
@@ -369,6 +372,7 @@ static void port_field_map(void) {
     player.y = port_map_y(&map, actor->posX / 4096, actor->posY / 4096);
     player.direction = actor->facingDirection & ~3;
     player.says = port_map_says();
+    player.speed = port_speed_button();
     if (again || !port_map_same((const s32 *)&player, (const s32 *)&was_player, sizeof player / sizeof(s32))) {
         port_map_draw_player(&map, &player);
         was_player = player;

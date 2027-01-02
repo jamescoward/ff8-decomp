@@ -27,12 +27,15 @@ static const struct {
     {"smooth", "Smooth battles", "Show twice as many pictures", &port_smooth_on, 1},
     {"wide", "Widescreen", "Wide battles and world map", &port_wide_on, 1},
     {"sides", "Soft sides", "Fill the black at the sides", &port_sides_on, 1},
+    {"encounters", "No random battles", "Only the story brings fights", &port_no_encounters, 0},
 };
 #define COUNT ((int)(sizeof extras / sizeof *extras))
 
 #define FILE_NAME "extras.txt"
 #define NEW_NAME "extras.new"
 
+int port_no_encounters;
+static int speed; /* a test wants the button for that */
 static int there; /* the page is */
 static int asks;  /* a new game begins with the question */
 static int chosen = 1; /* Enhanced or Original, whichever the player took last */
@@ -96,6 +99,11 @@ int port_extras_chosen(void) {
         chosen = all;
     }
     return chosen;
+}
+
+/* It is no switch of this page: three times the speed is off at each start, and the button alone does nothing. */
+int port_extras_speed(void) {
+    return speed || (asks && port_extras_all() != 0);
 }
 
 int port_extras_asks(void) {
@@ -214,7 +222,7 @@ int port_extras_option(const char *value) {
         return 0;
     }
     there = 1;
-    asks = 0;
+    asks = speed = 0;
     port_extras_set_all(port_strcmp(value, "enhanced") == 0);
     if (port_strcmp(value, "enhanced") == 0 || port_strcmp(value, "original") == 0) {
         return 0;
@@ -225,10 +233,13 @@ int port_extras_option(const char *value) {
         int i;
         for (i = 0; i < COUNT && !(port_strlen(extras[i].key) == size && port_strncmp(value, extras[i].key, size) == 0); i++) {
         }
-        if (i == COUNT) {
+        if (i < COUNT) {
+            port_extras_set(i, 1);
+        } else if (size == 5 && port_strncmp(value, "speed", 5) == 0) {
+            speed = 1;
+        } else {
             return -1;
         }
-        port_extras_set(i, 1);
         value += size + (end != NULL);
     }
     return 0;

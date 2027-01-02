@@ -1,0 +1,34 @@
+# Three times the speed on the world map: a fight with the monsters there, and a save. It ends with the same save as at the normal speed, with
+# "touch 348 150", beside the button, in the place of the first tap: play.py --scenario port/scenarios/menus_world.txt port/scenarios/speed.route
+extras speed,map
+wait 250
+touch speed
+wait 10
+lower world
+hold down 100
+roam 6000
+mode battle
+fight 900
+mode world
+talk 40
+wait 300
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 200
+frame saved
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode world
+wait 100
+where

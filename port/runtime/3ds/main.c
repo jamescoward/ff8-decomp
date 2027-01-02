@@ -173,6 +173,11 @@ static void on_vsync(void) {
     int right, up;
     vblanks++;
     port_cd_vsync();
+    /* The pads and the screen only have something new at a real one. A script counts the game's. */
+    if (!ctr_vblank_was_real() && !port_remote_active() && !port_script_repeats()) {
+        ctr_perf_vsync();
+        return;
+    }
     Psyz_PadsGet(0, frame, sizeof frame);
     if (frame[0] == 0x00) {
         /* The game's pad is a DualShock, with the Circle Pad for its left stick. */

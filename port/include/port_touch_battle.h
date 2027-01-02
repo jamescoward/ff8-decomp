@@ -21,6 +21,8 @@
 #define PORT_TOUCH_BATTLE_H
 
 #include "port_battle.h"
+#include "port_speed.h"
+#include "ui/dialog.h"
 #include "ui/icon.h"
 
 #define PORT_BATTLE_STEADY 12 /* a fifth of a second: nobody sees a new window and touches it in less */
@@ -602,12 +604,25 @@ static u32 port_battle_follow(void) {
     return port_battle_latched && s->slot == 4 ? (u32)PADLright << 16 : 0;
 }
 
+void func_800DF9A4(void);
+
+/* All moves that are timed are in slot 6, Squall's trigger too, which has no window. So is the time for boosting a Guardian Force, all through
+ * its film: that goes fast until the player begins, with SELECT or Square. */
+static s32 port_battle_own_pace(void) {
+    static s32 boosts;
+    const PortBattleSlot *slots = (const PortBattleSlot *)D_80102E78;
+    const s32 summons = slots[6].update == func_800DF9A4;
+    boosts = summons && (boosts || (PORT_BATTLE_PAD->held & (PADselect | PADRleft)));
+    return boosts || (slots[6].update != NULL && !summons) || port_speed_countdown();
+}
+
 /* func_800D5E48 is about to update this slot. The stylus is followed once for each vblank, before the slot that gets the
  * buttons, or before the last that could. */
 void port_battle_update(int slot) {
     PortBattlePad *pad = PORT_BATTLE_PAD;
     u32 buttons;
     if (slot == 0) {
+        port_speed_battle(port_battle_own_pace(), getOpenDialogScale(3) != 0);
         port_battle.seen = 0;
     }
     if (port_battle.seen || !(slot == 2 && pad->unk2D == 2) && slot != 4) {

@@ -349,11 +349,34 @@ void port_extras_set(int i, int on);
 int port_extras_all(void);
 void port_extras_set_all(int enhanced);
 void port_extras_keep(void);
+/* The extra that keeps random encounters away, as the game's own ability does. */
+extern int port_no_encounters;
 /* The question at a new game (port_title.h): whether it is asked, which is only when a person plays, which of the two the
  * player chose last, 1 for Enhanced, and the answer. The same as last time leaves switches alone that were set by hand. */
 int port_extras_asks(void);
 int port_extras_chosen(void);
 void port_extras_answer(int enhanced);
+/* Three times the speed (port/runtime/speed.c). A room, the world map and a battle say for each of their pictures or vblanks whether they
+ * keep their own pace now; for a room that is also where the player can't walk for longer than a door takes, and for a battle while a
+ * monster speaks, which port_speed_speech tells of, until the window has come and gone. port_speed_draws is asked before a picture is drawn, with
+ * its drawing area (a RECT) and its list, which may change something in the video memory for longer (NULL: it doesn't), and port_speed_shows before one is shown, with its DISPENV: when they say 0 that is left out. port_speed_drew and
+ * port_speed_held repeat what they said last. port_speed_settle makes the two places that the game draws in the same again, for who fades
+ * or keeps them. port_speed_third is 1 in each third vblank, or in all of them at the normal speed. */
+enum { PORT_SPEED = 3 };
+void port_speed_room(int walks, int no_room, int own_pace);
+void port_speed_world(int own_pace);
+void port_speed_battle(int own_pace, int window);
+void port_speed_speech(void);
+void port_speed_pictures_begin(void);
+int port_speed_draws(const short *clip, const void *list);
+int port_speed_drew(void);
+int port_speed_shows(const void *env);
+int port_speed_held(void);
+void port_speed_settle(void);
+int port_speed_third(void);
+/* What the button on the lower screen is for now: there is none, or the speed is normal, or three times that. */
+enum { PORT_SPEED_NO_BUTTON, PORT_SPEED_NORMAL, PORT_SPEED_FAST };
+int port_speed_button(void);
 /* A text of the port's in the game's code for letters: letters, digits, spaces and , . ? : + - ( ) and the apostrophe. Returns to. */
 unsigned char *port_letters(unsigned char *to, const char *from);
 unsigned char *port_place_name(int place);

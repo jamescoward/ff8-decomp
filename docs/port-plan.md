@@ -1388,7 +1388,8 @@ FFX notes for its other parts.
 the release. Rooms at 60 pictures a second and the smoother world map, as described under Phase D, were to be in the first update too. On 1 January 2027 the owner moved them
 out of it, as they are large jobs. They have no update yet.
 
-1. **Triple speed**, as in the remaster, with a button on the touch screen.
+1. **Triple speed**, as in the remaster, with a button on the touch screen. Written on 1 January 2027, and waiting for the release (port/README.md, "Three times the
+   speed"). Still to come: how fast a console gets.
    - Music, speech and movies keep their normal speed.
    - Only some of the steps are drawn.
    - It doesn't run together with smoother battles.
@@ -1396,7 +1397,7 @@ out of it, as they are large jobs. They have no update yet.
 2. **Stereoscopic 3D.** Battles and the world map have real depth, rooms only that of their layers, and menus and movies stay flat.
    - Everything is drawn twice, and the depth has to be kept from the GTE.
    - Azahar shows both eyes. It still needs a tester with a New 3DS, since the owner's 2DS has no 3D screen.
-3. **No random encounters.** It is off by default, in Extras and not in *Enhanced*, and bosses
+3. **No random encounters.** Written on 1 January 2027, and waiting for the release too (port/README.md, "No random battles"). It is off by default, in Extras and not in *Enhanced*, and bosses
    and fixed fights stay.
 4. **A folder for mods** on the SD card, `3ds/ff8/mods/<name>/`: whole files, by their name on the disc, that are read in place of the original's.
    It is for balance mods, and later for replacement textures (at the end of this plan).

@@ -1,0 +1,7 @@
+# A room in which a script starts a fight: Balamb Garden's training centre, where the Granaldo has Ellone. speed_check.py --story taps its way through the scene.
+kind=field
+field=219
+party1=3
+party2=5
+kit=3
+seed=1

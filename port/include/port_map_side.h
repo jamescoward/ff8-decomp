@@ -200,6 +200,24 @@ static void port_map_note(s32 says) {
     port_map_flush();
 }
 
+/* The button for three times the speed, where it is below a battle's windows too. */
+#define PORT_MAP_SPEED_X 264
+#define PORT_MAP_SPEED_Y 217
+#define PORT_MAP_SPEED_W 52
+#define PORT_MAP_SPEED_H 22
+
+static void port_map_speed(s32 speed) {
+    u8 text[8];
+    if (speed == PORT_SPEED_NO_BUTTON) {
+        return;
+    }
+    port_map_area(PORT_SIDE_X, PORT_MAP_Y, PORT_SIDE_W, PORT_MAP_H);
+    port_map_window(PORT_MAP_SPEED_X, PORT_MAP_SPEED_Y, PORT_MAP_SPEED_W, PORT_MAP_SPEED_H);
+    port_map_text(PORT_MAP_SPEED_X + 18, PORT_MAP_SPEED_Y + 6, port_letters(text, speed == PORT_SPEED_FAST ? "3x" : "1x"),
+                  speed == PORT_SPEED_FAST ? DIALOG_COLOR_YELLOW : DIALOG_COLOR_WHITE);
+    port_map_flush();
+}
+
 static s32 port_map_same(const s32 *a, const s32 *b, s32 words) {
     s32 i;
     for (i = 0; i < words; i++) {

@@ -248,8 +248,59 @@ unsigned int ctr_vblanks_missed(void) {
 int __real_Psyz_VideoVSync(int mode);
 int __wrap_Psyz_VideoVSync(int mode);
 static int timed_vsync(int mode);
+static unsigned int ahead;
+static int was_real = 1, was_fast;
+
+unsigned int ctr_vblanks_ahead(void) {
+    return ahead;
+}
+
+int ctr_vblank_was_real(void) {
+    return was_real;
+}
+
+/* The game goes faster than the vblanks: most of its own pass at once. When the work takes longer than the vblanks that are left, nothing is
+ * waited for, and the game goes as fast as it can. */
+static int fast_vsync(int mode) {
+    static u32 due;
+    const int vblanks = mode ? mode : 1, waits = port_speed_waits(vblanks);
+    u32 now = C3D_FrameCounter(0);
+    int result;
+    ahead += (unsigned int)(vblanks - waits);
+    was_real = waits > 0;
+    missed = 0;
+    if (!was_real) {
+        return 0;
+    }
+    due = was_fast && !was_away ? due + (u32)waits : now + (u32)waits;
+    was_fast = 1;
+    port_smooth_vsync();
+    ctr_bottom_between();
+    port_sides_vsync();
+    if ((s32)(now - due) > 1) {
+        due = now;
+    }
+    if ((s32)(now - due) >= 0) {
+        ctr_vsync_waits(0);
+        result = timed_vsync(0);
+        ctr_vsync_waits(1);
+    } else {
+        result = timed_vsync((int)(due - now));
+    }
+    missed = 0;
+    return result;
+}
+
 int __wrap_Psyz_VideoVSync(int mode) {
-    if (mode >= 0 && mode != 1) {
+    if (mode < 0) {
+        return timed_vsync(mode) + (int)ahead;
+    }
+    if (mode != 1 && port_speed_fast()) {
+        return fast_vsync(mode);
+    }
+    if (mode != 1) {
+        was_real = 1;
+        was_fast = 0;
         port_smooth_vsync();
         ctr_bottom_between();
         port_sides_vsync();

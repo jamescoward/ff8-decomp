@@ -76,6 +76,12 @@ void ctr_perf_back(void);
 void ctr_perf_was_away(uint64_t ticks);
 /* The vblanks that passed before the last VSync began to wait, while the game was working. */
 unsigned int ctr_vblanks_missed(void);
+/* How many vblanks the game has had more than there were, by going faster (port/runtime/speed.c). */
+unsigned int ctr_vblanks_ahead(void);
+/* Whether the last VSync waited for one and showed a picture. */
+int ctr_vblank_was_real(void);
+/* 0: PSY-Z's VSync shows the picture and doesn't wait, until this is called with 1. */
+void ctr_vsync_waits(int on);
 /* System ticks that core 2 has spent mixing, the longest tick of the sound driver, and the 11.6 ms buffers
  * that came late or had no room, since the start (audio.c). */
 typedef struct {

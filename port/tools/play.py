@@ -20,8 +20,8 @@ The lines:
     mash BUTTONS N      the same as fast as the game can see it
     touch X Y [X Y]     tap the menu on the lower screen there, in the game's own pixels, 384 by 216. With a second
                         place, the stylus goes there before it is lifted
-    touch back|l|r|rules|close|remove|info
-                        tap that button below it. The report on the SeeD exam is "report"
+    touch back|l|r|rules|close|remove|info|speed
+                        tap that button below it, or the one for three times the speed, which needs "extras speed". The report on the SeeD exam is "report"
     hand [X Y]          fail unless the menu's hand points there, as func_801F0954 is told. Alone, print the place
     dragon              Laguna's fight with the dragon in his film (field 948): block when it strikes and hit it otherwise, and try
                         again until he wins
@@ -2730,7 +2730,7 @@ def do(game, line):
     elif name == "touch":
         game.touch(*({"back": [(50, 228)], "close": [(348, 228)], "l": [(156, 228)], "r": [(219, 228)],
                       "rules": [(187, 228)], "remove": [(187, 228)], "info": [(187, 228)],
-                      "report": [(187, 228)], "sets": [(280, 228)], "extras": [(280, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
+                      "report": [(187, 228)], "sets": [(280, 228)], "extras": [(280, 228)], "speed": [(348, 228)]}.get(words[0]) or zip(n[::2], n[1::2])))
     elif name == "junction":
         game.members = 3
         JunctionPlayer(game, n[1] if len(n) > 1 else 1).play(n[0])
