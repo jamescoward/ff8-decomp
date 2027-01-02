@@ -392,7 +392,23 @@ The buttons, from the table in `ctr_set_buttons` (`port/runtime/3ds/ctr.c`), whi
 | L, R, ZL, ZR | L1, R1, L2, R2 | |
 
 START, SELECT and the d-pad are the same. `--pad`, `run.txt`, fixtures and
-routes name the PS1's buttons and go round the table. The game still draws the PS1's symbols.
+routes name the PS1's buttons and go round the table.
+
+**The pictures of the buttons** are the 3DS's too (`port/runtime/signs.c`): A, B, X, Y, L, R, ZL and ZR, in every text and menu that had a symbol of the PS1's.
+They are our own drawings in the size and colours of the symbols. START, SELECT and the d-pad keep the game's. Right after the game sends its sheet
+of icons to the video memory, which it does once, at its start, ours go over the symbols there. The three pages of the tutorial about the controls are finished
+pictures, and get the letters alone when one is loaded; their drawing of a DualShock stays, and they don't follow Config, as on the PS1. Only the video memory changes, not the game's own.
+
+- When a player changes the buttons in Config ("Controller", Customize), the pictures follow without help: the game looks up which button of the pad has
+  the function, and the picture stands for that button. Duel takes the buttons of the pad as they are, whatever Config says, and shows them so.
+- The host program draws the PS1's symbols, since it is compared with the PS1. `--signs 3ds` or `--signs ps1` changes it in either program, and
+  `render_compare.py` gives the 3DS's `ps1`.
+- `signs A B` in a route of `play.py` fails unless the picture shown has these buttons, and none of the PS1's symbols. `extras_touch.route` does it,
+  and `signs_touch.route` goes through Config, the tutorial, and Zell's Duel in the status menu:
+
+```
+python3 port/tools/play.py --disc DISC.cue --signs 3ds --scenario port/scenarios/menus_zell.txt port/scenarios/signs_touch.route
+```
 
 **The Circle Pad** is the left stick of a DualShock (`port/runtime/stick.c`), as the PS1 game has it: it walks in any direction in fields, on the world map and in
 vehicles, slowly when it is pushed a little and running from about three quarters on. It has no switch, since that is the original. In windows, menus, battles, cards and small games

@@ -1,0 +1,60 @@
+# The pictures of the buttons: play.py --signs 3ds --scenario port/scenarios/menus_zell.txt port/scenarios/signs_touch.route, also with
+# --azahar. Each "signs" line says which buttons the picture has to show. None may be one of the PS1's symbols, or of the 3DS's without --signs.
+wait 60
+tap circle
+wait 150
+# Zell's Duel, on the last page of the status menu.
+touch 300 60
+wait 100
+touch 100 50
+wait 120
+touch r
+wait 60
+touch 100 100
+wait 60
+touch 100 100
+wait 60
+touch 100 100
+wait 60
+signs A B X Y L R
+frame duel
+touch back
+wait 120
+touch back
+wait 120
+# Config's list of buttons, and Confirm on the other button.
+touch 300 132
+wait 100
+touch 288 57
+wait 60
+tap cross
+wait 60
+signs A B X Y L R ZL ZR
+frame buttons
+tap triangle
+wait 40
+signs A B X Y L R ZL ZR
+frame buttons-changed
+# The help line of a lesson names the button to go back, which is the 3DS's A (the cross) now.
+tap start
+wait 60
+touch back
+wait 120
+touch 300 145
+wait 200
+touch 60 80
+wait 200
+signs A
+frame lesson
+# The three pages about the controls are pictures of their own, and only "frame" can show them.
+touch back
+wait 200
+touch 60 62
+wait 200
+frame controls1
+tap right
+wait 120
+frame controls2
+tap right
+wait 120
+frame controls3

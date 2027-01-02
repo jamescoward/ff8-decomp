@@ -12,6 +12,8 @@
  *   --one-screen           the menu on the upper screen and the log on the lower one, without touch (touch.c)
  *   --extras WHICH         what the port adds to the game (extras.c): original, enhanced, or some of the switches, such as
  *                          map,exits. player: as extras.txt says, as when a person plays. Without this none of it is there, nor its page in Config
+ *   --signs 3ds|ps1        the pictures of buttons that the game draws: the 3DS's own, as the 3DS program has them, or the PS1's symbols, as
+ *                          the host program does (signs.c)
  *   --autosave             write autosaves, as when a person plays (autosave.c)
  *   --autosave-ram FOLDER  write the game's memory there with each of them, and when one that was loaded has begun
  *   --frame VBLANK:FILE    write the frame shown at that vblank to FILE, a binary PPM
@@ -391,6 +393,10 @@ int port_script_option(const char *name, const char *value) {
     }
     if (port_strcmp(name, "--extras") == 0) {
         return port_extras_option(value) == 0 ? 2 : -1;
+    }
+    if (port_strcmp(name, "--signs") == 0) {
+        port_signs_3ds = port_strcmp(value, "3ds") == 0;
+        return port_signs_3ds || port_strcmp(value, "ps1") == 0 ? 2 : -1;
     }
     if (port_strcmp(name, "--touch") == 0) {
         return parse_touch(value) == 0 ? 2 : -1;

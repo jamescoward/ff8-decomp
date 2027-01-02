@@ -162,6 +162,9 @@ The lines:
     lower NAME          write the room's map on the 3DS's lower screen to DIR/NAME.lower.ppm, 8 vblanks later. With
                         --azahar the same as frame
     upper NAME          the same for what a menu shows on the upper screen, to DIR/NAME.upper.ppm
+    signs NAME...       fail unless the frame shown has the pictures of these buttons of the 3DS (A B X Y L R ZL ZR), in the menus'
+                        normal colours, or if it has any of the PS1's symbols. Where the game draws those (--signs ps1, and the PS1
+                        itself), it has to have them in the same places, and none of the 3DS's
     frame NAME          write the frame shown to DIR/NAME.ppm, and with --azahar both screens to DIR/NAME.window.png
 
 The program's log goes to DIR/log, and its memory cards are DIR/bu00 and DIR/bu10. --card copies DIR's saves
@@ -171,6 +174,8 @@ as fast as it can without --real-time. With several discs, the port changes them
 --emulator plays the PS1 game itself, in PCSX-Redux (bash tools/emu/setup.sh), to see whether the port does the
 same. It can't change discs, so give it the one that the route starts on. Its memory card is DIR/card.mcd, with --card's saves on it, and its saves are in DIR/bu00 at the end.
 --scenario FILE starts in that fixture (port/scenarios/) in place of the intro.
+--signs 3ds or ps1 says which pictures of buttons the game draws (port/runtime/signs.c). Without it the 3DS program has its own, and the
+host program the PS1's.
 --battles-by-touch gives all orders in the routes' battles with the stylus, as the line "battle" does, and nothing else.
 --autosave (also with --azahar) has the port write autosaves (port/runtime/autosave.c), and keeps each of them in DIR/autosaves with the game's
 memory. DIR/autosaves/list says for each the room, and the route and the line to go on with after loading it. ROUTE@LINE
@@ -486,6 +491,7 @@ class Game:
         self.height = None  # of the exit that the player is on the way to: stairs can pass above and below it
         self.sold = 0  # in the shop, which writes it down only when one leaves
         self.autosave = args.autosave
+        self.signs = args.signs or ("3ds" if args.azahar else "ps1")
         self.extras = False
         os.makedirs(self.out, exist_ok=True)
         if args.azahar:
@@ -517,6 +523,8 @@ class Game:
             command += ["--disc", os.path.abspath(disc)]
         if args.scenario:
             command += ["--scenario", os.path.abspath(args.scenario)]
+        if args.signs:
+            command += ["--signs", args.signs]
         if args.autosave:
             command += ["--autosave", "--autosave-ram", "autosaves"]
         if args.screens:
@@ -558,9 +566,9 @@ class Game:
         if args.card:
             shutil.copytree(args.card, os.path.join(folder, "bu00"))
         self.start_autosaves(args, folder)
-        if args.autosave:
+        if args.autosave or args.signs:
             with open(os.path.join(folder, "run.txt"), "w") as f:
-                f.write("--autosave\n")
+                f.write("--autosave\n" * args.autosave + "--signs %s\n" % args.signs * bool(args.signs))
         processes, screen = azahar.start_emulator(options)
         self.window = lambda path: azahar.window_shot(screen, path)
         self.program = processes[0]
@@ -722,13 +730,18 @@ class Game:
         self.run(8)
         self.save_picture(which, name + "." + which)
 
-    def save_picture(self, order, name):
+    def picture(self, order):
+        """Its width and height, and 3 bytes for each pixel."""
         self.order(order)
         width, height, size = map(int, (self.answer().split()[1:] + ["3"])[:3])
         pixels = self.answers.read(width * height * size)
         if size == 2:
             colours = struct.unpack("<%dH" % (width * height), pixels)
             pixels = bytes((c >> shift & 31) << 3 for c in colours for shift in (0, 5, 10))
+        return width, height, pixels
+
+    def save_picture(self, order, name):
+        width, height, pixels = self.picture(order)
         with open(os.path.join(self.out, name + ".ppm"), "wb") as f:
             f.write(b"P6\n%d %d\n255\n" % (width, height) + pixels)
 
@@ -2755,6 +2768,12 @@ def do(game, line):
             game.extras = True
     elif name == "frame":
         game.frame(words[0])
+    elif name == "signs":
+        import play_signs
+        try:
+            play_signs.check(game, words)
+        except ValueError as e:
+            raise Stop(e)
     elif name in ("lower", "upper"):
         game.lower(words[0], name)
     else:
@@ -2818,6 +2837,7 @@ def main():
     ap.add_argument("--autosave", action="store_true")
     ap.add_argument("--autosave-from")
     ap.add_argument("--screens", metavar="FROM-TO:FILE", help="write the 3DS's upper screen at these vblanks, as the host program does (port/runtime/host/sides.c)")
+    ap.add_argument("--signs", choices=("3ds", "ps1"))
     ap.add_argument("--real-time", action="store_true")
     ap.add_argument("--battles-by-touch", action="store_true")
     ap.add_argument("--azahar", action="store_true")

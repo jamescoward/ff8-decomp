@@ -7,6 +7,8 @@ wait 200
 touch 300 132
 wait 100
 frame config
+# L and R beside the help, and none of the PS1's symbols (or the other way round on the host, without --signs 3ds).
+signs L R
 touch r
 wait 40
 hand 48 36

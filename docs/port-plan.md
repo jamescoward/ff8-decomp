@@ -992,17 +992,18 @@ the ones the story needs in the summary.
    | X | Circle | open the menu |
    | Y | Square | challenge to cards |
 
-   What no longer fits, since the game still draws the PS1's symbols (nothing of this is changed yet; the owner decides):
+   The game draws the 3DS's buttons since 2 January 2027, when the owner met Zell's Duel in the status menu on their console
+   (`port/runtime/signs.c`, and "The pictures of the buttons" in `port/README.md`):
 
-   - A player has to know that the cross is A, the triangle B, the circle X and the square Y. All the texts and menus
-     take their symbols from the game's one table of icons (12 in a row from `ICON_BUTTON_L2`), so other pictures there
-     would mend every text at once.
-   - Up to Dollet these texts have one: "talk to them by pressing (square)" (rooms 137 and 174), "press (cross) to
-     select" (177), "(triangle) to Read On, (circle) to Quit" (235), and "(cross) to rest, (square) to change clothes"
-     (245). In 235 B reads on and X quits, which is the odd one. Later the buses in Deling City have "(triangle) to
-     get off".
-   - Zell's Duel shows its moves with the same symbols, and reads the four buttons and the d-pad. In the status menu and
-     the magazines it is the same. The settings screen's list of buttons still works, on the PS1's buttons.
+   - All the texts and menus take their symbols from the game's one table of icons (12 in a row from `ICON_BUTTON_L2`), and its
+     pictures from one sheet, so ours go over that sheet: magazines, dialogue, the help lines, the settings screen's list, the
+     results of a battle, and Duel, which has the same symbols in battle and in the status menu. Triple Triad shows none while it is played. The one exception are the tutorial's
+     three pages about the controls, which are finished pictures. They get ours one by one.
+   - The texts say "talk to them by pressing (Y)" (rooms 137 and 174), "press (A) to select" (177), "(B) to Read On, (X) to Quit"
+     (235), and "(A) to rest, (Y) to change clothes" (245). In 235 B reads on and X quits, which is the odd one.
+   - Duel takes the buttons of the pad as they are, whatever the player has set in Config, and shows them so.
+   - The locks of the president's train (rooms 896, 902 and 903) show 4 above, 1 on the right, 2 below and 3 on the left, as the symbols lie on the PS1's
+     pad. The letters beside the numbers are right (B is 4, X is 1, A is 2, Y is 3), but they don't lie so on a 3DS.
    - Squall's trigger is R1, so R, as before. Boosting a Guardian Force is Square, so Y.
 
 5. **The story, from NEW GAME on.** Play on from where the committed routes of `port/tools/play.py` end,

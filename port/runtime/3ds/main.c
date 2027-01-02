@@ -286,6 +286,7 @@ int main(int argc, char **argv) {
     port_gp = (uint32_t)(uintptr_t)psx_scratchpad + 0x390;
     port_log("psx_ram at %p, scratchpad at %p\n", (void *)psx_ram, (void *)psx_scratchpad);
 
+    port_signs_3ds = 1;
     if (scenario[0] && file_exists(scenario)) {
         port_scenario_load(scenario);
     }
