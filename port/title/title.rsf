@@ -92,6 +92,7 @@ AccessControlInfo:
     GetThreadIdealProcessor: 15
     GetThreadInfo: 44
     GetThreadPriority: 11
+    InvalidateProcessDataCache: 82
     MapMemoryBlock: 31
     OutputDebugString: 61
     QueryMemory: 2

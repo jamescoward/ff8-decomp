@@ -296,8 +296,9 @@ $(PORT_OUT)/3ds/ff8.elf: $(3ds_NSOBJS) $(PORT_OUT)/3ds/gen/tramp.o $(3ds_RT_OBJS
 $(PORT_OUT)/3ds/ff8.smdh: port/title/icon.png
 	@mkdir -p $(dir $@)
 	@$(DEVKITPRO)/tools/bin/smdhtool --create "ff8-3ds" "ff8-3ds" "the ff8-3ds project" $< $@
-$(3ds_PROGRAM): $(PORT_OUT)/3ds/ff8.elf $(PORT_OUT)/3ds/ff8.smdh port/tools/check_3dsx.py
+$(3ds_PROGRAM): $(PORT_OUT)/3ds/ff8.elf $(PORT_OUT)/3ds/ff8.smdh port/tools/check_3dsx.py port/tools/check_title.py port/title/title.rsf
 	@$(DEVKITPRO)/tools/bin/3dsxtool $< $@.tmp --smdh=$(PORT_OUT)/3ds/ff8.smdh
+	@$(PYTHON) port/tools/check_title.py $< port/title/title.rsf --objdump $(DEVKITARM)/bin/arm-none-eabi-objdump
 	@$(PYTHON) port/tools/check_3dsx.py $@.tmp && mv $@.tmp $@
 	@echo "$@: the 3DS program (copy it to the SD card with the disc and psxrel.bin, port/README.md)"
 
@@ -316,8 +317,7 @@ MAKEROM ?= $(firstword $(shell command -v makerom) build/makerom/makerom)
 $(PORT_OUT)/3ds/ff8.bnr: port/title/banner.png port/tools/make_banner.py port/tools/banner_model.py
 	@mkdir -p $(dir $@)
 	@$(PYTHON) port/tools/make_banner.py $@
-$(3ds_CIA): $(PORT_OUT)/3ds/ff8.elf $(PORT_OUT)/3ds/ff8.smdh $(PORT_OUT)/3ds/ff8.bnr port/title/title.rsf port/tools/check_title.py
-	@$(PYTHON) port/tools/check_title.py $< port/title/title.rsf --objdump $(DEVKITARM)/bin/arm-none-eabi-objdump
+$(3ds_CIA): $(PORT_OUT)/3ds/ff8.elf $(PORT_OUT)/3ds/ff8.smdh $(PORT_OUT)/3ds/ff8.bnr port/title/title.rsf
 	@$(MAKEROM) -f cia -target t -o $@.tmp -elf $< -rsf port/title/title.rsf -icon $(PORT_OUT)/3ds/ff8.smdh -banner $(PORT_OUT)/3ds/ff8.bnr
 	@mv $@.tmp $@
 	@echo "$@: the title for the HOME Menu (install it with FBI)"
