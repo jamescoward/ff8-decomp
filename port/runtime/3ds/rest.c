@@ -153,6 +153,7 @@ static void come_back(int sleep) {
     well = ctr_power_take_back();
     b = ctr_battery();
     times++;
+    port_black_event(sleep ? PORT_BLACK_SLEEP : PORT_BLACK_HOME);
     ctr_time_say(slept, length, sizeof length);
     say("system: %s after %s, battery %s. The processor's clock counted %u ms\n", sleep ? "the console wakes up" : "back from the HOME Menu",
         length, ctr_battery_say(&b, text, sizeof text), plat_ms(ticks));

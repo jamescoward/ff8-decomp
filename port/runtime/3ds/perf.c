@@ -253,6 +253,7 @@ int __wrap_Psyz_VideoVSync(int mode) {
         port_smooth_vsync();
         ctr_bottom_between();
         port_sides_vsync();
+        port_black_vsync();
     }
     return timed_vsync(mode);
 }

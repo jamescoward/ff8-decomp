@@ -49,6 +49,10 @@ void port_sides_film_ends(void) {
     film = drawn = 0;
 }
 
+int port_sides_film_plays(void) {
+    return film;
+}
+
 void port_sides_room(void) {
     if (whole && !film && ++drawn == 2) { /* the first is on the screen now */
         whole = 0;

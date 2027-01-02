@@ -473,6 +473,33 @@ void plat_sides(int inner, int outer, int cut);
 /* The one place that says which part of the 400 by 240 upper screen the picture covers. What it leaves free is what the sides fill. */
 void plat_upper_area(int *x, int *y, int *w, int *h);
 
+/* Whether a film plays, in a room or by itself. */
+int port_sides_film_plays(void);
+
+/* --- a net for black pictures (black.c) -------------------------------------------------------------- */
+
+/* The upper screen's last picture: where in the video memory it comes from, its brightness (0 to 255), that of the sides, whether it was
+ * kept from the screen, where the next one comes from, and what its frame took. Psyz3dsUpper in PSY-Z's video.h. */
+typedef struct {
+    int x, y, most, mean, sides, hidden, next_x, next_y, vertices, calls, flushes, commands;
+    const void *pixels;
+} PortUpper;
+
+enum { PORT_BLACK_SLEEP, PORT_BLACK_HOME, PORT_BLACK_WIDE, PORT_BLACK_SMOOTH, PORT_BLACK_EVENTS };
+extern int port_black_counts;
+/* Before a vblank's picture goes on the screen. */
+void port_black_vsync(void);
+/* A room begins another picture. */
+void port_black_room(int room);
+/* Something happened that the log should tell of when pictures are black later. */
+void port_black_event(int which);
+/* The first returns -1, with only next_x and next_y set, when the last vblank left the screen as it was. The next ones keep the next picture from
+ * the screen, say whether the video memory is black where it comes from (-1: can't tell), and lose pictures for a test (lose= in a fixture). */
+int plat_upper_seen(PortUpper *out);
+void plat_upper_hide(void);
+int plat_upper_memory_black(void);
+void plat_upper_lose(int how);
+
 /* The menu opens or closes: the platform draws port_bottom before it shows another picture. */
 void plat_bottom_changed(void);
 

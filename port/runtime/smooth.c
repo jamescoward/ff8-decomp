@@ -1120,6 +1120,7 @@ void port_smooth_picture(const void *table, const short *corner, const short *of
         }
         return;
     }
+    port_black_event(PORT_BLACK_SMOOTH);
     if (now->there) {
         now->table = table;
         now->x = corner[0];

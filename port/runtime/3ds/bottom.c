@@ -275,6 +275,37 @@ void plat_upper_area(int *x, int *y, int *w, int *h) {
     *h = area.ey - area.sy;
 }
 
+int plat_upper_seen(PortUpper *out) {
+    Psyz3dsUpper p;
+    const int result = Psyz_3dsSeeUpper(&p);
+    out->x = p.x;
+    out->y = p.y;
+    out->most = p.most;
+    out->mean = p.mean;
+    out->sides = p.sides;
+    out->hidden = p.hidden;
+    out->next_x = p.next_x;
+    out->next_y = p.next_y;
+    out->vertices = p.vertices;
+    out->calls = p.calls;
+    out->flushes = p.flushes;
+    out->commands = p.commands;
+    out->pixels = p.pixels;
+    return result;
+}
+
+void plat_upper_hide(void) {
+    Psyz_3dsHideUpper();
+}
+
+int plat_upper_memory_black(void) {
+    return Psyz_3dsIsDisplayBlack();
+}
+
+void plat_upper_lose(int how) {
+    Psyz_3dsLoseUpper(how);
+}
+
 /* A scripted run is behind at every vblank, and goes on as it did, to be the same each time. */
 int plat_present_now(void) {
     if (port_script_repeats() || !log_pixels) {

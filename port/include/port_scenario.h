@@ -38,6 +38,7 @@ typedef struct {
     int card_confirm;             /* 1 when a card put on a square by touch waits there to be placed */
     int smooth;                   /* 1 or 0 for that extra on or off (port_smooth_on) */
     int wide;                     /* the same for battles in widescreen (port_wide_on) */
+    int lose;                     /* lose every other picture of a room, to test black.c: PSYZ_3DS_LOSE_* */
     int sides;                    /* the same for soft sides (port_sides_on) */
     int atb_wait;                 /* 1 when Config's ATB is on Wait */
     int sleep;                    /* the minutes a sleep test is for */
