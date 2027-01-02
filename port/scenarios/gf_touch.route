@@ -1,0 +1,34 @@
+# The Guardian Forces on the upper screen: play.py --scenario port/scenarios/menus.txt port/scenarios/gf_touch.route, also with --azahar.
+# Each "gf" line says what it has to show: all of them with the hand on that one, or that one alone.
+extras original
+wait 60
+tap circle
+wait 150
+touch 300 81
+wait 150
+gf all 0
+upper gf-all
+frame gf-all
+tap right 2
+wait 20
+gf all 2
+tap cross
+wait 150
+gf 2
+upper gf-one
+frame gf-one
+tap r1
+wait 100
+gf 3
+upper gf-next
+tap cross
+wait 60
+gf 3
+tap triangle
+wait 60
+touch back
+wait 120
+gf all 3
+touch back
+wait 120
+upper gf-closed

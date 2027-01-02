@@ -382,6 +382,8 @@ void plat_upper_card_drawn(void);
 void plat_upper_model(int x, int y, int w, int h, const unsigned short *pixels);
 /* Another picture of a menu begins (port_model_show, port_mem.h). */
 void port_model_frame(void);
+/* The same for port_painting_show. */
+void port_painting_frame(void);
 /* port_layer_begin, port_layer_end and port_layer_again (port_mem.h). */
 int plat_layer_begin(int layer, const void *from, const void *to);
 void plat_layer_end(void);

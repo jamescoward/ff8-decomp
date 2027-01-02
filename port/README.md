@@ -626,6 +626,20 @@ python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt p
 python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/sets_hand.route
 ```
 
+**The Guardian Forces.** While their menu is on the lower screen, the upper one shows more about them (`port/include/port_gf.h`), with the game's windows, letters and icons:
+
+- On the page with all of them: for each, which junctions it has, and the ability it is learning. White is learned, and grey can still be learned. The one that the hand points at is yellow.
+- For a single one: the painting from its card of Triple Triad, its level, its HP and who has it junctioned; the ability it is learning with its AP; its junctions, and everything else it has learned.
+
+It is part of the two screens and has no switch, and only reads the game's data. The painting comes from the player's disc, out of the menus' archive, read aside while the menu goes on
+(`port/runtime/painting.c`). Cactuar and Tonberry have the cards of Jumbo Cactuar and Tonberry King, and Brothers that of Sacred.
+
+`gf all GF` and `gf GF` in a route of `play.py` fail unless it shows that one and says what the game's memory has. `gf_touch.route` goes through it:
+
+```
+python3 port/tools/play.py --disc DISC.cue --scenario port/scenarios/menus.txt port/scenarios/gf_touch.route
+```
+
 **The battle model.** While the status menu is on the lower screen, the upper one has the character as a battle draws them, with the
 weapon and the clothes they have now, waiting as they do between two orders. Their name and the weapon's are above. At the junk shop it is the
 character that the hand is at, and then the same with each weapon in the list, before it is bought.

@@ -650,3 +650,7 @@ src/movie/movie.c |         ExitMovieMode();\n        g_fieldContext.movieMaskOf
 # the tutorial's pages about the controls (port/runtime/signs.c).
 src/peripherals/memcard.c |     LoadImage(&rect, pixels->data);\n    DrawSync(0);\n |     LoadImage(&rect, pixels->data);\n    DrawSync(0);\n    port_signs_icons(&g_iconTable, ICON_BUTTON_L2, ICON_BUTTON_L2_SMALL);\n | 1
 src/menu/menututo/menututo.c |         loadTimImage(PSX_RAM(u8, 0x801CD000));\n |         loadTimImage(PSX_RAM(u8, 0x801CD000));\n        port_signs_page(PSX_RAM(u8, 0x801CD000), self->pageIndex.hword);\n | 1
+
+# The Guardian Forces on the upper screen while their menu is on the lower one (port/include/port_gf.h).
+src/menu/menugf/menugf.c | #include "psxsdk/libetc.h"\n | #include "psxsdk/libetc.h"\n#include "port_gf.h"\n | 1
+src/menu/menugf/menugf.c |     func_801F1B10();\n    storeGpuPacket(packet);\n |     port_gf_draw(arg0);\n    func_801F1B10();\n    storeGpuPacket(packet);\n | 1
