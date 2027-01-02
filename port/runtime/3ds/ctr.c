@@ -377,7 +377,8 @@ int ctr_is_new3ds(void) {
 }
 
 /* The game confirms with Cross and goes back with Triangle, so A is Cross and B is Triangle, as in other 3DS
- * games. The game's own settings screen changes them from here as it does on the PS1. */
+ * games. The game's own settings screen changes them from here as it does on the PS1. port/runtime/signs.c draws the
+ * pictures of them, by this table. */
 void ctr_set_buttons(void) {
     static const Psyz3dsButton map[] = {
         {KEY_A, 0x0040},     /* Cross: confirm, talk */

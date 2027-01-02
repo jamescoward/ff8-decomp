@@ -15,7 +15,7 @@ Runs the host program and port/tools/azahar.py (bash port/tools/setup_3ds.sh fir
 fixture and --pad steps, and takes the frames shown at the --at vblanks. The 3DS's are read back
 from its copy of VRAM, so they show the renderer and not how the picture is scaled to the screen:
 OUT/NAME/3ds/VBLANK.window.png shows that. The menus and a battle's windows are on the upper screen
-(--one-screen), as in the host's frames.
+(--one-screen), and the PS1's symbols in place of the 3DS's buttons (--signs ps1), as in the host's frames.
 
 Colours are compared as the PS1 holds them, 5 bits a channel: the two programs widen them to 8 bits
 differently. For each frame it prints the share of pixels that differ, the share where a channel
@@ -86,7 +86,7 @@ def commands(args, out):
     options += ["--scenario", args.scenario] if args.scenario else []
     options += ["--replay", args.replay] if args.replay else []
     options += ["--continue-missing"] if args.continue_missing else []
-    host, ctr = [args.host, "--software"] + options, [sys.executable, os.path.join(ROOT, "port", "tools", "azahar.py"), "--one-screen"] + options
+    host, ctr = [args.host, "--software"] + options, [sys.executable, os.path.join(ROOT, "port", "tools", "azahar.py"), "--one-screen", "--signs", "ps1"] + options
     for at in args.at:
         host += ["--frame", "%d:%s" % (at, os.path.join(out, "host", "%d.ppm" % at))]
         ctr += ["--frame", "%d:%d" % (at + args.late, at)]

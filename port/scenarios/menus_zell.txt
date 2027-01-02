@@ -1,0 +1,8 @@
+# Like menus.txt, with Zell, for his Duel in the status menu.
+kind=field
+field=145
+party1=1
+party2=5
+kit=4
+abilities=1
+seed=2

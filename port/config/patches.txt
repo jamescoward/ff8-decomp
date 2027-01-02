@@ -645,3 +645,8 @@ src/effect/effect_216_6F7C.c |     return; // the match needs the bare return | 
 # Soft sides (port/runtime/sides.c) want to know whether a film plays in the room or in its place.
 src/movie/movie.c |         if (value & MOVIE_FRAME_HIDE_FIELD) {\n |         port_sides_film(value);\n        if (value & MOVIE_FRAME_HIDE_FIELD) {\n | 1
 src/movie/movie.c |         ExitMovieMode();\n        g_fieldContext.movieMaskOff = 1;\n |         ExitMovieMode();\n        port_sides_film_ends();\n        g_fieldContext.movieMaskOff = 1;\n | 1
+
+# The 3DS's buttons over the PS1's symbols in the video memory, right after the game has sent a picture that has them: the sheet of icons, and
+# the tutorial's pages about the controls (port/runtime/signs.c).
+src/peripherals/memcard.c |     LoadImage(&rect, pixels->data);\n    DrawSync(0);\n |     LoadImage(&rect, pixels->data);\n    DrawSync(0);\n    port_signs_icons(&g_iconTable, ICON_BUTTON_L2, ICON_BUTTON_L2_SMALL);\n | 1
+src/menu/menututo/menututo.c |         loadTimImage(PSX_RAM(u8, 0x801CD000));\n |         loadTimImage(PSX_RAM(u8, 0x801CD000));\n        port_signs_page(PSX_RAM(u8, 0x801CD000), self->pageIndex.hword);\n | 1

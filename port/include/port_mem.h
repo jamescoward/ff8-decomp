@@ -354,6 +354,14 @@ void port_extras_keep(void);
 int port_extras_asks(void);
 int port_extras_chosen(void);
 void port_extras_answer(int enhanced);
+/* Whether the game draws the 3DS's buttons in the place of the PS1's symbols (port/runtime/signs.c): it does in the 3DS program, and
+ * not on the host, which is compared with the PS1. --signs (port/runtime/script.c) changes it. Then the two put the pictures
+ * there: over the game's table of icons (g_iconTable), from the first large and the first small one of its buttons on, and over
+ * the TIM of one of the tutorial's three pages, counted from 0. */
+extern int port_signs_3ds;
+void port_signs_icons(const void *table, int first, int first_small);
+void port_signs_page(const void *tim, int number);
+
 /* A text of the port's in the game's code for letters: letters, digits, spaces and , . ? : + - ( ) and the apostrophe. Returns to. */
 unsigned char *port_letters(unsigned char *to, const char *from);
 unsigned char *port_place_name(int place);

@@ -239,7 +239,7 @@ def film(args, effect):
     def film_azahar():
         folder = os.path.join(out, "3ds")
         ram_compare.run([sys.executable, os.path.join(ROOT, "port", "tools", "azahar.py"), "--disc", args.disc, "--scenario", fixture,
-                         "--one-screen", "--film", "%d:%d" % (begin, count), "--frames", str(begin + count + 4), "--out", folder],
+                         "--one-screen", "--signs", "ps1", "--film", "%d:%d" % (begin, count), "--frames", str(begin + count + 4), "--out", folder],
                         os.path.join(out, "azahar.out"), args.seconds * 2)
         return os.path.join(folder, "film.rgb")
 
