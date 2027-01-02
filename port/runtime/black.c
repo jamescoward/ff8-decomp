@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
- * A net under a fault whose cause isn't known (port/README.md, "Black pictures in a room"). On 2 January 2027 a console showed a room with
- * every other picture black, from the end of a fight to the next door. That flashes 15 times a second.
+ * A net under faults that lose every other picture of a room (port/README.md, "Black pictures in a room"). That flashes 15 times a second. The
+ * one that a console showed on 2 January 2027 is mended in PSY-Z. This is for any other.
  *
  * A room draws two pictures in turn, each at its own place in the video memory. This looks at what the upper screen got at each
  * vblank. When one of the two places is black and the other isn't, for LONG_ENOUGH pictures in turn, it writes to the log where the picture was lost, and
@@ -17,6 +17,7 @@
 #include "runtime.h"
 
 #define BLACK 7       /* of 255: no place of the picture is brighter */
+#define LIT 32        /* some place of a good one is at least so bright: the last steps of a fade aren't a fault */
 #define LONG_ENOUGH 6 /* pictures, a fifth of a second */
 #define WHOLE 4       /* black ones in turn that aren't black any more */
 #define GONE 3        /* good ones in turn that are black too */
@@ -60,6 +61,10 @@ void port_black_room(int now) {
 
 static int is_black(const PortUpper *p) {
     return p->most <= BLACK;
+}
+
+static int is_lit(const PortUpper *p) {
+    return p->most >= LIT;
 }
 
 static void describe(const char *name, const PortUpper *p) {
@@ -117,7 +122,7 @@ static void look_for(const PortUpper *now) {
     if (there && now->x == last.x && now->y == last.y) {
         run = is_black(now) == is_black(&last) ? run : 0; /* the same picture for another vblank */
     } else {
-        const int in_turn = there == 2 && is_black(now) != is_black(&last) && is_black(now) == is_black(&before) && now->x == before.x && now->y == before.y;
+        const int in_turn = there == 2 && ((is_black(now) && is_lit(&last)) || (is_lit(now) && is_black(&last))) && is_black(now) == is_black(&before) && now->x == before.x && now->y == before.y;
         run = in_turn ? run + 1 : 0;
         before = last;
         there += there < 2;
