@@ -49,6 +49,9 @@ The lines:
     sets first|awkward|random N [SEED]
                         from the main menu, keep the junctions of a member and put them on another, in many cases, and do each by
                         hand in the game's own menus too: every byte of the characters must be the same (play_sets.py)
+    gf all GF           fail unless the upper screen shows all Guardian Forces and the hand on that one, and what it says of them is in the
+                        game's memory: what each has learned, what it learns and how far it is
+    gf GF               the same for that one alone
     member CHARACTER    fail unless the upper screen shows that character's numbers beside the junction menu
     exam [none]         fail unless the lower screen shows the report on the SeeD exam, and it says what the game's own result
                         did: each mark, what it added, and the rank. In the room of the result the game still has all that.
@@ -1966,6 +1969,25 @@ def show_model(game, words):
         raise Stop("the model stands still")
 
 
+def check_gfs(game, words):
+    """What the upper screen shows in the Guardian Forces' menu (PortGfShown in port/include/port_gf.h)."""
+    game.lower("gf", "upper")  # which has it drawn from here on
+    game.order("told")
+    told = list(map(int, game.answer().split()[1:]))
+    if len(told) != 3 + 16 * 2 + 1 + 16 * 4 + 4:
+        raise Stop("no Guardian Forces on the upper screen")
+    at = [-1, int(words[1])] if words[0] == "all" else [int(words[0]), -1]
+    if told[1:3] != at:
+        raise Stop("it shows %d, and the hand on %d" % tuple(told[1:3]))
+    for i in range(16):
+        save = game.read(game.at["g_gameState"] + 0x50 + i * 68, "17xB2x4i24B4xB3x")
+        if (save[0] & 1, save[1:5], save[29]) != (told[35] >> i & 1, tuple(told[36 + i * 4:40 + i * 4]), told[3 + i]):
+            raise Stop("what it says of Guardian Force %d isn't what the game has" % i)
+        slots = game.read(game.at["g_kernel"] + 0xF78 + i * 0x84 + 0x1C, "84B")[2::4]
+        if save[29] and told[19 + i] != (save[5 + slots.index(save[29])] if save[29] in slots else 0):
+            raise Stop("the AP of Guardian Force %d" % i)
+
+
 def check_member(game, words):
     if not game.window:
         game.lower("member", "upper")
@@ -2752,6 +2774,8 @@ def do(game, line):
         play_sets.play(game, words, Stop)
     elif name == "exam":
         check_exam(game, words)
+    elif name == "gf":
+        check_gfs(game, words)
     elif name == "member":
         check_member(game, words)
     elif name == "model":

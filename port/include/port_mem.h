@@ -216,6 +216,9 @@ void port_upper_tell(const int *words, int count);
  * picture in which the model is to be there. Returns 0 while it is still being read, and -1 when there is none. */
 enum { PORT_MODEL_W = 192, PORT_MODEL_H = 224 };
 int port_model_show(int character, int variant, int weapon, int x, int y, int w, int h, int brightness);
+/* The painting from a Guardian Force's card, 116 by 116, at that place over the third layer (port/runtime/painting.c): where the menus' archive
+ * is on the disc, and its table. Once for each picture in which it is to be there. */
+void port_painting_show(int gf, unsigned int archive, const unsigned int *table, int x, int y, int brightness);
 /* Which step of its animation it shows, for tests. */
 int port_model_step(void);
 

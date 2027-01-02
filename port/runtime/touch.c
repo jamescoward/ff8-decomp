@@ -594,6 +594,7 @@ int port_upper_told(const int **words) {
 
 void port_upper_frame(void) {
     port_model_frame();
+    port_painting_frame();
     if (port_bottom.above && ++upper_age > 2) {
         port_bottom.above = 0;
         plat_bottom_changed();
