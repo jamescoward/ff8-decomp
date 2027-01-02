@@ -1431,6 +1431,10 @@ out of it, as they are large jobs. They have no update yet.
      item as on the PC, or a number made from the console that meeting other players changes. The item ranks aren't verified.
    - To check first: that the program is whole on the USA disc, and which BIOS calls it makes.
 11. **One tidy file** with the discs inside, as a second choice of the install page. ff9-3ds does it, with 1.7 GB. For now the discs stay separate.
+   - **The whole game as one `.cia`** (the owner's idea, on 2 January 2027) is a form of it: the install page makes a title with the discs inside, and nothing else has to be on the card. It may come some day.
+   - Only the player's own browser can make it, from their discs. It is never offered for download, since it holds the game.
+   - To find out first: whether a browser can pack a title of that size, how long that takes, and how much room the card needs while FBI installs it, as the file and the title are both there then.
+     Each update would also mean to make and install the whole file again, unless the program can be renewed by itself. Saves have to stay outside the title.
 12. **Headers of our own in place of `psyz/include`**, in an early update and piece by piece (the owner, on 1 January 2027), because PSY-Z states no licence for
    that folder. Counted at psyz `1ff88af`, without comments and blank lines. The efforts are guesses.
    - The game's own C uses `include/psxsdk` already. `psyz/include` is for `port/runtime/`, `port/sdk/` and PSY-Z's own code, so the new headers go into our fork of it.
@@ -1513,6 +1517,8 @@ The website:
 - A static page, for example on GitHub Pages, with no server behind it. The discs are read in the browser on the player's own
   computer and never uploaded, and the page holds nothing from the discs.
 - The steps: drop in the four discs, choose the app or the file for the Homebrew Launcher, build, copy one file to the SD card.
+- It goes online with the first release (the owner, on 2 January 2027), as the GitHub Pages of `ff8-3ds`, the repository for players: the release's `install.html`, unchanged. Each release renews it, and has the same
+  file to download for those who want it offline. Pages needs that repository to be public. Before the release is announced, install once from the page at its real address.
 - It checks each disc at once and says in plain words what is wrong and what to do: another region's version, a damaged copy, the
   same disc twice, a card that is too small. Try it on somebody who has never used a terminal.
 - ff9-3ds has one that runs its Python builder in the browser (`builder/web/`), and an app that does the same. It is GPL, like `port/`, so
