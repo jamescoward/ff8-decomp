@@ -45,3 +45,22 @@ Raw notes, collected while they are fresh. The retrospective itself is written a
 - The cause: a drawing offset past the GPU's 11 bits wraps on the PS1, and didn't in PSY-Z (psyz #74). The battle was a coincidence.
 - For next time: work on making it happen before explaining it, go by the player's whole way and not only by the place where it was
   seen, and check that a test really did what it says.
+
+## Starting Final Fantasy VII as an unattended loop (the owner's idea, 2 January 2027)
+
+The owner's four parts:
+
+1. A planning session for features that need little going back and forth, such as the touch menus.
+2. A written list of what is tolerated in matching, and when the reviewers accept code that doesn't match.
+3. A prompt that sets up the environment, with the variables it needs.
+4. A prompt for a lead agent that checks in every five hours, to work around the quota's windows.
+
+To add, from this project:
+
+- Before any matching: the survey of copies, and a first list of which functions the port needs.
+- The checks come before the work, and each has been seen to fail once.
+- A budget for the week in the lead's prompt, not only for each window, and a rule for when to stop.
+- All standing yeses in writing at the start: merging, permitted tools, what never goes public. What a session's own permission check
+  refuses still needs the owner in that session, so those steps are found and tried in the first days.
+- One list of questions for the owner, each with a recommendation and a default that holds until they answer.
+- A build for the console in the first weeks and a run of the story each night, so that play starts early.
