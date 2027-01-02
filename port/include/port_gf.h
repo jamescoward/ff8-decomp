@@ -46,6 +46,23 @@ static s32 port_gf_has(const PortGfShown *s, s32 gf, s32 ability) {
     return s->learned[gf][ability / 32] >> ability % 32 & 1;
 }
 
+/* What the game's own list has for the Guardian Force: what it has learned, and what it can learn at its level and after the others. The
+ * rest is left out here too. */
+static u32 port_gf_listed[4];
+
+static void port_gf_list(s32 gf) {
+    static AbilityListEntry entries[128];
+    s32 count = func_800369CC(gf, entries, 1);
+    port_gf_listed[0] = port_gf_listed[1] = port_gf_listed[2] = port_gf_listed[3] = 0;
+    while (count-- > 0) {
+        port_gf_listed[entries[count].slotIndex / 32] |= 1u << entries[count].slotIndex % 32;
+    }
+}
+
+static s32 port_gf_can(s32 ability) {
+    return ability && port_gf_listed[ability / 32] >> ability % 32 & 1;
+}
+
 /* Where the Guardian Force has that ability among those it can learn, or -1. */
 static s32 port_gf_place(s32 gf, s32 ability) {
     s32 i;
@@ -91,13 +108,23 @@ static void port_gf_now(PortGfShown *now, const func_801E6BB8_arg0 *menu) {
     }
 }
 
-/* White when the Guardian Force has learned it and grey when it still can. The others aren't there. */
+/* White when the Guardian Force has learned it and grey when it can now. The others aren't there. */
 static void port_gf_mark(s32 x, s32 y, s32 icon, s32 has) {
     port_map_at = drawIconClut(&port_map_ot[1], port_map_at, icon, x, y, g_menuTint[MENU_TINT_NORMAL], has ? 0x80 : 0x1C0);
 }
 
-static void port_gf_name(s32 x, s32 y, s32 gf, s32 colour) {
-    port_map_at = func_801F0FEC(&port_map_ot[1], port_map_at, x, y, getMagicNamePtr(gf + 64), colour);
+/* The player can give a longer name than there is room for. */
+static void port_gf_name(s32 x, s32 y, s32 gf, s32 room, s32 colour) {
+    const u8 *from = getMagicNamePtr(gf + 64);
+    u8 name[16];
+    s32 i;
+    for (i = 0; i < 15 && from[i]; i++) {
+        name[i] = from[i];
+    }
+    do {
+        name[i] = 0;
+    } while ((s32)getFirstLineWidth(name) > room && --i > 0);
+    port_map_at = func_801F0FEC(&port_map_ot[1], port_map_at, x, y, name, colour);
 }
 
 static void port_gf_ability(s32 x, s32 y, s32 ability, s32 colour) {
@@ -115,10 +142,11 @@ static void port_gf_all(const PortGfShown *s) {
         if (!(s->owned >> gf & 1)) {
             continue;
         }
-        port_gf_name(10, y, gf, gf == s->hand ? DIALOG_COLOR_YELLOW : DIALOG_COLOR_WHITE);
+        port_gf_list(gf);
+        port_gf_name(10, y, gf, 68, gf == s->hand ? DIALOG_COLOR_YELLOW : DIALOG_COLOR_WHITE);
         for (i = 0; i < PORT_GF_STATS; i++) {
             const s32 has = port_gf_has(s, gf, ABILITY_HP_J + i);
-            if (has || port_gf_place(gf, ABILITY_HP_J + i) >= 0) {
+            if (has || port_gf_can(ABILITY_HP_J + i)) {
                 port_gf_mark(80 + i * 19, y, ICON_STAT_HP_YELLOW + i, has);
             }
         }
@@ -126,7 +154,7 @@ static void port_gf_all(const PortGfShown *s) {
             s32 has = 0, can = 0;
             for (j = 0; j < 3; j++) {
                 has |= port_gf_kinds[i][j] && port_gf_has(s, gf, port_gf_kinds[i][j]);
-                can |= port_gf_place(gf, port_gf_kinds[i][j]) >= 0;
+                can |= port_gf_can(port_gf_kinds[i][j]);
             }
             if (has || can) {
                 port_gf_mark(250 + i * 13, y, port_gf_icons[i], has);
@@ -144,6 +172,7 @@ static void port_gf_one(const PortGfShown *s) {
     static u8 slash[] = {0x2C, 0};
     const s32 gf = s->gf, x = PORT_GF_LEFT + 8, learning = s->learning[gf], others = PORT_GF_LEARNS_H + PORT_GF_JUNCTIONS_H;
     s32 i, j, y, count = 0;
+    port_gf_list(gf);
     port_map_window(0, 0, PORT_GF_LEFT, PORT_UPPER_H);
     port_map_flush();
     port_map_icon(PORT_GF_LEFT, 0, ICON_ABILITY);
@@ -153,7 +182,7 @@ static void port_gf_one(const PortGfShown *s) {
     port_map_flush();
 
     y = PORT_GF_PICTURE + 18;
-    port_gf_name(10, y, gf, DIALOG_COLOR_WHITE);
+    port_gf_name(10, y, gf, PORT_GF_LEFT - 18, DIALOG_COLOR_WHITE);
     port_map_label(10, y + 19, ICON_LV_YELLOW, DIALOG_COLOR_WHITE);
     port_map_number(30, y + 19, s->level, 3, 1, DIALOG_COLOR_WHITE);
     port_map_label(10, y + 38, ICON_HP_YELLOW, DIALOG_COLOR_WHITE);
@@ -185,12 +214,12 @@ static void port_gf_one(const PortGfShown *s) {
         s32 ability = kind < 0 ? ABILITY_HP_J + i : 0, has = kind < 0 && port_gf_has(s, gf, ability);
         for (j = 0; kind >= 0 && j < 3 && !has; j++) {
             const s32 one = port_gf_kinds[kind][j];
-            if (one && (port_gf_has(s, gf, one) || port_gf_place(gf, one) >= 0)) {
+            if (one && (port_gf_has(s, gf, one) || port_gf_can(one))) {
                 ability = one;
                 has = port_gf_has(s, gf, one);
             }
         }
-        if (ability && (has || port_gf_place(gf, ability) >= 0)) {
+        if (has || port_gf_can(ability)) {
             const s32 across = kind < 0 ? x + i % 5 * 52 : x + kind % 2 * 130;
             y = PORT_GF_LEARNS_H + 6 + (kind < 0 ? i / 5 : 2 + kind / 2) * PORT_GF_LINE;
             port_gf_ability(across, y, ability, has ? DIALOG_COLOR_WHITE : DIALOG_COLOR_GRAY);
