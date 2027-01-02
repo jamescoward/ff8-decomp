@@ -996,12 +996,14 @@ the ones the story needs in the summary.
    (`port/runtime/signs.c`, and "The pictures of the buttons" in `port/README.md`):
 
    - All the texts and menus take their symbols from the game's one table of icons (12 in a row from `ICON_BUTTON_L2`), and its
-     pictures from one sheet, so ours go over that sheet: magazines, dialogue, the help lines, the settings screen's list, Triple
-     Triad, the results of a battle, and Duel, which has the same symbols in battle and in the status menu. The one exception are the tutorial's
+     pictures from one sheet, so ours go over that sheet: magazines, dialogue, the help lines, the settings screen's list, the
+     results of a battle, and Duel, which has the same symbols in battle and in the status menu. Triple Triad shows none while it is played. The one exception are the tutorial's
      three pages about the controls, which are finished pictures. They get ours one by one.
    - The texts say "talk to them by pressing (Y)" (rooms 137 and 174), "press (A) to select" (177), "(B) to Read On, (X) to Quit"
      (235), and "(A) to rest, (Y) to change clothes" (245). In 235 B reads on and X quits, which is the odd one.
    - Duel takes the buttons of the pad as they are, whatever the player has set in Config, and shows them so.
+   - The locks of the president's train (rooms 896, 902 and 903) show 4 above, 1 on the right, 2 below and 3 on the left, as the symbols lie on the PS1's
+     pad. The letters beside the numbers are right (B is 4, X is 1, A is 2, Y is 3), but they don't lie so on a 3DS.
    - Squall's trigger is R1, so R, as before. Boosting a Guardian Force is Square, so Y.
 
 5. **The story, from NEW GAME on.** Play on from where the committed routes of `port/tools/play.py` end,
