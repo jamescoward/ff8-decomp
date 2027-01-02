@@ -1486,6 +1486,10 @@ out of it, as they are large jobs. They have no update yet.
     characters with each weapon: the fault shows on Zell, who moves a lot, and hardly on Squall, who stands almost still.
 15. **The victory poses go on behind the results** (the owner's idea, on 2 January 2027), some time later: the party keeps moving on the upper screen while the screens with what
     a battle has brought are on the lower one. First find out what the original still has in memory then, and what it still draws.
+16. **The lower screen in a scene** (the owner, on 2 January 2027), in the first update. In a room that begins with a scene, such as the one in front of Dollet's comm tower,
+    the lower screen is black until the player can walk, which looks like a fault. The place's name, the party with their HP, the time and the gil are to show there from the start, and the map once the player can walk.
+17. **Driving with the C-stick** (the owner, on 2 January 2027), in the first update. The game's page "How to drive" says that the right stick goes forward and back, for a car, the Garden and
+    the Ragnarok. The port does nothing with the C-stick yet. On a console without one the line on that page has to go.
 
 The order (the owner, on 31 December 2026 and 1 January 2027; it can still change until work on an update starts): the first update brings the switch for no random encounters, triple speed and rooms in widescreen. The
 second is stereoscopic 3D, and the third the old 3DS. Then comes the folder for mods, with research first: what exists, which is mostly for the PC, and what could be
