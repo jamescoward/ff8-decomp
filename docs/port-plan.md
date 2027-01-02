@@ -1481,6 +1481,11 @@ out of it, as they are large jobs. They have no update yet.
 
    Open: whether the title can replace itself while it runs, as FBI is said to do. That has to be tried on a console, also with the power going off in the middle. Saves aren't touched, since they are in
    `3ds/ff8` and not in the title. Versions from before this know nothing of it, and are updated by hand once more (`port/install/GUIDE.md`).
+14. **The model above the status menu at 30 pictures a second** (the owner, on 2 January 2027), in the first update. Its animation goes 15 steps a second (`port/runtime/model.c`),
+    which shows now that battles draw 30. One more picture goes between two steps, with the bones half-way. The junk shop's model is the same one. Look at all eleven
+    characters with each weapon: the fault shows on Zell, who moves a lot, and hardly on Squall, who stands almost still.
+15. **The victory poses go on behind the results** (the owner's idea, on 2 January 2027), some time later: the party keeps moving on the upper screen while the screens with what
+    a battle has brought are on the lower one. First find out what the original still has in memory then, and what it still draws.
 
 The order (the owner, on 31 December 2026 and 1 January 2027; it can still change until work on an update starts): the first update brings the switch for no random encounters, triple speed and rooms in widescreen. The
 second is stereoscopic 3D, and the third the old 3DS. Then comes the folder for mods, with research first: what exists, which is mostly for the PC, and what could be
