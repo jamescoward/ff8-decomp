@@ -131,6 +131,7 @@ static void port_gf_ability(s32 x, s32 y, s32 ability, s32 colour) {
     port_map_at = func_801F0FEC(&port_map_ot[1], port_map_at, x, y, getAbilityName(ability), colour);
 }
 
+/* What can be learned is only there for the one that the hand points at, or there would be too much on the page. */
 static void port_gf_all(const PortGfShown *s) {
     s32 gf, i, j, y = 9;
     port_map_icon(0, 0, ICON_GF);
@@ -146,7 +147,7 @@ static void port_gf_all(const PortGfShown *s) {
         port_gf_name(10, y, gf, 68, gf == s->hand ? DIALOG_COLOR_YELLOW : DIALOG_COLOR_WHITE);
         for (i = 0; i < PORT_GF_STATS; i++) {
             const s32 has = port_gf_has(s, gf, ABILITY_HP_J + i);
-            if (has || port_gf_can(ABILITY_HP_J + i)) {
+            if (has || (gf == s->hand && port_gf_can(ABILITY_HP_J + i))) {
                 port_gf_mark(80 + i * 19, y, ICON_STAT_HP_YELLOW + i, has);
             }
         }
@@ -154,7 +155,7 @@ static void port_gf_all(const PortGfShown *s) {
             s32 has = 0, can = 0;
             for (j = 0; j < 3; j++) {
                 has |= port_gf_kinds[i][j] && port_gf_has(s, gf, port_gf_kinds[i][j]);
-                can |= port_gf_can(port_gf_kinds[i][j]);
+                can |= gf == s->hand && port_gf_can(port_gf_kinds[i][j]);
             }
             if (has || can) {
                 port_gf_mark(250 + i * 13, y, port_gf_icons[i], has);
