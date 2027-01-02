@@ -1041,6 +1041,35 @@ and `sides_check.py` compares the two, and the picture with and without them:
 python3 port/tools/sides_check.py --disc DISC.cue --at 100 --at 300 port/scenarios/field.txt port/scenarios/world.txt port/scenarios/battle.txt
 ```
 
+### Black pictures in a room
+
+On 2 January 2027 a New 2DS XL showed the room with the stone bridge in Dollet (321) with every other picture black, after a won battle,
+until the next door. That flashes 15 times a second, which can harm people with photosensitive epilepsy.
+
+**The cause:** a room draws two pictures in turn, at x = 0 and x = 512 in the video memory, and adds how far the camera has scrolled to the GPU's drawing offset.
+Where the camera is more than 351 pixels to the right, as on that bridge, the second offset is past 1023. The GPU's register has 11 bits, so 512 + 600 is -936 there.
+The PS1 draws it all the same, because it keeps only 11 bits of each vertex plus the offset too. PSY-Z added the two without that, so all of the second picture landed
+far outside of it. The battle had nothing to do with it but for where it was. PSY-Z now gives the renderers the offset that brings vertices to the drawing area (`UpdateOffset` in its `libgpu.c`).
+
+`port/runtime/black.c` is a net under any other fault that looks like this:
+
+- **What it looks for:** a room draws two pictures in turn, each at its own place in the video memory. After each vblank the program reads a few pixels of the
+  upper screen's framebuffer, where every step is behind them. When one of the two places is black and the other is lit, six pictures in turn, the net acts.
+- **What it does:** it leaves the good picture on the screen in place of each black one, so the room has 15 pictures a second instead of 30. The black ones are still drawn, unseen.
+  When four in turn aren't black any more, or the good ones go black too, or the room is over, all is as before. Three or four black pictures show before it acts.
+- **Where:** only in rooms, without films, the title and Game Over. Battles have flashes of their own.
+- **The log** has lines that begin with `black pictures:`, when it starts and when it ends. They say whether the video memory has the picture (then it was lost on
+  the way to the screen) or is black too (then it was lost while it was drawn), what both frames took, and how long ago the console slept, was in the HOME Menu, or
+  had a wide or a smoother battle. If that is ever in a log, keep it: it is a fault that nobody knows of yet.
+
+`black_check.py` loses every other picture of a room on purpose, in the last step and in the video memory (`lose=` in a fixture), and counts on the film of the screen how often it
+goes black. On the host `--black-check` looks at every picture, battles included, and logs `would act` where the same pattern comes from the game itself.
+
+```
+python3 port/tools/black_check.py --disc DISC.cue
+build/port/host/ff8 --disc DISC.cue --lower --extras enhanced --black-check --no-wait --pad-random 3 --frames 900 --scenario port/scenarios/field.txt
+```
+
 ### Autosaves
 
 When the player comes into a new room and has been free to walk there for half a second, the game is saved to `autosave/` in the

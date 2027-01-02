@@ -705,6 +705,7 @@ static void begin(int x, int y, int h, int want) {
     if (wide_now != want) {
         wide_now = want;
         port_log("wide: %s\n", wide_now ? "on" : "off");
+        port_black_event(PORT_BLACK_WIDE);
     }
 }
 
@@ -756,6 +757,7 @@ static void end(void) {
     port_wide_beside = port_wide_above = 0;
     if (wide_now) {
         port_log("wide: off\n");
+        port_black_event(PORT_BLACK_WIDE);
     }
     wide_now = wide_before = 0;
 }

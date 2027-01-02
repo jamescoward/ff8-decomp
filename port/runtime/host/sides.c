@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include <libgpu.h>
 #include <psyz/video.h>
 
 #include "../runtime.h"
@@ -180,4 +181,49 @@ void plat_screens_vsync(void) {
     fprintf(file, "P6\n%d %d\n255\n", SCREEN_W, SCREEN_H);
     fwrite(screen, 1, sizeof screen, file);
     fflush(file);
+}
+
+/* For --black-check: the picture that was shown last, as black.c gets it on the 3DS. Nothing can be hidden here. */
+int plat_upper_seen(PortUpper *out) {
+    static const PortUpper nothing;
+    DISPENV env;
+    unsigned char *rgb;
+    int w, h, x, y, count = 0;
+    *out = nothing;
+    if (!port_black_counts || port_sides_film_plays()) { /* PSY-Z's captures of 24-bit pictures can crash here */
+        return -1;
+    }
+    rgb = Psyz_WideAllocCaptured(-1);
+    w = PSYZ_WIDE_W;
+    h = PSYZ_WIDE_H;
+    if (!rgb && !(rgb = Psyz_VideoAllocCapturedFrame(&w, &h))) {
+        return -1;
+    }
+    GetDispEnv(&env);
+    out->x = env.disp.x;
+    out->y = env.disp.y;
+    for (x = w / 16; x < w; x += w / 8) {
+        for (y = 8; y < h; y += 16, count++) {
+            const unsigned char *p = &rgb[(y * w + x) * 3];
+            const int light = p[0] > p[1] ? p[0] > p[2] ? p[0] : p[2] : p[1] > p[2] ? p[1] : p[2];
+            out->most = light > out->most ? light : out->most;
+            out->mean += light;
+        }
+    }
+    free(rgb);
+    if (!count) {
+        return -1;
+    }
+    out->mean /= count;
+    return 0;
+}
+
+void plat_upper_hide(void) {}
+
+int plat_upper_memory_black(void) {
+    return -1;
+}
+
+void plat_upper_lose(int how) {
+    (void)how;
 }

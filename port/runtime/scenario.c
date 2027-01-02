@@ -36,6 +36,8 @@
  *   smooth=N        battle: 30 pictures a second (1) or 15 (0), whatever the Extras page says. In the port only
  *   wide=N          battle: 400 by 240 pixels (1) or the PS1's picture (0), whatever the Extras page says. In the port only
  *   sides=N         soft sides (1) or black ones (0), whatever the Extras page says. In the port only
+ *   lose=N          field: lose every other picture for a while, on the way to the upper screen (1) or in the video memory (2), for
+ *                   port/tools/black_check.py. On the 3DS only
  *   seed_rank=N     Squall is a SeeD of that rank, 1 to 31
  *   menu=N menu_arg=N
  *                   field: the menu that the menu button opens in place of the main one, and its argument, as
@@ -118,6 +120,7 @@ static const struct {
     {"atb_wait", &port_scenario.atb_wait},
     {"smooth", &port_scenario.smooth},     {"sleep", &port_scenario.sleep}, {"sleep_keep", &port_scenario.sleep_keep},
     {"sides", &port_scenario.sides},       {"wide", &port_scenario.wide},
+    {"lose", &port_scenario.lose},
 };
 
 /* No fixture yet. Before the program's main, since the game asks for these without a fixture too. */
@@ -450,6 +453,7 @@ void port_scenario_read_done(int *done, int value) {
 void port_field_room(int room) {
     static int last = -1;
     port_wide_room();
+    port_black_room(room);
     if (room != last) {
         port_log("field: room %d\n", room);
         port_exam_room(room);
