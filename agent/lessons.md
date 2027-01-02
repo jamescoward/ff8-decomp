@@ -64,3 +64,36 @@ To add, from this project:
   refuses still needs the owner in that session, so those steps are found and tried in the first days.
 - One list of questions for the owner, each with a recommendation and a default that holds until they answer.
 - A build for the console in the first weeks and a run of the story each night, so that play starts early.
+
+Agreed on 2 January 2027, beside the lists above:
+
+- An initial session, with the owner at hand, for what FF8 inherited from upstream: the compiler and its flags, the splat config, the
+  overlays, and `make verify` at Match. Nothing runs unattended before that. See "Aim for the next one" in `docs/lessons.md`.
+- The planning session also settles what FF8 taught: buttons and their pictures, both screens, widescreen, autosave. What depends on
+  feel waits until it can be played.
+- The list of what is tolerated has an example of each thing that is allowed and of each that isn't.
+- The setup prompt ends with proof: a build, each check run once, and each check seen to fail on a fault put in on purpose.
+- The retrospective turns this section into the prompts.
+
+### The emulator loops, to set up again
+
+Each loop is the same: start at a known place, play the same buttons in two versions, compare, and give an agent the first
+difference. What differs is what is compared.
+
+| Loop | Compares | Finds | Tools here |
+|---|---|---|---|
+| Functions that don't match | The PS1 game with the original function and with our C | C that behaves differently | `tools/emu/nonmatching.py` |
+| One function alone | Our C and the original code, from random states, without an emulator | Paths that no run of the game reaches | `tools/portability/equiv.py` |
+| Port and PS1, memory | The port's memory on a PC and the PS1 game's, at fixed moments | Wrong logic, before it can be seen | `port/tools/ram_compare.py` |
+| Port and PS1, pictures | The same moments as images, with a film for each effect | Wrong drawing, flicker | routes in `port/tools/play.py`, `--film` |
+| PC and 3DS | The port on a PC and the 3DS program in Azahar | Faults of the 3DS renderer | `port/tools/render_compare.py`, `azahar.py` |
+| The story | Nothing: a player that goes by what the game is doing, not by the clock | Crashes, dead ends, faults on the way | `port/tools/play.py` with its routes |
+| The console | Frame times, the log and pictures from the real machine | Speed, and what an emulator hides | `port/tools/hwrun.py` |
+
+What to keep in mind:
+
+- Start states come first: saves and fixtures for many places, so that a check takes a minute and not an hour.
+- Some differences don't matter, such as clocks and random numbers. They are listed with a reason, and the list is checked by a person.
+- A few compared pictures miss what happens between them. Flicker needs every picture (the flashing bridge, 2 January 2027).
+- Going only to the place of a fault can miss what led to it. The whole story, run each night, finds other faults than short checks.
+- The emulator is no proof of speed, and it can hide faults of the console's.
