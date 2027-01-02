@@ -27,3 +27,10 @@ Raw notes, collected while they are fresh. The retrospective itself is written a
   measure the effects. 38,308 unfinished effect functions came down to about 5,600 to match, and the copying began about an
   hour later (#20, #21, #23).
 - The largest speed-up was a cheap count followed by an ordinary script, not a better model. Measure before building.
+
+## A project without a check, for comparison
+
+- The owner had a web version of Final Fantasy VII under way when this project began. It was less successful. Their own view
+  (2 January 2027): it had no good loop that could verify the work, and the agent built what it wanted, so much of it sort of
+  works but not quite.
+- For the next project: decide what can say no before anything is built, and who decides what gets built.
