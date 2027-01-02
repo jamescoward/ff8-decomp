@@ -1491,6 +1491,9 @@ out of it, as they are large jobs. They have no update yet.
     the lower screen is black until the player can walk, which looks like a fault. The place's name, the party with their HP, the time and the gil are to show there from the start, and the map once the player can walk.
 17. **Driving with the C-stick** (the owner, on 2 January 2027), in the first update. The game's page "How to drive" says that the right stick goes forward and back, for a car, the Garden and
     the Ragnarok. The port does nothing with the C-stick yet. On a console without one the line on that page has to go.
+18. **The upper screen in the GF menu** (the owner's idea, on 2 January 2027). Before a GF is chosen, it shows all of them at a glance, with the junction abilities each has
+    and the ability it is learning. Once one is chosen, it shows that GF in detail, with everything it has learned and a picture of it. It looks like the game's own menus, and
+    shows nothing that the player hasn't found yet. Which update brings it is open.
 
 The order (the owner, on 31 December 2026 and 1 January 2027; it can still change until work on an update starts): the first update brings the switch for no random encounters, triple speed and rooms in widescreen. The
 second is stereoscopic 3D, and the third the old 3DS. Then comes the folder for mods, with research first: what exists, which is mostly for the PC, and what could be
