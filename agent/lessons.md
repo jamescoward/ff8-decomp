@@ -34,3 +34,14 @@ Raw notes, collected while they are fresh. The retrospective itself is written a
   (2 January 2027): it had no good loop that could verify the work, and the agent built what it wanted, so much of it sort of
   works but not quite.
 - For the next project: decide what can say no before anything is built, and who decides what gets built.
+
+## A fault from play, and how it was found (2 January 2027)
+
+- The owner saw the picture flash after a battle on Dollet's bridge and filmed five seconds of it. No check had found it.
+- Two explanations came first and were both wrong: a fade-in in one buffer, then a picture lost in the last step on the console.
+  One test also didn't count at first, because the option it relied on had been ignored.
+- About 25 battles in that room showed nothing. A run of the whole story, started to count false alarms of the safety net, hit it.
+  A replay from a save then showed it 3 times of 3, and after the mend 0 of 3.
+- The cause: a drawing offset past the GPU's 11 bits wraps on the PS1, and didn't in PSY-Z (psyz #74). The battle was a coincidence.
+- For next time: work on making it happen before explaining it, go by the player's whole way and not only by the place where it was
+  seen, and check that a test really did what it says.
