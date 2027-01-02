@@ -84,8 +84,8 @@ difference. What differs is what is compared.
 |---|---|---|---|
 | Functions that don't match | The PS1 game with the original function and with our C | C that behaves differently | `tools/emu/nonmatching.py` |
 | One function alone | Our C and the original code, from random states, without an emulator | Paths that no run of the game reaches | `tools/portability/equiv.py` |
-| Port and PS1, memory | The port's memory on a PC and the PS1 game's, at fixed moments | Wrong logic, before it can be seen | `port/tools/ram_compare.py` |
-| Port and PS1, pictures | The same moments as images, with a film for each effect | Wrong drawing, flicker | routes in `port/tools/play.py`, `--film` |
+| Port and PS1, memory | The port's memory on a PC and the PS1 game's, at fixed moments | Wrong logic, before it can be seen | `port/tools/ram_compare.py`, `ram_sweep.py` for many rooms |
+| Port and PS1, pictures | The same moments as images, with a film for each effect | Wrong drawing, flicker | `port/tools/effect_compare.py`, with `--film` for every picture |
 | PC and 3DS | The port on a PC and the 3DS program in Azahar | Faults of the 3DS renderer | `port/tools/render_compare.py`, `azahar.py` |
 | The story | Nothing: a player that goes by what the game is doing, not by the clock | Crashes, dead ends, faults on the way | `port/tools/play.py` with its routes |
 | The console | Frame times, the log and pictures from the real machine | Speed, and what an emulator hides | `port/tools/hwrun.py` |
